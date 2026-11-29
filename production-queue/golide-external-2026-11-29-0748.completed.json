@@ -1,0 +1,82 @@
+{
+  "id": "golide-external-2026-11-29-0748",
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  },
+  "studio_managed": true,
+  "format": "short",
+  "video_style": "goli",
+  "purpose": "external-video",
+  "title": "External video \u00b7 2026-11-29",
+  "brief": "A video built from the owner's own script and recording.",
+  "external": {
+    "title": "",
+    "script": "[curious] Cursor has a price tag. Codex has a price tag. Claude Code has a price tag. But one developer built a free, open-source coding agent called JCode that claims to compete with them.\n\nEvery coding agent has a middle layer between you and the AI. It manages prompts, tools, memory, and sessions. This is called a harness, and JCode rebuilt it from scratch in Rust.\n\nIt claims to be 20 times more memory-efficient than Claude Code and 63 times faster than Codex.\n\n[mysterious] But speed isn\u2019t everything. JCode remembers automatically. No setup or configuration. It learns as you work and brings back useful information when you need it.\n\nYou can run multiple sessions at once, with agents bringing in their own helpers. One coordinates while the others work on the same codebase without getting in each other\u2019s way.\n\n[confident] Want to try it? Follow Goli. I\u2019ve made a free downloadable PDF guide to help you get started. The link is in the description.",
+    "link": "https://github.com/1jehuang/jcode",
+    "reference_ref": "",
+    "reference_link": "https://github.com/1jehuang/jcode"
+  },
+  "owner_voice_media_ref": "r2://temp/2026/11/29/759c13f656a74e56881eda919d650e0e-Price-tag.mp3",
+  "owner_voice_required": true,
+  "budget_class": "scheduled",
+  "generate_at": "2026-11-29T05:48:41.011Z",
+  "max_cost_usd": 6,
+  "production_authorized": true,
+  "output_destination": "render-and-upload",
+  "concept": {
+    "family": "owner-video",
+    "promise": "The owner's own script, illustrated",
+    "scores": {
+      "scroll_stop": 9,
+      "visual_payoff": 9,
+      "curiosity_gap": 9,
+      "retention_design": 9,
+      "broad_relevance": 8,
+      "evidence_strength": 8,
+      "novelty": 8,
+      "replay_or_loop": 8,
+      "revenue_fit": 6
+    }
+  },
+  "platform_demand": {
+    "verdict": "pass",
+    "reason": "owner-started external video"
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video"
+  },
+  "music": {
+    "mood": "curious-tension"
+  },
+  "avatar_reference_images": [],
+  "release": {
+    "approved": true,
+    "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+    "scheduled_at": "2026-11-29T05:48:41Z"
+  },
+  "platforms": [
+    "youtube",
+    "instagram",
+    "linkedin"
+  ],
+  "_studio_job_id": "golide-external-2026-11-29-0748"
+}

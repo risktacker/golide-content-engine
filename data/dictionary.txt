@@ -55,3 +55,6 @@ todo  # seen in your recording
 backend  # seen in your recording
 explainers  # seen in your recording and the research sources
 onboarding  # seen in your recording
+github  # seen in the research sources
+jcode  # seen in your recording and the research sources
+jehuang  # seen in the research sources

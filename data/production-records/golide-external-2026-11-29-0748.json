@@ -1,0 +1,248 @@
+{
+  "production_id": "golide-external-2026-11-29-0748",
+  "youtube_video_id": "TJYESB_lIog",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "TJYESB_lIog",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-11-29T06:52:16.624642+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "External video · 2026-11-29",
+    "status": "scheduled",
+    "scheduled_at": "2026-11-29T05:48:41Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "[curious] Cursor has a price tag.\nCodex has a price tag.\nClaude Code has a price tag.\nBut one developer built a free,\nopen-source coding agent called JCode that claims to compete with them.\nEvery coding agent has a middle layer between you and the AI.\nIt manages prompts, tools, memory, and sessions.\nThis is called a harness, and JCode rebuilt it from scratch in Rust.\nIt claims to be 20 times more memory-efficient than\nClaude Code and 63 times faster than Codex.\n[mysterious] But speed isn’t everything.\nJCode remembers automatically.\nNo setup or configuration.\nIt learns as you work and brings back useful information when you need it.\nYou can run multiple sessions at once, with agents bringing in their own helpers.\nOne coordinates while the others work on the\nsame codebase without getting in each other’s way.\n[confident] Want to try it?\nFollow Goli.\nI’ve made a free downloadable PDF guide to help you get started.\nThe link is in the description.\n",
+  "research": {
+    "summary": "Video built from the owner's own script and recording.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "https://github.com/1jehuang/jcode",
+        "published_or_updated": ""
+      }
+    ]
+  },
+  "metadata": {
+    "title": "Free JCode Claims to Beat Claude Code",
+    "description": "Link: https://github.com/1jehuang/jcode\n\nFree guide to this video (steps and every source): https://studio.golidee.com/guides/golide-external-2026-11-29-0748.pdf\n\nSee how JCode, a free open-source coding agent, compares with Claude Code and Codex. This Rust coding tool offers automatic memory, parallel coding sessions, and a lightweight alternative to paid AI coding tools.\n\n#JCode #AICoding #CodingAgent #OpenSourceAI #ClaudeCode #Codex #Rust #DevTools",
+    "tags": [
+      "JCode",
+      "JCode coding agent",
+      "AI coding agent",
+      "Claude Code",
+      "Codex",
+      "Cursor AI",
+      "free coding tool",
+      "open source coding agent",
+      "Claude Code alternative",
+      "Codex alternative",
+      "AI coding tools",
+      "Rust coding agent",
+      "coding with AI",
+      "AI programming tool",
+      "terminal coding agent",
+      "best AI coding tools",
+      "free AI coding agent",
+      "open source AI tools",
+      "AI developer tools",
+      "multi agent coding",
+      "parallel coding agents",
+      "coding agent tutorial",
+      "what is JCode",
+      "Cursor"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "AI coding agent",
+      "Claude Code",
+      "Codex",
+      "Cursor",
+      "coding agent",
+      "free coding tool",
+      "JCode",
+      "open source coding agent",
+      "Claude Code alternative",
+      "Codex alternative",
+      "AI coding tools",
+      "Rust coding agent",
+      "coding with AI",
+      "AI programming tool",
+      "multi agent coding"
+    ],
+    "hashtags": [
+      "#JCode",
+      "#AICoding",
+      "#CodingAgent",
+      "#OpenSourceAI",
+      "#ClaudeCode",
+      "#Codex",
+      "#Rust",
+      "#DevTools"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "See how JCode, a free open-source coding agent, compares with Claude Code and Codex. This Rust coding tool offers automatic memory, parallel coding sessions, and a lightweight alternative to paid AI coding tools.",
+    "link": "https://github.com/1jehuang/jcode"
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "https://github.com/1jehuang/jcode",
+        "published_or_updated": ""
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -15.69,
+      "true_peak_dbtp": -1.85,
+      "loudness_range": 2.3
+    },
+    "editorial": {
+      "beats": 34,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-11-29T06:52:09.704055+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "look3d": "xray",
+    "kit": "sky"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-11-29-0748",
+    "created_at": "2026-11-29T06:52:11.164714+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-11-29T05:48:41Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "514ac93540fec090f9c277e9a349e6f4057309b3392913c6c77a32630376c4c9",
+        "bytes": 18246052
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "cb44b9a520e9ba3ca756cf548b781535b5113713fdd33fabb4bb471c29831d51",
+        "bytes": 110648
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "58b5b99e26bc51032864c4b19f491d2128404979aa427d720c16b29e46d6e2b0",
+        "bytes": 2136
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "5ebda44a7cbed36d874aa5a13699d90184ab24d4456e496822943b5144dacee1",
+        "bytes": 2043
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "fb1feda75366200a1771d08882f51a210d7a16a9a678e86ca3667838d483424c",
+        "bytes": 814
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "ade6b399d17c3918f9454f934d7adbcabc6ab1ef2363ea70d8da71e336f59a8f",
+        "bytes": 581
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "724afd7bca4dd1082069f71872887067b18f54d77d0d33df935538b911281ea0",
+        "bytes": 371
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "1dbf9a868c41f9697d7424748610b79df63501dd84fe6db128e3e6beca0ca1cb",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 13973.0,
+      "cached_input_units": 0.0,
+      "output_units": 8823.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.013382,
+      "created_at": "2026-11-29T05:53:09.760848+00:00"
+    },
+    {
+      "stage": "guide",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 457.0,
+      "cached_input_units": 0.0,
+      "output_units": 558.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000761,
+      "created_at": "2026-11-29T06:51:58.480246+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 9441.0,
+      "cached_input_units": 0.0,
+      "output_units": 848.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002906,
+      "created_at": "2026-11-29T06:51:59.601508+00:00"
+    }
+  ],
+  "recorded_at": "2026-11-29T06:52:16.628262+00:00"
+}
