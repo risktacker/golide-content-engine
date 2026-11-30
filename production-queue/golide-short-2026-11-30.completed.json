@@ -291,5 +291,33 @@
     "measured_at": "2026-11-30T06:24:27.303627+00:00",
     "signal_type": "youtube-breakout-v1"
   },
-  "selected_topic_source": "https://www.fotric.com/product-page/fotric-td2e-acoustic-imaging-camera"
+  "selected_topic_source": "https://www.fotric.com/product-page/fotric-td2e-acoustic-imaging-camera",
+  "modelled_on": {
+    "modelled": true,
+    "url": "https://www.youtube.com/watch?v=ai1gIWacf0I",
+    "title": "This can SEE Sound!",
+    "channel": "Marques Brownlee",
+    "views": 2815317,
+    "views_per_hour": 3509.7,
+    "hours_old": 802.1,
+    "style": "goli"
+  },
+  "script_edit": "[curious] This camera allows you to see sound in real time, and it\u2019s honestly mind-blowing.\n\nIt\u2019s called the TD2E acoustic imaging camera, and it costs around $800. And this is what it looks like.\n\n[confidently] It uses 64 microphones on the back to figure out where sound is coming from and overlay its location on the screen.\n\nAnd here\u2019s what happens when a 9,000 Hz tone plays from a single phone speaker. You can actually see a spike at that specific frequency.\n\nThis camera can detect sounds from 2,000 Hz all the way up to 100,000 Hz. That\u2019s far beyond the range of human hearing. So it can pick up sounds your ears can\u2019t detect and show you exactly where they\u2019re coming from.\n\nNot in a ghost-detecting kind of way, but for real inspections, like finding air leaks or identifying unusual mechanical noise.\n\n[slight emphasis] It also has a trigger that captures a single 0.3-megapixel photo onto a microSD card.\n\nAnd that\u2019s what makes this camera interesting: it takes something you normally experience through your ears and turns it into something you can actually see.",
+  "voice_choice": "ai",
+  "platforms": [
+    "youtube",
+    "instagram"
+  ],
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  }
 }

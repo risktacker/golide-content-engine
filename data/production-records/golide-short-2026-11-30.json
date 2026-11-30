@@ -1,0 +1,489 @@
+{
+  "production_id": "golide-short-2026-11-30",
+  "youtube_video_id": "X947EMgUKuE",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "X947EMgUKuE",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-11-30T07:38:56.212197+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "This can SEE Noise!",
+    "status": "scheduled",
+    "scheduled_at": "2026-11-30T11:00:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-shorts-mon-wed-fri\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "This camera allows you to see sound in real time, and it’s honestly mind-blowing.\nIt’s called the TD2E acoustic imaging camera, and it costs around $800.\nAnd this is what it looks like.\nIt uses 64 microphones on the back to figure out where\nsound is coming from and overlay its location on the screen.\nAnd here’s what happens when a 9,000 Hz\ntone plays from a single phone speaker.\nYou can actually see a spike at that specific frequency.\nThis camera can detect sounds from 2,000 Hz\nall the way up to 100,000 Hz.\nThat’s far beyond the range of human hearing.\nSo it can pick up sounds your ears can’t\ndetect and show you exactly where they’re coming from.\nNot in a ghost-detecting kind of way, but for real inspections,\nlike finding air leaks or identifying unusual mechanical noise.\nIt also has a trigger that captures a\nsingle 0.3-megapixel photo onto a microSD card.\nAnd that’s what makes this camera interesting:\nit takes something you normally experience through your ears\nand turns it into something you can actually see.\n",
+  "research": {
+    "summary": "FOTRIC’s TD2e is an acoustic imaging camera, not a device that literally photographs sound waves. Its 64 MEMS microphones sample sound across a 2–100 kHz positioning range; software compares the signals arriving at each microphone, estimates where the strongest source is, and overlays that estimate on a visible-light camera image. That makes ultrasonic leaks and abnormal machine noise easier to locate, while frequency selection and noise filtering help—but cannot eliminate—the effects of background sound.",
+    "claims": [
+      {
+        "claim": "The FOTRIC TD2e uses 64 MEMS digital microphones, samples at 200 kHz, and lists a 2–100 kHz positioning-frequency range.",
+        "source_title": "FOTRIC TD2e Acoustic Imaging Camera",
+        "source_url": "https://www.fotric.com/product-page/fotric-td2e-acoustic-imaging-camera",
+        "published_or_updated": "No publication or update date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "The TD2e combines its acoustic measurements with a 5MP visible-light camera and displays acoustic images over the visual scene.",
+        "source_title": "FOTRIC TD2e Acoustic Imaging Camera",
+        "source_url": "https://www.fotric.com/product-page/fotric-td2e-acoustic-imaging-camera",
+        "published_or_updated": "No publication or update date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "Acoustic beamforming works by comparing differences in sound arrival time across microphones, shifting the signals to compensate for those delays, summing them, and testing possible directions to create an intensity map.",
+        "source_title": "Using Acoustic Beamforming for Pass-By Noise Source Detection",
+        "source_url": "https://www.ni.com/pdf/app-note/acoustic-beamforming.pdf",
+        "published_or_updated": "No publication date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "The colored image is an estimated sound-source map laid over ordinary camera footage, rather than a direct photograph of a sound wave.",
+        "source_title": "Using Acoustic Beamforming for Pass-By Noise Source Detection",
+        "source_url": "https://www.ni.com/pdf/app-note/acoustic-beamforming.pdf",
+        "published_or_updated": "No publication date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "FOTRIC lists leak detection, loose components, abnormal vibrations, and ultrasonic-source localization as uses for the TD2e.",
+        "source_title": "FOTRIC TD2e Acoustic Imaging Camera",
+        "source_url": "https://www.fotric.com/product-page/fotric-td2e-acoustic-imaging-camera",
+        "published_or_updated": "No publication or update date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "Ultrasonic acoustic imaging is useful for locating compressed-air, gas, and vacuum leaks, as well as mechanical problems that may produce abnormal sound.",
+        "source_title": "Fluke ii905 Acoustic Imager",
+        "source_url": "https://www.fluke.com/en-us/product/industrial-imaging/fluke-ii905",
+        "published_or_updated": "No publication or update date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "Background noise can reduce detection performance because dynamic range determines how well a system distinguishes a source from surrounding noise and measurement artifacts.",
+        "source_title": "Using Acoustic Beamforming for Pass-By Noise Source Detection",
+        "source_url": "https://www.ni.com/pdf/app-note/acoustic-beamforming.pdf",
+        "published_or_updated": "No publication date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "Frequency selection and noise-reduction processing can help isolate a leak or other source, but the result remains dependent on the acoustic environment.",
+        "source_title": "Fluke ii915, ii905, and ii500 Acoustic Imagers",
+        "source_url": "https://media.fluke.com/c4ec74aa-7662-48f5-9dec-b19a017e8649_original%20file.pdf",
+        "published_or_updated": "Published approximately 2024; accessed November 30, 2026"
+      }
+    ],
+    "core_fact": {
+      "fact": "On the FOTRIC TD2e product page, FOTRIC lists a 64-MEMS-microphone acoustic imaging camera with a 2–100 kHz positioning range that overlays estimated sound-source information on a visible-light image; the manufacturer identifies leak detection, loose components, and abnormal vibrations as intended inspection uses.",
+      "source_url": "https://www.fotric.com/product-page/fotric-td2e-acoustic-imaging-camera",
+      "published_or_updated": "No publication or update date shown; accessed November 30, 2026",
+      "verified": true
+    }
+  },
+  "metadata": {
+    "title": "This Camera Can SEE Sound! TD2e",
+    "description": "See how the TD2e acoustic imaging camera turns sound into a live image and finds air leaks. This sound camera uses 64 microphones to locate sounds, including frequencies humans cannot hear.\n\nFree guide to this video (steps and every source): https://studio.golidee.com/guides/golide-short-2026-11-30.pdf\n\nIt can help inspect compressed air systems, vacuum leaks, and unusual mechanical noise. The camera costs around $800 and can capture sound images to a microSD card.\n\n#AcousticCamera #SoundCamera #SeeSound #Tech #Engineering #LeakDetection #FOTRIC",
+    "tags": [
+      "acoustic imaging",
+      "sound camera",
+      "TD2e",
+      "acoustic camera",
+      "see sound",
+      "sound visualization",
+      "air leak detector",
+      "ultrasonic camera",
+      "leak detection",
+      "FOTRIC TD2e",
+      "camera that sees sound",
+      "how acoustic cameras work",
+      "find air leaks",
+      "ultrasonic sound",
+      "industrial inspection",
+      "mechanical noise detection",
+      "compressed air leaks",
+      "sound imaging",
+      "technology explained",
+      "cool tech",
+      "weird technology",
+      "camera technology",
+      "engineering technology",
+      "microphone array"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "acoustic imaging",
+      "sound camera",
+      "acoustic camera",
+      "see sound",
+      "air leak detector",
+      "ultrasonic camera",
+      "TD2e",
+      "sound visualization",
+      "leak detection",
+      "FOTRIC TD2e",
+      "camera that sees sound",
+      "find air leaks",
+      "compressed air leaks",
+      "sound imaging",
+      "ultrasonic sound"
+    ],
+    "hashtags": [
+      "#AcousticCamera",
+      "#SoundCamera",
+      "#SeeSound",
+      "#Tech",
+      "#Engineering",
+      "#LeakDetection",
+      "#FOTRIC"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "See how the TD2e acoustic imaging camera turns sound into a live image and finds air leaks. This sound camera uses 64 microphones to locate sounds, including frequencies humans cannot hear.\n\nIt can help inspect compressed air systems, vacuum leaks, and unusual mechanical noise. The camera costs around $800 and can capture sound images to a microSD card.",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The FOTRIC TD2e uses 64 MEMS digital microphones, samples at 200 kHz, and lists a 2–100 kHz positioning-frequency range.",
+        "source_title": "FOTRIC TD2e Acoustic Imaging Camera",
+        "source_url": "https://www.fotric.com/product-page/fotric-td2e-acoustic-imaging-camera",
+        "published_or_updated": "No publication or update date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "The TD2e combines its acoustic measurements with a 5MP visible-light camera and displays acoustic images over the visual scene.",
+        "source_title": "FOTRIC TD2e Acoustic Imaging Camera",
+        "source_url": "https://www.fotric.com/product-page/fotric-td2e-acoustic-imaging-camera",
+        "published_or_updated": "No publication or update date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "Acoustic beamforming works by comparing differences in sound arrival time across microphones, shifting the signals to compensate for those delays, summing them, and testing possible directions to create an intensity map.",
+        "source_title": "Using Acoustic Beamforming for Pass-By Noise Source Detection",
+        "source_url": "https://www.ni.com/pdf/app-note/acoustic-beamforming.pdf",
+        "published_or_updated": "No publication date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "The colored image is an estimated sound-source map laid over ordinary camera footage, rather than a direct photograph of a sound wave.",
+        "source_title": "Using Acoustic Beamforming for Pass-By Noise Source Detection",
+        "source_url": "https://www.ni.com/pdf/app-note/acoustic-beamforming.pdf",
+        "published_or_updated": "No publication date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "FOTRIC lists leak detection, loose components, abnormal vibrations, and ultrasonic-source localization as uses for the TD2e.",
+        "source_title": "FOTRIC TD2e Acoustic Imaging Camera",
+        "source_url": "https://www.fotric.com/product-page/fotric-td2e-acoustic-imaging-camera",
+        "published_or_updated": "No publication or update date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "Ultrasonic acoustic imaging is useful for locating compressed-air, gas, and vacuum leaks, as well as mechanical problems that may produce abnormal sound.",
+        "source_title": "Fluke ii905 Acoustic Imager",
+        "source_url": "https://www.fluke.com/en-us/product/industrial-imaging/fluke-ii905",
+        "published_or_updated": "No publication or update date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "Background noise can reduce detection performance because dynamic range determines how well a system distinguishes a source from surrounding noise and measurement artifacts.",
+        "source_title": "Using Acoustic Beamforming for Pass-By Noise Source Detection",
+        "source_url": "https://www.ni.com/pdf/app-note/acoustic-beamforming.pdf",
+        "published_or_updated": "No publication date shown; accessed November 30, 2026"
+      },
+      {
+        "claim": "Frequency selection and noise-reduction processing can help isolate a leak or other source, but the result remains dependent on the acoustic environment.",
+        "source_title": "Fluke ii915, ii905, and ii500 Acoustic Imagers",
+        "source_url": "https://media.fluke.com/c4ec74aa-7662-48f5-9dec-b19a017e8649_original%20file.pdf",
+        "published_or_updated": "Published approximately 2024; accessed November 30, 2026"
+      }
+    ],
+    "platform_demand": {
+      "query": "how acoustic imaging cameras use microphone arrays to visualize sound leaks",
+      "score": 62.2,
+      "verdict": "pass",
+      "recent_videos": 1,
+      "median_views_per_day": 84232.79999999999,
+      "top_views_per_day": 84232.79999999999,
+      "market_coverage": 1,
+      "title_query_overlap": 1.0,
+      "measured_at": "2026-11-30T06:24:27.303627+00:00",
+      "signal_type": "youtube-breakout-v1"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -15.86,
+      "true_peak_dbtp": -1.88,
+      "loudness_range": 2.1
+    },
+    "editorial": {
+      "beats": 33,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-11-30T07:38:47.956271+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-shorts-mon-wed-fri",
+    "look3d": "glass",
+    "kit": "crimson"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-short-2026-11-30",
+    "created_at": "2026-11-30T07:38:53.652232+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-11-30T11:00:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "7828883b66df0c13b84a3a5aadbf11fe747ab081b64e7fd1d2a4c82aba8dae3e",
+        "bytes": 20898804
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "50f3901638dec8594b16dea513afe7200bee3e68abdced5e4d586acbfdf8304c",
+        "bytes": 198125
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "de4506602a559ef6c83ffae54161c4c1724383007a45b510ae7604b923a2011d",
+        "bytes": 2350
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "10bff09b77069852063146b096dd62801be6c634c81f0cc66add6e2a7256b6dd",
+        "bytes": 2425
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "d12b3f7997ea67c279fed39ee61958675ea0d227904696b6a4634d8bc658826d",
+        "bytes": 751
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "ec38271e58393a72d24da5e9a386edc069320ae2c0cf2390d14228b285650ee7",
+        "bytes": 4224
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "0859cfae78de07a3ae05eb0c89f521349894eb9790952e0882ebce5a1febee34",
+        "bytes": 423
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "616796868cb43f532b1292f35577c2a40692f6073d4ee9d85ab79b361bf3589f",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "trend-candidates",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 32876.0,
+      "cached_input_units": 0.0,
+      "output_units": 2908.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.010065,
+      "created_at": "2026-11-30T06:24:26.622331+00:00"
+    },
+    {
+      "stage": "trend-candidates-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-11-30T06:24:26.624412+00:00"
+    },
+    {
+      "stage": "research",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 24577.0,
+      "cached_input_units": 0.0,
+      "output_units": 1844.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007128,
+      "created_at": "2026-11-30T06:24:55.558722+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-11-30T06:24:55.563739+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1353.0,
+      "cached_input_units": 0.0,
+      "output_units": 5961.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007424,
+      "created_at": "2026-11-30T06:25:54.079703+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 763.0,
+      "cached_input_units": 0.0,
+      "output_units": 369.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000595,
+      "created_at": "2026-11-30T06:25:58.256901+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 633.0,
+      "cached_input_units": 0.0,
+      "output_units": 851.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001148,
+      "created_at": "2026-11-30T06:26:10.524822+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1353.0,
+      "cached_input_units": 0.0,
+      "output_units": 5961.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007424,
+      "created_at": "2026-11-30T06:26:10.527582+00:00"
+    },
+    {
+      "stage": "script-edit-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 635.0,
+      "cached_input_units": 0.0,
+      "output_units": 1236.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00161,
+      "created_at": "2026-11-30T06:43:18.563319+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 1068,
+      "cost_usd": 0.2136,
+      "created_at": "2026-11-30T06:43:32.219005+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 11824.0,
+      "cached_input_units": 0.0,
+      "output_units": 8796.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01292,
+      "created_at": "2026-11-30T06:46:10.267378+00:00"
+    },
+    {
+      "stage": "guide",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 889.0,
+      "cached_input_units": 0.0,
+      "output_units": 633.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000937,
+      "created_at": "2026-11-30T07:38:20.864335+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 9495.0,
+      "cached_input_units": 0.0,
+      "output_units": 614.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002636,
+      "created_at": "2026-11-30T07:38:21.371477+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 481.0,
+      "cached_input_units": 0.0,
+      "output_units": 206.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000343,
+      "created_at": "2026-11-30T07:38:30.348281+00:00"
+    }
+  ],
+  "recorded_at": "2026-11-30T07:38:56.216038+00:00"
+}
