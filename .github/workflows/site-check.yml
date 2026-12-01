@@ -1,0 +1,13 @@
+name: Site check (the live free library)
+on:
+  workflow_dispatch: {}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          for u in /free /free/ "/free/block?id=glass-laptop" /free/blocks.json /free/kit/player.js /free/kit/three.module.js /free/kit/g3d/glass3d.js /free/kit/hero/padlock.glb /free/golide-3d-blocks.zip /; do
+            echo "$u $(curl -s -o /tmp/o -w '%{http_code} %{content_type} %{size_download}' "https://marketplace.golidee.com$u")"
+          done
+          curl -s https://marketplace.golidee.com/free | grep -o "<h1>[^<]*</h1>"
+          curl -s https://marketplace.golidee.com/ | grep -o "The 3D blocks from our videos, free." | head -1
