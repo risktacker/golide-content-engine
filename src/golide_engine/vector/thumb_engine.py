@@ -881,7 +881,9 @@ def _logos(n):
 DESIGNS = [
     Design("desk_wall", "Goli at a white desk typing, two real page screenshots curving away behind him on both sides, "
            "two-colour title across the top. For tools, apps, websites, tutorials (like Brendan Jowett 'UI LIBRARIES').",
-           lambda s: len(s.shots) >= 2, h_desk_wall),
+           # owner 2026-12-01 ("Goli small, empty space and two screenshots: it gives us nothing; the ones that work have
+           # the main character big and big words"): retired, never picked again
+           lambda s: False, h_desk_wall),
     Design("side_course", "Big stacked two-line words and glass logo tiles on one side, Goli thinking on the other with a real "
            "page tilted behind him. For courses, guides, explainers of a product (like 'App Course').",
            lambda s: bool(s.shots) and bool(s.icons), h_side_course),
@@ -936,7 +938,9 @@ def direct(text, s: Story, model_url: str, model_title: str, choices: list[Desig
         "You art-direct a YouTube thumbnail for a tech channel whose host is a mascot (Goli, a pangolin). "
         "Look at the thumbnail of the video ours is modelled on (if given) and the story, then rank the designs "
         "below from best to worst fit: the closest in idea and composition to the model thumbnail first, then by "
-        "what the story is about. Use only designs from the list. Also give the mood of the story, and Goli's "
+        "what the story is about. The owner's rule (2026-12-01): designs where Goli is BIG and the words are BIG win "
+        "(like 'CLAUDE SHIPS / DESKTOP APPS' with two logos); never rank a design where Goli is small among "
+        "screenshots above one where he is big. Use only designs from the list. Also give the mood of the story, and Goli's "
         "reaction and gesture that fit THIS title the way a human host would react on the thumbnail (an expose of a hidden "
         "cost: a knowing smug look pointing at the thing; a disaster: scared; a record or huge number: astonished; a "
         "free or winning thing: excited thumbs up; a question: thinking).",
