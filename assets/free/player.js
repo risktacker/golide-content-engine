@@ -6,7 +6,7 @@ export async function play(canvas, block, opts = {}) {
   const overlay = opts.overlay;
   if (overlay) { overlay.setAttribute('viewBox', `0 0 ${canvas.width} ${canvas.height}`); }
   const loop = opts.loop || 6, at = 1.0;
-  const m = Math.round(canvas.width * 0.07), safe = [m, m, m, m];     // labels stay inside the card
+  const m = Math.round(canvas.width * 0.11), safe = [m, m, m, m];     // labels stay inside the card
   const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
   let draw;
   if (block.group === 'glass') {
