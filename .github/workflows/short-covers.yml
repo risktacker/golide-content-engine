@@ -22,6 +22,7 @@ jobs:
         env:
           GOLIDE_ENABLE_PAID_PRODUCTION: "1"
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GOLIDE_SMTP_USER: ${{ secrets.GOLIDE_SMTP_USER }}
           GOLIDE_SMTP_APP_PASSWORD: ${{ secrets.GOLIDE_SMTP_APP_PASSWORD }}
           GOLIDE_NOTIFY_EMAIL: ${{ secrets.GOLIDE_NOTIFY_EMAIL }}

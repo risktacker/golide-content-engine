@@ -321,6 +321,16 @@ class OpenAICaptionProvider:
         self.model = model
 
     def transcribe_words(self, audio: Path, prompt: str = "") -> ProviderOutput:
+        """2026-12-01 (owner: OpenAI stops on 12 December): when OpenAI cannot answer, the words and their times are
+        read on the machine itself with Whisper (faster-whisper, free), the same shape out."""
+        try:
+            return self._openai_words(audio, prompt)
+        except Exception as error:  # noqa: BLE001
+            import json
+            print(json.dumps({"status": "captions_fallback", "to": "local whisper", "error": str(error)[:160]}))
+            return local_words(audio, prompt)
+
+    def _openai_words(self, audio: Path, prompt: str = "") -> ProviderOutput:
         # The prompt teaches the transcriber how to spell names it would otherwise
         # guess (GOLIDE, product and company names from the script).
         extra = {"prompt": prompt[:900]} if prompt.strip() else {}
@@ -343,3 +353,22 @@ class OpenAICaptionProvider:
             for item in response.words
         ]
         return ProviderOutput(words, getattr(response, "id", None))
+
+
+def local_words(audio: Path, prompt: str = "") -> ProviderOutput:
+    """Word timings from faster-whisper on the render machine (CPU, int8; installed on first use)."""
+    import subprocess
+    import sys
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "faster-whisper>=1.0"], check=True)
+        from faster_whisper import WhisperModel
+    model = WhisperModel("small.en", device="cpu", compute_type="int8")
+    segments, _info = model.transcribe(str(audio), word_timestamps=True, initial_prompt=(prompt[:900] or None),
+                                       vad_filter=False, beam_size=5)
+    words = [{"word": w.word.strip(), "start": float(w.start), "end": float(w.end)}
+             for seg in segments for w in (seg.words or []) if w.word.strip()]
+    if not words:
+        raise RuntimeError("local whisper heard no words")
+    return ProviderOutput(words, None)

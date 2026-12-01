@@ -194,6 +194,7 @@ jobs:
         if: steps.automation.outputs.enabled == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}   # starts the 3D Short render machines (shorts3d-render.yml)
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}

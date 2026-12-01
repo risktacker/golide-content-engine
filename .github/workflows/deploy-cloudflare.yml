@@ -54,3 +54,4 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           # 2026-10-31: inbox triage labels each message with the cheap text model.
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

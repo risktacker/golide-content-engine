@@ -22,6 +22,51 @@ def _cut_off(response) -> bool:
     return reason in (None, "max_output_tokens")
 
 
+def _fallback_due(error: Exception) -> bool:
+    """OpenAI cannot answer for a reason that will not pass by retrying: no credit left (insufficient_quota), billing,
+    a rejected or missing key, the service down. Then the call goes to Anthropic (owner 2026-12-01)."""
+    text = f"{type(error).__name__} {error}".lower()
+    return any(k in text for k in ("insufficient_quota", "quota", "billing", "credit", "authentication", "api key",
+                                   "not configured", "permission", "401", "402", "403", "429", "500", "502", "503",
+                                   "overloaded", "unavailable", "connection"))
+
+
+def _prefer_anthropic() -> bool:
+    """config/providers.json text.prefer = "anthropic" puts Anthropic first (from 12 December, owner 2026-12-01)."""
+    try:
+        from pathlib import Path
+        cfg = json.loads((Path(__file__).resolve().parents[3] / "config" / "providers.json").read_text())
+        return str(cfg.get("text", {}).get("prefer", "openai")) == "anthropic"
+    except (OSError, ValueError):
+        return False
+
+
+def _anthropic_model() -> str:
+    try:
+        from pathlib import Path
+        cfg = json.loads((Path(__file__).resolve().parents[3] / "config" / "providers.json").read_text())
+        return str(cfg.get("text", {}).get("fallback_model") or "")
+    except (OSError, ValueError):
+        return ""
+
+
+def _with_fallback(openai_call, anthropic_call):
+    from . import anthropic_text
+    if _prefer_anthropic() and anthropic_text.available():
+        try:
+            return anthropic_call(anthropic_text.AnthropicTextProvider(_anthropic_model()))
+        except Exception as error:  # noqa: BLE001 - OpenAI is still there behind it
+            print(json.dumps({"status": "text_fallback", "from": "anthropic", "to": "openai", "error": str(error)[:200]}))
+            return openai_call()
+    try:
+        return openai_call()
+    except Exception as error:  # noqa: BLE001
+        if not (_fallback_due(error) and anthropic_text.available()):
+            raise
+        print(json.dumps({"status": "text_fallback", "from": "openai", "to": "anthropic", "error": str(error)[:200]}))
+        return anthropic_call(anthropic_text.AnthropicTextProvider(_anthropic_model()))
+
+
 def _create(kwargs: dict, grow: bool = True):
     """One Responses call; a cut-off answer is retried with double the output budget (unless grow=False: a call with a
     hard cost cap, owner 2026-11-22 "I ain't paying for retries")."""
@@ -50,9 +95,12 @@ class OpenAITextProvider:
         }
         if web_search:
             kwargs["tools"] = [{"type": "web_search"}]
-        response = _create(kwargs)
-        input_tokens, cached, output_tokens = usage_from_response(response)
-        return ProviderOutput(response.output_text, response.id, input_tokens, cached, output_tokens)
+
+        def openai_call():
+            response = _create(kwargs)
+            input_tokens, cached, output_tokens = usage_from_response(response)
+            return ProviderOutput(response.output_text, response.id, input_tokens, cached, output_tokens)
+        return _with_fallback(openai_call, lambda a: a.run(instructions, content, web_search, max_output_tokens))
 
     def generate_json(self, instructions: str, content: str, schema: dict, web_search: bool = False,
                       max_output_tokens: int = 12000, reasoning_effort: str | None = None,
@@ -72,9 +120,13 @@ class OpenAITextProvider:
         }
         if web_search:
             kwargs["tools"] = [{"type": "web_search"}]
-        response = _create(kwargs, grow)
-        input_tokens, cached, output_tokens = usage_from_response(response)
-        return ProviderOutput(json.loads(response.output_text), response.id, input_tokens, cached, output_tokens)
+
+        def openai_call():
+            response = _create(kwargs, grow)
+            input_tokens, cached, output_tokens = usage_from_response(response)
+            return ProviderOutput(json.loads(response.output_text), response.id, input_tokens, cached, output_tokens)
+        return _with_fallback(openai_call, lambda a: a.generate_json(instructions, content, schema, web_search,
+                                                                    max_output_tokens, images=images))
 
     def research(self, brief: str) -> ProviderOutput:
         return self._run(

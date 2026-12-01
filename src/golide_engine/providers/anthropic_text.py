@@ -1,0 +1,102 @@
+"""Anthropic as the fallback text model (owner 2026-12-01: "if usage is done in OpenAI, it has to try Anthropic
+instead of failing"; from 12 December Anthropic becomes the first choice). The same calls as OpenAITextProvider:
+plain text, a JSON answer in a strict schema (a forced tool whose input is the schema), web search, images.
+Plain HTTPS, no extra package; key in ANTHROPIC_API_KEY."""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import urllib.error
+import urllib.request
+
+from .base import ProviderOutput
+
+API = "https://api.anthropic.com/v1/messages"
+DEFAULT_MODEL = "claude-sonnet-5-5"
+MAX_TOKENS_CAP = 32000
+
+
+def available() -> bool:
+    return bool(os.getenv("ANTHROPIC_API_KEY"))
+
+
+def _post(body: dict) -> dict:
+    key = os.getenv("ANTHROPIC_API_KEY")
+    if not key:
+        raise RuntimeError("ANTHROPIC_API_KEY is not configured")
+    req = urllib.request.Request(API, data=json.dumps(body).encode(), method="POST", headers={
+        "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"anthropic {e.code}: {e.read().decode()[:400]}") from None
+
+
+def _image(url: str) -> dict:
+    if url.startswith("data:"):
+        head, data = url.split(",", 1)
+        return {"type": "image", "source": {"type": "base64", "media_type": head[5:].split(";")[0], "data": data}}
+    return {"type": "image", "source": {"type": "url", "url": url}}
+
+
+def _usage(resp: dict) -> tuple[int, int, int]:
+    u = resp.get("usage") or {}
+    return int(u.get("input_tokens", 0)), int(u.get("cache_read_input_tokens", 0) or 0), int(u.get("output_tokens", 0))
+
+
+class AnthropicTextProvider:
+    def __init__(self, model: str = DEFAULT_MODEL):
+        self.model = model or DEFAULT_MODEL
+
+    def _content(self, content, images=None):
+        if isinstance(content, list):         # an OpenAI-style input list: its text and images
+            parts = []
+            for msg in content:
+                for c in msg.get("content", []):
+                    if c.get("type") == "input_text":
+                        parts.append({"type": "text", "text": c["text"]})
+                    elif c.get("type") == "input_image":
+                        parts.append(_image(c["image_url"]))
+            return parts
+        return [{"type": "text", "text": str(content)}] + [_image(u) for u in (images or [])]
+
+    def run(self, instructions: str, content, web_search: bool = False, max_output_tokens: int = 12000) -> ProviderOutput:
+        body = {"model": self.model, "max_tokens": min(MAX_TOKENS_CAP, max(1024, max_output_tokens)), "system": instructions,
+                "messages": [{"role": "user", "content": self._content(content)}]}
+        if web_search:
+            body["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 8}]
+        resp = _post(body)
+        text = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
+        i, c, o = _usage(resp)
+        return ProviderOutput(text, resp.get("id"), i, c, o, {"provider": "anthropic", "model": self.model})
+
+    def generate_json(self, instructions: str, content, schema: dict, web_search: bool = False,
+                      max_output_tokens: int = 12000, images: list[str] | None = None) -> ProviderOutput:
+        tool = {"name": "golide_output", "description": "Return the answer in exactly this structure.", "input_schema": schema}
+        msgs = [{"role": "user", "content": self._content(content, images)}]
+        mx = min(MAX_TOKENS_CAP, max(2048, max_output_tokens))
+        total = [0, 0, 0]
+        last_id = None
+        for attempt in range(3):
+            body = {"model": self.model, "max_tokens": mx, "system": instructions + "\n\nGive the final answer by calling "
+                    "the golide_output tool once.", "messages": msgs, "tools": [tool]}
+            if web_search and attempt == 0:          # search first, then answer in the schema
+                body["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 8}, tool]
+                body["tool_choice"] = {"type": "auto"}
+            else:
+                body["tool_choice"] = {"type": "tool", "name": "golide_output"}
+            resp = _post(body)
+            last_id = resp.get("id")
+            for k, v in enumerate(_usage(resp)):
+                total[k] += v
+            for b in resp.get("content", []):
+                if b.get("type") == "tool_use" and b.get("name") == "golide_output":
+                    return ProviderOutput(b.get("input"), last_id, *total, {"provider": "anthropic", "model": self.model})
+            if resp.get("stop_reason") == "max_tokens":
+                mx = min(MAX_TOKENS_CAP, mx * 2)
+            # keep what it found (search results stay in the conversation) and ask for the answer itself
+            msgs = msgs + [{"role": "assistant", "content": resp.get("content") or [{"type": "text", "text": "..."}]},
+                           {"role": "user", "content": [{"type": "text", "text": "Now give the final answer with the golide_output tool."}]}]
+        raise RuntimeError("anthropic returned no structured answer")

@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 30
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       GOLIDE_ENABLE_PAID_PRODUCTION: "1"
       GOLIDE_STATIC_OPENAI_MONTHLY_CAP_USD: "3.50"
       GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"

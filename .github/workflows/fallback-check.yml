@@ -1,0 +1,19 @@
+name: Fallback check (captions without OpenAI)
+on:
+  workflow_dispatch: {}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y espeak-ng ffmpeg >/dev/null
+      - run: pip install -q -e "$GITHUB_WORKSPACE"
+      - run: |
+          espeak-ng -w /tmp/s.wav "The new model reads sixty four microphones and finds where every sound comes from."
+          python3 -c "
+          from pathlib import Path
+          from golide_engine.providers.openai_media import OpenAICaptionProvider
+          out = OpenAICaptionProvider().transcribe_words(Path('/tmp/s.wav'))
+          print('WORDS', len(out.value), out.value[:6])"
