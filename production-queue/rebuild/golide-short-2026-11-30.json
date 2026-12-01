@@ -2,9 +2,9 @@
   "production_id": "golide-short-2026-11-30",
   "previous": null,
   "status": "awaiting_approval",
-  "media_ref": "r2://temp/2026/12/01/c2b57c4ec71a4e97bb0c3e14c366a16f-golide-short-2026-11-30-rebuild.mp4",
-  "built_at": "2026-12-01T05:15:04.150952+00:00",
-  "preview_expires_at": "2026-12-03T05:15:04.150961+00:00",
+  "media_ref": "r2://temp/2026/12/01/3c159fe56f524aecb1b283ee5b11d60b-golide-short-2026-11-30-rebuild.mp4",
+  "built_at": "2026-12-01T06:23:31.463096+00:00",
+  "preview_expires_at": "2026-12-03T06:23:31.463107+00:00",
   "redone_stages": [
     "render-edit-v1",
     "doctor-v1",
