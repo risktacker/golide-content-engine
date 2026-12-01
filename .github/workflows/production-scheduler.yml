@@ -215,6 +215,15 @@ jobs:
             echo "::error title=golide automation-run failed::$(cat engine-error.txt)"
             exit 1
           fi
+      # owner 2026-12-01: the engine's pick ("Engine's pick" card) must be on every slot waiting for his link; the
+      # morning-pick schedule is delayed for hours by GitHub (it ran at 17:00-20:00 UTC, after the slots had gone), so
+      # every scheduler run also fills the pick right after it opens the day's slots
+      - name: Engine's pick on the slots waiting for a link
+        if: steps.automation.outputs.enabled == 'true' && always()
+        continue-on-error: true
+        env:
+          GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+        run: python -m golide_engine.orchestration.pick
       - name: Publish due social posts (long videos to Facebook and LinkedIn)
         if: steps.automation.outputs.enabled == 'true' && always()
         continue-on-error: true

@@ -153,7 +153,8 @@
   function startSplash() {
     var canvas = document.getElementById("splash-canvas");
     if (!canvas || reduce) return;
-    splashField = new Field(canvas, { loop: true, scale: 0.22 });
+    // one gather, then the mark holds (owner 2026-12-01: "let the loader just load once and it opens")
+    splashField = new Field(canvas, { loop: false, scale: 0.22 });
   }
 
   // Close once the app has its data, at a moment the mark is fully formed,
@@ -166,9 +167,8 @@
       setTimeout(function () { if (splashField) splashField.stop(true); splash.remove(); }, 600);
     }
     if (!splashField) { setTimeout(close, 300); return; }
-    var elapsed = (performance.now() - splashStarted) / 1000, inCycle = elapsed % CYCLE;
-    if (elapsed >= GATHER + SETTLE && inCycle >= GATHER + SETTLE && inCycle < GATHER + SETTLE + HOLD) close();
-    else splashField.onHold = function () { setTimeout(close, 450); };
+    var elapsed = (performance.now() - splashStarted) / 1000, formed = GATHER + SETTLE + 0.25;
+    setTimeout(close, Math.max(0, (formed - elapsed) * 1000));
   }
 
   var heroField = null;
@@ -196,5 +196,5 @@
   function go() { if (!started) { started = true; startSplash(); } }
   fontReady.then(go, go);
   setTimeout(go, 400);
-  setTimeout(finishSplash, 9000); // never trap the page behind the splash
+  setTimeout(finishSplash, 3000); // the site opens after one gather even if its data is still coming
 })();
