@@ -58,3 +58,5 @@ onboarding  # seen in your recording
 github  # seen in the research sources
 jcode  # seen in your recording and the research sources
 jehuang  # seen in the research sources
+intro  # seen in your recording
+stickman  # seen in your recording

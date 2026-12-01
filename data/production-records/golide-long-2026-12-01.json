@@ -1,0 +1,484 @@
+{
+  "production_id": "golide-long-2026-12-01",
+  "youtube_video_id": "5Qzx2lgvnn4",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "5Qzx2lgvnn4",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-01T18:52:56.640230+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "How a Faceless Channel Makes $120/Day (Built in 2 Hours with AI)",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-01T17:30:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-long-tue-thu-sat\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "I'm sure you've heard many times that people are\nmaking thousands of dollars from faceless YouTube channels.\nAnd you've always wondered, is it really that simple?\nA couple of weeks ago, a creator set himself exactly that challenge:\nstart a brand new YouTube channel and make at least $100 a day.\nHe reports that he hit $120 a day,\nand that he started earning from the very first upload.\nToday, we'll follow exactly how he did it, from picking a niche,\nto writing scripts, generating content, and all the way to the first dollar.\nLook at the first hours after a video goes live.\nThe activity is low.\n1000 views, maybe a couple of 1000.\nThat tells you the views don't depend on how big your audience is.\nWhat matters first is the quality of what you publish.\nAnd that's even more true for faceless channels.\nHe says long videos for a US audience pay around $5 per 1,000 views,\nand some niches go above $10.\nThat number moves with the niche, the audience and the season,\nso treat it as a rough guide, not a promise.\nIn his video,\nhe shows a channel that made over $31,000 from just 26 uploads,\nand another that made $65,487 from 39.\nBefore you get excited, 2 things.\nYouTube only pays you after 1,000 subscribers and 4,000 watch hours in a year,\nor 10 million Shorts views in 90 days, and then a review.\nAnd AI is a production tool, not a paycheck.\nGeneric, repetitive videos get rejected.\nNow, the niche is the most important decision for your channel.\nPick right, and you can pull hundreds of millions of views.\nThis is Alan Becker, the biggest stickman animation channel on YouTube.\nAround 34 million subscribers.\nOver the past year, he put out only 8 videos,\nand every one of them passed 10 million views.\nSo our niche today is stickman animated videos.\nThe tool is Higgsfield.\nGo to the Higgsfield website, open the MCP page and copy the link.\nThen in Claude, click Customize, add a custom connector, paste the link,\nand name it Higgsfield.\nYou need a paid Higgsfield plan for this.\nGo to the channel's videos, sort by popular,\nand take a screenshot of the top rows.\nDrop that screenshot into Claude and ask what these top videos have in common.\nIn that same chat,\nask for a list of long video ideas\nbuilt on what already worked for this channel.\nHe went with this one:\na stickman escapes from a mad scientist with a laser gun.\nYou only want ideas built on a proven pattern.\nThen ask Claude to write the full narrated script for that idea.\nNow look at how the stickman videos that take off open.\nSomething goes wrong in the first 10 seconds.\nNot after an intro, not after a logo.\nRight away.\nThey never play out in a straight line.\nEvery time the character is about to win, something new goes wrong,\nand the biggest moment is saved for last.\nSo tell Claude: write an 8 to 10 minute narrated script.\nStart with a problem in the first 10 seconds,\nend each chapter on a cliffhanger, save the biggest moment for the end,\nand add sound effect cues for key actions.\nAn 8 to 10 minute video needs around 100 scenes,\nand each animated clip runs about 5 seconds.\nThat's too much for a chat, so for production we switch to Claude Code.\nFirst, create your main character in Claude Code,\nso the reference sheet stays inside your project folder.\nThen, using that locked character sheet and your narrator voice,\ngenerate the first frame of each scene, the voice over and the sound effects.\nWhen chapter one looks good, type \"looks good, do the rest\",\nand let it run through all 100 scenes.\nThat takes 20 to 30 minutes.\nFor packaging, look at the thumbnails on the big channels.\nThey stay clean in one format: one character, one object, almost no text.\nThen post 2 to 3 videos every single week.\nYou have to be insanely consistent.\nAs for the money,\nhe reports that his first video took off on November 6,\nthe channel met the monetization requirements in 6 days, and daily revenue reached $120.\nDo what he showed you.\nResearch and script in Claude, make your character, animation,\nvoice and sound in Claude Code with Higgsfield,\nand post every week no matter what.\nA few weeks from now, a monetized channel earning real money is completely possible.\nFollow us for more.\nAnd the 3D blocks you just saw are free on our website, golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "The supplied video, published November 30, 2026, presents Sanji Nai-Chien’s claimed experiment: building a faceless YouTube channel with AI in roughly two hours and reaching about $120 per day. The public revenue screenshots and the unnamed channel cannot be independently verified, so they should be framed as the creator’s claims rather than established facts. The verifiable parts of the story are YouTube’s monetization requirements, its treatment of AI-generated and repetitive content, the definition of RPM, and the current public scale of Alan Becker’s channel.",
+    "claims": [
+      {
+        "claim": "Sanji Nai-Chien’s video is titled “How a Faceless Channel Makes $120/Day (Built in 2 Hours with AI)” and was published on November 30, 2026. The video claims that a newly launched faceless channel reached approximately $120 per day and earned revenue shortly after its first upload. The revenue result and the channel’s identity are not independently verifiable from public sources, so they should be presented as the creator’s own report, not as a confirmed industry result.",
+        "source_title": "How a Faceless Channel Makes $120/Day (Built in 2 Hours with AI)",
+        "source_url": "https://www.youtube.com/watch?v=q_xzWupunSY",
+        "published_or_updated": "November 30, 2026"
+      },
+      {
+        "claim": "YouTube ad revenue is not automatically available to every new channel. For advertising and YouTube Premium revenue sharing, YouTube currently lists a requirement of 1,000 subscribers plus either 4,000 qualified public watch hours in the previous 12 months or 10 million qualified public Shorts views in the previous 90 days, followed by channel review.",
+        "source_title": "YouTube Partner Program overview & eligibility",
+        "source_url": "https://support.google.com/youtube/answer/72851",
+        "published_or_updated": "Updated 2026"
+      },
+      {
+        "claim": "YouTube defines RPM as the creator’s revenue per 1,000 video views after YouTube’s revenue share. RPM can include advertising, YouTube Premium, memberships, Super Chat and Super Stickers, and includes views that were not monetized. Therefore, a claimed RPM such as $5 is not a universal payout rate and cannot by itself prove a channel’s earnings.",
+        "source_title": "Understand ad revenue analytics",
+        "source_url": "https://support.google.com/youtube/answer/9314357",
+        "published_or_updated": "Updated 2026"
+      },
+      {
+        "claim": "YouTube’s monetization policy does not ban AI assistance by itself, but it can reject channels whose videos are mass-produced, generic, repetitive or built from unoriginal templates. YouTube specifically identifies AI-generated content that appears mass-produced without the creator’s original insight or perspective as potentially ineligible for monetization.",
+        "source_title": "YouTube channel monetization policies",
+        "source_url": "https://support.google.com/youtube/answer/1311392",
+        "published_or_updated": "July 15, 2025 policy clarification; page updated 2026"
+      },
+      {
+        "claim": "YouTube’s official creator guidance says AI tools may be used to enhance storytelling, but creators remain responsible for producing original content and disclosing realistic altered or synthetic content when required. This supports describing AI as a production tool, not as a guarantee of monetization or income.",
+        "source_title": "Response to creator questions about YPP policies",
+        "source_url": "https://support.google.com/youtube/thread/356734251/response-to-creator-questions-about-ypp-policies-july-2025",
+        "published_or_updated": "July 10, 2025; edited July 28, 2025"
+      },
+      {
+        "claim": "Alan Becker’s official YouTube channel is a real example of a large-scale stick-figure animation channel. The public channel page identifies Alan Becker as the creator of animations about stick figures living on a computer desktop and showed approximately 34.5 million subscribers and 272 videos when crawled in late November 2026. These figures establish the channel’s scale, but they do not prove that a new channel can reproduce its performance.",
+        "source_title": "Alan Becker - YouTube",
+        "source_url": "https://www.youtube.com/channel/UCbKWv2x9t6u8yZoB3KcPtnw",
+        "published_or_updated": "Crawled December 1, 2026"
+      },
+      {
+        "claim": "A recent public listing for Alan Becker reported approximately 34.5 million subscribers, 10.16 billion total views and 271 videos as of November 23, 2026. The same listing estimated about 147.87 million views during the preceding 28 days, but its revenue figures are third-party estimates rather than disclosed YouTube earnings.",
+        "source_title": "Alan Becker YouTube Stats: Subscriber Count, Views & Earnings",
+        "source_url": "https://vidiq.com/youtube-stats/channel/%40alanbecker/",
+        "published_or_updated": "November 23, 2026"
+      },
+      {
+        "claim": "The claim that YouTube automation is currently at its lowest search interest in four years could not be independently verified from a directly accessible Google Trends result. Google explains that Trends measures relative search interest on a normalized 0–100 scale, so any script using the claim should show the exact query, geography, search type and date range rather than present it as a general fact.",
+        "source_title": "Google Trends: See what’s trending across Google Search, Google News and YouTube",
+        "source_url": "https://newsinitiative.withgoogle.com/resources/trainings/google-trends-lesson/",
+        "published_or_updated": "Updated December 1, 2026"
+      }
+    ],
+    "core_fact": {
+      "fact": "On November 30, 2026, Sanji Nai-Chien published a YouTube video titled “How a Faceless Channel Makes $120/Day (Built in 2 Hours with AI),” presenting a claimed experiment in which a new AI-assisted faceless channel reached approximately $120 per day. The public revenue result and channel identity are not independently verifiable from the available sources.",
+      "source_url": "https://www.youtube.com/watch?v=q_xzWupunSY",
+      "published_or_updated": "November 30, 2026",
+      "verified": true
+    }
+  },
+  "metadata": {
+    "title": "How a Faceless Stickman Channel Makes $120/Day with AI",
+    "description": "See how to build a faceless YouTube channel with AI using Claude and Higgsfield—and how one stickman channel reportedly reached $120 a day.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nThis video follows the full workflow: finding a proven stickman animation niche, studying Alan Becker’s most popular videos, writing a high-retention script, and turning it into animated scenes with AI. You’ll see how Claude helps with research and storytelling while Higgsfield handles character images, animation, voiceover, sound effects, and production.\n\nThe video also explains YouTube monetization requirements, why generic AI videos can fail, how to create stronger thumbnails, and why consistent uploads matter more than simply posting dozens of automated videos.\n\n#FacelessChannel #YouTubeAutomation #MakeMoneyOnline #AIAnimation #StickmanAnimation #AlanBecker #ClaudeAI #HiggsfieldAI\n\nMusic: Crimson Fly by Huma-Huma",
+    "tags": [
+      "faceless youtube channel",
+      "how to make money online",
+      "revenue vs profit",
+      "side hustles",
+      "passive income",
+      "make money online",
+      "faceless channels",
+      "ways to make money online",
+      "faceless channel ideas",
+      "best ways to make money",
+      "passive income for beginners",
+      "how to earn money",
+      "stickman animation",
+      "Alan Becker",
+      "AI animation",
+      "Claude AI",
+      "Higgsfield AI",
+      "youtube automation",
+      "AI youtube channel",
+      "make money with AI",
+      "youtube monetization",
+      "AI video creation"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": true,
+    "chapters": [],
+    "keywords": [
+      "faceless youtube channel",
+      "make money with AI",
+      "youtube automation",
+      "AI youtube channel",
+      "faceless channel ideas",
+      "stickman animation",
+      "Alan Becker",
+      "Claude AI",
+      "Higgsfield AI",
+      "AI animation",
+      "youtube monetization",
+      "make money online",
+      "passive income",
+      "AI video creation",
+      "stick figure animation"
+    ],
+    "hashtags": [
+      "#FacelessChannel",
+      "#YouTubeAutomation",
+      "#MakeMoneyOnline",
+      "#AIAnimation",
+      "#StickmanAnimation",
+      "#AlanBecker",
+      "#ClaudeAI",
+      "#HiggsfieldAI"
+    ],
+    "format": "long",
+    "title_description_language": "en",
+    "seo_body": "See how to build a faceless YouTube channel with AI using Claude and Higgsfield—and how one stickman channel reportedly reached $120 a day.\n\nThis video follows the full workflow: finding a proven stickman animation niche, studying Alan Becker’s most popular videos, writing a high-retention script, and turning it into animated scenes with AI. You’ll see how Claude helps with research and storytelling while Higgsfield handles character images, animation, voiceover, sound effects, and production.\n\nThe video also explains YouTube monetization requirements, why generic AI videos can fail, how to create stronger thumbnails, and why consistent uploads matter more than simply posting dozens of automated videos.",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "Sanji Nai-Chien’s video is titled “How a Faceless Channel Makes $120/Day (Built in 2 Hours with AI)” and was published on November 30, 2026. The video claims that a newly launched faceless channel reached approximately $120 per day and earned revenue shortly after its first upload. The revenue result and the channel’s identity are not independently verifiable from public sources, so they should be presented as the creator’s own report, not as a confirmed industry result.",
+        "source_title": "How a Faceless Channel Makes $120/Day (Built in 2 Hours with AI)",
+        "source_url": "https://www.youtube.com/watch?v=q_xzWupunSY",
+        "published_or_updated": "November 30, 2026"
+      },
+      {
+        "claim": "YouTube ad revenue is not automatically available to every new channel. For advertising and YouTube Premium revenue sharing, YouTube currently lists a requirement of 1,000 subscribers plus either 4,000 qualified public watch hours in the previous 12 months or 10 million qualified public Shorts views in the previous 90 days, followed by channel review.",
+        "source_title": "YouTube Partner Program overview & eligibility",
+        "source_url": "https://support.google.com/youtube/answer/72851",
+        "published_or_updated": "Updated 2026"
+      },
+      {
+        "claim": "YouTube defines RPM as the creator’s revenue per 1,000 video views after YouTube’s revenue share. RPM can include advertising, YouTube Premium, memberships, Super Chat and Super Stickers, and includes views that were not monetized. Therefore, a claimed RPM such as $5 is not a universal payout rate and cannot by itself prove a channel’s earnings.",
+        "source_title": "Understand ad revenue analytics",
+        "source_url": "https://support.google.com/youtube/answer/9314357",
+        "published_or_updated": "Updated 2026"
+      },
+      {
+        "claim": "YouTube’s monetization policy does not ban AI assistance by itself, but it can reject channels whose videos are mass-produced, generic, repetitive or built from unoriginal templates. YouTube specifically identifies AI-generated content that appears mass-produced without the creator’s original insight or perspective as potentially ineligible for monetization.",
+        "source_title": "YouTube channel monetization policies",
+        "source_url": "https://support.google.com/youtube/answer/1311392",
+        "published_or_updated": "July 15, 2025 policy clarification; page updated 2026"
+      },
+      {
+        "claim": "YouTube’s official creator guidance says AI tools may be used to enhance storytelling, but creators remain responsible for producing original content and disclosing realistic altered or synthetic content when required. This supports describing AI as a production tool, not as a guarantee of monetization or income.",
+        "source_title": "Response to creator questions about YPP policies",
+        "source_url": "https://support.google.com/youtube/thread/356734251/response-to-creator-questions-about-ypp-policies-july-2025",
+        "published_or_updated": "July 10, 2025; edited July 28, 2025"
+      },
+      {
+        "claim": "Alan Becker’s official YouTube channel is a real example of a large-scale stick-figure animation channel. The public channel page identifies Alan Becker as the creator of animations about stick figures living on a computer desktop and showed approximately 34.5 million subscribers and 272 videos when crawled in late November 2026. These figures establish the channel’s scale, but they do not prove that a new channel can reproduce its performance.",
+        "source_title": "Alan Becker - YouTube",
+        "source_url": "https://www.youtube.com/channel/UCbKWv2x9t6u8yZoB3KcPtnw",
+        "published_or_updated": "Crawled December 1, 2026"
+      },
+      {
+        "claim": "A recent public listing for Alan Becker reported approximately 34.5 million subscribers, 10.16 billion total views and 271 videos as of November 23, 2026. The same listing estimated about 147.87 million views during the preceding 28 days, but its revenue figures are third-party estimates rather than disclosed YouTube earnings.",
+        "source_title": "Alan Becker YouTube Stats: Subscriber Count, Views & Earnings",
+        "source_url": "https://vidiq.com/youtube-stats/channel/%40alanbecker/",
+        "published_or_updated": "November 23, 2026"
+      },
+      {
+        "claim": "The claim that YouTube automation is currently at its lowest search interest in four years could not be independently verified from a directly accessible Google Trends result. Google explains that Trends measures relative search interest on a normalized 0–100 scale, so any script using the claim should show the exact query, geography, search type and date range rather than present it as a general fact.",
+        "source_title": "Google Trends: See what’s trending across Google Search, Google News and YouTube",
+        "source_url": "https://newsinitiative.withgoogle.com/resources/trainings/google-trends-lesson/",
+        "published_or_updated": "Updated December 1, 2026"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "signal_type": "owner-replace",
+      "query": "How a Faceless Channel Makes $120/Day (Built in 2 Hours with AI)"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -15.88,
+      "true_peak_dbtp": -2.24,
+      "loudness_range": 2.4
+    },
+    "editorial": {
+      "beats": 100,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-01T18:52:28.275296+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-long-tue-thu-sat",
+    "thumbnail_style": "side_course",
+    "intro": "chair_spin",
+    "outro": "end_card",
+    "look3d": "xray",
+    "kit": "royal"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-long-2026-12-01",
+    "created_at": "2026-12-01T18:52:41.679335+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-01T17:30:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "9a303fad44b61bfc486347ff84a9d12486ae77d406d81ee3e68ddfdadbc09ed3",
+        "bytes": 71762845
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "299da6343fb2786a69ad3d76a13d88c3902c68f8ca8e5aaec9846f9852e45b13",
+        "bytes": 586854
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "f3712906a1641aa244791a75b47a0aa27f4bb390a7238e188d82e0aafc3e64dc",
+        "bytes": 3232
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "a366ed67cff7ed392c63c0c845d83567217cd3cf8882455a90062cb3a498373c",
+        "bytes": 10693
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "feb8c91521edb97a62f8deb500229c3814b133849e7fd445df399d4296e3b7de",
+        "bytes": 2429
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "60ff353953409aa4062074548e007e2d47bf56e91d9214029b6b17fe89689997",
+        "bytes": 5570
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "eb912831dca259bb32c0a6673540f22e835b0f2823a7ba1569ac4d70461404f9",
+        "bytes": 502
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "9a2608d8e8a239a8b8e0432ac0b96e772a3c5d15a4313b382175a986c2e569fe",
+        "bytes": 278
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 28614.0,
+      "cached_input_units": 0.0,
+      "output_units": 2068.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.008204,
+      "created_at": "2026-12-01T13:58:52.086440+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-01T13:58:52.087832+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 4494.0,
+      "cached_input_units": 0.0,
+      "output_units": 13870.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.017543,
+      "created_at": "2026-12-01T14:01:07.212419+00:00"
+    },
+    {
+      "stage": "script-story-resize",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 5997.0,
+      "cached_input_units": 0.0,
+      "output_units": 11024.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.014428,
+      "created_at": "2026-12-01T14:02:49.394810+00:00"
+    },
+    {
+      "stage": "script-story-delivery",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2217.0,
+      "cached_input_units": 0.0,
+      "output_units": 9047.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.0113,
+      "created_at": "2026-12-01T14:04:17.367883+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1736.0,
+      "cached_input_units": 0.0,
+      "output_units": 1452.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00209,
+      "created_at": "2026-12-01T14:04:32.887932+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1756.0,
+      "cached_input_units": 0.0,
+      "output_units": 3847.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004968,
+      "created_at": "2026-12-01T14:05:33.642174+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2217.0,
+      "cached_input_units": 0.0,
+      "output_units": 9047.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.0113,
+      "created_at": "2026-12-01T14:05:33.644682+00:00"
+    },
+    {
+      "stage": "script-edit-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1503.0,
+      "cached_input_units": 0.0,
+      "output_units": 2971.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003866,
+      "created_at": "2026-12-01T15:26:29.380617+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 4332,
+      "cost_usd": 0.8664,
+      "created_at": "2026-12-01T15:27:40.914563+00:00"
+    },
+    {
+      "stage": "demo-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2129.0,
+      "cached_input_units": 0.0,
+      "output_units": 651.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001207,
+      "created_at": "2026-12-01T15:30:23.160178+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 19465.0,
+      "cached_input_units": 0.0,
+      "output_units": 22359.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.030724,
+      "created_at": "2026-12-01T15:35:41.609725+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10647.0,
+      "cached_input_units": 0.0,
+      "output_units": 1449.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003868,
+      "created_at": "2026-12-01T18:51:34.841233+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1241.0,
+      "cached_input_units": 0.0,
+      "output_units": 264.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000565,
+      "created_at": "2026-12-01T18:51:38.145570+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-01T18:52:56.644057+00:00"
+}
