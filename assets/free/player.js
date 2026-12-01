@@ -19,7 +19,7 @@ export async function play(canvas, block, opts = {}) {
     draw = (t) => r(ease((t - at) / 1.2), -0.6 + 0.55 * t / loop, t);
   } else {
     const { mount } = await import(`${base}g3d/metaphor3d.js`);
-    const r = await mount(canvas, block.args.kind, block.args.inputs || {}, { at, base: `${base}hero`, overlay, colors: {}, pictures: {}, safe });
+    const r = await mount(canvas, block.args.kind, block.args.inputs || {}, { at, base: `${base}hero`, overlay, colors: block.args.colors || {}, pictures: {}, safe });
     draw = (t) => r(t);
   }
   let stopped = false, t0 = performance.now();

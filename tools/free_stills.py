@@ -35,14 +35,14 @@ def main(out: str) -> None:
         pg = b.new_page(viewport={"width": 1280, "height": 900})
         pg.on("console", lambda m: print("console:", m.text[:300], flush=True))
         pg.on("pageerror", lambda e: print("pageerror:", str(e)[:300], flush=True))
-        for bid in ("glass-laptop", "glass-phone", "hero-padlock", "metaphor-scales", "metaphor-iceberg", "metaphor-gauge"):
+        for bid in ("metaphor-scales", "metaphor-funnel", "metaphor-stack", "metaphor-cycle", "metaphor-iceberg", "metaphor-transform"):
             pg.goto(f"http://127.0.0.1:8765/free/block/?id={bid}")
             time.sleep(9)
             p = Path(out) / f"block-{bid}.png"; pg.screenshot(path=str(p)); shots.append(p)
             print("shot", bid, flush=True)
         pg.set_viewport_size({"width": 1280, "height": 2600})
         pg.goto("http://127.0.0.1:8765/free/index.html")
-        time.sleep(90)
+        time.sleep(5)
         p = Path(out) / "library.png"; pg.screenshot(path=str(p), full_page=True); shots.append(p)
         b.close()
     print("done", [s.name for s in shots])

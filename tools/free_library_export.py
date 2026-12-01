@@ -30,13 +30,22 @@ USES = {"glass": "A real device in clear glass; one part lifts out with its name
         "metaphor": "An idea as a picture that moves on the spoken word, instead of a text card."}
 
 
+PALETTE = ("#4C7DFF", "#41E6A1", "#FF7890", "#38BDF8", "#B388FF", "#FFB547", "#2DD4BF")
+
+
+def colors_for(inputs: dict) -> dict:
+    """Each thing in its own colour, as in the videos (left, right, items; the label stays gold)."""
+    keys = [k for k in ("left", "right") if inputs.get(k)] + [f"item{i}" for i in range(len(inputs.get("items") or []))]
+    return {k: PALETTE[i % len(PALETTE)] for i, k in enumerate(keys)}
+
+
 def catalogue() -> list[dict]:
     out = [{"id": f"glass-{k}", "group": "glass", "name": f"Glass {v}", "use": USES["glass"], "player": "glass3d.js",
             "args": {"name": k}} for k, v in GLASS.items()]
     out += [{"id": f"hero-{k}", "group": "hero", "name": v, "use": USES["hero"], "player": "hero3d.js",
              "args": {"name": k}} for k, v in HEROES.items()]
     out += [{"id": f"metaphor-{k}", "group": "metaphor", "name": v[0], "use": v[1], "player": "metaphor3d.js",
-             "args": {"kind": k, "inputs": v[2]}} for k, v in METAPHORS.items()]
+             "args": {"kind": k, "inputs": v[2], "colors": colors_for(v[2])}} for k, v in METAPHORS.items()]
     return out
 
 

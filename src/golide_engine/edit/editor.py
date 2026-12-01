@@ -110,10 +110,11 @@ SCENE = {
             "required": ["shape", "x", "y", "z", "w", "d", "h", "gold", "mover", "name"]}},
         "metaphor": {"type": ["string", "null"], "enum": ["scales", "unlock", "magnify", "funnel", "stack", "gauge",
                                                           "transform", "iceberg", "cycle", None]},
+        "colors": {"type": "array", "items": _str},
     },
     "required": ["type", "first_line", "last_line", "goli_corner", "poses", "screen_words", "punch", "source", "phrase",
                  "callout", "callout_sub", "edge", "value", "prefix", "suffix", "label", "quote", "quote_by", "left",
-                 "right", "rows", "items", "shots", "points", "brands", "metaphor", "object3d", "move3d", "parts3d", "recipe", "recipe_brief", "fill", "puppet"],
+                 "right", "rows", "items", "shots", "points", "brands", "metaphor", "object3d", "move3d", "parts3d", "recipe", "recipe_brief", "fill", "puppet", "colors"],
 }
 GOLI_ACTS = ["none", "sip", "lean_back", "laugh", "nod_yes", "chin_rest", "swivel", "point_screen", "thumbs_up",
              "glasses_off", "lean_in", "type", "lid_close", "lid_open", "walk_screen"]
@@ -215,7 +216,16 @@ Scene types (fill only the fields the type uses; null or [] for the rest):
 - photo: a real picture (source = page index; pages marked "photo: yes" or PICTURE): a person, a product, a place the
   words name. Owner 2026-11-17: when a line names a person or a product and a picture of it exists, show it.
 - stat: one number that matters (value as a number, prefix like "$", suffix like "%" or "x", label 2 to 5 words).
-- object3d: the words talk about a real thing or what is inside it. object3d = its name. Five are built in:
+- 3D BLOCKS ARE ONE FAMILY (owner 2026-12-01: "all those things are just one and the same... we need more of these"):
+  object3d (real things) and metaphor (ideas) are the same kind of picture, our own 3D. Every beat that names a thing
+  or explains an idea and has no real picture (photo, page, run) takes one of them; across a video about one beat in
+  three is a 3D block. colors = one colour per thing the block shows, in this order: left, right, each item, label (or
+  the object's own colour first): the real thing's colour (a brand's own, fire red, money green, ice blue, a warning
+  amber...), different things in different colours, gold only for the one thing the story is about; never all gold.
+- object3d: the words talk about a real thing or what is inside it. object3d = its name. Built as real models (pick
+  by the thing, whatever word the line uses): robot, padlock (a lock, locked data), shield (security, protection),
+  cloud, database (storage, records), brain (an AI model, reasoning), key (an API key, a password, access), globe (the
+  world, the internet); parts3d = [] for those. Five more are built in glass:
   laptop, phone, server (a data centre rack), chip (a GPU), battery; parts3d = [] for those. ANY other real thing
   (a robot, a car, a drone, a headset, a power plant, a house...): build it from 3 to 12 simple parts in parts3d
   (shape box/cyl/sphere, x y z = where its base sits, w d h = its size, about 0.1 to 3 units, z up; name = what the
@@ -456,6 +466,7 @@ def _metaphor_data(s: dict, lines, t0: float, t1: float, dur: float) -> dict:
             "label": s.get("label") or s.get("screen_words") or "", "items": items,
             "times": _item_times(items, lines, t0, t1) if items else None,
             "left": s.get("left") or "", "right": right, "winner": winner, "value": s.get("value"),
+            "colors": [str(c) for c in (s.get("colors") or [])][:8],
             "prompt": " ".join(str(s.get("quote") or "").split()[:24])}
 
 
@@ -844,14 +855,16 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
                 "rows": [[r["label"], r["a"], r["b"]] for r in rows],
                 "winners": [r["winner"] if r["winner"] != "none" else None for r in rows],
                 "gap": min(0.55, max(0.25, (dur - 0.8) / max(1, len(rows))))}})
-        elif kind == "object3d" and (s.get("object3d") in OBJECTS3D or len(s.get("parts3d") or []) >= 2) \
+        elif kind == "object3d" and (s.get("object3d") in OBJECTS3D or _hero_name(s.get("object3d"))
+                                     or len(s.get("parts3d") or []) >= 2) \
                 and _kept_in_row(out, "object3d", k, notes) and not _object_unsaid(s, lines, t0, t1, shown_3d, notes, k):
             shown_3d.append(s["object3d"])
             land = _word_time(lines, s.get("punch") or "", t0, t1)
             out.append({"type": "object3d", "start": t0, "duration": dur, "in": "rise", "data": {
-                "object": s["object3d"] if s["object3d"] in OBJECTS3D else "custom",
+                "object": s["object3d"] if s["object3d"] in OBJECTS3D else _hero_name(s["object3d"]) or "custom",
                 "move": s.get("move3d") if s.get("move3d") in MOVES3D else "own",
                 "parts": [] if s["object3d"] in OBJECTS3D else [dict(p) for p in (s.get("parts3d") or [])[:12]],
+                "colors": [str(c) for c in (s.get("colors") or [])][:8],
                 "at": round(max(0.5, min(dur - 1.6, (land - t0) if land else 0.8)), 3),
                 "said": " ".join(str(w.text) for w in _spoken(lines, t0, t1)),
                 "lead": " ".join(str(s.get("label") or s.get("screen_words") or "").split()[:5])}})
@@ -911,6 +924,7 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
                 "label": s.get("label") or s.get("screen_words") or "", "items": items,
                 "times": _item_times(items, lines, t0, t1) if items else None,
                 "left": s.get("left") or "", "right": right, "winner": winner, "value": s.get("value"),
+                "colors": [str(c) for c in (s.get("colors") or [])][:8],
                 # owner 2026-11-26: a prompt is shown as the prompt itself (the beat's quote), never as the word
                 "prompt": " ".join(str(s.get("quote") or "").split()[:24])}})
         elif kind == "terminal" and isinstance(s.get("source"), int) and 0 <= s["source"] < len(demos or []) \
@@ -2127,3 +2141,9 @@ def _missing(s: dict, kind: str) -> str:
     if kind == "metaphor" and s.get("metaphor") and s.get("metaphor") not in METAPHORS:
         gone.append(f"unknown metaphor '{s['metaphor']}'")
     return ", ".join(gone) or "its style is switched off for this video"
+
+
+def _hero_name(name) -> str:
+    """The real 3D model for an object the storyboard names (a hero model, by any word for it), or ''."""
+    from .compose import hero_for
+    return hero_for({"object": str(name or "")}) if name else ""

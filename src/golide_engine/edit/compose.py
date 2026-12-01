@@ -148,6 +148,9 @@ THING_COLORS = {
 }
 
 
+PALETTE = ("#4C7DFF", "#41E6A1", "#FF7890", "#38BDF8", "#B388FF", "#FFB547", "#2DD4BF")
+
+
 def thing_color(*texts: str) -> str:
     for text in texts:
         low = str(text or "").lower()
@@ -922,8 +925,9 @@ class Composer:
         cw, ch = (1500, 940) if long else (1000, 1100)
         at = float(data.get("at", 1.0))
         name = hero_for(data)
+        said = [c for c in (data.get("colors") or []) if re.fullmatch(r"#[0-9A-Fa-f]{6}", str(c))]
         opts = {"at": at, "move": str(data.get("move") or "own"), "lead": data.get("lead") or "", "base": "./hero",
-                "color": data.get("color") or thing_color(data.get("label"), data.get("lead"), json.dumps(data.get("object")),
+                "color": data.get("color") or (said[0] if said else "") or thing_color(data.get("label"), data.get("lead"), json.dumps(data.get("object")),
                                                            " ".join(w for a, w in getattr(self, "spoken", []) if t0 <= a < t0 + dur)),
                 "callouts": [{"text": c.get("text", "")} for c in (data.get("callouts") or []) if isinstance(c, dict)]}
         opts["safe"] = self._safe_in((self.w - cw) / 2, self.cy - ch / 2, cw, ch)
@@ -1061,12 +1065,22 @@ class Composer:
         at = float(data.get("at", 1.0))
         args = {k: v for k, v in data.items() if k not in ("kind", "at", "goli_zone", "heading")}
         colors = {}
-        for k in ("left", "right", "label"):
-            if args.get(k) and thing_color(args[k]) != "#E8C268":
-                colors[k] = thing_color(args[k])
-        for i, it in enumerate(args.get("items") or []):
-            if thing_color(it) != "#E8C268":
-                colors[f"item{i}"] = thing_color(it)
+        # owner 2026-12-01 ("multicoloured according to what the storyboard is saying, not just yellow"): each thing
+        # takes the storyboard's colour for it (in order: left, right, items, label), else its brand's colour, else
+        # the next colour of the house palette; gold stays for the label (the one thing the story is about)
+        keys = [k for k in ("left", "right") if args.get(k)] + [f"item{i}" for i in range(len(args.get("items") or []))] + \
+               (["label"] if args.get("label") else [])
+        said = [str(c) for c in (args.pop("colors", None) or []) if re.fullmatch(r"#[0-9A-Fa-f]{6}", str(c))]
+        texts = {k: args.get(k) for k in ("left", "right", "label")}
+        texts.update({f"item{i}": it for i, it in enumerate(args.get("items") or [])})
+        n = 0
+        for i, k in enumerate(keys):
+            if i < len(said):
+                colors[k] = said[i]
+            elif thing_color(texts.get(k)) != "#E8C268":
+                colors[k] = thing_color(texts.get(k))
+            elif k != "label":
+                colors[k] = PALETTE[n % len(PALETTE)]; n += 1
         # owner 2026-11-26: real logos for apps and models, matching icons for kinds of things, the written prompt
         from .thing_icons import pictures
         pics = pictures(args)
