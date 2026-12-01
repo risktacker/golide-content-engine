@@ -1561,24 +1561,6 @@ export default {
       return new Response(object.body,{headers:{"content-type":"application/pdf","cache-control":"public, max-age=86400",
         "content-disposition":`inline; filename="golide-${guide[1]}.pdf"`}});
     }
-    // 2026-12-01 (owner): the free library on marketplace.golidee.com/free lists every published video with its free
-    // guide (steps, prompts and sources). Public, read-only, newest first; only guides that exist are linked.
-    if(url.pathname==="/api/public/free-library"&&request.method==="GET"){
-      const cors={"access-control-allow-origin":"*","content-type":"application/json","cache-control":"public, max-age=600"};
-      await ensureSchema(env.DB);
-      const rows=(await env.DB.prepare(`SELECT v.post_id, v.title, v.published_url, v.published_at FROM social_variants v
-        WHERE v.platform='youtube' AND v.published_url LIKE 'https://%' ORDER BY v.published_at DESC LIMIT 80`).all()).results||[];
-      const seen=new Set(), items=[];
-      for(const r of rows){
-        const id=String(r.post_id||"").replace(/-(reels|social)(-\d+)?$/,"");
-        if(!/^[a-z0-9][a-z0-9_-]{0,80}$/.test(id)||seen.has(id)) continue;
-        seen.add(id);
-        const head=env.MEDIA?await env.MEDIA.head(`guides/${id}.pdf`):null;
-        items.push({id,title:r.title||"",video:r.published_url,published_at:r.published_at,
-          kind:id.includes("-short-")?"short":"long",guide:head?`https://studio.golidee.com/guides/${id}.pdf`:""});
-      }
-      return new Response(JSON.stringify({items}),{headers:cors});
-    }
     // 2026-10-24: the public contact panel on golidee.com (no login; checks in contact.js).
     if(url.pathname==="/api/public/contact"){
       await ensureSchema(env.DB);

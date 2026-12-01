@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free library: 3D blocks and video guides | GOLIDE</title>
-<meta name="description" content="The 3D blocks and the prompts from GOLIDE's videos, free. Watch every block play live, download the kit, and get each video's guide.">
-<meta property="og:title" content="GOLIDE free library"><meta property="og:description" content="Free 3D blocks and video guides with every prompt and step.">
+<title>Free 3D blocks | GOLIDE</title>
+<meta name="description" content="The 3D blocks from GOLIDE's videos, free. Watch every block play live and download the kit.">
+<meta property="og:title" content="GOLIDE free library"><meta property="og:description" content="Free 3D blocks from GOLIDE's videos, playing live.">
 <link rel="icon" href="/marketplace-assets/golide-logo.png">
 <link rel="stylesheet" href="/marketplace-assets/tokens.css">
 <script type="importmap">{"imports":{"three":"/free/kit/three.module.js"}}</script>
@@ -32,23 +32,16 @@ h2{margin:56px 0 6px}.lead{color:var(--muted);margin:0 0 18px}
 .card.playing .live{opacity:1}
 .meta{padding:14px 16px 16px}.meta b{display:block;font-size:1.05rem}.meta span{color:var(--muted);font-size:var(--type-small)}
 .free{position:absolute;top:10px;right:10px;font-size:.7rem;font-weight:700;color:var(--good);border:1px solid var(--good);border-radius:999px;padding:2px 8px}
-.guides{display:grid;gap:10px}
-.guide{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.guide .k{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);min-width:46px}
-.guide .t{flex:1;font-weight:600}.guide a{font-size:var(--type-small);text-decoration:none;color:var(--muted)}.guide a:hover{color:var(--cyan)}
-.guide a.pdf{color:var(--cyan);font-weight:600}
 .note{color:var(--muted);font-size:var(--type-small);margin-top:40px}
 </style></head>
 <body><div class="wrap">
 <header><a class="brand" href="https://marketplace.golidee.com/"><img src="/marketplace-assets/golide-logo.png" alt="">GOLIDE</a>
-<nav><a href="https://marketplace.golidee.com/">Marketplace</a><a href="#blocks">3D blocks</a><a href="#guides">Video guides</a></nav></header>
+<nav><a href="https://marketplace.golidee.com/">Marketplace</a><a href="#blocks">3D blocks</a></nav></header>
 <section class="hero"><div class="eyebrow">Free library</div>
-<h1>The 3D blocks and prompts from our videos.</h1>
-<p>Every 3D block you see in a GOLIDE video, playing live in your browser. Open one to watch it, or download the whole kit and use it in your own videos and pages. Each video's free guide carries its prompts, steps and sources.</p>
-<div class="actions"><a class="btn gold" href="/free/golide-3d-blocks.zip" download>Download all 3D blocks (.zip)</a><a class="btn" href="#guides">Video guides and prompts</a></div></section>
+<h1>The 3D blocks from our videos.</h1>
+<p>Every 3D block you see in a GOLIDE video, playing live in your browser. Open one to watch it, or download the whole kit and use it in your own videos and pages.</p>
+<div class="actions"><a class="btn gold" href="/free/golide-3d-blocks.zip" download>Download all 3D blocks (.zip)</a></div></section>
 <div id="blocks"></div>
-<h2 id="guides">Video guides and prompts</h2><p class="lead">The free guide for each video: the prompts, the steps and every source.</p>
-<div class="guides" id="guide-list"><div class="guide"><span class="t">Loading the guides...</span></div></div>
 <p class="note">Free to use in your own work. three.js is MIT licensed (included in the kit). Made by GOLIDE.</p>
 </div>
 <script type="module">
@@ -105,16 +98,4 @@ if (matchMedia('(hover: none)').matches) {
   const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) start(e.target); }, { rootMargin: '-45% 0px -45% 0px' });
   document.querySelectorAll('.card').forEach((c) => io.observe(c));
 }
-// the video guides, newest first, from GOLIDE Studio
-try {
-  const { items } = await (await fetch('https://studio.golidee.com/api/public/free-library')).json();
-  const list = document.getElementById('guide-list'); list.innerHTML = '';
-  for (const it of items.filter((x) => x.guide)) {
-    const row = document.createElement('div'); row.className = 'guide';
-    const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-    row.innerHTML = `<span class="k">${it.kind}</span><span class="t">${esc(it.title)}</span><a href="${esc(it.video)}" target="_blank" rel="noopener">Watch</a><a class="pdf" href="${esc(it.guide)}" target="_blank" rel="noopener">Free guide (PDF)</a>`;
-    list.appendChild(row);
-  }
-  if (!list.children.length) list.innerHTML = '<div class="guide"><span class="t">The first guides are on their way.</span></div>';
-} catch (e) { document.getElementById('guide-list').innerHTML = '<div class="guide"><span class="t">The guides could not load right now. Each video description links its guide.</span></div>'; }
 </script></body></html>
