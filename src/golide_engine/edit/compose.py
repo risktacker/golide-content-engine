@@ -1588,7 +1588,7 @@ class Composer:
                 P["moves"].append({"name": "lid", "at": a})
                 P["props"].append({"at": a + 0.55, "piece": "lid", "tilt": 102 if act == "lid_close" else -102, "dur": 0.6})
                 self._lid_closed = act == "lid_close"
-        elif act == "walk_screen" and t0 - getattr(self, "_last_walk", -999) >= 90:
+        elif act == "walk_screen" and self.fmt != "short" and t0 - getattr(self, "_last_walk", -999) >= 90:
             self._live_direct(P, t0, max(dur, 19.0), dict(data, screen=data.get("screen") or "tv"))
 
     def _live_direct(self, P, t0, dur, data):
@@ -1604,6 +1604,8 @@ class Composer:
             P["moves"].append({"name": "mic", "at": t0 + 0.4})
             P["props"].append({"at": t0 + 0.85, "piece": "mic", "dx": 0.07, "dy": -0.03, "turn": -14, "dur": 0.5})
         last = getattr(self, "_last_walk", -999)
+        if self.fmt == "short":      # 9:16 holds one framing (TV above, Goli below): he stays at his desk
+            return
         # (2026-12-01: his walk is filmed wide and over his shoulder, where a page cannot be read: only for a photo)
         if not data.get("screen") or data.get("screen_kind") == "page" or dur < 19 or t0 - last < 90:
             return
@@ -2076,7 +2078,9 @@ class Composer:
         self.goli_gaps = [tuple(g) for g in edit.get("goli_gaps") or []]
         self.reacts = reactions(edit)
         # the living studio (owner 2026-11-26): long studio scenes as the 3D room with the live Goli, when switched on
-        self.live = bool(edit.get("live_studio")) and self.fmt == "long" and live_ready()
+        # 2026-12-01 (owner: "push the long-form living 3D Goli and studio into Shorts"): the room plays on Shorts too,
+        # framed for 9:16 by studio_live.js (TV above Goli, the caption band between them)
+        self.live = bool(edit.get("live_studio")) and live_ready()
         # Shorts are long videos in 9:16 (owner 2026-11-25): the same switch makes the standing Goli under the proof live
         # 2026-11-27: on a long video the second live 3D Goli (standing beside the cut-ins) froze the filming machines
         # from 2:40 on (found by switching each 3D layer off); long cut-ins keep Goli in 2D beside them until it is
@@ -2133,7 +2137,8 @@ class Composer:
         # it is said, key terms in gold. Shorts: a band between the proof and Goli; long: low centre.
         caps = ""
         top = 1062 if self.fmt == "short" else self.h - 150
-        studio_top = 1592 if self.fmt == "short" else self.h - 150
+        # a live room on a Short has its TV above the caption band and Goli under it (studio_live.js portrait shot)
+        studio_top = (1062 if getattr(self, "live", False) else 1592) if self.fmt == "short" else self.h - 150
         size = 60 if self.fmt == "short" else 50
         cap_list = edit.get("captions") or []
         if self.fmt == "short":

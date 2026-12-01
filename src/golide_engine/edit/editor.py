@@ -845,7 +845,7 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
                 "winners": [r["winner"] if r["winner"] != "none" else None for r in rows],
                 "gap": min(0.55, max(0.25, (dur - 0.8) / max(1, len(rows))))}})
         elif kind == "object3d" and (s.get("object3d") in OBJECTS3D or len(s.get("parts3d") or []) >= 2) \
-                and not (out and out[-1]["type"] == "object3d") and not _object_unsaid(s, lines, t0, t1, shown_3d, notes, k):
+                and _kept_in_row(out, "object3d", k, notes) and not _object_unsaid(s, lines, t0, t1, shown_3d, notes, k):
             shown_3d.append(s["object3d"])
             land = _word_time(lines, s.get("punch") or "", t0, t1)
             out.append({"type": "object3d", "start": t0, "duration": dur, "in": "rise", "data": {
@@ -874,7 +874,7 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
                 out.append(words_scene())
         elif kind == "recipe" and s.get("recipe") in RECIPE_KEYS \
                 and (s["recipe"] in looks["free"] and s.get("fill") or paid_left.get(s["recipe"], 0) > 0 and s.get("recipe_brief")) \
-                and not (out and out[-1]["type"] == "recipe_clip"):
+                and _kept_in_row(out, "recipe_clip", k, notes):
             if s["recipe"] in paid_left:
                 paid_left[s["recipe"]] -= 1
             fallback = None
@@ -898,8 +898,9 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
             out.append({"type": "recipe_clip", "start": t0, "duration": dur, "in": "rise", "data": {
                 "recipe": s["recipe"], "brief": str(s.get("recipe_brief") or "")[:600], "words": words,
                 "fill": fill if isinstance(fill, dict) else None, "fallback": fallback}})
-        elif kind == "metaphor" and s.get("metaphor") in METAPHORS and s["metaphor"] not in used_metaphors \
-                and not (out and out[-1]["type"] == "metaphor"):
+        elif kind == "metaphor" and s.get("metaphor") in METAPHORS and _kept_in_row(out, "metaphor", k, notes) \
+                and (s["metaphor"] not in used_metaphors or notes.append(
+                    f"scene {k}: {s['metaphor']} shown before in this video: kept (the planned block)") is None):
             used_metaphors.add(s["metaphor"])
             land = _word_time(lines, s.get("punch") or "", t0, t1)
             items = [str(x) for x in (s.get("items") or [])][:5]
@@ -999,7 +1000,7 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
                           {"pose": "thumbs_up", "at": round(min(dur - 0.4, 2.2), 2)}]}})
         else:
             # 2026-11-18 (owner): no text cards; a scene without its data is Goli saying the line
-            notes.append(f"scene {k}: {kind} without its data, Goli says it in the studio")
+            notes.append(f"scene {k}: {kind} without its data ({_missing(s, kind)}), Goli says it in the studio")
             out.append({"type": "host", "start": t0, "duration": dur, "data": {
                 "place": "studio", "cues": _cues_between(cues, t0, t1), "poses": poses,
                 "words": _screen_words(words, lines, t0, t1), "punch": (s.get("punch") or "").lower().strip(".,!?")}})
@@ -2105,3 +2106,24 @@ def _transitions(scenes: list[dict], lines) -> None:
             how = "push"
         sc["in"] = how
         used.append(how)
+
+def _kept_in_row(out: list[dict], kind: str, k: int, notes: list[str]) -> bool:
+    """Two blocks of the same kind back to back (owner 2026-11-27, "you bring what was thrown"): the planned block is
+    kept, never thrown for the studio; the note says so. Always True."""
+    if out and out[-1]["type"] == kind:
+        notes.append(f"scene {k}: a second {kind} in a row: kept (the planned block)")
+    return True
+
+
+def _missing(s: dict, kind: str) -> str:
+    """What a storyboard row lacked for its block, so a thrown block always carries its reason."""
+    need = {"object3d": ("object3d", "parts3d"), "recipe": ("recipe", "fill"), "metaphor": ("metaphor",),
+            "icon": ("brands",), "puppets": ("puppet",)}.get(kind, ())
+    gone = [f for f in need if not s.get(f)]
+    if kind == "object3d" and s.get("object3d") and s.get("object3d") not in OBJECTS3D and len(s.get("parts3d") or []) < 2:
+        gone.append(f"unknown object '{s['object3d']}' without parts")
+    if kind == "recipe" and s.get("recipe") and s.get("recipe") not in RECIPE_KEYS:
+        gone.append(f"unknown recipe '{s['recipe']}'")
+    if kind == "metaphor" and s.get("metaphor") and s.get("metaphor") not in METAPHORS:
+        gone.append(f"unknown metaphor '{s['metaphor']}'")
+    return ", ".join(gone) or "its style is switched off for this video"

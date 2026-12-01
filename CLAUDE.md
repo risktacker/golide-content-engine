@@ -51,7 +51,9 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   it (`goli3d/studio_model.py` TV_PX, plates rendered locally or by goli3d-library.yml kind=studio); pictures and
   words fill it (`studio.screen_rect`). The laptop is in front of Goli, its screen facing him.
 - Shorts = long videos in 9:16 (owner 2026-11-25: "the only difference is framing"): the same blocks and flow; the
-  proof on top, captions under it, Goli standing below (`place: side`), never the desk-and-TV as the default.
+  proof on top, captions under it, Goli standing below (`place: side`). The living 3D studio plays on Shorts too (owner 2026-12-01): one 9:16
+  station in `studio_live.js` (TV lifted above Goli at 0.61 size with its glow, captions in the 1062-1205 band, Goli
+  seated below, no walks); metaphor objects step the camera back until they sit inside the safe frame.
 - Chapter cards (owner 2026-11-25): leave the moment their stage is named (1-2 s, `editor._chapter_end`), smooth exit.
 - Small neon edge on photo cards, steps on a page and the logo dock (owner 2026-11-25).
 - Goli's closet (owner 2026-11-25: "each uploaded video he wears something else"): 7 kits, hoodie colour plus glasses
@@ -128,7 +130,8 @@ best unmodelled video of the last 45 days, no numbers bar. The channel's style i
   blocks from what he said (`owner_changes.reading_from_audio`).
 - Glass 3D (`assets/edit/g3d/glass3d.js`, three.js in the video): laptop, phone, server, chip, battery in clear glass
   with lit edges, one gold part with a callout line to its label, two other parts named. Max 4 per long video, 2 per
-  Short, never two in a row. Goli faces the content (mirrored on the right).
+  Short. A planned block of the same kind as the one before is kept, never thrown for the studio (owner 2026-11-27,
+  "you bring what was thrown"; `editor._kept_in_row`); a thrown block's note names what its row lacked (`_missing`). Goli faces the content (mirrored on the right).
 
 ## Shorts (owner 2026-11-13, after the broken USB Short)
 - Length (owner 2026-11-18, no two ways): every Short is 45-75 s. Studio refuses a recording outside it, the engine

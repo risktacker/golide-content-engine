@@ -111,6 +111,36 @@ export async function mountStudio(canvas, opts = {}) {
   deskTop.rotation.x = -Math.PI / 2; deskTop.position.set((set.desk.x[0] + set.desk.x[1]) / 2, set.desk.top_z + 0.003, -(set.desk.front_y + 0.475));
   deskTop.receiveShadow = true; scene.add(deskTop);
 
+  // 9:16 (owner 2026-12-01, "push the living studio into Shorts... nothing overrides, nothing collides"): the room has
+  // its TV beside Goli, which a tall frame cannot hold with both readable. On a tall canvas the TV (screen, bezel,
+  // mount: every room part at the TV's depth inside its outline) is lifted onto the wall ABOVE Goli at 0.61 of its size,
+  // with a soft glow behind it in place of the baked one; the camera (PORTRAIT below) frames TV on top, the caption
+  // band in the middle (1062-1205 px) and Goli at his desk under it. Pieces and Goli are untouched.
+  const portrait = H > W;
+  const PX = SEAT.x - 0.05;                        // the tall frame's centre line: Goli's seat
+  if (portrait && screens.tv) {
+    const sb = new THREE.Box3().setFromObject(screens.tv), c0 = sb.getCenter(new THREE.Vector3());
+    const reach = new THREE.Box3(sb.min.clone().add(new THREE.Vector3(-0.25, -0.35, -0.3)), sb.max.clone().add(new THREE.Vector3(0.25, 0.25, 0.3)));
+    const tvg = new THREE.Group(); tvg.position.copy(c0); scene.add(tvg);
+    const inPiece = (o) => { for (let p = o.parent; p; p = p.parent) if (Object.values(pieces).includes(p)) return true; return false; };
+    for (const o of meshes) {
+      if (inPiece(o) || o === screens.laptop) continue;
+      const b = new THREE.Box3().setFromObject(o);
+      if (o === screens.tv || (reach.containsBox(b) && b.min.z > sb.min.z - 0.3)) tvg.attach(o);
+    }
+    const k = 0.61, cx = PX, cy = 2.58;            // three.js y is height
+    tvg.scale.setScalar(k); tvg.position.set(cx, cy, c0.z);
+    const gc = document.createElement('canvas'); gc.width = gc.height = 256;
+    const gx = gc.getContext('2d'), gr = gx.createRadialGradient(128, 128, 10, 128, 128, 128);
+    gr.addColorStop(0, 'rgba(150,190,255,0.85)'); gr.addColorStop(0.45, 'rgba(90,140,255,0.35)'); gr.addColorStop(1, 'rgba(60,100,255,0)');
+    gx.fillStyle = gr; gx.fillRect(0, 0, 256, 256);
+    const tex = new THREE.CanvasTexture(gc); tex.colorSpace = THREE.SRGBColorSpace;
+    const sw = (sb.max.x - sb.min.x) * k, sh = (sb.max.y - sb.min.y) * k;
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(sw * 1.7, sh * 2.1),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    glow.position.set(cx, cy, Math.min(c0.z - 0.08, 0.1)); glow.frustumCulled = false; scene.add(glow);
+  }
+
   const centre = (o) => { const b = new THREE.Box3().setFromObject(o); const v = b.getCenter(new THREE.Vector3()); return [v.x, -v.z, v.y]; };
   const targets = { camera: c.pos, screen: screens.tv ? centre(screens.tv) : [1.2, 0, 2.2], laptop: screens.laptop ? centre(screens.laptop) : [SEAT.x, -1.5, 1.2],
     mug: centre(pieces.mug), chair: (() => { const b = new THREE.Box3().setFromObject(pieces.chair); return [(b.min.x + b.max.x) / 2, -b.max.z + 0.05, b.max.y - 0.25]; })(),
@@ -246,7 +276,9 @@ export async function mountStudio(canvas, opts = {}) {
     close: { pos: [SEAT.x - 0.1, -4.1, 1.66], target: [SEAT.x - 0.58, -1.0, 1.4], lens: 55, shift: 0 },
     screen: { pos: [-1.6, -5.6, 2.4], target: [1.3, 0, 1.55], lens: 30, shift: 0 },   // over his shoulder when he stands at the screen
   };
-  const shotOf = (s) => (typeof s === 'string' ? SHOTS[s] || SHOTS.main : { shift: 0, ...s });
+  // the tall frame holds one station (every shot name plays it): TV top, captions, Goli at his desk below
+  const PORTRAIT = { pos: [PX, -6.0, 2.3], target: [PX, -5.0, 2.3], lens: 80, shift: 0 };
+  const shotOf = (s) => (portrait ? PORTRAIT : typeof s === 'string' ? SHOTS[s] || SHOTS.main : { shift: 0, ...s });
   const camKeys = (plan.camera || [{ at: 0, shot: 'main' }]).slice().sort((a, b) => a.at - b.at);
   const dir = (sh) => V(sh.target).sub(V(sh.pos)).normalize();
   function placeCamera(t) {

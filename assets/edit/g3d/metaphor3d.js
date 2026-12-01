@@ -357,6 +357,27 @@ export async function mount(canvas, kind, args = {}, opts = {}) {
     };
   }
   cam.aspect = W / H; cam.updateProjectionMatrix();
+  // owner 2026-12-01 ("things go out of frame", the scales' pans cut on a Short): the whole object, over its whole
+  // move, stays inside the phone-safe frame. The scene is played at a few moments, and if any corner of what it
+  // showed lands outside the safe frame (plus a margin), the camera steps back along its own line until none does.
+  {
+    const sf = opts.safe || [0, 0, 0, 0], m = 0.04 * Math.min(W, H);
+    const x0 = sf[0] + m, x1 = W - sf[1] - m, y0 = sf[2] + m, y1 = H - sf[3] - m;
+    const box = new THREE.Box3();
+    for (const t of [0, at + 0.6, at + 1.2, at + 2.5, 6]) {
+      update(t); scene.updateMatrixWorld(true);
+      scene.traverse((o) => { if (o.isMesh && o !== floor && o.visible) box.expandByObject(o); });
+    }
+    update(0);
+    if (!box.isEmpty()) {
+      const pts = [];
+      for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) pts.push(new THREE.Vector3(x, y, z));
+      const inside = () => { cam.updateMatrixWorld(); return pts.every((p) => { const q = p.clone().project(cam);
+        const px = (q.x + 1) / 2 * W, py = (1 - q.y) / 2 * H; return q.z < 1 && px >= x0 && px <= x1 && py >= y0 && py <= y1; }); };
+      const fwd = cam.getWorldDirection(new THREE.Vector3());
+      for (let i = 0; i < 40 && !inside(); i++) cam.position.addScaledVector(fwd, -0.35);
+    }
+  }
   return function render(t) {
     update(t);
     renderer.render(scene, cam);
