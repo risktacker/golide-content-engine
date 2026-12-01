@@ -181,6 +181,14 @@ SOUND_GAP = {"whoosh": 0.9, "impact": 4.0, "riser": 4.0, "shimmer": 6.0, "typing
 SOUND_MIN_APART = 0.6
 
 
+def _mix_method() -> str:
+    """config/edit-engine.json "mix": "reachmora" (owner 2026-12-01) or "classic" (the old filter mix)."""
+    try:
+        return str(json.loads((Path(__file__).resolve().parents[3] / "config" / "edit-engine.json").read_text()).get("mix", "reachmora"))
+    except (OSError, ValueError):
+        return "reachmora"
+
+
 def sound_plan(cues: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The cues that are actually played."""
     kept: list[dict[str, Any]] = []
@@ -290,7 +298,8 @@ def mix(edit: dict[str, Any], folder: Path, narration: Path, pictures: Path, out
     fmt = edit["format"]
     duration = float(edit["duration"])
     comp = folder / "composition"
-    sfx = render_sfx(json.loads((comp / "sfx.json").read_text()), duration, folder / "sfx.wav")
+    cues = json.loads((comp / "sfx.json").read_text())
+    sfx = render_sfx(cues, duration, folder / "sfx.wav")
     level = LEVELS_DB.get(fmt, LEVEL_DB)
     from ..vector.music_bed import pick, render as render_track
     # 2026-11-12 (owner): never the generated ambient bed (it plays as noise): always a real track
@@ -299,6 +308,14 @@ def mix(edit: dict[str, Any], folder: Path, narration: Path, pictures: Path, out
         raise RuntimeError("no music track found in config/background-music.json")
     bed = render_track(track, duration, folder / "bed.wav", level)
     mixdown = AUDIO_MIX.get(fmt, AUDIO_MIX["short"])
+    # 2026-12-01 (owner: "steal ReachMora's sound composition"): the mix is ReachMora's, step by step (edit/mix.py):
+    # long videos on his arranged bed, Shorts on their one track; the voice untouched, the whole mix to -14 LUFS
+    if _mix_method() == "reachmora":
+        from .mix import build as rm_mix
+        played = [dict(c) for c in sound_plan(cues)] + [c for c in cues if c.get("kind") in ("count", "step", "sting", "boom")]
+        mixed = rm_mix(edit, narration, played, folder / "mix.wav", track_wav=bed if fmt == "short" else None)
+        narration, sfx, bed = mixed, None, None
+        audio = "[1:a]aresample=192000,alimiter=limit=0.84:level=0:attack=2:release=60,aresample=48000,volume={trim}dB[a]"
     # 2026-11-11 (owner): the voice sat too low: it leads now (-14 LUFS) and the music sits further under it.
     # 2026-11-12: the limiter sits at -2 dBFS (as the illustration mix does): at -1 dBFS the AAC encode
     # pushed the true peak to -0.42 dBTP and QA (max -1 dBTP) refused the first long Goli video.
@@ -324,8 +341,8 @@ def mix(edit: dict[str, Any], folder: Path, narration: Path, pictures: Path, out
 
     trim = 0.0
     for _ in range(3):
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(pictures), "-i", str(narration), "-i", str(sfx),
-                        "-i", str(bed), "-filter_complex", audio.replace("{trim}", f"{trim:.2f}"), "-map", "0:v",
+        inputs = ["-i", str(pictures), "-i", str(narration)] + (["-i", str(sfx), "-i", str(bed)] if sfx else [])
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", audio.replace("{trim}", f"{trim:.2f}"), "-map", "0:v",
                         "-map", "[a]", *video, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{duration:.3f}",
                         "-movflags", "+faststart", str(target)], check=True)
         # 2026-11-12: measured after the encode, as QA measures it; brought under -1.5 dBTP if it is over
@@ -343,6 +360,7 @@ def mix(edit: dict[str, Any], folder: Path, narration: Path, pictures: Path, out
     # the opening frame doubles as the Short's thumbnail card (as the vector renderer's cover did)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1.2", "-i", str(output), "-frames:v", "1",
                     str(output.with_name(output.stem + "-cover.jpg"))], check=True)
-    for f in (sfx, bed):
-        f.unlink(missing_ok=True)
+    for f in (sfx, bed, folder / "sfx.wav", folder / "bed.wav"):
+        if f:
+            Path(f).unlink(missing_ok=True)
     return output

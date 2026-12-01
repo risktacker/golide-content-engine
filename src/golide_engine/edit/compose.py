@@ -610,6 +610,7 @@ class Composer:
         self.tw(f'tl.fromTo("#{sid} .num",{{scale:1}},{{scale:1.08,duration:.12,yoyo:true,repeat:1,ease:"power2.out"}},{at + 0.9:.3f});')
         self.tw(f'tl.fromTo("#{sid}-l",{{y:24,opacity:0}},{{y:0,opacity:1,duration:.5,ease:"power3.out"}},{at + 0.3:.3f});')
         self.cue("riser", at)                 # the count builds into the number, then it lands
+        self.sfx.append({"kind": "count", "t": round(at, 3), "dur": 0.9})     # ReachMora: ticks while it counts
         self.cue("impact", at + 0.9)
         self.drift(sid, t0, dur, 0.012)
 
@@ -1648,6 +1649,14 @@ class Composer:
                 {"at": a + 9.5, "x": -0.3, "y": -2.75, "face": 0}, {"at": a + 10.8, "x": 0.9, "y": -2.75, "face": 0},
                 {"at": a + 12.1, "x": 0.9, "y": B, "face": 0}, {"at": a + 14.0, "x": X, "y": B, "face": 0},
                 {"at": a + 15.2, "x": X, "y": B, "face": 0}, {"at": a + 16.1, "x": X, "y": Y, "face": 0, "glide": True}]
+        # ReachMora's footsteps: one every 0.285 s while he walks (not while he glides on the chair)
+        legs = sorted(P["path"], key=lambda k: k["at"])
+        for k0, k1 in zip(legs, legs[1:]):
+            if k1.get("glide") or (k0["x"], k0["y"]) == (k1["x"], k1["y"]) or k0["at"] < a:
+                continue
+            t = k0["at"] + 0.1
+            while t < k1["at"]:
+                self.sfx.append({"kind": "step", "t": round(t, 3)}); t += 0.285
         if self.fmt == "short":      # 9:16: told in cuts (out of the main shot, into the screen shot and back)
             P["camera"] += [{"at": a + 0.1, "shot": "main", "dur": 0.01}, {"at": a + 4.2, "shot": "screen", "dur": 0.01},
                             {"at": a + 10.6, "shot": "main", "dur": 0.01}]
