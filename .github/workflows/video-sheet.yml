@@ -6,7 +6,7 @@ on:
       ref: { description: "r2:// media of a published video", required: true }
       fps: { description: "frames per second in the sheet", required: false, default: "2" }
 permissions:
-  contents: read
+  contents: write
 jobs:
   sheet:
     runs-on: ubuntu-24.04
@@ -33,3 +33,10 @@ jobs:
           ffmpeg -loglevel error -i /tmp/v.mp4 -vf "fps=$FPS,scale=270:-1,drawtext=text='%{pts\:hms}':x=4:y=4:fontsize=16:fontcolor=yellow:box=1:boxcolor=black@0.6,tile=8x3" sheets/sheet%02d.png
       - uses: actions/upload-artifact@v4
         with: { name: sheets, path: sheets, retention-days: 3 }
+      - name: Push the sheets to the review branch (artifacts cannot be fetched from the review machine)
+        run: |
+          d=$(mktemp -d); cp sheets/*.png "$d"/
+          git config user.name "golide-bot"; git config user.email "bot@golidee.com"
+          git checkout --orphan review-sheets; git rm -rfq . ; git clean -fdq
+          cp "$d"/*.png . ; git add *.png; git commit -qm "sheets for $REF"
+          git push -f origin review-sheets
