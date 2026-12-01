@@ -1622,20 +1622,16 @@ class Composer:
                       {"at": a + 12.1, "x": 1.05, "y": B, "face": 0}, {"at": a + 14.0, "x": X, "y": B, "face": 0},
                       {"at": a + 15.2, "x": X, "y": B, "face": 0}, {"at": a + 16.1, "x": X, "y": Y, "face": 0, "glide": True}]
         if self.fmt == "short":
-            # 9:16 (owner 2026-12-01, "the same flow as long form"): the TV hangs above his desk, so at the front of the
-            # desk he steps left under it (round the desk's corner first, never through it) and steps back the same way
-            front = [k for k in P["path"] if k.get("x") == 1.05 and k.get("y") == -2.75]
-            for k in front:
-                k["x"] = 0.3
-                if k["face"]:
-                    k["face"] = 165
-            P["path"] += [{"at": a + 5.3, "x": 1.05, "y": -2.75, "face": 0}, {"at": a + 11.1, "x": 1.05, "y": -2.75, "face": 0}]
-            for k in P["path"]:
-                if k["at"] == a + 5.8:
-                    k["at"] = a + 6.0
-                if k["at"] == a + 10.6:
-                    k["at"] = a + 10.4
-            P["path"].sort(key=lambda k: k["at"])
+            # 9:16 (owner 2026-12-01, "the same flow as long form"): the TV hangs above his desk, so he walks out past
+            # the desk's right end (x 0.9, clear of it), along its front and stops under the TV, his back to us
+            P["path"] = [k for k in P["path"] if k["at"] < a + 0.3] + [
+                {"at": a + 0.3, "x": X, "y": Y, "face": 0}, {"at": a + 1.2, "x": X, "y": B, "face": 0, "glide": True},
+                {"at": a + 2.2, "x": X, "y": B, "face": 0}, {"at": a + 3.6, "x": 0.9, "y": B, "face": 0},
+                {"at": a + 5.0, "x": 0.9, "y": -2.75, "face": 0}, {"at": a + 6.3, "x": -0.3, "y": -2.75, "face": 0},
+                {"at": a + 7.0, "x": -0.3, "y": -2.75, "face": 180}, {"at": a + 8.8, "x": -0.3, "y": -2.75, "face": 180},
+                {"at": a + 9.5, "x": -0.3, "y": -2.75, "face": 0}, {"at": a + 10.8, "x": 0.9, "y": -2.75, "face": 0},
+                {"at": a + 12.1, "x": 0.9, "y": B, "face": 0}, {"at": a + 14.0, "x": X, "y": B, "face": 0},
+                {"at": a + 15.2, "x": X, "y": B, "face": 0}, {"at": a + 16.1, "x": X, "y": Y, "face": 0, "glide": True}]
         P["camera"] += [{"at": a + 0.6, "shot": "wide", "dur": 1.6}, {"at": a + 6.4, "shot": "screen", "dur": 1.2},
                         {"at": a + 9.3, "shot": "wide", "dur": 1.2}, {"at": a + 14.6, "shot": "main", "dur": 1.6}]
         P["looks"] += [{"at": a + 2.0, "target": "right"}, {"at": a + 5.6, "target": "camera"}, {"at": a + 6.8, "target": "screen"},

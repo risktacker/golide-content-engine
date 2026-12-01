@@ -43,7 +43,7 @@ def test_a_short_plays_the_living_room_with_the_long_flow(tmp_path):
     page = Composer("short", outfit="royal").build(e, tmp_path / "c").read_text()
     assert "studio_live.js" in page and "top:1592px" not in page
     plan = json.loads(page.split("plan: ", 1)[1].split("});", 1)[0])
-    assert [x[1] for x in plan["sit"]] == [1, 0, 1] and any(k["x"] == 0.3 for k in plan["path"])
+    assert [x[1] for x in plan["sit"]] == [1, 0, 1] and any(k["x"] == -0.3 for k in plan["path"])
     assert [k["at"] for k in plan["path"]] == sorted(k["at"] for k in plan["path"])
 
 

@@ -128,7 +128,7 @@ export async function mountStudio(canvas, opts = {}) {
       const b = new THREE.Box3().setFromObject(o);
       if (o === screens.tv || (reach.containsBox(b) && b.min.z > sb.min.z - 0.3)) tvg.attach(o);
     }
-    const k = 0.61, cx = PX, cy = 2.86;            // three.js y is height
+    const k = 0.55, cx = PX - 0.03, cy = 2.86;    // inside the phone crop (130 px left, 160 right) in every 9:16 shot            // three.js y is height
     tvg.scale.setScalar(k); tvg.position.set(cx, cy, c0.z);
     const gc = document.createElement('canvas'); gc.width = gc.height = 256;
     const gx = gc.getContext('2d'), gr = gx.createRadialGradient(128, 128, 10, 128, 128, 128);
@@ -276,18 +276,40 @@ export async function mountStudio(canvas, opts = {}) {
     close: { pos: [SEAT.x - 0.1, -4.1, 1.66], target: [SEAT.x - 0.58, -1.0, 1.4], lens: 55, shift: 0 },
     screen: { pos: [-1.6, -5.6, 2.4], target: [1.3, 0, 1.55], lens: 30, shift: 0 },   // over his shoulder when he stands at the screen
   };
-  // the tall frame (owner 2026-12-01: "the same flow as long form... fast clips"): every shot has its 9:16 station;
-  // in each the TV stays whole above the caption band (1062-1205 px) and Goli's head starts under it
+  // the tall frame (owner 2026-12-01: "the same flow as long form... fast clips"): every shot has its 9:16 station,
+  // each measured so the TV stays whole inside the phone crop above the caption band (1062-1205 px), Goli's head
+  // starts under the band and the wall's top stays under the phone's top crop: main (straight), close (from his left,
+  // the TV behind), wide (low and wide on the desk; when he is up, the camera follows him at 4.75 m), screen (him
+  // standing at the front of the desk under the TV, his back to us, pointing up at it)
   const PORTRAIT = {
     main: { pos: [PX, -6.0, 2.36], target: [PX, -5.0, 2.36], lens: 64, shift: 0 },
-    close: { pos: [PX, -4.0, 2.33], target: [PX, -3.0, 2.33], lens: 42, shift: 0 },
-    wide: { pos: [PX + 0.45, -7.4, 2.3], target: [PX + 0.1, -1.0, 1.95], lens: 52, shift: 0 },
-    screen: { pos: [-0.15, -8.0, 2.2], target: [-0.15, -7.0, 2.2], lens: 50, shift: 0 },
+    close: { pos: [-2.4, -4.5, 1.8], target: [-0.8, -0.95, 2.5], lens: 56, shift: 0 },
+    wide: { pos: [-0.6, -5.0, 1.7], target: [-0.6, 1.0, 2.6], lens: 56, shift: 0 },
+    screen: { pos: [-0.5, -7.5, 3.3], target: [-0.5, -1.5, 2.0], lens: 64, shift: 0 },
   };
-  const shotOf = (s) => (portrait ? PORTRAIT[typeof s === 'string' ? s : 'main'] || PORTRAIT.main : typeof s === 'string' ? SHOTS[s] || SHOTS.main : { shift: 0, ...s });
+  const walk = (plan.path || []).slice().sort((p1, p2) => p1.at - p2.at);
+  const whereAt = (t) => {
+    if (!walk.length) return [SEAT.x, SEAT.y];
+    if (t <= walk[0].at) return [walk[0].x, walk[0].y];
+    for (let i = 1; i < walk.length; i++) if (t <= walk[i].at) {
+      const a = walk[i - 1], b = walk[i], f = (t - a.at) / Math.max(1e-6, b.at - a.at);
+      return [a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f];
+    }
+    const e = walk[walk.length - 1]; return [e.x, e.y];
+  };
+  let nowT = 0;
+  const portraitShot = (name) => {
+    const st = PORTRAIT[name] || PORTRAIT.main;
+    if (name !== 'wide') return st;
+    const [gx, gy] = whereAt(nowT);
+    if (Math.hypot(gx - SEAT.x, gy - SEAT.y) < 0.25) return st;      // still at his desk: the wide desk shot
+    return { pos: [gx, gy - 4.75, 2.8], target: [gx, gy + 1.25, 1.8], lens: 50, shift: 0 };   // up: follow him
+  };
+  const shotOf = (s) => (portrait ? portraitShot(typeof s === 'string' ? s : 'main') : typeof s === 'string' ? SHOTS[s] || SHOTS.main : { shift: 0, ...s });
   const camKeys = (plan.camera || [{ at: 0, shot: 'main' }]).slice().sort((a, b) => a.at - b.at);
   const dir = (sh) => V(sh.target).sub(V(sh.pos)).normalize();
   function placeCamera(t) {
+    nowT = t;
     let a = shotOf(camKeys[0].shot), b = a, f = 1;
     for (let k = 0; k < camKeys.length && camKeys[k].at <= t; k++) {
       a = k ? shotOf(camKeys[k - 1].shot) : shotOf(camKeys[k].shot); b = shotOf(camKeys[k].shot);
