@@ -1637,17 +1637,7 @@ class Composer:
         spoken = [(a, w) for a, w in getattr(self, "spoken", []) if t0 - 0.05 <= a < t0 + dur]
 
         def flush():
-            words = [w for w in (_no_dots(x) for x in cur) if w.strip()]
-            # owner 2026-12-01 (the TV read "It uses 64 microphones on the"): never a cut sentence. A long sentence
-            # shows its headline: the number with what it counts ("64 microphones", "9,000 Hz"), else its key word
-            if len(words) > 7:
-                nums = [i for i, w in enumerate(words) if any(ch.isdigit() for ch in w)]
-                if nums:
-                    i = nums[0]
-                    words = words[i:i + 2] if i + 1 < len(words) and not any(ch.isdigit() for ch in words[i + 1]) else words[i:i + 1]
-                else:
-                    words = [max(words, key=lambda w: len(w.strip(".,!?\"'")))]
-                words = [w.strip(".,!?;:") for w in words]
+            words = _headline([w for w in (_no_dots(x) for x in cur) if w.strip()])
             if words:
                 at = t0 if not out else max(start - 0.1, t0)
                 punch = str(data.get("punch") or "") if not out else ""
@@ -1665,7 +1655,7 @@ class Composer:
         if cur:
             flush()
         if first and any(x.strip() for x in first):
-            head = {"words": [x for x in first if x.strip()][:9], "punch": str(data.get("punch") or max(first, key=len)).lower().strip(".,!?")}
+            head = {"words": _headline([x for x in first if x.strip()]), "punch": str(data.get("punch") or max(first, key=len)).lower().strip(".,!?")}
             out = [[t0, head]] + [e for e in out if e[0] > t0 + 1.0]
         # owner 2026-12-01 ("objects rather than text on the TV"): a sentence that names a real thing (an app, a
         # model, a kind of work) shows that thing, its logo or icon on a glossy tile with its name, not the sentence
@@ -2228,3 +2218,26 @@ tl.fromTo("#bg",{{x:0}},{{x:-48,duration:{duration:.3f},ease:"none"}},0);
         (out / "index.html").write_text(page, encoding="utf-8")
         (out / "sfx.json").write_text(json.dumps(sorted(self.sfx, key=lambda c: c["t"])), encoding="utf-8")
         return out / "index.html"
+
+_JOINERS = {"the", "a", "an", "to", "of", "on", "in", "at", "for", "and", "or", "but", "with", "where", "that", "which",
+            "from", "by", "as", "is", "are", "it", "its", "this", "these", "when", "what", "how", "your", "you", "can"}
+
+
+def _headline(words: list[str]) -> list[str]:
+    """What the TV may show of a sentence (owner 2026-12-01: "It uses 64 microphones on the" is a cut sentence): a
+    short whole phrase as it is; a long or cut one (more than 7 words, or ending on a joining word) becomes its
+    headline: the number with what it counts ("64 microphones", "9,000 Hz"), else its longest word."""
+    if not words:
+        return words
+    cut = words[-1].strip(".,!?;:\"'").lower() in _JOINERS and not words[-1].rstrip().endswith((".", "?", "!"))
+    if len(words) <= 7 and not cut:
+        return words
+    nums = [i for i, w in enumerate(words) if any(ch.isdigit() for ch in w)]
+    if nums:
+        i = nums[0]
+        nxt = words[i + 1] if i + 1 < len(words) else ""
+        out = [words[i]] + ([nxt] if nxt and not any(ch.isdigit() for ch in nxt) and nxt.lower().strip(".,") not in _JOINERS else [])
+    else:
+        out = [max(words, key=lambda w: len(w.strip(".,!?\"'")))]
+    return [w.strip(".,!?;:") for w in out]
+
