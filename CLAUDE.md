@@ -137,6 +137,19 @@ best unmodelled video of the last 45 days, no numbers bar. The channel's style i
   Short. A planned block of the same kind as the one before is kept, never thrown for the studio (owner 2026-11-27,
   "you bring what was thrown"; `editor._kept_in_row`); a thrown block's note names what its row lacked (`_missing`). Goli faces the content (mirrored on the right).
 
+## Sound and the offer (owner 2026-12-01)
+- The mix is ReachMora's, step by step, not modelled (`edit/mix.py`, his `vendor/reachmora/engine/audio.py` run as
+  it is): long videos on his arranged mood bed (mood from the title), silent with a boom on every chapter card; Shorts
+  on their one track with the same rules; music ducks 45% on the speech's own envelope, sits 17 dB under the voice,
+  sounds 9 dB under (peak at most 70% of the voice's), his sounds on our scene events (ticks while a number counts,
+  a step every 0.285 s while Goli walks), his fades and room tone, the whole mix to -14 LUFS; the voice untouched.
+  No spacing rules of ours on top. `edit-engine.json` "mix": "reachmora" | "classic".
+- 3D blocks are one family (objects, the 8 Blender hero models by name, metaphors): about one beat in three; each
+  item coloured from the storyboard's `colors` (house palette when unsaid; gold only for the story's one thing).
+- No per-video guide PDF ("the value is our web"): the closing line and the description send people to golidee.com,
+  where our 3D blocks play live and are free (`config/script-offer.json`, the site's /free kit from
+  `tools/free_library_export.py`).
+
 ## Shorts (owner 2026-11-13, after the broken USB Short)
 - Length (owner 2026-11-18, no two ways): every Short is 45-75 s. Studio refuses a recording outside it, the engine
   stops one before the paid work.

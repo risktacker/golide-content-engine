@@ -2542,7 +2542,9 @@ class ProductionService:
                 from ..engine.guide import offer_settings, render_pdf, sources, write_guide
                 offer = offer_settings(self.root)
                 guide_pdf = work / "guide.pdf"
-                if not guide_pdf.exists():
+                # owner 2026-12-01: the per-video guide PDF is dropped ("the value is our web"); it is only written
+                # again if config/script-offer.json gets a guide_base_url back
+                if not guide_pdf.exists() and offer.get("guide_base_url"):
                     research_json = json.loads((work / "research.json").read_text(encoding="utf-8"))
                     self._reserve(spec, text_model, Usage(input_tokens=6000, output_tokens=2500))
                     guide, guide_out = write_guide(self.providers.text(live=True), metadata["title"], script, research_json)
@@ -2551,14 +2553,14 @@ class ProductionService:
                 guide_url = ""
                 from ..storage.r2 import r2_store_from_environment
                 store = r2_store_from_environment()
-                if store is not None and offer.get("guide_base_url"):
+                if store is not None and offer.get("guide_base_url") and guide_pdf.exists():
                     store.put_object(f"guides/{production_id}.pdf", guide_pdf.read_bytes(), "application/pdf")
                     guide_url = str(offer["guide_base_url"]) + f"{production_id}.pdf"
                 extra = []
                 if guide_url and guide_url not in metadata["description"]:
                     extra.append(f"Free guide to this video (steps and every source): {guide_url}")
                 if offer.get("free_library_url") and offer["free_library_url"] not in metadata["description"]:
-                    extra.append(f"Free 3D blocks from our videos: {offer['free_library_url']}")
+                    extra.append(f"The 3D blocks from our videos, free and playing live: {offer['free_library_url']}")
                 if offer.get("community_url") and offer["community_url"] not in metadata["description"]:
                     extra.append(f"Join the GOLIDE community for updates and all these stories: {offer['community_url']}")
                 if extra:

@@ -312,8 +312,8 @@ def mix(edit: dict[str, Any], folder: Path, narration: Path, pictures: Path, out
     # long videos on his arranged bed, Shorts on their one track; the voice untouched, the whole mix to -14 LUFS
     if _mix_method() == "reachmora":
         from .mix import build as rm_mix
-        played = [dict(c) for c in sound_plan(cues)] + [c for c in cues if c.get("kind") in ("count", "step", "sting", "boom")]
-        mixed = rm_mix(edit, narration, played, folder / "mix.wav", track_wav=bed if fmt == "short" else None)
+        # every scene sound as ReachMora places it (owner 2026-12-01: "copy ReachMora", no spacing rules of ours)
+        mixed = rm_mix(edit, narration, [c for c in cues if c.get("kind") != "riser"], folder / "mix.wav", track_wav=bed if fmt == "short" else None)
         narration, sfx, bed = mixed, None, None
         audio = "[1:a]aresample=192000,alimiter=limit=0.84:level=0:attack=2:release=60,aresample=48000,volume={trim}dB[a]"
     # 2026-11-11 (owner): the voice sat too low: it leads now (-14 LUFS) and the music sits further under it.
