@@ -1588,7 +1588,7 @@ class Composer:
                 P["moves"].append({"name": "lid", "at": a})
                 P["props"].append({"at": a + 0.55, "piece": "lid", "tilt": 102 if act == "lid_close" else -102, "dur": 0.6})
                 self._lid_closed = act == "lid_close"
-        elif act == "walk_screen" and self.fmt != "short" and t0 - getattr(self, "_last_walk", -999) >= 90:
+        elif act == "walk_screen" and t0 - getattr(self, "_last_walk", -999) >= 90:
             self._live_direct(P, t0, max(dur, 19.0), dict(data, screen=data.get("screen") or "tv"))
 
     def _live_direct(self, P, t0, dur, data):
@@ -1604,8 +1604,6 @@ class Composer:
             P["moves"].append({"name": "mic", "at": t0 + 0.4})
             P["props"].append({"at": t0 + 0.85, "piece": "mic", "dx": 0.07, "dy": -0.03, "turn": -14, "dur": 0.5})
         last = getattr(self, "_last_walk", -999)
-        if self.fmt == "short":      # 9:16 holds one framing (TV above, Goli below): he stays at his desk
-            return
         # (2026-12-01: his walk is filmed wide and over his shoulder, where a page cannot be read: only for a photo)
         if not data.get("screen") or data.get("screen_kind") == "page" or dur < 19 or t0 - last < 90:
             return
@@ -1767,8 +1765,17 @@ class Composer:
             plan = dict(L["plan"], duration=duration)
             if layer == "room":
                 plan.setdefault("sit", [[0, 1]])
-                canvas = (f'<canvas id="{lid}" width="{self.w}" height="{self.h}" style="position:absolute;left:0;top:0;'
-                          f'width:{self.w}px;height:{self.h}px"></canvas>')
+                if self.fmt == "short":
+                    # owner 2026-12-01 ("just frame these creations into 16:9"): the long video's own studio, every
+                    # shot and walk as it is, played 16:9 and framed in the Short above the caption band
+                    pw, ph = self.w, round(self.w * 9 / 16)
+                    top = 1040 - ph - 12
+                    canvas = (f'<canvas id="{lid}" width="1920" height="1080" style="position:absolute;left:0;top:{top}px;'
+                              f'width:{pw}px;height:{ph}px;border-top:3px solid rgba(232,194,104,.55);'
+                              f'border-bottom:3px solid rgba(232,194,104,.55)"></canvas>')
+                else:
+                    canvas = (f'<canvas id="{lid}" width="{self.w}" height="{self.h}" style="position:absolute;left:0;top:0;'
+                              f'width:{self.w}px;height:{self.h}px"></canvas>')
                 js = (f'import {{ mountStudio }} from "./three/g3d/studio_live.js";'
                       f'const p = mountStudio(document.getElementById("{lid}"), {{base: "./goli3d", kit: {json.dumps(kit)}, '
                       f'glasses: {json.dumps(kits.glasses(kit))}, plan: {json.dumps(plan)}}});')

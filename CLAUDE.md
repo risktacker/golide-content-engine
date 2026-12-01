@@ -51,9 +51,9 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   it (`goli3d/studio_model.py` TV_PX, plates rendered locally or by goli3d-library.yml kind=studio); pictures and
   words fill it (`studio.screen_rect`). The laptop is in front of Goli, its screen facing him.
 - Shorts = long videos in 9:16 (owner 2026-11-25: "the only difference is framing"): the same blocks and flow; the
-  proof on top, captions under it, Goli standing below (`place: side`). The living 3D studio plays on Shorts too (owner 2026-12-01): one 9:16
-  station in `studio_live.js` (TV lifted above Goli at 0.61 size with its glow, captions in the 1062-1205 band, Goli
-  seated below, no walks); metaphor objects step the camera back until they sit inside the safe frame.
+  proof on top, captions under it, Goli standing below (`place: side`). The living 3D studio plays on Shorts too (owner 2026-12-01: "just frame these
+  creations into 16:9"): the long video's own room, shots and walks, rendered 16:9 and framed full width above the
+  caption band (`compose.live_layers_html`); metaphor objects step the camera back until they sit inside the safe frame.
 - Chapter cards (owner 2026-11-25): leave the moment their stage is named (1-2 s, `editor._chapter_end`), smooth exit.
 - Small neon edge on photo cards, steps on a page and the logo dock (owner 2026-11-25).
 - Goli's closet (owner 2026-11-25: "each uploaded video he wears something else"): 7 kits, hoodie colour plus glasses
