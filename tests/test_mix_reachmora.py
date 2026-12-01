@@ -17,3 +17,11 @@ def test_mix_follows_reachmora(tmp_path):
     i = float([l for l in r.splitlines() if l.strip().startswith("I:")][-1].split()[1])
     assert abs(i + 14) < 1.0
     assert mix.chapter_mutes(edit) == [(4.0, 5.5)] and mix.mood_of(edit) == "tense"
+
+
+def test_every_script_ends_with_follow_and_link():
+    from golide_engine.engine.story import ensure_close
+    out, added = ensure_close("A thing happened. Then more.", "short")
+    assert "Follow" in out and "golidee.com" in out and len(added) == 2
+    same, none = ensure_close(out, "short")
+    assert same == out and none == []

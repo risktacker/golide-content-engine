@@ -1244,8 +1244,10 @@ class ProductionService:
             # 2026-11-13 (owner, after his own Eleven v4 test): a separate voice director marks the performance on
             # the finished script: a few tags only where the feeling changes, never a word changed (checked; on any
             # change the plain script is read as it is). About $0.01.
-            from ..engine.story import DIRECTION_SCHEMA, apply_direction, direction_instructions
-            plain = str(output.value.get("script") or "")
+            from ..engine.story import DIRECTION_SCHEMA, apply_direction, direction_instructions, ensure_close
+            plain, closing = ensure_close(str(output.value.get("script") or ""), fmt)
+            if closing:
+                print(json.dumps({"status": "script_close_added", "sentences": closing}))
             try:
                 self._reserve(spec, text_model, Usage(input_tokens=len(plain) // 3 + 1500,
                                                       output_tokens=len(plain) // 2 + 2000), stage="script")

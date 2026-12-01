@@ -77,6 +77,30 @@ def script_offer(format_name: str) -> str:
         return ""
 
 
+CLOSE_LINES = {
+    "follow": {"short": "Follow for more.", "long": "If this helped you, follow the channel."},
+}
+
+
+def ensure_close(script: str, format_name: str) -> tuple[str, list[str]]:
+    """Every video ends with the follow ask and our link (owner 2026-12-01: "this thing has to be in every video...
+    if the script does not have it, the engine has to add it"). Condensed model scripts, fixed scripts and any writer
+    slip get the missing sentence(s) added at the very end, in the owner's plain words; nothing else changes."""
+    body = script.rstrip()
+    low = re.sub(r"\[[^\]]*\]", " ", body).lower()
+    added = []
+    tail = low[-int(len(low) * 0.35) - 200:]          # the ask belongs near the end, not in the hook
+    if not re.search(r"\bfollow\b", tail):
+        added.append(CLOSE_LINES["follow"]["short" if format_name == "short" else "long"])
+    offer = script_offer(format_name)
+    if offer and not re.search(r"golidee|free on our (web)?site|link (is )?in the description", low):
+        sentence = offer[0].upper() + offer[1:]
+        added.append(sentence if sentence.endswith((".", "!", "?")) else sentence + ".")
+    if not added:
+        return script, []
+    return body + " " + " ".join(added), added
+
+
 CLOSE_MODEL = (
     "YOUR ONE JOB (owner 2026-11-22): CONDENSE the MODEL SCRIPT below to the LENGTH, without changing its context. "
     "It is a video that works; this is the same transcript, shorter.\n"
