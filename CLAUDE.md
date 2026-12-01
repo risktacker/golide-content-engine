@@ -153,7 +153,7 @@ best unmodelled video of the last 45 days, no numbers bar. The channel's style i
   whichever a condensed, fixed or written script lacks, at the very end, before the voice director.
 
 ## Models and fallbacks (owner 2026-12-01)
-- Every text call tries OpenAI first and goes to Anthropic (`providers/anthropic_text.py`, claude-sonnet-5-5, key
+- Every text call tries OpenAI first and goes to Anthropic (`providers/anthropic_text.py`, thinking on: Sonnet 5.5 for the script, Haiku 5.5 for the rest; key
   ANTHROPIC_API_KEY in every workflow) when OpenAI cannot answer (no credit, key, outage). From 12 December (OpenAI
   credit ends): `config/providers.json` text.prefer = "anthropic" puts Anthropic first, OpenAI behind it.
 - Captions: OpenAI whisper-1, else faster-whisper small.en on the machine (free; `openai_media.local_words`),
