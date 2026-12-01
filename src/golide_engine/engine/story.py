@@ -101,6 +101,34 @@ def ensure_close(script: str, format_name: str) -> tuple[str, list[str]]:
     return body + " " + " ".join(added), added
 
 
+# owner 2026-12-01 (today's long script read "RPM is not a universal payout rate and cannot by itself prove a
+# channel's earnings"): a fact checker's note never reaches the narration. A sentence written as a note about the
+# evidence is taken out; the writer is told the same in CLOSE_MODEL.
+CHECKER_NOTE = re.compile(
+    r"\b(cannot|can't|does not|doesn't|do not|don't) by (it|them)sel(f|ves) (prove|establish|show)|"
+    r"\b(establish|establishes|prove|proves) (scale|only|nothing)\b|"
+    r"\bthose (figures|numbers) (establish|show|prove)|"
+    r"\bis not a universal\b|"
+    r"\b(was not independently verified|could not be verified|unverified claim)\b", re.I)
+
+
+def drop_checker_notes(script: str) -> tuple[str, list[str]]:
+    """The sentences that read like a fact checker's note, removed (with the notes, for the log)."""
+    dropped: list[str] = []
+    paras = []
+    for para in script.split("\n"):
+        kept = []
+        for sentence in re.split(r"(?<=[.!?])\s+", para):
+            if sentence.strip() and CHECKER_NOTE.search(re.sub(r"\[[^\]]*\]", " ", sentence)):
+                dropped.append(sentence.strip())
+                kept += re.findall(r"\[\[\d+\]\]", sentence)     # a chapter marker in it stays
+            else:
+                kept.append(sentence)
+        paras.append(" ".join(kept).strip() if kept != [para] else para)
+    out = re.sub(r"\n{3,}", "\n\n", "\n".join(paras)).strip()
+    return (out, dropped) if dropped else (script, [])
+
+
 CLOSE_MODEL = (
     "YOUR ONE JOB (owner 2026-11-22): CONDENSE the MODEL SCRIPT below to the LENGTH, without changing its context. "
     "It is a video that works; this is the same transcript, shorter.\n"
@@ -119,6 +147,12 @@ CLOSE_MODEL = (
     "it ...\") or turn them to the viewer (\"name yours whatever you like\"). If we name our own build, it is a GOLIDE "
     "name marked as a trial (for example \"we called ours GOLIDE Trial 1\"), never their name. Their product name "
     "never appears as our product.\n"
+    "- The FACT CHECK only corrects a wrong name, number or date in a sentence that is kept. A check is never read "
+    "aloud and never becomes a sentence of its own: no disclaimers, no \"this does not prove\", no \"as of\" dates, "
+    "no figures \"establish\" anything (owner 2026-12-01).\n"
+    "- A number about someone else's channel, product or account is theirs: name its owner when the FACT CHECK or ON THE "
+    "MODEL VIDEO'S SCREEN names it (\"Alan Becker's channel ...\"), so its real page can be shown; otherwise tell it as "
+    "the creator's (\"he shows a channel that made ...\"). Never as our own finding.\n"
     "- Short paragraphs: one thought per paragraph.\n"
     "- Chapters: put the markers where the model's story turns.\n\n")
 

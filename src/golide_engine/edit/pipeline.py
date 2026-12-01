@@ -207,8 +207,12 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
     sources_log = capture_dir / "sources.json"
 
     def capture_stage():
+        from ..engine.model_frames import pages_for
         from ..engine.source_capture import capture
-        capture(research, capture_dir, script=" ".join(str(x.get("text") or "") for x in plan.get("lines") or []))
+        said = " ".join(str(x.get("text") or "") for x in plan.get("lines") or [])
+        screens = work / "model-frames.json"
+        model_read = json.loads(screens.read_text(encoding="utf-8")) if screens.exists() else None
+        capture(research, capture_dir, script=said, leads=pages_for(said, model_read))
 
     production.runner.run(production_id, "sources-capture-v1", capture_stage, attempts=1)
     sources = json.loads(sources_log.read_text(encoding="utf-8")) if sources_log.exists() else []

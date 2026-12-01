@@ -1,0 +1,27 @@
+name: Model frames check (read a model video, capture what the script names)
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Model video URL"
+        default: "https://www.youtube.com/watch?v=q_xzWupunSY"
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null || true
+          pip install -q -e '.[production]' playwright && python3 -m playwright install --with-deps chromium >/dev/null
+      - run: python3 tools/model_frames_check.py "${{ inputs.url }}" tools/model_frames_check_script.txt check-out
+      - name: Push the result to the review branch
+        if: always()
+        run: |
+          cd check-out && rm -rf captures/*-full.png && git init -q && git checkout -q -b review-sheets && git add -A
+          git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "model frames check"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" review-sheets

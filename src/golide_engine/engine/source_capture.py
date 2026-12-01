@@ -238,6 +238,12 @@ def product_pages(names: list[str], skip_domains: set[str]) -> list[dict[str, An
                 ent = get(f"https://www.wikidata.org/wiki/Special:EntityData/{hits[0]['id']}.json")["entities"][hits[0]["id"]]
                 for c in ent.get("claims", {}).get("P856", [])[:1]:
                     official = c["mainsnak"]["datavalue"]["value"]
+                # owner 2026-12-01: a named person or channel is checked on its own YouTube channel too (its public
+                # numbers: subscribers, videos), when Wikidata knows the channel
+                for c in ent.get("claims", {}).get("P2397", [])[:1]:
+                    channel = c["mainsnak"]["datavalue"]["value"]
+                    out.append({"url": f"https://www.youtube.com/channel/{channel}", "title": f"{name} on YouTube",
+                                "claims": [], "product": name, "lead": "channel"})
         except Exception:  # noqa: BLE001 - no Wikidata answer: GitHub may still know a software project
             pass
         if official:
@@ -303,7 +309,8 @@ def broken_page(h: dict[str, Any] | None) -> str:
     return ""
 
 
-def capture(research: dict[str, Any], folder: Path, script: str = "") -> list[dict[str, Any]]:
+def capture(research: dict[str, Any], folder: Path, script: str = "", leads: list[dict[str, Any]] | None = None
+            ) -> list[dict[str, Any]]:
     """Open every source page and keep its screens, claim positions and link. Never stops a video:
     a page that will not open is logged and skipped. With the script, the real pages of the products it names are
     captured too (owner 2026-11-25: steps on real screens)."""
@@ -322,6 +329,10 @@ def capture(research: dict[str, Any], folder: Path, script: str = "") -> list[di
             have = {re.sub(r"^www\.", "", urllib.parse.urlparse(p["url"]).netloc.lower()) for p in pages}
             names = named_subjects({"core_fact": script, "claims": []}, str(research.get("title") or ""), most=8)
             pages += product_pages(names, have)
+        # owner 2026-12-01: the channels, @handles and sites the script names (and the model video showed) are opened
+        # and captured by us, like products (`model_frames.pages_for`)
+        known = {p["url"].lower().rstrip("/") for p in pages}
+        pages += [p for p in (leads or []) if p["url"].lower().rstrip("/") not in known]
         for i, page_info in enumerate(pages, 1):
             entry = dict(page_info, ok=False)
             page = context.new_page()

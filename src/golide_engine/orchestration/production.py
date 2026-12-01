@@ -1184,7 +1184,16 @@ class ProductionService:
                 # 2026-11-17 (owner): the one job, like the free tool that did it better: the transcript, a short fact
                 # check of names and numbers, nothing else (no brief, no topic packet, no research dump)
                 checks = "\n".join(f"- {c.get('claim', '')}" for c in (research.get("claims") or [])[:40] if c.get("claim"))
-                script_request = f"{models_block}\n\nFACT CHECK (names, numbers and dates only)\n{checks or '(none)'}"
+                # owner 2026-12-01: the model video's screen is read every 0.5 s for its information only (who the
+                # channels are, the sites, the numbers shown); its frames are never used (engine/model_frames.py)
+                screen = ""
+                model_url = str((spec.get("replace_model") or {}).get("url") or focus_src.get("url") or "")
+                if model_url:
+                    from ..engine import model_frames
+                    screen = model_frames.for_writer(model_frames.read(model_url, work / "model-frames.json"))
+                script_request = (f"{models_block}\n\nFACT CHECK (names, numbers and dates only)\n{checks or '(none)'}"
+                                  + (f"\n\nON THE MODEL VIDEO'S SCREEN (text read from it, with the second it showed)"
+                                     f"\n{screen}" if screen else ""))
             else:
                 script_request = (f"{topic_packet(spec)}TOPIC BRIEF\n{spec['brief']}{source_video}{models_block}\n\n"
                                   f"VERIFIED RESEARCH\n{json.dumps(research)}")
@@ -1244,8 +1253,14 @@ class ProductionService:
             # 2026-11-13 (owner, after his own Eleven v4 test): a separate voice director marks the performance on
             # the finished script: a few tags only where the feeling changes, never a word changed (checked; on any
             # change the plain script is read as it is). About $0.01.
-            from ..engine.story import DIRECTION_SCHEMA, apply_direction, direction_instructions, ensure_close
-            plain, closing = ensure_close(str(output.value.get("script") or ""), fmt)
+            from ..engine.story import (DIRECTION_SCHEMA, apply_direction, direction_instructions, drop_checker_notes,
+                                        ensure_close)
+            # (a script he approved word for word is his: only a written or condensed one is cleaned)
+            plain, notes_out = (str(output.value.get("script") or ""), []) if fixed else \
+                drop_checker_notes(str(output.value.get("script") or ""))
+            if notes_out:
+                print(json.dumps({"status": "checker_notes_removed", "sentences": notes_out}))
+            plain, closing = ensure_close(plain, fmt)
             if closing:
                 print(json.dumps({"status": "script_close_added", "sentences": closing}))
             try:
