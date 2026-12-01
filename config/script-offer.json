@@ -1,7 +1,8 @@
 {
-  "_about": "Owner 2026-11-10: the offer. The video says it once near the end; the description carries the free guide PDF (made per video) and the community link (community_url, empty until the Skool community opens).",
-  "long": "the free guide to this video and the link to our community for updates and all these stories are in the description",
-  "short": "the free guide and our community link are in the description",
+  "_about": "Owner 2026-11-10: the offer. The video says it once near the end; the description carries the free guide PDF (made per video) and the community link (community_url, empty until the Skool community opens). Owner 2026-12-01: the prompts and the 3D blocks from the videos are free at free_library_url (marketplace.golidee.com/free); the line says so and the description links it.",
+  "long": "the free guide to this video with every prompt, and the 3D blocks you just saw, are free on our site, link in the description",
+  "short": "the prompts and these 3D blocks are free, link in the description",
   "community_url": "",
-  "guide_base_url": "https://studio.golidee.com/guides/"
+  "guide_base_url": "https://studio.golidee.com/guides/",
+  "free_library_url": "https://marketplace.golidee.com/free"
 }

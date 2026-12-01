@@ -2557,6 +2557,8 @@ class ProductionService:
                 extra = []
                 if guide_url and guide_url not in metadata["description"]:
                     extra.append(f"Free guide to this video (steps and every source): {guide_url}")
+                if offer.get("free_library_url") and offer["free_library_url"] not in metadata["description"]:
+                    extra.append(f"Free 3D blocks and prompts from our videos: {offer['free_library_url']}")
                 if offer.get("community_url") and offer["community_url"] not in metadata["description"]:
                     extra.append(f"Join the GOLIDE community for updates and all these stories: {offer['community_url']}")
                 if extra:

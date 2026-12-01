@@ -13,6 +13,18 @@ def main(out: str) -> None:
     export(free)
     (free / "block").mkdir(exist_ok=True)
     (free / "block" / "index.html").write_text((free / "block.html").read_text())
+    import urllib.request
+    (site / "marketplace-assets").mkdir(exist_ok=True)
+    for f in ("tokens.css", "golide-logo.png"):
+        try:
+            (site / "marketplace-assets" / f).write_bytes(urllib.request.urlopen(f"https://marketplace.golidee.com/marketplace-assets/{f}", timeout=20).read())
+        except Exception as e:
+            print("asset", f, e)
+    (site / "fonts").mkdir(exist_ok=True)
+    try:
+        (site / "fonts" / "Geist-Variable.woff2").write_bytes(urllib.request.urlopen("https://marketplace.golidee.com/fonts/Geist-Variable.woff2", timeout=20).read())
+    except Exception as e:
+        print("font", e)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8765), handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -23,7 +35,7 @@ def main(out: str) -> None:
         pg = b.new_page(viewport={"width": 1280, "height": 900})
         pg.on("console", lambda m: print("console:", m.text[:300], flush=True))
         pg.on("pageerror", lambda e: print("pageerror:", str(e)[:300], flush=True))
-        for bid in ("glass-laptop", "hero-padlock", "metaphor-scales", "metaphor-funnel", "hero-globe", "metaphor-gauge"):
+        for bid in ("glass-laptop", "glass-phone", "hero-padlock", "metaphor-scales", "metaphor-iceberg", "metaphor-gauge"):
             pg.goto(f"http://127.0.0.1:8765/free/block/?id={bid}")
             time.sleep(9)
             p = Path(out) / f"block-{bid}.png"; pg.screenshot(path=str(p)); shots.append(p)
