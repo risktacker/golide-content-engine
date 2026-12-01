@@ -1,0 +1,30 @@
+name: Edit bundle peek (what a render job's page holds)
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: "render job (editrender/<job>/ in R2)", required: true }
+permissions:
+  contents: write
+env:
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  R2_BUCKET: ${{ secrets.R2_BUCKET }}
+jobs:
+  peek:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install -q -e "$GITHUB_WORKSPACE"
+          python3 - <<'PY'
+          import io, tarfile
+          from golide_engine.edit import remote
+          with tarfile.open(fileobj=io.BytesIO(remote.get("${{ inputs.job }}", "bundle.tgz")), mode="r:gz") as t: t.extractall("w", filter="data")
+          PY
+          mkdir out && cp w/composition/index.html out/ && find w -maxdepth 3 -name "*.json" -size -2M -exec cp {} out/ \; ; ls -la out
+          cd out && git init -q && git checkout -q -b review-sheets && git add -A && git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm peek
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" review-sheets
