@@ -144,6 +144,9 @@ best unmodelled video of the last 45 days, no numbers bar. The channel's style i
   sounds 9 dB under (peak at most 70% of the voice's), his sounds on our scene events (ticks while a number counts,
   a step every 0.285 s while Goli walks), his fades and room tone, the whole mix to -14 LUFS; the voice untouched.
   No spacing rules of ours on top. `edit-engine.json` "mix": "reachmora" | "classic".
+- 3D blocks draw through ONE shared WebGL renderer (`assets/edit/g3d/blockgl.js`, owner 2026-12-01: 19 metaphors + the
+  studio passed the browser's 16 contexts and the first blocks filmed white); a metaphor kind is never repeated in a
+  video (a repeat takes an unused kind, `editor._fresh_metaphor`); the doctor reads a one-tone 3D block as empty.
 - 3D blocks are one family (objects, the 8 Blender hero models by name, metaphors): about one beat in three; each
   item coloured from the storyboard's `colors` (house palette when unsaid; gold only for the story's one thing).
 - No per-video guide PDF ("the value is our web"): the closing line and the description send people to golidee.com,
