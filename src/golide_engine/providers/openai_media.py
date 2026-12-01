@@ -364,8 +364,13 @@ def local_words(audio: Path, prompt: str = "") -> ProviderOutput:
     except ImportError:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "faster-whisper>=1.0"], check=True)
         from faster_whisper import WhisperModel
+    import numpy as np
     model = WhisperModel("small.en", device="cpu", compute_type="int8")
-    segments, _info = model.transcribe(str(audio), word_timestamps=True, initial_prompt=(prompt[:900] or None),
+    # decoded here with ffmpeg (16 kHz mono): the av package pinned for the video tools cannot open it for whisper
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(audio), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    samples = np.frombuffer(pcm, dtype=np.float32).copy()
+    segments, _info = model.transcribe(samples, word_timestamps=True, initial_prompt=(prompt[:900] or None),
                                        vad_filter=False, beam_size=5)
     words = [{"word": w.word.strip(), "start": float(w.start), "end": float(w.end)}
              for seg in segments for w in (seg.words or []) if w.word.strip()]
