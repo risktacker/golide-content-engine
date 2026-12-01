@@ -20,6 +20,10 @@ from typing import Any
 import numpy as np
 
 HYPERFRAMES = "hyperframes@0.9.32"
+# 2026-12-01 (the long video failed: "window.__hf not ready after 45000ms"; a page with the living studio and
+# many 3D blocks took 43-57 s to be ready): the player gets 3 minutes to be ready, the page 3 minutes to load
+os.environ.setdefault("PRODUCER_PLAYER_READY_TIMEOUT_MS", "180000")
+os.environ.setdefault("PRODUCER_PAGE_NAVIGATION_TIMEOUT_MS", "180000")
 RHUBARB_VERSION = "1.14.0"
 
 
