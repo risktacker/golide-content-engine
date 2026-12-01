@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free library: 3D blocks and video guides | GOLIDE</title>
+<meta name="description" content="The 3D blocks and the prompts from GOLIDE's videos, free. Watch every block play live, download the kit, and get each video's guide.">
+<meta property="og:title" content="GOLIDE free library"><meta property="og:description" content="Free 3D blocks and video guides with every prompt and step.">
+<link rel="icon" href="/marketplace-assets/golide-logo.png">
+<link rel="stylesheet" href="/marketplace-assets/tokens.css">
+<script type="importmap">{"imports":{"three":"/free/kit/three.module.js"}}</script>
+<style>
+@font-face{font-family:Poppins;font-weight:800;src:url(/free/kit/fonts/poppins-latin-800-normal.woff)}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text)}a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header a.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:.02em}
+header img{width:34px;height:34px}
+nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:var(--type-small)}nav a:hover{color:var(--cyan)}
+.hero{padding:56px 0 28px}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:.14em;font-weight:600}
+.hero h1{margin:.3em 0 .4em;max-width:16ch}.hero p{color:var(--muted);max-width:60ch;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--panel)}
+.btn.gold{background:var(--cyan);color:#0b0c10;border-color:var(--cyan)}.btn:hover{border-color:var(--cyan)}
+h2{margin:56px 0 6px}.lead{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{position:relative;background:var(--card-gradient);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;display:block;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.stage{position:relative;aspect-ratio:1;background:radial-gradient(circle at 50% 40%,#1b2130,#07080B 70%)}
+.stage img,.stage canvas,.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage .live{position:absolute;top:10px;left:10px;font-size:.7rem;font-weight:700;letter-spacing:.1em;color:#0b0c10;background:var(--cyan);border-radius:999px;padding:3px 9px;opacity:0;transition:opacity .2s}
+.card.playing .live{opacity:1}
+.meta{padding:14px 16px 16px}.meta b{display:block;font-size:1.05rem}.meta span{color:var(--muted);font-size:var(--type-small)}
+.free{position:absolute;top:10px;right:10px;font-size:.7rem;font-weight:700;color:var(--good);border:1px solid var(--good);border-radius:999px;padding:2px 8px}
+.guides{display:grid;gap:10px}
+.guide{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.guide .k{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);min-width:46px}
+.guide .t{flex:1;font-weight:600}.guide a{font-size:var(--type-small);text-decoration:none;color:var(--muted)}.guide a:hover{color:var(--cyan)}
+.guide a.pdf{color:var(--cyan);font-weight:600}
+.note{color:var(--muted);font-size:var(--type-small);margin-top:40px}
+</style></head>
+<body><div class="wrap">
+<header><a class="brand" href="https://marketplace.golidee.com/"><img src="/marketplace-assets/golide-logo.png" alt="">GOLIDE</a>
+<nav><a href="https://marketplace.golidee.com/">Marketplace</a><a href="#blocks">3D blocks</a><a href="#guides">Video guides</a></nav></header>
+<section class="hero"><div class="eyebrow">Free library</div>
+<h1>The 3D blocks and prompts from our videos.</h1>
+<p>Every 3D block you see in a GOLIDE video, playing live in your browser. Open one to watch it, or download the whole kit and use it in your own videos and pages. Each video's free guide carries its prompts, steps and sources.</p>
+<div class="actions"><a class="btn gold" href="/free/golide-3d-blocks.zip" download>Download all 3D blocks (.zip)</a><a class="btn" href="#guides">Video guides and prompts</a></div></section>
+<div id="blocks"></div>
+<h2 id="guides">Video guides and prompts</h2><p class="lead">The free guide for each video: the prompts, the steps and every source.</p>
+<div class="guides" id="guide-list"><div class="guide"><span class="t">Loading the guides...</span></div></div>
+<p class="note">Free to use in your own work. three.js is MIT licensed (included in the kit). Made by GOLIDE.</p>
+</div>
+<script type="module">
+import { play } from '/free/kit/player.js';
+const GROUPS = [['glass', 'Glass devices', 'Real devices in clear glass; one part lifts out and is named.'],
+  ['hero', 'Hero objects', 'Solid objects that move on the word, for ideas with a picture.'],
+  ['metaphor', 'Idea metaphors', 'An idea as a moving picture instead of a text card.']];
+const { blocks } = await (await fetch('/free/blocks.json')).json();
+const host = document.getElementById('blocks');
+for (const [g, title, lead] of GROUPS) {
+  const sec = document.createElement('section');
+  sec.innerHTML = `<h2>${title}</h2><p class="lead">${lead}</p><div class="grid"></div>`;
+  const grid = sec.querySelector('.grid');
+  for (const b of blocks.filter((x) => x.group === g)) {
+    const a = document.createElement('a'); a.className = 'card'; a.href = `/free/block?id=${b.id}`; a.dataset.id = b.id;
+    a.innerHTML = `<div class="stage"><span class="live">LIVE</span><span class="free">FREE</span></div><div class="meta"><b>${b.name}</b><span>${b.use}</span></div>`;
+    grid.appendChild(a);
+  }
+  host.appendChild(sec);
+}
+// a still of every block, drawn by its real player one at a time (one 3D context at a time), then the card plays live
+// while the pointer is on it (or, on a phone, while it is in the middle of the screen)
+const byId = Object.fromEntries(blocks.map((b) => [b.id, b]));
+const fresh = (stage) => { const c = document.createElement('canvas'); c.width = c.height = 640; const o = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); stage.append(c, o); return [c, o]; };
+const lose = (c) => { try { (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context').loseContext(); } catch (e) {} };
+for (const card of document.querySelectorAll('.card')) {
+  const stage = card.querySelector('.stage');
+  try {
+    const [c, o] = fresh(stage);
+    const p = await play(c, byId[card.dataset.id], { base: '/free/kit/', overlay: o });
+    p.stop(); p.still(2.6);
+    const img = new Image(); img.src = c.toDataURL('image/png'); img.alt = byId[card.dataset.id].name;
+    const ov = o.cloneNode(true); lose(c); c.remove(); o.remove(); stage.append(img, ov);
+  } catch (e) { console.log('still', card.dataset.id, e); }
+}
+let current = null;
+async function start(card) {
+  if (current && current.card === card) return;
+  stop();
+  const stage = card.querySelector('.stage'); const [c, o] = fresh(stage); c.style.zIndex = 2; o.style.zIndex = 3;
+  current = { card, c, o, p: null }; card.classList.add('playing');
+  const mine = current;
+  const p = await play(c, byId[card.dataset.id], { base: '/free/kit/', overlay: o });
+  if (current !== mine) { p.stop(); lose(c); c.remove(); o.remove(); return; }
+  mine.p = p;
+}
+function stop() {
+  if (!current) return;
+  const { card, c, o, p } = current; current = null;
+  if (p) p.stop(); lose(c); c.remove(); o.remove(); card.classList.remove('playing');
+}
+for (const card of document.querySelectorAll('.card')) card.addEventListener('pointerenter', () => start(card));
+if (matchMedia('(hover: none)').matches) {
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) start(e.target); }, { rootMargin: '-45% 0px -45% 0px' });
+  document.querySelectorAll('.card').forEach((c) => io.observe(c));
+}
+// the video guides, newest first, from GOLIDE Studio
+try {
+  const { items } = await (await fetch('https://studio.golidee.com/api/public/free-library')).json();
+  const list = document.getElementById('guide-list'); list.innerHTML = '';
+  for (const it of items.filter((x) => x.guide)) {
+    const row = document.createElement('div'); row.className = 'guide';
+    const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    row.innerHTML = `<span class="k">${it.kind}</span><span class="t">${esc(it.title)}</span><a href="${esc(it.video)}" target="_blank" rel="noopener">Watch</a><a class="pdf" href="${esc(it.guide)}" target="_blank" rel="noopener">Free guide (PDF)</a>`;
+    list.appendChild(row);
+  }
+  if (!list.children.length) list.innerHTML = '<div class="guide"><span class="t">The first guides are on their way.</span></div>';
+} catch (e) { document.getElementById('guide-list').innerHTML = '<div class="guide"><span class="t">The guides could not load right now. Each video description links its guide.</span></div>'; }
+</script></body></html>
