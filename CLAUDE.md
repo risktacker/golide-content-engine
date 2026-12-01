@@ -149,6 +149,8 @@ best unmodelled video of the last 45 days, no numbers bar. The channel's style i
 - No per-video guide PDF ("the value is our web"): the closing line and the description send people to golidee.com,
   where our 3D blocks play live and are free (`config/script-offer.json`, the site's /free kit from
   `tools/free_library_export.py`).
+- Every script ends with the follow ask and the golidee.com line (owner 2026-12-01): `story.ensure_close` adds
+  whichever a condensed, fixed or written script lacks, at the very end, before the voice director.
 
 ## Shorts (owner 2026-11-13, after the broken USB Short)
 - Length (owner 2026-11-18, no two ways): every Short is 45-75 s. Studio refuses a recording outside it, the engine
