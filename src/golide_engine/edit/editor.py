@@ -494,9 +494,9 @@ def _page_for(said: str, sources: list[dict], capture_dir) -> int | None:
     return best if score >= 2 else None
 
 
-def _auto_shots(items: list[str], page: dict) -> list[int] | None:
+def _auto_shots(items: list[str], page: dict, partial: bool = False) -> list[int] | None:
     """Each step's own spot on the page, found by its words (a button or field first): None unless every step
-    has its own spot."""
+    has its own spot (with partial=True: a list with None for each step that has none)."""
     spots = shots(page)
     picks: list[int] = []
     for item in items:
@@ -509,7 +509,8 @@ def _auto_shots(items: list[str], page: dict) -> list[int] | None:
             if sc > score:
                 best, score = j, sc
         if best is None:
-            return None
+            if not partial:
+                return None
         picks.append(best)
     return picks
 
@@ -530,6 +531,15 @@ def _walkthrough(s: dict, sources: list[dict], capture_dir, lines, t0: float, t1
     picks = (s.get("shots") or [])[:4]
     if page and page.get("ok") and len(items) >= 2 and len(picks) < len(items):
         picks = _auto_shots(items, page) or picks
+    if page and page.get("ok") and len(items) >= 2 and len(picks) < len(items):
+        # owner 2026-12-01 ("how-to videos need the screen recording"): the walk through the real page is kept when
+        # at least two steps have their own place on it; a step with no place of its own is not shown as a cursor
+        # stop (it is still said), instead of throwing the whole walk away for a plain steps card
+        found = _auto_shots(items, page, partial=True) or []
+        kept = [(it, pk) for it, pk in zip(items, found) if pk is not None]
+        if len(kept) >= 2:
+            notes.append(f"scene {k}: walkthrough keeps {len(kept)} of {len(items)} steps that have a place on the page")
+            items, picks = [it for it, _ in kept], [pk for _, pk in kept]
     if not page or not page.get("ok") or not capture_dir or len(items) < 2 or len(picks) < len(items):
         notes.append(f"scene {k}: walkthrough without a page or a shot per step, shown as steps")
         return None
