@@ -1639,7 +1639,17 @@ class Composer:
         spoken = [(a, w) for a, w in getattr(self, "spoken", []) if t0 - 0.05 <= a < t0 + dur]
 
         def flush():
-            words = [w for w in (_no_dots(x) for x in cur) if w.strip()][:9]
+            words = [w for w in (_no_dots(x) for x in cur) if w.strip()]
+            # owner 2026-12-01 (the TV read "It uses 64 microphones on the"): never a cut sentence. A long sentence
+            # shows its headline: the number with what it counts ("64 microphones", "9,000 Hz"), else its key word
+            if len(words) > 7:
+                nums = [i for i, w in enumerate(words) if any(ch.isdigit() for ch in w)]
+                if nums:
+                    i = nums[0]
+                    words = words[i:i + 2] if i + 1 < len(words) and not any(ch.isdigit() for ch in words[i + 1]) else words[i:i + 1]
+                else:
+                    words = [max(words, key=lambda w: len(w.strip(".,!?\"'")))]
+                words = [w.strip(".,!?;:") for w in words]
             if words:
                 at = t0 if not out else max(start - 0.1, t0)
                 punch = str(data.get("punch") or "") if not out else ""
@@ -1652,7 +1662,7 @@ class Composer:
             if start is None:
                 start = a
             cur.append(w)
-            if w.rstrip().endswith((".", "?", "!")) or len(cur) >= 9:
+            if w.rstrip().endswith((".", "?", "!")) or len(cur) >= 24:
                 flush(); cur, start = [], None
         if cur:
             flush()

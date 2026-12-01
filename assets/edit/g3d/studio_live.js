@@ -128,7 +128,7 @@ export async function mountStudio(canvas, opts = {}) {
       const b = new THREE.Box3().setFromObject(o);
       if (o === screens.tv || (reach.containsBox(b) && b.min.z > sb.min.z - 0.3)) tvg.attach(o);
     }
-    const k = 0.61, cx = PX, cy = 2.58;            // three.js y is height
+    const k = 0.61, cx = PX, cy = 2.86;            // three.js y is height
     tvg.scale.setScalar(k); tvg.position.set(cx, cy, c0.z);
     const gc = document.createElement('canvas'); gc.width = gc.height = 256;
     const gx = gc.getContext('2d'), gr = gx.createRadialGradient(128, 128, 10, 128, 128, 128);
@@ -277,7 +277,9 @@ export async function mountStudio(canvas, opts = {}) {
     screen: { pos: [-1.6, -5.6, 2.4], target: [1.3, 0, 1.55], lens: 30, shift: 0 },   // over his shoulder when he stands at the screen
   };
   // the tall frame holds one station (every shot name plays it): TV top, captions, Goli at his desk below
-  const PORTRAIT = { pos: [PX, -6.0, 2.3], target: [PX, -5.0, 2.3], lens: 80, shift: 0 };
+  // (2026-12-01 stills: at 80 mm Goli's head filled the band and the frame cut at his chin; 64 mm at 2.36 m puts his
+  // head under the captions, the laptop and desk in shot, and the frame's top under the wall's 4.2 m top)
+  const PORTRAIT = { pos: [PX, -6.0, 2.36], target: [PX, -5.0, 2.36], lens: 64, shift: 0 };
   const shotOf = (s) => (portrait ? PORTRAIT : typeof s === 'string' ? SHOTS[s] || SHOTS.main : { shift: 0, ...s });
   const camKeys = (plan.camera || [{ at: 0, shot: 'main' }]).slice().sort((a, b) => a.at - b.at);
   const dir = (sh) => V(sh.target).sub(V(sh.pos)).normalize();
