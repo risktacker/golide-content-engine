@@ -51,9 +51,13 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   it (`goli3d/studio_model.py` TV_PX, plates rendered locally or by goli3d-library.yml kind=studio); pictures and
   words fill it (`studio.screen_rect`). The laptop is in front of Goli, its screen facing him.
 - Shorts = long videos in 9:16 (owner 2026-11-25: "the only difference is framing"): the same blocks and flow; the
-  proof on top, captions under it, Goli standing below (`place: side`). The living 3D studio plays on Shorts too (owner 2026-12-01: "just frame these
-  creations into 16:9"): the long video's own room, shots and walks, rendered 16:9 and framed full width above the
-  caption band (`compose.live_layers_html`); metaphor objects step the camera back until they sit inside the safe frame.
+  proof on top, captions under it, Goli standing below (`place: side`). The living 3D studio plays on Shorts with the long flow (owner 2026-12-01,
+  approved from stills): `studio_live.js` lifts the TV above his desk on a tall canvas (0.55 size, own glow) and has a
+  measured 9:16 station per shot (main, close, wide, screen): TV whole inside the phone crop, captions in 1062-1205,
+  his head under them. His walk is told in cuts (he leaves the main shot right, enters the screen shot under the TV);
+  one following shot cannot hold him, the TV and the captions in 9:16. The chair rolls back 4 cm (no room behind it).
+  Stills in minutes: `room-stills.yml` (`tools/room_stills.py`). Metaphor objects step the camera back until they sit
+  inside the safe frame.
 - Chapter cards (owner 2026-11-25): leave the moment their stage is named (1-2 s, `editor._chapter_end`), smooth exit.
 - Small neon edge on photo cards, steps on a page and the logo dock (owner 2026-11-25).
 - Goli's closet (owner 2026-11-25: "each uploaded video he wears something else"): 7 kits, hoodie colour plus glasses
