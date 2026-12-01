@@ -1090,15 +1090,22 @@ def stage_room(scenes: list[dict], plan: list[dict], lines, cues: list[dict], no
         room = row.get("stage") == "room"
         if room and sc["type"] == "host" and sc["data"].get("place") == "corner":
             continue                                # he is in the room now, not in a corner
-        if room and sc["type"] in ("browser_shot", "photo"):
+        shot = row.get("shot") or "main"
+        # owner 2026-12-01 ("nobody can read a screenshot from that far"): a page goes on the TV only in the main shot,
+        # where the TV is big; in the wide, over-the-shoulder and close shots it stays a block of its own beside Goli.
+        # A real photo (a person, a product) reads from anywhere, so it goes on the TV in any shot.
+        tv_ok = sc["type"] == "photo" or shot == "main"
+        if room and sc["type"] in ("browser_shot", "photo") and tv_ok:
             pic = _tv_picture(sc)
             if pic:
                 sc = {"type": "host", "start": sc["start"], "duration": sc["duration"], "data": {
                     "place": "studio", "cues": _cues_between(cues, sc["start"], sc["start"] + sc["duration"]),
-                    "poses": [], "screen": pic}}
+                    "poses": [], "screen": pic, "screen_kind": "photo" if sc["type"] == "photo" else "page"}}
                 moved += 1
         if sc["type"] == "host" and sc["data"].get("place") == "studio":
-            sc["data"]["shot"] = row.get("shot") or "main"
+            # a picture on the TV is never filmed in the close shot (the TV is out of it): the main shot shows it
+            sc["data"]["shot"] = "main" if (shot == "close" and sc["data"].get("screen")) else shot
+            sc["data"].setdefault("named", str(row.get("named") or ""))
             if id(row) not in acted and (row.get("goli") or "none") != "none":
                 sc["data"]["act"] = row["goli"]
                 acted.add(id(row))

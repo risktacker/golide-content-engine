@@ -143,12 +143,16 @@ def test_studio_storyboard_puts_pages_on_the_big_screen_with_shots_and_acts(tmp_
                "data": {"image": img, "page_width": 1440, "highlights": [{"rect": [100, 900, 400, 120]}]}},
               {"type": "host", "start": 0.35, "duration": 2.6, "data": {"place": "corner"}},
               {"type": "metaphor", "start": 3.0, "duration": 3.0, "data": {"kind": "scales"}}]
-    plan = [{"first_line": 0, "last_line": 0, "stage": "room", "shot": "screen", "goli": "point_screen"},
+    plan = [{"first_line": 0, "last_line": 0, "stage": "room", "shot": "main", "goli": "point_screen"},
             {"first_line": 1, "last_line": 1, "stage": "full", "shot": "main", "goli": "none"}]
     out = stage_room(scenes, plan, lines, [], [])
     assert [s["type"] for s in out] == ["host", "metaphor"]
     room = out[0]["data"]
-    assert room["place"] == "studio" and room["shot"] == "screen" and room["act"] == "point_screen"
+    assert room["place"] == "studio" and room["shot"] == "main" and room["act"] == "point_screen"
+    # owner 2026-12-01: a page in a far shot (wide, over the shoulder) stays a block beside Goli, never on the far TV
+    far = [dict(plan[0], shot="wide"), plan[1]]
+    kept = stage_room([dict(scenes[0], data=dict(scenes[0]["data"]))] + scenes[1:], far, lines, [], [])
+    assert kept[0]["type"] == "browser_shot"
     assert Image.open(room["screen"]).size == (1280, 720)
     from golide_engine.edit.compose import Composer
     c = Composer("long", outfit="royal")

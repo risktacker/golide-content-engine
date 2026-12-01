@@ -195,10 +195,38 @@ export async function mountStudio(canvas, opts = {}) {
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
     return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
   }
+  // 2026-12-01 (owner: "objects rather than text on the TV"): the thing the sentence names, its logo or icon big on a
+  // glossy tile with its name under it
+  async function thingTexture(w) {
+    const sb = new THREE.Box3().setFromObject(screens.tv), aspect = (sb.max.x - sb.min.x) / Math.max(1e-6, sb.max.y - sb.min.y);
+    const cw = 1600, ch = Math.round(cw / Math.max(1, aspect)), cv = document.createElement('canvas');
+    cv.width = cw; cv.height = ch;
+    const g = cv.getContext('2d');
+    const bg = g.createRadialGradient(cw / 2, ch * 0.42, 40, cw / 2, ch * 0.5, cw * 0.7);
+    bg.addColorStop(0, '#1B2A55'); bg.addColorStop(1, '#050913');
+    g.fillStyle = bg; g.fillRect(0, 0, cw, ch);
+    const ts = Math.round(ch * 0.5), tx = (cw - ts) / 2, ty = ch * 0.12, r = ts * 0.22;
+    g.save(); g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 40; g.shadowOffsetY = 18;
+    const tg = g.createLinearGradient(tx, ty, tx, ty + ts); tg.addColorStop(0, '#2E3B63'); tg.addColorStop(1, '#121A33');
+    g.fillStyle = tg; g.beginPath(); g.roundRect(tx, ty, ts, ts, r); g.fill(); g.restore();
+    g.strokeStyle = 'rgba(232,194,104,0.85)'; g.lineWidth = 6; g.beginPath(); g.roundRect(tx, ty, ts, ts, r); g.stroke();
+    const col = w.color || '#E8C268';
+    let svg = String(w.icon).replace(/currentColor/g, col);
+    if (!/fill=/.test(svg.slice(0, 200)) && /role="img"/.test(svg)) svg = svg.replace('<svg ', `<svg fill="${col}" `);
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    try { await img.decode(); g.drawImage(img, tx + ts * 0.2, ty + ts * 0.2, ts * 0.6, ts * 0.6); } catch (e) {}
+    try { await document.fonts.load('900 120px Poppins'); } catch (e) {}
+    let size = 120; g.font = `900 ${size}px Poppins, sans-serif`;
+    while (g.measureText(w.name).width > cw * 0.84 && size > 50) { size -= 6; g.font = `900 ${size}px Poppins, sans-serif`; }
+    g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillText(w.name, cw / 2, ty + ts + size * 1.25);
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  }
   for (const [t, url] of (plan.tv || [])) {
     if (!screens.tv) break;
     if (!url) { tvAt.push([t, blank]); continue; }
-    if (typeof url === 'object') { tvAt.push([t, await wordsTexture(url)]); continue; }
+    if (typeof url === 'object') { tvAt.push([t, await (url.icon ? thingTexture(url) : wordsTexture(url))]); continue; }
     const tex = await loader.loadAsync(url); tex.colorSpace = THREE.SRGBColorSpace;
     // cover the screen like the overlay does (object-fit: cover, top aligned)
     const sb = new THREE.Box3().setFromObject(screens.tv), sw = sb.max.x - sb.min.x, sh = sb.max.y - sb.min.y;

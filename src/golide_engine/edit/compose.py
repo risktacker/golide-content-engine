@@ -1598,7 +1598,8 @@ class Composer:
             P["moves"].append({"name": "mic", "at": t0 + 0.4})
             P["props"].append({"at": t0 + 0.85, "piece": "mic", "dx": 0.07, "dy": -0.03, "turn": -14, "dur": 0.5})
         last = getattr(self, "_last_walk", -999)
-        if not data.get("screen") or dur < 19 or t0 - last < 90:
+        # (2026-12-01: his walk is filmed wide and over his shoulder, where a page cannot be read: only for a photo)
+        if not data.get("screen") or data.get("screen_kind") == "page" or dur < 19 or t0 - last < 90:
             return
         self._last_walk = t0
         a = t0 + 1.5
@@ -1650,7 +1651,37 @@ class Composer:
         if first and any(x.strip() for x in first):
             head = {"words": [x for x in first if x.strip()][:9], "punch": str(data.get("punch") or max(first, key=len)).lower().strip(".,!?")}
             out = [[t0, head]] + [e for e in out if e[0] > t0 + 1.0]
+        # owner 2026-12-01 ("objects rather than text on the TV"): a sentence that names a real thing (an app, a
+        # model, a kind of work) shows that thing, its logo or icon on a glossy tile with its name, not the sentence
+        named = str(data.get("named") or "")
+        for e in out:
+            if not isinstance(e[1], dict):
+                continue
+            thing = self._tv_thing(named if e is out[0] else "", e[1]["words"])
+            if thing:
+                e[1] = thing
         return out or [[t0, None]]
+
+    def _tv_thing(self, named, words):
+        """The thing a TV sentence names, as {"icon", "color", "name"}: the plan row's named thing first, else the
+        sentence's own words (two-word names before single words, longest first); None when nothing is a real thing."""
+        import json as _json
+        from . import thing_icons
+        tries = [named] if named else []
+        clean = [w.strip(".,!?\"'():;").strip() for w in words]
+        # only names: a capitalised word that does not start the sentence, a two-word name made of them, or a plain
+        # kind of thing the icon set knows ("dashboard"); never an ordinary word that happens to be a company's name
+        proper = [i for i, w in enumerate(clean) if i > 0 and w[:1].isupper()]
+        tries += [clean[i] + " " + clean[i + 1] for i in proper if i + 1 < len(clean) and clean[i + 1][:1].isupper()]
+        tries += sorted((clean[i] for i in proper), key=len, reverse=True)
+        tries += [w for w in clean if w.lower() in thing_icons.KINDS]
+        for t in tries:
+            if not t:
+                continue
+            pic = _json.loads(thing_icons.picture(t) or "null")
+            if pic and pic.get("svg"):
+                return {"icon": pic["svg"], "color": pic.get("color") or "#E8C268", "name": t[:28]}
+        return None
 
     def live_host(self, sid, t0, dur, data):
         """The studio scene played live (owner 2026-11-26, assets/edit/g3d/studio_live.js): the 3D room with its
