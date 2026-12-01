@@ -10,7 +10,12 @@
     "prefer": "openai",
     "fallback_provider": "anthropic",
     "fallback_model": "claude-sonnet-5-5",
-    "_fallback_about": "Owner 2026-12-01: when OpenAI cannot answer (credit, key, outage) every text call goes to Anthropic. From 12 December set prefer to \"anthropic\" (OpenAI then becomes the fallback)."
+    "_fallback_about": "Owner 2026-12-01: when OpenAI cannot answer (credit, key, outage) every text call goes to Anthropic. From 12 December set prefer to \"anthropic\" (OpenAI then becomes the fallback).",
+    "fallback_models": {
+      "high": "claude-sonnet-5-5",
+      "medium": "claude-sonnet-5-5",
+      "low": "claude-sonnet-5-5"
+    }
   },
   "assets": {
     "provider": "openai",

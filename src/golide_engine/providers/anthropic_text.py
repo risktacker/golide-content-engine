@@ -14,7 +14,9 @@ from .base import ProviderOutput
 
 API = "https://api.anthropic.com/v1/messages"
 DEFAULT_MODEL = "claude-sonnet-5-5"
-MAX_TOKENS_CAP = 32000
+MAX_TOKENS_CAP = 64000
+# thinking before answering (owner 2026-12-01: "turn them on"), sized like the OpenAI reasoning effort it stands in for
+THINKING = {"high": 16000, "medium": 8000, "low": 3000}
 
 
 def available() -> bool:
@@ -63,8 +65,9 @@ class AnthropicTextProvider:
         return [{"type": "text", "text": str(content)}] + [_image(u) for u in (images or [])]
 
     def run(self, instructions: str, content, web_search: bool = False, max_output_tokens: int = 12000) -> ProviderOutput:
-        body = {"model": self.model, "max_tokens": min(MAX_TOKENS_CAP, max(1024, max_output_tokens)), "system": instructions,
-                "messages": [{"role": "user", "content": self._content(content)}]}
+        body = {"model": self.model, "max_tokens": min(MAX_TOKENS_CAP, max(1024, max_output_tokens) + THINKING["medium"]),
+                "system": instructions, "messages": [{"role": "user", "content": self._content(content)}],
+                "thinking": {"type": "enabled", "budget_tokens": THINKING["medium"]}}
         if web_search:
             body["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 8}]
         resp = _post(body)
@@ -73,10 +76,12 @@ class AnthropicTextProvider:
         return ProviderOutput(text, resp.get("id"), i, c, o, {"provider": "anthropic", "model": self.model})
 
     def generate_json(self, instructions: str, content, schema: dict, web_search: bool = False,
-                      max_output_tokens: int = 12000, images: list[str] | None = None) -> ProviderOutput:
+                      max_output_tokens: int = 12000, images: list[str] | None = None,
+                      reasoning_effort: str | None = "medium") -> ProviderOutput:
         tool = {"name": "golide_output", "description": "Return the answer in exactly this structure.", "input_schema": schema}
         msgs = [{"role": "user", "content": self._content(content, images)}]
-        mx = min(MAX_TOKENS_CAP, max(2048, max_output_tokens))
+        think = THINKING.get(str(reasoning_effort or "medium"), 8000)
+        mx = min(MAX_TOKENS_CAP, max(2048, max_output_tokens) + think)
         total = [0, 0, 0]
         last_id = None
         for attempt in range(3):
@@ -84,9 +89,10 @@ class AnthropicTextProvider:
                     "the golide_output tool once.", "messages": msgs, "tools": [tool]}
             if web_search and attempt == 0:          # search first, then answer in the schema
                 body["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 8}, tool]
-                body["tool_choice"] = {"type": "auto"}
-            else:
-                body["tool_choice"] = {"type": "tool", "name": "golide_output"}
+            # it thinks first; a model that thinks may not be forced to a tool, so it is asked to use it (and asked
+            # again if it answers in words)
+            body["thinking"] = {"type": "enabled", "budget_tokens": think}
+            body["tool_choice"] = {"type": "auto"}
             resp = _post(body)
             last_id = resp.get("id")
             for k, v in enumerate(_usage(resp)):
