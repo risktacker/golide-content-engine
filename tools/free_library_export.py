@@ -66,7 +66,7 @@ def export(out: Path) -> None:
     (kit / "fonts").mkdir(exist_ok=True)
     for f in ("poppins-latin-800-normal.woff", "poppins-latin-900-normal.woff", "LICENSE-Poppins-OFL.txt"):
         shutil.copy(ROOT / "assets/edit/fonts" / f, kit / "fonts" / f)
-    for f in ("index.html", "block.html"):
+    for f in ("index.html", "block.html", "embed.html"):
         shutil.copy(ROOT / "assets/free" / f, out / f)
     blocks = catalogue()
     (out / "blocks.json").write_text(json.dumps({"blocks": blocks}, indent=1))
