@@ -12,6 +12,7 @@ leads empty and the script and capture go on without them.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -44,6 +45,13 @@ def download(url: str, folder: Path) -> Path | None:
             "outtmpl": str(folder / "model.%(ext)s"), "quiet": True, "no_warnings": True, "noplaylist": True,
             "match_filter": yt_dlp.utils.match_filter_func(f"duration < {MAX_MINUTES * 60}"),
             "socket_timeout": 30, "retries": 2}
+    # YouTube asks machines in data centres to sign in ("confirm you're not a bot"): the cookies of a signed-in browser
+    # (secret YT_COOKIES, Netscape format, from a spare account) let the download through
+    cookies = os.environ.get("YT_COOKIES", "").strip()
+    if cookies:
+        jar = folder / "cookies.txt"
+        jar.write_text(cookies + "\n", encoding="utf-8")
+        opts["cookiefile"] = str(jar)
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             ydl.download([url])

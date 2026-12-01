@@ -18,7 +18,9 @@ jobs:
       - run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null || true
           pip install -q -e '.[production]' playwright && python3 -m playwright install --with-deps chromium >/dev/null
-      - run: python3 tools/model_frames_check.py "${{ inputs.url }}" tools/model_frames_check_script.txt check-out
+      - env:
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+        run: python3 tools/model_frames_check.py "${{ inputs.url }}" tools/model_frames_check_script.txt check-out
       - name: Push the result to the review branch
         if: always()
         run: |

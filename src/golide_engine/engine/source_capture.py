@@ -203,6 +203,27 @@ def blur_faces(path: Path) -> int:
 PRODUCT_PAGES = 6
 
 
+def _guess_site(name: str) -> list[tuple[str, str]]:
+    """Owner 2026-12-01 (Higgsfield had no Wikidata site and no repository): a newer product's own site is tried at
+    name.ai / .com / .io and kept only when the page's own title names the product (never a stranger's domain)."""
+    import urllib.request
+    k = re.sub(r"[^a-z0-9]", "", name.lower())
+    if len(k) < 4 or len(name.split()) > 2:
+        return []
+    for tld in ("ai", "com", "io"):
+        url = f"https://{k}.{tld}/"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (GOLIDE-engine)"})
+            with urllib.request.urlopen(req, timeout=12) as r:
+                head = r.read(60000).decode("utf-8", "ignore")
+        except Exception:  # noqa: BLE001
+            continue
+        title = re.search(r"<title[^>]*>(.*?)</title>", head, re.I | re.S)
+        if title and k in re.sub(r"[^a-z0-9]", "", title.group(1).lower()):
+            return [(url, f"{name} (official site)")]
+    return []
+
+
 def product_pages(names: list[str], skip_domains: set[str]) -> list[dict[str, Any]]:
     """Owner 2026-11-25 ("steps to be shown without skipping, on screenshots or screen recordings"): the real page of
     every product, app or tool the SCRIPT names, so a step like "install OpenCode, choose Windows x64" is shown on
@@ -259,6 +280,8 @@ def product_pages(names: list[str], skip_domains: set[str]) -> list[dict[str, An
                 found.append((repo["html_url"], f"{name} on GitHub"))
         except Exception:  # noqa: BLE001
             pass
+        if not found:
+            found += _guess_site(name)
         for url, title in found:
             dom = dom_of(url)
             if dom and dom not in skip_domains and not SKIP.search(url):
@@ -271,6 +294,17 @@ def product_pages(names: list[str], skip_domains: set[str]) -> list[dict[str, An
 
 # owner 2026-11-25: "if the recorded screen is broken it is not used; another block is". A page whose styles did not
 # load (bare blue links on white), a block or error page, a cookie or bot wall, or a near-empty screen is not shown.
+# owner 2026-12-01 (Alan Becker's channel was thrown as "pictures did not load"): pages that load pictures late
+# (YouTube, most apps) get a short scroll and up to 6 s for their pictures before they are judged.
+SETTLE = """async () => {
+  window.scrollTo(0, 900); await new Promise((r) => setTimeout(r, 700)); window.scrollTo(0, 0);
+  const until = Date.now() + 6000;
+  while (Date.now() < until) {
+    const big = [...document.images].filter((i) => i.getBoundingClientRect().width > 120);
+    if (big.every((i) => i.complete && i.naturalWidth > 0)) break;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+}"""
 HEALTH = """() => {
   const b = document.body; if (!b) return {ok: false, why: 'no page'};
   const text = (b.innerText || '').slice(0, 4000);
@@ -341,6 +375,10 @@ def capture(research: dict[str, Any], folder: Path, script: str = "", leads: lis
                 page.wait_for_timeout(2500)
                 page.evaluate(DISMISS)
                 page.wait_for_timeout(600)
+                try:
+                    page.evaluate(SETTLE)
+                except Exception:  # noqa: BLE001
+                    pass
                 entry["title"] = page.title() or entry["title"]
                 why = broken_page(page.evaluate(HEALTH))
                 if why:                                    # never shown; the editor uses another block

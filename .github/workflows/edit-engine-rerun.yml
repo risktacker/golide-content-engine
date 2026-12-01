@@ -45,6 +45,7 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
           GOLIDE_ENABLE_PAID_PRODUCTION: "1"
         run: python scripts/edit_rerun.py "${{ inputs.production_id }}"
       - name: Keep the result on the edit-trials branch
