@@ -23,7 +23,7 @@ def main(out: str) -> None:
     comp = work / "c"
     page = Composer("short", outfit="royal").build(edit, comp).read_text()
     plan = json.loads(page.split("plan: ", 1)[1].split("});", 1)[0])
-    plan["camera"] = plan.get("camera", []) + [{"at": 19.0, "shot": "close", "dur": 0.01}]
+    plan["camera"] = plan.get("camera", []) + [{"at": 18.6, "shot": "wide", "dur": 0.01}, {"at": 20.0, "shot": "close", "dur": 0.01}]
     plan["duration"] = 22.0
     print("camera", plan["camera"], flush=True)
     (comp / "room.html").write_text(
@@ -31,7 +31,7 @@ def main(out: str) -> None:
         '<script type="module">import { mountStudio } from "./three/g3d/studio_live.js";'
         f'mountStudio(document.getElementById("r"), {{base: "./goli3d", kit: "royal", glasses: "round", plan: {json.dumps(plan)}}})'
         '.then((f) => { window.F = f; }).catch((e) => console.log("ERR " + e));</script></body></html>')
-    times = [0.5, 1.0, 2.6, 4.5, 6.6, 8.6, 10.0, 12.0, 15.5, 17.5, 19.6, 21.0]
+    times = [0.5, 2.6, 4.5, 6.0, 7.2, 9.0, 11.0, 12.5, 15.0, 17.8, 19.2, 21.0]
     shots = []
     with sync_playwright() as pw:
         b = pw.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--allow-file-access-from-files"])

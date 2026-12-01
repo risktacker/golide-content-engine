@@ -1632,8 +1632,12 @@ class Composer:
                 {"at": a + 9.5, "x": -0.3, "y": -2.75, "face": 0}, {"at": a + 10.8, "x": 0.9, "y": -2.75, "face": 0},
                 {"at": a + 12.1, "x": 0.9, "y": B, "face": 0}, {"at": a + 14.0, "x": X, "y": B, "face": 0},
                 {"at": a + 15.2, "x": X, "y": B, "face": 0}, {"at": a + 16.1, "x": X, "y": Y, "face": 0, "glide": True}]
-        P["camera"] += [{"at": a + 0.6, "shot": "wide", "dur": 1.6}, {"at": a + 6.4, "shot": "screen", "dur": 1.2},
-                        {"at": a + 9.3, "shot": "wide", "dur": 1.2}, {"at": a + 14.6, "shot": "main", "dur": 1.6}]
+        if self.fmt == "short":      # 9:16: told in cuts (out of the main shot, into the screen shot and back)
+            P["camera"] += [{"at": a + 0.1, "shot": "main", "dur": 0.01}, {"at": a + 4.2, "shot": "screen", "dur": 0.01},
+                            {"at": a + 10.6, "shot": "main", "dur": 0.01}]
+        else:
+            P["camera"] += [{"at": a + 0.6, "shot": "wide", "dur": 1.6}, {"at": a + 6.4, "shot": "screen", "dur": 1.2},
+                            {"at": a + 9.3, "shot": "wide", "dur": 1.2}, {"at": a + 14.6, "shot": "main", "dur": 1.6}]
         P["looks"] += [{"at": a + 2.0, "target": "right"}, {"at": a + 5.6, "target": "camera"}, {"at": a + 6.8, "target": "screen"},
                        {"at": a + 9.4, "target": "camera"}]
 

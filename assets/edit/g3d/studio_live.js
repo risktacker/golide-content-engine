@@ -277,39 +277,21 @@ export async function mountStudio(canvas, opts = {}) {
     screen: { pos: [-1.6, -5.6, 2.4], target: [1.3, 0, 1.55], lens: 30, shift: 0 },   // over his shoulder when he stands at the screen
   };
   // the tall frame (owner 2026-12-01: "the same flow as long form... fast clips"): every shot has its 9:16 station,
-  // each measured so the TV stays whole inside the phone crop above the caption band (1062-1205 px), Goli's head
-  // starts under the band and the wall's top stays under the phone's top crop: main (straight), close (from his left,
-  // the TV behind), wide (low and wide on the desk; when he is up, the camera follows him at 4.75 m), screen (him
-  // standing at the front of the desk under the TV, his back to us, pointing up at it)
+  // each measured so the TV stays whole inside the phone crop above the caption band (1062-1205 px) and Goli's head
+  // starts under the band; the wall's top stays under the phone's top crop. main (straight), close (pushed in), wide
+  // (low on the desk), screen (the front of the desk under the TV). His walk is told in cuts: he gets up and leaves
+  // the main shot on the right, walks into the screen shot from the right and stands under the TV, and back.
   const PORTRAIT = {
     main: { pos: [PX, -6.0, 2.36], target: [PX, -5.0, 2.36], lens: 64, shift: 0 },
-    close: { pos: [-2.4, -4.5, 1.8], target: [-0.8, -0.95, 2.5], lens: 56, shift: 0 },
+    close: { pos: [PX, -4.0, 2.33], target: [PX, -3.0, 2.33], lens: 42, shift: 0 },
     wide: { pos: [-0.6, -5.0, 1.7], target: [-0.6, 1.0, 2.6], lens: 56, shift: 0 },
     screen: { pos: [-0.5, -7.5, 3.3], target: [-0.5, -1.5, 2.0], lens: 64, shift: 0 },
   };
-  const walk = (plan.path || []).slice().sort((p1, p2) => p1.at - p2.at);
-  const whereAt = (t) => {
-    if (!walk.length) return [SEAT.x, SEAT.y];
-    if (t <= walk[0].at) return [walk[0].x, walk[0].y];
-    for (let i = 1; i < walk.length; i++) if (t <= walk[i].at) {
-      const a = walk[i - 1], b = walk[i], f = (t - a.at) / Math.max(1e-6, b.at - a.at);
-      return [a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f];
-    }
-    const e = walk[walk.length - 1]; return [e.x, e.y];
-  };
-  let nowT = 0;
-  const portraitShot = (name) => {
-    const st = PORTRAIT[name] || PORTRAIT.main;
-    if (name !== 'wide') return st;
-    const [gx, gy] = whereAt(nowT);
-    if (Math.hypot(gx - SEAT.x, gy - SEAT.y) < 0.25) return st;      // still at his desk: the wide desk shot
-    return { pos: [gx, gy - 4.75, 2.8], target: [gx, gy + 1.25, 1.8], lens: 50, shift: 0 };   // up: follow him
-  };
+  const portraitShot = (name) => PORTRAIT[name] || PORTRAIT.main;
   const shotOf = (s) => (portrait ? portraitShot(typeof s === 'string' ? s : 'main') : typeof s === 'string' ? SHOTS[s] || SHOTS.main : { shift: 0, ...s });
   const camKeys = (plan.camera || [{ at: 0, shot: 'main' }]).slice().sort((a, b) => a.at - b.at);
   const dir = (sh) => V(sh.target).sub(V(sh.pos)).normalize();
   function placeCamera(t) {
-    nowT = t;
     let a = shotOf(camKeys[0].shot), b = a, f = 1;
     for (let k = 0; k < camKeys.length && camKeys[k].at <= t; k++) {
       a = k ? shotOf(camKeys[k - 1].shot) : shotOf(camKeys[k].shot); b = shotOf(camKeys[k].shot);
