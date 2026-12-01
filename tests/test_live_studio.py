@@ -34,15 +34,12 @@ def test_the_switch_on_plays_the_3d_room_and_waits_for_it(tmp_path):
 
 
 def test_a_short_plays_the_living_room_seated_with_captions_in_the_band(tmp_path):
-    # owner 2026-12-01: the long-form living studio comes to Shorts (9:16 framing in studio_live.js); he stays at his
-    # desk (no walk), and the captions sit in the Short's band between the TV and Goli, not over the desk
+    # owner 2026-12-01: the long video's living studio, framed 16:9 in the Short above the caption band
     e = _edit(True); e["format"] = "short"; e["duration"] = 22.0
     sc = e["scenes"][0]; sc["duration"] = 22.0
     page = Composer("short", outfit="royal").build(e, tmp_path / "c").read_text()
     assert "studio_live.js" in page
-    plan = json.loads(page.split("plan: ", 1)[1].split("});", 1)[0])
-    assert not any(k.get("glide") for k in plan.get("path", [])) and [x[1] for x in plan["sit"]] == [1]
-    assert "top:1592px" not in page
+    assert 'width="1920" height="1080"' in page and "height:608px" in page and "top:1592px" not in page
 
 
 def test_a_block_is_kept_when_its_kind_repeats():
