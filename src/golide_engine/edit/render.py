@@ -315,7 +315,6 @@ def mix(edit: dict[str, Any], folder: Path, narration: Path, pictures: Path, out
         # every scene sound as ReachMora places it (owner 2026-12-01: "copy ReachMora", no spacing rules of ours)
         mixed = rm_mix(edit, narration, [c for c in cues if c.get("kind") != "riser"], folder / "mix.wav", track_wav=bed if fmt == "short" else None)
         narration, sfx, bed = mixed, None, None
-        audio = "[1:a]aresample=192000,alimiter=limit=0.84:level=0:attack=2:release=60,aresample=48000,volume={trim}dB[a]"
     # 2026-11-11 (owner): the voice sat too low: it leads now (-14 LUFS) and the music sits further under it.
     # 2026-11-12: the limiter sits at -2 dBFS (as the illustration mix does): at -1 dBFS the AAC encode
     # pushed the true peak to -0.42 dBTP and QA (max -1 dBTP) refused the first long Goli video.
@@ -331,6 +330,8 @@ def mix(edit: dict[str, Any], folder: Path, narration: Path, pictures: Path, out
              # limited at 4x the sample rate so the peaks between samples are caught too (true peak)
              "[v][s][b]amix=inputs=3:duration=first:normalize=0,aresample=192000,"
              "alimiter=limit=0.79:level=0:attack=2:release=60,aresample=48000,volume={trim}dB[a]")
+    if sfx is None:        # the ReachMora mix is already finished: only its true peak is held under the limit
+        audio = "[1:a]aresample=192000,alimiter=limit=0.84:level=0:attack=2:release=60,aresample=48000,volume={trim}dB[a]"
     output.parent.mkdir(parents=True, exist_ok=True)
     target = output.with_name(output.stem + ".mixing.mp4") if copy_video else output
     video = (["-c:v", "copy"] if copy_video else
