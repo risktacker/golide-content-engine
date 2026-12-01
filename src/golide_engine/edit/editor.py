@@ -1004,7 +1004,7 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
     if bookends and lines:
         out = _bookends(out, lines, cues, duration, *bookends)
     out = one_goli(out)
-    out = one_goli(_cap_cards(_lists_to_dock(out, lines, notes), lines, cues, notes, fmt))
+    out = one_goli(_cap_cards(_dock_complete(_lists_to_dock(out, lines, notes), lines, notes), lines, cues, notes, fmt))
     _transitions(out, lines)
     misses = plan_coverage(raw.get("plan") or [], out, lines, sources, notes)
     if studio and fmt == "long":
@@ -1788,6 +1788,33 @@ def _stops_as_said(stops: list, words: list[dict]) -> list:
     for slot, i in zip(slots, order):
         out[slot] = stops[i]
     return out
+
+
+def _dock_complete(scenes: list[dict], lines, notes: list[str]) -> list[dict]:
+    """Owner 2026-12-01 ("docs, slides, design, data, sheets, whiteboards and motion" showed one or two tiles and
+    empty slots): a dock carries every thing its own words list, each landing when it is said, up to six."""
+    import json as _json
+    from . import thing_icons
+    for sc in scenes:
+        d = sc.get("data") or {}
+        if sc["type"] != "logo_tiles" or not d.get("dock"):
+            continue
+        have = {str(t.get("name", "")).lower() for t in d.get("tiles") or []}
+        t0 = sc["start"]
+        for w in _spoken(lines, t0 - 0.1, t0 + sc["duration"]):
+            if len(d["tiles"]) >= 6:
+                break
+            word = str(w.text).strip(",.?!;:\"'")
+            if not word or word.lower() in have or word.lower() not in thing_icons.KINDS:
+                continue
+            pic = _json.loads(thing_icons.picture(word) or "null")
+            if pic and pic.get("svg"):
+                d["tiles"].append({"name": word[:1].upper() + word[1:], "svg": pic["svg"], "color": pic.get("color"),
+                                   "at": round(max(0.0, float(w.start) - t0), 3)})
+                have.add(word.lower())
+                notes.append(f"dock at {t0:.1f}s: {word} added (said in its sentence)")
+        d["tiles"].sort(key=lambda t: float(t.get("at") or 0))
+    return scenes
 
 
 def _lists_to_dock(scenes: list[dict], lines, notes: list[str]) -> list[dict]:

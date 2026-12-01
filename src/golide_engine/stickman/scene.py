@@ -33,6 +33,22 @@ def shot_from(doc: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     for c in shot.get("chars") or []:
         c.pop("talk", None)                       # nobody's mouth talks: the voice tells it
     shot["labels"] = (shot.get("labels") or [])[:2]
+    if shot.get("kind") == "versus":
+        # owner 2026-12-01 ("subscription" and "never built" both landed on the right, the left side stood empty): a
+        # versus card puts each side's own words over that side, and each side gets one of the cast when the
+        # storyboard left it empty
+        sides = [dict(shot.get(k) or {}) for k in ("left", "right")]
+        labels = list(shot.get("labels") or [])
+        for d in sides:
+            if not d.get("title") and labels:
+                lab = labels.pop(0)
+                d["title"] = lab.get("text") if isinstance(lab, dict) else str(lab)
+        free = [i for i in cast if i not in {d.get("who") for d in sides}]
+        for d in sides:
+            if not d.get("who") and free:
+                d["who"] = free.pop(0)
+        shot["left"], shot["right"] = sides
+        shot["labels"] = labels
     if shot.get("kind") == "crowd":
         shot.pop("highlight", None)       # its ring can sit on the frame edge (seen 2026-11-17): no cut-off shapes
     used = {c.get("id") for c in shot.get("chars") or []} | {shot.get("who")} | \

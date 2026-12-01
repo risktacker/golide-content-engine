@@ -1404,6 +1404,12 @@ class Composer:
         dw = gap * n + 40
         span = self.w            # the zone (Goli's quarter) scales the whole scene already
         dx = (span - dw) / 2
+        if self.zone and long:
+            # owner 2026-12-01 (a dock sat off to the right with the left of the screen empty): the zone scales from
+            # the left edge, and a legibility boost pushed the dock toward Goli; its centre is placed so that, once
+            # scaled, it sits in the middle of the space left of Goli
+            k = 0.84 * getattr(self, "_boost", 1.0)
+            dx = 0.02 * self.w + (0.39 * self.w - 0.02 * self.w) / k - dw / 2
         dy = self.cy - ts / 2 - 40
         slots = ""
         for i, t in enumerate(tiles):
