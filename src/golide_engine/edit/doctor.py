@@ -60,7 +60,7 @@ def picture_box(sc: dict, fmt: str) -> tuple[float, float, float, float]:
     return 0.04, 0.10, 0.70, 0.86                # beside Goli's quarter
 
 
-def empty_box(img: np.ndarray, box) -> bool:
+def empty_box(img: np.ndarray, box, one_tone: bool = False) -> bool:
     """Nothing to see: almost flat and almost no edges (a black box, a blank page, an unlit TV)."""
     h, w = img.shape
     x0, y0, x1, y1 = box
@@ -68,7 +68,15 @@ def empty_box(img: np.ndarray, box) -> bool:
     if a.size < 100:
         return False
     edges = (np.abs(np.diff(a, axis=0)).mean() + np.abs(np.diff(a, axis=1)).mean()) / 2
-    return float(a.std()) < 9 and edges < 2.5
+    if float(a.std()) < 9 and edges < 2.5:
+        return True
+    # owner 2026-12-01 ("3 blocks of white almost nothing"): a board of one colour with only a small label or two on
+    # it is empty too: most of the box within a few shades of one tone, white, black or any other
+    # (3D blocks only: a captured page is mostly white by nature)
+    if not one_tone:
+        return False
+    med = float(np.median(a))
+    return float((np.abs(a - med) <= 14).mean()) >= 0.85
 
 
 def dhash(img: np.ndarray, box) -> int:
@@ -152,7 +160,7 @@ def examine(edit: dict[str, Any], video: Path | None, lines, sources: list[dict]
         idx = [k for k in range(a, b + 1) if 0 <= k < len(shots)]
         if not idx:
             continue
-        flat = sum(empty_box(shots[k], box) for k in idx)
+        flat = sum(empty_box(shots[k], box, one_tone=sc["type"] in ("metaphor", "object3d")) for k in idx)
         if flat >= max(1, 0.6 * len(idx)):
             found.append({"scene": i, "kind": "empty", "why": f"{sc['type']} empty for {flat * STEP:.1f} s"})
             continue

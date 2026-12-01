@@ -1,0 +1,49 @@
+name: Edit frames check (film moments of a render job with the repo's 3D players)
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: "render job (editrender/<job>/ in R2)", required: true }
+      spans: { description: "start-end pairs, space separated", default: "6-8 20.5-22.5 39-41 59.5-60.5" }
+permissions:
+  contents: write
+env:
+  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  R2_BUCKET: ${{ secrets.R2_BUCKET }}
+  HYPERFRAMES_BROWSER_PATH: /home/runner/chrome-sw
+  PRODUCER_PLAYER_READY_TIMEOUT_MS: "180000"
+  PRODUCER_PAGE_NAVIGATION_TIMEOUT_MS: "180000"
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: ./.github/actions/ffmpeg
+      - run: |
+          pip install -q -e "$GITHUB_WORKSPACE"
+          printf '#!/bin/sh\nexec /usr/bin/google-chrome "$@" --use-angle=swiftshader --use-gl=angle --enable-unsafe-swiftshader --ignore-gpu-blocklist\n' > ~/chrome-sw && chmod +x ~/chrome-sw
+          python3 - <<'PY'
+          import io, tarfile
+          from golide_engine.edit import remote
+          with tarfile.open(fileobj=io.BytesIO(remote.get("${{ inputs.job }}", "bundle.tgz")), mode="r:gz") as t: t.extractall("w", filter="data")
+          PY
+          for f in metaphor3d.js glass3d.js hero3d.js blockgl.js; do cp assets/edit/g3d/$f w/composition/three/g3d/$f; done
+      - run: |
+          mkdir -p out
+          for s in ${{ inputs.spans }}; do
+            A=${s%-*}; B=${s#*-}
+            npx -y hyperframes@0.9.32 render w/composition -o "out/$A.mp4" --fps 30 --quality draft --start "$A" --end "$B" --workers 1 --quiet > "out/$A.log" 2>&1 || tail -5 "out/$A.log"
+            [ -f "out/$A.mp4" ] && ffmpeg -loglevel error -i "out/$A.mp4" -vf "fps=2,scale=480:-1,tile=4x1" -frames:v 1 "out/still-$A.png"
+          done
+          ls out
+      - if: always()
+        run: |
+          cd out && rm -f *.mp4 && git init -q && git checkout -q -b review-sheets && git add -A
+          git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "frames check"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" review-sheets

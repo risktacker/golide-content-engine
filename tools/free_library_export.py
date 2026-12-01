@@ -60,7 +60,7 @@ def export(out: Path) -> None:
     look = re.search(r"export function punchyAgX\(\) \{.*?\n\}\n", (G3D / "goli_live.js").read_text(), re.S).group(0)
     (kit / "g3d/look.js").write_text("// GOLIDE's colour look (Blender's AgX, punchier), shared by the 3D blocks.\n"
                                      "import * as THREE from 'three';\n\n" + look)
-    for f in ("glass3d.js", "hero3d.js", "metaphor3d.js"):
+    for f in ("glass3d.js", "hero3d.js", "metaphor3d.js", "blockgl.js"):
         (kit / "g3d" / f).write_text((G3D / f).read_text().replace("from './goli_live.js'", "from './look.js'"))
     shutil.copy(ROOT / "assets/free/player.js", kit / "player.js")
     (kit / "fonts").mkdir(exist_ok=True)

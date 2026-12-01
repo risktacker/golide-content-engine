@@ -2159,6 +2159,7 @@ class Composer:
             shutil.copy(three / "lib" / "three.module.js", out / "three" / "three.module.js")
             shutil.copytree(three / "examples", out / "three" / "examples", dirs_exist_ok=True)
             shutil.copy(ASSETS / "g3d" / "glass3d.js", out / "three" / "g3d" / "glass3d.js")
+            shutil.copy(ASSETS / "g3d" / "blockgl.js", out / "three" / "g3d" / "blockgl.js")   # one renderer for all blocks
         if getattr(self, "uses_hero", False):      # the hero models and their player
             shutil.copy(ASSETS / "g3d" / "hero3d.js", out / "three" / "g3d" / "hero3d.js")
             shutil.copy(ASSETS / "g3d" / "metaphor3d.js", out / "three" / "g3d" / "metaphor3d.js")

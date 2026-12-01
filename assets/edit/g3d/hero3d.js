@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from '../examples/jsm/environments/RoomEnvironment.js';
 import { punchyAgX } from './goli_live.js';
+import { blockRenderer } from './blockgl.js';
 
 // what each model's parts are called on screen, and which to label by default (first = gold callout)
 export const HERO = {
@@ -25,11 +26,11 @@ const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x
 export async function mount(canvas, name, opts = {}) {
   punchyAgX();
   const W = canvas.width, H = canvas.height;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-  renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1.0;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const gl = blockRenderer(canvas, (r) => {
+    r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 1.0; r.outputColorSpace = THREE.SRGBColorSpace;
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  });
+  const renderer = gl.renderer;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.9;
@@ -129,7 +130,7 @@ export async function mount(canvas, name, opts = {}) {
       if (move === 'open') o.position.y = p.y + 0.18 * hgt * e;
     }
     for (const m of glows) m.emissiveIntensity = (move === 'glow' ? 1 + 3 * e : 1) * (1 + 0.15 * Math.sin(t * 3));
-    renderer.render(scene, cam);
+    gl.draw(scene, cam);
     if (els.length) labels(t);
   };
 }

@@ -8,6 +8,7 @@ import { RoundedBoxGeometry } from '../examples/jsm/geometries/RoundedBoxGeometr
 import { RoomEnvironment } from '../examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from '../examples/jsm/loaders/GLTFLoader.js';
 import { punchyAgX } from './goli_live.js';
+import { blockRenderer } from './blockgl.js';
 
 const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const back = (x) => { x = Math.min(1, Math.max(0, x)); const c = 1.70158; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
@@ -16,10 +17,11 @@ const elastic = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 2 ** (-10 * x) * Math.sin((x *
 export async function mount(canvas, kind, args = {}, opts = {}) {
   punchyAgX();
   const W = canvas.width, H = canvas.height;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-  renderer.toneMapping = THREE.CustomToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const gl = blockRenderer(canvas, (r) => {
+    r.toneMapping = THREE.CustomToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  });
+  const renderer = gl.renderer;
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.85;
   const key = new THREE.DirectionalLight(0xfff1e0, 2.3); key.position.set(-3, 6, 5); key.castShadow = true;
@@ -380,7 +382,7 @@ export async function mount(canvas, kind, args = {}, opts = {}) {
   }
   return function render(t) {
     update(t);
-    renderer.render(scene, cam);
+    gl.draw(scene, cam);
     drawLabels(t);
   };
 }

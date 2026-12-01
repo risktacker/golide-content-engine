@@ -911,9 +911,13 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
             out.append({"type": "recipe_clip", "start": t0, "duration": dur, "in": "rise", "data": {
                 "recipe": s["recipe"], "brief": str(s.get("recipe_brief") or "")[:600], "words": words,
                 "fill": fill if isinstance(fill, dict) else None, "fallback": fallback}})
-        elif kind == "metaphor" and s.get("metaphor") in METAPHORS and _kept_in_row(out, "metaphor", k, notes) \
-                and (s["metaphor"] not in used_metaphors or notes.append(
-                    f"scene {k}: {s['metaphor']} shown before in this video: kept (the planned block)") is None):
+        elif kind == "metaphor" and s.get("metaphor") in METAPHORS and _kept_in_row(out, "metaphor", k, notes):
+            # owner 2026-12-01 (scales 7 times in one video): never the same metaphor twice; the block is kept and
+            # takes a kind not shown yet that fits what it holds (two sides, or a list)
+            if s["metaphor"] in used_metaphors:
+                was = s["metaphor"]
+                s = dict(s, metaphor=_fresh_metaphor(s, used_metaphors))
+                notes.append(f"scene {k}: {was} shown before in this video: shown as {s['metaphor']}")
             used_metaphors.add(s["metaphor"])
             land = _word_time(lines, s.get("punch") or "", t0, t1)
             items = [str(x) for x in (s.get("items") or [])][:5]
@@ -2120,6 +2124,19 @@ def _transitions(scenes: list[dict], lines) -> None:
             how = "push"
         sc["in"] = how
         used.append(how)
+
+def _fresh_metaphor(s: dict, used: set[str]) -> str:
+    """A metaphor kind not used yet in this video that fits the row: a list (2+ items) takes stack/cycle/iceberg, two
+    sides take scales/transform/unlock/funnel/gauge/magnify. When every fitting kind is used, the least jarring one
+    (transform) is reused."""
+    items = [x for x in (s.get("items") or []) if x]
+    order = (("stack", "cycle", "iceberg", "funnel") if len(items) >= 2 else ()) + \
+        ("transform", "unlock", "funnel", "gauge", "magnify", "scales", "iceberg")
+    for kind in order:
+        if kind not in used and kind in METAPHORS:
+            return kind
+    return "transform"
+
 
 def _kept_in_row(out: list[dict], kind: str, k: int, notes: list[str]) -> bool:
     """Two blocks of the same kind back to back (owner 2026-11-27, "you bring what was thrown"): the planned block is

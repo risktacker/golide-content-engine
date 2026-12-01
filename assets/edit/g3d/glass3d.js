@@ -5,6 +5,7 @@
 // move, explode, assemble, lift, rise (parts build up), spin. Coordinates: x, y, z-up (as vector/motion3d.py);
 // three.js is x, y-up, z = -y.
 import * as THREE from 'three';
+import { blockRenderer } from './blockgl.js';
 import { RoomEnvironment } from '../examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from '../examples/jsm/geometries/RoundedBoxGeometry.js';
 
@@ -177,12 +178,9 @@ function lookOf(name, n) {
 }
 
 export function mount(canvas, name, opts = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(1);
-  renderer.setSize(canvas.width, canvas.height, false);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const look = lookOf(LOOKS.includes(opts.look) ? opts.look : 'glass');
-  renderer.toneMappingExposure = look.exposure;
+  const gl = blockRenderer(canvas, (r) => { r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = look.exposure; });
+  const renderer = gl.renderer;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -348,7 +346,7 @@ export function mount(canvas, name, opts = {}) {
     });
     turn.rotation.y = yaw + (move === 'spin' ? Math.PI * 2 * ease(u) : 0);
     if (scan) { const lo = box.min.y, hi = box.max.y; scan.position.y = lo + (hi - lo) * (0.5 - 0.5 * Math.cos(t * 1.6)); }
-    renderer.render(scene, camera);
+    gl.draw(scene, camera);
     if (els.length) label(t);
   };
 }
