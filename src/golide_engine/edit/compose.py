@@ -1596,7 +1596,9 @@ class Composer:
         studio scene whose screen shows the real page, at most once every 90 s, Goli pushes back from the desk, rolls
         back, hops off, walks round to the screen, turns his back to point at it, comes back and sits. Free: no model
         call, from the scene's length and picture. The camera follows (wide, over his shoulder, back to the main shot)."""
-        X, Y, B = -0.574, -0.95, -0.5
+        # (owner 2026-12-01, "phasing of chair": rolled back 0.45 m the chair's back went 0.3 m into the wall; the room
+        # has 4 cm behind it, so he rolls back 4 cm and hops off sideways)
+        X, Y, B = -0.574, -0.95, -0.91
         P.setdefault("path", [{"at": 0, "x": X, "y": Y, "face": 0}])
         P.setdefault("sit", [[0, 1]]); P.setdefault("props", []); P.setdefault("camera", [{"at": 0, "shot": "main"}])
         if not getattr(self, "_mic_pulled", False) and dur >= 4:   # the first studio scene: he pulls the mic in
@@ -1612,7 +1614,7 @@ class Composer:
         P["moves"] = [m for m in P["moves"] if not (a - 1 <= m["at"] <= a + 17)]
         P["moves"] += [{"name": "push_desk", "at": a}, {"name": "point_screen", "at": a + 7.1}, {"name": "explain", "at": a + 9.6},
                        {"name": "push_desk", "at": a + 15.0}]
-        P["props"] += [{"at": a + 0.3, "piece": "chair", "dy": 0.45, "dur": 0.9}, {"at": a + 15.2, "piece": "chair", "dy": -0.45, "dur": 0.9}]
+        P["props"] += [{"at": a + 0.3, "piece": "chair", "dy": 0.04, "dur": 0.9}, {"at": a + 15.2, "piece": "chair", "dy": -0.04, "dur": 0.9}]
         P["sit"] += [[a + 1.3, 0], [a + 14.4, 1]]
         P["path"] += [{"at": a + 0.3, "x": X, "y": Y, "face": 0}, {"at": a + 1.2, "x": X, "y": B, "face": 0, "glide": True},
                       {"at": a + 2.2, "x": X, "y": B, "face": 0}, {"at": a + 4.1, "x": 1.05, "y": B, "face": 0},
