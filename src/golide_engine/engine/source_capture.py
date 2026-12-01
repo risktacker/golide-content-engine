@@ -22,7 +22,7 @@ SKIP = re.compile(r"(golidee\.com|github\.com/risktacker|youtube\.com/watch|yout
 
 DISMISS = r"""
 () => {
-  const words = /^(accept|accept all|agree|i agree|allow all|got it|ok|okay|close|dismiss|continue|no thanks)$/i;
+  const words = /^(accept|accept all|agree|i agree|allow all|got it|ok|okay|close|dismiss|continue|no thanks|accept (all )?cookies|allow (all )?cookies|reject (all|advertising|non-essential|optional)? ?cookies|reject all)$/i;
   for (const b of document.querySelectorAll('button, [role=button], a')) {
     const t = (b.innerText || b.getAttribute('aria-label') || '').trim();
     if (words.test(t)) { try { b.click(); } catch (e) {} }
@@ -33,7 +33,8 @@ DISMISS = r"""
     if ((s.position === 'fixed' || s.position === 'sticky') && el.offsetHeight > 0) {
       const r = el.getBoundingClientRect();
       const covers = r.width * r.height > 0.25 * innerWidth * innerHeight;
-      const bannerish = /cookie|consent|gdpr|subscribe|newsletter|modal|popup|overlay/i.test(el.className + ' ' + el.id);
+      const bannerish = /cookie|consent|gdpr|subscribe|newsletter|modal|popup|overlay/i.test(el.className + ' ' + el.id)
+        || /\bcookie(s| notice| preferences)\b/i.test((el.innerText || '').slice(0, 300));
       if (covers || bannerish) el.style.setProperty('display', 'none', 'important');
     }
   }
@@ -208,8 +209,14 @@ def _guess_site(name: str) -> list[tuple[str, str]]:
     name.ai / .com / .io and kept only when the page's own title names the product (never a stranger's domain)."""
     import urllib.request
     k = re.sub(r"[^a-z0-9]", "", name.lower())
-    if len(k) < 4 or len(name.split()) > 2:
+    if len(k) < 4 or len(name.split()) > 1:    # one-word brands only: "Nano Banana" would find a look-alike site
         return []
+    try:                                  # an everyday word ("Customize", "Studio") is a button, not a product
+        from spellchecker import SpellChecker
+        if all(SpellChecker().known([w.lower()]) for w in name.split()):
+            return []
+    except ImportError:
+        pass
     for tld in ("ai", "com", "io"):
         url = f"https://{k}.{tld}/"
         try:
@@ -261,7 +268,7 @@ def product_pages(names: list[str], skip_domains: set[str]) -> list[dict[str, An
                     official = c["mainsnak"]["datavalue"]["value"]
                 # owner 2026-12-01: a named person or channel is checked on its own YouTube channel too (its public
                 # numbers: subscribers, videos), when Wikidata knows the channel
-                for c in ent.get("claims", {}).get("P2397", [])[:1]:
+                for c in ([] if "youtube.com" in official else ent.get("claims", {}).get("P2397", [])[:1]):
                     channel = c["mainsnak"]["datavalue"]["value"]
                     out.append({"url": f"https://www.youtube.com/channel/{channel}", "title": f"{name} on YouTube",
                                 "claims": [], "product": name, "lead": "channel"})
@@ -376,7 +383,14 @@ def capture(research: dict[str, Any], folder: Path, script: str = "", leads: lis
                 page.evaluate(DISMISS)
                 page.wait_for_timeout(600)
                 try:
+                    if "youtube.com/" in page_info["url"]:   # the channel's header (name, subscribers, videos) first
+                        page.wait_for_selector("yt-page-header-renderer, #channel-header, ytd-c4-tabbed-header-renderer",
+                                               timeout=10000)
+                except Exception:  # noqa: BLE001
+                    pass
+                try:
                     page.evaluate(SETTLE)
+                    page.evaluate("window.scrollTo(0, 0)")
                 except Exception:  # noqa: BLE001
                     pass
                 entry["title"] = page.title() or entry["title"]
