@@ -33,13 +33,18 @@ def test_the_switch_on_plays_the_3d_room_and_waits_for_it(tmp_path):
     assert '"glasses": "aviator"' in page.replace("glasses: ", '"glasses": ') or "aviator" in page   # the kit's glasses
 
 
-def test_a_short_plays_the_living_room_seated_with_captions_in_the_band(tmp_path):
-    # owner 2026-12-01: the long video's living studio, framed 16:9 in the Short above the caption band
+def test_a_short_plays_the_living_room_with_the_long_flow(tmp_path):
+    # owner 2026-12-01: the long-form living studio in 9:16 with the same flow (walks, shots); at the front of the desk
+    # he steps under the TV, which hangs above his desk in 9:16; captions in the Short's band, never over the desk
+    from PIL import Image
+    pic = tmp_path / "page.png"; Image.new("RGB", (64, 36), "white").save(pic)
     e = _edit(True); e["format"] = "short"; e["duration"] = 22.0
-    sc = e["scenes"][0]; sc["duration"] = 22.0
+    sc = e["scenes"][0]; sc["duration"] = 22.0; sc["data"]["screen"] = str(pic); sc["data"].pop("words")
     page = Composer("short", outfit="royal").build(e, tmp_path / "c").read_text()
-    assert "studio_live.js" in page
-    assert 'width="1920" height="1080"' in page and "height:608px" in page and "top:1592px" not in page
+    assert "studio_live.js" in page and "top:1592px" not in page
+    plan = json.loads(page.split("plan: ", 1)[1].split("});", 1)[0])
+    assert [x[1] for x in plan["sit"]] == [1, 0, 1] and any(k["x"] == 0.3 for k in plan["path"])
+    assert [k["at"] for k in plan["path"]] == sorted(k["at"] for k in plan["path"])
 
 
 def test_a_block_is_kept_when_its_kind_repeats():
