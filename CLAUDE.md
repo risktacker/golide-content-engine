@@ -152,6 +152,13 @@ best unmodelled video of the last 45 days, no numbers bar. The channel's style i
 - Every script ends with the follow ask and the golidee.com line (owner 2026-12-01): `story.ensure_close` adds
   whichever a condensed, fixed or written script lacks, at the very end, before the voice director.
 
+## Models and fallbacks (owner 2026-12-01)
+- Every text call tries OpenAI first and goes to Anthropic (`providers/anthropic_text.py`, claude-sonnet-5-5, key
+  ANTHROPIC_API_KEY in every workflow) when OpenAI cannot answer (no credit, key, outage). From 12 December (OpenAI
+  credit ends): `config/providers.json` text.prefer = "anthropic" puts Anthropic first, OpenAI behind it.
+- Captions: OpenAI whisper-1, else faster-whisper small.en on the machine (free; `openai_media.local_words`),
+  checked by `fallback-check.yml`.
+
 ## Shorts (owner 2026-11-13, after the broken USB Short)
 - Length (owner 2026-11-18, no two ways): every Short is 45-75 s. Studio refuses a recording outside it, the engine
   stops one before the paid work.
