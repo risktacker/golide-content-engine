@@ -399,22 +399,30 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
 
     board_notes: list[str] = []
     ctx = {"lines": beat_lines, "sources": sources, "capture_dir": capture_dir, "cues": cues}
-    for r in range(board_check.REPAIR_ROUNDS + 1):
-        last = r == board_check.REPAIR_ROUNDS
+    # 2026-12-02 (first engine re-cut of the AI Utopia Short): the format repairs used every round, so a scene that
+    # then failed when drawn (an X-ray whose two labels touched) went straight to its stand-in. Blocks that fail when
+    # made get rounds of their own.
+    static_left, made_left, r = board_check.REPAIR_ROUNDS, board_check.MADE_ROUNDS, 0
+    while True:
         board_check.free_fix(raw, board_notes)
         edit = build_edit()
         found = board_check.problems(raw, beat_lines, fmt, looks, sources, capture_dir, edit)
         print(json.dumps({"status": "board_check", "round": r, "rows": {str(k): v for k, v in found.items()}}))
-        if found and not last:
+        if found and static_left > 0:
             if repair(found, r):
+                static_left -= 1
+                r += 1
                 continue
-            last = True                        # the model could not answer: make what can be made, stand-ins for the rest
+            static_left = made_left = 0           # the model could not answer: make what can be made, stand-ins after
+        final = made_left <= 0
         failed: dict[int, list[str]] = {}
-        _recipes(production, spec, folder, production_id, edit, text_model, failed, final=last, ctx=ctx)
-        _puppets(production, spec, folder, production_id, edit, failed, final=last, ctx=ctx)
-        if failed and not last:
+        _recipes(production, spec, folder, production_id, edit, text_model, failed, final=final, ctx=ctx)
+        _puppets(production, spec, folder, production_id, edit, failed, final=final, ctx=ctx)
+        if failed and not final:
             print(json.dumps({"status": "board_made_failed", "round": r, "rows": {str(k): v for k, v in failed.items()}}))
             if repair(failed, r):
+                made_left -= 1
+                r += 1
                 continue
             _recipes(production, spec, folder, production_id, edit, text_model, None, final=True, ctx=ctx)
             _puppets(production, spec, folder, production_id, edit, None, final=True, ctx=ctx)

@@ -130,7 +130,9 @@ def content_block(key: str, fill: dict[str, Any]) -> str:
         a, b = fill.get("first") or {}, fill.get("second") or {}
         pa, pb = int(a.get("parts") or 0), int(b.get("parts") or 0)
         if not (str(a.get("name", "")).strip() and str(b.get("name", "")).strip()) or not (1 <= pa <= 3 and 1 <= pb <= 3 and pa + pb <= 4):
-            raise ValueError("glass: two liquids with 1-3 parts each, 4 parts at most")
+            raise ValueError("glass: two liquids with 1-3 parts each, 4 parts at most: write {\"first\": {\"name\", "
+                             "\"colour\", \"parts\"}, \"second\": {...}, \"binder\", \"mix_colour\", \"captions\": [5 lines]}"
+                             f" (you wrote: {', '.join(sorted(fill)) or 'nothing'})")
         binder = fill.get("binder") or {}
         caps = [" ".join(str(c).split())[:34] for c in (fill.get("captions") or [])][:5]
         if len(caps) != 5:

@@ -113,3 +113,11 @@ def test_the_doctor_finds_goli_on_an_empty_stage_and_puts_a_picture_there():
     doctor.treat(edit, found, lines, [], [], None)
     studio = [s for s in edit["scenes"] if s["type"] == "host" and s["data"].get("place") == "studio"]
     assert studio and studio[0]["start"] == 0.0 and doctor.empty_stage(edit) == []
+
+
+def test_a_second_number_card_in_a_short_is_sent_back():
+    lines = _lines(["It maps 200 million proteins", "and pays 1000 dollars a month"])
+    raw = {"scenes": [_row(type="stat", first_line=0, last_line=0, value=200),
+                      _row(type="stat", first_line=1, last_line=1, value=1000)]}
+    found = board_check.problems(raw, lines, "short", editor.looks_for(None, "short"), [], None)
+    assert 0 not in found and "one number card" in found[1][0]
