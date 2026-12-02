@@ -14,10 +14,11 @@ KEEP = ("url", "title", "channel", "views", "views_per_hour", "breakout", "hours
 
 
 def choose(breakouts: list[dict[str, Any]], taken: set[str]) -> dict[str, Any] | None:
+    from ..youtube.breakouts import makeable
     from .history import video_key
     for b in breakouts:
         key = video_key(b.get("url", ""))
-        if key and key not in taken:
+        if key and key not in taken and makeable(b):
             return {k: b.get(k) for k in KEEP if k in b}
     return None
 
@@ -36,7 +37,8 @@ def run(bridge: Any, youtube: Any, now: datetime | None = None) -> list[dict[str
         fmt = "long" if slot.get("format") == "long" else "short"
         if fmt not in found:
             found[fmt] = find_breakouts(youtube, fmt, now=now)
-        pick = choose(found[fmt], taken | used_source_videos(str(slot.get("job_id"))))
+        rejected = {video_key(u) for u in slot.get("rejected_models") or []}
+        pick = choose(found[fmt], taken | rejected | used_source_videos(str(slot.get("job_id"))))
         if not pick:
             print(json.dumps({"status": "pick_none", "job": slot.get("job_id"), "format": fmt}))
             continue

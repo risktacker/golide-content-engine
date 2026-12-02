@@ -451,3 +451,17 @@ means 50 times its normal). Every one has already cleared the numbers bar.
   company paperwork with nothing to show or explain.
 - Use web search only to get the real facts and one credible source for the topic.
 """
+
+# owner 2026-12-02 ("YouTube recap... how are you going to make a video about YouTube recap? You're going to show
+# what?"): a video the engine models must have something to explain and show (a tool, a method, a build, how
+# something works, what happened in tech). A platform's own promo, a sponsored plug, a year-in-review reel, a vlog,
+# a reaction, a giveaway or a channel update has nothing to show beyond itself, so it is never picked.
+NOT_MAKEABLE = re.compile(
+    r"#\w*partner\b|#ad\b|#sponsored\b|\bpaid partnership\b|"
+    r"\b(youtube|spotify|apple music|tiktok|instagram|snapchat)\s+(recap|wrapped|rewind|year in review)\b|"
+    r"\b(vlog|reacts? to|reacting to|reaction|giveaway|q&a|livestream|live stream|channel update|subscriber special)\b", re.I)
+
+
+def makeable(b: dict) -> bool:
+    """A breakout the engine can turn into a video with real proof on screen (judged on its title)."""
+    return not NOT_MAKEABLE.search(str(b.get("title") or ""))

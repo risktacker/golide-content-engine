@@ -609,8 +609,10 @@ function renderJobList() {
       ? '<button class="ghost retry-job" data-job="' + escAttr(job.job_id) + '">Retry</button>'
       : "";
     const finished = ["published", "failed", "topic_rejected", "completed", "skipped"].includes(jobStatus(job));
+    // 2026-12-02 (owner): a script he does not like ("YouTube recap") is swapped for another topic before he records
     const skip = job.status === "waiting_owner_voice"
-      ? '<button class="ghost skip-job" data-job="' + escAttr(job.job_id) + '" title="Not recording this one">Skip</button>'
+      ? '<button class="ghost find-topic" data-job="' + escAttr(job.job_id) + '" title="Throw this topic away and find another">Another topic</button>' +
+        '<button class="ghost skip-job" data-job="' + escAttr(job.job_id) + '" title="Not recording this one">Skip</button>'
       : "";
     const remove = finished
       ? '<button class="ghost archive-job" data-job="' + escAttr(job.job_id) + '" title="Remove from this list">Remove</button>'

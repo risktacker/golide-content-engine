@@ -108,6 +108,13 @@ test("Paste a link (with its transcript), Find a topic, Skip and Remove do what 
   job(env, "j6", "waiting_owner_link");
   await press(env, "/api/production-jobs/j6/find-topic");
   assert.equal(spec(env, "j6").research_now, true);
+  // 2026-12-02: "Another topic" on a written script: the shown pick is rejected and the slot looks again
+  job(env, "j6b", "waiting_owner_voice", { suggested_model: { url: "https://www.youtube.com/watch?v=0PFOp-3L1mE" } });
+  await press(env, "/api/production-jobs/j6b/find-topic");
+  assert.equal(row(env, "j6b").status, "queued");
+  assert.deepEqual(spec(env, "j6b").rejected_models, ["https://www.youtube.com/watch?v=0PFOp-3L1mE"]);
+  assert.equal(spec(env, "j6b").suggested_model, undefined);
+  assert.ok(spec(env, "j6b").new_topic.requested_at);
   job(env, "j7", "waiting_owner_voice");
   await press(env, "/api/production-jobs/j7/skip");
   assert.equal(row(env, "j7").status, "skipped");

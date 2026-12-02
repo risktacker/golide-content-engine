@@ -36,3 +36,31 @@ def test_checker_notes_never_reach_the_narration():
     assert "So our niche is stickman videos." in out
     plain = "YouTube pays after 1,000 subscribers. AI is a production tool, not a paycheck."
     assert drop_checker_notes(plain) == (plain, [])
+
+
+def test_find_a_topic_means_another_topic(tmp_path):
+    """Owner 2026-12-02: the shown pick is rejected, the old script is cleared, promos are never picked."""
+    import json
+    import sqlite3
+    from golide_engine.orchestration.owner_changes import apply_new_topic
+    from golide_engine.orchestration.pick import choose
+    from golide_engine.youtube.breakouts import makeable
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE stage_runs (production_id TEXT, stage TEXT)")
+    db.execute("INSERT INTO stage_runs VALUES ('p', 'script')")
+    (tmp_path / "script.txt").write_text("old")
+    spec = {"new_topic": {"requested_at": "t1"}, "suggested_model": {"url": "https://www.youtube.com/watch?v=0PFOp-3L1mE"},
+            "selected_topic_source": "x", "platform_demand": {"verdict": "pass"}}
+    path = tmp_path / "spec.json"
+    assert apply_new_topic(spec, path, tmp_path, db, "p")
+    assert spec["rejected_models"] == ["https://www.youtube.com/watch?v=0PFOp-3L1mE"]
+    assert "suggested_model" not in spec and "selected_topic_source" not in spec
+    assert not (tmp_path / "script.txt").exists()
+    assert db.execute("SELECT count(*) FROM stage_runs").fetchone()[0] == 0
+    assert not apply_new_topic(spec, path, tmp_path, db, "p")          # once per press
+    assert json.loads(path.read_text())["research_now"] is True
+    assert not makeable({"title": "YouTube Recap 2026 #YouTubePartner"})
+    assert makeable({"title": "I built an AI agent that runs my business"})
+    picks = [{"url": "https://www.youtube.com/watch?v=aaaaaaaaaaa", "title": "Spotify Wrapped is here"},
+             {"url": "https://www.youtube.com/watch?v=bbbbbbbbbbb", "title": "Claude Code full tutorial"}]
+    assert choose(picks, set())["title"] == "Claude Code full tutorial"

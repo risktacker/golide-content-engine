@@ -1120,10 +1120,12 @@ async function handleMachineApi(request,env,url){
   // owner 2026-11-22: the morning pick. The engine lists the slots still waiting for his link and shows its choice
   // of video to model on each (he can fetch its transcript and paste it; otherwise the slot makes that video).
   if(url.pathname==="/api/engine/link-slots"&&request.method==="GET"){
-    const {results=[]}=await env.DB.prepare(`SELECT job_id,format,scheduled_at,json_extract(spec_json,'$.suggested_model') AS suggested_model
+    const {results=[]}=await env.DB.prepare(`SELECT job_id,format,scheduled_at,json_extract(spec_json,'$.suggested_model') AS suggested_model,
+        json_extract(spec_json,'$.rejected_models') AS rejected_models
       FROM production_jobs WHERE status='waiting_owner_link' AND archived_at IS NULL
         AND json_extract(spec_json,'$.replace_model.url') IS NULL`).all();
-    return json({slots:results.map(r=>({...r,suggested_model:r.suggested_model?JSON.parse(r.suggested_model):null}))});
+    return json({slots:results.map(r=>({...r,suggested_model:r.suggested_model?JSON.parse(r.suggested_model):null,
+      rejected_models:r.rejected_models?JSON.parse(r.rejected_models):[]}))});
   }
   const suggestPick=url.pathname.match(/^\/api\/engine\/jobs\/([^/]+)\/suggest$/);
   if(suggestPick&&request.method==="POST"){
@@ -1312,9 +1314,17 @@ export async function handleApi(request,env,url){
   const findMatch=url.pathname.match(/^\/api\/production-jobs\/([^/]+)\/find-topic$/);
   if(findMatch&&request.method==="POST"){
     const id=decodeURIComponent(findMatch[1]);
-    const r=await env.DB.prepare(`UPDATE production_jobs SET spec_json=json_set(spec_json,'$.research_now',json('true')),status='queued',stage='find-topic',error=NULL,updated_at=? WHERE job_id=? AND status='waiting_owner_link'`)
-      .bind(nowIso(),id).run();
-    if(!r.meta?.changes) return err("Only a slot waiting for your link can look for a topic.",409);
+    // 2026-12-02 (owner): "Find a topic" means ANOTHER topic: the shown pick is rejected for this slot and a script
+    // already written from it (not yet recorded) is thrown away; the engine finds the next makeable topic.
+    const now=nowIso();
+    const r=await env.DB.prepare(`UPDATE production_jobs SET spec_json=json_remove(json_set(spec_json,'$.research_now',json('true'),
+        '$.new_topic',json_object('requested_at',?),
+        '$.rejected_models',json_insert(coalesce(json_extract(spec_json,'$.rejected_models'),json('[]')),'$[#]',
+          coalesce(json_extract(spec_json,'$.suggested_model.url'),json_extract(spec_json,'$.source_breakout.url'),''))),
+        '$.suggested_model','$.replace_model','$.source_breakout'),
+      status='queued',stage='find-topic',error=NULL,updated_at=? WHERE job_id=? AND status IN ('waiting_owner_link','waiting_owner_voice')`)
+      .bind(now,now,id).run();
+    if(!r.meta?.changes) return err("Only a slot waiting for your link or your recording can look for another topic.",409);
     try{await dispatchWorkflow(env,"production-scheduler.yml");}catch(e){console.log(JSON.stringify({dispatch:"find_topic_failed",error:String(e?.message||e)}));}
     return json({status:"queued"});
   }

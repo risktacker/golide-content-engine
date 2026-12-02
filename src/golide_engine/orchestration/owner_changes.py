@@ -226,3 +226,36 @@ def reading_from_audio(display: str, words: list[dict[str, Any]]) -> str:
         elif not line.strip():
             rebuilt.append("")
     return "\n".join(rebuilt).strip()
+
+# 2026-12-02 (owner: "it brought the same with a script... YouTube recap. I need another topic"): "Find a topic" means
+# ANOTHER topic. The shown pick (and any model this slot already used) is rejected for this slot, the old research and
+# script are cleared, and the engine finds the next makeable topic (`breakouts.makeable`).
+NEW_TOPIC_DONE = "new-topic-done.txt"
+TOPIC_KEYS = ("suggested_model", "source_breakout", "replace_model", "model_transcript", "model_title", "topic_candidates",
+              "script_edit", "selected_topic_source", "platform_demand", "topic_focus")
+
+
+def apply_new_topic(spec: dict[str, Any], spec_path: Path, work: Path, database, production_id: str) -> bool:
+    ask = spec.get("new_topic") or {}
+    stamp = str(ask.get("requested_at") or "")
+    done = work / NEW_TOPIC_DONE
+    if not stamp or (done.exists() and done.read_text(encoding="utf-8").strip() == stamp):
+        return False
+    rejected = [str(u) for u in (spec.get("rejected_models") or []) if u]
+    for key in ("suggested_model", "source_breakout", "replace_model"):
+        url = str((spec.get(key) or {}).get("url") or "")
+        if url and url not in rejected:
+            rejected.append(url)
+    spec["rejected_models"] = rejected
+    for key in TOPIC_KEYS:
+        spec.pop(key, None)
+    spec["research_now"] = True
+    spec_path.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
+    for name in REPLACE_FILES + (REPLACE_SPEC, REPLACE_DONE, "platform-demand.json", "trend-candidates.json",
+                                 "breakouts.json", "model-frames.json"):
+        (work / name).unlink(missing_ok=True)
+    for stage in REPLACE_STAGES:
+        database.execute("DELETE FROM stage_runs WHERE production_id=? AND stage=?", (production_id, stage))
+    done.write_text(stamp + "\n", encoding="utf-8")
+    print(json.dumps({"status": "new_topic", "production_id": production_id, "rejected": rejected}))
+    return True

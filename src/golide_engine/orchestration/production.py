@@ -840,8 +840,9 @@ class ProductionService:
         from .external import is_external, owner_script_plan, external_info, external_research
         external = is_external(spec)
         # 2026-11-10 (owner): "Replace script" in Studio: the pasted video becomes today's model.
-        from .owner_changes import apply_replace, keep_replaced
+        from .owner_changes import apply_new_topic, apply_replace, keep_replaced
         if not external:
+            apply_new_topic(spec, Path(spec_path), work, self.database, production_id)
             if not apply_replace(spec, Path(spec_path), work, self.database, production_id, self.youtube):
                 keep_replaced(spec, Path(spec_path), work)
 
@@ -930,8 +931,9 @@ class ProductionService:
                     if pick.get("url") and not (spec.get("topic_focus") or {}).get("queries"):
                         breakouts = [dict(pick)]
                     from .history import used_source_videos, video_key
-                    used = used_source_videos(production_id)
-                    breakouts = [b for b in breakouts if video_key(b.get("url", "")) not in used]
+                    used = used_source_videos(production_id) | {video_key(u) for u in spec.get("rejected_models") or []}
+                    from ..youtube.breakouts import makeable
+                    breakouts = [b for b in breakouts if video_key(b.get("url", "")) not in used and makeable(b)]
                     (work / "breakouts.json").write_text(json.dumps(breakouts, indent=2) + "\n", encoding="utf-8")
                     if not breakouts:
                         raise TopicDemandRejected(
