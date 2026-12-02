@@ -148,6 +148,12 @@ def laptop(l):
         _plane(w * 0.16, w * 0.16, _image_mat(l["logo_png"], 0.2), piv, (0, -0.02, w * 0.05))
 
 
-BUILD = {"tile": tile, "crown": crown, "jar": jar, "card": card, "laptop": laptop}
+def glow(g):
+    """A big soft light behind the set (the model's blue haze behind the person)."""
+    piv = _facing(_at(g))
+    _plane(g.get("w", 4.0), g.get("h", 3.0), _image_mat(g["png"], g.get("emit", 1.5)), piv)
+
+
+BUILD = {"glow": glow, "tile": tile, "crown": crown, "jar": jar, "card": card, "laptop": laptop}
 for ob in SCN.get("objects", []):
     BUILD[ob["kind"]](ob)

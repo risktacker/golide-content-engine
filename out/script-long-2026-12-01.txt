@@ -1,0 +1,57 @@
+[curious] I'm sure you've heard many times that people are making thousands of dollars from faceless YouTube channels. And you've always wondered, is it really that simple?
+
+A couple of weeks ago, a creator set himself exactly that challenge: start a brand new YouTube channel and make at least $100 a day.
+
+He reports that he hit $120 a day, and that he started earning from the very first upload.
+
+Today, we'll follow exactly how he did it, from picking a niche, to writing scripts, generating content, and all the way to the first dollar.
+
+Look at the first hours after a video goes live. The activity is low. A thousand views, maybe a couple of thousand.
+
+That tells you the views don't depend on how big your audience is. What matters first is the quality of what you publish. And that's even more true for faceless channels.
+
+He says long videos for a US audience pay around $5 per 1,000 views, and some niches go above $10. That number moves with the niche, the audience and the season, so treat it as a rough guide, not a promise.
+
+In his video, he shows a channel that made over $31,000 from just 26 uploads, and another that made $65,487 from 39.
+
+[serious] Before you get excited, two things. YouTube only pays you after 1,000 subscribers and 4,000 watch hours in a year, or 10 million Shorts views in 90 days, and then a review. And AI is a production tool, not a paycheck. Generic, repetitive videos get rejected.
+
+Now, the niche is the most important decision for your channel. Pick right, and you can pull hundreds of millions of views.
+
+This is Alan Becker, the biggest stickman animation channel on YouTube. Around 34 million subscribers.
+
+Over the past year, he put out only 8 videos, and every one of them passed 10 million views.
+
+[confidently] So our niche today is stickman animated videos.
+
+The tool is Higgsfield. Go to the Higgsfield website, open the MCP page and copy the link. Then in Claude, click Customize, add a custom connector, paste the link, and name it Higgsfield. You need a paid Higgsfield plan for this.
+
+Go to the channel's videos, sort by popular, and take a screenshot of the top rows. Drop that screenshot into Claude and ask what these top videos have in common.
+
+In that same chat, ask for a list of long video ideas built on what already worked for this channel. He went with this one: a stickman escapes from a mad scientist with a laser gun.
+
+You only want ideas built on a proven pattern.
+
+Then ask Claude to write the full narrated script for that idea.
+
+[curious] Now look at how the stickman videos that take off open. Something goes wrong in the first 10 seconds. Not after an intro, not after a logo. Right away.
+
+They never play out in a straight line. Every time the character is about to win, something new goes wrong, and the biggest moment is saved for last.
+
+So tell Claude: write an 8 to 10 minute narrated script. Start with a problem in the first 10 seconds, end each chapter on a cliffhanger, save the biggest moment for the end, and add sound effect cues for key actions.
+
+An 8 to 10 minute video needs around 100 scenes, and each animated clip runs about 5 seconds. That's too much for a chat, so for production we switch to Claude Code.
+
+First, create your main character in Claude Code, so the reference sheet stays inside your project folder.
+
+Then, using that locked character sheet and your narrator voice, generate the first frame of each scene, the voice over and the sound effects. When chapter one looks good, type "looks good, do the rest", and let it run through all 100 scenes. That takes 20 to 30 minutes.
+
+For packaging, look at the thumbnails on the big channels. They stay clean in one format: one character, one object, almost no text.
+
+Then post 2 to 3 videos every single week. You have to be insanely consistent.
+
+[serious] As for the money, he reports that his first video took off on November 6, the channel met the monetization requirements in 6 days, and daily revenue reached $120.
+
+Do what he showed you. Research and script in Claude, make your character, animation, voice and sound in Claude Code with Higgsfield, and post every week no matter what. A few weeks from now, a monetized channel earning real money is completely possible.
+
+[warmly] Follow us for more. And the 3D blocks you just saw are free on our website, golidee.com, the link is in the description.

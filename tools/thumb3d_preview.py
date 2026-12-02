@@ -38,13 +38,14 @@ JOBS = [
                    {"loc": [2.8, -2.8, 1.8], "energy": 160, "size": 3, "color": "#9db4ff"},
                    {"loc": [-0.9, -1.7, 1.25], "energy": 90, "size": 0.6, "color": "#ff8a3d"}],
         "objects": [
-            {"kind": "card", "png": cards[0], "at": [-1.62, 0.25, 1.45], "w": 0.62, "h": 1.08, "rot": [0, -4, 30]},
-            {"kind": "card", "png": cards[1], "at": [-1.02, 0.45, 1.35], "w": 0.56, "h": 0.98, "rot": [0, -2, 22]},
-            {"kind": "card", "png": cards[2], "at": [1.02, 0.45, 1.35], "w": 0.56, "h": 0.98, "rot": [0, 2, -22]},
-            {"kind": "card", "png": cards[3], "at": [1.62, 0.25, 1.45], "w": 0.62, "h": 1.08, "rot": [0, 4, -30]},
+            {"kind": "glow", "png": T3.halo_png(TMP, (40, 90, 255)), "at": [0, 2.2, 1.6], "w": 6.5, "h": 4.2, "emit": 1.2},
+            {"kind": "card", "png": cards[0], "at": [-1.62, 0.25, 1.45], "w": 0.62, "h": 1.08, "rot": [0, -4, 30], "emit": 0.3},
+            {"kind": "card", "png": cards[1], "at": [-1.02, 0.45, 1.35], "w": 0.56, "h": 0.98, "rot": [0, -2, 22], "emit": 0.3},
+            {"kind": "card", "png": cards[2], "at": [1.02, 0.45, 1.35], "w": 0.56, "h": 0.98, "rot": [0, 2, -22], "emit": 0.3},
+            {"kind": "card", "png": cards[3], "at": [1.62, 0.25, 1.45], "w": 0.62, "h": 1.08, "rot": [0, 4, -30], "emit": 0.3},
             {"kind": "tile", "at": "left_hand", "offset": [0, -0.06, 0.26], "size": 0.46, "color": "#E8622E",
-             "emit": 0.5, "logo_png": claude_white, "glyph_emit": 2.2, "halo_png": T3.halo_png(TMP, ORANGE), "halo": 2.4},
-            {"kind": "crown", "at": "left_hand", "offset": [-0.12, -0.1, 0.56], "size": 0.17, "rot": [0, 22, 0]}],
+             "emit": 0.22, "logo_png": claude_white, "glyph_emit": 2.2, "halo_png": T3.halo_png(TMP, ORANGE), "halo": 2.4},
+            {"kind": "crown", "at": "left_hand", "offset": [-0.1, -0.08, 0.6], "size": 0.2, "rot": [8, 18, 0]}],
     }), [{"text": "FACELESS", "x": 250, "y": 10, "size": 190, "color": "#ffffff", "fit": 800}], [], True),
 
     ("Er6IZWoVGnc", "O_-QoxNBDX0", dict(GOLI, pose="offer", expr="happy", scene={
@@ -71,6 +72,7 @@ JOBS = [
                    {"loc": [2.2, -3.2, 3.0], "energy": 380, "size": 3, "color": "#f2fff2"},
                    {"loc": [0.6, 2.4, 2.6], "energy": 700, "size": 3, "color": "#7dff3a"}],
         "objects": [
+            {"kind": "glow", "png": T3.halo_png(TMP, (60, 255, 90)), "at": [-0.6, 2.0, 1.6], "w": 6.0, "h": 4.0, "emit": 0.7},
             {"kind": "jar", "at": [-1.2, 0.35, 1.3], "r": 0.44, "h": 1.4, "glow": "#4DFF6A", "emit": 2.4,
              "inside": {"size": 0.42, "color": "#3FCB55", "emit": 0.8, "logo_png": claude_white, "glyph_emit": 2.0}},
             {"kind": "tile", "at": [-0.72, -1.05, 0.72], "size": 0.56, "color": "#FFFFFF", "emit": 0.15,
