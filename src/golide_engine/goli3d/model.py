@@ -807,6 +807,9 @@ POSES = {
     "point_left": [((-S, 0, 1.18), (-0.92, -0.2, 1.2), (-1.26, -0.36, 1.28), "point"), ((S, 0, 1.18), (0.66, -0.04, 0.88), (0.63, -0.09, 0.62), "open")],
     "point_both_up": [((-S, 0, 1.18), (-0.8, -0.12, 1.42), (-0.84, -0.18, 1.8), "point"), ((S, 0, 1.18), (0.8, -0.12, 1.42), (0.84, -0.18, 1.8), "point")],
     "explain":   [((-S, 0, 1.18), (-0.7, -0.25, 0.95), (-0.62, -0.55, 1.08), "open"), ((S, 0, 1.18), (0.7, -0.25, 0.95), (0.62, -0.55, 1.08), "open")],
+    # owner 2026-12-02 (thumbnails: the person holds the glowing thing out to the viewer): right paw out in front, palm up
+    "offer":     [((-S, 0, 1.18), (-0.7, -0.25, 0.95), (-0.62, -0.5, 1.02), "open"), ((S, 0, 1.18), (0.74, -0.42, 0.96), (0.6, -0.86, 1.1), "open")],
+    "offer_left": [((-S, 0, 1.18), (-0.74, -0.42, 0.96), (-0.6, -0.86, 1.1), "open"), ((S, 0, 1.18), (0.7, -0.25, 0.95), (0.62, -0.5, 1.02), "open")],
     "facepalm":  [((-S, 0, 1.18), (-0.66, -0.04, 0.88), (-0.63, -0.09, 0.62), "open"), ((S, 0, 1.18), (0.64, -0.66, 1.52), (0.1, -0.76, 2.12), "open")],   # palm on the forehead, above the glasses
 }
 
@@ -833,9 +836,13 @@ def hand(h, d, kind, side):
         limb(h + d * 0.04 + Vector((side * -0.08, -0.05, 0.0)), h + d * 0.1 + Vector((side * -0.11, -0.07, 0.03)), 0.034, 0.03, SKIN)
 
 
+HANDS = {}
+
+
 def build_arms(pose, sleeve, trim, short):
     for side, (sh, el, hd, kind) in zip((-1, 1), POSES.get({"talk": "rest", "shock": "arms_up"}.get(pose, pose), POSES["rest"])):
         sh, el, hd = Vector(sh), Vector(el), Vector(hd)
+        HANDS["left" if side < 0 else "right"] = hd.copy()
         if short:                                                   # t-shirt: short sleeve, skin forearm
             mid = sh.lerp(el, 0.7)
             limb(sh, mid, 0.125, 0.115, sleeve)
@@ -943,6 +950,9 @@ else:
 co.location = Matrix.Rotation(math.radians(SPEC.get("yaw", 0)), 3, "Z") @ co.location
 tr = co.constraints.new("TRACK_TO"); tr.target = target
 sc.camera = co
+
+if SPEC.get("scene"):                    # 2026-12-02: a thumbnail scene (goli3d/thumb_scene.py)
+    exec(open(__file__.replace("model.py", "thumb_scene.py")).read())
 
 sc.render.engine = "CYCLES"
 sc.cycles.device = "CPU"
