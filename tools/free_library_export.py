@@ -72,7 +72,7 @@ def export(out: Path) -> None:
     (out / "blocks.json").write_text(json.dumps({"blocks": blocks}, indent=1))
     readme = ("GOLIDE 3D blocks (free)\n\nOpen example.html with any local web server (for example: python3 -m http.server)\n"
               "and add ?id=<block id> from blocks.json. three.js is MIT (THREE-LICENSE.txt). The blocks are free to use\n"
-              "in your own videos and pages. Made by GOLIDE: https://marketplace.golidee.com/free\n")
+              "in your own videos and pages. Made by GOLIDE: https://golidee.com/free\n")
     with zipfile.ZipFile(out / "golide-3d-blocks.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for p in kit.rglob("*"):
             if p.is_file():
