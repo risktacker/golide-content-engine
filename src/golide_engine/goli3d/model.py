@@ -961,8 +961,9 @@ sc.cycles.samples = SPEC.get("samples", 64)
 sc.cycles.use_denoising = True
 sc.render.resolution_x, sc.render.resolution_y = SPEC.get("size", (900, 1000))
 sc.render.image_settings.color_mode = "RGBA"
-sc.view_settings.view_transform = "AgX"
-sc.view_settings.look = "AgX - Punchy"
+sc.view_settings.view_transform = SPEC.get("view", "AgX")       # thumbnails: "Standard" keeps brand colours exact
+sc.view_settings.look = SPEC.get("look", "AgX - Punchy" if SPEC.get("view", "AgX") == "AgX" else "None")
+sc.view_settings.exposure = SPEC.get("exposure", 0.0)
 sc.render.filepath = OUT
 bpy.context.view_layer.update()
 from bpy_extras.object_utils import world_to_camera_view  # noqa: E402

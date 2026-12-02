@@ -115,7 +115,7 @@ def jar(j):
     bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, vertices=96, location=(0, 0, 0))
     o = bpy.context.object; o.data.materials.append(glass); shade(o); _child(o, piv)
     sol = o.modifiers.new("thick", "SOLIDIFY"); sol.thickness = 0.03
-    liquid = mat("liquid", j.get("glow", "#3FE85A"), 0.15, trans=0.55, emit=j.get("emit", 0.7), alpha=0.85)
+    liquid = mat("liquid", j.get("glow", "#3FE85A"), 0.15, trans=0.55, emit=j.get("emit", 0.35), alpha=0.42)
     bpy.ops.mesh.primitive_cylinder_add(radius=r * 0.9, depth=h * 0.9, vertices=96, location=(0, 0, -h * 0.02))
     o = bpy.context.object; o.data.materials.append(liquid); shade(o); _child(o, piv)
     metal = mat("cap", "#15171B", 0.3, metal=0.9)

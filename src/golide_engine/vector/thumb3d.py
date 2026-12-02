@@ -67,7 +67,7 @@ def halo_png(folder: Path, color: tuple[int, int, int], size: int = 512) -> str:
     return str(f)
 
 
-def grade(img: Image.Image, saturation: float = 1.18, contrast: float = 1.08) -> Image.Image:
+def grade(img: Image.Image, saturation: float = 1.1, contrast: float = 1.03) -> Image.Image:
     """Lightroom-style finish on the set (owner 2026-12-02: "normalize colors, saturation, lightings, glowings"):
     AgX's soft roll-off is lifted back to clean contrast and full colour, alpha untouched."""
     from PIL import ImageEnhance
@@ -93,7 +93,8 @@ def glow_layer(img: Image.Image, threshold: int = 230, radius: int = 40, strengt
 
 
 def render_scene(spec: dict[str, Any], out: Path, samples: int = 96) -> Image.Image:
-    run = dict(spec, bg="transparent", size=[1280, 720], samples=samples, plain_face=True)
+    run = dict({"view": "Standard", "look": "Medium High Contrast", "exposure": -0.35}, **spec)
+    run.update(bg="transparent", size=[1280, 720], samples=samples, plain_face=True)
     raw = out.with_suffix(".raw.png")
     subprocess.run([sys.executable, str(MODEL), json.dumps(run), str(raw)], check=True)
     return Image.open(raw).convert("RGBA")
