@@ -244,6 +244,27 @@ class Rebuild:
             notify(title=self.spec().get("title", self.id), preview_url=preview, production_id=self.id)
         return state | {"preview_url": preview}
 
+    def _use_preview(self, media_ref: str, store, package: dict[str, Any], root: Path) -> None:
+        """Put an earlier preview's video (an r2:// ref of this job) in the package, with its own cover frame."""
+        import hashlib
+        import subprocess
+        import urllib.request
+        if self.id not in media_ref:
+            raise RebuildError(f"{media_ref} is not a preview of {self.id}")
+        video = root / package["files"]["video"]["file"]
+        with urllib.request.urlopen(store.resolve(media_ref, expires_seconds=900), timeout=300) as response:
+            data = response.read()
+        if len(data) < 1_000_000:
+            raise RebuildError(f"{media_ref} is not a finished video ({len(data)} bytes)")
+        video.write_bytes(data)
+        package["files"]["video"].update(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
+        (root / "package-manifest.json").write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
+        cover = self.root / "build" / self.id / "video-cover.jpg"
+        cover.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.0", "-i", str(video), "-frames:v", "1", "-q:v", "3",
+                        str(cover)], check=False)
+        print(json.dumps({"status": "publish_chosen_preview", "media_ref": media_ref, "bytes": len(data)}))
+
     # --------------------------------------------------------------- step 2
     def publish(self, *, uploader, bridge, publisher_factory, store=None, register_upload=None) -> dict[str, Any]:
         state = self.state()
@@ -253,6 +274,13 @@ class Rebuild:
         files = package["files"]
         metadata = json.loads((root / files["metadata"]["file"]).read_text(encoding="utf-8"))
         spec = self.spec()
+        chosen = os.environ.get("GOLIDE_PUBLISH_VIDEO_REF", "").strip()
+        if chosen and not state.get("youtube_video_id") and store is not None:
+            # owner 2026-12-02 ("I go with A... don't rebuild anything, just upload it"): an earlier preview of this job
+            # is published as it is, from where its preview was kept; the newest build is set aside, nothing is rendered
+            self._use_preview(chosen, store, package, root)
+            state["media_ref"] = chosen
+            self.save(state)
 
         if not state.get("youtube_video_id"):
             previous = os.environ.get("GOLIDE_FORCE_REUPLOAD_PRODUCTION_ID")
