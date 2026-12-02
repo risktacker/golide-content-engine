@@ -74,11 +74,50 @@ RECIPES_MOST = {"short": 10, "long": 24}       # recipe scenes drawn per video (
 RECIPE_MINUTES = {"short": 40, "long": 100}   # drawing time for them per run (config: recipes.minutes)
 
 
+def _key(*parts) -> str:
+    """A made scene is cached by what it shows (2026-12-02): a row the repair rewrote is made again, an unchanged one
+    is never drawn twice."""
+    import hashlib
+    return hashlib.sha1(json.dumps(parts, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:10]
+
+
+def _allow_repair(production, spec: dict[str, Any], model: str, usage) -> None:
+    """Owner 2026-12-02 ("I don't care about the cost here, I need quality"): a storyboard repair is never stopped by
+    the job's own allowance; it is raised to what the job has spent plus the repair (the monthly ceiling still holds)."""
+    try:
+        budget = production.budget
+        need = budget.tracker.estimate("openai", model, usage)
+        budget.ensure_allocation(spec, "openai")
+        spent = budget.tracker.provider_total(spec["id"], "openai")
+        production.database.execute(
+            "UPDATE budget_allocations SET allocated_usd=MAX(allocated_usd, ?) WHERE production_id=? AND provider='openai'",
+            (round(spent + need + 0.05, 4), spec["id"]))
+    except Exception as error:  # noqa: BLE001 - the reserve below still decides
+        print(json.dumps({"status": "repair_allowance_unchanged", "error": str(error)[:200]}))
+
+
+def _fail(failed: dict | None, sc: dict, why: str) -> None:
+    if failed is not None and sc.get("_row") is not None:
+        failed.setdefault(int(sc["_row"]), []).append(why)
+
+
+def _stand_in(edit: dict[str, Any], sc: dict, what: str, ctx: dict | None) -> None:
+    """Owner 2026-12-02: a block that still cannot be made takes its stand-in, which is always a picture (never
+    removed: a removed block left Goli on an empty stage, the AI Utopia Short's black opening)."""
+    from . import editor
+    ctx = ctx or {}
+    rep = editor.stand_in(sc, ctx.get("lines"), ctx.get("sources") or [], ctx.get("capture_dir"), ctx.get("cues"),
+                          ctx.setdefault("used", set()), edit.get("look", "glass"))
+    edit["scenes"][next(i for i, x in enumerate(edit["scenes"]) if x is sc)] = rep
+    edit["notes"].append(f"{what} could not be made after its repairs: stand-in {rep.get('_stand_in', rep['type'])}")
+
+
 def _recipes(production, spec: dict[str, Any], folder: Path, production_id: str, edit: dict[str, Any],
-             text_model: str) -> None:
-    """2026-11-17 (owner): every recipe scene the editor chose is written by the strong model from its Futurepedia
-    recipe, checked and rendered as a clip (edit/recipes.py). One that cannot be made shows the house 3D the editor
-    named for it, or the picture before it holds."""
+             text_model: str, failed: dict | None = None, final: bool = True, ctx: dict | None = None) -> None:
+    """2026-11-17 (owner): every recipe scene the editor chose is made from its Futurepedia recipe, checked and
+    rendered as a clip (edit/recipes.py). 2026-12-02 (owner: the fallback is a backup, not the plan): one that cannot
+    be made is reported with its reason in `failed` (by storyboard row) so the storyboard is repaired and it is made
+    again; only on the final round does it take its stand-in (editor.stand_in), never an empty stage."""
     from ..operations.costs import Usage
     from ..providers.openai_text import OpenAITextProvider
     from . import recipes
@@ -89,10 +128,10 @@ def _recipes(production, spec: dict[str, Any], folder: Path, production_id: str,
         return
     made_path = folder / "recipes.json"
     made = json.loads(made_path.read_text(encoding="utf-8")) if made_path.exists() else {}
-    writer = OpenAITextProvider(conf.get("model", "gpt-5.6-sol"), conf.get("reasoning_effort", "medium"))
+    writer = None
     # 2026-11-18: a recipe scene is the slowest picture to draw (a three.js film rendered frame by frame on the
     # runner's CPU), so a video draws at most `most` of them, spread over the video, and stops drawing new ones once
-    # its time is used; the others show their house 3D stand-in or the picture before them (the run never times out)
+    # its time is used; the others show their stand-in (the run never times out)
     import time as _time
     fmt = str(spec["format"])
     most = int((conf.get("most") or {}).get(fmt, RECIPES_MOST.get(fmt, 10)))
@@ -101,11 +140,12 @@ def _recipes(production, spec: dict[str, Any], folder: Path, production_id: str,
         {round(i * (len(scenes) - 1) / max(1, most - 1)) for i in range(most)}
     began = _time.monotonic()
     for k, sc in enumerate(scenes):
-        key = f"{k}-{sc['data']['recipe']}"
+        key = f"{k}-{sc['data']['recipe']}-{_key(sc['data'].get('fill'), sc['data'].get('brief'), round(float(sc['duration']), 2))}"
+        why = None
         if key not in made and (k not in keep or _time.monotonic() - began > budget):
             print(json.dumps({"status": "recipe_skipped", "scene": key,
                               "why": "over the count" if k not in keep else "out of drawing time"}))
-            made[key] = None
+            made[key] = {"failed": "over the count" if k not in keep else "out of drawing time", "final": True}
         if key not in made and sc["data"].get("fill") and sc["data"]["recipe"] in recipes.FREE:
             # 2026-11-17 (owner): a free style: the storyboard filled the reference's content block; no model call
             def free(sc=sc, key=key):
@@ -117,9 +157,11 @@ def _recipes(production, spec: dict[str, Any], folder: Path, production_id: str,
                 production.runner.run(production_id, f"recipe-free-{key}-v1", free, attempts=1)
             except Exception as error:  # noqa: BLE001 - a recipe scene never stops the video
                 print(json.dumps({"status": "recipe_failed", "scene": key, "error": str(error)[:300]}))
-                made[key] = None
+                made[key] = {"failed": f"it crashed: {str(error)[:200]}"}
         elif key not in made and conf.get("enabled", True) and sc["data"]["recipe"] in recipes.PAID:
-            def stage(sc=sc, key=key):
+            writer = writer or OpenAITextProvider(conf.get("model", "gpt-5.6-sol"), conf.get("reasoning_effort", "medium"))
+
+            def stage(sc=sc, key=key, writer=writer):
                 production._reserve(spec, writer.model, Usage(input_tokens=40000, output_tokens=24000))
                 result = recipes.make(writer, sc["data"]["recipe"], sc["data"]["brief"], sc["data"]["words"],
                                       float(sc["duration"]), str(spec["format"]), folder / "recipes" / key,
@@ -128,32 +170,35 @@ def _recipes(production, spec: dict[str, Any], folder: Path, production_id: str,
                                           production_id, name, "openai", writer.model, Usage(
                                               input_tokens=out.input_tokens, cached_input_tokens=out.cached_input_tokens,
                                               output_tokens=out.output_tokens), out.request_id))
-                made[key] = result
+                made[key] = result or {"failed": "the written scene did not pass its check"}
                 made_path.write_text(json.dumps(made, indent=2) + "\n", encoding="utf-8")
             try:
                 production.runner.run(production_id, f"recipe-{key}-v1", stage, attempts=1)
             except Exception as error:  # noqa: BLE001 - a recipe scene never stops the video
                 print(json.dumps({"status": "recipe_failed", "scene": key, "error": str(error)[:300]}))
-                made[key] = None
-        result = made.get(key)
-        if result and Path(result["video"]).exists():
+                made[key] = {"failed": f"it crashed: {str(error)[:200]}"}
+        elif key not in made:
+            free_style = sc["data"]["recipe"] in recipes.FREE
+            made[key] = {"failed": "no fill for this free style" if free_style else "the paid style is switched off",
+                         "final": not free_style}
+        result = made.get(key) or {"failed": "not made"}
+        if result.get("video") and Path(result["video"]).exists():
             sc["data"].update(video=result["video"], events=result.get("events") or [], size=result.get("size"))
             print(json.dumps({"status": "recipe_scene", "scene": key, "accent": result.get("accent")}))
-        elif sc["data"].get("fallback"):
-            sc["type"], sc["data"] = "object3d", dict(sc["data"]["fallback"], look=edit.get("look", "glass"))
-            edit["notes"].append(f"recipe scene {key} could not be made: house 3D instead")
+            continue
+        why = f"the {sc['data']['recipe']} scene could not be made: {result.get('failed') or 'no video'}"
+        if final or result.get("final"):
+            _stand_in(edit, sc, f"recipe scene {key}", ctx)
         else:
-            edit["scenes"].remove(sc)
-            before = [s for s in edit["scenes"] if s["type"] != "host" and s["start"] < sc["start"]]
-            if before:
-                before[-1]["duration"] = round(sc["start"] + sc["duration"] - before[-1]["start"], 3)
-            edit["notes"].append(f"recipe scene {key} could not be made: the picture before holds")
+            _fail(failed, sc, why)
+    made_path.write_text(json.dumps(made, indent=2) + "\n", encoding="utf-8")
 
 
-def _puppets(production, spec: dict[str, Any], folder: Path, production_id: str, edit: dict[str, Any]) -> None:
+def _puppets(production, spec: dict[str, Any], folder: Path, production_id: str, edit: dict[str, Any],
+             failed: dict | None = None, final: bool = True, ctx: dict | None = None) -> None:
     """2026-11-17 (owner): beats about people as ReachMora puppet shots (stickman/scene.py), drawn by the kit's own
-    engine from the shot the storyboard wrote: no model call. One that cannot be drawn shows its metaphor stand-in,
-    or the picture before it holds."""
+    engine from the shot the storyboard wrote: no model call. 2026-12-02: one that cannot be drawn is reported with
+    the kit's own reason (by storyboard row) for the storyboard repair; only on the final round its stand-in."""
     from ..stickman import scene as puppet
 
     scenes = [s for s in edit["scenes"] if s["type"] == "puppet_clip"]
@@ -163,7 +208,7 @@ def _puppets(production, spec: dict[str, Any], folder: Path, production_id: str,
     made = json.loads(made_path.read_text(encoding="utf-8")) if made_path.exists() else {}
     res = (settings().get("stickman") or {}).get("res")
     for k, sc in enumerate(scenes):
-        key = f"{k}"
+        key = f"{k}-{_key(sc['data'].get('doc'), sc['data'].get('text'), round(float(sc['duration']), 2))}"
         if key not in made:
             def stage(sc=sc, key=key):
                 made[key] = puppet.make(sc["data"]["text"], sc["data"]["words"], float(sc["duration"]),
@@ -173,20 +218,17 @@ def _puppets(production, spec: dict[str, Any], folder: Path, production_id: str,
                 production.runner.run(production_id, f"puppet-{key}-v1", stage, attempts=1)
             except Exception as error:  # noqa: BLE001 - a puppet scene never stops the video
                 print(json.dumps({"status": "puppet_failed", "scene": key, "error": str(error)[:300]}))
-                made[key] = None
-        result = made.get(key)
-        if result and Path(result["video"]).exists():
+                made[key] = {"failed": f"it crashed: {str(error)[:200]}"}
+        result = made.get(key) or {"failed": "not drawn"}
+        if result.get("video") and Path(result["video"]).exists():
             sc["data"] = {"video": result["video"], "size": result.get("size")}
             print(json.dumps({"status": "puppet_scene", "scene": key}))
-        elif sc["data"].get("fallback"):
-            sc["type"], sc["data"] = "metaphor", sc["data"]["fallback"]
-            edit["notes"].append(f"puppet scene {key} could not be drawn: metaphor instead")
+            continue
+        if final:
+            _stand_in(edit, sc, f"puppet scene {key}", ctx)
         else:
-            edit["scenes"].remove(sc)
-            before = [s for s in edit["scenes"] if s["type"] != "host" and s["start"] < sc["start"]]
-            if before:
-                before[-1]["duration"] = round(sc["start"] + sc["duration"] - before[-1]["start"], 3)
-            edit["notes"].append(f"puppet scene {key} could not be drawn: the picture before holds")
+            _fail(failed, sc, f"the puppet shot could not be drawn: {result.get('failed') or 'no video'}")
+    made_path.write_text(json.dumps(made, indent=2) + "\n", encoding="utf-8")
 
 
 def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: dict[str, Any],
@@ -319,11 +361,67 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
                              encoding="utf-8")
     look = json.loads(look_path.read_text(encoding="utf-8"))["look3d"]
     print(json.dumps({"status": "edit_look", "look3d": look}))
-    edit = editor.build(raw, beat_lines, narration_seconds, fmt, sources, capture_dir, cues, marks,
-                        logo_tile_maker(folder / "logos"), bookends=bookends, demos=demo_list, look=look, looks=looks,
-                        studio=studio)
-    _recipes(production, spec, folder, production_id, edit, text_model)
-    _puppets(production, spec, folder, production_id, edit)
+    # owner 2026-12-02 ("the fallback shouldn't even happen... the doctor uses the API when it's deadly needed"; "I
+    # don't care about the cost, I need quality"): the storyboard is checked row by row before anything is drawn and
+    # after the drawing; a row that cannot be made goes back to the model with its exact reasons (only those rows),
+    # then it is built and made again. Stand-ins only after the last round, and they are always pictures.
+    from . import board_check
+
+    def build_edit():
+        return editor.build(raw, beat_lines, narration_seconds, fmt, sources, capture_dir, cues, marks,
+                            logo_tile_maker(folder / "logos"), bookends=bookends, demos=demo_list, look=look, looks=looks,
+                            studio=studio)
+
+    def repair(found: dict[int, list[str]], r: int) -> bool:
+        path = folder / f"edit-plan-repair-{r}.json"
+
+        def stage():
+            base = editor.request(str(spec.get("title", "")), beat_lines, sources, marks, follow, demo_list)
+            content = board_check.repair_request(base, raw, found, beat_lines)
+            out_tokens = min(32000, 3000 + 1800 * len(found))
+            usage = Usage(input_tokens=len(content) // 3 + 3000, output_tokens=out_tokens)
+            _allow_repair(production, spec, text_model, usage)
+            production._reserve(spec, text_model, usage)
+            output = text.generate_json(editor.instructions(fmt, looks, [], studio=studio) + board_check.REPAIR_TEXT,
+                                        content, board_check.repair_schema(), max_output_tokens=out_tokens)
+            production._record_text(production_id, f"edit-repair-{r}", output)
+            path.write_text(json.dumps({"found": found, "answer": output.value}, indent=2) + "\n", encoding="utf-8")
+
+        try:
+            production.runner.run(production_id, f"edit-repair-{r}-v1", stage, attempts=2)
+        except Exception as error:  # noqa: BLE001 - no answer: the stand-ins still give every block a picture
+            print(json.dumps({"status": "edit_repair_failed", "round": r, "error": str(error)[:300]}))
+            return False
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        done = board_check.apply(raw, saved.get("answer") or {}, {int(k): v for k, v in (saved.get("found") or {}).items()})
+        print(json.dumps({"status": "edit_repair", "round": r, "asked": sorted(found), "rewritten": done}))
+        return bool(done)
+
+    board_notes: list[str] = []
+    ctx = {"lines": beat_lines, "sources": sources, "capture_dir": capture_dir, "cues": cues}
+    for r in range(board_check.REPAIR_ROUNDS + 1):
+        last = r == board_check.REPAIR_ROUNDS
+        board_check.free_fix(raw, board_notes)
+        edit = build_edit()
+        found = board_check.problems(raw, beat_lines, fmt, looks, sources, capture_dir, edit)
+        print(json.dumps({"status": "board_check", "round": r, "rows": {str(k): v for k, v in found.items()}}))
+        if found and not last:
+            if repair(found, r):
+                continue
+            last = True                        # the model could not answer: make what can be made, stand-ins for the rest
+        failed: dict[int, list[str]] = {}
+        _recipes(production, spec, folder, production_id, edit, text_model, failed, final=last, ctx=ctx)
+        _puppets(production, spec, folder, production_id, edit, failed, final=last, ctx=ctx)
+        if failed and not last:
+            print(json.dumps({"status": "board_made_failed", "round": r, "rows": {str(k): v for k, v in failed.items()}}))
+            if repair(failed, r):
+                continue
+            _recipes(production, spec, folder, production_id, edit, text_model, None, final=True, ctx=ctx)
+            _puppets(production, spec, folder, production_id, edit, None, final=True, ctx=ctx)
+        break
+    edit["scenes"] = editor.one_goli(sorted(edit["scenes"], key=lambda s: (s["start"], s["type"] == "host")))
+    edit["notes"] = board_notes + edit["notes"]
+    (folder / "edit-plan-final.json").write_text(json.dumps(raw, indent=2) + "\n", encoding="utf-8")
     edit["title"] = str(spec.get("title", ""))
     # music drops for these; a Short keeps one steady bed (owner 2026-11-13: the dips sounded like the music changing)
     edit["quiet"] = [] if fmt == "short" else editor.quiet_windows(str(plan.get("voice_script") or ""), lines)

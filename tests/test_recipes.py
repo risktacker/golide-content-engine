@@ -64,7 +64,9 @@ def test_a_recipe_scene_that_cannot_be_made_becomes_the_house_3d(tmp_path, monke
     edit["scenes"][1] = {"type": "recipe_clip", "start": 2, "duration": 4, "data": {"recipe": "xray", "brief": "x",
                                                                                     "words": [], "fallback": None}}
     pipeline._recipes(None, {"format": "long"}, tmp_path, "p", edit, "m")
-    assert [s["type"] for s in edit["scenes"]] == ["photo"] and edit["scenes"][0]["duration"] == 6
+    # owner 2026-12-02: never removed (a removed block left Goli on an empty stage): a stand-in picture takes its place
+    assert [s["type"] for s in edit["scenes"]] == ["photo", "host"]
+    assert edit["scenes"][1]["data"]["place"] == "studio" and edit["scenes"][1]["start"] == 2
 
 
 def test_labels_that_touch_or_leave_the_frame_are_sent_back():

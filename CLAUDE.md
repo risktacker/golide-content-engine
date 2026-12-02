@@ -84,6 +84,18 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   `edit/doctor.py`, stage doctor-v1 after the render. Reads the finished video every 0.5 s against the script: black or
   empty blocks, repeated pictures, pictures off the words, cards held too long. Free fixes (next real matching picture,
   else Goli in the studio with the line's words), re-render, read again; 2 rounds, then the studio block. Never blocks.
+- The storyboard check (owner 2026-12-02, the AI Utopia Short opened on Goli under a black frame and showed a padlock for
+  universal income: "the fallback shouldn't even happen, it's a backup, not the plan"; "I don't care about the cost, I
+  need quality"): `edit/board_check.py`. Before drawing, every storyboard row is checked against its block (a recipe's
+  fill, a puppet shot, a 3D object the line names, a metaphor's items, a page or photo, the plan row's named thing);
+  free fixes first (a part list written as one string, a close-up without who); broken rows go back to the model with
+  their exact reasons, only those rows (`edit-repair-<n>`, up to 3 rounds, the job's allowance raised for it); a block
+  that fails when made (the kit's check, a crash) is sent back the same way. Only after the last round a block takes
+  its stand-in (`editor.stand_in`: its own 3D/metaphor stand-in, a real page or photo of what is said, our 3D model of
+  a thing named, else Goli in the studio): a block is never removed (that left Goli on an empty stage). On a Short the
+  first 8 s are never Goli with words only. Unlock (a padlock) only for lines about locks, access or security. The
+  doctor also reads an empty stage (Goli beside nothing) and puts a picture there. A re-cut can take a corrected
+  storyboard (`rebuild-video.yml` edit_plan, `config/remakes/`).
 - Storyboard per sentence (owner 2026-11-25, from the Stickman engine): the editor writes a PICTURE PLAN first (one row
   per sentence: named, proof, block), then the scenes from it (`editor.PLAN_TEXT`, `plan_coverage`: a sentence whose
   named thing is not on screen is a miss; its TV takes the named words).

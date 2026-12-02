@@ -408,17 +408,17 @@ def fill_code(key: str, fill: dict[str, Any], duration: float) -> str:
 def make_free(key: str, fill: dict[str, Any], duration: float, fmt: str, folder: Path, samples: int = 5,
               workers: int = 3) -> dict[str, Any] | None:
     """A free scene: no model call. Filled, checked (errors, empty frames, motion, collisions) and rendered; one
-    that fails its check is not retried (that would cost a model call): the caller shows the free stand-in."""
+    that fails its check returns {"failed": why}: the storyboard row is repaired with that reason (2026-12-02)."""
     size = FRAME[fmt]
     try:
         code = fill_code(key, fill, duration)
     except ValueError as error:
         print(json.dumps({"status": "recipe_free_unfilled", "recipe": key, "why": str(error)}))
-        return None
+        return {"failed": f"fill: {error}"}          # 2026-12-02: the reason goes back to the storyboard repair
     stills, problems = check(code, folder / "free", size, duration)
     print(json.dumps({"status": "recipe_free_check", "recipe": key, "ok": not problems, "problems": problems[:300]}))
     if problems:
-        return None
+        return {"failed": "its check found: " + "; ".join(str(x) for x in problems[:4])[:600]}
     video = render_clip(code, folder / "free", size, duration, folder / f"{key}.mp4", samples=samples, workers=workers)
     (folder / "style.js").write_text(code, encoding="utf-8")
     return {"video": str(video), "accent": "", "events": [], "stills": [str(s) for s in stills], "size": list(size),
