@@ -29,6 +29,9 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   that, at paragraphs); no hook takes. The writer writes plainly (no tags, capitals, "..." or hype); a separate voice
   director (`engine/story.py` direction_instructions) adds 2-4 tags in a Short, about one per 120-150 words in a long
   video, only where the feeling changes, never stacked; it may not change a word (checked, else the plain script).
+- One way to say golidee.com (owner 2026-12-03: the AI voice said it two ways in two videos): before an ElevenLabs read
+  each written word in `config/voice-pronunciation.json` is swapped for its spoken spelling ("Go-ly-dee dot com", his
+  sound: GO-lih-dee with a bit of LIE); the word timings are put back to the written word, so captions show golidee.com.
 - Link first (owner 2026-11-14): every scheduled slot waits in Studio ("Needs your link") for the video he pastes;
   the engine writes the script from it (tagged copy shown for ElevenLabs) and waits for his recording. No link by
   the slot's time (Short 13:00, long 19:30): the engine picks the topic, reads it with the AI voice and publishes
