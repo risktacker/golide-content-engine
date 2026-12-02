@@ -197,9 +197,9 @@ def d_point_up(s: Story) -> Image.Image:
     T._text(b, (640, top + 62), s.punch, pf, (255, 255, 255), anchor="mm")
     T.record("object", Image.new("L", (int(pw), 124), 255), (640 - pw / 2, top))
     for icon, cx, rot in ((s.icons[0], 230, [8, 24, -8]), (s.icons[1], 1050, [8, -24, 8])):
-        t = _tiles([T._tile(icon, pos=[0, 0, 0], rot=rot, size=3.5)], 380, 380, 9.5)
-        T._place(b, t, (cx - 190, 340), 0.4)
-    _put_goli(b, T.goli("point_both_up", s.outfit, "D", _face(s, "happy"), 450, upper=.72), 640, H + 20)
+        t = _tiles([T._tile(icon, pos=[0, 0, 0], rot=rot, size=3.5)], 430, 430, 9.5)
+        T._place(b, t, (cx - 215, 315), 0.4)
+    _put_goli(b, T.goli("point_both_up", s.outfit, "D", _face(s, "happy"), 505, upper=.72), 640, H + 75)
     return b
 
 
@@ -219,13 +219,13 @@ def d_hug_tiles(s: Story) -> Image.Image:
         d.line([pts[k], pts[k + 1]], fill=a, width=6)
     d.polygon([(352, y3 + 10), (322, y3 - 10), (324, y3 + 32)], fill=a)
     _shadow(b, 860, 712, 700, 90)
-    _put_goli(b, T.goli("talk", s.outfit, "D", _face(s, "happy"), 700, upper=.8), 860, H + 40)
+    _put_goli(b, T.goli("talk", s.outfit, "D", _face(s, "happy"), 730, upper=.8), 905, H + 40)
     sign = "∞" if re.search(r"free|unlimited|forever", s.words, re.I) else "!" if s.mood == "alarm" else "★"
     badge = "%02x%02x%02x" % a
     spots = [([-2.7, 0.9, 0], [6, 18, -8]), ([2.7, 0.9, -0.2], [-4, -18, 8]), ([0.0, -0.9, 1.0], [-8, 4, -3])]
     t = _tiles([T._tile(i, pos=p, rot=r, size=3.3, badge=badge, badgeText=sign) for i, (p, r) in zip(s.icons, spots)],
-               900, 640, 13)
-    T._place(b, t, (390, 420), 0.45)
+               960, 680, 13)
+    T._place(b, t, (340, 430), 0.45)
     return b
 
 
@@ -261,14 +261,9 @@ def d_crash(s: Story) -> Image.Image:
     lit = lit.rotate(18, expand=True, resample=Image.BICUBIC)
     at = (500, 400)
     T.record("object", lit.getchannel("A"), at)
-    g = T.goli("talk", s.outfit, "E", _face(s, "shock"), 560, upper=.86)
-    gd = ImageDraw.Draw(g)
-    for (x, y) in ((0.30, 0.30), (0.25, 0.42), (0.72, 0.27)):        # sweat drops
-        X, Y = g.width * x, g.height * y
-        gd.polygon([(X, Y - 26), (X - 13, Y + 4), (X + 13, Y + 4)], fill=(150, 210, 255))
-        gd.ellipse([X - 13, Y - 8, X + 13, Y + 16], fill=(150, 210, 255))
-        gd.ellipse([X - 5, Y - 2, X + 2, Y + 6], fill=(255, 255, 255))
-    _put_goli(b, g, 400, H + 10, rim=glow)
+    # owner 2026-12-02 ("we are not making these for kids"): no drawn sweat drops; the face does the work
+    g = T.goli("talk", s.outfit, "E", _face(s, "shock"), 590, upper=.86)
+    _put_goli(b, g, 400, H + 60, rim=glow)
     b.alpha_composite(lit, at)
     for _ in range(9):
         x, y, z = 980 + rnd.randint(0, 240), 330 + rnd.randint(0, 320), rnd.randint(18, 40)
@@ -320,7 +315,7 @@ def d_giant_word(s: Story) -> Image.Image:
     b.alpha_composite(floor)
     _shadow(b, 1050, 712, 480, 120, 18)
     pose = {"alarm": "shock", "hype": "point_up", "money": "thumbs_up"}.get(s.mood, "point_left")
-    _put_goli(b, T.goli(pose, s.outfit, "A" if s.mood == "calm" else "D", _face(s, _pose(s, "skeptic")), 700, upper=.8), 1050, H + 6)
+    _put_goli(b, T.goli(pose, s.outfit, "A" if s.mood == "calm" else "D", _face(s, _pose(s, "skeptic")), 740, upper=.8), 1060, H + 6)
     return b
 
 
@@ -339,10 +334,10 @@ def d_platter(s: Story) -> Image.Image:
     mid = k // 2
     items = [T._tile(ic, pos=[x, 0.3 + size * .11 + (0.4 if i == mid else 0), 0.6 if i == mid else 0],
                      rot=[4, x * -3, 0], size=size * (1.3 if i == mid else 1.0)) for i, (ic, x) in enumerate(zip(icons, xs))]
-    _put_goli(b, T.goli("talk", s.outfit, "B", _face(s, _pose(s)), 690, upper=.82), 1120, H)
+    _put_goli(b, T.goli("talk", s.outfit, "B", _face(s, _pose(s)), 750, upper=.82), 1120, H)
     t = _tiles(items, 1280, 560, 17, camY=3.2, platter={"r": 8.2, "pos": [0, -0.75, -0.3]})
-    t = t.resize((int(t.width * .82), int(t.height * .82)), Image.LANCZOS)
-    T._place(b, t, (10, 230), 0.25)
+    t = t.resize((int(t.width * .94), int(t.height * .94)), Image.LANCZOS)
+    T._place(b, t, (-20, 190), 0.25)
     sleeve(b, (1070, 600), (900, 610), 60, s.outfit)
     b.alpha_composite(paw(34).rotate(180, expand=True), (836, 556))
     return b
@@ -487,7 +482,8 @@ def _face(s: Story, default: str | None) -> str | None:
     return s.reaction or default
 
 
-def _bust(s: Story, pose: str, mouth: str, face: str | None, h: int = 690) -> Image.Image:
+def _bust(s: Story, pose: str, mouth: str, face: str | None, h: int = 760) -> Image.Image:
+    # owner 2026-12-02 ("increase a bit the size of Goli or objects so that we have less empty space"): 690 -> 760
     return T.goli(s.gesture or pose, s.outfit, mouth, _face(s, face), h, upper=.74)
 
 
