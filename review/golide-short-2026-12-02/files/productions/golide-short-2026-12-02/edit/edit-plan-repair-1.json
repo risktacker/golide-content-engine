@@ -1,0 +1,143 @@
+{
+  "found": {
+    "3": [
+      "the puppet shot could not be drawn: the kit's check: shot 0 cannot be drawn: unknown icon 'window'. Options: ai, backpack, bank, barrel, battery, bed, bitcoin, book, brain, briefcase, bug, bulb, cabinet, calculator, calendar, camera, car, chalkboard, chart_down, chart_up, chec"
+    ],
+    "22": [
+      "the puppet shot could not be drawn: the kit's check: {s['k']:3d} {sp.get('kind', 'wide'):9s} {sp.get('set', ''):8s} {s['t0']:7.2f}-{s['t1']:7.2f} ({s['t1'] - s['t0']:4.1f}s) sents {rng_:9s}{' whip' if w else ''}\")\n                                                     ^^^^^^^^^^^^^^^^^^^^^^\nTypeError: unsupported format string passed to dict.__format__\n"
+    ],
+    "26": [
+      "the puppet shot could not be drawn: the kit's check: shot 0: cue 'can't' not found in its sentences, using 40%"
+    ]
+  },
+  "answer": {
+    "rows": [
+      {
+        "row": 3,
+        "scene": {
+          "type": "puppets",
+          "first_line": 3,
+          "last_line": 3,
+          "goli_corner": false,
+          "poses": [],
+          "screen_words": null,
+          "punch": "outside",
+          "source": null,
+          "phrase": null,
+          "callout": null,
+          "callout_sub": null,
+          "edge": null,
+          "value": null,
+          "prefix": null,
+          "suffix": null,
+          "label": null,
+          "quote": null,
+          "quote_by": null,
+          "left": null,
+          "right": null,
+          "rows": [],
+          "items": [],
+          "shots": [],
+          "points": [],
+          "brands": [],
+          "object3d": null,
+          "move3d": null,
+          "recipe": null,
+          "recipe_brief": null,
+          "fill": null,
+          "puppet": "{\"cast\":{\"viewer\":{\"skin\":\"light\",\"outfit\":\"tshirt\",\"color\":\"#52627A\",\"hair\":\"short\",\"hair_col\":\"#3B2A24\",\"glasses\":false},\"marcher\":{\"skin\":\"brown\",\"outfit\":\"hoodie\",\"color\":\"#D95F59\",\"hair\":\"curly\",\"hair_col\":\"#241A17\",\"glasses\":false}},\"shot\":{\"kind\":\"wide\",\"set\":\"home\",\"wall\":\"cream\",\"time\":\"day\",\"chars\":[{\"id\":\"viewer\",\"x\":560,\"s\":1.05,\"face\":1,\"emotion\":\"shocked\",\"pose\":\"point\",\"beats\":[{\"at\":\"outside\",\"pose\":\"point\",\"emotion\":\"shocked\"}]},{\"id\":\"marcher\",\"x\":1450,\"s\":0.85,\"face\":-1,\"emotion\":\"determined\",\"pose\":\"arms_crossed\",\"beats\":[{\"at\":\"window\",\"pose\":\"point\",\"emotion\":\"determined\"}]}]}}",
+          "parts3d": [],
+          "metaphor": null,
+          "colors": [
+            "#52627A",
+            "#D95F59"
+          ]
+        }
+      },
+      {
+        "row": 22,
+        "scene": {
+          "type": "puppets",
+          "first_line": 22,
+          "last_line": 22,
+          "goli_corner": false,
+          "poses": [],
+          "screen_words": null,
+          "punch": "get up",
+          "source": null,
+          "phrase": null,
+          "callout": null,
+          "callout_sub": null,
+          "edge": null,
+          "value": null,
+          "prefix": null,
+          "suffix": null,
+          "label": null,
+          "quote": null,
+          "quote_by": null,
+          "left": null,
+          "right": null,
+          "rows": [],
+          "items": [],
+          "shots": [],
+          "points": [],
+          "brands": [],
+          "object3d": null,
+          "move3d": null,
+          "recipe": null,
+          "recipe_brief": null,
+          "fill": null,
+          "puppet": "{\"cast\":{\"morning_person\":{\"skin\":\"tan\",\"outfit\":\"sweater\",\"color\":\"#4C789B\",\"hair\":\"curly\",\"hair_col\":\"#34251F\",\"glasses\":false}},\"shot\":{\"kind\":\"wide\",\"set\":\"home\",\"wall\":\"cream\",\"time\":\"day\",\"chars\":[{\"id\":\"morning_person\",\"x\":960,\"s\":1.0,\"face\":0.2,\"emotion\":\"tired\",\"pose\":\"idle\",\"beats\":[{\"at\":\"get up\",\"pose\":\"present\",\"emotion\":\"happy\"}]}],\"props\":[{\"icon\":\"bed\",\"x\":620,\"y\":700,\"s\":0.8,\"at\":\"get up\"}]}}",
+          "parts3d": [],
+          "metaphor": null,
+          "colors": [
+            "#4C789B",
+            "#F2C94C"
+          ]
+        }
+      },
+      {
+        "row": 26,
+        "scene": {
+          "type": "puppets",
+          "first_line": 26,
+          "last_line": 26,
+          "goli_corner": false,
+          "poses": [],
+          "screen_words": null,
+          "punch": "reason",
+          "source": null,
+          "phrase": null,
+          "callout": null,
+          "callout_sub": null,
+          "edge": null,
+          "value": null,
+          "prefix": null,
+          "suffix": null,
+          "label": null,
+          "quote": null,
+          "quote_by": null,
+          "left": null,
+          "right": null,
+          "rows": [],
+          "items": [],
+          "shots": [],
+          "points": [],
+          "brands": [],
+          "object3d": null,
+          "move3d": null,
+          "recipe": null,
+          "recipe_brief": null,
+          "fill": null,
+          "puppet": "{\"cast\":{\"sleeper\":{\"skin\":\"tan\",\"outfit\":\"sweater\",\"color\":\"#3B4660\",\"hair\":\"curly\",\"hair_col\":\"#241A17\",\"glasses\":false}},\"shot\":{\"kind\":\"wide\",\"set\":\"home\",\"wall\":\"cream\",\"time\":\"morning\",\"chars\":[{\"id\":\"sleeper\",\"x\":760,\"s\":1.0,\"face\":1,\"emotion\":\"thinking\",\"pose\":\"think\",\"beats\":[{\"at\":\"bed\",\"pose\":\"pockets\",\"emotion\":\"sad\"},{\"at\":\"reason\",\"pose\":\"present\",\"emotion\":\"confident\"}]}],\"props\":[{\"icon\":\"bed\",\"x\":560,\"y\":700,\"s\":0.8,\"at\":\"bed\"}]}}",
+          "parts3d": [],
+          "metaphor": null,
+          "colors": [
+            "#3B4660",
+            "#F2C94C"
+          ]
+        }
+      }
+    ]
+  }
+}

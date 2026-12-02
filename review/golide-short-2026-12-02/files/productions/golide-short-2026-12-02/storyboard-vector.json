@@ -1,0 +1,269 @@
+{
+  "renderer": "edit",
+  "scenes": [
+    {
+      "id": "scene-000",
+      "start": 0.0,
+      "end": 2.99,
+      "duration": 2.99,
+      "visual": "stat_counter",
+      "visual_caption": "stat_counter"
+    },
+    {
+      "id": "scene-001",
+      "start": 0.0,
+      "end": 2.99,
+      "duration": 2.99,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-002",
+      "start": 2.99,
+      "end": 6.08,
+      "duration": 3.09,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-003",
+      "start": 6.08,
+      "end": 7.4799999999999995,
+      "duration": 1.3999999999999995,
+      "visual": "puppet_clip",
+      "visual_caption": "puppet_clip"
+    },
+    {
+      "id": "scene-004",
+      "start": 6.08,
+      "end": 10.120000000000001,
+      "duration": 4.04,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-005",
+      "start": 7.4799999999999995,
+      "end": 10.120000000000001,
+      "duration": 2.6400000000000015,
+      "visual": "object3d",
+      "visual_caption": "object3d"
+    },
+    {
+      "id": "scene-006",
+      "start": 10.12,
+      "end": 12.799999999999999,
+      "duration": 2.68,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-007",
+      "start": 12.8,
+      "end": 14.760000000000002,
+      "duration": 1.96,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-008",
+      "start": 14.76,
+      "end": 19.96,
+      "duration": 5.2,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-009",
+      "start": 21.4,
+      "end": 30.253,
+      "duration": 8.853,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-010",
+      "start": 14.760000000000002,
+      "end": 17.36,
+      "duration": 2.599999999999998,
+      "visual": "object3d",
+      "visual_caption": "object3d"
+    },
+    {
+      "id": "scene-011",
+      "start": 17.36,
+      "end": 19.959999999999997,
+      "duration": 2.599999999999998,
+      "visual": "browser_shot",
+      "visual_caption": "browser_shot"
+    },
+    {
+      "id": "scene-012",
+      "start": 19.96,
+      "end": 21.400000000000002,
+      "duration": 1.44,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-013",
+      "start": 21.4,
+      "end": 24.04,
+      "duration": 2.6400000000000006,
+      "visual": "object3d",
+      "visual_caption": "object3d"
+    },
+    {
+      "id": "scene-014",
+      "start": 24.04,
+      "end": 27.16,
+      "duration": 3.120000000000001,
+      "visual": "metaphor",
+      "visual_caption": "metaphor"
+    },
+    {
+      "id": "scene-015",
+      "start": 27.16,
+      "end": 30.253,
+      "duration": 3.093,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-016",
+      "start": 30.253,
+      "end": 33.107,
+      "duration": 2.853999999999999,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-017",
+      "start": 33.107,
+      "end": 35.133,
+      "duration": 2.0260000000000034,
+      "visual": "metaphor",
+      "visual_caption": "metaphor"
+    },
+    {
+      "id": "scene-018",
+      "start": 33.107,
+      "end": 61.0,
+      "duration": 27.893,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-019",
+      "start": 35.133,
+      "end": 37.633,
+      "duration": 2.5,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-020",
+      "start": 37.633,
+      "end": 39.720000000000006,
+      "duration": 2.087,
+      "visual": "metaphor",
+      "visual_caption": "metaphor"
+    },
+    {
+      "id": "scene-021",
+      "start": 39.720000000000006,
+      "end": 42.480000000000004,
+      "duration": 2.759999999999998,
+      "visual": "metaphor",
+      "visual_caption": "metaphor"
+    },
+    {
+      "id": "scene-022",
+      "start": 42.480000000000004,
+      "end": 44.760000000000005,
+      "duration": 2.280000000000001,
+      "visual": "puppet_clip",
+      "visual_caption": "puppet_clip"
+    },
+    {
+      "id": "scene-023",
+      "start": 44.760000000000005,
+      "end": 47.533,
+      "duration": 2.772999999999996,
+      "visual": "puppet_clip",
+      "visual_caption": "puppet_clip"
+    },
+    {
+      "id": "scene-024",
+      "start": 47.533,
+      "end": 50.56,
+      "duration": 3.027000000000001,
+      "visual": "metaphor",
+      "visual_caption": "metaphor"
+    },
+    {
+      "id": "scene-025",
+      "start": 50.56,
+      "end": 52.68,
+      "duration": 2.1199999999999974,
+      "visual": "puppet_clip",
+      "visual_caption": "puppet_clip"
+    },
+    {
+      "id": "scene-026",
+      "start": 52.68,
+      "end": 54.440000000000005,
+      "duration": 1.7600000000000051,
+      "visual": "object3d",
+      "visual_caption": "object3d"
+    },
+    {
+      "id": "scene-027",
+      "start": 54.440000000000005,
+      "end": 56.760000000000005,
+      "duration": 2.3200000000000003,
+      "visual": "puppet_clip",
+      "visual_caption": "puppet_clip"
+    },
+    {
+      "id": "scene-028",
+      "start": 56.760000000000005,
+      "end": 58.84,
+      "duration": 2.0799999999999983,
+      "visual": "metaphor",
+      "visual_caption": "metaphor"
+    },
+    {
+      "id": "scene-029",
+      "start": 58.84,
+      "end": 61.0,
+      "duration": 2.1599999999999966,
+      "visual": "puppet_clip",
+      "visual_caption": "puppet_clip"
+    },
+    {
+      "id": "scene-030",
+      "start": 61.0,
+      "end": 61.96,
+      "duration": 0.9600000000000009,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-031",
+      "start": 61.96,
+      "end": 63.763000000000005,
+      "duration": 1.8030000000000044,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-032",
+      "start": 63.763,
+      "end": 66.32,
+      "duration": 2.557,
+      "visual": "host",
+      "visual_caption": "studio"
+    }
+  ]
+}

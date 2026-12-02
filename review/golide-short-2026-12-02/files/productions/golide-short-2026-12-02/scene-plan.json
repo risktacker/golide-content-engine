@@ -1,0 +1,343 @@
+{
+  "title": "The One Thing AI Can't Build",
+  "chapters": [],
+  "lines": [
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "It's the year 2040, and while you slept,",
+      "emphasis": "2040",
+      "visual": "clock",
+      "subjects": [
+        "bedroom window",
+        "city skyline",
+        "digital clock"
+      ],
+      "label": "Year 2040",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "your AI doctor checked your blood and found cancer.",
+      "emphasis": "AI doctor",
+      "visual": "icon_flow",
+      "subjects": [
+        "AI doctor screen",
+        "blood test vial",
+        "cancer scan"
+      ],
+      "label": "AI Diagnosis",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "But outside your window, thousands of people are marching in the street.",
+      "emphasis": "thousands",
+      "visual": "icon_flow",
+      "subjects": [
+        "marching crowd",
+        "street banners",
+        "apartment window"
+      ],
+      "label": "Street Protest",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "In 2020, an AI called AlphaFold works out the shapes of proteins.",
+      "emphasis": "AlphaFold",
+      "visual": "icon_hero",
+      "subjects": [
+        "protein molecule",
+        "AI computer",
+        "2020 calendar"
+      ],
+      "label": "AlphaFold",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Soon it maps around 200 million of them,",
+      "emphasis": "200 million",
+      "visual": "bar_chart",
+      "subjects": [
+        "protein molecules",
+        "data server",
+        "map grid"
+      ],
+      "label": "200 Million",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and its creators win a Nobel Prize.",
+      "emphasis": "Nobel Prize",
+      "visual": "icon_pair",
+      "subjects": [
+        "Nobel medal",
+        "protein molecule",
+        "researchers"
+      ],
+      "label": "Nobel Prize",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Back in 2024,",
+      "emphasis": "2024",
+      "visual": "clock",
+      "subjects": [
+        "2024 calendar",
+        "desk calendar",
+        "laptop"
+      ],
+      "label": "Back in 2024",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "a study backed by Sam Altman gave 1,000",
+      "emphasis": "Sam Altman",
+      "visual": "icon_pair",
+      "subjects": [
+        "Sam Altman portrait",
+        "research paper",
+        "laptop"
+      ],
+      "label": "Study Backed",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "people 1,000 dollars a month for 3 years.",
+      "emphasis": "1,000 dollars",
+      "visual": "bar_chart",
+      "subjects": [
+        "stack of dollar bills",
+        "calendar",
+        "bank account"
+      ],
+      "label": "$1,000 Monthly",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "By 2040, every citizen gets a payment like that,",
+      "emphasis": "every citizen",
+      "visual": "icon_flow",
+      "subjects": [
+        "diverse citizens",
+        "payment card",
+        "mailbox"
+      ],
+      "label": "Everyone Paid",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and they call it universal basic income.",
+      "emphasis": "universal basic income",
+      "visual": "icon_hero",
+      "subjects": [
+        "cash envelope",
+        "citizens",
+        "government building"
+      ],
+      "label": "Basic Income",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Then Elon Musk's idea goes further,",
+      "emphasis": "Elon Musk",
+      "visual": "icon_hero",
+      "subjects": [
+        "Elon Musk portrait",
+        "lightbulb",
+        "cash stack"
+      ],
+      "label": "Musk's Idea",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and the basic income turns into a universal high income.",
+      "emphasis": "universal high income",
+      "visual": "split_compare",
+      "subjects": [
+        "large cash stack",
+        "citizens",
+        "upward arrow"
+      ],
+      "label": "High Income",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "With that income,",
+      "emphasis": "that income",
+      "visual": "icon_pair",
+      "subjects": [
+        "banknote",
+        "wallet",
+        "person"
+      ],
+      "label": "With Income",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "AI gives you a score for what you've given to the world,",
+      "emphasis": "score",
+      "visual": "gauge",
+      "subjects": [
+        "AI scorecard",
+        "person",
+        "trophy"
+      ],
+      "label": "Contribution Score",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and it pays you based on that score.",
+      "emphasis": "based on that score",
+      "visual": "icon_flow",
+      "subjects": [
+        "scorecard",
+        "digital wallet",
+        "payment arrow"
+      ],
+      "label": "Paid by Score",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "But money was never the only reason people worked.",
+      "emphasis": "only reason",
+      "visual": "split_compare",
+      "subjects": [
+        "office worker",
+        "paycheck",
+        "family photo"
+      ],
+      "label": "More Than Money",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And in Japan, there's a word for it, ikigai,",
+      "emphasis": "ikigai",
+      "visual": "icon_hero",
+      "subjects": [
+        "Japanese worker",
+        "rising sun",
+        "Japan map"
+      ],
+      "label": "Ikigai",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "your reason to get up in the morning.",
+      "emphasis": "reason to get up",
+      "visual": "staircase",
+      "subjects": [
+        "person getting out of bed",
+        "sunrise window",
+        "alarm clock"
+      ],
+      "label": "Morning Purpose",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "When AI does everything, millions of people lose that reason.",
+      "emphasis": "millions of people",
+      "visual": "cross_out",
+      "subjects": [
+        "crowd of people",
+        "AI robot",
+        "empty offices"
+      ],
+      "label": "Lost Purpose",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The one thing it can't build for you",
+      "emphasis": "can't build",
+      "visual": "cross_out",
+      "subjects": [
+        "AI robot",
+        "toolbox",
+        "unfinished house"
+      ],
+      "label": "AI's Limit",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "is a reason to get out of bed.",
+      "emphasis": "get out of bed",
+      "visual": "icon_hero",
+      "subjects": [
+        "person in bed",
+        "alarm clock",
+        "dark bedroom"
+      ],
+      "label": "Get Up",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "cta",
+      "text": "Follow us.",
+      "emphasis": "Follow us",
+      "visual": "icon_hero",
+      "subjects": [
+        "follow button",
+        "social media icons",
+        "hand cursor"
+      ],
+      "label": "Follow Us",
+      "follow": true
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "These 3D blocks are free on golidee.com, link in the description.",
+      "emphasis": "golidee.com",
+      "visual": "logo_end",
+      "subjects": [
+        "3D blocks",
+        "website screen",
+        "link icon"
+      ],
+      "label": "Free 3D Blocks",
+      "follow": false
+    }
+  ],
+  "voice_script": "[curious] It's the year 2040, and while you slept, your AI doctor checked your blood and found cancer. But outside your window, thousands of people are marching in the street.\n\nIn 2020, an AI called AlphaFold works out the shapes of proteins. Soon it maps around 200 million of them, and its creators win a Nobel Prize.\n\nBack in 2024, a study backed by Sam Altman gave 1,000 people 1,000 dollars a month for 3 years. By 2040, every citizen gets a payment like that, and they call it universal basic income. Then Elon Musk's idea goes further, and the basic income turns into a universal high income.\n\n[thoughtful] With that income, AI gives you a score for what you've given to the world, and it pays you based on that score. But money was never the only reason people worked. And in Japan, there's a word for it, ikigai, your reason to get up in the morning. When AI does everything, millions of people lose that reason.\n\n[quietly] The one thing it can't build for you is a reason to get out of bed. Follow us. These 3D blocks are free on golidee.com, link in the description."
+}

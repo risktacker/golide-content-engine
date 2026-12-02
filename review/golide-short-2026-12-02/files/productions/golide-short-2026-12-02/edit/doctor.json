@@ -1,0 +1,39 @@
+{
+  "rounds": [
+    {
+      "round": 0,
+      "found": [
+        {
+          "scene": 7,
+          "kind": "off_words",
+          "why": "08-top.png names nothing said"
+        },
+        {
+          "scene": 7,
+          "kind": "repeat",
+          "why": "08-top.png shown 2 times"
+        },
+        {
+          "scene": 11,
+          "kind": "off_words",
+          "why": "07-photo.png names nothing said"
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "found": []
+    }
+  ],
+  "rules": [
+    "A picture must come from a page that names what its sentence says; otherwise use the line's words.",
+    "Never show the same picture twice unless it is the product the line names (3 times at most).",
+    "A picture must come from a page that names what its sentence says; otherwise use the line's words."
+  ],
+  "plan_misses": [],
+  "notes": [
+    "doctor: photo at 20.0s (07-photo.png names nothing said) -> a real picture or the line's words",
+    "doctor: browser_shot at 12.8s (08-top.png names nothing said) -> a real picture or the line's words"
+  ],
+  "fixed": 3
+}

@@ -1,0 +1,53 @@
+{
+  "found": {
+    "26": [
+      "the puppet shot could not be drawn: the kit's check: ine/vendor/reachmora/engine/sets.py\", line 14, in sky\n    top, bot = dict(night=('#0A1136', '#24338A'), dusk=('#3A2A6A', '#F09A6A'), day=('#5FB2EE', '#CDEBFA'))[time]\n               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\nKeyError: 'morning'\n"
+    ]
+  },
+  "answer": {
+    "rows": [
+      {
+        "row": 26,
+        "scene": {
+          "type": "puppets",
+          "first_line": 26,
+          "last_line": 26,
+          "goli_corner": false,
+          "poses": [],
+          "screen_words": null,
+          "punch": "reason",
+          "source": null,
+          "phrase": null,
+          "callout": null,
+          "callout_sub": null,
+          "edge": null,
+          "value": null,
+          "prefix": null,
+          "suffix": null,
+          "label": null,
+          "quote": null,
+          "quote_by": null,
+          "left": null,
+          "right": null,
+          "rows": [],
+          "items": [],
+          "shots": [],
+          "points": [],
+          "brands": [],
+          "object3d": null,
+          "move3d": null,
+          "recipe": null,
+          "recipe_brief": null,
+          "fill": null,
+          "puppet": "{\"cast\":{\"sleeper\":{\"skin\":\"tan\",\"outfit\":\"sweater\",\"color\":\"#3B4660\",\"hair\":\"curly\",\"hair_col\":\"#241A17\",\"glasses\":false}},\"shot\":{\"kind\":\"wide\",\"set\":\"home\",\"wall\":\"cream\",\"time\":\"day\",\"chars\":[{\"id\":\"sleeper\",\"x\":760,\"s\":1.0,\"face\":1,\"emotion\":\"thinking\",\"pose\":\"think\",\"beats\":[{\"at\":\"bed\",\"pose\":\"pockets\",\"emotion\":\"sad\"},{\"at\":\"reason\",\"pose\":\"present\",\"emotion\":\"confident\"}]}],\"props\":[{\"icon\":\"house\",\"x\":560,\"y\":700,\"s\":0.8,\"at\":\"bed\"}]}}",
+          "parts3d": [],
+          "metaphor": null,
+          "colors": [
+            "#3B4660",
+            "#F2C94C"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "0": null,
+  "1": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/1/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "2": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/2/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "3": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/3/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "4": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/4/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "5": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/5/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "6": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/6/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "0-47bcb1db75": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/0-47bcb1db75/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "1-4011097ed3": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/1-4011097ed3/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "2-44ccbb57b7": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/2-44ccbb57b7/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "3-9785156f4d": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/3-9785156f4d/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "4-577ceb1c00": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/4-577ceb1c00/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "5-573db582aa": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/5-573db582aa/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "6-fb97f4f95e": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/6-fb97f4f95e/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "7-d0c8ef14d6": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/7-d0c8ef14d6/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "8-ae08757f02": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/8-ae08757f02/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "9-9b1c8d7309": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/9-9b1c8d7309/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "0-3bc058081a": {
+    "failed": "the kit's check: shot 0 cannot be drawn: unknown icon 'window'. Options: ai, backpack, bank, barrel, battery, bed, bitcoin, book, brain, briefcase, bug, bulb, cabinet, calculator, calendar, camera, car, chalkboard, chart_down, chart_up, chec"
+  },
+  "1-caa4a3b18e": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/1-caa4a3b18e/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "2-a98c447174": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/2-a98c447174/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "3-4cfe415318": {
+    "failed": "the kit's check: {s['k']:3d} {sp.get('kind', 'wide'):9s} {sp.get('set', ''):8s} {s['t0']:7.2f}-{s['t1']:7.2f} ({s['t1'] - s['t0']:4.1f}s) sents {rng_:9s}{' whip' if w else ''}\")\n                                                     ^^^^^^^^^^^^^^^^^^^^^^\nTypeError: unsupported format string passed to dict.__format__\n"
+  },
+  "4-baa3aeb6fd": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/4-baa3aeb6fd/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "5-acd7894d1e": {
+    "failed": "the kit's check: shot 0: cue 'can't' not found in its sentences, using 40%"
+  },
+  "0-0df0e11189": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/0-0df0e11189/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "3-b08cb656a2": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/3-b08cb656a2/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "5-c70ae4498f": {
+    "failed": "the kit's check: ine/vendor/reachmora/engine/sets.py\", line 14, in sky\n    top, bot = dict(night=('#0A1136', '#24338A'), dusk=('#3A2A6A', '#F09A6A'), day=('#5FB2EE', '#CDEBFA'))[time]\n               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\nKeyError: 'morning'\n"
+  },
+  "5-d3d23b4252": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/puppets/5-d3d23b4252/work/video.mp4",
+    "size": [
+      1920,
+      1080
+    ]
+  }
+}

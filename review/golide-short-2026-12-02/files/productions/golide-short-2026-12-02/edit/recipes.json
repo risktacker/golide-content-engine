@@ -1,0 +1,87 @@
+{
+  "0-white": null,
+  "1-xray": null,
+  "2-glass": null,
+  "3-white": null,
+  "0-white-4282bcb72c": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/0-white-4282bcb72c/white.mp4",
+    "accent": "",
+    "events": [],
+    "stills": [
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/0-white-4282bcb72c/free/check/00000.jpg",
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/0-white-4282bcb72c/free/check/00001.jpg",
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/0-white-4282bcb72c/free/check/00002.jpg"
+    ],
+    "size": [
+      1000,
+      1000
+    ],
+    "free": true
+  },
+  "1-xray-d2099007fd": {
+    "failed": "its check found: a; t;  ; 2"
+  },
+  "2-glass-5b34e3135a": {
+    "failed": "fill: glass: two liquids with 1-3 parts each, 4 parts at most"
+  },
+  "3-white-6bdecfe025": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/3-white-6bdecfe025/white.mp4",
+    "accent": "",
+    "events": [],
+    "stills": [
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/3-white-6bdecfe025/free/check/00000.jpg",
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/3-white-6bdecfe025/free/check/00001.jpg",
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/3-white-6bdecfe025/free/check/00002.jpg"
+    ],
+    "size": [
+      1000,
+      1000
+    ],
+    "free": true
+  },
+  "4-white-30158362b3": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/4-white-30158362b3/white.mp4",
+    "accent": "",
+    "events": [],
+    "stills": [
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/4-white-30158362b3/free/check/00000.jpg",
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/4-white-30158362b3/free/check/00001.jpg",
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/4-white-30158362b3/free/check/00002.jpg"
+    ],
+    "size": [
+      1000,
+      1000
+    ],
+    "free": true
+  },
+  "0-white-aa4cc41570": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/0-white-aa4cc41570/white.mp4",
+    "accent": "",
+    "events": [],
+    "stills": [
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/0-white-aa4cc41570/free/check/00000.jpg",
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/0-white-aa4cc41570/free/check/00001.jpg",
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/0-white-aa4cc41570/free/check/00002.jpg"
+    ],
+    "size": [
+      1000,
+      1000
+    ],
+    "free": true
+  },
+  "1-white-da6842e5ff": {
+    "video": "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/1-white-da6842e5ff/white.mp4",
+    "accent": "",
+    "events": [],
+    "stills": [
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/1-white-da6842e5ff/free/check/00000.jpg",
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/1-white-da6842e5ff/free/check/00001.jpg",
+      "/home/runner/work/golide-content-engine/golide-content-engine/productions/golide-short-2026-12-02/edit/recipes/1-white-da6842e5ff/free/check/00002.jpg"
+    ],
+    "size": [
+      1000,
+      1000
+    ],
+    "free": true
+  }
+}

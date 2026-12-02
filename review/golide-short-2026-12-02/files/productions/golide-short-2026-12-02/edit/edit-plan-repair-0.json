@@ -1,0 +1,57 @@
+{
+  "found": {
+    "5": [
+      "the block could not be built: icon without its data (its style is switched off for this video), Goli says it in the studio"
+    ]
+  },
+  "answer": {
+    "rows": [
+      {
+        "row": 5,
+        "scene": {
+          "type": "photo",
+          "first_line": 5,
+          "last_line": 5,
+          "goli_corner": true,
+          "poses": [
+            {
+              "pose": "point",
+              "word": "AlphaFold"
+            }
+          ],
+          "screen_words": null,
+          "punch": null,
+          "source": 7,
+          "phrase": 0,
+          "callout": "AlphaFold",
+          "callout_sub": "AI protein structure system",
+          "edge": "fade",
+          "value": null,
+          "prefix": null,
+          "suffix": null,
+          "label": null,
+          "quote": null,
+          "quote_by": null,
+          "left": null,
+          "right": null,
+          "rows": [],
+          "items": [],
+          "shots": [],
+          "points": [],
+          "brands": [],
+          "object3d": null,
+          "move3d": null,
+          "recipe": null,
+          "recipe_brief": null,
+          "fill": null,
+          "puppet": null,
+          "parts3d": [],
+          "metaphor": null,
+          "colors": [
+            "#4285F4"
+          ]
+        }
+      }
+    ]
+  }
+}

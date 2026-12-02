@@ -1,0 +1,2783 @@
+[
+  {
+    "url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+    "title": "Your YouTube Recap 2026 is here - YouTube Blog",
+    "claims": [
+      "YouTube announced that YouTube Recap 2026 began rolling out globally on December 1, 2026.",
+      "The official announcement says Recap can contain up to thirteen cards, including cards about a viewer\u2019s daily rhythm and top interests.",
+      "YouTube says the 2026 Recap includes new views of top podcasts, movie genres watched repeatedly, and favorite topics across Shorts; music-related cards can also show top artists and songs."
+    ],
+    "ok": true,
+    "top": "01-top.png",
+    "full": "01-full.png",
+    "full_height": 4671,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "2026",
+        "rects": [
+          [
+            123,
+            24.5,
+            32,
+            16
+          ]
+        ]
+      },
+      {
+        "phrase": "2026",
+        "rects": [
+          [
+            123,
+            24.5,
+            32,
+            16
+          ]
+        ]
+      }
+    ],
+    "headline": [
+      752,
+      213,
+      614,
+      108
+    ],
+    "blocks": [
+      {
+        "text": "Explore your 2026 YouTube Recap with new trivia cards and a six-year scrapbook, plus your top fan status and stats.",
+        "rect": [
+          752,
+          569,
+          614,
+          56
+        ]
+      },
+      {
+        "text": "DEC 01, 2026 4 MINUTE READ",
+        "rect": [
+          752,
+          674,
+          614,
+          21
+        ]
+      },
+      {
+        "text": "It\u2019s time! Last year's YouTube Recap reflected your unique interests and fandoms in a way that was truly you. Now it's back for 2026, rolling out globally today",
+        "rect": [
+          752,
+          1068.5,
+          614,
+          90
+        ]
+      },
+      {
+        "text": "YouTube Recap is the ultimate way to see all your favorite moments brought to life in a shareable story that\u2019s uniquely yours.",
+        "rect": [
+          752,
+          1194.5,
+          614,
+          60
+        ]
+      },
+      {
+        "text": "We want your Recap to feel like opening a memory box. You\u2019ll find up to thirteen cards to explore, from ticket stubs that present your daily rhythm or a persona",
+        "rect": [
+          752,
+          1361.703125,
+          614,
+          120
+        ]
+      },
+      {
+        "text": "There are new ways to interact directly with your Recap too. We built trivia right into the experience with a scratch-off card style experience that shares thre",
+        "rect": [
+          752,
+          1517.703125,
+          614,
+          120
+        ]
+      },
+      {
+        "text": "The past isn\u2019t past (it\u2019s in your scrapbook)",
+        "rect": [
+          752,
+          1888.5,
+          614,
+          43.203125
+        ]
+      },
+      {
+        "text": "Your interests are constantly evolving, and what you watch on YouTube can be a unique window into how you\u2019ve grown. So this year, we\u2019re letting you peek even fu",
+        "rect": [
+          752,
+          1959.703125,
+          614,
+          90
+        ]
+      },
+      {
+        "text": "With the multi-year scrapbook, you can look back up to six years to see a nostalgic, visual timeline of how your tastes, phases, and life have changed over time",
+        "rect": [
+          752,
+          2085.703125,
+          614,
+          90
+        ]
+      },
+      {
+        "text": "What Was I Watching All Year?! My 2026 YouTube Recap \ud83d\udc40",
+        "rect": [
+          390,
+          3148.5,
+          660,
+          420
+        ]
+      },
+      {
+        "text": "My 2026...but make it YouTube Recap \ud83e\udd73",
+        "rect": [
+          1082,
+          3148.5,
+          660,
+          420
+        ]
+      },
+      {
+        "text": "Reacting To My YouTube Recap!",
+        "rect": [
+          1774,
+          3148.5,
+          660,
+          420
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Open Search",
+        "rect": [
+          1386.640625,
+          14,
+          36,
+          36
+        ]
+      },
+      {
+        "text": "next video",
+        "rect": [
+          795.125,
+          3858.5,
+          48,
+          48
+        ]
+      },
+      {
+        "text": "YOUTUBE NEWS",
+        "rect": [
+          752,
+          4120.09375,
+          166,
+          48
+        ]
+      },
+      {
+        "text": "YOUTUBE MUSIC",
+        "rect": [
+          930,
+          4120.09375,
+          177,
+          48
+        ]
+      },
+      {
+        "text": "Our Channels",
+        "rect": [
+          849.1875,
+          4344.09375,
+          226.390625,
+          24
+        ]
+      },
+      {
+        "text": "X (Twitter)",
+        "rect": [
+          1107.578125,
+          4344.09375,
+          226.390625,
+          24
+        ]
+      },
+      {
+        "text": "About YouTube",
+        "rect": [
+          74,
+          4871.09375,
+          226.40625,
+          24
+        ]
+      },
+      {
+        "text": "YouTube Products",
+        "rect": [
+          332.40625,
+          4871.09375,
+          226.390625,
+          24
+        ]
+      },
+      {
+        "text": "For Business",
+        "rect": [
+          590.796875,
+          4871.09375,
+          226.40625,
+          24
+        ]
+      },
+      {
+        "text": "For Creators",
+        "rect": [
+          849.203125,
+          4871.09375,
+          226.390625,
+          24
+        ]
+      },
+      {
+        "text": "Our Commitments",
+        "rect": [
+          1107.59375,
+          4871.09375,
+          226.40625,
+          24
+        ]
+      }
+    ],
+    "photo": "01-photo.png",
+    "photos": [
+      "01-photo.png",
+      "01-photo2.png",
+      "01-photo3.png",
+      "01-photo4.png"
+    ],
+    "captured_at": "2026-12-02T13:37:12+00:00"
+  },
+  {
+    "url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+    "title": "Find and share your YouTube Recap - Computer - YouTube Help",
+    "claims": [
+      "YouTube Help says Recaps are generated from a user\u2019s watch history across YouTube and include both long-form videos and Shorts.",
+      "For the 2026 Recap, YouTube Help says eligible watch history must generally come from January 2026 through November 2026; paused history or history set to auto-delete after three months does not count.",
+      "YouTube Help says Recap excludes YouTube TV content, videos watched in Incognito mode, and activity such as liking or commenting, among other exclusions."
+    ],
+    "ok": true,
+    "top": "02-top.png",
+    "full": "02-full.png",
+    "full_height": 3533,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      193,
+      291,
+      702,
+      40
+    ],
+    "blocks": [
+      {
+        "text": "Your YouTube Recap is an interactive, shareable story that brings to life the unique interests, fandoms, creators, music, podcasts and moments that defined your",
+        "rect": [
+          193,
+          339,
+          702,
+          72
+        ]
+      },
+      {
+        "text": "You can find your YouTube Recap either in the YouTube mobile app or by using a computer. Your 2026 Recap is available for about a month starting from 1 December",
+        "rect": [
+          193,
+          483,
+          702,
+          72
+        ]
+      },
+      {
+        "text": "Open Recap in the YouTube app",
+        "rect": [
+          193,
+          587,
+          702,
+          32
+        ]
+      },
+      {
+        "text": "You must have the latest version of the YouTube app installed on your mobile device.",
+        "rect": [
+          193,
+          627,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Content included in and excluded from Recaps",
+        "rect": [
+          193,
+          683,
+          702,
+          32
+        ]
+      },
+      {
+        "text": "Your Recap reflects the content that you have watched on YouTube over the past year:",
+        "rect": [
+          193,
+          723,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Your Recap includes both long-form videos and YouTube Shorts.",
+        "rect": [
+          193,
+          759,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Content that you watched while signed in to YouTube on your mobile app, computer and TV is included as part of your Recap.",
+        "rect": [
+          193,
+          787,
+          702,
+          48
+        ]
+      },
+      {
+        "text": "Downloaded videos are part of your YouTube Recap.",
+        "rect": [
+          193,
+          839,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "If you use the YouTube Music app to listen to music, you will have a separate YouTube Music Recap available within that app. View your YouTube Music Recap.",
+        "rect": [
+          193,
+          867,
+          702,
+          48
+        ]
+      },
+      {
+        "text": "The following are not included in your Recap:",
+        "rect": [
+          193,
+          927,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Videos designated as Made for Kids and age-restricted videos.",
+        "rect": [
+          193,
+          991,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Content that is no longer public on YouTube.",
+        "rect": [
+          193,
+          1019,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Primetime Channels are not counted towards your top channels, but movies and shows that you watched may appear in your Top movies & TV card.",
+        "rect": [
+          193,
+          1047,
+          702,
+          48
+        ]
+      },
+      {
+        "text": "Videos watched in Incognito mode.",
+        "rect": [
+          193,
+          1099,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Activity such as liking or commenting.",
+        "rect": [
+          193,
+          1127,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Your eligibility for YouTube Recap depends on several requirements regarding your account activity and settings. If you cannot access Recap, it may be due to on",
+        "rect": [
+          193,
+          1223,
+          702,
+          72
+        ]
+      },
+      {
+        "text": "Minimum watch history: You'll need enough eligible watch history from January 2026 to November 2026. If your watch history was paused or is set to auto-delete a",
+        "rect": [
+          193,
+          1307,
+          702,
+          72
+        ]
+      },
+      {
+        "text": "Age requirement: You do not meet the minimum age requirement of 13+ (or the applicable age in your country). Supervised accounts are not eligible.",
+        "rect": [
+          193,
+          1383,
+          702,
+          48
+        ]
+      },
+      {
+        "text": "Account status: You are not signed in to YouTube. Brand Accounts are eligible if you're signed in as the primary owner and the account has enough eligible watch",
+        "rect": [
+          193,
+          1435,
+          702,
+          120
+        ]
+      },
+      {
+        "text": "Location: You are located outside the eligible regions (Recap is available in 189 regions and in 17 languages).",
+        "rect": [
+          193,
+          1559,
+          702,
+          48
+        ]
+      },
+      {
+        "text": "Which languages is Recap available in?",
+        "rect": [
+          193,
+          1639,
+          702,
+          32
+        ]
+      },
+      {
+        "text": "Recap is currently available in the following languages:",
+        "rect": [
+          193,
+          1679,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Which regions is Recap available in?",
+        "rect": [
+          192,
+          2198,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Why can't I find my YouTube Recap?",
+        "rect": [
+          192,
+          2512,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "My Recap doesn't represent me and what I watch. What should I do?",
+        "rect": [
+          192,
+          2564,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Why does my Recap look different from others?",
+        "rect": [
+          192,
+          2616,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Why is my Recap in a different language from my device?",
+        "rect": [
+          192,
+          2668,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Can I get a new Recap or delete it?",
+        "rect": [
+          192,
+          2721,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "I accidentally deleted my YouTube Recap. Can I get it back?",
+        "rect": [
+          192,
+          2774,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Is this different from my YouTube Music Recap? How do I see my YouTube Music Recap?",
+        "rect": [
+          192,
+          2826,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Who else can see my YouTube Recap?",
+        "rect": [
+          192,
+          2878,
+          702,
+          53
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Main menu",
+        "rect": [
+          12,
+          8,
+          48,
+          48
+        ]
+      },
+      {
+        "text": "YouTube Help",
+        "rect": [
+          67,
+          8,
+          116,
+          50
+        ]
+      },
+      {
+        "text": "field: Describe your issue",
+        "rect": [
+          282,
+          9,
+          664,
+          46
+        ]
+      },
+      {
+        "text": "Search Help Centre",
+        "rect": [
+          226,
+          9,
+          56,
+          46
+        ]
+      },
+      {
+        "text": "Google apps",
+        "rect": [
+          1283,
+          12.578125,
+          40,
+          40
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          1335,
+          12,
+          85,
+          40
+        ]
+      },
+      {
+        "text": "Help Center",
+        "rect": [
+          16,
+          72,
+          100,
+          49
+        ]
+      },
+      {
+        "text": "Community",
+        "rect": [
+          124,
+          72,
+          99,
+          48
+        ]
+      },
+      {
+        "text": "Creator tips",
+        "rect": [
+          231,
+          72,
+          101,
+          48
+        ]
+      },
+      {
+        "text": "YouTube",
+        "rect": [
+          1330.5,
+          72,
+          89.5,
+          49
+        ]
+      },
+      {
+        "text": "Fix a problem",
+        "rect": [
+          18,
+          129,
+          89,
+          33
+        ]
+      },
+      {
+        "text": "Watch videos",
+        "rect": [
+          143,
+          129,
+          89,
+          33
+        ]
+      },
+      {
+        "text": "Manage your account and settings",
+        "rect": [
+          268,
+          129,
+          226,
+          33
+        ]
+      },
+      {
+        "text": "Supervised experiences on YouTube",
+        "rect": [
+          530,
+          129,
+          236,
+          33
+        ]
+      },
+      {
+        "text": "YouTube Premium",
+        "rect": [
+          802,
+          129,
+          119,
+          33
+        ]
+      },
+      {
+        "text": "Create and grow your channel",
+        "rect": [
+          957,
+          129,
+          197,
+          33
+        ]
+      },
+      {
+        "text": "Monetise your content",
+        "rect": [
+          1190,
+          129,
+          146,
+          33
+        ]
+      },
+      {
+        "text": "Find videos to watch",
+        "rect": [
+          16,
+          189,
+          132,
+          18
+        ]
+      },
+      {
+        "text": "Find and share your YouTube Recap",
+        "rect": [
+          188,
+          189,
+          236,
+          18
+        ]
+      },
+      {
+        "text": "Computer",
+        "rect": [
+          193,
+          2268,
+          93,
+          49
+        ]
+      },
+      {
+        "text": "Android phone and tablet",
+        "rect": [
+          290,
+          2268,
+          193,
+          47
+        ]
+      },
+      {
+        "text": "iPhone and iPad",
+        "rect": [
+          483,
+          2268,
+          130,
+          47
+        ]
+      },
+      {
+        "text": "Give feedback about this article",
+        "rect": [
+          193,
+          2947,
+          211.4375,
+          24
+        ]
+      },
+      {
+        "text": "Yes",
+        "rect": [
+          342,
+          3045,
+          88,
+          46
+        ]
+      },
+      {
+        "text": "No",
+        "rect": [
+          438,
+          3045,
+          88,
+          46
+        ]
+      },
+      {
+        "text": "Find your way around YouTube",
+        "rect": [
+          1030,
+          266,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Get help as a YouTube user",
+        "rect": [
+          1030,
+          310,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "YouTube feature experiments and rollouts",
+        "rect": [
+          1030,
+          354,
+          268,
+          68
+        ]
+      },
+      {
+        "text": "Type with an on-screen keyboard",
+        "rect": [
+          1030,
+          422,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Sign in and out of YouTube",
+        "rect": [
+          1030,
+          466,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Explore the You tab",
+        "rect": [
+          1030,
+          510,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "YouTube viewer updates",
+        "rect": [
+          1030,
+          554,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Use Ask YouTube while you watch",
+        "rect": [
+          1030,
+          598,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Earn badges on YouTube",
+        "rect": [
+          1030,
+          642,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Write notes on videos",
+        "rect": [
+          1030,
+          686,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Use Google Lens while watching a YouTube Short",
+        "rect": [
+          1030,
+          730,
+          268,
+          68
+        ]
+      },
+      {
+        "text": "Browse YouTube in landscape mode",
+        "rect": [
+          1030,
+          798,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Create and manage your custom feeds on YouTube Home",
+        "rect": [
+          1030,
+          842,
+          268,
+          68
+        ]
+      },
+      {
+        "text": "Search with Ask YouTube",
+        "rect": [
+          1030,
+          954,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "How to explore feeds in the YouTube app",
+        "rect": [
+          1030,
+          998,
+          268,
+          68
+        ]
+      }
+    ],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2026-12-02T13:37:17+00:00"
+  },
+  {
+    "url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-GU",
+    "title": "Find & share your YouTube Recap - Computer - YouTube Help",
+    "claims": [
+      "YouTube describes Recap as a highlight reel that summarizes a user\u2019s year and interests rather than a complete archive of every video or channel watched.",
+      "YouTube Help warns that Recap uses AI to summarize watch history and that the AI can make mistakes.",
+      "YouTube Help says only the selected card is shared when a user shares a Recap; the rest of the Recap and the watch history remain private, and creators cannot see a viewer\u2019s personal Recap."
+    ],
+    "ok": true,
+    "top": "03-top.png",
+    "full": "03-full.png",
+    "full_height": 3818,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      193,
+      291,
+      702,
+      40
+    ],
+    "blocks": [
+      {
+        "text": "Subscribe to the YouTube Viewers channel for the latest news, updates, and tips.",
+        "rect": [
+          193,
+          588,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Your YouTube Recap is an interactive, shareable story that brings to life the unique interests, fandoms, creators, music, podcasts, and moments that defined you",
+        "rect": [
+          193,
+          624,
+          702,
+          72
+        ]
+      },
+      {
+        "text": "You can find your YouTube Recap either in the YouTube mobile app or by using a computer. Your 2026 Recap is available for about a month starting December 1, 202",
+        "rect": [
+          193,
+          768,
+          702,
+          72
+        ]
+      },
+      {
+        "text": "Open Recap on the YouTube App",
+        "rect": [
+          193,
+          872,
+          702,
+          32
+        ]
+      },
+      {
+        "text": "You must have the latest version of the YouTube app installed on your mobile device.",
+        "rect": [
+          193,
+          912,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Content included & excluded from Recap",
+        "rect": [
+          193,
+          968,
+          702,
+          32
+        ]
+      },
+      {
+        "text": "Your Recap reflects the content you have watched on YouTube over the past year:",
+        "rect": [
+          193,
+          1008,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Your Recap includes both long-form videos and YouTube Shorts.",
+        "rect": [
+          193,
+          1044,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Content you watched while signed-in to YouTube on your mobile app, computer, and TV is included as part of your Recap.",
+        "rect": [
+          193,
+          1072,
+          702,
+          48
+        ]
+      },
+      {
+        "text": "Downloaded videos are part of your YouTube Recap.",
+        "rect": [
+          193,
+          1124,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "If you use the YouTube Music app to listen to music, you will have a separate YouTube Music Recap available within that app. View your YouTube Music Recap.",
+        "rect": [
+          193,
+          1152,
+          702,
+          48
+        ]
+      },
+      {
+        "text": "The following are not included in your Recap:",
+        "rect": [
+          193,
+          1212,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Videos designated as made for kids and age-restricted videos.",
+        "rect": [
+          193,
+          1276,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Content that is no longer public on YouTube.",
+        "rect": [
+          193,
+          1304,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Primetime Channels are not counted toward your top channels, but movies and shows you watched may appear in your Top Movies & TV card.",
+        "rect": [
+          193,
+          1332,
+          702,
+          48
+        ]
+      },
+      {
+        "text": "Videos watched in Incognito Mode.",
+        "rect": [
+          193,
+          1384,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Activity such as liking or commenting.",
+        "rect": [
+          193,
+          1412,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "Your eligibility for YouTube Recap depends on several requirements regarding your account activity and settings. If you cannot access Recap, it may be due to on",
+        "rect": [
+          193,
+          1508,
+          702,
+          72
+        ]
+      },
+      {
+        "text": "Minimum Watch History: You\u2019ll need enough eligible watch history from January 2026 to November 2026. If your watch history was paused or is set to auto-delete a",
+        "rect": [
+          193,
+          1592,
+          702,
+          72
+        ]
+      },
+      {
+        "text": "Age Requirement: You do not meet the minimum age requirement of 13+ (or the applicable age in your country). Supervised accounts are not eligible.",
+        "rect": [
+          193,
+          1668,
+          702,
+          48
+        ]
+      },
+      {
+        "text": "Account Status: You are not signed-in to YouTube. Brand Accounts are eligible if you\u2019re signed in as the primary owner and the account has enough eligible watch",
+        "rect": [
+          193,
+          1720,
+          702,
+          120
+        ]
+      },
+      {
+        "text": "Location: You are located outside of the eligible regions (Recap is available in 189 regions and in 17 languages).",
+        "rect": [
+          193,
+          1844,
+          702,
+          48
+        ]
+      },
+      {
+        "text": "What languages is Recap available in?",
+        "rect": [
+          193,
+          1924,
+          702,
+          32
+        ]
+      },
+      {
+        "text": "Recap is currently available in the following languages:",
+        "rect": [
+          193,
+          1964,
+          702,
+          24
+        ]
+      },
+      {
+        "text": "What regions is Recap available in?",
+        "rect": [
+          192,
+          2483,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Why can\u2019t I find my YouTube Recap?",
+        "rect": [
+          192,
+          2797,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "My Recap doesn\u2019t represent me and what I watch. What should I do?",
+        "rect": [
+          192,
+          2849,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Why does my Recap look different from others?",
+        "rect": [
+          192,
+          2901,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Why is my Recap in a different language from my device?",
+        "rect": [
+          192,
+          2953,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Can I get a new Recap, or delete it?",
+        "rect": [
+          192,
+          3006,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "I accidentally deleted my YouTube Recap. Can I get it back?",
+        "rect": [
+          192,
+          3059,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Is this different from my YouTube Music Recap? How do I see my YouTube Music Recap?",
+        "rect": [
+          192,
+          3111,
+          702,
+          53
+        ]
+      },
+      {
+        "text": "Who else can see my YouTube Recap?",
+        "rect": [
+          192,
+          3163,
+          702,
+          53
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Main menu",
+        "rect": [
+          12,
+          8,
+          48,
+          48
+        ]
+      },
+      {
+        "text": "YouTube Help",
+        "rect": [
+          67,
+          8,
+          116,
+          50
+        ]
+      },
+      {
+        "text": "field: Describe your issue",
+        "rect": [
+          282,
+          9,
+          664,
+          46
+        ]
+      },
+      {
+        "text": "Search Help Center",
+        "rect": [
+          226,
+          9,
+          56,
+          46
+        ]
+      },
+      {
+        "text": "Google apps",
+        "rect": [
+          1283,
+          12.578125,
+          40,
+          40
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          1335,
+          12,
+          85,
+          40
+        ]
+      },
+      {
+        "text": "Help Center",
+        "rect": [
+          16,
+          72,
+          100,
+          49
+        ]
+      },
+      {
+        "text": "Community",
+        "rect": [
+          124,
+          72,
+          99,
+          48
+        ]
+      },
+      {
+        "text": "Creator Tips",
+        "rect": [
+          231,
+          72,
+          103,
+          48
+        ]
+      },
+      {
+        "text": "YouTube",
+        "rect": [
+          1330.5,
+          72,
+          89.5,
+          49
+        ]
+      },
+      {
+        "text": "Fix a problem",
+        "rect": [
+          18,
+          129,
+          89,
+          33
+        ]
+      },
+      {
+        "text": "Watch videos",
+        "rect": [
+          143,
+          129,
+          89,
+          33
+        ]
+      },
+      {
+        "text": "Manage your account & settings",
+        "rect": [
+          268,
+          129,
+          210,
+          33
+        ]
+      },
+      {
+        "text": "Supervised experiences on YouTube",
+        "rect": [
+          514,
+          129,
+          236,
+          33
+        ]
+      },
+      {
+        "text": "YouTube Premium",
+        "rect": [
+          786,
+          129,
+          119,
+          33
+        ]
+      },
+      {
+        "text": "Create & grow your channel",
+        "rect": [
+          941,
+          129,
+          181,
+          33
+        ]
+      },
+      {
+        "text": "Monetize your content",
+        "rect": [
+          1158,
+          129,
+          146,
+          33
+        ]
+      },
+      {
+        "text": "Find videos to watch",
+        "rect": [
+          16,
+          189,
+          132,
+          18
+        ]
+      },
+      {
+        "text": "Find & share your YouTube Recap",
+        "rect": [
+          188,
+          189,
+          221,
+          18
+        ]
+      },
+      {
+        "text": "Computer",
+        "rect": [
+          193,
+          2553,
+          93,
+          49
+        ]
+      },
+      {
+        "text": "Android phone & tablet",
+        "rect": [
+          290,
+          2553,
+          177,
+          47
+        ]
+      },
+      {
+        "text": "iPhone & iPad",
+        "rect": [
+          467,
+          2553,
+          114,
+          47
+        ]
+      },
+      {
+        "text": "Give feedback about this article",
+        "rect": [
+          193,
+          3232,
+          211.4375,
+          24
+        ]
+      },
+      {
+        "text": "Yes",
+        "rect": [
+          342,
+          3330,
+          88,
+          46
+        ]
+      },
+      {
+        "text": "No",
+        "rect": [
+          438,
+          3330,
+          88,
+          46
+        ]
+      },
+      {
+        "text": "Find your way around YouTube",
+        "rect": [
+          1030,
+          266,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Get help as a YouTube user",
+        "rect": [
+          1030,
+          310,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "YouTube feature experiments & rollouts",
+        "rect": [
+          1030,
+          354,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Type with an on-screen keyboard",
+        "rect": [
+          1030,
+          398,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Sign in & out of YouTube",
+        "rect": [
+          1030,
+          442,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Explore the You tab",
+        "rect": [
+          1030,
+          486,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "YouTube viewer updates",
+        "rect": [
+          1030,
+          530,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Use Ask YouTube while you watch",
+        "rect": [
+          1030,
+          574,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Earn badges on YouTube",
+        "rect": [
+          1030,
+          618,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Write notes on videos",
+        "rect": [
+          1030,
+          662,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Use Google Lens while watching a YouTube Short",
+        "rect": [
+          1030,
+          706,
+          268,
+          68
+        ]
+      },
+      {
+        "text": "Browse YouTube in landscape mode",
+        "rect": [
+          1030,
+          774,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "Create & manage your custom feeds on YouTube Home",
+        "rect": [
+          1030,
+          818,
+          268,
+          68
+        ]
+      },
+      {
+        "text": "Search with Ask YouTube",
+        "rect": [
+          1030,
+          930,
+          268,
+          44
+        ]
+      },
+      {
+        "text": "How to explore feeds on the YouTube app",
+        "rect": [
+          1030,
+          974,
+          268,
+          68
+        ]
+      }
+    ],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2026-12-02T13:37:22+00:00"
+  },
+  {
+    "url": "https://blog.youtube/news-and-events/youtube-recap-2026/; https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+    "title": "Error 404 (Not Found)!!!",
+    "claims": [
+      "A defensible explainer can model Recap as a year-long pipeline in which eligible watch-history events are collected, grouped into categories such as interests, creators, daily patterns, podcasts and Shorts, and rendered as shareable cards. This is an inference from YouTube\u2019s documented inputs and outputs, not a claim about the company\u2019s private algorithm."
+    ],
+    "ok": true,
+    "top": "04-top.png",
+    "full": "04-full.png",
+    "full_height": 900,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": null,
+    "blocks": [
+      {
+        "text": "The requested URL /news-and-events/youtube-recap-2026/; https://support.google.com/youtube/answer/16723638 was not found on this server. That\u2019s all we know.",
+        "rect": [
+          422.5,
+          259.6875,
+          390,
+          88
+        ]
+      }
+    ],
+    "controls": [],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2026-12-02T13:37:26+00:00"
+  },
+  {
+    "url": "https://www.youtube.com/channel/UC-V6odR7HzLCuqjYeowPjLA",
+    "title": "Nobel Prize - YouTube",
+    "claims": [],
+    "product": "Nobel Prize",
+    "lead": "channel",
+    "ok": false,
+    "error": "broken screen: its pictures did not load",
+    "captured_at": "2026-12-02T13:37:47+00:00"
+  },
+  {
+    "url": "https://www.nobelprize.org/",
+    "title": "The official website of the Nobel Prize - NobelPrize.org",
+    "claims": [],
+    "product": "Nobel Prize",
+    "ok": true,
+    "top": "06-top.png",
+    "full": "06-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      681.5,
+      24,
+      77,
+      60
+    ],
+    "blocks": [
+      {
+        "text": "Stockholm, 5\u201313 December 2026 Nobel Week Lights",
+        "rect": [
+          40,
+          859.84375,
+          432,
+          288
+        ]
+      },
+      {
+        "text": "Stockholm, 5 December 2026\u20134 January 2027 Nobel Creations",
+        "rect": [
+          504,
+          859.84375,
+          432,
+          288
+        ]
+      },
+      {
+        "text": "Oslo, 12 December 2026\u201321 November 2027 Nobel Peace Prize exhibition",
+        "rect": [
+          968,
+          859.84375,
+          432,
+          288
+        ]
+      },
+      {
+        "text": "Nobel Peace Prize exhibition",
+        "rect": [
+          988,
+          1090.421875,
+          392,
+          37.421875
+        ]
+      },
+      {
+        "text": "9 December 2026, Stockholm",
+        "rect": [
+          24,
+          1699.84375,
+          1392,
+          17.5
+        ]
+      },
+      {
+        "text": "International stars pay tribute to this year\u2019s Nobel Prize laureates",
+        "rect": [
+          80,
+          2112.515625,
+          624,
+          91
+        ]
+      },
+      {
+        "text": "Igor Levit, one of today\u2019s leading pianists, will perform at this year\u2019s Nobel Prize Concert at Konserthuset Stockholm, together with vocal soloist Fleur Barron",
+        "rect": [
+          80,
+          2219.515625,
+          624,
+          105
+        ]
+      },
+      {
+        "text": "Igor Levit. \u00a9 Mathias Bothor",
+        "rect": [
+          736,
+          2510.859375,
+          624,
+          19.59375
+        ]
+      },
+      {
+        "text": "What do the laureates receive?",
+        "rect": [
+          80,
+          2627.453125,
+          1280,
+          37.421875
+        ]
+      },
+      {
+        "text": "Each diploma is a unique work of art, created by leading Swedish and Norwegian artists and calligraphers. Read more about the diplomas here.",
+        "rect": [
+          80,
+          2767.296875,
+          405.328125,
+          78.75
+        ]
+      },
+      {
+        "text": "Artist: Berta Svensson-Piehl. \u00a9 The Nobel Foundation 1961",
+        "rect": [
+          80,
+          3179.875,
+          367,
+          19.59375
+        ]
+      },
+      {
+        "text": "The front of the gold Nobel Prize medals depict Alfred Nobel. The image on the reverse varies according to the institution awarding the prize. Read more about t",
+        "rect": [
+          517.328125,
+          2767.296875,
+          405.328125,
+          105
+        ]
+      },
+      {
+        "text": "Jimmy Carter showing his Nobel Prize medal and diploma at the award ceremony in Oslo City Hall. \u00a9 Knudsens fotosenter/Dextra Photo, Norsk Teknisk Museum.",
+        "rect": [
+          517.328125,
+          3179.875,
+          405.328125,
+          58.78125
+        ]
+      },
+      {
+        "text": "Jimmy Carter showing his Nobel Prize medal and diploma at the award ceremony in Oslo City Hall.",
+        "rect": [
+          517.328125,
+          3180.875,
+          397,
+          36.59375
+        ]
+      },
+      {
+        "text": "\u00a9 Knudsens fotosenter/Dextra Photo, Norsk Teknisk Museum.",
+        "rect": [
+          517.328125,
+          3200.46875,
+          309,
+          36.59375
+        ]
+      },
+      {
+        "text": "The current amount is at SEK 12 million per full Nobel Prize. A Nobel Prize can be awarded to up to three laureates who share the prize sum. Find out more about",
+        "rect": [
+          954.65625,
+          2767.296875,
+          405.328125,
+          105
+        ]
+      },
+      {
+        "text": "Laureates from 2020 and 2021 were also applauded during the 2022 Nobel Prize award ceremony in Stockholm on 10 December 2022. Emmanuelle Charpentier and Jennife",
+        "rect": [
+          954.65625,
+          3179.875,
+          405.328125,
+          97.96875
+        ]
+      },
+      {
+        "text": "Photo: Cl\u00e9ment Morin \u00a9 Nobel Prize Outreach.",
+        "rect": [
+          954.65625,
+          3239.65625,
+          386,
+          36.59375
+        ]
+      },
+      {
+        "text": "Ice at the South Pole reveals cosmic particle accelerators",
+        "rect": [
+          80,
+          4008.890625,
+          405.328125,
+          74.84375
+        ]
+      },
+      {
+        "text": "Francis Halzen\u2019s vision and scientific leadership have been fundamental for the IceCube Neutrino Observatory \u2013 a cubic kilometre of ice that is equipped with li",
+        "rect": [
+          80,
+          4099.734375,
+          405.328125,
+          105
+        ]
+      },
+      {
+        "text": "\u00a9 Johan Jarnestad/The Royal Swedish Academy of Sciences",
+        "rect": [
+          80,
+          4515,
+          373,
+          19.59375
+        ]
+      },
+      {
+        "text": "They made chemistry choose a mirror image",
+        "rect": [
+          517.328125,
+          4008.890625,
+          405.328125,
+          74.84375
+        ]
+      },
+      {
+        "text": "For a long time, chemists wondered how homochirality can emerge. Henri B. Kagan and Kenso Soai found a solution to this puzzle.",
+        "rect": [
+          517.328125,
+          4099.734375,
+          405.328125,
+          78.75
+        ]
+      },
+      {
+        "text": "Light-seeking algae gave us a switch for nerve cells",
+        "rect": [
+          954.65625,
+          4008.890625,
+          405.328125,
+          74.84375
+        ]
+      },
+      {
+        "text": "Karl Deisseroth, Peter Hegemann and Georg Nagel made discoveries leading to optogenetics, which makes it possible to switch on, or off, the activity of individu",
+        "rect": [
+          954.65625,
+          4099.734375,
+          405.328125,
+          105
+        ]
+      },
+      {
+        "text": "\u00a9 The Nobel Committee for Physiology or Medicine. Ill. Mattias Karl\u00e9n",
+        "rect": [
+          954.65625,
+          4515,
+          405.328125,
+          39.1875
+        ]
+      },
+      {
+        "text": "The literature prize was awarded to the Canadian author Anne Carson \u201cfor her bold and inventive oeuvre that, in playful dialogue with the classical tradition, h",
+        "rect": [
+          80,
+          4724.015625,
+          405.328125,
+          131.25
+        ]
+      },
+      {
+        "text": "\u00a9 Ill. Niklas Elmehed / Nobel Prize Outreach",
+        "rect": [
+          80,
+          5165.53125,
+          278,
+          19.59375
+        ]
+      },
+      {
+        "text": "Navi Pillay has been at the forefront in the development of an international legal order. She has held states and national leaders accountable and brought hope ",
+        "rect": [
+          517.328125,
+          4724.015625,
+          405.328125,
+          105
+        ]
+      },
+      {
+        "text": "Ill. Niklas Elmehed \u00a9 Nobel Prize Outreach",
+        "rect": [
+          517.328125,
+          5165.53125,
+          270,
+          19.59375
+        ]
+      },
+      {
+        "text": "Microfoundations deliver macro insights",
+        "rect": [
+          954.65625,
+          4670.59375,
+          405.328125,
+          74.84375
+        ]
+      },
+      {
+        "text": "Robert E. Hall\u2019s and Michael Woodford\u2019s research has generated a paradigm shift in stabilisation policy.",
+        "rect": [
+          954.65625,
+          4761.4375,
+          405.328125,
+          78.75
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "NOBEL PRIZE",
+        "rect": [
+          681.5,
+          24,
+          77,
+          60
+        ]
+      },
+      {
+        "text": "Nobel Prizes & laureates",
+        "rect": [
+          433.5,
+          108,
+          182,
+          67
+        ]
+      },
+      {
+        "text": "About",
+        "rect": [
+          631.5,
+          108,
+          48,
+          67
+        ]
+      },
+      {
+        "text": "Stories",
+        "rect": [
+          695.5,
+          108,
+          52,
+          67
+        ]
+      },
+      {
+        "text": "Educational",
+        "rect": [
+          763.5,
+          108,
+          88,
+          67
+        ]
+      },
+      {
+        "text": "Events & museums",
+        "rect": [
+          867.5,
+          108,
+          139,
+          67
+        ]
+      },
+      {
+        "text": "Read more",
+        "rect": [
+          64,
+          558.421875,
+          160,
+          50.25
+        ]
+      },
+      {
+        "text": "Nobel Week Lights",
+        "rect": [
+          60,
+          1092.421875,
+          235,
+          33.40625
+        ]
+      },
+      {
+        "text": "Nobel Creations",
+        "rect": [
+          524,
+          1092.421875,
+          201,
+          33.40625
+        ]
+      },
+      {
+        "text": "Nobel Peace Prize exhibition",
+        "rect": [
+          988,
+          1092.421875,
+          354,
+          33.40625
+        ]
+      },
+      {
+        "text": "Nobel Prize diploma",
+        "rect": [
+          80,
+          2715.875,
+          252,
+          32
+        ]
+      },
+      {
+        "text": "Nobel Prize medal",
+        "rect": [
+          517.328125,
+          2715.875,
+          227,
+          32
+        ]
+      },
+      {
+        "text": "The prize money",
+        "rect": [
+          954.65625,
+          2715.875,
+          206,
+          32
+        ]
+      },
+      {
+        "text": "Press room",
+        "rect": [
+          64,
+          3620.625,
+          163,
+          50.25
+        ]
+      },
+      {
+        "text": "Ice at the South Pole reveals cosmic particle accelerators",
+        "rect": [
+          80,
+          4010.890625,
+          350,
+          69.421875
+        ]
+      },
+      {
+        "text": "They made chemistry choose a mirror image",
+        "rect": [
+          517.328125,
+          4010.890625,
+          383,
+          69.421875
+        ]
+      },
+      {
+        "text": "Light-seeking algae gave us a switch for nerve cells",
+        "rect": [
+          954.65625,
+          4010.890625,
+          369,
+          69.421875
+        ]
+      },
+      {
+        "text": "Anne Carson",
+        "rect": [
+          80,
+          4672.59375,
+          162,
+          32
+        ]
+      },
+      {
+        "text": "Navanethem \u201cNavi\u201d Pillay",
+        "rect": [
+          517.328125,
+          4672.59375,
+          320,
+          32
+        ]
+      },
+      {
+        "text": "Microfoundations deliver macro insights",
+        "rect": [
+          954.65625,
+          4672.59375,
+          404,
+          69.421875
+        ]
+      },
+      {
+        "text": "Manage consent",
+        "rect": [
+          1182,
+          850,
+          158,
+          50
+        ]
+      }
+    ],
+    "photo": "06-photo.png",
+    "photos": [
+      "06-photo.png",
+      "06-photo2.png",
+      "06-photo3.png",
+      "06-photo4.png"
+    ],
+    "captured_at": "2026-12-02T13:38:00+00:00"
+  },
+  {
+    "url": "https://blog.samaltman.com/",
+    "title": "Sam Altman",
+    "claims": [],
+    "product": "Sam Altman",
+    "ok": true,
+    "top": "07-top.png",
+    "full": "07-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      310,
+      82,
+      500,
+      50
+    ],
+    "blocks": [
+      {
+        "text": "Here is a photo of my family. I love them more than anything.",
+        "rect": [
+          310,
+          234.59375,
+          500,
+          51.1875
+        ]
+      },
+      {
+        "text": "Images have power, I hope. Normally we try to be pretty private, but in this case I am sharing a photo in the hopes that it might dissuade the next person from ",
+        "rect": [
+          310,
+          1004.65625,
+          500,
+          102.375
+        ]
+      },
+      {
+        "text": "The first person did it last night, at 3:45 am in the morning. Thankfully it bounced off the house and no one got hurt.",
+        "rect": [
+          310,
+          1131.03125,
+          500,
+          51.1875
+        ]
+      },
+      {
+        "text": "Words have power too. There was an incendiary article about me a few days ago. Someone said to me yesterday they thought it was coming at a time of great anxiet",
+        "rect": [
+          310,
+          1206.21875,
+          500,
+          102.375
+        ]
+      },
+      {
+        "text": "Now I am awake in the middle of the night and pissed, and thinking that I have underestimated the power of words and narratives. This seems like as good of a ti",
+        "rect": [
+          310,
+          1332.59375,
+          500,
+          76.78125
+        ]
+      },
+      {
+        "text": "*Working towards prosperity for everyone, empowering all people, and advancing science and technology are moral obligations for me.",
+        "rect": [
+          310,
+          1482.96875,
+          500,
+          51.1875
+        ]
+      },
+      {
+        "text": "*AI will be the most powerful tool for expanding human capability and potential that anyone has ever seen. Demand for this tool will be essentially uncapped, an",
+        "rect": [
+          310,
+          1558.15625,
+          500,
+          127.96875
+        ]
+      },
+      {
+        "text": "*It will not all go well. The fear and anxiety about AI is justified; we are in the process of witnessing the largest change to society in a long time, and perh",
+        "rect": [
+          310,
+          1710.125,
+          500,
+          179.15625
+        ]
+      },
+      {
+        "text": "*AI has to be democratized; power cannot be too concentrated. Control of the future belongs to all people and their institutions. AI needs to empower people ind",
+        "rect": [
+          310,
+          1913.28125,
+          500,
+          153.5625
+        ]
+      },
+      {
+        "text": "*Adaptability is critical. We are all learning about something new very quickly; some of our beliefs will be right and some will be wrong, and sometimes we will",
+        "rect": [
+          310,
+          2090.84375,
+          500,
+          127.96875
+        ]
+      },
+      {
+        "text": "Second, some personal reflections.",
+        "rect": [
+          310,
+          2292.40625,
+          500,
+          25.59375
+        ]
+      },
+      {
+        "text": "As I reflect on my own work in the first decade of OpenAI, I can point to a lot of things I\u2019m proud of and a bunch of mistakes.",
+        "rect": [
+          310,
+          2342,
+          500,
+          51.1875
+        ]
+      },
+      {
+        "text": "I was thinking about our upcoming trial with Elon and remembering how much I held the line on not being willing to agree to the unilateral control he wanted ove",
+        "rect": [
+          310,
+          2417.1875,
+          500,
+          127.96875
+        ]
+      },
+      {
+        "text": "I am not proud of being conflict-averse, which has caused great pain for me and OpenAI. I am not proud of handling myself badly in a conflict with our previous ",
+        "rect": [
+          310,
+          2569.15625,
+          500,
+          307.125
+        ]
+      },
+      {
+        "text": "I am also very aware that OpenAI is now a major platform, not a scrappy startup, and we need to operate in a more predictable way now. It has been an extremely ",
+        "rect": [
+          310,
+          2900.28125,
+          500,
+          102.375
+        ]
+      },
+      {
+        "text": "Mostly though, I am extremely proud that we are delivering on our mission, which seemed incredibly unlikely when we started. Against all odds, we figured out ho",
+        "rect": [
+          310,
+          3026.65625,
+          500,
+          255.9375
+        ]
+      },
+      {
+        "text": "Third, some thoughts about the industry.",
+        "rect": [
+          310,
+          3356.1875,
+          500,
+          25.59375
+        ]
+      },
+      {
+        "text": "My personal takeaway from the last several years, and take on why there has been so much Shakespearean drama between the companies in our field, comes down to t",
+        "rect": [
+          310,
+          3405.78125,
+          500,
+          153.5625
+        ]
+      },
+      {
+        "text": "The only solution I can come up with is to orient towards sharing the technology with people broadly, and for no one to have the ring. The two obvious ways to d",
+        "rect": [
+          310,
+          3583.34375,
+          500,
+          102.375
+        ]
+      },
+      {
+        "text": "It is important that the democratic process remains more powerful than companies. Laws and norms are going to change, but we have to work within the democratic ",
+        "rect": [
+          310,
+          3709.71875,
+          500,
+          127.96875
+        ]
+      },
+      {
+        "text": "A lot of the criticism of our industry comes from sincere concern about the incredibly high stakes of this technology. This is quite valid, and we welcome good-",
+        "rect": [
+          310,
+          3861.6875,
+          500,
+          153.5625
+        ]
+      },
+      {
+        "text": "While we have that debate, we should de-escalate the rhetoric and tactics and try to have fewer explosions in fewer homes, figuratively and literally.",
+        "rect": [
+          310,
+          4039.25,
+          500,
+          76.78125
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "LOGIN",
+        "rect": [
+          1384.765625,
+          7,
+          48.234375,
+          27.59375
+        ]
+      },
+      {
+        "text": "Sam Altman",
+        "rect": [
+          310,
+          74,
+          234.5,
+          65
+        ]
+      },
+      {
+        "text": "Sora update #1",
+        "rect": [
+          310,
+          4271.8125,
+          143.546875,
+          34
+        ]
+      },
+      {
+        "text": "field: Search this site...",
+        "rect": [
+          40,
+          335.171875,
+          212,
+          29
+        ]
+      }
+    ],
+    "photo": "07-photo.png",
+    "photos": [
+      "07-photo.png"
+    ],
+    "captured_at": "2026-12-02T13:38:06+00:00"
+  },
+  {
+    "url": "https://alphafold.com/",
+    "title": "AlphaFold Protein Structure Database",
+    "claims": [],
+    "product": "AlphaFold",
+    "ok": true,
+    "top": "08-top.png",
+    "full": "08-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      34,
+      67.78125,
+      419,
+      32
+    ],
+    "blocks": [
+      {
+        "text": "AlphaFold is an AI system developed by Google DeepMind that predicts a protein\u2019s 3D structure from its amino acid sequence. It regularly achieves accuracy compe",
+        "rect": [
+          193.328125,
+          1349.65625,
+          511.65625,
+          234
+        ]
+      },
+      {
+        "text": "Google DeepMind and EMBL\u2019s European Bioinformatics Institute (EMBL-EBI) have partnered to create AlphaFold DB to make these predictions freely available to the ",
+        "rect": [
+          193.328125,
+          1623.65625,
+          511.65625,
+          384
+        ]
+      },
+      {
+        "text": "Q8I3H7: May protect the malaria parasite against attack by the immune system. Mean pLDDT 85.57.",
+        "rect": [
+          735,
+          1945.203125,
+          511.65625,
+          44
+        ]
+      },
+      {
+        "text": "In CASP14, AlphaFold was the top-ranked protein structure prediction method by a large margin, producing predictions with high accuracy. While the system still ",
+        "rect": [
+          734.984375,
+          2122.203125,
+          511.65625,
+          351
+        ]
+      },
+      {
+        "text": "Let us know how the AlphaFold Protein Structure Database has been useful in your research, or if you have questions not answered in the FAQs, at alphafold@deepm",
+        "rect": [
+          734.984375,
+          2503.203125,
+          511.65625,
+          128
+        ]
+      },
+      {
+        "text": "If your use case isn't covered by the database, you can generate your own AlphaFold predictions using this open source code, which also supports multimer predic",
+        "rect": [
+          734.984375,
+          2647.203125,
+          511.65625,
+          128
+        ]
+      },
+      {
+        "text": "Q8W3K0: A potential plant disease resistance protein. Mean pLDDT 82.24.",
+        "rect": [
+          193.34375,
+          2609.921875,
+          511.65625,
+          22
+        ]
+      },
+      {
+        "text": "AI-derived residue annotations \u2013 October 2026",
+        "rect": [
+          734.984375,
+          3498.734375,
+          511.65625,
+          78
+        ]
+      },
+      {
+        "text": "AlphaFold Database now integrates AI-derived residue-level annotations from the scientific literature, providing biological context for individual residues alon",
+        "rect": [
+          734.984375,
+          3606.734375,
+          511.65625,
+          288
+        ]
+      },
+      {
+        "text": "Annotations are transferred from experimentally validated PDB structures to AlphaFold models using the SIFTS framework, ensuring that literature-derived residue",
+        "rect": [
+          734.984375,
+          3910.734375,
+          511.65625,
+          160
+        ]
+      },
+      {
+        "text": "This release enables users to navigate directly from residues in AlphaFold predictions to publications describing their function, interactions, and experimental",
+        "rect": [
+          734.984375,
+          4086.734375,
+          511.65625,
+          192
+        ]
+      },
+      {
+        "text": "Read more about text-mined residue and point mutation annotations",
+        "rect": [
+          734.984375,
+          4294.734375,
+          511.65625,
+          48
+        ]
+      },
+      {
+        "text": "Learn how residue function annotations are generated and mapped to AlphaFold structures",
+        "rect": [
+          193.34375,
+          4034.390625,
+          511.65625,
+          44
+        ]
+      },
+      {
+        "text": "We plan to continue updating the database with structures for newly discovered protein sequences, and to improve features and functionality in response to user ",
+        "rect": [
+          193.328125,
+          4561.53125,
+          1053.328125,
+          156
+        ]
+      },
+      {
+        "text": "Data is available for academic and commercial use, under a CC-BY-4.0 licence.",
+        "rect": [
+          193.328125,
+          4936.328125,
+          1053.328125,
+          78
+        ]
+      },
+      {
+        "text": "EMBL-EBI expects attribution (e.g., in publications, services, or products) for any of its online services, databases, or software in accordance with good scien",
+        "rect": [
+          193.328125,
+          5034.328125,
+          1053.328125,
+          64
+        ]
+      },
+      {
+        "text": "If you use this resource, please cite the following papers:",
+        "rect": [
+          193.328125,
+          5118.328125,
+          1053.328125,
+          32
+        ]
+      },
+      {
+        "text": "Bertoni D. et al. AlphaFold Protein Structure Database 2025: a redesigned interface and updated structural coverage, Nucleic Acids Research, (2025)",
+        "rect": [
+          193.328125,
+          5152.328125,
+          1053.328125,
+          64
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "EMBL-EBI",
+        "rect": [
+          1256,
+          0,
+          114,
+          35.375
+        ]
+      },
+      {
+        "text": "About us",
+        "rect": [
+          1139.609375,
+          0,
+          108.390625,
+          37.78125
+        ]
+      },
+      {
+        "text": "Training",
+        "rect": [
+          1037.21875,
+          0,
+          102.390625,
+          37.78125
+        ]
+      },
+      {
+        "text": "Research",
+        "rect": [
+          925.828125,
+          0,
+          111.390625,
+          37.78125
+        ]
+      },
+      {
+        "text": "Services",
+        "rect": [
+          819.4375,
+          0,
+          106.390625,
+          37.78125
+        ]
+      },
+      {
+        "text": "EMBL-EBI home",
+        "rect": [
+          665.046875,
+          0,
+          154.390625,
+          37.78125
+        ]
+      },
+      {
+        "text": "Home",
+        "rect": [
+          838,
+          67.78125,
+          53,
+          32
+        ]
+      },
+      {
+        "text": "About",
+        "rect": [
+          926,
+          67.78125,
+          52,
+          32
+        ]
+      },
+      {
+        "text": "FAQs",
+        "rect": [
+          1013,
+          67.78125,
+          44,
+          32
+        ]
+      },
+      {
+        "text": "Downloads",
+        "rect": [
+          1092,
+          67.78125,
+          96,
+          32
+        ]
+      },
+      {
+        "text": "API",
+        "rect": [
+          1223,
+          67.78125,
+          32,
+          32
+        ]
+      },
+      {
+        "text": "Collaborators",
+        "rect": [
+          1290,
+          67.78125,
+          116,
+          32
+        ]
+      },
+      {
+        "text": "Search",
+        "rect": [
+          1071.796875,
+          433.375,
+          96,
+          39
+        ]
+      },
+      {
+        "text": "Previous cards",
+        "rect": [
+          129,
+          727.109375,
+          32,
+          32
+        ]
+      },
+      {
+        "text": "Next cards",
+        "rect": [
+          1279,
+          727.109375,
+          32,
+          32
+        ]
+      }
+    ],
+    "photo": "08-photo.png",
+    "photos": [
+      "08-photo.png",
+      "08-photo2.png",
+      "08-photo3.png"
+    ],
+    "captured_at": "2026-12-02T13:38:12+00:00"
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/YouTube",
+    "title": "YouTube (picture)",
+    "claims": [],
+    "ok": true,
+    "picture_only": true,
+    "subject": "YouTube",
+    "photo": "10-photo.png",
+    "photos": [
+      "10-photo.png"
+    ]
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/December",
+    "title": "December (picture)",
+    "claims": [],
+    "ok": true,
+    "picture_only": true,
+    "subject": "December",
+    "photo": "12-photo.png",
+    "photos": [
+      "12-photo.png"
+    ]
+  }
+]

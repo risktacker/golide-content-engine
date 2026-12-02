@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "failures": [],
+  "audio": {
+    "integrated_lufs": -14.83,
+    "true_peak_dbtp": -1.65,
+    "loudness_range": 3.4
+  },
+  "editorial": {
+    "beats": 33,
+    "renderer": "vector"
+  },
+  "checked_at": "2026-12-02T21:16:29.638206+00:00",
+  "warnings": []
+}

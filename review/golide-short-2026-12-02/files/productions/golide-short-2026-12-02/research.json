@@ -1,0 +1,71 @@
+{
+  "summary": "YouTube Recap 2026 launched globally on December 1, 2026. It turns a user\u2019s eligible YouTube viewing history from January through November into a personalized, shareable highlight reel with up to thirteen cards covering areas such as daily rhythm, interests, creators, podcasts, movie genres, Shorts topics, music and fandom. The clearest explanation is a data-pipeline story: recorded viewing activity becomes categorized summaries, which are presented as a narrative about the user\u2019s year. That grouping description is an inference from YouTube\u2019s documented inputs and outputs\u2014not a claim about YouTube\u2019s private algorithm. The important limitation is that Recap summarizes observed viewing behavior; it does not constitute a complete archive or direct reading of a viewer\u2019s mind.",
+  "claims": [
+    {
+      "claim": "YouTube announced that YouTube Recap 2026 began rolling out globally on December 1, 2026.",
+      "source_title": "YouTube Recap 2026 is here",
+      "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+      "published_or_updated": "December 1, 2026"
+    },
+    {
+      "claim": "The official announcement says Recap can contain up to thirteen cards, including cards about a viewer\u2019s daily rhythm and top interests.",
+      "source_title": "YouTube Recap 2026 is here",
+      "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+      "published_or_updated": "December 1, 2026"
+    },
+    {
+      "claim": "YouTube says the 2026 Recap includes new views of top podcasts, movie genres watched repeatedly, and favorite topics across Shorts; music-related cards can also show top artists and songs.",
+      "source_title": "YouTube Recap 2026 is here",
+      "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+      "published_or_updated": "December 1, 2026"
+    },
+    {
+      "claim": "YouTube Help says Recaps are generated from a user\u2019s watch history across YouTube and include both long-form videos and Shorts.",
+      "source_title": "Find and share your YouTube Recap",
+      "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+      "published_or_updated": "2026; page accessed December 2, 2026"
+    },
+    {
+      "claim": "For the 2026 Recap, YouTube Help says eligible watch history must generally come from January 2026 through November 2026; paused history or history set to auto-delete after three months does not count.",
+      "source_title": "Find and share your YouTube Recap",
+      "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+      "published_or_updated": "2026; page accessed December 2, 2026"
+    },
+    {
+      "claim": "YouTube Help says Recap excludes YouTube TV content, videos watched in Incognito mode, and activity such as liking or commenting, among other exclusions.",
+      "source_title": "Find and share your YouTube Recap",
+      "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+      "published_or_updated": "2026; page accessed December 2, 2026"
+    },
+    {
+      "claim": "YouTube describes Recap as a highlight reel that summarizes a user\u2019s year and interests rather than a complete archive of every video or channel watched.",
+      "source_title": "Find and share your YouTube Recap",
+      "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-GU",
+      "published_or_updated": "2026; page accessed December 2, 2026"
+    },
+    {
+      "claim": "A defensible explainer can model Recap as a year-long pipeline in which eligible watch-history events are collected, grouped into categories such as interests, creators, daily patterns, podcasts and Shorts, and rendered as shareable cards. This is an inference from YouTube\u2019s documented inputs and outputs, not a claim about the company\u2019s private algorithm.",
+      "source_title": "YouTube Recap 2026 is here; Find and share your YouTube Recap",
+      "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/; https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+      "published_or_updated": "December 1, 2026; 2026 help documentation"
+    },
+    {
+      "claim": "YouTube Help warns that Recap uses AI to summarize watch history and that the AI can make mistakes.",
+      "source_title": "Find and share your YouTube Recap",
+      "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-GU",
+      "published_or_updated": "2026; page accessed December 2, 2026"
+    },
+    {
+      "claim": "YouTube Help says only the selected card is shared when a user shares a Recap; the rest of the Recap and the watch history remain private, and creators cannot see a viewer\u2019s personal Recap.",
+      "source_title": "Find and share your YouTube Recap",
+      "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-GU",
+      "published_or_updated": "2026; page accessed December 2, 2026"
+    }
+  ],
+  "core_fact": {
+    "fact": "On December 1, 2026, YouTube announced that YouTube Recap 2026 was rolling out globally, presenting each eligible user with a personalized, shareable story of their year based on YouTube viewing activity, with up to thirteen cards covering categories such as daily rhythm, interests, creators, podcasts, movie genres, Shorts topics and music.",
+    "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+    "published_or_updated": "December 1, 2026",
+    "verified": true
+  }
+}
