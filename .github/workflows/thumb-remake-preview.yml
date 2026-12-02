@@ -1,0 +1,22 @@
+name: Thumbnail remake preview
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  remake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install -q -e '.[production]' playwright && python3 -m playwright install --with-deps chromium >/dev/null
+          python3 tools/thumb_remake_preview.py remake-out
+      - if: always()
+        run: |
+          cd remake-out && git init -q && git checkout -q -b review-sheets && git add -A
+          git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "thumb remake"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" review-sheets
