@@ -37,7 +37,7 @@ PREVIEW_HOURS = 48
 # New pictures and a thumbnail cost about $0.60 on a long video (22 Oct: 38 pictures at
 # ~$0.015, thumbnail $0.04); the job's budget is raised by this much so it is not paused.
 REBUILD_ART_USD = 0.8
-STORYBOARD_USD = 3.0       # a new storyboard, sentence by sentence (one plan call + one call per sentence)
+STORYBOARD_USD = 1.5       # a new storyboard (one editor call) and its repairs
 REPAIR_USD = 1.0           # storyboard repairs on a re-cut (edit/board_check.py), only spent when a row is broken
 STUDIO_PLAN_USD = 0.5      # the studio storyboard: one editor call with the picture plan (estimate, capped)
 
@@ -123,7 +123,7 @@ class Rebuild:
             edit_plan.parent.mkdir(parents=True, exist_ok=True)
             edit_plan.write_text(json.dumps(fixed, indent=2) + "\n", encoding="utf-8")
         if os.environ.get("GOLIDE_NEW_STORYBOARD") == "1" and edit_plan.exists() and not override:
-            # owner 2026-12-02: the storyboard written again by the engine (sentence by sentence), same words and voice
+            # owner 2026-12-02: the storyboard written again by the engine, same words and voice
             edit_plan.unlink()
             for old in self.work.glob("edit/edit-plan-repair-*.json"):
                 old.unlink()
