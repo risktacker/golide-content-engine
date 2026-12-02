@@ -21,6 +21,25 @@ export const HERO = {
   globe: { parts: { globe: 'World', places: 'Users', lines: 'Network' }, show: ['places', 'lines'], move: 'spin' },
 };
 export const HERO_NAMES = Object.keys(HERO);
+// owner 2026-12-02 (label fix, matches the website's players): a label sits just beside the object's own span on
+// screen, never in a fixed column at the frame edge ("labeling is kinda long")
+function screenSpan(obj, camera, W) {
+  const b = new THREE.Box3().setFromObject(obj), q = new THREE.Vector3();
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    q.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera);
+    const x = (q.x + 1) / 2 * W; lo = Math.min(lo, x); hi = Math.max(hi, x);
+  }
+  return [lo, hi];
+}
+// a label's width is measured again until the Poppins label font has loaded ("Shackle" was cut at the edge)
+let fontAsked = false;
+function labelFontReady() {
+  if (typeof document === 'undefined' || !document.fonts) return true;
+  if (!fontAsked) { fontAsked = true; document.fonts.load('800 42px Poppins').catch(() => {}); }
+  return document.fonts.check('800 42px Poppins');
+}
+
 const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 export async function mount(canvas, name, opts = {}) {
@@ -89,10 +108,17 @@ export async function mount(canvas, name, opts = {}) {
   }) : [];
   const v = new THREE.Vector3();
   function labels(t) {
+    const span = screenSpan(turn, cam, W);
+    // a part of several pieces (a robot's two hands) points at its outermost piece, never the middle of their box
     const pts = want.map((c) => {
-      const b = new THREE.Box3(); parts[c.key].forEach((o) => b.expandByObject(o));
-      b.getCenter(v); v.y = b.max.y - (b.max.y - b.min.y) * 0.25; v.project(cam);
-      return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H };
+      let best = null;
+      for (const o of parts[c.key]) {
+        const b = new THREE.Box3().expandByObject(o);
+        b.getCenter(v); v.y = b.max.y - (b.max.y - b.min.y) * 0.25; v.project(cam);
+        const pt = { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H };
+        if (!best || Math.abs(pt.x - W / 2) > Math.abs(best.x - W / 2)) best = pt;
+      }
+      return best;
     });
     const sides = { left: [], right: [] };
     pts.forEach((p, i) => (p.x < W / 2 ? sides.left : sides.right).push(i));
@@ -104,9 +130,9 @@ export async function mount(canvas, name, opts = {}) {
         // owner 2026-11-27 ("some blocks had cut edges"): a label never leaves its frame. The left one was kept
         // 20 px in BEFORE its width was taken off, so long labels ran off the left edge ("...dden credits").
         // Its real width is measured, and both sides keep a margin (the phone crop on a Short).
-        if (!el.measured && el.txt.getComputedTextLength) { const m = el.txt.getComputedTextLength(); if (m > 0) { el.w = m + 44; el.measured = true; } }
+        if (!el.measured && el.txt.getComputedTextLength) { const m = el.txt.getComputedTextLength(); if (m > 0) { el.w = m + 44; el.measured = labelFontReady(); } }
         const sf = opts.safe || [0, 0, 0, 0], ml = Math.max(40, W * 0.05, sf[0] + 16), mr = Math.max(40, W * 0.05, sf[1] + 16);
-        const lx = side === 'left' ? Math.max(ml, Math.min(p.x - 160, W * 0.16) - el.w) : Math.max(ml, Math.min(W - mr - el.w, Math.max(p.x + 160, W * 0.84)));
+        const lx = side === 'left' ? Math.max(ml, Math.min(span[0], p.x - 60) - 36 - el.w) : Math.max(ml, Math.min(W - mr - el.w, Math.max(span[1], p.x + 60) + 36));
         const edge = side === 'left' ? lx + el.w : lx, knee = side === 'left' ? edge + 30 : edge - 30;
         el.line.setAttribute('points', `${p.x},${p.y} ${knee},${ly} ${edge},${ly}`);
         el.dot.setAttribute('cx', p.x); el.dot.setAttribute('cy', p.y);

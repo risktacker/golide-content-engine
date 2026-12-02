@@ -9,6 +9,25 @@ import { blockRenderer } from './blockgl.js';
 import { RoomEnvironment } from '../examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from '../examples/jsm/geometries/RoundedBoxGeometry.js';
 
+// owner 2026-12-02 (label fix, matches the website's players): a label sits just beside the object's own span on
+// screen, never in a fixed column at the frame edge ("labeling is kinda long")
+function screenSpan(obj, camera, W) {
+  const b = new THREE.Box3().setFromObject(obj), q = new THREE.Vector3();
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    q.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera);
+    const x = (q.x + 1) / 2 * W; lo = Math.min(lo, x); hi = Math.max(hi, x);
+  }
+  return [lo, hi];
+}
+// a label's width is measured again until the Poppins label font has loaded ("Shackle" was cut at the edge)
+let fontAsked = false;
+function labelFontReady() {
+  if (typeof document === 'undefined' || !document.fonts) return true;
+  if (!fontAsked) { fontAsked = true; document.fonts.load('800 42px Poppins').catch(() => {}); }
+  return document.fonts.check('800 42px Poppins');
+}
+
 const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const B = (cx, cy, cz, sx, sy, sz, gold = false, rx = null, shape = 'box') => ({ c: [cx, cy, cz], s: [sx, sy, sz], gold, rx, shape });
 
@@ -298,6 +317,7 @@ export function mount(canvas, name, opts = {}) {
       return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * Hh };
     };
     const pts = callouts.map((c) => at(c));
+    const span = screenSpan(turn, camera, W);
     // two dots on the same spot (a part sitting in the middle of another): the bigger part's moves to its edge
     for (let i = 0; i < pts.length; i++) for (let j = 0; j < i; j++) {
       if (Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y) < 70) {
@@ -317,9 +337,9 @@ export function mount(canvas, name, opts = {}) {
         // owner 2026-11-27 ("some blocks had cut edges"): a label never leaves its frame. The left one was kept
         // 20 px in BEFORE its width was taken off, so long labels ran off the left edge ("...dden credits").
         // Its real width is measured, and both sides keep a margin (the phone crop on a Short).
-        if (!el.measured && el.txt.getComputedTextLength) { const m = el.txt.getComputedTextLength(); if (m > 0) { el.w = m + 44; el.measured = true; } }
+        if (!el.measured && el.txt.getComputedTextLength) { const m = el.txt.getComputedTextLength(); if (m > 0) { el.w = m + 44; el.measured = labelFontReady(); } }
         const sf = opts.safe || [0, 0, 0, 0], ml = Math.max(40, W * 0.05, sf[0] + 16), mr = Math.max(40, W * 0.05, sf[1] + 16);
-        const lx = side === 'left' ? Math.max(ml, Math.min(p.x - 160, W * 0.16) - el.w) : Math.max(ml, Math.min(W - mr - el.w, Math.max(p.x + 160, W * 0.84)));
+        const lx = side === 'left' ? Math.max(ml, Math.min(span[0], p.x - 60) - 36 - el.w) : Math.max(ml, Math.min(W - mr - el.w, Math.max(span[1], p.x + 60) + 36));
         const edge = side === 'left' ? lx + el.w : lx;
         const knee = side === 'left' ? edge + 30 : edge - 30;
         el.line.setAttribute('points', `${p.x},${p.y} ${knee},${ly} ${edge},${ly}`);
