@@ -309,6 +309,44 @@ class ElevenLabsVoiceProvider:
         finally:
             self.hook_takes = takes
 
+    @staticmethod
+    def pronunciations() -> list[tuple[str, str]]:
+        """Owner 2026-12-03 (golidee.com said two ways in two videos): written words the voice must say one fixed way,
+        longest first (config/voice-pronunciation.json)."""
+        try:
+            cfg = json.loads((Path(__file__).resolve().parents[3] / "config" / "voice-pronunciation.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        pairs = [(str(k), str(v)) for k, v in (cfg.get("say") or {}).items() if str(k).strip() and str(v).strip()]
+        return sorted(pairs, key=lambda kv: -len(kv[0]))
+
+    @classmethod
+    def spoken_form(cls, text: str) -> str:
+        for written, said in cls.pronunciations():
+            text = re.sub(rf"(?<![\w.-]){re.escape(written)}(?![\w-])", said, text, flags=re.I)
+        return text
+
+    @classmethod
+    def written_words(cls, words: list[dict]) -> list[dict]:
+        """The word timings back in the script's own words: the spoken spelling's words become the written word again
+        (its first start, its last end), so captions and the script check see golidee.com."""
+        pairs = [(w, [re.sub(r"\W", "", x).lower() for x in s.split() if re.sub(r"\W", "", x)])
+                 for w, s in cls.pronunciations()]
+        out, i = [], 0
+        while i < len(words):
+            for written, said in pairs:
+                n = len(said)
+                got = [re.sub(r"\W", "", str(w.get("word", ""))).lower() for w in words[i:i + n]]
+                if n and got == said:
+                    tail = re.search(r"\W*$", str(words[i + n - 1].get("word", ""))).group()
+                    out.append(dict(words[i], word=written + tail, end=words[i + n - 1]["end"]))
+                    i += n
+                    break
+            else:
+                out.append(words[i])
+                i += 1
+        return out
+
     def _synthesize(self, script: str, output: Path) -> ProviderOutput:
         """2026-11-12: read in parts under the per-request limit (Eleven v3 takes 5,000 characters) and joined.
         Emotion cues in square brackets ([excited], [serious]...) are performed, never spoken, and are
@@ -316,8 +354,9 @@ class ElevenLabsVoiceProvider:
         import subprocess
         text = script.strip()
         self.validate_spoken_narration(text)
-        characters = len(text)
-        parts = self._parts(text)
+        said_text = self.spoken_form(text)          # owner 2026-12-03: golidee.com said one fixed way
+        characters = len(said_text)
+        parts = self._parts(said_text)
         words: list[dict] = []
         files: list[Path] = []
         offset, request_id, timed = 0.0, None, True
@@ -346,7 +385,7 @@ class ElevenLabsVoiceProvider:
                             "-c", "copy", str(output)], check=True)
             for f in files + [listing]:
                 f.unlink(missing_ok=True)
-        words = strip_cues(words) if timed else []
+        words = self.written_words(strip_cues(words)) if timed else []
         if words:
             # the read says the script once, start to end: same opening words, about the same number of words
             said = [re.sub(r"\W", "", str(w["word"])).lower() for w in words]
