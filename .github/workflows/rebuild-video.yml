@@ -28,6 +28,11 @@ on:
         description: "Optional new YouTube title"
         required: false
         default: ""
+      new_storyboard:
+        description: "The engine writes the storyboard again, sentence by sentence (same words and voice)"
+        required: false
+        type: boolean
+        default: false
       edit_plan:
         description: "Optional corrected storyboard (edit plan, same sentences), path in the repo"
         required: false
@@ -131,6 +136,7 @@ jobs:
           NEW_TITLE: ${{ inputs.title }}
           GOLIDE_LIVE_STUDIO: ${{ inputs.live_studio && '1' || '0' }}
           GOLIDE_EDIT_PLAN: ${{ inputs.edit_plan }}
+          GOLIDE_NEW_STORYBOARD: ${{ inputs.new_storyboard && '1' || '0' }}
           # Previews are private to the owner, so they may render during a
           # style hold; publishing never re-renders.
           GOLIDE_RENDER_HOLD_BYPASS: ${{ inputs.step == 'preview' && '1' || '0' }}

@@ -37,6 +37,7 @@ PREVIEW_HOURS = 48
 # New pictures and a thumbnail cost about $0.60 on a long video (22 Oct: 38 pictures at
 # ~$0.015, thumbnail $0.04); the job's budget is raised by this much so it is not paused.
 REBUILD_ART_USD = 0.8
+STORYBOARD_USD = 3.0       # a new storyboard, sentence by sentence (one plan call + one call per sentence)
 REPAIR_USD = 1.0           # storyboard repairs on a re-cut (edit/board_check.py), only spent when a row is broken
 STUDIO_PLAN_USD = 0.5      # the studio storyboard: one editor call with the picture plan (estimate, capped)
 
@@ -121,7 +122,16 @@ class Rebuild:
                 raise RebuildError(f"{override} is not a storyboard (plan and scenes)")
             edit_plan.parent.mkdir(parents=True, exist_ok=True)
             edit_plan.write_text(json.dumps(fixed, indent=2) + "\n", encoding="utf-8")
-        redo = list(REDO_EDIT if edit_plan.exists() else REDO_ALWAYS)
+        if os.environ.get("GOLIDE_NEW_STORYBOARD") == "1" and edit_plan.exists() and not override:
+            # owner 2026-12-02: the storyboard written again by the engine (sentence by sentence), same words and voice
+            edit_plan.unlink()
+            for old in self.work.glob("edit/edit-plan-repair-*.json"):
+                old.unlink()
+            new_board = True
+            redo = list(REDO_EDIT)
+        else:
+            new_board, redo = False, None
+        redo = redo or list(REDO_EDIT if edit_plan.exists() else REDO_ALWAYS)
         for name in ("doctor.json",):
             (self.work / "edit" / name).unlink(missing_ok=True)
         if new_art:
@@ -146,6 +156,11 @@ class Rebuild:
             (self.work / "thumbnail-source.png").unlink(missing_ok=True)
 
         self.database.initialize()
+        if new_board:
+            self.database.execute(
+                "DELETE FROM stage_runs WHERE production_id=? AND (stage IN ('edit-plan-v2','edit-plan-v3-studio') "
+                "OR stage LIKE 'edit-repair-%')", (self.id,))
+            self._fund_new_art(STORYBOARD_USD)
         if new_art:
             self._fund_new_art()
         if edit_plan.exists():

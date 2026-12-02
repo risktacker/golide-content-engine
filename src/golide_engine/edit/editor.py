@@ -338,6 +338,12 @@ def _looks_text(allowed: list[str], paid: dict[str, int], puppets: bool) -> str:
     big plain shape into what it really is: a reservoir is a water surface, its shoreline steps and the dam face, not
     one block; a car has its body, cabin, windows, lights, wheel arches and 4 wheels; a building has its floors,
     windows, entrance and roof plant. Name each part as what it is, and mark the part the line is about gold.
+  glass: {"first": {"name": 1-3 words, "colour": "#rrggbb", "parts": 1 to 3}, "second": {"name", "colour", "parts":
+    1 to 3} (first + second parts at most 4: the amounts as marks on the glass), "binder": {"name", "colour"} (what is
+    spooned in to bind them, may be {}), "mix_colour": "#rrggbb" (the mix), "captions": EXACTLY 5 short lines (max 34
+    characters) in this order: the set-up, the first pour, the second pour, the binder, the result}. Only for real
+    liquids, mixes, splits and amounts (2026-12-02: this format was missing here and the storyboard wrote glass scenes
+    in the layers format; they could never be made).
   xray: {"object": its name, "build": PARTS lying flat as on a scanner bed (an outer part named shell, body, case or
     chassis, the inner parts inside it), "parts": 1 to 3 of {"part": a name in build, "name" 1-2 words, "note" 2-4
     words} in the order the flow reaches them, "flow": current, data, heat, air or force, "accent": "#rrggbb"}.

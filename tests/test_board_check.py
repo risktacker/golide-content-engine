@@ -113,3 +113,38 @@ def test_the_doctor_finds_goli_on_an_empty_stage_and_puts_a_picture_there():
     doctor.treat(edit, found, lines, [], [], None)
     studio = [s for s in edit["scenes"] if s["type"] == "host" and s["data"].get("place") == "studio"]
     assert studio and studio[0]["start"] == 0.0 and doctor.empty_stage(edit) == []
+
+
+def test_the_storyboard_is_written_sentence_by_sentence_and_a_broken_sentence_is_written_again():
+    from golide_engine.edit import sentence_board
+    lines = _lines(["It's the year 2040,", "and while you slept.", "Universal basic income for everyone."])
+    assert sentence_board.sentences(lines) == [(0, 1), (2, 2)]
+    calls = []
+
+    def ask(ins, body, schema, tokens, stage):
+        calls.append(stage)
+        if stage == "edit-plan-rows":
+            return {"plan": [{"named": "2040", "proof": "a city", "block": "puppets"},
+                             {"named": "UBI", "proof": "coins", "block": "metaphor"}]}
+        if stage.startswith("edit-sentence-0"):
+            assert "WRITE NOW: sentence 0, lines 0-1" in body and "Universal basic" not in body.split("WRITE NOW")[1]
+            return {"scenes": [_row(type="puppets", first_line=0, last_line=1, puppet=json.dumps(
+                {"cast": {"a": {"skin": "tan"}}, "shot": {"kind": "skyline", "tag": "2040"}}))]}
+        if stage == "edit-sentence-1-0":
+            return {"scenes": [_row(type="metaphor", first_line=2, last_line=2, metaphor="unlock", label="UBI")]}
+        assert "PADLOCK" in body                       # the reason goes back with the second try
+        return {"scenes": [_row(type="metaphor", first_line=2, last_line=2, metaphor="stack", label="UBI",
+                                items=["Every month", "Everyone"])]}
+
+    raw = sentence_board.write(ask, "BASE", "RULES", lines, "short", editor.looks_for(None, "short"), [], None,
+                               log=lambda x: None)
+    assert calls == ["edit-plan-rows", "edit-sentence-0-0", "edit-sentence-1-0", "edit-sentence-1-1"]
+    assert [r["first_line"] for r in raw["plan"]] == [0, 2]
+    assert [s["type"] for s in raw["scenes"]] == ["puppets", "metaphor"] and raw["scenes"][1]["metaphor"] == "stack"
+
+def test_a_second_number_card_in_a_short_is_sent_back():
+    lines = _lines(["It maps 200 million proteins", "and pays 1000 dollars a month"])
+    raw = {"scenes": [_row(type="stat", first_line=0, last_line=0, value=200),
+                      _row(type="stat", first_line=1, last_line=1, value=1000)]}
+    found = board_check.problems(raw, lines, "short", editor.looks_for(None, "short"), [], None)
+    assert 0 not in found and "one number card" in found[1][0]

@@ -313,14 +313,31 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
         production._require_absent(raw_path, "edit-plan")
         content = editor.request(str(spec.get("title", "")), beat_lines, sources, marks, follow, demo_list)
         out_tokens = min(64000, 7000 + 300 * len(beat_lines))     # 2026-11-25: + the picture plan
-        production._reserve(spec, text_model, Usage(input_tokens=len(content) // 3 + 3000, output_tokens=out_tokens))
         from . import lessons
         learned = lessons.for_editor(lessons.load())         # owner 2026-11-25: the doctor's fixes, learned
         print(json.dumps({"status": "edit_lessons", "count": len(learned)}))
-        output = text.generate_json(editor.instructions(fmt, looks, learned, studio=studio), content, editor.EDIT_SCHEMA,
-                                    max_output_tokens=out_tokens)
-        production._record_text(production_id, "edit-plan", output)
-        raw_path.write_text(json.dumps(output.value, indent=2) + "\n", encoding="utf-8")
+        rules = editor.instructions(fmt, looks, learned, studio=studio)
+        cfg = json.loads((ROOT / "config" / "edit-engine.json").read_text(encoding="utf-8"))
+        if cfg.get("storyboard", "per_sentence") == "per_sentence":
+            # owner 2026-12-02: the plan from the whole script, then every sentence written on its own and checked
+            from . import sentence_board
+
+            def ask(ins, body, schema, tokens, stage):
+                usage = Usage(input_tokens=(len(ins) + len(body)) // 3 + 500, output_tokens=tokens)
+                _allow_repair(production, spec, text_model, usage)
+                production._reserve(spec, text_model, usage)
+                out = text.generate_json(ins, body, schema, max_output_tokens=tokens)
+                production._record_text(production_id, stage, out)
+                return out.value
+
+            value = sentence_board.write(ask, content, rules, beat_lines, fmt, looks, sources, capture_dir,
+                                         log=lambda x: print(json.dumps(x)))
+        else:
+            production._reserve(spec, text_model, Usage(input_tokens=len(content) // 3 + 3000, output_tokens=out_tokens))
+            output = text.generate_json(rules, content, editor.EDIT_SCHEMA, max_output_tokens=out_tokens)
+            production._record_text(production_id, "edit-plan", output)
+            value = output.value
+        raw_path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
     production.runner.run(production_id, "edit-plan-v3-studio" if studio else "edit-plan-v2", plan_stage)
     raw = json.loads(raw_path.read_text(encoding="utf-8"))
@@ -399,22 +416,30 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
 
     board_notes: list[str] = []
     ctx = {"lines": beat_lines, "sources": sources, "capture_dir": capture_dir, "cues": cues}
-    for r in range(board_check.REPAIR_ROUNDS + 1):
-        last = r == board_check.REPAIR_ROUNDS
+    # 2026-12-02 (first engine re-cut of the AI Utopia Short): the format repairs used every round, so a scene that
+    # then failed when drawn (an X-ray whose two labels touched) went straight to its stand-in. Blocks that fail when
+    # made get rounds of their own.
+    static_left, made_left, r = board_check.REPAIR_ROUNDS, board_check.MADE_ROUNDS, 0
+    while True:
         board_check.free_fix(raw, board_notes)
         edit = build_edit()
         found = board_check.problems(raw, beat_lines, fmt, looks, sources, capture_dir, edit)
         print(json.dumps({"status": "board_check", "round": r, "rows": {str(k): v for k, v in found.items()}}))
-        if found and not last:
+        if found and static_left > 0:
             if repair(found, r):
+                static_left -= 1
+                r += 1
                 continue
-            last = True                        # the model could not answer: make what can be made, stand-ins for the rest
+            static_left = made_left = 0           # the model could not answer: make what can be made, stand-ins after
+        final = made_left <= 0
         failed: dict[int, list[str]] = {}
-        _recipes(production, spec, folder, production_id, edit, text_model, failed, final=last, ctx=ctx)
-        _puppets(production, spec, folder, production_id, edit, failed, final=last, ctx=ctx)
-        if failed and not last:
+        _recipes(production, spec, folder, production_id, edit, text_model, failed, final=final, ctx=ctx)
+        _puppets(production, spec, folder, production_id, edit, failed, final=final, ctx=ctx)
+        if failed and not final:
             print(json.dumps({"status": "board_made_failed", "round": r, "rows": {str(k): v for k, v in failed.items()}}))
             if repair(failed, r):
+                made_left -= 1
+                r += 1
                 continue
             _recipes(production, spec, folder, production_id, edit, text_model, None, final=True, ctx=ctx)
             _puppets(production, spec, folder, production_id, edit, None, final=True, ctx=ctx)

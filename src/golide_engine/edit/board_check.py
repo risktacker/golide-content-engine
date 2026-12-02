@@ -19,7 +19,8 @@ import re
 from pathlib import Path
 from typing import Any
 
-REPAIR_ROUNDS = 3
+REPAIR_ROUNDS = 3          # format repairs (before drawing)
+MADE_ROUNDS = 2            # repairs of blocks that failed when drawn (the kit's own check)
 HOOK_SECONDS = 8.0
 # a padlock means locks, access, security. Owner 2026-12-02: "universal income... the storyboard described a lock pad"
 UNLOCK_WORDS = ("lock", "locks", "locked", "unlock", "unlocks", "unlocked", "unlocking", "padlock", "access", "password",
@@ -125,6 +126,7 @@ def problems(raw: dict[str, Any], lines, fmt: str, looks: dict[str, Any], source
 
     rows = raw.get("scenes") or []
     used_metaphors: dict[str, int] = {}
+    last_stat: float | None = None
     for i, s in enumerate(rows):
         kind = s.get("type")
         said = _said(lines, s)
@@ -143,6 +145,14 @@ def problems(raw: dict[str, Any], lines, fmt: str, looks: dict[str, Any], source
                 bad(i, f"page {src} was not captured: pick a captured page or another block")
         elif kind == "stat" and not isinstance(s.get("value"), (int, float)):
             bad(i, "stat needs value as a number (the number said in the line)")
+        elif kind == "stat":
+            # the editor shows one number card in a Short and one a minute in a long video; any other became Goli with
+            # words (the AI Utopia re-cut's "HIGH INCOME" card)
+            if last_stat is not None and (fmt == "short" or start - last_stat < 60):
+                bad(i, "only one number card " + ("in a Short" if fmt == "short" else "a minute") + ": show this number "
+                       "another way (a puppet counter, a glass or white scene, a 3D object)")
+            else:
+                last_stat = start
         elif kind == "object3d":
             name = str(s.get("object3d") or "")
             if not name:
