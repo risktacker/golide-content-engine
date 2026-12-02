@@ -132,7 +132,8 @@ def _word(w: dict) -> str:
               else "0 6px 14px rgba(0,0,0,.35)")
     stroke = f"-webkit-text-stroke:{w['stroke'][0]}px {w['stroke'][1]};" if w.get("stroke") else ""
     box = (f"background:{w['box']};padding:4px 26px 10px;border-radius:18px;" if w.get("box") else "")
-    return (f'<div class="title" data-qa="title" data-fit="{w.get("fit", 1220)}" style="left:{w["x"]}px;top:{w["y"]}px;'
+    fill = ' data-fill="1"' if w.get("fill") else ""
+    return (f'<div class="title" data-qa="title" data-fit="{w.get("fit", 1220)}"{fill} style="left:{w["x"]}px;top:{w["y"]}px;'
             f'font:900 {w.get("size", 120)}px {w.get("font", "P9")};color:{w.get("color", "#fff")};{stroke}{box}'
             f'letter-spacing:{w.get("spacing", -2)}px;text-shadow:{shadow};transform:rotate({w.get("rot", 0)}deg)">'
             f'{_html.escape(w["text"])}</div>')

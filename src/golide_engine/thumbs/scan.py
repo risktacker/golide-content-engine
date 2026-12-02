@@ -28,7 +28,7 @@ REACTIONS = ["h_smile", "h_confident", "h_impressed", "h_shocked", "h_skeptical"
 LAYER = {
     "type": "object", "additionalProperties": False,
     "required": ["id", "kind", "label", "box", "z", "colors", "glow_color", "glow_radius", "text", "text_style",
-                 "behind_person", "ours"],
+                 "behind_person", "finish", "tilt", "on_floor", "reflection", "shadow", "inside_of", "ours"],
     "properties": {
         "id": {"type": "string"},
         "kind": {"type": "string", "enum": ["person", "logo", "object", "text", "card", "screenshot", "arrow", "shape"]},
@@ -48,6 +48,13 @@ LAYER = {
                                       "weight": {"type": "string", "enum": ["black", "bold", "regular"]},
                                       "italic": {"type": "boolean"}}},
         "behind_person": {"type": "boolean"},
+        # owner 2026-12-02 ("details, and I repeat, details"): how each thing is made and lit
+        "finish": {"type": "string", "enum": ["glossy", "matte", "glass", "metal", "emissive", "photo", "flat"]},
+        "tilt": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+        "on_floor": {"type": "boolean"},
+        "reflection": {"type": "boolean"},
+        "shadow": {"type": "boolean"},
+        "inside_of": NULLABLE_TEXT,
         "ours": {"type": "object", "additionalProperties": False,
                  "required": ["render", "logo", "text", "card_label", "card_colors"],
                  "properties": {
@@ -60,7 +67,7 @@ LAYER = {
 
 SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "required": ["background", "layers", "person", "light", "why_it_works", "weakness", "goli"],
+    "required": ["background", "back_glows", "floor", "layers", "person", "light", "why_it_works", "weakness", "goli"],
     "properties": {
         "background": {"type": "object", "additionalProperties": False,
                        "required": ["kind", "colors", "center"],
@@ -68,6 +75,14 @@ SCHEMA = {
                                       "colors": {"type": "array", "items": HEX, "minItems": 1, "maxItems": 4},
                                       "center": {"type": "array", "items": {"type": "integer"}, "minItems": 2,
                                                  "maxItems": 2}}},
+        "back_glows": {"type": "array", "maxItems": 4, "items": {
+            "type": "object", "additionalProperties": False, "required": ["x", "y", "r", "color", "strength"],
+            "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}, "r": {"type": "integer"}, "color": HEX,
+                           "strength": {"type": "number"}}}},
+        "floor": {"type": "object", "additionalProperties": False,
+                  "required": ["present", "reflective", "line_y", "color"],
+                  "properties": {"present": {"type": "boolean"}, "reflective": {"type": "boolean"},
+                                 "line_y": {"type": "integer"}, "color": HEX}},
         "layers": {"type": "array", "items": LAYER, "maxItems": 14},
         "person": {"type": "object", "additionalProperties": False,
                    "required": ["present", "head_box", "body_box", "action", "holds", "looks_at"],
@@ -110,6 +125,13 @@ INSTRUCTIONS = (
     "video cards are render=card with a short label and 2-3 figure colours.\n"
     "- words become OUR words: as few and as big as the model's (same number of lines and the same role: the big word "
     "stays the big word), taken from OUR TITLE and OUR BIG WORDS, never a full sentence.\n"
+    "DETAILS decide the result, so measure them: every soft glow in the background (a coloured light behind the "
+    "person's head, a haze in a corner) as back_glows with centre, radius and strength 0-1; the floor if things stand "
+    "on one (its line in pixels, whether it is glossy and mirrors what stands on it); for every object its finish "
+    "(glossy plastic, glass, metal, a lit screen), its tilt [turn, lean] in degrees, whether it stands on the floor, "
+    "casts a shadow and shows a reflection, and which layer it sits inside (an icon inside a jar: inside_of = the jar's "
+    "id). The thing the person holds is its own layer and goli.holds_layer is that layer's id. A video card carries "
+    "its label inside ours.card_label; small marks and numbers printed on a card are part of the card, not layers.\n"
     "Never invent numbers; card labels use OUR FACTS or none. Say in one line why the model works and its weakness, "
     "and fix the weakness in our version."
 )

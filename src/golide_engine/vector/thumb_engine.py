@@ -758,6 +758,9 @@ FIT_JS = r"""() => {   // shrink each title until it fits its box
   for (const t of document.querySelectorAll('[data-fit]')) {
     const max = +t.dataset.fit; let s = parseFloat(getComputedStyle(t).fontSize);
     while (t.scrollWidth > max && s > 30) { s -= 3; t.style.fontSize = s + 'px'; }
+    // 2026-12-02 (thumbnail pipeline): data-fill stretches the words to the model's measured width, like Photoshop
+    if (t.dataset.fill) { const k = Math.min(1.4, max / t.scrollWidth); if (k > 1.02) {
+      t.style.transformOrigin = 'left top'; t.style.transform = (t.style.transform || '') + ` scaleX(${k})`; } }
   }
   return 0;
 }"""
@@ -850,7 +853,8 @@ def shoot(html: str) -> tuple[Image.Image, list[str]]:
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        import os
+        browser = p.chromium.launch(executable_path=os.environ.get("THUMB_CHROME") or None)
         page = browser.new_page(viewport={"width": W, "height": H})
         page.set_content(html)
         page.evaluate("document.fonts.ready.then(() => 0)")

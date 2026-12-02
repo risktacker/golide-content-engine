@@ -2,6 +2,7 @@
 scanned from its model thumbnail and assembled layer by layer. OUT/new-N.png, OUT/compare-N.png, OUT/plan-N.json,
 OUT/report.json (the numbers each one passed or failed)."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -19,6 +20,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 TMP = T3.workdir()
 KIT = {"outfit": current(), "glasses": KITS[current()]}
 
+MAIN_LOGO = {1: "Claude", 2: "Claude", 3: "DeepSeek"}
 JOBS = [
     ("5Qzx2lgvnn4", "q_xzWupunSY",
      "OUR TITLE: How a Faceless Channel Makes $120/Day (Built in 2 Hours with AI)\nOUR BIG WORDS: FACELESS\n"
@@ -43,7 +45,9 @@ for i, (ours, model_id, story) in enumerate(JOBS, 1):
     plan_file = OUT / f"plan-{i}.json"
     plan = json.loads(plan_file.read_text()) if plan_file.exists() else S.scan(writer, url, story)
     plan_file.write_text(json.dumps(plan, indent=1))
-    img, problems = P.make(json.loads(json.dumps(plan)), model, KIT, OUT / f"new-{i}.png", TMP)
+    if os.environ.get("SCAN_ONLY"):
+        continue
+    img, problems = P.make(json.loads(json.dumps(plan)), model, KIT, OUT / f"new-{i}.png", TMP, main_logo=MAIN_LOGO[i])
     try:
         old = S.fetch(f"https://i.ytimg.com/vi/{ours}/maxresdefault.jpg")
     except Exception:  # noqa: BLE001 - that video is gone

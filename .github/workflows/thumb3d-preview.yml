@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       only: { description: "which of the 3 (space separated, empty = all)", default: "" }
+      scan_only: { description: "1 = only scan (plans), no renders", default: "" }
 permissions:
   contents: write
 jobs:
@@ -17,6 +18,7 @@ jobs:
       - env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SCAN_ONLY: ${{ inputs.scan_only }}
         run: |
           sudo apt-get install -y -qq libcairo2 >/dev/null || true
           python -m pip install -q bpy==5.3.0 pillow cairosvg playwright openai
