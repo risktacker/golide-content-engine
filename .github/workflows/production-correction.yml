@@ -45,6 +45,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: denoland/setup-deno@v2   # yt-dlp reads YouTube's player with a JS runtime (model_frames)
+
+        with: { deno-version: v2.x }
+
       - name: Install deterministic correction dependencies
         run: |
           sudo apt-get update

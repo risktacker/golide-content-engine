@@ -70,6 +70,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: denoland/setup-deno@v2   # yt-dlp reads YouTube's player with a JS runtime (model_frames)
+        with: { deno-version: v2.x }
       - name: Ensure FFmpeg, fonts and Cairo
         run: |
           sudo find /etc/apt/sources.list.d -maxdepth 1 -type f -iname '*microsoft*' -exec mv {} {}.disabled \;
