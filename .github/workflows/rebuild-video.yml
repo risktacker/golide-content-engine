@@ -28,6 +28,14 @@ on:
         description: "Optional new YouTube title"
         required: false
         default: ""
+      video_ref:
+        description: "publish: an earlier preview of this job to publish as it is (r2://temp/...); empty = the latest build"
+        required: false
+        default: ""
+      skip_platforms:
+        description: "publish: platforms to leave out this time, comma separated (e.g. facebook,linkedin)"
+        required: false
+        default: ""
       new_storyboard:
         description: "The engine writes the storyboard again, sentence by sentence (same words and voice)"
         required: false
@@ -136,12 +144,14 @@ jobs:
           NEW_TITLE: ${{ inputs.title }}
           GOLIDE_LIVE_STUDIO: ${{ inputs.live_studio && '1' || '0' }}
           GOLIDE_EDIT_PLAN: ${{ inputs.edit_plan }}
+          GOLIDE_PUBLISH_VIDEO_REF: ${{ inputs.video_ref }}
           GOLIDE_NEW_STORYBOARD: ${{ inputs.new_storyboard && '1' || '0' }}
           # Previews are private to the owner, so they may render during a
           # style hold; publishing never re-renders.
           GOLIDE_RENDER_HOLD_BYPASS: ${{ inputs.step == 'preview' && '1' || '0' }}
         run: |
           set -o pipefail
+          if [ -n "${{ inputs.skip_platforms }}" ]; then export GOLIDE_PAUSED_PLATFORMS="${{ inputs.skip_platforms }}"; fi
           args=(rebuild-video --id "$PRODUCTION_ID" --step "$STEP")
           if [ -n "$SCENE_PLAN" ]; then args+=(--scene-plan "$SCENE_PLAN"); fi
           if [ "$NEW_ART" = "true" ]; then args+=(--new-art); fi
