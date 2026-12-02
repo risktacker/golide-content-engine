@@ -30,10 +30,15 @@ def render(job):
     pose, expr, kit = job
     f = (OUT / "kits" / kit / pose if kit else OUT / pose) / f"{expr}.png"
     if f.exists():
-        return
+        try:
+            if Image.open(f).info.get("face") == "plain":
+                return                       # already the grown-up face (owner 2026-12-02)
+        except Exception:  # noqa: BLE001
+            pass
     f.parent.mkdir(parents=True, exist_ok=True)
     raw = f.with_suffix(".raw.png")
-    spec = dict(expr=expr, pose=pose, bg="transparent", size=[900, 990], samples=40)
+    # owner 2026-12-02 ("we are not making these for kids"): no blush, sweat drops, tears, hearts or star eyes
+    spec = dict(expr=expr, pose=pose, bg="transparent", size=[900, 990], samples=40, plain_face=True)
     if kit:                                   # owner 2026-11-25: the weekday's hoodie and glasses
         spec.update(outfit=kit, glasses=KITS[kit])
     subprocess.run([sys.executable, str(MODEL), json.dumps(spec), str(raw)], check=True, capture_output=True)
@@ -46,6 +51,7 @@ def render(job):
     from PIL.PngImagePlugin import PngInfo
     meta = PngInfo()
     meta.add_text("head", ",".join(map(str, head)))         # x0,y0,x1,y1 of his head in this file
+    meta.add_text("face", "plain")
     im.crop(box).save(f, optimize=True, pnginfo=meta)
     raw.unlink()
     side.unlink()
