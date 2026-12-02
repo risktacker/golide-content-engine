@@ -254,7 +254,8 @@ def apply_new_topic(spec: dict[str, Any], spec_path: Path, work: Path, database,
     for name in REPLACE_FILES + (REPLACE_SPEC, REPLACE_DONE, "platform-demand.json", "trend-candidates.json",
                                  "breakouts.json", "model-frames.json"):
         (work / name).unlink(missing_ok=True)
-    for stage in REPLACE_STAGES:
+    # the topic stages too: a stage marked done whose file was cleared would be skipped and its file read
+    for stage in REPLACE_STAGES + ("trend-candidates", "visual-plan-v1", "metadata", "thumbnail"):
         database.execute("DELETE FROM stage_runs WHERE production_id=? AND stage=?", (production_id, stage))
     done.write_text(stamp + "\n", encoding="utf-8")
     print(json.dumps({"status": "new_topic", "production_id": production_id, "rejected": rejected}))
