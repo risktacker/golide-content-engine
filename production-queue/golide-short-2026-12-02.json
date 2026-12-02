@@ -247,5 +247,21 @@
     "measured_at": "2026-12-02T09:26:22.295386+00:00",
     "signal_type": "youtube-breakout-v1"
   },
-  "selected_topic_source": "https://blog.youtube/news-and-events/youtube-recap-2026/"
+  "selected_topic_source": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+  "modelled_on": {
+    "modelled": true,
+    "url": "https://www.youtube.com/watch?v=0PFOp-3L1mE",
+    "title": "YouTube Recap 2026 #YouTubePartner",
+    "channel": "Marques Brownlee",
+    "views": 255281,
+    "views_per_hour": 35365.2,
+    "hours_old": 7.2,
+    "style": "goli"
+  },
+  "new_topic": {
+    "requested_at": "2026-12-02T10:25:00Z"
+  },
+  "rejected_models": [
+    "https://www.youtube.com/watch?v=0PFOp-3L1mE"
+  ]
 }
