@@ -651,12 +651,13 @@ def build_face(e, talk):
         e = dict(e, up=e["up"] + (-0.92 - e["up"]) * f, tilt=e["tilt"] * (1 - f), low=e["low"] + (-1 - e["low"]) * f)
     for side in (-1, 1):
         x = side * 0.2
-        sphere((x, -0.47, 1.86), (0.12, 0.08, 0.13), eye_mat(f"eye{side}", e["gaze"], e.get("ps", 1.0), e.get("sparkle", False)), seg=64)
+        sphere((x, -0.47, 1.86), (0.12, 0.08, 0.13), eye_mat(f"eye{side}", e["gaze"], e.get("ps", 1.0), e.get("sparkle", False) and not SPEC.get("plain_face")), seg=64)
         eyelid(x, side, e["up"], e["tilt"], e["low"])
         b = e.get("brow_r", e["brow"]) if side > 0 else e["brow"]
         brow(side, *b)
     build_mouth(*e["mouth"], talk=talk)
-    ex = e.get("extras", [])
+    # owner 2026-12-02 ("we are not making these for kids"): plain_face drops blush, sweat drops, tears and hearts
+    ex = [] if SPEC.get("plain_face") else e.get("extras", [])
     if "blush" in ex:
         for side in (-1, 1):
             x, z = side * 0.3, 1.66

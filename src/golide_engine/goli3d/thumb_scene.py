@@ -9,7 +9,9 @@ SCN = SPEC["scene"]
 for o in list(sc.collection.objects):
     if o.type == "LIGHT" or (o.type == "MESH" and getattr(o, "is_shadow_catcher", False)):
         bpy.data.objects.remove(o, do_unlink=True)
-sc.render.film_transparent = False
+# the set is drawn alone on a transparent film: the background, its haze and the words are laid by vector/thumb3d.py,
+# so the colours are exact and the words can sit behind Goli's head like the model's
+sc.render.film_transparent = SCN.get("transparent", True)
 world.node_tree.nodes["Background"].inputs[0].default_value = (*rgb(SCN.get("world", "#0b1233")), 1)
 world.node_tree.nodes["Background"].inputs[1].default_value = SCN.get("world_strength", 1.0)
 
@@ -104,27 +106,34 @@ def crown(c):
 
 
 def jar(j):
+    """A specimen jar that reads as one: thick clear glass, a lit green liquid you see into, bubbles, dark metal lid and
+    base, the app tile floating big inside it."""
     loc = _at(j)
     piv = bpy.data.objects.new("jar", None); sc.collection.objects.link(piv); piv.location = loc
-    r, h = j.get("r", 0.45), j.get("h", 1.4)
-    glass = mat("jarglass", "#E8FFE8", 0.04, trans=1.0)
-    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, vertices=64, location=(0, 0, 0))
+    r, h = j.get("r", 0.5), j.get("h", 1.6)
+    glass = mat("jarglass", "#F4FFF4", 0.02, trans=1.0)
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, vertices=96, location=(0, 0, 0))
     o = bpy.context.object; o.data.materials.append(glass); shade(o); _child(o, piv)
-    liquid = mat("liquid", j.get("glow", "#4DFF6A"), 0.2, alpha=0.45, emit=j.get("emit", 3.0))
-    bpy.ops.mesh.primitive_cylinder_add(radius=r * 0.93, depth=h * 0.94, vertices=64, location=(0, 0, 0))
+    sol = o.modifiers.new("thick", "SOLIDIFY"); sol.thickness = 0.03
+    liquid = mat("liquid", j.get("glow", "#3FE85A"), 0.15, trans=0.55, emit=j.get("emit", 0.7), alpha=0.85)
+    bpy.ops.mesh.primitive_cylinder_add(radius=r * 0.9, depth=h * 0.9, vertices=96, location=(0, 0, -h * 0.02))
     o = bpy.context.object; o.data.materials.append(liquid); shade(o); _child(o, piv)
-    metal = mat("cap", "#1E2126", 0.35, metal=0.9)
-    for z, hh in ((h / 2 + 0.06, 0.14), (-h / 2 - 0.1, 0.22)):
-        bpy.ops.mesh.primitive_cylinder_add(radius=r * 1.08, depth=hh, vertices=64, location=(0, 0, z))
+    metal = mat("cap", "#15171B", 0.3, metal=0.9)
+    for z, hh, k in ((h / 2 + 0.07, 0.16, 1.1), (-h / 2 - 0.12, 0.26, 1.16)):
+        bpy.ops.mesh.primitive_cylinder_add(radius=r * k, depth=hh, vertices=96, location=(0, 0, z))
         o = bpy.context.object; o.data.materials.append(metal); shade(o); _child(o, piv)
-    bub = mat("bubble", "#EFFFEF", 0.05, trans=0.6, emit=0.6)
-    for k in range(26):
-        a, zz = k * 2.399, -h * 0.42 + (k * 0.618 % 1.0) * h * 0.84
-        rr = r * (0.25 + 0.6 * ((k * 0.37) % 1.0))
-        sphere((math.cos(a) * rr, math.sin(a) * rr - 0.0, zz), (0.025 + (k % 3) * 0.012,) * 3, bub)
+        bv = o.modifiers.new("b", "BEVEL"); bv.width = 0.02; bv.segments = 4
+    bub = mat("bubble", "#EAFFEA", 0.05, trans=0.4, emit=0.9)
+    for k in range(40):
+        a, zz = k * 2.399, -h * 0.4 + (k * 0.618 % 1.0) * h * 0.82
+        rr = r * (0.3 + 0.5 * ((k * 0.37) % 1.0))
+        sphere((math.cos(a) * rr, math.sin(a) * rr, zz), (0.018 + (k % 3) * 0.01,) * 3, bub)
         _child(bpy.context.object, piv)
+    glowin = bpy.data.lights.new("jarlight", "POINT"); glowin.energy = j.get("light", 60); glowin.color = rgb(j.get("glow", "#3FE85A"))
+    lo = bpy.data.objects.new("jarlight", glowin); sc.collection.objects.link(lo); lo.parent = piv; lo.location = (0, 0.1, 0)
     if j.get("inside"):
         inner = bpy.data.objects.new("in", None); sc.collection.objects.link(inner); inner.parent = piv
+        inner.location = (0, -r * 0.15, h * 0.05)
         t = inner.constraints.new("TRACK_TO"); t.target = co; t.track_axis = "TRACK_NEGATIVE_Y"; t.up_axis = "UP_Z"
         tile(dict(j["inside"]), inner)
 

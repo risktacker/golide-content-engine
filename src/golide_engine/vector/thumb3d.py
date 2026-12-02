@@ -67,32 +67,55 @@ def halo_png(folder: Path, color: tuple[int, int, int], size: int = 512) -> str:
     return str(f)
 
 
-def bloom(img: Image.Image, threshold: int = 205, radius: int = 34, strength: float = 0.9) -> Image.Image:
-    """Bright light spills around itself like in a photo (the glow on the tiles, the jar, the crown)."""
+def grade(img: Image.Image, saturation: float = 1.18, contrast: float = 1.08) -> Image.Image:
+    """Lightroom-style finish on the set (owner 2026-12-02: "normalize colors, saturation, lightings, glowings"):
+    AgX's soft roll-off is lifted back to clean contrast and full colour, alpha untouched."""
+    from PIL import ImageEnhance
+    rgb, a = img.convert("RGB"), img.getchannel("A")
+    rgb = ImageEnhance.Contrast(ImageEnhance.Color(rgb).enhance(saturation)).enhance(contrast)
+    out = rgb.convert("RGBA")
+    out.putalpha(a)
+    return out
+
+
+def glow_layer(img: Image.Image, threshold: int = 230, radius: int = 40, strength: float = 0.8) -> Image.Image:
+    """Only the truly lit parts (emissive logos, halos, the jar) spill light onto the background, as their own layer
+    under the set, so nothing goes milky."""
     rgb = img.convert("RGB")
-    bright = rgb.point(lambda v: 255 if v > threshold else v * 0.15)
-    glow = bright.filter(ImageFilter.GaussianBlur(radius))
-    glow = Image.blend(Image.new("RGB", rgb.size), glow, strength)
-    return ImageChops.screen(rgb, glow)
+    a = img.getchannel("A")
+    lum = rgb.convert("L").point(lambda v: 255 if v > threshold else 0)
+    lum = ImageChops.multiply(lum, a)
+    lit = Image.composite(rgb, Image.new("RGB", rgb.size), lum).filter(ImageFilter.GaussianBlur(radius))
+    alpha = lit.convert("L").point(lambda v: min(255, int(v * 2.2 * strength)))
+    out = lit.convert("RGBA")
+    out.putalpha(alpha)
+    return out
 
 
 def render_scene(spec: dict[str, Any], out: Path, samples: int = 96) -> Image.Image:
-    run = dict(spec, bg="transparent", size=[1280, 720], samples=samples)
+    run = dict(spec, bg="transparent", size=[1280, 720], samples=samples, plain_face=True)
     raw = out.with_suffix(".raw.png")
     subprocess.run([sys.executable, str(MODEL), json.dumps(run), str(raw)], check=True)
-    return Image.open(raw).convert("RGB")
+    return Image.open(raw).convert("RGBA")
 
 
 def make(spec: dict[str, Any], words: list[dict], out: Path, samples: int = 96, overlay: list[dict] | None = None,
-         glow: bool = True) -> tuple[Image.Image, list[str]]:
-    base = render_scene(spec, out, samples)
-    base = bloom(base) if glow else base
-    bg = f"url({E._uri(base)}) center/cover"
-    html = E._page("".join(R.DRAW[o["kind"]](o) for o in overlay or []) + "".join(R._word(w) for w in words), bg)
-    img, hits = E.shoot(html)
-    img = img.convert("RGB")
-    img.save(out)
-    return img, hits
+         bg: str = "#0b1233", lights: list[dict] | None = None, front_words: list[dict] | None = None
+         ) -> tuple[Image.Image, list[str]]:
+    """Background and its lights (CSS, exact colours) -> the set's own glow -> the words -> the set (Goli and the
+    objects, graded) -> overlays and any words meant to sit in front."""
+    scene = grade(render_scene(spec, out, samples))
+    glow = glow_layer(scene)
+    img = lambda im, z: (f'<img src="{E._uri(im)}" style="position:absolute;left:0;top:0;width:{E.W}px;'
+                         f'height:{E.H}px">')
+    body = ("".join(R._light(l) for l in lights or []) + img(glow, 1)
+            + "".join(R._word(w) for w in words) + img(scene, 3)
+            + "".join(R.DRAW[o["kind"]](o) for o in overlay or []) + "".join(R._word(w) for w in front_words or []))
+    page = E._page(body, bg)
+    shot, hits = E.shoot(page)
+    shot = shot.convert("RGB")
+    shot.save(out)
+    return shot, hits
 
 
 def workdir() -> Path:
