@@ -1,8 +1,8 @@
 {
   "production_id": "golide-short-2026-12-02",
   "previous": null,
-  "status": "awaiting_approval",
-  "media_ref": "r2://temp/2026/12/02/0df56eada37d45c2b88cb17c3ebbde8a-golide-short-2026-12-02-rebuild.mp4",
+  "status": "published",
+  "media_ref": "r2://temp/2026/12/02/b2da3fb0543346d4bf1973f070a5b14d-golide-short-2026-12-02-rebuild.mp4",
   "built_at": "2026-12-02T21:16:40.088637+00:00",
   "preview_expires_at": "2026-12-04T21:16:40.088648+00:00",
   "redone_stages": [
@@ -11,5 +11,9 @@
     "mix-edit-v3",
     "qa",
     "release"
-  ]
+  ],
+  "youtube_video_id": "6D7pd9d_cUk",
+  "social_post_id": "golide-short-2026-12-02-reels-20261202211640",
+  "reels_status": "published",
+  "published_at": "2026-12-02T21:53:57.822453+00:00"
 }

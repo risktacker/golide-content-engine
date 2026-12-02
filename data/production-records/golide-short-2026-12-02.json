@@ -1,18 +1,18 @@
 {
   "production_id": "golide-short-2026-12-02",
-  "youtube_video_id": "tw6oezuNeAw",
+  "youtube_video_id": "6D7pd9d_cUk",
   "retention_hours": 48,
   "upload": {
-    "youtube_video_id": "tw6oezuNeAw",
-    "upload_status": "scheduled",
-    "privacy_status": "private",
+    "youtube_video_id": "6D7pd9d_cUk",
+    "upload_status": "published",
+    "privacy_status": "public",
     "scheduled_at": null,
-    "uploaded_at": "2026-12-02T14:53:15.567007+00:00"
+    "uploaded_at": "2026-12-02T21:51:31.938227+00:00"
   },
   "production": {
     "format": "short",
     "title": "AI Utopia 2040: Free Money, No Jobs, and One Big Story",
-    "status": "scheduled",
+    "status": "published",
     "scheduled_at": "2026-12-02T11:00:00Z",
     "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-shorts-mon-wed-fri\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
   },
@@ -247,15 +247,15 @@
     "passed": true,
     "failures": [],
     "audio": {
-      "integrated_lufs": -14.47,
-      "true_peak_dbtp": -1.34,
-      "loudness_range": 3.3
+      "integrated_lufs": -14.83,
+      "true_peak_dbtp": -1.65,
+      "loudness_range": 3.4
     },
     "editorial": {
-      "beats": 31,
+      "beats": 33,
       "renderer": "vector"
     },
-    "checked_at": "2026-12-02T14:53:10.935963+00:00",
+    "checked_at": "2026-12-02T21:16:29.638206+00:00",
     "warnings": []
   },
   "generation_parameters": {
@@ -277,7 +277,7 @@
   "package_manifest": {
     "version": 1,
     "production_id": "golide-short-2026-12-02",
-    "created_at": "2026-12-02T14:53:12.392095+00:00",
+    "created_at": "2026-12-02T21:16:29.664306+00:00",
     "release": {
       "approved": true,
       "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
@@ -289,8 +289,8 @@
     "files": {
       "video": {
         "file": "video.mp4",
-        "sha256": "afc57048a55e868acf5d76235e5a055b45ed4035c1df025606f70b8a5841705b",
-        "bytes": 17293123
+        "sha256": "02f4a9e162358158f1560ab3d118bb0907fe0a9398a8733b0dc760850cfacc46",
+        "bytes": 19143772
       },
       "thumbnail": {
         "file": "thumbnail.png",
@@ -324,7 +324,7 @@
       },
       "qa_report": {
         "file": "qa-report.json",
-        "sha256": "deaf87412d273605c55ed0e4e5634a5c28a0b1fefba08b83851b1231a8d39fba",
+        "sha256": "6d2d2d4280272d27b612a7a6c4e56ba8c2b16212c314cce32cc02442f188f693",
         "bytes": 277
       }
     },
@@ -629,7 +629,371 @@
       "characters": 0,
       "cost_usd": 0.000646,
       "created_at": "2026-12-02T14:53:01.399912+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 20718.0,
+      "cached_input_units": 0.0,
+      "output_units": 4747.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00984,
+      "created_at": "2026-12-02T17:37:07.977291+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 20202.0,
+      "cached_input_units": 9172.0,
+      "output_units": 1722.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004456,
+      "created_at": "2026-12-02T17:37:23.673404+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 20255.0,
+      "cached_input_units": 9172.0,
+      "output_units": 1930.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004716,
+      "created_at": "2026-12-02T17:37:41.677525+00:00"
+    },
+    {
+      "stage": "edit-plan-rows",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 15898.0,
+      "cached_input_units": 0.0,
+      "output_units": 2313.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005955,
+      "created_at": "2026-12-02T20:04:10.100496+00:00"
+    },
+    {
+      "stage": "edit-sentence-0-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17019.0,
+      "cached_input_units": 0.0,
+      "output_units": 3247.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.0073,
+      "created_at": "2026-12-02T20:04:36.851790+00:00"
+    },
+    {
+      "stage": "edit-sentence-0-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17071.0,
+      "cached_input_units": 9552.0,
+      "output_units": 2026.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004126,
+      "created_at": "2026-12-02T20:04:54.663923+00:00"
+    },
+    {
+      "stage": "edit-sentence-1-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17035.0,
+      "cached_input_units": 9552.0,
+      "output_units": 2294.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00444,
+      "created_at": "2026-12-02T20:05:13.029544+00:00"
+    },
+    {
+      "stage": "edit-sentence-2-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17086.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1479.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003473,
+      "created_at": "2026-12-02T20:05:26.650817+00:00"
+    },
+    {
+      "stage": "edit-sentence-2-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17138.0,
+      "cached_input_units": 9552.0,
+      "output_units": 857.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002737,
+      "created_at": "2026-12-02T20:05:34.668703+00:00"
+    },
+    {
+      "stage": "edit-sentence-3-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17103.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1119.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003044,
+      "created_at": "2026-12-02T20:05:43.739405+00:00"
+    },
+    {
+      "stage": "edit-sentence-3-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17163.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1627.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003666,
+      "created_at": "2026-12-02T20:05:58.413625+00:00"
+    },
+    {
+      "stage": "edit-sentence-4-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17155.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1594.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003624,
+      "created_at": "2026-12-02T20:06:12.399516+00:00"
+    },
+    {
+      "stage": "edit-sentence-4-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17239.0,
+      "cached_input_units": 9552.0,
+      "output_units": 2678.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004942,
+      "created_at": "2026-12-02T20:06:36.094600+00:00"
+    },
+    {
+      "stage": "edit-sentence-4-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17207.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1863.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003958,
+      "created_at": "2026-12-02T20:06:52.048237+00:00"
+    },
+    {
+      "stage": "edit-sentence-5-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17176.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1974.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004085,
+      "created_at": "2026-12-02T20:07:10.153212+00:00"
+    },
+    {
+      "stage": "edit-sentence-6-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17191.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1526.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00355,
+      "created_at": "2026-12-02T20:07:23.868106+00:00"
+    },
+    {
+      "stage": "edit-sentence-7-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17228.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1874.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003975,
+      "created_at": "2026-12-02T20:07:39.669665+00:00"
+    },
+    {
+      "stage": "edit-sentence-8-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17252.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1103.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003055,
+      "created_at": "2026-12-02T20:07:50.375123+00:00"
+    },
+    {
+      "stage": "edit-sentence-9-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17279.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1274.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003265,
+      "created_at": "2026-12-02T20:08:02.497228+00:00"
+    },
+    {
+      "stage": "edit-sentence-9-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17337.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1350.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003368,
+      "created_at": "2026-12-02T20:08:14.343559+00:00"
+    },
+    {
+      "stage": "edit-sentence-10-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17293.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1172.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003146,
+      "created_at": "2026-12-02T20:08:24.504600+00:00"
+    },
+    {
+      "stage": "edit-sentence-11-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17320.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1353.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003368,
+      "created_at": "2026-12-02T20:08:36.416077+00:00"
+    },
+    {
+      "stage": "edit-sentence-11-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17383.0,
+      "cached_input_units": 9552.0,
+      "output_units": 1634.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003718,
+      "created_at": "2026-12-02T20:08:50.991551+00:00"
+    },
+    {
+      "stage": "edit-sentence-12-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17311.0,
+      "cached_input_units": 9552.0,
+      "output_units": 316.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002122,
+      "created_at": "2026-12-02T20:08:54.497388+00:00"
+    },
+    {
+      "stage": "edit-sentence-13-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17349.0,
+      "cached_input_units": 9552.0,
+      "output_units": 417.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002251,
+      "created_at": "2026-12-02T20:08:58.869462+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 22007.0,
+      "cached_input_units": 0.0,
+      "output_units": 501.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005003,
+      "created_at": "2026-12-02T20:09:10.872947+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 22282.0,
+      "cached_input_units": 9363.0,
+      "output_units": 2253.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005475,
+      "created_at": "2026-12-02T20:16:06.339762+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 22005.0,
+      "cached_input_units": 9363.0,
+      "output_units": 682.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003534,
+      "created_at": "2026-12-02T20:17:36.210355+00:00"
     }
   ],
-  "recorded_at": "2026-12-02T14:53:15.570404+00:00"
+  "recorded_at": "2026-12-02T21:51:31.948934+00:00"
 }
