@@ -317,27 +317,10 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
         learned = lessons.for_editor(lessons.load())         # owner 2026-11-25: the doctor's fixes, learned
         print(json.dumps({"status": "edit_lessons", "count": len(learned)}))
         rules = editor.instructions(fmt, looks, learned, studio=studio)
-        cfg = json.loads((ROOT / "config" / "edit-engine.json").read_text(encoding="utf-8"))
-        if cfg.get("storyboard", "per_sentence") == "per_sentence":
-            # owner 2026-12-02: the plan from the whole script, then every sentence written on its own and checked
-            from . import sentence_board
-
-            def ask(ins, body, schema, tokens, stage):
-                usage = Usage(input_tokens=(len(ins) + len(body)) // 3 + 500, output_tokens=tokens)
-                _allow_repair(production, spec, text_model, usage)
-                production._reserve(spec, text_model, usage)
-                out = text.generate_json(ins, body, schema, max_output_tokens=tokens)
-                production._record_text(production_id, stage, out)
-                return out.value
-
-            value = sentence_board.write(ask, content, rules, beat_lines, fmt, looks, sources, capture_dir,
-                                         log=lambda x: print(json.dumps(x)))
-        else:
-            production._reserve(spec, text_model, Usage(input_tokens=len(content) // 3 + 3000, output_tokens=out_tokens))
-            output = text.generate_json(rules, content, editor.EDIT_SCHEMA, max_output_tokens=out_tokens)
-            production._record_text(production_id, "edit-plan", output)
-            value = output.value
-        raw_path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+        production._reserve(spec, text_model, Usage(input_tokens=len(content) // 3 + 3000, output_tokens=out_tokens))
+        output = text.generate_json(rules, content, editor.EDIT_SCHEMA, max_output_tokens=out_tokens)
+        production._record_text(production_id, "edit-plan", output)
+        raw_path.write_text(json.dumps(output.value, indent=2) + "\n", encoding="utf-8")
 
     production.runner.run(production_id, "edit-plan-v3-studio" if studio else "edit-plan-v2", plan_stage)
     raw = json.loads(raw_path.read_text(encoding="utf-8"))

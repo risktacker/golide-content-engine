@@ -29,7 +29,7 @@ on:
         required: false
         default: ""
       new_storyboard:
-        description: "The engine writes the storyboard again, sentence by sentence (same words and voice)"
+        description: "The engine writes the storyboard again (same words and voice)"
         required: false
         type: boolean
         default: false
