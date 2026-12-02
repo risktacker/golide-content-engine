@@ -67,6 +67,10 @@ def waiting_for_voice(spec: dict, root: str | Path = ".") -> bool:
     from .owner_changes import replace_pending
     if replace_pending(spec, work):
         return False   # 2026-11-10: the owner pasted a video to model; a new script is due
+    stamp = str((spec.get("new_topic") or {}).get("requested_at") or "")
+    done = work / "new-topic-done.txt"
+    if stamp and not (done.exists() and done.read_text(encoding="utf-8").strip() == stamp):
+        return False   # 2026-12-02: "Another topic": the old script is thrown away and a new one is due
     return (work / "script.txt").exists()
 
 

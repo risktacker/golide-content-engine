@@ -64,3 +64,14 @@ def test_find_a_topic_means_another_topic(tmp_path):
     picks = [{"url": "https://www.youtube.com/watch?v=aaaaaaaaaaa", "title": "Spotify Wrapped is here"},
              {"url": "https://www.youtube.com/watch?v=bbbbbbbbbbb", "title": "Claude Code full tutorial"}]
     assert choose(picks, set())["title"] == "Claude Code full tutorial"
+
+
+def test_another_topic_is_not_waiting_for_the_voice(tmp_path):
+    from golide_engine.orchestration.queue import waiting_for_voice
+    work = tmp_path / "productions" / "p"
+    work.mkdir(parents=True)
+    (work / "script.txt").write_text("old script")
+    spec = {"id": "p", "new_topic": {"requested_at": "t1"}}
+    assert not waiting_for_voice(spec, tmp_path)
+    (work / "new-topic-done.txt").write_text("t1\n")
+    assert waiting_for_voice(spec, tmp_path)
