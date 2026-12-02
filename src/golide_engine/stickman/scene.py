@@ -17,7 +17,8 @@ from typing import Any
 from . import longform
 
 # shot kinds a single beat can use (owner 2026-11-17: no text cards; real people are real photos, not puppets)
-KINDS = ("wide", "closeup", "walk", "crowd", "table", "versus", "icon", "map", "counter", "chart")
+# 2026-12-02: skyline too (the kit's establishing shot for a place or a time jump: "It's the year 2040")
+KINDS = ("wide", "closeup", "walk", "crowd", "table", "versus", "icon", "map", "counter", "chart", "skyline")
 DROP = ("s", "lower_third", "polaroid", "talk", "whip")
 
 
@@ -91,22 +92,23 @@ def problems(project: Path) -> list[str]:
 
 def make(text: str, words: list[dict[str, Any]], duration: float, doc: dict[str, Any], project: Path,
          res: str | None = None) -> dict[str, Any] | None:
-    """Prepare, check and render one puppet shot. Returns {video, size} or None (the caller's stand-in shows)."""
+    """Prepare, check and render one puppet shot. Returns {video, size}, or {failed: the reason} (2026-12-02: the
+    reason goes back to the storyboard repair)."""
     try:
         prepare(project, text, words, duration, doc)
-    except (ValueError, RuntimeError) as error:
+    except (ValueError, RuntimeError, KeyError, TypeError) as error:
         print(json.dumps({"status": "puppet_unusable", "why": str(error)[:300]}))
-        return None
+        return {"failed": f"the shot cannot be read: {str(error)[:300]}"}
     found = problems(project)
     print(json.dumps({"status": "puppet_check", "ok": not found, "problems": found[:4]}))
     if found:
-        return None
+        return {"failed": "the kit's check: " + "; ".join(str(x)[-300:] for x in found[:3])}
     try:
         longform.kit("render", project, *(["--res", res] if res else []), timeout=1800)
     except RuntimeError as error:
         print(json.dumps({"status": "puppet_render_failed", "why": str(error)[-300:]}))
-        return None
+        return {"failed": f"the render failed: {str(error)[-300:]}"}
     video = project / "work" / "video.mp4"
     if not video.exists():
-        return None
+        return {"failed": "the render made no video"}
     return {"video": str(video), "size": [1280, 720] if res == "720" else [1920, 1080]}

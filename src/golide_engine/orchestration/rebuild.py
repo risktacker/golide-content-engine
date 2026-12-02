@@ -37,6 +37,7 @@ PREVIEW_HOURS = 48
 # New pictures and a thumbnail cost about $0.60 on a long video (22 Oct: 38 pictures at
 # ~$0.015, thumbnail $0.04); the job's budget is raised by this much so it is not paused.
 REBUILD_ART_USD = 0.8
+REPAIR_USD = 1.0           # storyboard repairs on a re-cut (edit/board_check.py), only spent when a row is broken
 STUDIO_PLAN_USD = 0.5      # the studio storyboard: one editor call with the picture plan (estimate, capped)
 
 
@@ -111,6 +112,15 @@ class Rebuild:
         if not plan_path.exists() and not edit_plan.exists():
             raise RebuildError("no scene plan or edit plan saved; this video cannot be rebuilt without paying again")
 
+        # owner 2026-12-02 ("the storyboard isn't broken... edit the storyboard yourself"): a corrected storyboard for this
+        # video (same sentences) replaces the saved one; the re-cut checks and makes it like any other
+        override = os.environ.get("GOLIDE_EDIT_PLAN", "").strip()
+        if override:
+            fixed = json.loads((self.root / override).read_text(encoding="utf-8"))
+            if not isinstance(fixed, dict) or not isinstance(fixed.get("scenes"), list) or not fixed["scenes"]:
+                raise RebuildError(f"{override} is not a storyboard (plan and scenes)")
+            edit_plan.parent.mkdir(parents=True, exist_ok=True)
+            edit_plan.write_text(json.dumps(fixed, indent=2) + "\n", encoding="utf-8")
         redo = list(REDO_EDIT if edit_plan.exists() else REDO_ALWAYS)
         for name in ("doctor.json",):
             (self.work / "edit" / name).unlink(missing_ok=True)
@@ -138,6 +148,8 @@ class Rebuild:
         self.database.initialize()
         if new_art:
             self._fund_new_art()
+        if edit_plan.exists():
+            self._fund_new_art(REPAIR_USD)      # owner 2026-12-02: a storyboard repair is never stopped by the allowance
         if os.environ.get("GOLIDE_LIVE_STUDIO") == "1":
             # owner 2026-11-26: a living-studio re-cut gets its own storyboard (the studio's columns): one editor call
             self._fund_new_art(STUDIO_PLAN_USD)

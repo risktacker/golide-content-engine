@@ -296,8 +296,10 @@ Scene types (fill only the fields the type uses; null or [] for the rest):
 - words: NEVER (owner 2026-11-17: no text blocks; a words scene is dropped and the picture before holds). Text
   appears only where it IS the content: a real quote (quote), a prompt the viewer copies (prompt), the key number
   (stat). Every other beat is a picture.
-- studio: Goli at his desk, his screen shows screen_words (max 5 words) with a punch word. Use it for the opening hook,
-  a reaction, a question to the viewer and the payoff; at most 1 beat in 5. poses: 1 to 2, each on a word spoken in
+- studio: Goli at his desk, his screen shows screen_words (max 5 words) with a punch word. Use it for a reaction, a
+  question to the viewer and the payoff; at most 1 beat in 5. NEVER the hook (owner 2026-12-02, "engagement is the
+  hook"): the first sentences (the first 8 seconds) are each a moving picture of what is said (a real photo or page of
+  the thing named, a 3D object, a recipe scene, puppets), the strongest pictures of the video. poses: 1 to 2, each on a word spoken in
   that beat (talk, explain, point, point_up, point_left, shock, think, thumbs_up, shrug, wave).
 - chapter: the first beat of a chapter (marked CHAPTER START): label = the chapter title.
 - follow: the beat marked FOLLOW: label = the reason, max 6 words.
@@ -328,7 +330,8 @@ def _looks_text(allowed: list[str], paid: dict[str, int], puppets: bool) -> str:
     rain, bridge, car, truck, bus, plane, ship, pole, turbine, solar, tower_mast, person, crowd, battery, dam
     (extras may also be road, river, train). Code lays them out. A thing the pieces do not have is
     {"kind": "custom", "name", "note", "build": PARTS} (also allowed in extras), never left out.
-  PARTS = ANY object written as named parts, one string each, in the 3D part format: "name: box|cyl|sphere|cone x y z
+  PARTS = ANY object written as named parts: a JSON LIST of strings, ONE PART PER STRING (never one string joined
+    with ";"), in the 3D part format: "name: box|cyl|sphere|cone x y z
     w d h [rx90] [ry0] [rz45] [gold]" (z up, z = the part's base, any units; parts with the same name are one part).
     Build the REAL object the script names, its real proportions (from the research when it gives sizes) and its real
     parts. DETAIL: 15 to 40 parts for the object the scene is about (fewer only for a truly simple thing). Break every
@@ -352,7 +355,7 @@ def _looks_text(allowed: list[str], paid: dict[str, int], puppets: bool) -> str:
   glasses true and a laptop prop, its label the agent's job (1-3 words). In a long video use them about once every 30 s
   (never two in a row); in a Short 1-2. puppet = a JSON string {"cast": {...}, "shot": {...}}
   in the ReachMora story format below: ONE shot of kind wide, closeup, walk, crowd, table, versus, icon, map,
-  counter or chart; cast = 1-3 original characters (distinct hair and outfit colours); "at" cues are words of this
+  counter, chart or skyline (a city at night with a tag: a place or a time jump); cast = 1-3 original characters (distinct hair and outfit colours); "at" cues are words of this
   beat; at most 2 labels of 1-3 words; no talk, no title, no lower_third, no polaroid. A real person the words name
   is a photo scene, never a puppet. ALSO set metaphor (+ its fields) as the stand-in if the shot cannot be drawn.""")
     if puppets:
@@ -693,7 +696,8 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
     n = len(lines)
     notes: list[str] = []
     used_pics: set[str] = set()
-    scenes = sorted((dict(s) for s in raw.get("scenes") or []), key=lambda s: int(s.get("first_line", 0)))
+    # 2026-12-02: each scene remembers its storyboard row, so a block that cannot be made is sent back by row
+    scenes = sorted((dict(s, _row=i) for i, s in enumerate(raw.get("scenes") or [])), key=lambda s: int(s.get("first_line", 0)))
     fixed: list[dict] = []
     nxt = 0
     for s in scenes:
@@ -869,7 +873,7 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
                 "said": " ".join(str(w.text) for w in _spoken(lines, t0, t1)),
                 "lead": " ".join(str(s.get("label") or s.get("screen_words") or "").split()[:5])}})
         elif kind == "puppets" and "puppets" in looks["free"] and s.get("puppet") \
-                and not (out and out[-1]["type"] == "puppet_clip"):
+                and _kept_in_row(out, "puppet_clip", k, notes):
             try:
                 doc = json.loads(s["puppet"])
             except (TypeError, ValueError):
@@ -877,7 +881,7 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
             fallback = _metaphor_data(s, lines, t0, t1, dur) if s.get("metaphor") in METAPHORS else None
             if isinstance(doc, dict):
                 spoken = [w for l in lines for w in (getattr(l, "words", None) or []) if t0 - 0.01 <= float(w.start) < t1]
-                out.append({"type": "puppet_clip", "start": t0, "duration": dur, "in": "rise", "data": {
+                out.append({"type": "puppet_clip", "start": t0, "duration": dur, "in": "rise", "_row": s.get("_row"), "data": {
                     "doc": doc, "text": " ".join(w.text for w in spoken) or " ".join(l.text for l in lines[s["first_line"]:s["last_line"] + 1]),
                     "words": [{"text": w.text, "t": round(float(w.start) - t0, 2)} for w in spoken], "fallback": fallback}})
             elif fallback:
@@ -908,7 +912,7 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
                     fill = None
             if isinstance(fill, dict) and isinstance(fill.get("stops"), list):
                 fill = dict(fill, stops=_stops_as_said(fill["stops"], words))
-            out.append({"type": "recipe_clip", "start": t0, "duration": dur, "in": "rise", "data": {
+            out.append({"type": "recipe_clip", "start": t0, "duration": dur, "in": "rise", "_row": s.get("_row"), "data": {
                 "recipe": s["recipe"], "brief": str(s.get("recipe_brief") or "")[:600], "words": words,
                 "fill": fill if isinstance(fill, dict) else None, "fallback": fallback}})
         elif kind == "metaphor" and s.get("metaphor") in METAPHORS and _kept_in_row(out, "metaphor", k, notes):
@@ -916,8 +920,12 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
             # takes a kind not shown yet that fits what it holds (two sides, or a list)
             if s["metaphor"] in used_metaphors:
                 was = s["metaphor"]
-                s = dict(s, metaphor=_fresh_metaphor(s, used_metaphors))
+                s = dict(s, metaphor=_fresh_metaphor(s, used_metaphors, lines, t0, t1))
                 notes.append(f"scene {k}: {was} shown before in this video: shown as {s['metaphor']}")
+            if s["metaphor"] == "unlock" and not _unlock_fits(s, lines, t0, t1):
+                # owner 2026-12-02 ("universal income... a lock pad, like serious"): a padlock only for locks and access
+                s = dict(s, metaphor=_fresh_metaphor(s, used_metaphors | {"unlock"}, lines, t0, t1))
+                notes.append(f"scene {k}: unlock (a padlock) does not fit the words: shown as {s['metaphor']}")
             used_metaphors.add(s["metaphor"])
             land = _word_time(lines, s.get("punch") or "", t0, t1)
             items = [str(x) for x in (s.get("items") or [])][:5]
@@ -1041,6 +1049,7 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
         out = one_goli(_cap_cards(out, lines, cues, notes, fmt))      # a page moved to the TV keeps the hold limit too
         out = _fill_gaps_with_studio(out, lines, cues, notes, duration)
     return {"format": fmt, "duration": duration, "scenes": out, "notes": notes, "captions": captions(lines, fmt),
+            "rows": [s.get("_row") for s in fixed],
             "plan": raw.get("plan") or [], "plan_misses": misses,
             "look": look if look in LOOKS3D else "glass",
             "chapters": [{"title": f"{getattr(m, 'number', '')} · {getattr(m, 'title', '')}".strip(" ·"),
@@ -1769,6 +1778,45 @@ def _studio(start: float, end: float, cues: list[dict] | None, card: dict | None
         "words": _card_words(card), "punch": ""}}
 
 
+def stand_in(sc: dict, lines, sources: list[dict], capture_dir, cues: list[dict] | None, used: set[str] | None = None,
+             look: str = "glass") -> dict:
+    """The picture a block that could not be made after its repairs takes (owner 2026-12-02: the fallback must never
+    fail, and never be an empty stage). In order: the block's own stand-in (its 3D object or metaphor); a real page or
+    photo that names what is said (not shown yet); our 3D model of a thing the words name; Goli in the studio with the
+    line's words on the TV. Never removed, so the Goli beside it always has a picture above him."""
+    from .compose import hero_for
+    start, dur = float(sc["start"]), float(sc["duration"])
+    end = start + dur
+    fb = (sc.get("data") or {}).get("fallback")
+    if sc["type"] == "recipe_clip" and fb:
+        return dict(sc, type="object3d", data=dict(fb, look=look), _stand_in="object3d")
+    if sc["type"] == "puppet_clip" and fb:
+        return dict(sc, type="metaphor", data=fb, _stand_in="metaphor")
+    said = " ".join(str(w.text) for w in _spoken(lines, start - 0.1, end + 0.1)) if lines is not None else ""
+    used = used if used is not None else set()
+    src = _page_for(said, sources, capture_dir)
+    if src is not None:
+        page = sources[src]
+        for key in ("photo", "top"):
+            name = page.get(key)
+            if name and Path(str(capture_dir), name).exists() and name not in used and _real_picture(Path(str(capture_dir), name)):
+                used.add(name)
+                kind = "photo" if key == "photo" else "browser_shot"
+                data = {"image": Path(str(capture_dir), name), "url": page.get("url", "")}
+                if kind == "browser_shot":
+                    data.update(edge="glass", page_width=1440, highlights=[], headline=page.get("headline"))
+                return {"type": kind, "start": start, "duration": dur, "in": "rise", "data": data, "_stand_in": kind}
+    hero = hero_for({"object": said})
+    if hero and hero != "padlock":
+        return {"type": "object3d", "start": start, "duration": dur, "in": "rise", "_stand_in": "object3d", "data": {
+            "object": hero, "move": "own", "parts": [], "colors": [], "at": round(max(0.5, min(dur - 1.6, 0.8)), 3),
+            "said": said, "lead": "", "look": look}}
+    host = _studio(start, end, cues)
+    host["data"]["words"] = _screen_words(said, lines, start, end) if lines is not None else []
+    host["_stand_in"] = "studio"
+    return host
+
+
 # 2026-11-19 (owner review of the China EV video: "The factory advantage" and "40%" held ~9 s): a card shows for
 # its read and Goli takes the rest of the beat
 CARD_MAX = {"chapter_card": 2.0, "stat_counter": 3.0}
@@ -2125,13 +2173,24 @@ def _transitions(scenes: list[dict], lines) -> None:
         sc["in"] = how
         used.append(how)
 
-def _fresh_metaphor(s: dict, used: set[str]) -> str:
+def _unlock_fits(s: dict, lines=None, t0: float = 0.0, t1: float = 0.0) -> bool:
+    """Unlock draws a padlock: only for words about locks, access, passwords or security (owner 2026-12-02)."""
+    from .board_check import UNLOCK_WORDS
+    said = " ".join(str(w.text) for w in _spoken(lines, t0, t1)) if lines is not None else ""
+    words = set(re.findall(r"[a-z']+", f"{said} {s.get('label') or ''} {s.get('punch') or ''}".lower()))
+    return bool(words & set(UNLOCK_WORDS))
+
+
+def _fresh_metaphor(s: dict, used: set[str], lines=None, t0: float = 0.0, t1: float = 0.0) -> str:
     """A metaphor kind not used yet in this video that fits the row: a list (2+ items) takes stack/cycle/iceberg, two
-    sides take scales/transform/unlock/funnel/gauge/magnify. When every fitting kind is used, the least jarring one
-    (transform) is reused."""
+    sides take scales/transform, a level takes gauge, a hidden truth magnify. Unlock (a padlock) only when the words
+    are about locks or access. When every fitting kind is used, the least jarring one (transform) is reused."""
     items = [x for x in (s.get("items") or []) if x]
+    sides = bool(s.get("left") and s.get("right"))
     order = (("stack", "cycle", "iceberg", "funnel") if len(items) >= 2 else ()) + \
-        ("transform", "unlock", "funnel", "gauge", "magnify", "scales", "iceberg")
+        (("transform", "scales") if sides else ()) + \
+        (("gauge",) if isinstance(s.get("value"), (int, float)) else ()) + \
+        (("unlock",) if _unlock_fits(s, lines, t0, t1) else ()) + ("magnify", "transform")
     for kind in order:
         if kind not in used and kind in METAPHORS:
             return kind

@@ -172,7 +172,31 @@ def examine(edit: dict[str, Any], video: Path | None, lines, sources: list[dict]
                 if not (subject and subject <= _words(said)):
                     found.append({"scene": i, "kind": "repeat", "why": f"looks the same as scene {twin}"})
             seen[i] = h
+    found += empty_stage(edit)
     return found
+
+
+def empty_stage(edit: dict[str, Any]) -> list[dict[str, Any]]:
+    """Owner 2026-12-02 (the AI Utopia Short opened on Goli alone under a black frame): every moment needs a picture.
+    Goli beside the proof (a Short's standing Goli, the corner) is not a picture: where nothing else covers the time,
+    the stage is empty. Each such span (0.5 s or more) is a finding with its time."""
+    scenes = edit["scenes"]
+    cover = []
+    for sc in scenes:
+        d = sc.get("data") or {}
+        if sc["type"] == "host" and d.get("place") in ("side", "corner", "lower", "beside") and not d.get("subscribe"):
+            continue
+        cover.append((float(sc["start"]), float(sc["start"]) + float(sc["duration"])))
+    end = float(edit.get("duration") or max((float(s["start"]) + float(s["duration"]) for s in scenes), default=0))
+    gaps, t = [], 0.0
+    for a, b in sorted(cover):
+        if a - t >= 0.5:
+            gaps.append((t, a))
+        t = max(t, b)
+    if end - t >= 0.5:
+        gaps.append((t, end))
+    return [{"scene": -1, "kind": "empty", "gap": [round(a, 3), round(b, 3)],
+             "why": f"Goli on an empty stage {a:.1f}-{b:.1f} s"} for a, b in gaps]
 
 
 def treat(edit: dict[str, Any], found: list[dict[str, Any]], lines, cues: list[dict], sources: list[dict],
@@ -185,9 +209,22 @@ def treat(edit: dict[str, Any], found: list[dict[str, Any]], lines, cues: list[d
     out = list(scenes)
     once: dict[int, dict] = {}                         # one fix per scene (several findings, one cure)
     for f in found:
+        if f.get("gap"):
+            continue
         if f["kind"] == "long_card" or f["scene"] not in once:
             once.setdefault(f["scene"] if f["kind"] != "long_card" else -1 - f["scene"], f)
-    for f in sorted(once.values(), key=lambda f: -f["scene"]):
+    for f in found:
+        if f.get("gap"):
+            # an empty stage gets a picture of what is said there (editor.stand_in: a real page or photo, our 3D of a
+            # thing named, else Goli in the studio with the line's words)
+            from .editor import stand_in
+            a, b = f["gap"]
+            rep = stand_in({"type": "gap", "start": a, "duration": b - a, "data": {}}, lines, sources, capture_dir, cues,
+                           {_picture_of(s) for s in out if _picture_of(s)}, edit.get("look", "glass"))
+            rep["data"]["doctor"] = "empty"
+            out.append(rep)
+            notes.append(f"doctor: empty stage {a:.1f}-{b:.1f}s -> {rep.get('_stand_in', rep['type'])}")
+    for f in sorted([f for f in once.values() if not f.get("gap")], key=lambda f: -f["scene"]):
         sc = scenes[f["scene"]]
         if f["kind"] == "long_card":
             continue                                    # trimmed together below
@@ -217,7 +254,8 @@ def treat(edit: dict[str, Any], found: list[dict[str, Any]], lines, cues: list[d
             for s in fresh:
                 if _picture_of(s) and Path(_picture_of(s)).name in taken | bad:
                     s["data"].pop("screen", None)
-    edit["scenes"] = sorted(out, key=lambda s: (s["start"], s["type"] == "host"))
+    from .editor import one_goli
+    edit["scenes"] = one_goli(sorted(out, key=lambda s: (s["start"], s["type"] == "host")))
     return notes
 
 
