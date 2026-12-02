@@ -90,11 +90,12 @@ jobs:
           restore-keys: |
             golide-production-checkpoint-
       - uses: actions/setup-python@v5
-      - uses: denoland/setup-deno@v2   # yt-dlp reads YouTube's player with a JS runtime (model_frames)
-        with: { deno-version: v2.x }
         if: steps.automation.outputs.enabled == 'true'
         with:
           python-version: "3.12"
+      - uses: denoland/setup-deno@v2   # yt-dlp reads YouTube's player with a JS runtime (model_frames)
+        if: steps.automation.outputs.enabled == 'true'
+        with: { deno-version: v2.x }
       - name: Keep the system packages (Ubuntu mirrors went down 2026-11-11 and held the Short)
         if: steps.automation.outputs.enabled == 'true'
         uses: actions/cache@v4
