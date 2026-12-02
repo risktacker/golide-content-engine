@@ -17,3 +17,11 @@ jobs:
           from golide_engine.providers.openai_media import OpenAICaptionProvider
           out = OpenAICaptionProvider().transcribe_words(Path('/tmp/s.wav'))
           print('WORDS', len(out.value), out.value[:6])"
+      - name: Anthropic answers (ANTHROPIC_CHECK)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python3 -c "
+          from golide_engine.providers.anthropic_text import AnthropicTextProvider
+          out = AnthropicTextProvider('claude-haiku-5-5').run('Answer in three words.', 'Name the colour of the sky.', max_output_tokens=200)
+          print('ANTHROPIC_OK', repr(str(out.value)[:80]))"
