@@ -14,12 +14,15 @@ jobs:
         with: { lfs: true }
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
-      - run: |
+      - env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
           sudo apt-get install -y -qq libcairo2 >/dev/null || true
-          python -m pip install -q bpy==5.3.0 pillow cairosvg playwright
+          python -m pip install -q bpy==5.3.0 pillow cairosvg playwright openai
           python -m pip install -q -e . || true
           python -m playwright install --with-deps chromium >/dev/null
-          python tools/thumb3d_preview.py thumb3d-out ${{ inputs.only }}
+          python tools/thumb_pipeline_preview.py thumb3d-out ${{ inputs.only }}
       - if: always()
         run: |
           cd thumb3d-out && git init -q && git checkout -q -b review-sheets && git add -A

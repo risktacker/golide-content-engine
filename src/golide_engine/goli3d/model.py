@@ -432,6 +432,16 @@ EXPR = {
     "sleepy":       dict(brow=(-0.02, 0.02, 0), up=0.05, tilt=-0.25, low=-0.7, ps=1.0, gaze=(0, -0.3), mouth=("O", 0.4)),
     "hungry":       dict(brow=(0.05, 0.03, 0.03), up=1.0, tilt=0, low=-0.6, ps=1.25, gaze=(0.35, 0.5), sparkle=True, mouth=("tongue", 1.3)),
     "in_love":      dict(brow=(0.04, 0.03, 0.03), up=0.9, tilt=0, low=-0.5, ps=1.35, gaze=(0, 0.05), sparkle=True, mouth=("smile", 1.1), extras=["blush", "hearts"]),
+    # owner 2026-12-02 ("act like the way we humans react, not like a cartoon"): thumbnail reactions with no props,
+    # no blush or drops, the eyes and cheeks doing the work the way a person's do
+    "h_smile":      dict(brow=(0.02, 0.005, 0.02), up=0.82, tilt=0, low=-0.2, ps=1.0, gaze=(0, 0), mouth=("smile", 1.15)),
+    "h_confident":  dict(brow=(0.0, -0.01, 0.01), brow_r=(0.035, 0.0, 0.02), up=0.7, tilt=0, low=-0.3, ps=1.0, gaze=(0, 0), mouth=("grin", 1.0)),
+    "h_impressed":  dict(brow=(0.06, 0.015, 0.035), up=1.0, tilt=0, low=-0.85, ps=0.92, gaze=(0, 0), mouth=("O", 0.55)),
+    "h_shocked":    dict(brow=(0.09, 0.025, 0.04), up=1.0, tilt=0, low=-1, ps=0.66, gaze=(0, 0), mouth=("O", 1.1)),
+    "h_skeptical":  dict(brow=(-0.02, -0.03, 0), brow_r=(0.06, 0.0, 0.03), up=0.62, tilt=0, low=-0.6, ps=0.95, gaze=(0, 0), mouth=("smirk", 0.0)),
+    "h_focused":    dict(brow=(-0.01, -0.03, 0), up=0.62, tilt=0.15, low=-0.5, ps=0.95, gaze=(0, 0), mouth=("press", 0.0)),
+    "h_concerned":  dict(brow=(0.03, 0.06, 0), up=0.86, tilt=-0.1, low=-0.8, ps=0.9, gaze=(0, 0), mouth=("wavy", 0.0)),
+    "h_excited":    dict(brow=(0.05, 0.015, 0.03), up=0.9, tilt=0, low=-0.3, ps=1.05, gaze=(0, 0), mouth=("grin", 1.35)),
     "savage":       dict(brow=(-0.01, -0.04, 0), brow_r=(0.03, -0.02, 0.02), up=0.4, tilt=0.3, low=-0.55, ps=0.9, gaze=(-0.2, 0), mouth=("gritted", 0.7), props=["pen"]),
 }
 
@@ -876,6 +886,8 @@ def build_pen():
 # ------------------------------------------------------------------ assemble
 e = SPEC.get("expr", "neutral")
 e = dict(EXPR[e]) if isinstance(e, str) else e
+if SPEC.get("gaze"):                      # where he looks: the camera, or the thing he holds (a person's glance)
+    e["gaze"] = tuple(SPEC["gaze"])
 hair = SPEC.get("hair", "classic")
 
 def tag(part):
