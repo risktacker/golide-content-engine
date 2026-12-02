@@ -54,11 +54,11 @@ SPECS = [
                                   fg="#ecffec", glow="rgba(120,255,120,.8)")},
                   {"kind": "app", "logo": "deepseek", "x": 300, "y": 380, "size": 240, "rot": -4,
                    "bg": "linear-gradient(145deg,#ffffff,#e9eef8)", "fg": "#4d6bfe", "glow": "rgba(60,140,255,.9)"}],
-        "goli": {"pose": "shock", "expression": "astonished", "x": 640, "bottom": 745, "h": 430, "upper": .7},
-        "words": [{"text": "CLAUDE CODE", "x": 790, "y": 150, "size": 84, "color": "#f2f2f2", "fit": 470},
-                  {"text": "CLONED", "x": 760, "y": 245, "size": 170, "color": "#8dff2e", "glow": "rgba(140,255,40,.7)",
-                   "fit": 500},
-                  {"text": "FREE", "x": 850, "y": 440, "size": 130, "color": "#0b0b0b", "box": "#8dff2e", "fit": 400}],
+        "goli": {"pose": "shock", "expression": "astonished", "x": 610, "bottom": 750, "h": 400, "upper": .7},
+        "words": [{"text": "CLAUDE CODE", "x": 850, "y": 120, "size": 74, "color": "#f2f2f2", "fit": 400},
+                  {"text": "CLONED", "x": 830, "y": 205, "size": 140, "color": "#8dff2e", "glow": "rgba(140,255,40,.7)",
+                   "fit": 420},
+                  {"text": "FREE", "x": 900, "y": 390, "size": 120, "color": "#0b0b0b", "box": "#8dff2e", "fit": 330}],
     }),
 ]
 
