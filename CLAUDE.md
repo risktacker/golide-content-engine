@@ -84,6 +84,14 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   `edit/doctor.py`, stage doctor-v1 after the render. Reads the finished video every 0.5 s against the script: black or
   empty blocks, repeated pictures, pictures off the words, cards held too long. Free fixes (next real matching picture,
   else Goli in the studio with the line's words), re-render, read again; 2 rounds, then the studio block. Never blocks.
+- THE STORYBOARD SENTENCE BY SENTENCE (owner 2026-12-02: "the core is one... each statement per full stop is sent for
+  storyboard... then everything is put together. That way it never misses"): `edit/sentence_board.py`. One call reads
+  the whole script and writes only the picture plan (one row per sentence); then EVERY SENTENCE IS ITS OWN CALL (its
+  words, its plan row, the pages, what the sentences before used, only its scenes), checked at once and written again
+  with the exact reasons until it passes (3 tries); then the sentences are put together. The 2026-11-24/25 versions
+  split the script but still wrote every sentence in ONE call: that was the cause of the broken storyboards.
+  `edit-engine.json` storyboard: "per_sentence" | "whole". A re-cut can ask for a new storyboard (`rebuild-video.yml`
+  new_storyboard).
 - The storyboard check (owner 2026-12-02, the AI Utopia Short opened on Goli under a black frame and showed a padlock for
   universal income: "the fallback shouldn't even happen, it's a backup, not the plan"; "I don't care about the cost, I
   need quality"): `edit/board_check.py`. Before drawing, every storyboard row is checked against its block (a recipe's
