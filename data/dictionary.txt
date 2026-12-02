@@ -60,3 +60,4 @@ jcode  # seen in your recording and the research sources
 jehuang  # seen in the research sources
 intro  # seen in your recording
 stickman  # seen in your recording
+ikigai  # seen in your recording

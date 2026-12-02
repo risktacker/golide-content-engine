@@ -1,0 +1,285 @@
+{
+  "id": "golide-short-2026-12-02",
+  "studio_managed": true,
+  "format": "short",
+  "title": "AI Utopia 2040: Free Money, No Jobs, and One Big Story",
+  "brief": "Explain the Recap as a year-long data pipeline: eligible watch-history events are collected, grouped into interests, creators, daily viewing patterns, podcasts and Shorts, then turned into a shareable story. The video follows the same future-society structure as the breakout: first show the appealing personalized result, then reveal the hidden system and its limitation. Viewers learn that the cards summarize behavior rather than read their minds. YouTube says Recap is generated from watch history and can use up to thirteen interactive cards.",
+  "demand_query": "AI tech news everyone is talking about this week",
+  "demand_validation_required": true,
+  "budget_class": "scheduled",
+  "purpose": "channel-automation",
+  "generate_at": "2026-12-01T22:00:00Z",
+  "max_cost_usd": 6,
+  "production_authorized": true,
+  "output_destination": "render-and-upload",
+  "owner_voice_required": true,
+  "link_wait": true,
+  "concept": {
+    "family": "technology-software-business",
+    "promise": "A high-interest current niche topic explained with authoritative evidence and a useful GOLIDE angle",
+    "scores": {
+      "scroll_stop": 9,
+      "visual_payoff": 9,
+      "curiosity_gap": 9,
+      "retention_design": 9,
+      "broad_relevance": 8,
+      "evidence_strength": 8,
+      "novelty": 8,
+      "replay_or_loop": 8,
+      "revenue_fit": 6
+    }
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-shorts-mon-wed-fri"
+  },
+  "music": {
+    "mood": "curious-tension"
+  },
+  "avatar_reference_images": [],
+  "release": {
+    "approved": true,
+    "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+    "scheduled_at": "2026-12-02T11:00:00Z"
+  },
+  "_studio_job_id": "golide-short-2026-12-02",
+  "research_now": true,
+  "video_style": "goli",
+  "modelled_on": {
+    "modelled": true,
+    "url": "https://www.youtube.com/watch?v=8kuZmLS06JA",
+    "title": "AI Utopia 2040: Free Money, No Jobs, and One Big Problem",
+    "channel": "Afterhour Theory",
+    "views": 349806,
+    "views_per_hour": 7744.8,
+    "hours_old": 45.2,
+    "style": "goli"
+  },
+  "new_topic": {
+    "requested_at": "2026-12-02T10:40:00Z"
+  },
+  "rejected_models": [
+    "https://www.youtube.com/watch?v=0PFOp-3L1mE"
+  ],
+  "_failed_runs": 1,
+  "topic_candidates": [
+    {
+      "title": "YouTube Recap 2026 Is a Mirror Made From Your Watch History",
+      "query": "YouTube Recap 2026 how watch history personalization works privacy",
+      "brief": "Explain how YouTube turns months of watching into cards about a person\u2019s interests, daily rhythm, favorite creators, podcasts and Shorts. The viewer learns that the recap is not magic: it is a personalized data summary built from eligible watch-history events, then presented as a story people can share. The video should also explain what the recap does not include, such as Incognito viewing, YouTube TV and likes or comments.",
+      "evidence_summary": "YouTube says the 2026 Recap is generated from a signed-in user\u2019s watch history and includes creators, topics, music, podcasts, Shorts and viewing habits. Its help page also lists excluded activity, including Incognito viewing, YouTube TV, likes and comments. ([blog.youtube](https://blog.youtube/news-and-events/youtube-recap-2026/?utm_source=openai))",
+      "authoritative_source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+      "broke_on": "December 1, 2026, when YouTube Recap 2026 launched globally and Marques Brownlee\u2019s short about it became a breakout.",
+      "science_angle": "Behavioral data aggregation, recommendation-system inputs, pattern detection and the difference between a measured viewing history and an inferred personality.",
+      "source_breakout": 0,
+      "model_title": "YouTube Recap 2026 Explained",
+      "evidence_valid": true,
+      "platform_seed_demand": {
+        "query": "YouTube Recap 2026 how watch history personalization works privacy",
+        "score": 86.7,
+        "verdict": "pass",
+        "recent_videos": 61,
+        "median_views_per_day": 746483,
+        "top_views_per_day": 6454737.11,
+        "market_coverage": 4,
+        "title_query_overlap": 0.1111,
+        "measured_at": "2026-12-02T09:26:16.091054+00:00",
+        "signal_type": "youtube-most-popular-seed-proxy"
+      },
+      "breakout": {
+        "url": "https://www.youtube.com/watch?v=0PFOp-3L1mE",
+        "title": "YouTube Recap 2026 #YouTubePartner",
+        "channel": "Marques Brownlee",
+        "views": 255281,
+        "views_per_hour": 35365.2,
+        "breakout": 0.1,
+        "hours_old": 7.2,
+        "duration_seconds": 45,
+        "description": "I hope they do this every year #YouTubeRecap",
+        "found_by": "channel @mkbhd",
+        "news": false,
+        "score": 77.6,
+        "style": "goli"
+      },
+      "title_changes": 1,
+      "trend_pulse": {
+        "query": "YouTube Recap 2026 how watch history personalization works privacy",
+        "fresh_videos": 0,
+        "median_views_per_hour": 0,
+        "top_views_per_hour": 0,
+        "score": 15,
+        "hot": false,
+        "measured_at": "2026-12-02T09:26:16.097713+00:00"
+      }
+    },
+    {
+      "title": "What YouTube Recap 2026 Actually Knows About You",
+      "query": "YouTube Recap 2026 what data included excluded watch history",
+      "brief": "Use the viral recap as a plain-English lesson in personal data. Walk through what YouTube can reasonably summarize from viewing history\u2014topics, channels, routines and eras\u2014versus what it cannot claim to know. The story should explain why repeated viewing can reveal habits without proving someone\u2019s real-world identity, beliefs or personality, then invite viewers to compare their own recap with what they think it says about them.",
+      "evidence_summary": "YouTube\u2019s official description says Recap cards are based on a user\u2019s watch history and can show top interests, daily rhythms, creators, podcasts and multi-year changes. YouTube also states that only the user can see the full recap unless they choose to share individual cards. ([blog.youtube](https://blog.youtube/news-and-events/youtube-recap-2026/?utm_source=openai))",
+      "authoritative_source_url": "https://support.google.com/youtube/answer/16723638?hl=en",
+      "broke_on": "December 1, 2026, following the release of Marques Brownlee\u2019s high-velocity video titled \u201cYouTube Recap 2026 #YouTubePartner.\u201d",
+      "science_angle": "Privacy boundaries, statistical inference, behavioral fingerprints and how repeated digital actions become predictions or summaries.",
+      "source_breakout": 0,
+      "model_title": "YouTube Recap 2026: What It Knows",
+      "evidence_valid": true,
+      "platform_seed_demand": {
+        "query": "YouTube Recap 2026 what data included excluded watch history",
+        "score": 86.7,
+        "verdict": "pass",
+        "recent_videos": 61,
+        "median_views_per_day": 746483,
+        "top_views_per_day": 6454737.11,
+        "market_coverage": 4,
+        "title_query_overlap": 0.1111,
+        "measured_at": "2026-12-02T09:26:16.091469+00:00",
+        "signal_type": "youtube-most-popular-seed-proxy"
+      },
+      "breakout": {
+        "url": "https://www.youtube.com/watch?v=0PFOp-3L1mE",
+        "title": "YouTube Recap 2026 #YouTubePartner",
+        "channel": "Marques Brownlee",
+        "views": 255281,
+        "views_per_hour": 35365.2,
+        "breakout": 0.1,
+        "hours_old": 7.2,
+        "duration_seconds": 45,
+        "description": "I hope they do this every year #YouTubeRecap",
+        "found_by": "channel @mkbhd",
+        "news": false,
+        "score": 77.6,
+        "style": "goli"
+      },
+      "title_changes": 3,
+      "trend_pulse": {
+        "query": "YouTube Recap 2026 what data included excluded watch history",
+        "fresh_videos": 0,
+        "median_views_per_hour": 0,
+        "top_views_per_hour": 0,
+        "score": 15,
+        "hot": false,
+        "measured_at": "2026-12-02T09:26:16.367865+00:00"
+      }
+    },
+    {
+      "title": "YouTube Recap 2026: The Algorithm Behind Your Year",
+      "query": "YouTube Recap 2026 multi-year scrapbook top fan status algorithm",
+      "brief": "Break down the engineering behind the most surprising Recap features: a six-year scrapbook, daily-rhythm cards, trivia and top-fan status. Explain the likely sequence without pretending YouTube disclosed every internal algorithm: collect eligible history, group videos into topics and time patterns, compare activity over multiple years, and render the result as interactive cards. The payoff is understanding how a recommendation platform can turn scattered clicks into a narrative about a year.",
+      "evidence_summary": "YouTube says the 2026 Recap can look back up to six years, includes interactive trivia, daily rhythms and favorite topics, and can show top-fan status for viewers among a creator\u2019s top 5,000 fans or early subscribers. These are official product claims; the internal scoring method is not publicly specified. ([blog.youtube](https://blog.youtube/news-and-events/youtube-recap-2026/?utm_source=openai))",
+      "authoritative_source_url": "https://blog.google/products-and-platforms/products/youtube/youtube-recap-2026/",
+      "broke_on": "December 1, 2026, the same day the YouTube Recap launch was featured in Marques Brownlee\u2019s breakout short.",
+      "science_angle": "Clustering, time-series analysis, ranking systems, recommendation data and uncertainty when private algorithms are only partially explained.",
+      "source_breakout": 0,
+      "model_title": "YouTube Recap 2026: Algorithm Breakdown",
+      "evidence_valid": true,
+      "platform_seed_demand": {
+        "query": "YouTube Recap 2026 multi-year scrapbook top fan status algorithm",
+        "score": 86.5,
+        "verdict": "pass",
+        "recent_videos": 61,
+        "median_views_per_day": 746483,
+        "top_views_per_day": 6454737.11,
+        "market_coverage": 4,
+        "title_query_overlap": 0.1,
+        "measured_at": "2026-12-02T09:26:16.091841+00:00",
+        "signal_type": "youtube-most-popular-seed-proxy"
+      },
+      "breakout": {
+        "url": "https://www.youtube.com/watch?v=0PFOp-3L1mE",
+        "title": "YouTube Recap 2026 #YouTubePartner",
+        "channel": "Marques Brownlee",
+        "views": 255281,
+        "views_per_hour": 35365.2,
+        "breakout": 0.1,
+        "hours_old": 7.2,
+        "duration_seconds": 45,
+        "description": "I hope they do this every year #YouTubeRecap",
+        "found_by": "channel @mkbhd",
+        "news": false,
+        "score": 77.6,
+        "style": "goli"
+      },
+      "title_changes": 2,
+      "trend_pulse": {
+        "query": "YouTube Recap 2026 multi-year scrapbook top fan status algorithm",
+        "fresh_videos": 0,
+        "median_views_per_hour": 0,
+        "top_views_per_hour": 0,
+        "score": 15,
+        "hot": false,
+        "measured_at": "2026-12-02T09:26:16.562217+00:00"
+      }
+    }
+  ],
+  "model_title": "YouTube Recap 2026 Explained",
+  "source_breakout": {
+    "url": "https://www.youtube.com/watch?v=0PFOp-3L1mE",
+    "title": "YouTube Recap 2026 #YouTubePartner",
+    "channel": "Marques Brownlee",
+    "views": 255281,
+    "views_per_hour": 35365.2,
+    "breakout": 0.1,
+    "hours_old": 7.2,
+    "duration_seconds": 45,
+    "description": "I hope they do this every year #YouTubeRecap",
+    "found_by": "channel @mkbhd",
+    "news": false,
+    "score": 77.6,
+    "style": "goli"
+  },
+  "platform_demand": {
+    "query": "YouTube Recap 2026 how watch history personalization works privacy",
+    "score": 77.6,
+    "verdict": "pass",
+    "recent_videos": 1,
+    "median_views_per_day": 848764.7999999999,
+    "top_views_per_day": 848764.7999999999,
+    "market_coverage": 1,
+    "title_query_overlap": 1,
+    "measured_at": "2026-12-02T09:26:22.295386+00:00",
+    "signal_type": "youtube-breakout-v1"
+  },
+  "selected_topic_source": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+  "suggested_model": {
+    "url": "https://www.youtube.com/watch?v=0PFOp-3L1mE",
+    "title": "YouTube Recap 2026 #YouTubePartner",
+    "channel": "Marques Brownlee",
+    "views": 255281,
+    "views_per_hour": 35365.2,
+    "breakout": 0.1,
+    "hours_old": 7.2,
+    "duration_seconds": 45,
+    "description": "I hope they do this every year #YouTubeRecap",
+    "found_by": "channel @mkbhd",
+    "news": false,
+    "score": 77.6,
+    "style": "goli"
+  },
+  "voice_choice": "ai",
+  "platforms": [
+    "youtube",
+    "instagram"
+  ],
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  }
+}

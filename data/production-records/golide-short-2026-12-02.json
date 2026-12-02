@@ -1,0 +1,635 @@
+{
+  "production_id": "golide-short-2026-12-02",
+  "youtube_video_id": "tw6oezuNeAw",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "tw6oezuNeAw",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-02T14:53:15.567007+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "AI Utopia 2040: Free Money, No Jobs, and One Big Story",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-02T11:00:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-shorts-mon-wed-fri\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "It's the year 2040, and while you slept,\nyour AI doctor checked your blood and found cancer.\nBut outside your window, thousands of people are marching in the street.\nIn 2020, an AI called AlphaFold works out the shapes of proteins.\nSoon it maps around 200 million of them,\nand its creators win a Nobel Prize.\nBack in 2024,\na study backed by Sam Altman gave 1,000\npeople 1,000 dollars a month for 3 years.\nBy 2040, every citizen gets a payment like that,\nand they call it universal basic income.\nThen Elon Musk's idea goes further,\nand the basic income turns into a universal high income.\nWith that income,\nAI gives you a score for what you've given to the world,\nand it pays you based on that score.\nBut money was never the only reason people worked.\nAnd in Japan, there's a word for it, ikigai,\nyour reason to get up in the morning.\nWhen AI does everything, millions of people lose that reason.\nThe one thing it can't build for you\nis a reason to get out of bed.\nFollow us.\nThese 3D blocks are free on golidee.com, link in the description.\n",
+  "research": {
+    "summary": "YouTube Recap 2026 launched globally on December 1, 2026. It turns a user’s eligible YouTube viewing history from January through November into a personalized, shareable highlight reel with up to thirteen cards covering areas such as daily rhythm, interests, creators, podcasts, movie genres, Shorts topics, music and fandom. The clearest explanation is a data-pipeline story: recorded viewing activity becomes categorized summaries, which are presented as a narrative about the user’s year. That grouping description is an inference from YouTube’s documented inputs and outputs—not a claim about YouTube’s private algorithm. The important limitation is that Recap summarizes observed viewing behavior; it does not constitute a complete archive or direct reading of a viewer’s mind.",
+    "claims": [
+      {
+        "claim": "YouTube announced that YouTube Recap 2026 began rolling out globally on December 1, 2026.",
+        "source_title": "YouTube Recap 2026 is here",
+        "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+        "published_or_updated": "December 1, 2026"
+      },
+      {
+        "claim": "The official announcement says Recap can contain up to thirteen cards, including cards about a viewer’s daily rhythm and top interests.",
+        "source_title": "YouTube Recap 2026 is here",
+        "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+        "published_or_updated": "December 1, 2026"
+      },
+      {
+        "claim": "YouTube says the 2026 Recap includes new views of top podcasts, movie genres watched repeatedly, and favorite topics across Shorts; music-related cards can also show top artists and songs.",
+        "source_title": "YouTube Recap 2026 is here",
+        "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+        "published_or_updated": "December 1, 2026"
+      },
+      {
+        "claim": "YouTube Help says Recaps are generated from a user’s watch history across YouTube and include both long-form videos and Shorts.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      },
+      {
+        "claim": "For the 2026 Recap, YouTube Help says eligible watch history must generally come from January 2026 through November 2026; paused history or history set to auto-delete after three months does not count.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      },
+      {
+        "claim": "YouTube Help says Recap excludes YouTube TV content, videos watched in Incognito mode, and activity such as liking or commenting, among other exclusions.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      },
+      {
+        "claim": "YouTube describes Recap as a highlight reel that summarizes a user’s year and interests rather than a complete archive of every video or channel watched.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-GU",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      },
+      {
+        "claim": "A defensible explainer can model Recap as a year-long pipeline in which eligible watch-history events are collected, grouped into categories such as interests, creators, daily patterns, podcasts and Shorts, and rendered as shareable cards. This is an inference from YouTube’s documented inputs and outputs, not a claim about the company’s private algorithm.",
+        "source_title": "YouTube Recap 2026 is here; Find and share your YouTube Recap",
+        "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/; https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+        "published_or_updated": "December 1, 2026; 2026 help documentation"
+      },
+      {
+        "claim": "YouTube Help warns that Recap uses AI to summarize watch history and that the AI can make mistakes.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-GU",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      },
+      {
+        "claim": "YouTube Help says only the selected card is shared when a user shares a Recap; the rest of the Recap and the watch history remain private, and creators cannot see a viewer’s personal Recap.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-GU",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      }
+    ],
+    "core_fact": {
+      "fact": "On December 1, 2026, YouTube announced that YouTube Recap 2026 was rolling out globally, presenting each eligible user with a personalized, shareable story of their year based on YouTube viewing activity, with up to thirteen cards covering categories such as daily rhythm, interests, creators, podcasts, movie genres, Shorts topics and music.",
+      "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+      "published_or_updated": "December 1, 2026",
+      "verified": true
+    }
+  },
+  "metadata": {
+    "title": "Elon Musk: AI Will Pay You for What You Give the World",
+    "description": "This short explains Elon Musk’s AI future, universal basic income, and what happens when AI takes everyone’s jobs.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nBy 2040, AI could transform healthcare, money, work, and even the reasons people get out of bed. The hardest problem may not be earning a living—it may be finding purpose.\n\nFollow us for more videos about AI, technology, and the future.\n\n#AI #ElonMusk #FutureOfAI #UniversalBasicIncome #FutureOfWork #Technology #Ikigai",
+    "tags": [
+      "AI future",
+      "Elon Musk AI",
+      "universal basic income",
+      "AI taking jobs",
+      "future of AI",
+      "AI in 2040",
+      "future of work",
+      "AI and jobs",
+      "AI doctor",
+      "what is UBI",
+      "universal high income",
+      "AI replacing jobs",
+      "meaning of life",
+      "ikigai",
+      "AlphaFold",
+      "AI news",
+      "tech news",
+      "artificial intelligence",
+      "AI explained",
+      "automation",
+      "technology",
+      "AI tools",
+      "AI trends",
+      "tech explained",
+      "machine learning",
+      "AI update",
+      "AI technology",
+      "new technology",
+      "AI for beginners"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "AI future",
+      "Elon Musk AI",
+      "universal basic income",
+      "AI taking jobs",
+      "future of AI",
+      "AI in 2040",
+      "future of work",
+      "AI and jobs",
+      "AI doctor",
+      "what is UBI",
+      "universal high income",
+      "AI replacing jobs",
+      "meaning of life",
+      "ikigai",
+      "AlphaFold"
+    ],
+    "hashtags": [
+      "#AI",
+      "#ElonMusk",
+      "#FutureOfAI",
+      "#UniversalBasicIncome",
+      "#FutureOfWork",
+      "#Technology",
+      "#Ikigai"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "This short explains Elon Musk’s AI future, universal basic income, and what happens when AI takes everyone’s jobs.\n\nBy 2040, AI could transform healthcare, money, work, and even the reasons people get out of bed. The hardest problem may not be earning a living—it may be finding purpose.\n\nFollow us for more videos about AI, technology, and the future.",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "YouTube announced that YouTube Recap 2026 began rolling out globally on December 1, 2026.",
+        "source_title": "YouTube Recap 2026 is here",
+        "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+        "published_or_updated": "December 1, 2026"
+      },
+      {
+        "claim": "The official announcement says Recap can contain up to thirteen cards, including cards about a viewer’s daily rhythm and top interests.",
+        "source_title": "YouTube Recap 2026 is here",
+        "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+        "published_or_updated": "December 1, 2026"
+      },
+      {
+        "claim": "YouTube says the 2026 Recap includes new views of top podcasts, movie genres watched repeatedly, and favorite topics across Shorts; music-related cards can also show top artists and songs.",
+        "source_title": "YouTube Recap 2026 is here",
+        "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/",
+        "published_or_updated": "December 1, 2026"
+      },
+      {
+        "claim": "YouTube Help says Recaps are generated from a user’s watch history across YouTube and include both long-form videos and Shorts.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      },
+      {
+        "claim": "For the 2026 Recap, YouTube Help says eligible watch history must generally come from January 2026 through November 2026; paused history or history set to auto-delete after three months does not count.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      },
+      {
+        "claim": "YouTube Help says Recap excludes YouTube TV content, videos watched in Incognito mode, and activity such as liking or commenting, among other exclusions.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      },
+      {
+        "claim": "YouTube describes Recap as a highlight reel that summarizes a user’s year and interests rather than a complete archive of every video or channel watched.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-GU",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      },
+      {
+        "claim": "A defensible explainer can model Recap as a year-long pipeline in which eligible watch-history events are collected, grouped into categories such as interests, creators, daily patterns, podcasts and Shorts, and rendered as shareable cards. This is an inference from YouTube’s documented inputs and outputs, not a claim about the company’s private algorithm.",
+        "source_title": "YouTube Recap 2026 is here; Find and share your YouTube Recap",
+        "source_url": "https://blog.youtube/news-and-events/youtube-recap-2026/; https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-ML",
+        "published_or_updated": "December 1, 2026; 2026 help documentation"
+      },
+      {
+        "claim": "YouTube Help warns that Recap uses AI to summarize watch history and that the AI can make mistakes.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-GU",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      },
+      {
+        "claim": "YouTube Help says only the selected card is shared when a user shares a Recap; the rest of the Recap and the watch history remain private, and creators cannot see a viewer’s personal Recap.",
+        "source_title": "Find and share your YouTube Recap",
+        "source_url": "https://support.google.com/youtube/answer/16723638?co=GENIE.Platform%3DDesktop&hl=en-GU",
+        "published_or_updated": "2026; page accessed December 2, 2026"
+      }
+    ],
+    "platform_demand": {
+      "query": "YouTube Recap 2026 how watch history personalization works privacy",
+      "score": 77.6,
+      "verdict": "pass",
+      "recent_videos": 1,
+      "median_views_per_day": 848764.7999999999,
+      "top_views_per_day": 848764.7999999999,
+      "market_coverage": 1,
+      "title_query_overlap": 1,
+      "measured_at": "2026-12-02T09:26:22.295386+00:00",
+      "signal_type": "youtube-breakout-v1"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.47,
+      "true_peak_dbtp": -1.34,
+      "loudness_range": 3.3
+    },
+    "editorial": {
+      "beats": 31,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-02T14:53:10.935963+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-shorts-mon-wed-fri",
+    "look3d": "white",
+    "kit": "ember"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-short-2026-12-02",
+    "created_at": "2026-12-02T14:53:12.392095+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-02T11:00:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "afc57048a55e868acf5d76235e5a055b45ed4035c1df025606f70b8a5841705b",
+        "bytes": 17293123
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "2c6f90d322e96e2a76418d380df2cec7a108947865825007ca3a08f19dacebc7",
+        "bytes": 186674
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "dc1daf3e455c89165dc4718b5b2c8cfbfac25b3f83e68b214a7e4a99002e9705",
+        "bytes": 2357
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "3ad33781a5e644268b68933062998f2765be65bb6c1b54a268933cdf5deeb761",
+        "bytes": 2663
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "2a32670f894a5fd9cf5a293db0fb2515f45114f5902dbfab0ddfaf126d10c4e1",
+        "bytes": 741
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "e52dd432dc35138b2169985f38f81a3a8114600d7d014185fcff016747432e56",
+        "bytes": 5077
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "b7d8bc8698fd4d6526ffc55a09112d66bed434f548a6b7ce2d9262ce6f3a8131",
+        "bytes": 421
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "deaf87412d273605c55ed0e4e5634a5c28a0b1fefba08b83851b1231a8d39fba",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "trend-candidates",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 14929.0,
+      "cached_input_units": 0.0,
+      "output_units": 1697.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005022,
+      "created_at": "2026-12-02T09:26:16.745945+00:00"
+    },
+    {
+      "stage": "trend-candidates-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-02T09:26:16.747415+00:00"
+    },
+    {
+      "stage": "research",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 23721.0,
+      "cached_input_units": 0.0,
+      "output_units": 1329.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006339,
+      "created_at": "2026-12-02T09:26:57.802484+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-02T09:26:57.803634+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 3652.0,
+      "cached_input_units": 0.0,
+      "output_units": 1775.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00286,
+      "created_at": "2026-12-02T09:28:52.891905+00:00"
+    },
+    {
+      "stage": "script-story-delivery",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1143.0,
+      "cached_input_units": 0.0,
+      "output_units": 7330.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009025,
+      "created_at": "2026-12-02T09:30:58.397576+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 743.0,
+      "cached_input_units": 0.0,
+      "output_units": 332.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000547,
+      "created_at": "2026-12-02T09:31:02.698704+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 609.0,
+      "cached_input_units": 0.0,
+      "output_units": 775.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001052,
+      "created_at": "2026-12-02T09:31:18.184276+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1143.0,
+      "cached_input_units": 0.0,
+      "output_units": 7330.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009025,
+      "created_at": "2026-12-02T09:31:18.185830+00:00"
+    },
+    {
+      "stage": "trend-titles",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 331.0,
+      "cached_input_units": 0.0,
+      "output_units": 320.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00045,
+      "created_at": "2026-12-02T10:41:05.944074+00:00"
+    },
+    {
+      "stage": "trend-candidates",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17047.0,
+      "cached_input_units": 0.0,
+      "output_units": 3442.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00754,
+      "created_at": "2026-12-02T10:41:06.723248+00:00"
+    },
+    {
+      "stage": "trend-candidates-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-02T10:41:06.725507+00:00"
+    },
+    {
+      "stage": "research",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 15915.0,
+      "cached_input_units": 0.0,
+      "output_units": 1658.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005173,
+      "created_at": "2026-12-02T10:41:44.591427+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-02T10:41:44.593748+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1810.0,
+      "cached_input_units": 1807.0,
+      "output_units": 13450.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.016177,
+      "created_at": "2026-12-02T10:49:26.729077+00:00"
+    },
+    {
+      "stage": "script-story-delivery",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1175.0,
+      "cached_input_units": 0.0,
+      "output_units": 3637.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004599,
+      "created_at": "2026-12-02T10:50:28.293702+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 788.0,
+      "cached_input_units": 0.0,
+      "output_units": 391.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000627,
+      "created_at": "2026-12-02T10:50:32.640950+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 659.0,
+      "cached_input_units": 0.0,
+      "output_units": 1521.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001957,
+      "created_at": "2026-12-02T10:50:58.795760+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1175.0,
+      "cached_input_units": 0.0,
+      "output_units": 3637.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004599,
+      "created_at": "2026-12-02T10:50:58.798744+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 1077,
+      "cost_usd": 0.2154,
+      "created_at": "2026-12-02T13:36:53.903852+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 15807.0,
+      "cached_input_units": 0.0,
+      "output_units": 9314.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.014338,
+      "created_at": "2026-12-02T13:40:34.669321+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 9563.0,
+      "cached_input_units": 0.0,
+      "output_units": 890.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002981,
+      "created_at": "2026-12-02T14:52:47.906050+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 506.0,
+      "cached_input_units": 0.0,
+      "output_units": 454.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000646,
+      "created_at": "2026-12-02T14:53:01.399912+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-02T14:53:15.570404+00:00"
+}
