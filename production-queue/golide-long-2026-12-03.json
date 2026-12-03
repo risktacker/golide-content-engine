@@ -87,5 +87,23 @@
     "signal_type": "owner-replace",
     "query": "Unfortunately, Never Hitting Your Claude Limit is Too Easy"
   },
-  "selected_topic_source": "https://www.youtube.com/watch?v=H2nWsau3ItE"
+  "selected_topic_source": "https://www.youtube.com/watch?v=H2nWsau3ItE",
+  "voice_choice": "ai",
+  "platforms": [
+    "youtube"
+  ],
+  "video_style": "goli",
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  },
+  "_failed_runs": 1
 }
