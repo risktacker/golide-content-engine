@@ -52,7 +52,7 @@ jobs:
         if: inputs.kit != ''
         with:
           name: goli3dkits-${{ matrix.pose }}-${{ matrix.kit }}
-          path: assets/goli3d/full/kits
+          path: assets/goli3d/full/kits/${{ matrix.kit }}/${{ matrix.pose }}
   commit:
     needs: render
     if: always() && (needs.render.result == 'success' || inputs.from_run != '')
@@ -69,7 +69,10 @@ jobs:
           git fetch -q --depth=1 origin ${{ github.ref_name }} && git checkout -q -B out FETCH_HEAD
           K=${{ inputs.kind == 'video' && 'video' || inputs.kind == 'studio' && 'studio' || 'full' }}
           for d in dl/goli3d-*; do [ -d "$d" ] || continue; p=${d#dl/goli3d-}; mkdir -p assets/goli3d/$K/$p; cp $d/* assets/goli3d/$K/$p/; done
-          for d in dl/goli3dkits-*; do [ -d "$d" ] || continue; mkdir -p assets/goli3d/full/kits; cp -r $d/* assets/goli3d/full/kits/; done
+          # each job's own pose and kit only (2026-12-03: whole-tree artifacts overwrote the new renders with old ones)
+          for d in dl/goli3dkits-*; do [ -d "$d" ] || continue; n=${d#dl/goli3dkits-}; kit=${n##*-}; pose=${n%-*}
+            src=$d; [ -d "$d/$kit/$pose" ] && src=$d/$kit/$pose
+            mkdir -p assets/goli3d/full/kits/$kit/$pose; cp $src/*.png assets/goli3d/full/kits/$kit/$pose/; done
           git add assets/goli3d
           git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "goli3d: render ${{ inputs.kind }}" || exit 0
           git push -q origin HEAD:${{ github.ref_name }}
