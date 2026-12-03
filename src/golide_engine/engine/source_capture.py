@@ -329,6 +329,26 @@ BLOCKED = re.compile(r"\b(access denied|403 forbidden|404 not found|page not fou
                      r"this site can.t be reached|err_[a-z_]+)\b", re.I)
 
 
+def story_anchors(names: list[str], product: str) -> list[str]:
+    """The story's lead subjects other than this product (2026-12-03): a page found by the product's name must name
+    one of them, so "Opus" in a Claude story is never a record label or an audio codec. Empty when the product is
+    the story's own lead subject (then its name alone decides)."""
+    if not names or not product:
+        return []
+    p = product.lower()
+    if names[0].lower() in p or p in names[0].lower():
+        return []
+    return [n for n in names[:3] if p not in n.lower() and n.lower() not in p]
+
+
+def off_story(text: str, anchors: list[str]) -> str | None:
+    """None when the page names one of the anchors (whole word), else the reason it is another thing."""
+    for a in anchors:
+        if re.search(rf"\b{re.escape(a.lower())}\b", text):
+            return None
+    return "names none of " + ", ".join(anchors)
+
+
 def broken_page(h: dict[str, Any] | None) -> str:
     """Why a captured page is not fit for the screen ("" when it is)."""
     if not h:
@@ -369,7 +389,10 @@ def capture(research: dict[str, Any], folder: Path, script: str = "", leads: lis
             import urllib.parse
             have = {re.sub(r"^www\.", "", urllib.parse.urlparse(p["url"]).netloc.lower()) for p in pages}
             names = named_subjects({"core_fact": script, "claims": []}, str(research.get("title") or ""), most=8)
-            pages += product_pages(names, have)
+            found = product_pages(names, have)
+            for f in found:
+                f["anchors"] = story_anchors(names, f.get("product") or "")
+            pages += found
         # owner 2026-12-01: the channels, @handles and sites the script names (and the model video showed) are opened
         # and captured by us, like products (`model_frames.pages_for`)
         known = {p["url"].lower().rstrip("/") for p in pages}
@@ -394,6 +417,12 @@ def capture(research: dict[str, Any], folder: Path, script: str = "", leads: lis
                 except Exception:  # noqa: BLE001
                     pass
                 entry["title"] = page.title() or entry["title"]
+                if page_info.get("anchors"):
+                    # 2026-12-03 ("Opus" opened a Slovak music shop in a video about Claude Opus): a page found by
+                    # a product's name is kept only when it speaks of the story's own subject
+                    text = (page.title() + " " + page.evaluate("document.body ? document.body.innerText.slice(0, 30000) : ''")).lower()
+                    if off_story(text, page_info["anchors"]) is not None:
+                        raise RuntimeError(f"another {page_info.get('product')}: the page never names {', '.join(page_info['anchors'])}")
                 why = broken_page(page.evaluate(HEALTH))
                 if why:                                    # never shown; the editor uses another block
                     raise RuntimeError(f"broken screen: {why}")
