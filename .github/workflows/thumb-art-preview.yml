@@ -1,0 +1,33 @@
+name: Thumbnail art director preview
+# Owner 2026-12-03: 3 designs thought for a title + the critic's fix, pushed to the review-sheets branch for the owner.
+on:
+  workflow_dispatch:
+    inputs:
+      args: { description: "JSON: title, hook, words, brands, pages (urls), model_url, model_title, outfit", required: true }
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GOLIDE_ENABLE_PAID_PRODUCTION: "1"
+      ARGS: ${{ inputs.args }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install -q -e ".[production]"
+          python -m playwright install --with-deps chromium >/dev/null
+      - run: python tools/thumb_art_preview.py "$ARGS"
+      - name: Push the previews to the review branch
+        if: always()
+        run: |
+          d=$(mktemp -d); cp preview/*.jpg preview/*.jsonl preview/art.json "$d"/ 2>/dev/null || true
+          git config user.name "golide-bot"; git config user.email "bot@golidee.com"
+          git checkout --orphan review-sheets; git rm -rfq . ; git clean -fdq
+          cp "$d"/* . ; git add -A; git commit -qm "thumb art preview"
+          git push -f origin review-sheets

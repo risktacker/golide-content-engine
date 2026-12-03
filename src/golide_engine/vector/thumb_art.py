@@ -1,0 +1,419 @@
+"""Thumbnail art director (owner 2026-12-03: "the engine needs creativity in the thumbnail; the API needs to think about
+what can be engaging and write a design"; "copying means putting our own theme in, Goli as a major factor").
+
+1. Director (one call, it sees the model video's thumbnail and our real captured pages): thinks about what makes a
+   viewer click THIS title, takes the model thumbnail's IDEA (never its pixels), and writes 3 different designs as
+   layers on a 1280x720 canvas: background, Goli (pose, reaction, size, place), real logos, real pages and photos,
+   words, arrows, circles, badges, glows, marks, and the grade.
+2. Each design is drawn as a web page from real things only (Goli's 3D renders, the story's logos, our captures) and
+   measured: words never touch words, logos, pictures or Goli's face; nothing leaves the frame.
+3. Critic (one call, it sees the 3 at phone size next to the model thumbnail): scores them, picks the best and writes
+   the best one again with its problems fixed. The fixed one is used when it passes the measure, else the best.
+The old designs (`thumb_engine.DESIGNS`) stay; they are the fallback when this one cannot make a clean thumbnail.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable
+
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+
+from . import logos
+from . import thumb_engine as E
+from . import thumb_styles as T
+from ..goli3d.library import EXPRESSIONS, POSES
+
+W, H = E.W, E.H
+
+POSE_ABOUT = {
+    "talk": "talking to camera, one hand open", "point_left": "points to his left (picture left)",
+    "point": "points to his right (picture right)", "point_up": "points up with one hand",
+    "thumbs_up": "thumbs up", "shock": "both hands up in shock", "point_both_up": "both hands point up",
+    "wave": "waves", "shrug": "shrugs", "think": "hand on chin, thinking", "explain": "explains with both hands",
+    "facepalm": "facepalm",
+}
+
+COLOR = {"type": "string", "description": "#rrggbb"}
+NUM = {"type": "number"}
+ITEM = {
+    "type": "object", "additionalProperties": False,
+    "required": ["kind", "x", "y", "w", "h", "rotate", "color", "text", "name", "index", "style", "blur", "tilt",
+                 "size", "x2", "y2"],
+    "properties": {
+        "kind": {"type": "string", "enum": ["text", "logo", "page", "photo", "arrow", "circle", "badge", "glow", "mark",
+                                            "panel"]},
+        "x": NUM, "y": NUM, "w": NUM, "h": NUM, "rotate": NUM, "color": COLOR,
+        "text": {"type": "string"}, "name": {"type": "string"}, "index": {"type": "integer"},
+        "style": {"type": "string"}, "blur": NUM, "tilt": NUM, "size": NUM, "x2": NUM, "y2": NUM,
+    },
+}
+DESIGN = {
+    "type": "object", "additionalProperties": False,
+    "required": ["concept", "why_click", "background", "goli", "goli_layer", "items", "grade"],
+    "properties": {
+        "concept": {"type": "string"}, "why_click": {"type": "string"},
+        "background": {"type": "object", "additionalProperties": False,
+                       "required": ["style", "colors", "page", "blur", "darken", "angle"],
+                       "properties": {"style": {"type": "string", "enum": ["linear", "radial", "page", "split", "solid"]},
+                                      "colors": {"type": "array", "items": COLOR}, "page": {"type": "integer"},
+                                      "blur": NUM, "darken": NUM, "angle": NUM}},
+        "goli": {"type": "object", "additionalProperties": False,
+                 "required": ["pose", "expression", "height", "x", "bottom", "flip", "rim", "upper"],
+                 "properties": {"pose": {"type": "string", "enum": list(POSES)},
+                                "expression": {"type": "string", "enum": list(EXPRESSIONS)},
+                                "height": NUM, "x": NUM, "bottom": NUM, "flip": {"type": "boolean"}, "rim": COLOR,
+                                "upper": NUM}},
+        "goli_layer": {"type": "integer"},
+        "items": {"type": "array", "items": ITEM},
+        "grade": {"type": "object", "additionalProperties": False, "required": ["saturation", "contrast", "vignette"],
+                  "properties": {"saturation": NUM, "contrast": NUM, "vignette": NUM}},
+    },
+}
+DIRECT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["thinking", "designs"],
+                 "properties": {"thinking": {"type": "string"}, "designs": {"type": "array", "items": DESIGN}}}
+CRITIC_SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["scores", "problems", "best", "fixed"],
+    "properties": {"scores": {"type": "array", "items": NUM},
+                   "problems": {"type": "array", "items": {"type": "string"}},
+                   "best": {"type": "integer"}, "fixed": DESIGN},
+}
+
+RULES = """CANVAS: 1280x720 px, x to the right, y down. Every number is in pixels.
+WHAT MAKES A CLICK (the rules of the thumbnails that work on YouTube today):
+- ONE idea a viewer gets in half a second on a phone (it is seen at 360x200). One focal point, everything else serves it.
+- An emotion: Goli REACTS like a human host would to this story (not a cartoon): smug when he knows a secret, scared at
+  a disaster, astonished at a record, thinking at a question, excited at a free win. His face is big: Goli's height
+  480-900 px, often cropped at the waist or chest by the bottom edge (bottom 720-1000) so the face reads.
+- A curiosity gap the title does NOT close: the picture shows the tension (a number, a before/after, a red X on the
+  thing everyone does, a hand pointing at the hidden thing), the title tells the rest. Words on the picture are 1-4,
+  never the title again; each word big (text size 90-230 px), heavy, high contrast with an outline, a pill or a shadow.
+- Real things only: the story's real logos, our captured real pages and photos. Never invent a logo name: use only
+  names from LOGOS WE HAVE. A page is an index from REAL PAGES (they are shown to you in order after the model).
+- Contrast and colour: bright subject on a calmer background, one strong accent colour (often red, yellow or the brand
+  colour), dark or saturated backgrounds read better than pale ones on a phone.
+- Depth: something behind Goli (a page, a glow, a big logo), Goli in front, words on top; small rotations (-8..8) feel
+  alive; blur a background page (blur 3-8) so the subject pops.
+COPY THE MODEL'S IDEA, NOT ITS PIXELS: look at the model thumbnail, name the trick that makes it work (a shocked face
+next to a big number, a giant logo, an arrow to a circled thing, a split before/after...) and rebuild that trick as OURS
+with Goli as the person, our real logos and pages, our words. Design 1 is the closest rebuild of the model's trick;
+designs 2 and 3 are two DIFFERENT ideas you believe would get more clicks.
+LAYERS: background, then items in order; Goli is drawn just before items[goli_layer] (0 = behind every item; a big
+number = in front of everything). Words must not touch each other, a logo, a page/photo or Goli's face; keep words
+and logos 8 px inside the frame. Goli may cover pages and glows, never words.
+ITEMS (fill every field; fields a kind does not use: 0, "" or "#000000"):
+- text: text (1-3 words, CAPITALS ok), x,y top-left, size (font px), color, style one of solid|outline|pill|gradient
+  (pill: color is the pill, text white; gradient: color fades darker), rotate, name "heavy" or "condensed" (the font),
+  w = the most width it may take (it shrinks to fit).
+- logo: name (from LOGOS WE HAVE), x,y top-left, size (px, 90-360), rotate, style glass|tile|bare, color = glow ("#000000" none).
+- page / photo: index (REAL PAGES index; photo uses the story photo), x,y,w, rotate, tilt (3D turn -35..35),
+  blur (0-10), style card|laptop|phone|browser.
+- arrow: x,y start, x2,y2 tip, color, size = line width (10-30), style straight|curved.
+- circle: x,y,w,h (an ellipse drawn like a marker around a thing), color, size = line width.
+- badge: text (short: "FREE", "-99%", "NEW"), x,y, color, size (font px), rotate.
+- glow: x,y centre, size = radius, color (a soft light behind the subject).
+- mark: text one of x|check|warning|question|up|down|money, x,y, size, color.
+- panel: x,y,w,h, color, blur (a soft rounded block behind words or a stat).
+GOLI: pose (what his hands do: {poses}), expression, height, x = his centre, bottom = where his feet/cut edge sits,
+flip (true mirrors him so a point goes the other way), rim = a light outline colour around him ("#000000" none),
+upper 0.6-1.0 = how much of his body from the head down is kept (0.75 = to the belly).
+GRADE: saturation 1.0-1.35, contrast 1.0-1.2, vignette 0-0.6."""
+
+
+@dataclass
+class Art:
+    title: str
+    hook: str = ""                       # the script's first lines
+    words: str = ""                      # the big words the engine picked before (a hint, not a must)
+    names: list[str] = field(default_factory=list)
+    icons: dict[str, dict] = field(default_factory=dict)
+    pages: list[Path] = field(default_factory=list)
+    page_about: list[str] = field(default_factory=list)
+    photo: Path | None = None
+    person: str = ""
+    outfit: str = "royal"
+
+
+def _jpeg_uri(img: Image.Image | Path, size=(640, 360), q=80) -> str:
+    im = Image.open(img) if isinstance(img, Path) else img
+    im = im.convert("RGB")
+    im.thumbnail(size)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=q)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def _story(a: Art) -> str:
+    pages = "\n".join(f"  {i}: {t}" for i, t in enumerate(a.page_about)) or "  none"
+    return (f"OUR TITLE: {a.title}\nHOOK (the first lines of the video): {a.hook[:600]}\n"
+            f"WORDS THE ENGINE SUGGESTS (a hint): {a.words or '-'}\nLOGOS WE HAVE: {', '.join(a.names) or 'none'}\n"
+            f"REAL PAGES:\n{pages}\nSTORY PHOTO: {('yes, of ' + a.person) if a.photo and a.person else 'yes' if a.photo else 'no'}")
+
+
+def direct(text, a: Art, model_url: str = "", model_title: str = "", n: int = 3) -> tuple[list[dict], str]:
+    vid = E.video_id(model_url)
+    images = ([f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"] if vid else []) + [_jpeg_uri(p) for p in a.pages[:5]]
+    out = text.generate_json(
+        "You are the art director of a tech YouTube channel whose host is Goli, a 3D pangolin in a hoodie and glasses. "
+        "You design thumbnails that make people click, for adults (no kid stuff). Think first: who is this video for, "
+        "what do they feel when they see the title, what single picture makes them need to know more. Then write "
+        f"{n} designs.\n\n" + RULES.replace("{poses}", "; ".join(f"{k}: {v}" for k, v in POSE_ABOUT.items())),
+        _story(a) + f"\nMODEL VIDEO (ours is modelled on it): {model_title or 'unknown'}"
+        + ("\nThe first image is the model's thumbnail; the next images are our REAL PAGES in order." if vid else
+           "\nThe images are our REAL PAGES in order."),
+        DIRECT_SCHEMA, max_output_tokens=9000, images=images or None, reasoning_effort="high")
+    return list(out.value.get("designs") or [])[:n], str(out.value.get("thinking") or "")
+
+
+def critic(text, a: Art, shots: list[Image.Image], designs: list[dict], model_url: str = "",
+           hits: list[list[str]] | None = None) -> dict:
+    vid = E.video_id(model_url)
+    images = ([f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"] if vid else []) + [_jpeg_uri(s, (480, 270)) for s in shots]
+    out = text.generate_json(
+        "You judge YouTube thumbnails the way a viewer scrolling on a phone sees them (small). Score each candidate "
+        "0-10 for: would I click, is the one idea clear in half a second, is Goli's face big with a human reaction, are "
+        "the words big and readable, nothing touching or cut, colours strong. Then take the best one and write it "
+        "again with its problems fixed (same schema, keep what works, change only what is wrong).\n\n"
+        + RULES.replace("{poses}", ", ".join(POSES)),
+        _story(a) + ("\nThe first image is the model thumbnail; then candidates 0.." if vid else "\nCandidates 0..")
+        + f"{len(shots) - 1} in order.\nTHEIR DESIGNS:\n" + json.dumps(designs)[:20000]
+        + "\nMEASURED COLLISIONS (# counts the measured elements; your fix must remove them: move or shrink words, "
+          "keep words off Goli's face and off logos and pages):\n"
+        + "\n".join(f"  {i}: {'; '.join(h) or 'none'}" for i, h in enumerate(hits or [])),
+        CRITIC_SCHEMA, max_output_tokens=7000, images=images, reasoning_effort="high")
+    return out.value
+
+
+# ---------------------------------------------------------------- drawing
+
+def _f(v: Any, d: float = 0.0) -> float:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return d
+
+
+def _hex(c: str, d: str = "#ffffff") -> str:
+    c = str(c or "")
+    return c if len(c) == 7 and c.startswith("#") else d
+
+
+MARKS = {"x": "✕", "check": "✓", "warning": "⚠", "question": "?", "up": "▲", "down": "▼", "money": "$"}
+
+
+def _goli(g: dict, outfit: str) -> tuple[Image.Image, float, float]:
+    pose = g.get("pose") if g.get("pose") in POSES else "talk"
+    expr = g.get("expression") if g.get("expression") in EXPRESSIONS else "neutral"
+    height = max(300, min(1000, _f(g.get("height"), 640)))
+    cut = T.goli(pose, outfit, "A", expr, int(height), upper=max(.55, min(1.0, _f(g.get("upper"), .8))))
+    if g.get("flip"):
+        cut = ImageOps.mirror(cut)
+    rim = _hex(g.get("rim"), "#000000")
+    if rim != "#000000":
+        a = cut.getchannel("A").filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(3))
+        glow = Image.new("RGBA", cut.size, rim)
+        glow.putalpha(a)
+        glow.alpha_composite(cut)
+        cut = glow
+    return cut, _f(g.get("x"), 900), _f(g.get("bottom"), 760)
+
+
+def _item(it: dict, a: Art) -> str:
+    k = it.get("kind")
+    x, y, w, h = (int(_f(it.get(n))) for n in ("x", "y", "w", "h"))
+    rot, col, size = _f(it.get("rotate")), _hex(it.get("color")), _f(it.get("size"), 120)
+    text = str(it.get("text") or "").replace("<", "&lt;")
+    if k == "text" and text:
+        face = "AN" if str(it.get("name")) == "condensed" else "P9"
+        st = str(it.get("style") or "solid")
+        css = f"color:{col};-webkit-text-stroke:{max(3, int(size / 28))}px #000;paint-order:stroke fill;"
+        if st == "pill":
+            css = f"color:#fff;background:{col};padding:4px 26px 10px;border-radius:22px;"
+        elif st == "gradient":
+            css = E._grad_text(tuple(int(col[i:i + 2], 16) for i in (1, 3, 5)))
+        elif st == "solid":
+            css = f"color:{col};"
+        fit = f' data-fit="{max(120, w)}"' if w > 0 else ""
+        return (f'<div class="title" data-qa="title"{fit} style="left:{x}px;top:{y}px;font-family:{face};'
+                f'font-size:{int(size)}px;transform:rotate({rot}deg);transform-origin:left top;{css}">{text}</div>')
+    if k == "logo":
+        icon = a.icons.get(str(it.get("name") or "").lower())
+        if not icon:
+            return ""
+        s = int(max(60, min(380, size)))
+        glow = "" if col == "#000000" else f"filter:drop-shadow(0 0 26px {col});"
+        st = str(it.get("style") or "glass")
+        if st == "bare":
+            svg = icon["svg"].replace("<svg ", f'<svg fill="#{icon["hex"]}" width="{s}" height="{s}" ', 1)
+            return (f'<div data-qa="tile" style="position:absolute;left:{x}px;top:{y}px;width:{s}px;height:{s}px;'
+                    f'transform:rotate({rot}deg);{glow}">{svg}</div>')
+        if st == "tile":
+            svg = icon["svg"].replace("<svg ", f'<svg fill="#ffffff" width="{s * .56}" height="{s * .56}" ', 1)
+            return (f'<div data-qa="tile" style="position:absolute;left:{x}px;top:{y}px;width:{s}px;height:{s}px;'
+                    f'border-radius:24%;display:flex;align-items:center;justify-content:center;background:'
+                    f'linear-gradient(145deg,#{icon["hex"]},#000a);box-shadow:0 20px 40px rgba(0,0,0,.35),'
+                    f'inset 0 2px 0 rgba(255,255,255,.5);transform:rotate({rot}deg);{glow}">{svg}</div>')
+        return E._glass(icon, s, x, y, rot).replace('style="', f'style="{glow}', 1)
+    if k in ("page", "photo"):
+        src = a.photo if k == "photo" else (a.pages[int(_f(it.get("index")))] if a.pages and
+                                            0 <= int(_f(it.get("index"))) < len(a.pages) else None)
+        if not src:
+            return ""
+        w = max(160, w or 600)
+        st = str(it.get("style") or "card")
+        frame = {"laptop": "border:14px solid #15161b;border-bottom-width:22px;border-radius:16px;",
+                 "phone": "border:12px solid #0f1014;border-radius:38px;",
+                 "browser": "border-top:30px solid #e9eaf0;border-radius:14px;"}.get(st, "")
+        return (f'<div class="shot" data-qa="shot" style="left:{x}px;top:{y}px;width:{w}px;{frame}'
+                f'transform:perspective(1200px) rotateY({_f(it.get("tilt"))}deg) rotate({rot}deg);'
+                f'filter:blur({max(0, min(12, _f(it.get("blur"))))}px)"><img src="{E._uri(src)}"></div>')
+    if k == "arrow":
+        x2, y2 = _f(it.get("x2")), _f(it.get("y2"))
+        lw = max(8, min(34, size if size < 60 else 18))
+        mx, my = (x + x2) / 2, (y + y2) / 2
+        if str(it.get("style")) == "curved":
+            mx, my = mx + (y2 - y) * .25, my - (x2 - x) * .25
+        return (f'<svg style="position:absolute;left:0;top:0" width="{W}" height="{H}"><defs><marker id="h{x}{y}" '
+                f'markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" '
+                f'fill="{col}"/></marker></defs><path d="M{x},{y} Q{mx},{my} {x2},{y2}" stroke="{col}" '
+                f'stroke-width="{lw}" fill="none" stroke-linecap="round" marker-end="url(#h{x}{y})" '
+                f'style="filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))"/></svg>')
+    if k == "circle":
+        lw = max(6, min(26, size if size < 60 else 12))
+        return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{max(40, w)}px;height:{max(40, h)}px;'
+                f'border:{lw}px solid {col};border-radius:50%;transform:rotate({rot or -4}deg);'
+                f'box-shadow:0 0 18px {col}88"></div>')
+    if k == "badge" and text:
+        return (f'<div class="title" data-qa="title" style="left:{x}px;top:{y}px;font-size:{int(max(40, size))}px;'
+                f'color:#fff;background:{col};padding:6px 22px 12px;border-radius:16px;transform:rotate({rot}deg);'
+                f'box-shadow:0 12px 26px rgba(0,0,0,.35)">{text}</div>')
+    if k == "glow":
+        r = int(max(80, size))
+        return (f'<div style="position:absolute;left:{x - r}px;top:{y - r}px;width:{2 * r}px;height:{2 * r}px;'
+                f'border-radius:50%;background:radial-gradient(circle,{col}dd 0%,{col}55 40%,transparent 70%)"></div>')
+    if k == "mark":
+        sym = MARKS.get(str(it.get("text") or "").lower(), "!")
+        return (f'<div data-qa="tile" style="position:absolute;left:{x}px;top:{y}px;font-family:P9;'
+                f'font-size:{int(max(60, size))}px;line-height:1;color:{col};-webkit-text-stroke:6px #000;'
+                f'paint-order:stroke fill;transform:rotate({rot}deg);text-shadow:0 8px 18px rgba(0,0,0,.4)">{sym}</div>')
+    if k == "panel":
+        return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{max(20, w)}px;height:{max(20, h)}px;'
+                f'border-radius:26px;background:{col};opacity:.9;filter:blur({max(0, min(10, _f(it.get("blur"))))}px);'
+                f'transform:rotate({rot}deg)"></div>')
+    return ""
+
+
+def page(d: dict, a: Art) -> str:
+    bg = d.get("background") or {}
+    cols = [_hex(c) for c in (bg.get("colors") or [])] or ["#101018", "#26263a"]
+    if len(cols) < 2:
+        cols.append(cols[0])
+    st = bg.get("style")
+    body = ""
+    if st == "radial":
+        css = f"radial-gradient(ellipse at 50% 45%,{cols[0]} 0%,{cols[1]} 100%)"
+    elif st == "split":
+        css = f"linear-gradient({_f(bg.get('angle'), 100)}deg,{cols[0]} 0 50%,{cols[1]} 50% 100%)"
+    elif st == "solid":
+        css = cols[0]
+    else:
+        css = f"linear-gradient({_f(bg.get('angle'), 160)}deg,{cols[0]},{cols[1]})"
+    if st == "page" and a.pages:
+        i = int(_f(bg.get("page")))
+        src = a.pages[i if 0 <= i < len(a.pages) else 0]
+        body += (f'<img style="position:absolute;left:-40px;top:-40px;width:{W + 80}px;height:{H + 80}px;object-fit:cover;'
+                 f'filter:blur({max(0, min(14, _f(bg.get("blur"), 6)))}px)" src="{E._uri(src)}">'
+                 f'<div style="position:absolute;inset:0;background:{css};opacity:{max(0, min(.9, _f(bg.get("darken"), .45)))}"></div>')
+    cut, cx, bottom = _goli(d.get("goli") or {}, a.outfit)
+    items = [_item(it, a) for it in (d.get("items") or [])]
+    at = max(0, min(len(items), int(_f(d.get("goli_layer"), 1))))
+    items.insert(at, E._goli_html(cut, cx, bottom))
+    return E._page(body + "".join(items), css)
+
+
+def grade(img: Image.Image, g: dict) -> Image.Image:
+    rgb = img.convert("RGB")
+    rgb = ImageEnhance.Color(rgb).enhance(max(.9, min(1.4, _f(g.get("saturation"), 1.12))))
+    rgb = ImageEnhance.Contrast(rgb).enhance(max(.95, min(1.25, _f(g.get("contrast"), 1.06))))
+    rgb = rgb.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=3))
+    v = max(0.0, min(.7, _f(g.get("vignette"), .3)))
+    if v:
+        from PIL import ImageDraw
+        m = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(m).ellipse([-200, -160, W + 200, H + 160], fill=255)
+        m = m.filter(ImageFilter.GaussianBlur(140))
+        dark = Image.new("RGB", (W, H), (0, 0, 0))
+        rgb = Image.composite(rgb, dark, m.point(lambda p: int(255 * (1 - v) + p * v)))
+    return rgb
+
+
+def draw(d: dict, a: Art) -> tuple[Image.Image, list[str]]:
+    image, hits = E.shoot(page(d, a))
+    return grade(image, d.get("grade") or {}), hits
+
+
+def make(text, a: Art, out: Path, *, model_url: str = "", model_title: str = "", keep: Path | None = None,
+         log: Callable[[dict], None] = print) -> str:
+    """Three designs, the critic's fix of the best, the first clean one saved to `out`; returns its concept.
+    `keep` saves every candidate (for the owner's review). Raises when none is clean (the old engine takes over)."""
+    designs, thinking = direct(text, a, model_url, model_title)
+    log({"status": "thumb_art_director", "thinking": thinking[:600], "concepts": [d.get("concept") for d in designs]})
+    drawn: list[tuple[dict, Image.Image, list[str]]] = []
+    for i, d in enumerate(designs):
+        try:
+            img, hits = draw(d, a)
+        except Exception as exc:  # noqa: BLE001 - one design failing never stops the others
+            log({"status": "thumb_art_draw_failed", "design": i, "error": str(exc)[:200]})
+            continue
+        drawn.append((d, img, hits))
+        log({"status": "thumb_art_drawn", "design": i, "concept": d.get("concept"), "collisions": hits[:6]})
+    if not drawn:
+        raise RuntimeError("the art director's designs could not be drawn")
+    pick = None
+    try:
+        c = critic(text, a, [img for _, img, _ in drawn], [d for d, _, _ in drawn], model_url,
+                   [h for _, _, h in drawn])
+        log({"status": "thumb_art_critic", "scores": c.get("scores"), "best": c.get("best"),
+             "problems": (c.get("problems") or [])[:6]})
+        fixed, fimg, fhits = c.get("fixed"), None, ["not drawn"]
+        if fixed:
+            fimg, fhits = draw(fixed, a)
+            drawn.append((fixed, fimg, fhits))
+            log({"status": "thumb_art_fixed", "concept": fixed.get("concept"), "collisions": fhits[:6]})
+        scores = list(c.get("scores") or [])
+        order = sorted(range(len(drawn) - (1 if fixed else 0)), key=lambda i: -_f(scores[i] if i < len(scores) else 0))
+        order = ([len(drawn) - 1] if fixed else []) + order
+        pick = next((i for i in order if not drawn[i][2]), None)
+    except Exception as exc:  # noqa: BLE001 - without the critic the first clean design is used
+        log({"status": "thumb_art_critic_failed", "error": str(exc)[:200]})
+    if pick is None:
+        pick = next((i for i, (_, _, h) in enumerate(drawn) if not h), None)
+    if keep is not None:
+        keep.mkdir(parents=True, exist_ok=True)
+        for i, (d, img, hits) in enumerate(drawn):
+            img.save(keep / f"art-{i + 1}.jpg", quality=90)
+        (keep / "art.json").write_text(json.dumps([{"concept": d.get("concept"), "why_click": d.get("why_click"),
+                                                    "collisions": h, "design": d} for d, _, h in drawn], indent=1),
+                                       encoding="utf-8")
+    if pick is None:
+        raise RuntimeError("every art design collides: " + "; ".join(drawn[0][2][:3]))
+    d, img, _ = drawn[pick]
+    img.save(out, quality=92)
+    return "art:" + str(d.get("concept") or "")[:60]
+
+
+def art_story(title: str, hook: str, words: str, brands: list[str], shots: list[Path], *, photo: Path | None = None,
+              person: str = "", outfit: str = "royal", about: list[str] | None = None) -> Art:
+    icons = {}
+    for b in brands:
+        i = logos.find(b)
+        if i:
+            icons[b.lower()] = i
+    shots = [Path(p) for p in shots if Path(p).exists()][:6]
+    return Art(title, hook, words, [b for b in brands if b.lower() in icons], icons, shots,
+               (about or [p.stem for p in shots])[:len(shots)], photo if photo and Path(photo).exists() else None,
+               person, outfit)

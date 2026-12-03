@@ -2745,6 +2745,33 @@ class ProductionService:
                 if not person_photo and photos:
                     shots = list(photos[:2]) + list(shots)
                 model = spec.get("source_breakout") or {}
+                # owner 2026-12-03: the art director (3 designs thought for this title, a critic's pick and fix);
+                # the old designs below take over when it cannot make a clean one
+                art_on = spec.get("thumb_art")
+                if art_on is None:
+                    try:
+                        art_on = bool((json.loads((self.root / "config" / "edit-engine.json").read_text(encoding="utf-8"))
+                                       .get("thumb_art") or {}).get("enabled"))
+                    except (OSError, ValueError):
+                        art_on = False
+                if art_on:
+                    try:
+                        from ..vector import thumb_art
+                        hook = " ".join(((work / "script.txt").read_text(encoding="utf-8") if (work / "script.txt").exists()
+                                         else "").split()[:90])
+                        art = thumb_art.art_story(metadata["title"], hook, str(chosen.get("words", "")),
+                                                  [str(b) for b in chosen.get("brands") or []], shots,
+                                                  photo=person_photo or (photos[0] if photos else None), person=person,
+                                                  outfit=outfit_today(work / "edit"))
+                        style = thumb_art.make(self.providers.text(live=True), art, thumbnail,
+                                               model_url=str(model.get("url", "")), model_title=str(model.get("title", "")),
+                                               keep=work / "thumb-art", log=lambda e: print(json.dumps(e)))
+                        (work / "thumbnail-style.json").write_text(json.dumps({"thumbnail_style": style}) + "\n",
+                                                                   encoding="utf-8")
+                        print(json.dumps({"status": "thumbnail_styled", "style": style, "brands": chosen.get("brands")}))
+                        return
+                    except Exception as exc:  # noqa: BLE001 - the old designs take over
+                        print(json.dumps({"status": "thumb_art_failed", "error": str(exc)[:300]}))
                 style = engine_make(metadata["title"], str(chosen.get("words", "")), str(chosen.get("punch", "")),
                                     [str(b) for b in chosen.get("brands") or []], thumbnail, shots=shots,
                                     photo=person_photo or (photos[0] if photos else None), person=person,
