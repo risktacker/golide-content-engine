@@ -34,7 +34,7 @@
   "live_studio": true,
   "mix": "reachmora",
   "thumb_art": {
-    "enabled": false,
-    "_note": "Owner 2026-12-03 (approved): the art director writes 3 designs per long video, the critic picks and fixes one; the old designs are the fallback. Off until the owner approves it from previews (thumb-art-preview.yml); spec.thumb_art true/false per video wins."
+    "enabled": true,
+    "_note": "Owner 2026-12-03 (approved, on): the art director writes 3 designs per long video (never the same layout twice, no filler, light from behind, real 3D logo tiles, Goli in the video's kit), the critic picks and fixes one; the old designs are the fallback. spec.thumb_art true/false per video wins."
   }
 }

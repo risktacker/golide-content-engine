@@ -197,7 +197,10 @@ def goli(pose: str = "point_left", outfit: str = "royal", mouth: str = "C", expr
     old callers (each 3D reaction has its own mouth)."""
     from ..goli3d import library
 
-    src = Image.open(library.path(pose, expression))
+    from ..goli3d.kits import KITS
+    # 2026-12-03 (owner: "the thumbnail should match what Goli is dressed in in the video"): the video's kit, not
+    # the day's default
+    src = Image.open(library.path(pose, expression, outfit if outfit in KITS else None))
     head = [int(v) for v in src.info["head"].split(",")] if src.info.get("head") else None
     img = src.convert("RGBA")
     img = img.crop((0, 0, img.width, int(img.height * upper)))

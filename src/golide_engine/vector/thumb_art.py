@@ -54,9 +54,11 @@ ITEM = {
 }
 DESIGN = {
     "type": "object", "additionalProperties": False,
-    "required": ["concept", "why_click", "background", "goli", "goli_layer", "items", "grade"],
+    "required": ["concept", "why_click", "layout", "background", "goli", "goli_layer", "items", "grade"],
     "properties": {
         "concept": {"type": "string"}, "why_click": {"type": "string"},
+        "layout": {"type": "string", "enum": ["goli_left_big", "goli_right_big", "goli_center_close", "split_before_after",
+                                              "giant_object", "giant_number", "zoom_proof", "face_and_logo"]},
         "background": {"type": "object", "additionalProperties": False,
                        "required": ["style", "colors", "page", "blur", "darken", "angle"],
                        "properties": {"style": {"type": "string", "enum": ["linear", "radial", "page", "split", "solid"]},
@@ -102,6 +104,11 @@ COPY THE MODEL'S IDEA, NOT ITS PIXELS: look at the model thumbnail, name the tri
 next to a big number, a giant logo, an arrow to a circled thing, a split before/after...) and rebuild that trick as OURS
 with Goli as the person, our real logos and pages, our words. Design 1 is the closest rebuild of the model's trick;
 designs 2 and 3 are two DIFFERENT ideas you believe would get more clicks.
+NO REPETITION: each design has its own layout (the "layout" field, never the same twice) and its own words; never two
+designs with Goli in the middle between pages. NO NONSENSE: no blurred pages used as filler (a page is there to be read,
+or it is not there); a circle or arrow only marks a readable zoom; nothing on the picture that does not serve the idea.
+LIGHT: the light comes from BEHIND: glows sit behind Goli, the logos and the words (a glow item behind them, Goli's rim =
+his back glow); never a light from the top. Logos are real rendered 3D tiles (style 3d or glass).
 LAYERS: background, then items in order; Goli is drawn just before items[goli_layer] (0 = behind every item; a big
 number = in front of everything). Words must not touch each other, a logo, a page/photo or Goli's face; keep words
 and logos 8 px inside the frame. Goli may cover pages and glows, never words.
@@ -109,7 +116,8 @@ ITEMS (fill every field; fields a kind does not use: 0, "" or "#000000"):
 - text: text (1-3 words, CAPITALS ok), x,y top-left, size (font px), color, style one of solid|outline|pill|gradient
   (pill: color is the pill, text white; gradient: color fades darker), rotate, name "heavy" or "condensed" (the font),
   w = the most width it may take (it shrinks to fit).
-- logo: name (from LOGOS WE HAVE), x,y top-left, size (px, 90-360), rotate, style glass|tile|bare, color = glow ("#000000" none).
+- logo: name (from LOGOS WE HAVE), x,y top-left, size (px, 160-360), rotate, style 3d|glass (rendered 3D tiles) or bare,
+  color = the glow behind it ("#000000" = its own brand colour).
 - page / photo: index (REAL PAGES index; photo uses the story photo), x,y,w, rotate, tilt (3D turn -35..35),
   blur (0-10), style card|laptop|phone|browser.
 - zoom: a READABLE close-up of one part of a real page: index, the part of the page to show as x2,y2 (its top-left on
@@ -173,7 +181,12 @@ def direct(text, a: Art, model_url: str = "", model_title: str = "", n: int = 3)
         + ("\nThe first image is the model's thumbnail; the next images are our REAL PAGES in order." if vid else
            "\nThe images are our REAL PAGES in order."),
         DIRECT_SCHEMA, max_output_tokens=9000, images=images or None, reasoning_effort="high")
-    return list(out.value.get("designs") or [])[:n], str(out.value.get("thinking") or "")
+    seen, designs = set(), []
+    for d in out.value.get("designs") or []:          # never the same layout twice (owner 2026-12-03)
+        if d.get("layout") not in seen:
+            seen.add(d.get("layout"))
+            designs.append(d)
+    return designs[:n], str(out.value.get("thinking") or "")
 
 
 def critic(text, a: Art, shots: list[Image.Image], designs: list[dict], model_url: str = "",
@@ -219,14 +232,39 @@ def _goli(g: dict, outfit: str) -> tuple[Image.Image, float, float]:
     cut = T.goli(pose, outfit, "A", expr, int(height), upper=max(.55, min(1.0, _f(g.get("upper"), .8))))
     if g.get("flip"):
         cut = ImageOps.mirror(cut)
-    rim = _hex(g.get("rim"), "#000000")
-    if rim != "#000000":
-        a = cut.getchannel("A").filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(3))
-        glow = Image.new("RGBA", cut.size, rim)
-        glow.putalpha(a)
-        glow.alpha_composite(cut)
-        cut = glow
     return cut, _f(g.get("x"), 900), _f(g.get("bottom"), 760)
+
+
+def _back_glow(cut: Image.Image, rim: str, cx: float, bottom: float) -> str:
+    """Owner 2026-12-03: the light comes from BEHIND him: a soft glow of his shape drawn behind him (its own layer,
+    so his measured face box stays his face)."""
+    pad = 60
+    a = cut.getchannel("A").resize((max(1, cut.width // 2), max(1, cut.height // 2)))
+    big = Image.new("L", (a.width + pad, a.height + pad), 0)
+    big.paste(a, (pad // 2, pad // 2))
+    big = big.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * .85))
+    glow = Image.new("RGBA", big.size, rim)
+    glow.putalpha(big)
+    x, y = cx - cut.width / 2 - pad, bottom - cut.height - pad
+    return (f'<img style="position:absolute;left:{int(x)}px;top:{int(y)}px;width:{cut.width + 2 * pad}px;'
+            f'height:{cut.height + 2 * pad}px" src="{E._uri(glow)}">')
+
+
+_TILES: dict[tuple, Image.Image] = {}
+
+
+def _tile3d(icon: dict, size: int, rot: float, glass: bool = False) -> Image.Image:
+    """One logo as the glossy 3D tile (three.js, `assets/three/tiles.html`), cropped to the tile, cached."""
+    key = (icon.get("hex"), icon.get("svg", "")[:80], int(size), round(rot), glass)
+    if key not in _TILES:
+        c = int(size * 2.3)
+        t = T.render_tiles({"w": c, "h": c, "fov": 30, "dist": 13, "items": [T._tile(
+            icon, pos=[0, 0, 0], rot=[8, -18 if rot >= 0 else 18, -rot], size=3.3, **({"style": "glass"} if glass else {}))]})
+        box = t.getchannel("A").getbbox() or (0, 0, c, c)
+        t = t.crop(box)
+        k = size / max(t.size)
+        _TILES[key] = t.resize((max(1, int(t.width * k)), max(1, int(t.height * k))), Image.LANCZOS)
+    return _TILES[key]
 
 
 def _item(it: dict, a: Art) -> str:
@@ -252,8 +290,21 @@ def _item(it: dict, a: Art) -> str:
         if not icon:
             return ""
         s = int(max(60, min(380, size)))
-        glow = "" if col == "#000000" else f"filter:drop-shadow(0 0 26px {col});"
-        st = str(it.get("style") or "glass")
+        st = str(it.get("style") or "3d")
+        halo = col if col != "#000000" else "#" + str(icon.get("hex") or "ffffff")
+        if st in ("3d", "glass", "tile"):
+            # owner 2026-12-03: real rendered 3D tiles (the glossy ones), lit from behind: the glow sits BEHIND
+            try:
+                png = _tile3d(icon, s, rot, glass=st == "glass")
+            except Exception:  # noqa: BLE001 - without a browser for WebGL the glass card stands in
+                png = None
+            if png is not None:
+                g = int(s * .9)
+                return (f'<div style="position:absolute;left:{x + s // 2 - g}px;top:{y + s // 2 - g}px;width:{2 * g}px;'
+                        f'height:{2 * g}px;border-radius:50%;background:radial-gradient(circle,{halo}cc 0%,{halo}55 38%,'
+                        f'transparent 70%)"></div><img data-qa="tile" style="position:absolute;left:{x}px;top:{y}px;'
+                        f'width:{s}px;height:{s}px" src="{E._uri(png)}">')
+        glow = f"filter:drop-shadow(0 0 26px {halo});"
         if st == "bare":
             hx = str(icon["hex"])
             lum = sum(int(hx[i:i + 2], 16) * k for i, k in ((0, .3), (2, .59), (4, .11))) if len(hx) == 6 else 255
@@ -332,7 +383,7 @@ def _item(it: dict, a: Art) -> str:
 def _clear_face(items: list[dict], cut: Image.Image, cx: float, bottom: float) -> list[dict]:
     """Free repair (2026-12-03, the first runs put a logo on Goli's face): a logo or mark that would sit on his head
     moves to the side of it that has room, else under it. Words are left to the measure and the critic."""
-    al = cut.getchannel("A")
+    al = cut.getchannel("A").point(lambda v: 255 if v > 60 else 0)
     hb = al.crop((0, 0, al.width, int(al.height * .46))).getbbox()
     if not hb:
         return items
@@ -351,6 +402,28 @@ def _clear_face(items: list[dict], cut: Image.Image, cx: float, bottom: float) -
                     it["x"] = fr + 8
                 else:
                     it["y"] = min(H - sz - 8, fb + 8)
+        out.append(it)
+    return out
+
+
+def _sense(items: list[dict]) -> list[dict]:
+    """Owner 2026-12-03 ("remove the nonsense"): a circle or arrow must land on a readable zoom; one that marks
+    nothing (a blurred page, empty space) is dropped. A page in the picture keeps blur 0-3 so it can be read."""
+    zooms = [(_f(i.get("x")), _f(i.get("y")), _f(i.get("x")) + max(300, _f(i.get("w"), 600)),
+              _f(i.get("y")) + max(300, _f(i.get("w"), 600)) * .5) for i in items if i.get("kind") == "zoom"]
+
+    def on_zoom(px: float, py: float) -> bool:
+        return any(l - 40 <= px <= r + 40 and t - 40 <= py <= b + 40 for l, t, r, b in zooms)
+
+    out = []
+    for it in items:
+        k = it.get("kind")
+        if k == "circle" and not on_zoom(_f(it.get("x")) + _f(it.get("w")) / 2, _f(it.get("y")) + _f(it.get("h")) / 2):
+            continue
+        if k == "arrow" and not on_zoom(_f(it.get("x2")), _f(it.get("y2"))):
+            continue
+        if k == "page":
+            it = dict(it, blur=min(3.0, _f(it.get("blur"))))
         out.append(it)
     return out
 
@@ -377,9 +450,10 @@ def page(d: dict, a: Art) -> str:
                  f'filter:blur({max(0, min(14, _f(bg.get("blur"), 6)))}px)" src="{E._uri(src)}">'
                  f'<div style="position:absolute;inset:0;background:{css};opacity:{max(0, min(.9, _f(bg.get("darken"), .45)))}"></div>')
     cut, cx, bottom = _goli(d.get("goli") or {}, a.outfit)
-    items = [_item(it, a) for it in _clear_face(d.get("items") or [], cut, cx, bottom)]
+    items = [_item(it, a) for it in _clear_face(_sense(d.get("items") or []), cut, cx, bottom)]
     at = max(0, min(len(items), int(_f(d.get("goli_layer"), 1))))
-    items.insert(at, E._goli_html(cut, cx, bottom))
+    rim = _hex((d.get("goli") or {}).get("rim"), "#000000")
+    items.insert(at, (_back_glow(cut, rim, cx, bottom) if rim != "#000000" else "") + E._goli_html(cut, cx, bottom))
     return E._page(body + "".join(items), css)
 
 

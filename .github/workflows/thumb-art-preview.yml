@@ -1,11 +1,13 @@
-name: Thumbnail art director preview
+name: Thumbnail art (make; set it on YouTube when a video id is given)
 # Owner 2026-12-03: 3 designs thought for a title + the critic's fix, pushed to the review-sheets branch for the owner.
 on:
   workflow_dispatch:
     inputs:
       args: { description: "JSON: title, hook, words, brands, pages (urls), model_url, model_title, outfit", required: true }
+      video_id: { description: "YouTube video id to set the picked thumbnail on (empty = only make it)", required: false, default: "" }
 permissions:
   contents: write
+  id-token: write
 jobs:
   preview:
     runs-on: ubuntu-24.04
@@ -23,6 +25,20 @@ jobs:
           pip install -q -e ".[production]" playwright
           python -m playwright install --with-deps chromium >/dev/null
       - run: python tools/thumb_art_preview.py "$ARGS"
+      - name: Set it on YouTube
+        if: inputs.video_id != ''
+        env:
+          GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+          VID: ${{ inputs.video_id }}
+        run: |
+          python - <<'PY'
+          import os
+          from golide_engine.youtube.auth import services
+          from googleapiclient.http import MediaFileUpload
+          youtube, _ = services()
+          youtube.thumbnails().set(videoId=os.environ["VID"], media_body=MediaFileUpload("preview/final.jpg", mimetype="image/jpeg")).execute()
+          print("thumbnail set on", os.environ["VID"])
+          PY
       - name: Push the previews to the review branch
         if: always()
         run: |

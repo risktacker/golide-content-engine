@@ -716,7 +716,8 @@ def _box(div: str, box, x: int, y: int, pad: int = 6) -> str:
 def _goli_html(cut: Image.Image, cx: float, bottom: float) -> str:
     """Goli plus his measured head and body boxes (taken from the drawing itself, not guessed)."""
     x, y = int(cx - cut.width / 2), int(bottom - cut.height)
-    a = cut.getchannel("A")
+    # 2026-12-03: faint alpha haze around the 3D renders made the whole picture count as his face; only solid pixels
+    a = cut.getchannel("A").point(lambda v: 255 if v > 60 else 0)
     head = a.crop((0, 0, a.width, int(a.height * .46))).getbbox() or (0, 0, 1, 1)
     trunk = a.crop((int(a.width * .2), int(a.height * .46), int(a.width * .8), a.height)).getbbox() or (0, 0, 1, 1)
     trunk = (trunk[0] + int(a.width * .2), trunk[1] + int(a.height * .46), trunk[2] + int(a.width * .2),
