@@ -508,7 +508,9 @@ def make(text, a: Art, out: Path, *, model_url: str = "", model_title: str = "",
             log({"status": "thumb_art_fixed", "concept": fixed.get("concept"), "collisions": fhits[:6]})
         scores = list(c.get("scores") or [])
         order = sorted(range(len(drawn) - (1 if fixed else 0)), key=lambda i: -_f(scores[i] if i < len(scores) else 0))
-        order = ([len(drawn) - 1] if fixed else []) + order
+        # 2026-12-03 (today's run: the critic's rewrite came out worse than its own top pick): the best-scored clean
+        # design is used; the rewrite only stands in when every scored one collides
+        order = order + ([len(drawn) - 1] if fixed else [])
         pick = next((i for i in order if not drawn[i][2]), None)
     except Exception as exc:  # noqa: BLE001 - without the critic the first clean design is used
         log({"status": "thumb_art_critic_failed", "error": str(exc)[:200]})
