@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: |
-          pip install -q -e ".[production]"
+          pip install -q -e ".[production,video]"
           python -m playwright install --with-deps chromium >/dev/null
       - run: python tools/thumb_art_preview.py "$ARGS"
       - name: Push the previews to the review branch
