@@ -1,0 +1,588 @@
+{
+  "production_id": "golide-long-2026-12-03",
+  "youtube_video_id": "AUPLBEiouH8",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "AUPLBEiouH8",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-03T13:15:19.992976+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "Unfortunately, Never Hitting Your Claude Limit is Too Easy",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-03T17:30:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-long-tue-thu-sat\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "So this post got almost 48,000 likes and it's just\nClaude saying you've used 90% of your session limit,\nand we've all felt that one before because one developer burned\n76% of his weekly limit in less than a day.\nIn this video I'm going to go over 5\nfixes backed by Anthropic's docs and measured usage.\nI'm also going to show you the viral token saver\nthat made Claude way more expensive when it actually got\ntested and a free button that refills your whole window.\nSo let's get right into it.\nAll right,\nso number one is /usage and you want to\njust run this before you change anything else.\nEvery time you send a message to Claude, it basically resends your whole conversation,\nyour instructions, your files, and every message you've sent so far.\nBut most of that gets read from the cache,\nwhich counts for way less against your actual limit.\nThe creator's logs from last week had 2.37 billion tokens, 96% cache reads,\nand those cache reads were only 40% of the API cost.\nYou need to see what's eating your actual limit and /usage does exactly that.\nIf you're on Pro, Max, or Ultra plan,\ntype /usage into Claude Code and it will break down where your usage went,\nincluding skills, sub agents, and MCP servers.\nIf you see F to fix, press F and Claude Code makes the changes.\nThe catch is that it only counts things on that machine.\nThis is the fastest way to stop guessing\nand see where your usage is going.\nNumber 2 is to stop running your biggest model on everything.\nEven Opus 5.5 or just Opus in general is overkill\nfor most tasks and it's going to eat your usage.\nAnthropic's own help center says this pretty plainly:\nspending Opus on routine work is the fastest way to drain a daily limit.\nSo for routine stuff, just switch to Sonnet.\nYou can even try using /model opusplan, which is built right in.\nIt basically will use Opus while it's planning and then Sonnet\nwhile it's actually doing the work and the actual execution.\nJust make sure you're picking your model when you start a session,\nnot halfway through, because switching models mid chat will kill that cache.\nOpus 5.5 already defaults to medium effort.\nAnthropic says that Opus 5.5 on medium matches\nor beats the old Opus 5 on high.\nSo just leave it on medium unless the task is really hard.\nNumber 3 is to watch what's running when you're not looking.\nAll in one session, it kept up to 7 sub agents going in parallel.\nOn your subscription,\nyour main chats will keep their cache for an hour of inactivity.\nBut sub agents only keep theirs for 5 minutes.\nLydia from the Claude Code team replied with the fix.\nIn most cases you want each sub agent to do one task,\nhand the result back to the main session, and then be done.\nThe sub agents that you set up yourself can run\non the same model as your main chat by default.\nSo most of the time, just have them running on Sonnet.\nTell Claude Code to set the Claude Code sub agent model in your settings.\nUpdate Claude Code because background sub agents used\nto reread their whole conversation every 30 seconds.\nAs of November 4th, 2026, each update cost about 99% less.\nIf you're going to sleep and shoot off a goal,\nbe aware that it might run the entire time you're sleeping,\nand a vague stop condition could drain your limit very fast.\nNumber 4 is to keep every conversation small.\nOn the 1 million token models,\nClaude Code doesn't auto compact your chat until 967,000 tokens.\nThat's a huge problem because every message before\nthat point includes your whole conversation so far.\nSome people have typed /auto compact 400k and\nClaude then auto compacts at 400k instead.\nOne developer said that would have saved him 29% of his weekly usage.\nIf your next prompt would make perfect sense in a brand new session,\nclear before you send it.\nYour main chat's cache breaks after about an hour, so after a longer break,\nthe new cache has to be rebuilt.\nNumber 5 is to skip the viral token\nsavers and just do the boring version.\nRTK has about 90,000 stars on GitHub and\ncompresses terminal output before Claude sees it.\nJetBrains tested it, and at low effort,\nit made each task about 7.6% more expensive while RTK's\nown counter said that it had saved 96 million tokens.\nAnother team called Questma ran 1,700 attempts and concluded\nthat RTK does not make AI coding cheaper.\nTelling Claude to answer concisely dropped output from about 7,000 tokens to about 4,300.\nThe boring version is to tell Claude in\nyour Claude.md or skills to answer concisely.\nIf you're on Max or Ultra,\nAnthropic gave you one to 3 limit resets when Fable 5.2 launched.\nGo to settings and usage and look for the limit resets,\nthen use them before they expire.\nIf you only do 3 things, then run /usage,\nuse a cheaper model for routine work,\nand keep your sub agents to one task each,\nbecause most of that is what eats a lot\nof people's limits without them even really knowing.\nOver time, you're just going to build these better habits.\nFollow the channel for more practical fixes,\nand I'll see you on the next one.\nThanks everyone.\nAnd the 3D blocks you just saw are free on our website, golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "The December 2, 2026 video presents five ways to reduce Claude Code usage: inspect consumption with `/usage`, match the model to the task, control effort, reduce hidden sub-agent/background work, and keep sessions and context compact. Anthropic’s current documentation supports the core mechanics: paid Claude usage is shared across Claude surfaces, usage is governed by five-hour and weekly limits, prompt caching makes repeated context cheaper but does not remove it from the context window, and higher effort uses more tokens. Several precise figures in the video—48,000 likes, 76% weekly usage, 2.37 billion tokens, 96% cache reads, 40% cache-cost share, and the 3.5×/2.5× request-cost ratios—are presented as social-post, user-log, or creator-log figures and could not be independently verified from a primary source.",
+    "claims": [
+      {
+        "claim": "Anthropic documents that paid Claude plans use both a five-hour session limit and a weekly limit; Claude, Claude Code, and Claude Desktop activity counts toward the same usage limits.",
+        "source_title": "How do usage and length limits work?",
+        "source_url": "https://support.claude.com/en/articles/11049750-how-do-usage-and-length-limits-work",
+        "published_or_updated": "Updated November 2026"
+      },
+      {
+        "claim": "Claude Code has a `/usage` command that shows plan usage limits and current rate-limit status.",
+        "source_title": "Claude Code cheatsheet",
+        "source_url": "https://support.claude.com/en/articles/14553413-claude-code-cheatsheet",
+        "published_or_updated": "Updated September 2026"
+      },
+      {
+        "claim": "Anthropic says prompt caching makes later turns cheaper because repeated context is billed at the cache-read rate, but cached content still occupies context-window space on every message.",
+        "source_title": "Models, usage, and limits in Claude Code",
+        "source_url": "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code",
+        "published_or_updated": "October 27, 2026"
+      },
+      {
+        "claim": "Anthropic’s documentation says Claude Code resends prior conversation context on later turns and recommends `/clear` between unrelated tasks or `/compact` when continuing a long task.",
+        "source_title": "Models, usage, and limits in Claude Code",
+        "source_url": "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code",
+        "published_or_updated": "October 27, 2026"
+      },
+      {
+        "claim": "Anthropic recommends matching the model to the job: Opus is intended for more difficult reasoning, Sonnet for most coding and routine development, and lighter models for mechanical work. The documentation states that spending Opus on routine work drains usage faster.",
+        "source_title": "Models, usage, and limits in Claude Code",
+        "source_url": "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code",
+        "published_or_updated": "October 27, 2026"
+      },
+      {
+        "claim": "Claude Code supports `/model`, `/effort`, and `/model opusplan`; Anthropic describes opusplan as using Opus for planning and Sonnet for execution.",
+        "source_title": "Models, usage, and limits in Claude Code",
+        "source_url": "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code",
+        "published_or_updated": "October 27, 2026"
+      },
+      {
+        "claim": "Anthropic says higher effort levels use more tokens and can make users reach usage limits faster; low and medium effort are recommended for routine tasks when conserving usage.",
+        "source_title": "Change the model, effort, and thinking settings",
+        "source_url": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings",
+        "published_or_updated": "Updated November 2026"
+      },
+      {
+        "claim": "Claude Opus 5.5 launched on September 22, 2026. Anthropic said it cost 40% less to run than Opus 5 on typical workloads and that cache reads were priced at $0.20 per million tokens for API usage.",
+        "source_title": "Introducing Claude Opus 5.5",
+        "source_url": "https://www.anthropic.com/claude-opus-5-5",
+        "published_or_updated": "September 22, 2026"
+      },
+      {
+        "claim": "Claude Sonnet 5.5 launched on September 28, 2026. Anthropic described it as a faster, lower-cost complement to Opus 5.5 and said it cost up to 30% less for most work.",
+        "source_title": "Introducing Claude Sonnet 5.5",
+        "source_url": "https://www.anthropic.com/claude-sonnet-5-5",
+        "published_or_updated": "September 28, 2026"
+      },
+      {
+        "claim": "Anthropic states that Claude Code session transcripts and sessions are stored locally per project directory, which supports the video’s warning that local Claude Code inspection is distinct from activity elsewhere.",
+        "source_title": "Claude Code user FAQ",
+        "source_url": "https://support.claude.com/en/articles/14554922-claude-code-user-faq",
+        "published_or_updated": "Updated November 2026"
+      },
+      {
+        "claim": "The source video reports that one creator log contained 2.37 billion tokens, 96% cache reads, and cache reads representing 40% of API-equivalent cost. These figures are creator-reported measurements, not independently verified by Anthropic documentation.",
+        "source_title": "Unfortunately, Never Hitting Your Claude Limit is Too Easy",
+        "source_url": "https://www.youtube.com/watch?v=H2nWsau3ItE",
+        "published_or_updated": "December 2, 2026"
+      },
+      {
+        "claim": "The source video reports that Fable requests averaged about 3.5 times the cost of Opus requests and Opus requests about 2.5 times the cost of Sonnet requests. No public methodology or independent dataset was located, so these ratios should not be presented as general Claude-wide benchmarks.",
+        "source_title": "Unfortunately, Never Hitting Your Claude Limit is Too Easy",
+        "source_url": "https://www.youtube.com/watch?v=H2nWsau3ItE",
+        "published_or_updated": "December 2, 2026"
+      },
+      {
+        "claim": "The source video refers to a post with nearly 48,000 likes and a developer who allegedly consumed 76% of a weekly limit in less than a day. These social-media figures were not independently verified from a primary post or Anthropic source.",
+        "source_title": "Unfortunately, Never Hitting Your Claude Limit is Too Easy",
+        "source_url": "https://www.youtube.com/watch?v=H2nWsau3ItE",
+        "published_or_updated": "December 2, 2026"
+      }
+    ],
+    "core_fact": {
+      "fact": "On December 2, 2026, Nate Herk published the YouTube video “Unfortunately, Never Hitting Your Claude Limit is Too Easy,” which explains five ways to reduce or diagnose Claude and Claude Code usage-limit consumption.",
+      "source_url": "https://www.youtube.com/watch?v=H2nWsau3ItE",
+      "published_or_updated": "December 2, 2026",
+      "verified": false
+    }
+  },
+  "metadata": {
+    "title": "Unfortunately, Claude Code Limits Are Too Easy to Hit",
+    "description": "Learn how to stop hitting your Claude Code usage limit with five practical Claude Code tips that make your plan last longer.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nChapters\n0:00 Intro\n0:31 Measure usage\n1:28 Choose models\n2:21 Control agents\n3:17 Shrink and simplify\n4:46 Close\n\n#Claude #ClaudeCode #AI #AICoding #CodingTools #Anthropic\n\nMusic: Pulsar by The Grey Room / Density & Time",
+    "tags": [
+      "Claude Code",
+      "Claude usage limit",
+      "Claude Code limit",
+      "Claude Code usage",
+      "Claude Code tips",
+      "Claude limit",
+      "Claude Code Sonnet",
+      "Claude Code Opus",
+      "Claude Code subagents",
+      "Claude Code auto compact",
+      "how to save Claude usage",
+      "how to check Claude usage",
+      "Claude Code tokens",
+      "Claude Code settings",
+      "Claude usage reset",
+      "Claude Code tutorial",
+      "Claude Code limits",
+      "Claude Code plan",
+      "Claude Code models",
+      "Claude Code cache",
+      "Claude Code agents",
+      "AI news"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [
+      "0:00 Intro",
+      "0:31 Measure usage",
+      "1:28 Choose models",
+      "2:21 Control agents",
+      "3:17 Shrink and simplify",
+      "4:46 Close"
+    ],
+    "keywords": [
+      "Claude Code",
+      "Claude usage limit",
+      "Claude Code limit",
+      "Claude Code usage",
+      "Claude Code tips",
+      "Claude limit",
+      "Claude Code Sonnet",
+      "Claude Code Opus",
+      "Claude Code subagents",
+      "Claude Code auto compact",
+      "how to save Claude usage",
+      "how to check Claude usage",
+      "Claude Code tokens",
+      "Claude Code settings",
+      "Claude usage reset"
+    ],
+    "hashtags": [
+      "#Claude",
+      "#ClaudeCode",
+      "#AI",
+      "#AICoding",
+      "#CodingTools",
+      "#Anthropic"
+    ],
+    "format": "long",
+    "title_description_language": "en",
+    "seo_body": "Learn how to stop hitting your Claude Code usage limit with five practical Claude Code tips that make your plan last longer.",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "Anthropic documents that paid Claude plans use both a five-hour session limit and a weekly limit; Claude, Claude Code, and Claude Desktop activity counts toward the same usage limits.",
+        "source_title": "How do usage and length limits work?",
+        "source_url": "https://support.claude.com/en/articles/11049750-how-do-usage-and-length-limits-work",
+        "published_or_updated": "Updated November 2026"
+      },
+      {
+        "claim": "Claude Code has a `/usage` command that shows plan usage limits and current rate-limit status.",
+        "source_title": "Claude Code cheatsheet",
+        "source_url": "https://support.claude.com/en/articles/14553413-claude-code-cheatsheet",
+        "published_or_updated": "Updated September 2026"
+      },
+      {
+        "claim": "Anthropic says prompt caching makes later turns cheaper because repeated context is billed at the cache-read rate, but cached content still occupies context-window space on every message.",
+        "source_title": "Models, usage, and limits in Claude Code",
+        "source_url": "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code",
+        "published_or_updated": "October 27, 2026"
+      },
+      {
+        "claim": "Anthropic’s documentation says Claude Code resends prior conversation context on later turns and recommends `/clear` between unrelated tasks or `/compact` when continuing a long task.",
+        "source_title": "Models, usage, and limits in Claude Code",
+        "source_url": "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code",
+        "published_or_updated": "October 27, 2026"
+      },
+      {
+        "claim": "Anthropic recommends matching the model to the job: Opus is intended for more difficult reasoning, Sonnet for most coding and routine development, and lighter models for mechanical work. The documentation states that spending Opus on routine work drains usage faster.",
+        "source_title": "Models, usage, and limits in Claude Code",
+        "source_url": "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code",
+        "published_or_updated": "October 27, 2026"
+      },
+      {
+        "claim": "Claude Code supports `/model`, `/effort`, and `/model opusplan`; Anthropic describes opusplan as using Opus for planning and Sonnet for execution.",
+        "source_title": "Models, usage, and limits in Claude Code",
+        "source_url": "https://support.claude.com/en/articles/14552983-models-usage-and-limits-in-claude-code",
+        "published_or_updated": "October 27, 2026"
+      },
+      {
+        "claim": "Anthropic says higher effort levels use more tokens and can make users reach usage limits faster; low and medium effort are recommended for routine tasks when conserving usage.",
+        "source_title": "Change the model, effort, and thinking settings",
+        "source_url": "https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings",
+        "published_or_updated": "Updated November 2026"
+      },
+      {
+        "claim": "Claude Opus 5.5 launched on September 22, 2026. Anthropic said it cost 40% less to run than Opus 5 on typical workloads and that cache reads were priced at $0.20 per million tokens for API usage.",
+        "source_title": "Introducing Claude Opus 5.5",
+        "source_url": "https://www.anthropic.com/claude-opus-5-5",
+        "published_or_updated": "September 22, 2026"
+      },
+      {
+        "claim": "Claude Sonnet 5.5 launched on September 28, 2026. Anthropic described it as a faster, lower-cost complement to Opus 5.5 and said it cost up to 30% less for most work.",
+        "source_title": "Introducing Claude Sonnet 5.5",
+        "source_url": "https://www.anthropic.com/claude-sonnet-5-5",
+        "published_or_updated": "September 28, 2026"
+      },
+      {
+        "claim": "Anthropic states that Claude Code session transcripts and sessions are stored locally per project directory, which supports the video’s warning that local Claude Code inspection is distinct from activity elsewhere.",
+        "source_title": "Claude Code user FAQ",
+        "source_url": "https://support.claude.com/en/articles/14554922-claude-code-user-faq",
+        "published_or_updated": "Updated November 2026"
+      },
+      {
+        "claim": "The source video reports that one creator log contained 2.37 billion tokens, 96% cache reads, and cache reads representing 40% of API-equivalent cost. These figures are creator-reported measurements, not independently verified by Anthropic documentation.",
+        "source_title": "Unfortunately, Never Hitting Your Claude Limit is Too Easy",
+        "source_url": "https://www.youtube.com/watch?v=H2nWsau3ItE",
+        "published_or_updated": "December 2, 2026"
+      },
+      {
+        "claim": "The source video reports that Fable requests averaged about 3.5 times the cost of Opus requests and Opus requests about 2.5 times the cost of Sonnet requests. No public methodology or independent dataset was located, so these ratios should not be presented as general Claude-wide benchmarks.",
+        "source_title": "Unfortunately, Never Hitting Your Claude Limit is Too Easy",
+        "source_url": "https://www.youtube.com/watch?v=H2nWsau3ItE",
+        "published_or_updated": "December 2, 2026"
+      },
+      {
+        "claim": "The source video refers to a post with nearly 48,000 likes and a developer who allegedly consumed 76% of a weekly limit in less than a day. These social-media figures were not independently verified from a primary post or Anthropic source.",
+        "source_title": "Unfortunately, Never Hitting Your Claude Limit is Too Easy",
+        "source_url": "https://www.youtube.com/watch?v=H2nWsau3ItE",
+        "published_or_updated": "December 2, 2026"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "signal_type": "owner-replace",
+      "query": "Unfortunately, Never Hitting Your Claude Limit is Too Easy"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -15.28,
+      "true_peak_dbtp": -1.82,
+      "loudness_range": 2.4
+    },
+    "editorial": {
+      "beats": 115,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-03T13:15:09.931720+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-long-tue-thu-sat",
+    "thumbnail_style": "side_course",
+    "intro": "stage_slam",
+    "outro": "chair_spin_away",
+    "look3d": "layers",
+    "kit": "emerald"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-long-2026-12-03",
+    "created_at": "2026-12-03T13:15:11.569374+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-03T17:30:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "cbdfd18b5f77927840be799697fcb564016b61f3a20187a471e4b98ca6092dce",
+        "bytes": 85957998
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "bab88443a2b24dc0577ccdcbc298363f8f050e793a20b14f6689cfdf0016f609",
+        "bytes": 593731
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "a8809a1503377637a2c117aa56c6884f45ddff40d97f5957c54eac0fbe8034a4",
+        "bytes": 2183
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "d681e46e7e3186b5692aa5afa0e1ca2ac319b58a60752738f4d803d02e7d4b84",
+        "bytes": 12588
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "d638b3464f936647af9c586a24d9ab8428d9ec8f9e0dd58ab387bf5f2a20e49b",
+        "bytes": 3044
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "768e5b5912a63e051263a2c6d7dad48b6b014169e9849fbafeed24505ff1c7d6",
+        "bytes": 6188
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "3a6c6dcf76156e6465270ad72643cf530507a49054263ea82af9d7876e466701",
+        "bytes": 513
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "dc90fcb125cba9330d8358997aab006d6f1d61ec25dc83636aedb89443d60090",
+        "bytes": 278
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 22910.0,
+      "cached_input_units": 0.0,
+      "output_units": 2373.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00743,
+      "created_at": "2026-12-03T06:27:39.803731+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-03T06:27:39.805639+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 4826.0,
+      "cached_input_units": 0.0,
+      "output_units": 16905.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.021251,
+      "created_at": "2026-12-03T06:29:44.017540+00:00"
+    },
+    {
+      "stage": "script-story-delivery",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2289.0,
+      "cached_input_units": 0.0,
+      "output_units": 6652.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00844,
+      "created_at": "2026-12-03T06:30:32.853929+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1713.0,
+      "cached_input_units": 0.0,
+      "output_units": 1403.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002026,
+      "created_at": "2026-12-03T06:30:44.962584+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1725.0,
+      "cached_input_units": 0.0,
+      "output_units": 3254.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00425,
+      "created_at": "2026-12-03T06:31:13.741359+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2289.0,
+      "cached_input_units": 0.0,
+      "output_units": 6652.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00844,
+      "created_at": "2026-12-03T06:31:13.744719+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 5209,
+      "cost_usd": 1.0418,
+      "created_at": "2026-12-03T06:38:01.727044+00:00"
+    },
+    {
+      "stage": "demo-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2376.0,
+      "cached_input_units": 0.0,
+      "output_units": 1494.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002268,
+      "created_at": "2026-12-03T06:40:36.835926+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 24582.0,
+      "cached_input_units": 0.0,
+      "output_units": 23471.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.033082,
+      "created_at": "2026-12-03T06:45:05.572789+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 36127.0,
+      "cached_input_units": 0.0,
+      "output_units": 12990.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.022813,
+      "created_at": "2026-12-03T06:46:51.812394+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 37290.0,
+      "cached_input_units": 9876.0,
+      "output_units": 6533.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01352,
+      "created_at": "2026-12-03T06:47:44.033169+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 37188.0,
+      "cached_input_units": 9876.0,
+      "output_units": 5383.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01212,
+      "created_at": "2026-12-03T06:48:34.494672+00:00"
+    },
+    {
+      "stage": "edit-repair-3",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 36701.0,
+      "cached_input_units": 0.0,
+      "output_units": 2320.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.010124,
+      "created_at": "2026-12-03T08:06:26.134205+00:00"
+    },
+    {
+      "stage": "edit-repair-4",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 36422.0,
+      "cached_input_units": 9876.0,
+      "output_units": 454.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006052,
+      "created_at": "2026-12-03T08:23:58.319962+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10714.0,
+      "cached_input_units": 0.0,
+      "output_units": 911.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003236,
+      "created_at": "2026-12-03T13:14:18.094956+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1431.0,
+      "cached_input_units": 0.0,
+      "output_units": 142.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000457,
+      "created_at": "2026-12-03T13:14:21.994629+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-03T13:15:19.996852+00:00"
+}

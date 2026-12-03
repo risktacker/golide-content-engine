@@ -61,3 +61,5 @@ jehuang  # seen in the research sources
 intro  # seen in your recording
 stickman  # seen in your recording
 ikigai  # seen in your recording
+opusplan  # seen in your recording and the research sources
+resends  # seen in your recording and the research sources
