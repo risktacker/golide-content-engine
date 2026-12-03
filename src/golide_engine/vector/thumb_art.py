@@ -17,6 +17,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
@@ -38,6 +39,41 @@ POSE_ABOUT = {
     "facepalm": "facepalm",
 }
 
+# How each face READS on Goli (owner 2026-12-03: "LIMIT HIT" went out with "astonished", which looks like a happy wow)
+FACE_LOOKS = {
+    "neutral": "calm, plain", "happy": "warm smile (good news)", "laughing": "laughing (good news, a joke)",
+    "excited": "thrilled grin (good news)", "angry": "angry frown (unfair, annoying)",
+    "determined": "focused, serious (a challenge)", "surprised": "mild surprise, could go either way",
+    "astonished": "HAPPY wow, open smile (amazing good news, never bad news)",
+    "scared": "fear, worried mouth (bad news, danger, loss)", "disappointed": "let down, sad frown (bad news, failure)",
+    "crying": "upset to tears (painful loss)", "shy": "bashful", "trying_hard": "straining, effort",
+    "thinking": "pondering a question", "confused": "puzzled (something does not add up)",
+    "smug": "knowing half-smile (a secret, an insider trick)", "sleepy": "tired, bored", "hungry": "craving",
+    "in_love": "adoring", "savage": "cocky, ruthless grin (a takedown)",
+}
+HAPPY_FACES = {"happy", "laughing", "excited", "astonished", "in_love", "shy", "savage"}
+BAD_NEWS = re.compile(r"\b(hit|hits|broke|broken|break|banned?|lost|lose|loses|dead|dies|died|fail\w*|"
+                      r"crash\w*|too easy|unfortunately|worst|stop\w*|kill\w*|ruin\w*|scam\w*|leak\w*|hack\w*|"
+                      r"warning|danger\w*|down|drop\w*|fired|layoffs?|problem|mistake\w*|wrong|quit\w*)\b",
+                      re.I)
+FACE_FOR_FEELING = {"frustrated": "disappointed", "scared": "scared", "angry": "angry", "sad": "disappointed",
+                    "worried": "scared", "shocked": "scared"}
+
+
+def match_face(d: dict, title: str) -> dict:
+    """Owner 2026-12-03: Goli's face must match the words. Bad-news words on the picture (or a bad-news title with
+    no words) never get a happy face: the design's own feeling picks the face, else disappointed."""
+    g = dict(d.get("goli") or {})
+    words = " ".join(str(i.get("text") or "") for i in d.get("items") or [] if i.get("kind") in ("text", "badge"))
+    if g.get("expression") in HAPPY_FACES and BAD_NEWS.search(words or title):
+        feel = str(d.get("feeling") or "").lower()
+        g["expression"] = next((f for k, f in FACE_FOR_FEELING.items() if k in feel), "disappointed")
+        if g.get("pose") in ("thumbs_up", "wave", "point_both_up"):
+            g["pose"] = "facepalm" if g["expression"] == "disappointed" else "shock"
+        return dict(d, goli=g)
+    return d
+
+
 COLOR = {"type": "string", "description": "#rrggbb"}
 NUM = {"type": "number"}
 ITEM = {
@@ -54,9 +90,10 @@ ITEM = {
 }
 DESIGN = {
     "type": "object", "additionalProperties": False,
-    "required": ["concept", "why_click", "layout", "background", "goli", "goli_layer", "items", "grade"],
+    "required": ["concept", "why_click", "feeling", "layout", "background", "goli", "goli_layer", "items", "grade"],
     "properties": {
         "concept": {"type": "string"}, "why_click": {"type": "string"},
+        "feeling": {"type": "string", "description": "what Goli feels about the words, e.g. frustrated, scared, smug, excited"},
         "layout": {"type": "string", "enum": ["goli_left_big", "goli_right_big", "goli_center_close", "split_before_after",
                                               "giant_object", "giant_number", "zoom_proof", "face_and_logo"]},
         "background": {"type": "object", "additionalProperties": False,
@@ -133,7 +170,9 @@ ITEMS (fill every field; fields a kind does not use: 0, "" or "#000000"):
   carry their own outline or shadow).
 TASTE: no dark boxes behind words; logos 160-320 px and part of the composition (near his raised hand, beside a number,
 on the page; never over his head or face), never a small icon in a corner; a page behind Goli may be blurred, a page the viewer must read is a zoom.
-GOLI: pose (what his hands do: {poses}), expression, height, x = his centre, bottom = where his feet/cut edge sits,
+GOLI: first name his "feeling" about the words, then pick the face that LOOKS like it (bad news = scared, disappointed,
+angry; never a happy face on bad news). How each face reads on Goli: {faces}.
+pose (what his hands do: {poses}), expression, height, x = his centre, bottom = where his feet/cut edge sits,
 flip (true mirrors him so a point goes the other way), rim = a light outline colour around him ("#000000" none),
 upper 0.6-1.0 = how much of his body from the head down is kept (0.75 = to the belly).
 GRADE: saturation 1.0-1.35, contrast 1.0-1.2, vignette 0-0.6."""
@@ -176,7 +215,8 @@ def direct(text, a: Art, model_url: str = "", model_title: str = "", n: int = 3)
         "You are the art director of a tech YouTube channel whose host is Goli, a 3D pangolin in a hoodie and glasses. "
         "You design thumbnails that make people click, for adults (no kid stuff). Think first: who is this video for, "
         "what do they feel when they see the title, what single picture makes them need to know more. Then write "
-        f"{n} designs.\n\n" + RULES.replace("{poses}", "; ".join(f"{k}: {v}" for k, v in POSE_ABOUT.items())),
+        f"{n} designs.\n\n" + RULES.replace("{poses}", "; ".join(f"{k}: {v}" for k, v in POSE_ABOUT.items()))
+        .replace("{faces}", "; ".join(f"{k}: {v}" for k, v in FACE_LOOKS.items())),
         _story(a) + f"\nMODEL VIDEO (ours is modelled on it): {model_title or 'unknown'}"
         + ("\nThe first image is the model's thumbnail; the next images are our REAL PAGES in order." if vid else
            "\nThe images are our REAL PAGES in order."),
@@ -198,7 +238,8 @@ def critic(text, a: Art, shots: list[Image.Image], designs: list[dict], model_ur
         "0-10 for: would I click, is the one idea clear in half a second, is Goli's face big with a human reaction, are "
         "the words big and readable, nothing touching or cut, colours strong. Then take the best one and write it "
         "again with its problems fixed (same schema, keep what works, change only what is wrong).\n\n"
-        + RULES.replace("{poses}", ", ".join(POSES)),
+        + "Check that Goli's face matches the feeling of the words (a happy face on bad news is wrong).\n\n"
+        + RULES.replace("{poses}", ", ".join(POSES)).replace("{faces}", "; ".join(f"{k}: {v}" for k, v in FACE_LOOKS.items())),
         _story(a) + ("\nThe first image is the model thumbnail; then candidates 0.." if vid else "\nCandidates 0..")
         + f"{len(shots) - 1} in order.\nTHEIR DESIGNS:\n" + json.dumps(designs)[:20000]
         + "\nMEASURED COLLISIONS (# counts the measured elements; your fix must remove them: move or shrink words, "
@@ -474,6 +515,7 @@ def grade(img: Image.Image, g: dict) -> Image.Image:
 
 
 def draw(d: dict, a: Art) -> tuple[Image.Image, list[str]]:
+    d = match_face(d, a.title)
     image, hits = E.shoot(page(d, a))
     return grade(image, d.get("grade") or {}), hits
 

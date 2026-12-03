@@ -22,3 +22,11 @@ def test_a_logo_on_goli_face_moves_off_it():
     items = A._clear_face([{"kind": "logo", "x": 800, "y": 100, "size": 150}], cut, 900, 800)
     x = items[0]["x"]
     assert x + 150 <= 900 - 200 + 100 - 14 or x >= 900 - 200 + 300 + 14
+
+
+def test_bad_news_never_gets_a_happy_face():
+    d = {"feeling": "frustrated", "goli": {"pose": "shock", "expression": "astonished"},
+         "items": [{"kind": "text", "text": "LIMIT HIT"}]}
+    assert A.match_face(d, "Unfortunately, Claude Code Limits Are Too Easy to Hit")["goli"]["expression"] == "disappointed"
+    good = {"goli": {"pose": "thumbs_up", "expression": "excited"}, "items": [{"kind": "text", "text": "IT'S FREE"}]}
+    assert A.match_face(good, "Claude Code is now free")["goli"]["expression"] == "excited"
