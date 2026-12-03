@@ -45,8 +45,8 @@ ITEM = {
     "required": ["kind", "x", "y", "w", "h", "rotate", "color", "text", "name", "index", "style", "blur", "tilt",
                  "size", "x2", "y2"],
     "properties": {
-        "kind": {"type": "string", "enum": ["text", "logo", "page", "photo", "arrow", "circle", "badge", "glow", "mark",
-                                            "panel"]},
+        "kind": {"type": "string", "enum": ["text", "logo", "page", "zoom", "photo", "arrow", "circle", "badge", "glow",
+                                            "mark", "panel"]},
         "x": NUM, "y": NUM, "w": NUM, "h": NUM, "rotate": NUM, "color": COLOR,
         "text": {"type": "string"}, "name": {"type": "string"}, "index": {"type": "integer"},
         "style": {"type": "string"}, "blur": NUM, "tilt": NUM, "size": NUM, "x2": NUM, "y2": NUM,
@@ -112,12 +112,19 @@ ITEMS (fill every field; fields a kind does not use: 0, "" or "#000000"):
 - logo: name (from LOGOS WE HAVE), x,y top-left, size (px, 90-360), rotate, style glass|tile|bare, color = glow ("#000000" none).
 - page / photo: index (REAL PAGES index; photo uses the story photo), x,y,w, rotate, tilt (3D turn -35..35),
   blur (0-10), style card|laptop|phone|browser.
+- zoom: a READABLE close-up of one part of a real page: index, the part of the page to show as x2,y2 (its top-left on
+  the page, the page is 1280x800) and w2 = size of that part's width in page px (put it in "h": 200-600), then where
+  it goes on the thumbnail: x,y and w (its width there, 420-900). A circle or arrow should point at a zoom (sharp and
+  readable), never at a blurred page.
 - arrow: x,y start, x2,y2 tip, color, size = line width (10-30), style straight|curved.
 - circle: x,y,w,h (an ellipse drawn like a marker around a thing), color, size = line width.
 - badge: text (short: "FREE", "-99%", "NEW"), x,y, color, size (font px), rotate.
 - glow: x,y centre, size = radius, color (a soft light behind the subject).
 - mark: text one of x|check|warning|question|up|down|money, x,y, size, color.
-- panel: x,y,w,h, color, blur (a soft rounded block behind words or a stat).
+- panel: x,y,w,h, color, blur (a soft light block BEHIND a picture for depth; never a dark box behind words: words
+  carry their own outline or shadow).
+TASTE: no dark boxes behind words; logos 160-320 px and part of the composition (in Goli's hand area, beside a number,
+on the page), never a small icon in a corner; a page behind Goli may be blurred, a page the viewer must read is a zoom.
 GOLI: pose (what his hands do: {poses}), expression, height, x = his centre, bottom = where his feet/cut edge sits,
 flip (true mirrors him so a point goes the other way), rim = a light outline colour around him ("#000000" none),
 upper 0.6-1.0 = how much of his body from the head down is kept (0.75 = to the belly).
@@ -271,6 +278,18 @@ def _item(it: dict, a: Art) -> str:
         return (f'<div class="shot" data-qa="shot" style="left:{x}px;top:{y}px;width:{w}px;{frame}'
                 f'transform:perspective(1200px) rotateY({_f(it.get("tilt"))}deg) rotate({rot}deg);'
                 f'filter:blur({max(0, min(12, _f(it.get("blur"))))}px)"><img src="{E._uri(src)}"></div>')
+    if k == "zoom":
+        if not a.pages or not 0 <= int(_f(it.get("index"))) < len(a.pages):
+            return ""
+        src = Image.open(a.pages[int(_f(it.get("index")))]).convert("RGB")
+        kx = src.width / 1280
+        cw = max(160, min(1280, _f(it.get("h"), 400))) * kx
+        cx0, cy0 = _f(it.get("x2")) * kx, _f(it.get("y2")) * kx
+        cx0, cy0 = max(0, min(src.width - cw, cx0)), max(0, min(src.height - cw * .5, cy0))
+        crop = src.crop((int(cx0), int(cy0), int(cx0 + cw), int(cy0 + cw * .5)))
+        w = int(max(300, min(1000, w or 600)))
+        return (f'<div class="shot" data-qa="shot" style="left:{x}px;top:{y}px;width:{w}px;transform:rotate({rot}deg);'
+                f'border:5px solid #fff;box-shadow:0 26px 60px rgba(0,0,0,.45)"><img src="{E._uri(crop)}"></div>')
     if k == "arrow":
         x2, y2 = _f(it.get("x2")), _f(it.get("y2"))
         lw = max(8, min(34, size if size < 60 else 18))
