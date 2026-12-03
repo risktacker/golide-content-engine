@@ -620,7 +620,9 @@ def one_goli(scenes: list[dict]) -> list[dict]:
             d["poses"] = [dict(p, at=round(max(0.0, p["at"] - cut), 3)) for p in d.get("poses", [])]
             d["cues"] = [dict(c, start=round(c["start"] - cut, 3)) for c in d.get("cues", []) if c["start"] - cut >= 0]
         end = max(end, h["start"] + h["duration"])
-    return [s for s in scenes if id(s) not in drop]
+    # 2026-12-03 (the long video stopped on "timed words must be chronological"): a split Goli and a Goli moved to
+    # the end of the one before change their starts, so the list is put back in time order
+    return sorted((s for s in scenes if id(s) not in drop), key=lambda s: (s["start"], s["type"] == "host"))
 
 
 def _domain(url: str) -> str:

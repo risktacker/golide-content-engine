@@ -491,8 +491,13 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
     labels = video_path.with_name("visual-labels.srt")
     if not labels.exists():
         from ..captions import words_to_srt
-        labels.write_text(words_to_srt([{"word": s["type"].replace("_", " ").upper(), "start": s["start"],
-                                         "end": s["start"] + s["duration"]} for s in edit["scenes"]]), encoding="utf-8")
+        try:      # a side file for review: it never stops a finished video (2026-12-03)
+            labels.write_text(words_to_srt([{"word": s["type"].replace("_", " ").upper(), "start": s["start"],
+                                             "end": s["start"] + s["duration"]}
+                                            for s in sorted(edit["scenes"], key=lambda s: s["start"]) if s["duration"] > 0]),
+                              encoding="utf-8")
+        except ValueError as error:
+            print(f"::warning title=Visual labels::{error}")
     return json.loads(track_path.read_text(encoding="utf-8")) if track_path.exists() else None
 
 
