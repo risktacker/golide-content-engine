@@ -123,8 +123,8 @@ ITEMS (fill every field; fields a kind does not use: 0, "" or "#000000"):
 - mark: text one of x|check|warning|question|up|down|money, x,y, size, color.
 - panel: x,y,w,h, color, blur (a soft light block BEHIND a picture for depth; never a dark box behind words: words
   carry their own outline or shadow).
-TASTE: no dark boxes behind words; logos 160-320 px and part of the composition (in Goli's hand area, beside a number,
-on the page), never a small icon in a corner; a page behind Goli may be blurred, a page the viewer must read is a zoom.
+TASTE: no dark boxes behind words; logos 160-320 px and part of the composition (near his raised hand, beside a number,
+on the page; never over his head or face), never a small icon in a corner; a page behind Goli may be blurred, a page the viewer must read is a zoom.
 GOLI: pose (what his hands do: {poses}), expression, height, x = his centre, bottom = where his feet/cut edge sits,
 flip (true mirrors him so a point goes the other way), rim = a light outline colour around him ("#000000" none),
 upper 0.6-1.0 = how much of his body from the head down is kept (0.75 = to the belly).
@@ -255,7 +255,10 @@ def _item(it: dict, a: Art) -> str:
         glow = "" if col == "#000000" else f"filter:drop-shadow(0 0 26px {col});"
         st = str(it.get("style") or "glass")
         if st == "bare":
-            svg = icon["svg"].replace("<svg ", f'<svg fill="#{icon["hex"]}" width="{s}" height="{s}" ', 1)
+            hx = str(icon["hex"])
+            lum = sum(int(hx[i:i + 2], 16) * k for i, k in ((0, .3), (2, .59), (4, .11))) if len(hx) == 6 else 255
+            fill = "ffffff" if lum < 70 else hx            # a black logo on a dark picture disappears
+            svg = icon["svg"].replace("<svg ", f'<svg fill="#{fill}" width="{s}" height="{s}" ', 1)
             return (f'<div data-qa="tile" style="position:absolute;left:{x}px;top:{y}px;width:{s}px;height:{s}px;'
                     f'transform:rotate({rot}deg);{glow}">{svg}</div>')
         if st == "tile":
@@ -326,6 +329,32 @@ def _item(it: dict, a: Art) -> str:
     return ""
 
 
+def _clear_face(items: list[dict], cut: Image.Image, cx: float, bottom: float) -> list[dict]:
+    """Free repair (2026-12-03, the first runs put a logo on Goli's face): a logo or mark that would sit on his head
+    moves to the side of it that has room, else under it. Words are left to the measure and the critic."""
+    al = cut.getchannel("A")
+    hb = al.crop((0, 0, al.width, int(al.height * .46))).getbbox()
+    if not hb:
+        return items
+    x0, y0 = cx - cut.width / 2, bottom - cut.height
+    fl, ft, fr, fb = x0 + hb[0] - 14, y0 + hb[1] - 14, x0 + hb[2] + 14, y0 + hb[3] + 14
+    out = []
+    for it in items:
+        if it.get("kind") in ("logo", "mark"):
+            it = dict(it)
+            sz = max(60, min(380, _f(it.get("size"), 120)))
+            x, y = _f(it.get("x")), _f(it.get("y"))
+            if x < fr and x + sz > fl and y < fb and y + sz > ft:
+                if fl - sz - 8 >= 8:
+                    it["x"] = fl - sz - 8
+                elif fr + 8 + sz <= W - 8:
+                    it["x"] = fr + 8
+                else:
+                    it["y"] = min(H - sz - 8, fb + 8)
+        out.append(it)
+    return out
+
+
 def page(d: dict, a: Art) -> str:
     bg = d.get("background") or {}
     cols = [_hex(c) for c in (bg.get("colors") or [])] or ["#101018", "#26263a"]
@@ -348,7 +377,7 @@ def page(d: dict, a: Art) -> str:
                  f'filter:blur({max(0, min(14, _f(bg.get("blur"), 6)))}px)" src="{E._uri(src)}">'
                  f'<div style="position:absolute;inset:0;background:{css};opacity:{max(0, min(.9, _f(bg.get("darken"), .45)))}"></div>')
     cut, cx, bottom = _goli(d.get("goli") or {}, a.outfit)
-    items = [_item(it, a) for it in (d.get("items") or [])]
+    items = [_item(it, a) for it in _clear_face(d.get("items") or [], cut, cx, bottom)]
     at = max(0, min(len(items), int(_f(d.get("goli_layer"), 1))))
     items.insert(at, E._goli_html(cut, cx, bottom))
     return E._page(body + "".join(items), css)

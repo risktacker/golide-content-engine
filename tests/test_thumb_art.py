@@ -13,3 +13,12 @@ def test_items_draw_to_html_without_a_browser():
     assert A._item({"kind": "logo", "name": "Nope"}, a) == ""          # never a made-up logo
     assert A._item({"kind": "page", "index": 3}, a) == ""              # never a page we do not have
     assert "marker-end" in A._item({"kind": "arrow", "x": 0, "y": 0, "x2": 100, "y2": 100, "color": "#ff0000"}, a)
+
+
+def test_a_logo_on_goli_face_moves_off_it():
+    from PIL import Image
+    cut = Image.new("RGBA", (400, 800), (0, 0, 0, 0))
+    cut.paste((200, 100, 50, 255), (100, 40, 300, 300))          # his head
+    items = A._clear_face([{"kind": "logo", "x": 800, "y": 100, "size": 150}], cut, 900, 800)
+    x = items[0]["x"]
+    assert x + 150 <= 900 - 200 + 100 - 14 or x >= 900 - 200 + 300 + 14
