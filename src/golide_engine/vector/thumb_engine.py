@@ -719,6 +719,8 @@ def _goli_html(cut: Image.Image, cx: float, bottom: float) -> str:
     # 2026-12-03: faint alpha haze around the 3D renders made the whole picture count as his face; only solid pixels
     a = cut.getchannel("A").point(lambda v: 255 if v > 60 else 0)
     head = a.crop((0, 0, a.width, int(a.height * .46))).getbbox() or (0, 0, 1, 1)
+    if cut.info.get("head"):            # the 3D library knows exactly where his head is (a raised arm is not his face)
+        head = tuple(int(v) for v in cut.info["head"])
     trunk = a.crop((int(a.width * .2), int(a.height * .46), int(a.width * .8), a.height)).getbbox() or (0, 0, 1, 1)
     trunk = (trunk[0] + int(a.width * .2), trunk[1] + int(a.height * .46), trunk[2] + int(a.width * .2),
              trunk[3] + int(a.height * .46))

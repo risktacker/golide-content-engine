@@ -164,7 +164,8 @@ def examine(edit: dict[str, Any], video: Path | None, lines, sources: list[dict]
         if flat >= max(1, 0.6 * len(idx)):
             found.append({"scene": i, "kind": "empty", "why": f"{sc['type']} empty for {flat * STEP:.1f} s"})
             continue
-        if sc["type"] in PICTURES or d.get("screen"):
+        if (sc["type"] in PICTURES or d.get("screen")) and not sc.get("_recap"):
+            # the offer line's showreel replays this video's 3D blocks on purpose (owner 2026-12-04)
             h = dhash(shots[idx[len(idx) // 2]], box)
             twin = next((j for j, hj in seen.items() if bin(h ^ hj).count("1") <= 4 and j != i - 1), None)
             if twin is not None and not any(f["scene"] == i for f in found):

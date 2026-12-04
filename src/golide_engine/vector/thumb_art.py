@@ -79,13 +79,14 @@ NUM = {"type": "number"}
 ITEM = {
     "type": "object", "additionalProperties": False,
     "required": ["kind", "x", "y", "w", "h", "rotate", "color", "text", "name", "index", "style", "blur", "tilt",
-                 "size", "x2", "y2"],
+                 "size", "x2", "y2", "sub", "old"],
     "properties": {
         "kind": {"type": "string", "enum": ["text", "logo", "page", "zoom", "photo", "arrow", "circle", "badge", "glow",
-                                            "mark", "panel"]},
+                                            "mark", "panel", "slab", "change"]},
         "x": NUM, "y": NUM, "w": NUM, "h": NUM, "rotate": NUM, "color": COLOR,
         "text": {"type": "string"}, "name": {"type": "string"}, "index": {"type": "integer"},
         "style": {"type": "string"}, "blur": NUM, "tilt": NUM, "size": NUM, "x2": NUM, "y2": NUM,
+        "sub": {"type": "string"}, "old": {"type": "string"},
     },
 }
 DESIGN = {
@@ -166,6 +167,14 @@ ITEMS (fill every field; fields a kind does not use: 0, "" or "#000000"):
 - badge: text (short: "FREE", "-99%", "NEW"), x,y, color, size (font px), rotate.
 - glow: x,y centre, size = radius, color (a soft light behind the subject).
 - mark: text one of x|check|warning|question|up|down|money, x,y, size, color.
+- slab: an info slab, a thick glossy 3D tile that CARRIES information (owner 2026-12-04, from the "$600 -> $0"
+  thumbnail): name = the logo (from LOGOS WE HAVE, or "" for none), text = the thing's name (1-2 words), sub = a short
+  line under it ("Replaces Higgsfield"), old = the old value to cross out ("$19/mo", or ""), style = the badge on the
+  right ("FREE", "NEW", "-90%", or ""), color = the badge and edge-light colour, x,y,w (420-760),h (110-170), tilt.
+  Stack 2-4 slabs for a list; Goli can rest a hand on the top one (put the slabs in front of Goli's body, under his
+  hand, never over his face).
+- change: a before -> after pill that tells the whole story: old = before ("$600"), text = after ("$0"), color = the
+  pill colour, x,y, size (font px 90-180), rotate.
 - panel: x,y,w,h, color, blur (a soft light block BEHIND a picture for depth; never a dark box behind words: words
   carry their own outline or shadow).
 TASTE: no dark boxes behind words; logos 160-320 px and part of the composition (near his raised hand, beside a number,
@@ -272,7 +281,10 @@ def _goli(g: dict, outfit: str) -> tuple[Image.Image, float, float]:
     height = max(300, min(1000, _f(g.get("height"), 640)))
     cut = T.goli(pose, outfit, "A", expr, int(height), upper=max(.55, min(1.0, _f(g.get("upper"), .8))))
     if g.get("flip"):
+        head = cut.info.get("head")
         cut = ImageOps.mirror(cut)
+        if head:
+            cut.info["head"] = (cut.width - head[2], head[1], cut.width - head[0], head[3])
     return cut, _f(g.get("x"), 900), _f(g.get("bottom"), 760)
 
 
@@ -414,6 +426,45 @@ def _item(it: dict, a: Art) -> str:
         return (f'<div data-qa="tile" style="position:absolute;left:{x}px;top:{y}px;font-family:P9;'
                 f'font-size:{int(max(60, size))}px;line-height:1;color:{col};-webkit-text-stroke:6px #000;'
                 f'paint-order:stroke fill;transform:rotate({rot}deg);text-shadow:0 8px 18px rgba(0,0,0,.4)">{sym}</div>')
+    if k == "slab":
+        icon = a.icons.get(str(it.get("name") or "").lower())
+        h = int(max(90, min(200, h or 140)))
+        w = int(max(320, min(900, w or 620)))
+        logo = ""
+        if icon:
+            svg = icon["svg"].replace("<svg ", f'<svg fill="#ffffff" width="{int(h * .5)}" height="{int(h * .5)}" ', 1)
+            logo = (f'<div style="width:{int(h * .72)}px;height:{int(h * .72)}px;border-radius:50%;display:flex;'
+                    f'align-items:center;justify-content:center;background:#{icon["hex"]};flex:none;'
+                    f'box-shadow:inset 0 2px 0 rgba(255,255,255,.35)">{svg}</div>'
+                    f'<div style="width:3px;height:{int(h * .6)}px;background:rgba(255,255,255,.25);flex:none"></div>')
+        sub = str(it.get("sub") or "").replace("<", "&lt;")
+        old_v = str(it.get("old") or "").replace("<", "&lt;")
+        badge = str(it.get("style") or "").replace("<", "&lt;")
+        right = ""
+        if old_v or badge:
+            right = (f'<div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none">'
+                     + (f'<div style="font:800 {int(h * .24)}px P9;color:#ff5a5a;text-decoration:line-through;'
+                        f'text-decoration-thickness:4px">{old_v}</div>' if old_v else "")
+                     + (f'<div style="font:900 {int(h * .3)}px P9;color:#0b0b0b;background:{col};padding:2px 16px 6px;'
+                        f'border-radius:10px;box-shadow:0 0 22px {col}aa">{badge}</div>' if badge else "") + '</div>')
+        return (f'<div data-qa="tile" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
+                f'display:flex;align-items:center;gap:{int(h * .16)}px;padding:0 {int(h * .22)}px;box-sizing:border-box;'
+                f'border-radius:{int(h * .2)}px;background:linear-gradient(180deg,#3a3d44 0%,#16171b 55%,#0c0d10 100%);'
+                f'border:2px solid {col}88;box-shadow:0 {int(h * .14)}px 0 #050507,0 {int(h * .2)}px 40px rgba(0,0,0,.55),'
+                f'0 0 30px {col}55,inset 0 2px 0 rgba(255,255,255,.22);'
+                f'transform:perspective(1400px) rotateX(8deg) rotateY({_f(it.get("tilt"))}deg) rotate({rot}deg)">'
+                f'{logo}<div style="display:flex;flex-direction:column;gap:6px;min-width:0">'
+                f'<div style="font:900 {int(h * .36)}px P9;color:#fff;white-space:nowrap">{text}</div>'
+                + (f'<div style="font:700 {int(h * .15)}px P9;color:#d6d6d6;background:rgba(255,255,255,.12);'
+                   f'padding:3px 12px 5px;border-radius:999px;align-self:flex-start;white-space:nowrap">{sub}</div>' if sub else "")
+                + f'</div>{right}</div>')
+    if k == "change":
+        old_v = str(it.get("old") or "").replace("<", "&lt;")
+        fs = int(max(70, min(200, size or 130)))
+        return (f'<div class="title" data-qa="title" style="left:{x}px;top:{y}px;font-size:{fs}px;color:#0b0b0b;'
+                f'background:linear-gradient(180deg,{col},{col}cc);padding:4px 34px 14px;border-radius:24px;'
+                f'transform:rotate({rot}deg);box-shadow:0 0 40px {col}88,0 18px 30px rgba(0,0,0,.35)">'
+                f'{old_v} <span style="font-size:.8em">&#8594;</span> {text}</div>')
     if k == "panel":
         return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{max(20, w)}px;height:{max(20, h)}px;'
                 f'border-radius:26px;background:{col};opacity:.9;filter:blur({max(0, min(10, _f(it.get("blur"))))}px);'
@@ -425,7 +476,7 @@ def _clear_face(items: list[dict], cut: Image.Image, cx: float, bottom: float) -
     """Free repair (2026-12-03, the first runs put a logo on Goli's face): a logo or mark that would sit on his head
     moves to the side of it that has room, else under it. Words are left to the measure and the critic."""
     al = cut.getchannel("A").point(lambda v: 255 if v > 60 else 0)
-    hb = al.crop((0, 0, al.width, int(al.height * .46))).getbbox()
+    hb = cut.info.get("head") or al.crop((0, 0, al.width, int(al.height * .46))).getbbox()
     if not hb:
         return items
     x0, y0 = cx - cut.width / 2, bottom - cut.height

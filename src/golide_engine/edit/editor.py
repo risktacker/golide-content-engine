@@ -1056,12 +1056,94 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
         out = stage_room(out, raw.get("plan") or [], lines, cues, notes)
         out = one_goli(_cap_cards(out, lines, cues, notes, fmt))      # a page moved to the TV keeps the hold limit too
         out = _fill_gaps_with_studio(out, lines, cues, notes, duration)
+    if lines:
+        out = free_showreel(out, lines, notes)
     return {"format": fmt, "duration": duration, "scenes": out, "notes": notes, "captions": captions(lines, fmt),
             "rows": [s.get("_row") for s in fixed],
             "plan": raw.get("plan") or [], "plan_misses": misses,
             "look": look if look in LOOKS3D else "glass",
             "chapters": [{"title": f"{getattr(m, 'number', '')} · {getattr(m, 'title', '')}".strip(" ·"),
                           "at": float(getattr(m, "start", 0))} for m in chapters]}
+
+
+SHOWREEL_KINDS = ("object3d",)   # owner 2026-12-04: the real 3D models, not the small cube metaphors
+SHOWREEL_HEROES = ("robot", "brain", "globe")
+
+
+def _offer_span(lines) -> tuple[float, float] | None:
+    """The closing offer line ("the 3D blocks you just saw are free on ... golidee.com ..."): from its "3D" to the end
+    of that sentence."""
+    words = [w for line in lines for w in (getattr(line, "words", []) or [])]
+    for i in range(len(words) - 1, -1, -1):
+        if re.sub(r"[^a-z0-9]", "", str(words[i].text).lower()) != "3d":
+            continue
+        tail = words[i:i + 16]
+        k = next((j for j, w in enumerate(tail) if "golid" in str(w.text).lower() or "lie-dee" in str(w.text).lower()), None)
+        if k is None:
+            continue
+        a = i
+        while a > 0 and i - a < 6 and not str(words[a - 1].text).rstrip().endswith((".", "!", "?")):
+            a -= 1
+        b = i + k
+        while b + 1 < len(words) and b - i < 24 and not str(words[b].text).rstrip().endswith((".", "!", "?")):
+            b += 1
+        return float(words[a].start), float(words[b].end)
+    return None
+
+
+def free_showreel(scenes: list[dict], lines, notes: list[str]) -> list[dict]:
+    """Owner 2026-12-04 ("when I say these 3D blocks are free, show the real 3D we are talking about, not those
+    rectangle blocks"): the offer line replays the real 3D blocks this video showed (its 3D objects and 3D metaphors,
+    never the flat layer stacks), up to 3, each turning for its share of the line. A video with none shows our own
+    Blender hero models. Marked as a recap, so the doctor does not read them as repeats."""
+    span = _offer_span(lines)
+    if not span or span[1] - span[0] < 1.0:
+        return scenes
+    a, b = span
+    seen, picks = set(), []
+    for sc in sorted(scenes, key=lambda x: -float(x["start"])):
+        if sc["type"] not in SHOWREEL_KINDS or float(sc["start"]) >= a or sc.get("_recap"):
+            continue
+        d = sc.get("data") or {}
+        key = (sc["type"], str(d.get("kind") or d.get("object") or ""))
+        if key in seen:
+            continue
+        seen.add(key)
+        picks.append(sc)
+        if len(picks) == 3:
+            break
+    picks.reverse()
+    have = {str((p.get("data") or {}).get("object") or "") for p in picks}
+    for h in SHOWREEL_HEROES:                     # our own Blender hero models fill the rest
+        if len(picks) >= 3:
+            break
+        if h not in have:
+            picks.append({"type": "object3d", "data": {"object": h, "move": "own", "parts": [], "colors": [],
+                                                       "said": "", "lead": "", "look": "glass"}})
+    n = max(1, min(len(picks), int((b - a) // 1.4) or 1))
+    picks = picks[:n]
+    step = (b - a) / n
+    out = []
+    for sc in scenes:
+        s0, s1 = float(sc["start"]), float(sc["start"]) + float(sc["duration"])
+        if sc["type"] == "host" and (sc.get("data") or {}).get("place") != "studio":
+            out.append(sc)                                       # Goli beside the picture stays
+            continue
+        if s1 <= a or s0 >= b:
+            out.append(sc)
+            continue
+        if s0 < a:
+            out.append(dict(sc, duration=round(a - s0, 3)))
+        if s1 > b:
+            out.append(dict(sc, start=round(b, 3), duration=round(s1 - b, 3)))
+    for k, sc in enumerate(picks):
+        d = dict(sc.get("data") or {})
+        if "at" in d:
+            d["at"] = round(min(float(d.get("at") or 0.3), step * 0.35), 3)
+        out.append({"type": sc["type"], "start": round(a + k * step, 3), "duration": round(step, 3),
+                    "in": "rise", "data": d, "_recap": True})
+    notes.append(f"showreel: the offer line {a:.1f}-{b:.1f}s replays {n} real 3D blocks")
+    return one_goli(sorted(out, key=lambda s: (s["start"], s["type"] == "host")))
 
 
 def _tv_picture(sc: dict) -> Path | None:
