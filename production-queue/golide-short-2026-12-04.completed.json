@@ -87,5 +87,23 @@
     "signal_type": "owner-replace",
     "query": "ChatGPT, Claude, Gemini and Grok Ran Towns. What Happened?"
   },
-  "selected_topic_source": "https://www.youtube.com/watch?v=qKU4ZPYcSe4"
+  "selected_topic_source": "https://www.youtube.com/watch?v=qKU4ZPYcSe4",
+  "voice_choice": "ai",
+  "platforms": [
+    "youtube",
+    "instagram"
+  ],
+  "video_style": "goli",
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  }
 }
