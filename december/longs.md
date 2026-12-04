@@ -5,7 +5,7 @@ There are over 100,000 GitHub repos built for Claude right now. And most of them
 
 The first repo is HyperFrames, and this is from HeyGen. You tell Claude what you want in natural language, it builds the video out of HTML and animations, and HyperFrames renders a real MP4 right on your computer. Captions, motion graphics, title cards, product promos. It's open source and has no per-render fees, so it's completely free. And pretty much any business that posts videos will pay someone to edit them, like a gym that wants 20 captioned clips a month.
 
-Number two is the Google Workspace CLI. It lets Claude work with pretty much anything in your Google account, your Drive, Gmail, Calendar, Docs, Sheets and Slides. Because it's a command line tool, Claude Code or any other agent can use it, and it comes with over 40 skills, so Claude already knows how. Setting it up takes a few minutes because you need a Google Cloud project for the login, but Claude can walk you through it. Most small businesses run on Google, so weekly reports, invoices and follow-up emails are easy wins.
+Number two is the Google Workspace CLI. It lets Claude work with pretty much anything in your Google account, your Drive, Gmail, Calendar, Docs, Sheets and Slides. Because it's a command line tool, Claude Code or any other agent can use it, and it comes with over 40 skills, so Claude already knows how. Most small businesses run on Google, so weekly reports, invoices and follow-up emails are easy wins.
 
 Number three is the Apify MCP server. There's a ton of data Claude can't reach on its own. Sites like Instagram and Reddit block it or need JavaScript to load, so Claude gets back an empty page. Apify connects Claude to thousands of ready-made scrapers for Instagram, TikTok, Amazon and more. Ask it to find bakeries in Chicago on Instagram with their follower counts, and a couple of minutes later you've got a spreadsheet. The connector is open source, but the scrapers run on Apify's cloud, and the free plan gives you 5 dollars of credit a month.
 
@@ -13,9 +13,9 @@ Number four is Humanizer, and it makes whatever Claude writes stop sounding like
 
 Number five is Agent Skills from Addy Osmani, who spent 14 years at Google and now works on Claude Code at Anthropic. If you've ever been two hours into a build and Claude starts acting like it forgot everything, this fixes it. It gets the plan out of the chat and into files. Slash spec writes a real spec with you, slash plan breaks it into small tasks, and slash build works through them one at a time with a check on each. When a session gets messy, you open a fresh one and it picks up right where you left off.
 
-Number six is Expo's official skills for mobile apps. You can go from an idea to a real app running on your own iPhone in an afternoon, even on Windows. One tip: tell Claude to use the Expo skills by name, because they don't always load on their own. And you'll need the 99 dollar a year Apple developer account to put it in the App Store.
+Number six is Expo's official skills for mobile apps. You can go from an idea to a real app running on your own iPhone in an afternoon, even on Windows. And you'll need the 99 dollar a year Apple developer account to put it in the App Store.
 
-Number seven is Supabase and Stripe's official skills, for logins, databases and payments. Claude learns each company's actual security rules, like making sure users only see their own data and checking a payment really came from Stripe. Only install Stripe's skill called Stripe best practices to start.
+Number seven is Supabase and Stripe's official skills, for logins, databases and payments. Claude learns each company's actual security rules, like making sure users only see their own data and checking a payment really came from Stripe.
 
 And number eight is what you run before you hand anything over. Claude will happily tell you, yeah, this works, without ever clicking the buttons. Playwright CLI from Microsoft opens a real browser, clicks through your app like a customer would, and writes tests you can rerun. And since it's a command line tool instead of an MCP, it's a lot lighter on tokens.
 
@@ -26,7 +26,7 @@ Model: https://youtu.be/tcb5q_6jwvY (Nate Herk)
 
 Over the last few weeks Anthropic shipped new models, put docs, slides and designs inside every chat, and launched a whole new agent app. People are calling it Claude 2.0, which is just a nickname, not a new model. If you feel a little lost right now, that's normal. So here are the Claude concepts you actually need, in plain English, and you don't need to know how to code for any of them.
 
-Concept one, the models. Claude isn't one AI, it's a family. Haiku is the small one, cheapest and fastest. Sonnet is the everyday workhorse. Opus is the one you hand the big, long, messy jobs to. Above them sits Fable, the top tier, built for long demanding work and very expensive, and Anthropic's own notes say Opus 5.5 performs near Fable level on most work. Think of them like a team. You wouldn't have your most senior person answer every quick email.
+Concept one, the models. Claude isn't one AI, it's a family. Haiku is the small one, cheapest and fastest. Sonnet is the everyday workhorse. Opus is the one you hand the big, long, messy jobs to. Above them sits Fable, the top tier, built for long demanding work and very expensive, and Anthropic's own notes say Opus 5.5 performs near Fable level on most work. Think of them like a team.
 
 Concept two, tokens and the context window. A token is a chunk of a word, and it's how everything is measured, both what you pay and how fast you hit your limits. The context window is how much Claude can hold in its head at once. In Claude Code that's 1 million tokens, which Anthropic says is roughly 555,000 words. And most tokens go to reading, not writing, which is why what you load in matters more than how long your prompt is.
 
@@ -36,19 +36,19 @@ Concept four, limits and plans. Claude has two limits running at the same time, 
 
 Concept five, the three tabs. Chat is the Claude most people know, and it can now make docs, slides and designs right inside any conversation. Code is Claude Code. It works inside a folder on your computer, reads your files, creates new ones and runs commands, so it's less of a chatbot and more of an assistant that actually does the work. And Cowork is Claude Code for the rest of your work, the stuff that isn't coding.
 
-Concept six, artifacts. An artifact is anything Claude makes that opens right beside the chat, a document, a deck, a dashboard or a small interactive tool. They start private, so nobody sees them unless you share them.
+Concept six, artifacts. An artifact is anything Claude makes that opens right beside the chat, a document, a deck, a dashboard or a small interactive tool.
 
 Concept seven, memory and CLAUDE.md. Every new conversation starts fresh. Memory is how Claude carries things from one day to the next, and in Claude Code, auto memory has Claude write its own notes from your corrections. CLAUDE.md is what you write down, a text file of your rules that loads every session. Keep it lean, around 200 lines, because it's read every single time.
 
-Concept eight, skills. A skill is a saved set of instructions for one job, in a file called SKILL.md. Claude uses it when it's relevant, or you call it with a slash and its name. And skills are cheap to keep, because Claude only sees a short description until it needs one. The rule is simple. If you've done something twice, turn it into a skill.
+Concept eight, skills. A skill is a saved set of instructions for one job, in a file called SKILL.md. Claude uses it when it's relevant, or you call it with a slash and its name. The rule is simple. If you've done something twice, turn it into a skill.
 
-Concept nine, connectors and plugins. Connectors plug Claude into the apps you already use, like Gmail, Calendar, Drive and Slack, and under the hood many run on MCP. That's the difference between an agent and a chatbot. A plugin is a bundle of skills, commands and connectors you install in one go.
+Concept nine, connectors and plugins. Connectors plug Claude into the apps you already use, like Gmail, Calendar, Drive and Slack, and under the hood many run on MCP. That's the difference between an agent and a chatbot.
 
 Concept ten, permission modes. Manual asks before every edit. Accept edits lets it change files. Plan looks around and proposes a plan without changing anything. Auto runs without the routine prompts while a background check makes sure each action matches what you asked. If you're nervous, start in plan mode.
 
 Concept eleven, subagents. A subagent is a helper Claude sends off to do one job in its own separate context, and it only reports back a short summary, so the messy research doesn't clog your main conversation.
 
-And concept twelve, slash goal. Normally Claude does one turn and waits. With slash goal you give it a finish line, and it keeps working until that condition is met. Just make the finish line really clear.
+And concept twelve, slash goal. Normally Claude does one turn and waits. With slash goal you give it a finish line, and it keeps working until that condition is met. 
 
 You don't need all of this on day one. Start with a CLAUDE.md, one skill for the thing you do most, and a few slash goal prompts. Follow the channel for the rest. And the 3D blocks you see here are free on golidee.com, the link is in the description.
 
@@ -156,9 +156,7 @@ Ask it to build a calculator app. And here's the proof. Switch the Wi-Fi off. It
 
 Engine two is OpenRouter, and it runs in the cloud. Think of it as a middleman that gives you dozens of AI models through one key, and a bunch of them are free. Sign up at openrouter dot ai, no credit card. Create a key, give it an expiry date, and copy it somewhere safe, because it's only shown once. Treat it like a password. Then open the models page and filter by price, free. Those models cost zero per request. The list changes all the time, but the filter always finds them.
 
-You point Claude Code at OpenRouter with a short block of settings, and it opens just like before, with a different engine behind it. Say hi and the answer comes back before you finish blinking.
-
-But here's the trap. Type slash model and you'll see Sonnet and Haiku in the menu. Did you just get Claude for free? No. Those are seat names. Open your OpenRouter activity page and you'll see which model really answered, and the word Claude isn't there. Whatever a menu tells you, check the receipt.
+You point Claude Code at OpenRouter with a short block of settings, and it opens just like before, with a different engine behind it. But here's the trap. Type slash model and you'll see Sonnet and Haiku in the menu. Did you just get Claude for free? No. Those are seat names. Open your OpenRouter activity page and you'll see which model really answered, and the word Claude isn't there. Whatever a menu tells you, check the receipt.
 
 And the limits. Free models on a new OpenRouter account are capped at 20 requests a minute and 50 a day. That sounds like plenty, until you remember one task can trigger 10 to 20 requests behind the scenes while Claude reads, writes and checks its own work. One real session can use up the whole day.
 
