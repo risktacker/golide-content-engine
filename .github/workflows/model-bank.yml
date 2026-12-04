@@ -1,0 +1,29 @@
+name: Model bank (top videos + transcripts, free)
+on:
+  workflow_dispatch:
+    inputs:
+      per_long: { default: "6" }
+      per_short: { default: "6" }
+permissions:
+  contents: write
+jobs:
+  bank:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - run: pip install -q "yt-dlp[default]>=2025.11"
+      - env:
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+        run: python tools/model_bank.py "${{ inputs.per_long }}" "${{ inputs.per_short }}"
+      - name: Push to the bank branch
+        if: always()
+        run: |
+          d=$(mktemp -d); cp -r bank/. "$d"/ 2>/dev/null || true
+          git config user.name "golide-bot"; git config user.email "bot@golidee.com"
+          git checkout --orphan model-bank; git rm -rfq . ; git clean -fdq
+          cp -r "$d"/. . ; git add -A; git commit -qm "model bank"; git push -f origin model-bank
