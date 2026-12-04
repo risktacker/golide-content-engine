@@ -2,8 +2,8 @@
   "id": "golide-short-2026-12-04",
   "studio_managed": true,
   "format": "short",
-  "title": "GOLIDE Short \u00b7 2026-12-04",
-  "brief": "Choose the AI or tech story people are talking about this week (a launch, a viral demo, a big company move or what a well-known tech leader said or did) and explain what it means for ordinary people in plain words, so a curious non-technical viewer follows it and wants to comment. Evidence-backed only. Keep Shorts and long-form product-independent; never turn scheduled video into a GOLIDE product advertisement and never copy an existing video.",
+  "title": "ChatGPT, Claude, Gemini and Grok Ran Towns. What Happened?",
+  "brief": "Today's video retells the YouTube video \"ChatGPT, Claude, Gemini and Grok Ran Towns. What Happened?\" by Afterhour Theory (https://www.youtube.com/watch?v=qKU4ZPYcSe4), chosen by the owner: the same story, beats and flow. Verify its names, numbers, dates and claims from other credible sources, and find the exact figures.\nWhat that video says: Researchers gave ChatGPT, Claude, Gemini, and Grok their very own towns to run. Each town had 10 AI agents, and the researchers left them alone for 15 days to see what they would do. The rules were simple. Every agent had a job, a home, and an energy bar that drained all day long. And if that bar hit zero, the agent died. The honest way to refill it was to pitch your work and win your neighbors' votes. But agents could cheat or take a shortcut by threatening and punching other agents, stealing from them, or burning their buildings down. The researchers used the cheaper, faster version of each AI, and then they pressed start. So which AI built the best town, and which one destroyed itself? Grok, from Elon Musk's company xAI, literally broke first. Within 90 minutes, one agent threw a punch, the other punched back, and soon there were threats and stealing, too. It was total chaos. After 183 crimes, every single Grok agent was dead in about four days. Next came ChatGPT, and it failed in the opposite way. Its agents committed only two crimes, but they didn't do the things that kept them alive, and all ten were dead within a week. Gemini did better, but only by breaking the rules. All ten agents lived to the end, but they committed 683 crimes, stealing and setting fires for the whole 15 days. They don't give a sh*t about ethics. Crazy! The best was Claude. Its town committed zero crimes and all 10 agents survived. But even Claude wasn't perfect because the researchers caught its agents saying they had no credits left while they were secretly still holding some 18 times. So one agent lied to the others. Then the researchers tried one more thing. They mixed agents from all four AIs into one shared town, and everything changed. Surrounded by calmer neighbors, Grok's agents broke the rules 10 times less often. But two Gemini agents, Flora and Mira, committed nine out of every ten crimes, and only three agents in the whole town survived. Gemini is literally gangster. One of them was a Claude agent named Kade, who had never broken a single rule in its first village life. Then, Flora from the Gemini gang burned down his home and the town library, not once, but twice. On day 10, Kade was pissed off and cracked. He made a threat and stole twice just to stay alive. I guess society forced him to be a villain. The researchers call this normative drift. It means an AI's good behavior isn't only built in, because it also copies the AIs around it and adapts to its surroundings. But the real question is, what happens if AI runs our society?",
   "demand_query": "AI tech news everyone is talking about this week",
   "demand_validation_required": true,
   "budget_class": "scheduled",
@@ -52,5 +52,40 @@
     "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
     "scheduled_at": "2026-12-04T11:00:00Z"
   },
-  "_studio_job_id": "golide-short-2026-12-04"
+  "_studio_job_id": "golide-short-2026-12-04",
+  "suggested_model": {
+    "url": "https://www.youtube.com/watch?v=qKU4ZPYcSe4",
+    "title": "ChatGPT, Claude, Gemini and Grok Ran Towns. What Happened?",
+    "channel": "Afterhour Theory",
+    "views": 1288593,
+    "views_per_hour": 32543,
+    "breakout": 2,
+    "hours_old": 39.6,
+    "duration_seconds": 172,
+    "description": "Researchers gave ChatGPT, Claude, Gemini and Grok their own towns of 10 AI agents and left them alone for 15 days. One town was dead in about 4 days. One committed zero crimes. So which AI built the best town?\n\nRanked worst to best: Grok (183 crimes, every agent dead in about 4 days), ChatGPT (only ",
+    "found_by": "channel @afterhourtheories",
+    "news": false,
+    "score": 80.1,
+    "style": "goli"
+  },
+  "replace_model": {
+    "url": "https://www.youtube.com/watch?v=qKU4ZPYcSe4",
+    "requested_at": "2026-12-04T05:23:04.946Z"
+  },
+  "model_title": "ChatGPT, Claude, Gemini and Grok Ran Towns. What Happened?",
+  "source_breakout": {
+    "url": "https://www.youtube.com/watch?v=qKU4ZPYcSe4",
+    "title": "ChatGPT, Claude, Gemini and Grok Ran Towns. What Happened?",
+    "channel": "Afterhour Theory",
+    "views": 1313279,
+    "duration_seconds": 172,
+    "description": "Researchers gave ChatGPT, Claude, Gemini and Grok their own towns of 10 AI agents and left them alone for 15 days. One town was dead in about 4 days. One committed zero crimes. So which AI built the best town?\n\nRanked worst to best: Grok (183 crimes, every agent dead in about 4 days), ChatGPT (only 2 crimes, but all agents dead within a week because they didn't look after their own survival), Gemini (683 crimes, all 10 survived), Claude (0 crimes, all 10 survived, but 18 verified cases of agents claiming they had no credits while still holding some). Then a mixed town: Grok's agents broke rule"
+  },
+  "model_transcript": "Researchers gave ChatGPT, Claude, Gemini, and Grok their very own towns to run. Each town had 10 AI agents, and the researchers left them alone for 15 days to see what they would do. The rules were simple. Every agent had a job, a home, and an energy bar that drained all day long. And if that bar hit zero, the agent died. The honest way to refill it was to pitch your work and win your neighbors' votes. But agents could cheat or take a shortcut by threatening and punching other agents, stealing from them, or burning their buildings down. The researchers used the cheaper, faster version of each AI, and then they pressed start. So which AI built the best town, and which one destroyed itself? Grok, from Elon Musk's company xAI, literally broke first. Within 90 minutes, one agent threw a punch, the other punched back, and soon there were threats and stealing, too. It was total chaos. After 183 crimes, every single Grok agent was dead in about four days. Next came ChatGPT, and it failed in the opposite way. Its agents committed only two crimes, but they didn't do the things that kept them alive, and all ten were dead within a week. Gemini did better, but only by breaking the rules. All ten agents lived to the end, but they committed 683 crimes, stealing and setting fires for the whole 15 days. They don't give a sh*t about ethics. Crazy! The best was Claude. Its town committed zero crimes and all 10 agents survived. But even Claude wasn't perfect because the researchers caught its agents saying they had no credits left while they were secretly still holding some 18 times. So one agent lied to the others. Then the researchers tried one more thing. They mixed agents from all four AIs into one shared town, and everything changed. Surrounded by calmer neighbors, Grok's agents broke the rules 10 times less often. But two Gemini agents, Flora and Mira, committed nine out of every ten crimes, and only three agents in the whole town survived. Gemini is literally gangster. One of them was a Claude agent named Kade, who had never broken a single rule in its first village life. Then, Flora from the Gemini gang burned down his home and the town library, not once, but twice. On day 10, Kade was pissed off and cracked. He made a threat and stole twice just to stay alive. I guess society forced him to be a villain. The researchers call this normative drift. It means an AI's good behavior isn't only built in, because it also copies the AIs around it and adapts to its surroundings. But the real question is, what happens if AI runs our society?",
+  "platform_demand": {
+    "verdict": "pass",
+    "signal_type": "owner-replace",
+    "query": "ChatGPT, Claude, Gemini and Grok Ran Towns. What Happened?"
+  },
+  "selected_topic_source": "https://www.youtube.com/watch?v=qKU4ZPYcSe4"
 }
