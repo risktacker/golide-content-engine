@@ -1,13 +1,13 @@
-# December pack 1: the course (long videos)
+# December pack 1: the course (long videos, about 4:15 each)
 
 Paste the **ElevenLabs copy** into ElevenLabs (Mark - Natural Conversations, Eleven v4). Put the **Studio copy** in the script box when you upload the audio with "Create your own video".
 
-**Total characters in this pack:** 20870
+**Total characters in this pack:** 24061
 
 
 ---
 
-## Sat 5 Dec · Part 1: Install Claude Code and Run Your First Task
+## Sat 5 Dec · Part 1: Install Claude Code and Run Your First Task (already recorded, keep yours)
 
 **Characters (ElevenLabs):** 3819
 
@@ -70,7 +70,7 @@ In part 2 we build a real project, something you'd actually use, and you'll lear
 
 ---
 
-## Tue 8 Dec · Part 2: Build Your First Real Project (Plan It First)
+## Tue 8 Dec · Part 2: Build Your First Real Project (Plan It First) (already recorded, keep yours)
 
 **Characters (ElevenLabs):** 3688
 
@@ -135,7 +135,7 @@ In part 3 we fix the thing that annoys everyone. Claude forgets your rules every
 
 ## Thu 10 Dec · Part 3: Make Claude Remember Your Rules With CLAUDE.md
 
-**Characters (ElevenLabs):** 3489
+**Characters (ElevenLabs):** 4084
 
 ### ElevenLabs copy
 
@@ -151,11 +151,17 @@ A good CLAUDE.md for a small project is often under 20 lines. If yours is a page
 
 Step 3, write rules Claude can actually follow. Be specific. Make it look nice is a wish. Use a dark background and white text, with one accent colour, is a rule. And say what to do, not only what not to do. Instead of don't use big files, write keep each file under 300 lines and split it when it grows.
 
+Here's a quick example of a rule that works. When you add a feature, update the README in one line. Claude reads that, and from then on your notes stay up to date without you asking.
+
 Step 4, use the two strike rule. Anthropic's own docs put it simply. If Claude gets the same convention wrong twice, add it to CLAUDE.md. Not before. That keeps the file short and full of things that actually happened, instead of rules you imagined you'd need.
 
 Step 5, know the two levels. The CLAUDE.md inside your project is for that project. It travels with the folder, so anyone you share it with gets the same rules. There's also a personal one in the Claude folder in your home directory. Rules in that one follow you into every project. That's the place for how you like to work. Short answers. Ask before deleting anything. Explain things simply.
 
 Step 6, test it. Type slash clear to start a clean session, so you know nothing is left over from before. Then ask for something your rules cover, like add a settings page. If it comes out dark, and Claude tells you what it changed in one plain sentence, your rules are working. If it doesn't follow a rule, the rule is probably too vague. Rewrite it more specifically and test again.
+
+One more trick. You don't have to open the file every time you want to add a rule. Just tell Claude, add this to CLAUDE.md: always ask before deleting a file. It edits the file for you, and you can read the line it added.
+
+And keep the file honest. Once a month, read it from top to bottom and delete any rule you no longer care about. An old rule that nobody follows only costs you usage and confuses Claude.
 
 [confidently] So here's your result. Claude starts every session already knowing your project and your rules. You stop repeating yourself, and your results get more consistent from the very first message.
 
@@ -177,11 +183,17 @@ A good CLAUDE.md for a small project is often under 20 lines. If yours is a page
 
 Step 3, write rules Claude can actually follow. Be specific. Make it look nice is a wish. Use a dark background and white text, with one accent colour, is a rule. And say what to do, not only what not to do. Instead of don't use big files, write keep each file under 300 lines and split it when it grows.
 
+Here's a quick example of a rule that works. When you add a feature, update the README in one line. Claude reads that, and from then on your notes stay up to date without you asking.
+
 Step 4, use the two strike rule. Anthropic's own docs put it simply. If Claude gets the same convention wrong twice, add it to CLAUDE.md. Not before. That keeps the file short and full of things that actually happened, instead of rules you imagined you'd need.
 
 Step 5, know the two levels. The CLAUDE.md inside your project is for that project. It travels with the folder, so anyone you share it with gets the same rules. There's also a personal one in the Claude folder in your home directory. Rules in that one follow you into every project. That's the place for how you like to work. Short answers. Ask before deleting anything. Explain things simply.
 
 Step 6, test it. Type slash clear to start a clean session, so you know nothing is left over from before. Then ask for something your rules cover, like add a settings page. If it comes out dark, and Claude tells you what it changed in one plain sentence, your rules are working. If it doesn't follow a rule, the rule is probably too vague. Rewrite it more specifically and test again.
+
+One more trick. You don't have to open the file every time you want to add a rule. Just tell Claude, add this to CLAUDE.md: always ask before deleting a file. It edits the file for you, and you can read the line it added.
+
+And keep the file honest. Once a month, read it from top to bottom and delete any rule you no longer care about. An old rule that nobody follows only costs you usage and confuses Claude.
 
 So here's your result. Claude starts every session already knowing your project and your rules. You stop repeating yourself, and your results get more consistent from the very first message.
 
@@ -194,7 +206,7 @@ In part 4 we go further. Skills, so Claude can repeat a whole job with one short
 
 ## Sat 12 Dec · Part 4: Skills and Subagents, Explained Simply
 
-**Characters (ElevenLabs):** 3620
+**Characters (ElevenLabs):** 4097
 
 ### ElevenLabs copy
 
@@ -212,6 +224,8 @@ Step 3, run it. Type slash release notes, and the whole job happens the same way
 
 [serious] A common mistake here is a vague description line, like helps with writing. Claude won't know when to use it. Be specific: use this when the user asks for release notes or a changelog.
 
+Skills also travel. Because a skill is just a folder with a text file in it, you can copy it into another project, share it with a friend, or keep a set of your favourites in the personal Claude folder so they work everywhere.
+
 Now subagents. A subagent is a separate worker with its own clean conversation. You hand it one task, it does the work on its own, and it brings back a short summary. Your main chat stays clean, because all the reading and searching happened somewhere else.
 
 Step 4, make one. Type slash agents and create a new one. Let's make a reviewer. Its job is to read your latest changes and list anything risky before you commit. Give it a clear description, only the tools it needs, and a model. A reviewer only needs to read, so don't give it permission to edit files.
@@ -219,6 +233,8 @@ Step 4, make one. Type slash agents and create a new one. Let's make a reviewer.
 Step 5, pick a cheaper model for simple jobs. A reviewer doesn't need the biggest model you have. Sonnet or Haiku does the job and uses far less of your limit.
 
 Step 6, keep each subagent to one job. Give it the task, let it report back, and let it finish. Subagents that sit around waiting for more work keep using your limit.
+
+Here's how to tell if a job deserves a subagent. If Claude would need to read a lot of files or search the web to answer, and you only care about the conclusion, send a subagent. If the work needs your eyes at every step, keep it in the main chat.
 
 To use it, just ask. Have the reviewer check my changes. You'll see it start, work on its own, and hand back a short list.
 
@@ -244,6 +260,8 @@ Step 3, run it. Type slash release notes, and the whole job happens the same way
 
 A common mistake here is a vague description line, like helps with writing. Claude won't know when to use it. Be specific: use this when the user asks for release notes or a changelog.
 
+Skills also travel. Because a skill is just a folder with a text file in it, you can copy it into another project, share it with a friend, or keep a set of your favourites in the personal Claude folder so they work everywhere.
+
 Now subagents. A subagent is a separate worker with its own clean conversation. You hand it one task, it does the work on its own, and it brings back a short summary. Your main chat stays clean, because all the reading and searching happened somewhere else.
 
 Step 4, make one. Type slash agents and create a new one. Let's make a reviewer. Its job is to read your latest changes and list anything risky before you commit. Give it a clear description, only the tools it needs, and a model. A reviewer only needs to read, so don't give it permission to edit files.
@@ -251,6 +269,8 @@ Step 4, make one. Type slash agents and create a new one. Let's make a reviewer.
 Step 5, pick a cheaper model for simple jobs. A reviewer doesn't need the biggest model you have. Sonnet or Haiku does the job and uses far less of your limit.
 
 Step 6, keep each subagent to one job. Give it the task, let it report back, and let it finish. Subagents that sit around waiting for more work keep using your limit.
+
+Here's how to tell if a job deserves a subagent. If Claude would need to read a lot of files or search the web to answer, and you only care about the conclusion, send a subagent. If the work needs your eyes at every step, keep it in the main chat.
 
 To use it, just ask. Have the reviewer check my changes. You'll see it start, work on its own, and hand back a short list.
 
@@ -265,7 +285,7 @@ In part 5 we connect Claude Code to the tools your work actually lives in, like 
 
 ## Tue 15 Dec · Part 5: Connect Claude Code to Your Tools With MCP
 
-**Characters (ElevenLabs):** 3325
+**Characters (ElevenLabs):** 4205
 
 ### ElevenLabs copy
 
@@ -285,9 +305,17 @@ Step 4, use it in plain words. List my open GitHub issues and fix the smallest o
 
 Start small. Ask it to read before you ask it to change. Summarize my last five issues. Then, once you trust what it reads, let it act.
 
+Here's a second example, for notes. Connect Notion, then say: find my meeting notes from last week and turn the action points into a checklist in this project. Claude reads the notes in Notion and writes the checklist into your folder. Two tools, one sentence.
+
+And if a service has no MCP server, Claude can often still reach it through its command line tool or its API. Just ask Claude what the options are for that service.
+
 Step 5, only keep what you use. Every connected server adds its tools to every session, and Anthropic says plainly that tools and connectors are token heavy. Ten servers you never use are a slow leak on your limit. Connect what today's work needs and remove the rest. You can always add one back in a minute.
 
+Here's what a good first week with MCP looks like. Day one, connect one service you use every day. Use it for reading only. Summaries, lists, searches. Once you trust what it reads, let it make one small change, like closing an issue or adding a note. You build trust the same way you would with a new colleague.
+
 Step 6, stay safe. A server acts with your account. Only add servers from the service itself or sources you trust, read what it can do before you give it access, and never paste passwords or keys into the chat. Put them where the service's setup tells you to.
+
+To remove one, the command is claude mcp remove, then its name. It's gone from every session, and you can add it back later in a minute.
 
 [confidently] So here's your result. Claude Code can now reach the places your work actually lives, and you've got one command to check what's connected at any time.
 
@@ -313,9 +341,17 @@ Step 4, use it in plain words. List my open GitHub issues and fix the smallest o
 
 Start small. Ask it to read before you ask it to change. Summarize my last five issues. Then, once you trust what it reads, let it act.
 
+Here's a second example, for notes. Connect Notion, then say: find my meeting notes from last week and turn the action points into a checklist in this project. Claude reads the notes in Notion and writes the checklist into your folder. Two tools, one sentence.
+
+And if a service has no MCP server, Claude can often still reach it through its command line tool or its API. Just ask Claude what the options are for that service.
+
 Step 5, only keep what you use. Every connected server adds its tools to every session, and Anthropic says plainly that tools and connectors are token heavy. Ten servers you never use are a slow leak on your limit. Connect what today's work needs and remove the rest. You can always add one back in a minute.
 
+Here's what a good first week with MCP looks like. Day one, connect one service you use every day. Use it for reading only. Summaries, lists, searches. Once you trust what it reads, let it make one small change, like closing an issue or adding a note. You build trust the same way you would with a new colleague.
+
 Step 6, stay safe. A server acts with your account. Only add servers from the service itself or sources you trust, read what it can do before you give it access, and never paste passwords or keys into the chat. Put them where the service's setup tells you to.
+
+To remove one, the command is claude mcp remove, then its name. It's gone from every session, and you can add it back later in a minute.
 
 So here's your result. Claude Code can now reach the places your work actually lives, and you've got one command to check what's connected at any time.
 
@@ -328,7 +364,7 @@ In part 6 we put the whole course together. One session, from an empty folder to
 
 ## Thu 17 Dec · Part 6: From Empty Folder to Live Website in One Session
 
-**Characters (ElevenLabs):** 2929
+**Characters (ElevenLabs):** 4168
 
 ### ElevenLabs copy
 
@@ -338,17 +374,29 @@ This is the last part of the course. We're building a personal link page, one pa
 
 Step 1, plan it. New folder, start Claude Code, switch on plan mode with Shift and Tab. Describe it. A one page site with my name, one line about me, and buttons to my YouTube, my email and my projects. Clean, works on phones. Ask me anything before you plan. Answer its questions, read the plan, fix what's wrong, approve it. That's part 2.
 
+Planning takes two or three minutes here, and it saves you twenty. Most of what goes wrong later, the wrong layout, the missing button, was decided in the plan.
+
 Step 2, set your rules. Type slash init, then cut the file down to what matters. Mobile first. Keep it to one page. Explain every change in one sentence. That's part 3.
+
+While you answer, think about who's going to open this link. A recruiter? A client? A friend? Tell Claude, and it writes the line about you for that person. Write my one line for clients who want a website built.
 
 Step 3, build and test. Let it build, then open the page on your computer and shrink the window to phone size, because most people will open your link on a phone. Click every button. Check the email button opens an email. Anything wrong, say what you saw, not what you think the fix is.
 
 Step 4, get a second pair of eyes. Ask your reviewer subagent from part 4 to check the changes before you save anything. It reports back, and Claude fixes what it found. That's part 4.
 
+If the reviewer flags something you don't understand, ask Claude to explain it in plain words before it fixes it. That's how a one-session project turns into real skill. You don't just ship, you learn why.
+
 Step 5, save it to GitHub. Ask Claude to set up git, commit everything, and create a GitHub repository for it. If you connected GitHub in part 5, it can do this for you. If not, it walks you through making the repository on the GitHub website and linking it. You'll need a free GitHub account.
+
+Before you push, take one more look at what's going public. Make sure there's no private email, phone number or password in the files. Ask Claude: is there anything private in this project that shouldn't be public? It checks every file for you.
 
 Step 6, put it live. Ask Claude how to switch on GitHub Pages for this repository, and follow along. It's free, and in a minute or two you get a real web address. The most common problem here is opening the link too soon. If you see a not found page, wait two minutes and refresh.
 
+Then open the link on your phone, the way most people will see it. Send it to one friend and ask them to tap every button. A real person finds problems you won't.
+
 Step 7, change something. Ask for a new button, test it, commit and push. Refresh the live page. That's how every update works from now on. Change, test, commit, push.
+
+Want to go further? Ask Claude to add a dark mode switch, a small photo of you, or a contact form. Every one of those is one sentence, one test, one commit. And if you own a domain name, Claude can walk you through pointing it at your new site.
 
 [confidently] So here's what you finished with. A live website you built by describing it, and a way to update it whenever you want.
 
@@ -364,17 +412,29 @@ This is the last part of the course. We're building a personal link page, one pa
 
 Step 1, plan it. New folder, start Claude Code, switch on plan mode with Shift and Tab. Describe it. A one page site with my name, one line about me, and buttons to my YouTube, my email and my projects. Clean, works on phones. Ask me anything before you plan. Answer its questions, read the plan, fix what's wrong, approve it. That's part 2.
 
+Planning takes two or three minutes here, and it saves you twenty. Most of what goes wrong later, the wrong layout, the missing button, was decided in the plan.
+
 Step 2, set your rules. Type slash init, then cut the file down to what matters. Mobile first. Keep it to one page. Explain every change in one sentence. That's part 3.
+
+While you answer, think about who's going to open this link. A recruiter? A client? A friend? Tell Claude, and it writes the line about you for that person. Write my one line for clients who want a website built.
 
 Step 3, build and test. Let it build, then open the page on your computer and shrink the window to phone size, because most people will open your link on a phone. Click every button. Check the email button opens an email. Anything wrong, say what you saw, not what you think the fix is.
 
 Step 4, get a second pair of eyes. Ask your reviewer subagent from part 4 to check the changes before you save anything. It reports back, and Claude fixes what it found. That's part 4.
 
+If the reviewer flags something you don't understand, ask Claude to explain it in plain words before it fixes it. That's how a one-session project turns into real skill. You don't just ship, you learn why.
+
 Step 5, save it to GitHub. Ask Claude to set up git, commit everything, and create a GitHub repository for it. If you connected GitHub in part 5, it can do this for you. If not, it walks you through making the repository on the GitHub website and linking it. You'll need a free GitHub account.
+
+Before you push, take one more look at what's going public. Make sure there's no private email, phone number or password in the files. Ask Claude: is there anything private in this project that shouldn't be public? It checks every file for you.
 
 Step 6, put it live. Ask Claude how to switch on GitHub Pages for this repository, and follow along. It's free, and in a minute or two you get a real web address. The most common problem here is opening the link too soon. If you see a not found page, wait two minutes and refresh.
 
+Then open the link on your phone, the way most people will see it. Send it to one friend and ask them to tap every button. A real person finds problems you won't.
+
 Step 7, change something. Ask for a new button, test it, commit and push. Refresh the live page. That's how every update works from now on. Change, test, commit, push.
+
+Want to go further? Ask Claude to add a dark mode switch, a small photo of you, or a contact form. Every one of those is one sentence, one test, one commit. And if you own a domain name, Claude can walk you through pointing it at your new site.
 
 So here's what you finished with. A live website you built by describing it, and a way to update it whenever you want.
 

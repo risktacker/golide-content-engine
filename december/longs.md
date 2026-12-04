@@ -57,11 +57,15 @@ Model: https://youtu.be/DByAR5Su1Yw (Nate Herk)
 
 What happens if you give Claude a horrible coffee shop website and tell it, make it better, 100 times in a row? Nate Herk ran exactly that, once with Sonnet 5.5 and once with Opus 5.5, both on medium effort, and the results say a lot about how you should use these models.
 
+Why does this matter to you? Because most people use Claude exactly like this. They ask for better, again and again, and hope it gets there.
+
 Here's the exact setup. Every round got the same prompt. Look at the site first, then innovate. Think about the user experience and think outside the box. Make one bold change that improves conversions or the look and feel, not a small tweak. You must ship a change every time. That last line mattered, because in earlier tries the models would stop around round 20 or 25 and say nothing else can be done.
 
 And every round ran in a clean room. A fresh session, no skills, no CLAUDE.md, no plugins, no memory. Just the model and its built-in tools.
 
 Sonnet first. Round 1 was the biggest jump. It looked at its own site for the first time, added the first AI-generated image, the first JavaScript, and made it work on phones. Round 2 brought the first animation, an order bar that sticks as you scroll. Then the changes got smaller and smaller. Round 24, the first AI-generated video in the background. Round 32, the first real order form, so you could order ahead and pick it up. After that, nothing big enough to call a milestone, all the way to round 100.
+
+Each round, an independent model scored the site out of 100, and the score climbed fast at first. By round 30 the jumps were tiny, a new colour here, a moved button there.
 
 And here's the tell. The lines of code kept climbing in a straight line every single round, while the value of each round bounced up and down. It was adding code, but the site wasn't getting that much better.
 
@@ -72,6 +76,8 @@ Around there, the site was good. Then it kept going, because the prompt said it 
 The final numbers. Opus ran for 8 and a half hours, Sonnet for almost 2. At API prices, Opus would have cost about 137 dollars and Sonnet about 22. Opus ended with 21,000 lines of code. Sonnet, under 3,000.
 
 And the part that surprised him most. Neither model searched the web once. No award-winning sites for inspiration, no component libraries, even while being told to innovate and think outside the box round after round.
+
+What would a better run look like? Instead of make it better, a clear goal. Get more people to order ahead, keep the page under one screen on a phone, and stop when you can't find a change that helps. That one stop line would have saved hours and dollars.
 
 So here are the lessons you can use today. The model sets the ceiling, and the prompt sets the direction. Same prompt, very different results. Innovation without a vision turns into adding stuff, so give Claude a clear picture of what good looks like, or a reference to aim at. And know when to stop. Somewhere around round 30 to 60 each site was at its best, and every forced change after that made it worse. Claude gets you to about 80 out of 100 on its own. The last 20 is your taste.
 
@@ -87,6 +93,8 @@ So let's go through how it works, what it costs, and the tips that make the diff
 First, how it works. Every element is code, the same way a high-end website with moving 3D parts is code. The AI writes that code, it runs in a browser you can't see, and the browser is captured about 60 times a second to make the frames. Then the frames are put together into your video.
 
 Three.js is a framework that's been around for ages in web development. It creates 3D elements on a website, and since this is essentially a website being animated and recorded, it creates 3D elements in your motion graphics too. On top of that come shaders. Shaders use your computer's graphics chip for the premium touches, reflections, glows and particle effects. So in your prompt, ask for shaders where appropriate.
+
+Here's a simple prompt to start with. Make a 15 second motion graphic in Three.js about how a message travels from your phone to a server and back. Scene one, the phone glowing. Scene two, the message flying through glass panels. Scene three, the server answering. Use shaders for glow, move the camera between scenes, and render it as an MP4.
 
 Now the cost. Matt Penny measured one of his 15 second clips. It used 37,000 tokens on Opus 5.5, which at API prices is about 74 cents. On a Claude subscription he worked it out to around 5 cents. Compare that with an AI video model like Seedance, at about 10 cents per second, so 1 dollar 50 for the same 15 seconds. And with code, every tweak is nearly free, while with a video model every change means paying again.
 
@@ -106,6 +114,8 @@ Tip six, make it check its own work. Ask it to run a verification loop that look
 
 And if you're not sure what to make, ask for 3 ideas in text first, pick one, and then let it build. It works for any format, vertical, square or horizontal.
 
+One more thing that surprises people. Because it's all code, you can reuse it. Change the words, the colours or the logo, and you have a new video in a minute, without starting over. A template you make once can carry a whole series.
+
 What can you use this for? Social media content, podcast clips with 3D overlays, product launches, and explainers. A hard idea like how messages travel across the internet becomes something people can actually see, and that's easier to understand than any article.
 
 That's also how the 3D blocks in our own videos are made, all code. Follow the channel for more ways to make video with AI. And those 3D blocks are free on golidee.com, the link is in the description.
@@ -122,6 +132,8 @@ Number two is REA, which stands for reverse engineer anything. All reverse engin
 Number three is Hallmark, built by the team at Together AI, with nearly 53,000 stars. If you've ever asked an AI for a website, you know what usually comes back. Photos dropped anywhere, a basic template, no real design. Hallmark isn't another model. It's a skill, a set of real design rules for layout, fonts and spacing that the AI reads before it builds anything. In the test, the same coffee shop site was built twice with the same free AI and the same photos. Without Hallmark, it looked like AI slop. With it, the AI planned the layout first, built the page, opened it in a real browser, checked it on desktop and phone, and fixed what was wrong on its own. Same text, same photos, and it looked like a designer made it.
 
 Number four is Voice Studio, with over 108,000 stars. It runs entirely on your own laptop, even an older one with no graphics card, and nothing you record leaves your computer. It can design a brand new voice just from a description, like a deep, middle-aged American voice. It's a proper desktop app, so you just install it. One honest note, and don't skip this one: check the license on each voice model. The default model is free for personal use but not for commercial use. If you're making things to sell, switch to one that allows it. Side by side with ElevenLabs, the paid one is a little more polished, but for voiceovers and short videos, most people couldn't tell which one costs money.
+
+How do you choose where to start? Look at your own bills. Find the one paid AI tool you use the least but still pay for every month, and try its free version for a week. If you don't miss the paid one, you just saved that money for good.
 
 So, are these free versions going to replace the paid ones for everything? Honestly, no. For serious client work at scale, the paid versions still win on polish, support and reliability. Free AI models have daily limits, and free cloud AI isn't private, so keep passwords and client work out of it. But for side projects, personal work, small business stuff and learning, these four cover most of it for free.
 
@@ -149,6 +161,8 @@ You point Claude Code at OpenRouter with a short block of settings, and it opens
 But here's the trap. Type slash model and you'll see Sonnet and Haiku in the menu. Did you just get Claude for free? No. Those are seat names. Open your OpenRouter activity page and you'll see which model really answered, and the word Claude isn't there. Whatever a menu tells you, check the receipt.
 
 And the limits. Free models on a new OpenRouter account are capped at 20 requests a minute and 50 a day. That sounds like plenty, until you remember one task can trigger 10 to 20 requests behind the scenes while Claude reads, writes and checks its own work. One real session can use up the whole day.
+
+One tip that works for both. Give the free engine smaller jobs than you'd give real Claude. Instead of build my whole app, ask for one page, then one feature, then one fix. Small steps keep a weaker model on track, and keep a cloud model inside its daily cap.
 
 So which one is for you? If you want privacy and no limits, and your computer can handle it, Ollama. If you have no graphics card and want speed today, OpenRouter, within the daily cap.
 
