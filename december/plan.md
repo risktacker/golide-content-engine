@@ -2,11 +2,11 @@
 
 ElevenLabs: Creator plan cancelled; 61,931 credits left, usable until 6 December. All 23 audios must be generated before then.
 
-## Budget
-- Pack 1, course "Claude Code From Zero" (6 long, about 4 min each): 20,870 credits
-- Pack 2, modelled long videos (6 long, about 4 to 5 min): 23,870 credits
-- Pack 3, Shorts (11, 45 to 75 s): 9,068 credits
-- Total 53,808 of 61,931. About 8,100 spare for redoing reads.
+## Budget (final)
+- All 23 audios are recorded and saved (6 course, 6 modelled long videos, 11 Shorts).
+- Pack 1, course "Claude Code From Zero": parts 1-2 about 3:45, parts 3-6 about 4:00-4:10
+- Pack 2, modelled long videos: about 4:00-4:20 each (24,826 credits)
+- Pack 3, Shorts: about 50-60 s each
 
 ## Schedule (unchanged)
 - Long videos (Tue, Thu, Sat, 19:30): 5, 8, 10, 12, 15, 17 Dec = course parts 1 to 6; 19, 22, 24, 26, 29, 31 Dec = pack 2 in order
