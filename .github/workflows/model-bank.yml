@@ -7,6 +7,7 @@ on:
       ids: { default: "" }
 permissions:
   contents: write
+  id-token: write
 jobs:
   bank:
     runs-on: ubuntu-24.04
@@ -17,10 +18,11 @@ jobs:
         with: { python-version: "3.12" }
       - uses: denoland/setup-deno@v2
         with: { deno-version: v2.x }
-      - run: pip install -q "yt-dlp[default]>=2025.11"
+      - run: pip install -q -e . "yt-dlp[default]>=2025.11"
       - env:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
           IDS: ${{ inputs.ids }}
+          GOLIDE_STUDIO_BASE_URL: https://studio.golidee.com
         run: |
           if [ -n "$IDS" ]; then python tools/model_bank.py ids "$IDS"; else python tools/model_bank.py "${{ inputs.per_long }}" "${{ inputs.per_short }}"; fi
       - name: Push to the bank branch

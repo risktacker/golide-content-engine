@@ -31,6 +31,18 @@ def listing(handle: str, tab: str, n: int) -> list[dict]:
 
 
 def transcript(vid: str) -> str:
+    """Studio's own Worker reads the captions (free); yt-dlp only when that fails."""
+    try:
+        from golide_engine.studio_bridge import StudioBridge
+        t = StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com")).transcript(vid)
+        if t:
+            return re.sub(r"\s+", " ", t).strip()
+    except Exception as exc:  # noqa: BLE001
+        print("studio transcript failed", vid, exc)
+    return _ytdlp(vid)
+
+
+def _ytdlp(vid: str) -> str:
     r = subprocess.run(["yt-dlp", *COOK, "--skip-download", "--write-auto-subs", "--write-subs", "--sub-langs", "en.*,en",
                         "--sub-format", "json3", "-o", f"bank/{vid}.%(ext)s", f"https://www.youtube.com/watch?v={vid}"],
                        capture_output=True, text=True, timeout=300)
