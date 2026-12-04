@@ -1516,16 +1516,25 @@ async function cancelProductionRuns(env){
 async function dispatchWorkflow(env,workflow){
   const token=env.GITHUB_DISPATCH_TOKEN;
   if(!token){console.log(JSON.stringify({dispatch:"skipped",workflow,reason:"GITHUB_DISPATCH_TOKEN not set"}));return;}
-  const response=await fetch(`https://api.github.com/repos/${ENGINE_REPO}/actions/workflows/${workflow}/dispatches`,{
-    method:"POST",
-    headers:{
-      "Authorization":`Bearer ${token}`,
-      "Accept":"application/vnd.github+json",
-      "X-GitHub-Api-Version":"2022-11-28",
-      "User-Agent":"golide-studio-cron"
-    },
-    body:JSON.stringify({ref:"main"})
-  });
+  // 2026-12-04: GitHub answered 500 once at 05:23 and the Short's script waited 1.5 h. A 5xx or a network error is
+  // tried again (3 tries: now, after 2 s, after 6 s); a 4xx is final.
+  let response;
+  for(let attempt=0;attempt<3;attempt++){
+    if(attempt) await new Promise((r)=>setTimeout(r,attempt===1?2000:6000));
+    try{
+      response=await fetch(`https://api.github.com/repos/${ENGINE_REPO}/actions/workflows/${workflow}/dispatches`,{
+        method:"POST",
+        headers:{
+          "Authorization":`Bearer ${token}`,
+          "Accept":"application/vnd.github+json",
+          "X-GitHub-Api-Version":"2022-11-28",
+          "User-Agent":"golide-studio-cron"
+        },
+        body:JSON.stringify({ref:"main"})
+      });
+    }catch(e){if(attempt===2) throw e;continue;}
+    if(response.ok||response.status<500) break;
+  }
   const detail=response.ok?"":(await response.text()).slice(0,300);
   console.log(JSON.stringify({dispatch:response.ok?"ok":"failed",workflow,status:response.status,detail}));
   try{
