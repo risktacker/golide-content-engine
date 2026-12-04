@@ -4,6 +4,7 @@ on:
     inputs:
       per_long: { default: "6" }
       per_short: { default: "6" }
+      ids: { default: "" }
 permissions:
   contents: write
 jobs:
@@ -19,7 +20,9 @@ jobs:
       - run: pip install -q "yt-dlp[default]>=2025.11"
       - env:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
-        run: python tools/model_bank.py "${{ inputs.per_long }}" "${{ inputs.per_short }}"
+          IDS: ${{ inputs.ids }}
+        run: |
+          if [ -n "$IDS" ]; then python tools/model_bank.py ids "$IDS"; else python tools/model_bank.py "${{ inputs.per_long }}" "${{ inputs.per_short }}"; fi
       - name: Push to the bank branch
         if: always()
         run: |

@@ -31,9 +31,11 @@ def listing(handle: str, tab: str, n: int) -> list[dict]:
 
 
 def transcript(vid: str) -> str:
-    subprocess.run(["yt-dlp", *COOK, "--skip-download", "--write-auto-subs", "--write-subs", "--sub-langs", "en.*,en",
-                    "--sub-format", "json3", "-o", f"bank/{vid}.%(ext)s", f"https://www.youtube.com/watch?v={vid}"],
-                   capture_output=True, text=True, timeout=300)
+    r = subprocess.run(["yt-dlp", *COOK, "--skip-download", "--write-auto-subs", "--write-subs", "--sub-langs", "en.*,en",
+                        "--sub-format", "json3", "-o", f"bank/{vid}.%(ext)s", f"https://www.youtube.com/watch?v={vid}"],
+                       capture_output=True, text=True, timeout=300)
+    if r.returncode:
+        print("subs failed", vid, r.stderr[-400:])
     for f in sorted(OUT.glob(f"{vid}*.json3")):
         try:
             ev = json.loads(f.read_text()).get("events") or []
@@ -46,6 +48,14 @@ def transcript(vid: str) -> str:
 
 
 def main() -> None:
+    if sys.argv[1] == "ids":                     # transcripts for the chosen videos only
+        items = []
+        for vid in sys.argv[2].split(","):
+            t = transcript(vid.strip())
+            print(vid, len(t.split()))
+            if t:
+                (OUT / f"{vid.strip()}.txt").write_text(f"https://youtu.be/{vid.strip()}\n\n{t}\n")
+        return
     n_long, n_short = int(sys.argv[1]), int(sys.argv[2])
     items = []
     for h in LONG:
