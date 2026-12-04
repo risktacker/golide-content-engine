@@ -1,0 +1,3 @@
+https://youtu.be/BMsezHlEVW4
+
+Anthropic has completely rebuilt the Claude desktop app. It has new powerful features and is better in a bunch of different ways. I did also put together a free Claude 2.0 setup kit that goes with this video. It has a setup checklist, an interactive tour of the new layout, prompts for everything I show, and a starter pack of mods that I've tested. I'll get to those later, but you can modify a Claude's interface or functionality any way you want to customize it to your own workflow. That resource is free, linked in the description.
