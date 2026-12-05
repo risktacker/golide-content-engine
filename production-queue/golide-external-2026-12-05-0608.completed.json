@@ -1,0 +1,80 @@
+{
+  "id": "golide-external-2026-12-05-0608",
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  },
+  "studio_managed": true,
+  "format": "long",
+  "video_style": "goli",
+  "purpose": "external-video",
+  "title": "Claude Code Tutorial for Beginners: How to Install and Use It (Part 1)",
+  "brief": "A video built from the owner's own script and recording.",
+  "external": {
+    "title": "Claude Code Tutorial for Beginners: How to Install and Use It (Part 1)",
+    "script": "Most people hear Claude Code and picture a programmer in a dark room typing commands nobody else understands. Here's what it really is. It's Claude, the same assistant you already chat with, except it can open the files on your computer, change them, run them and check its own work. You say what you want in plain English, and it does the building.\n\nThis is part 1 of a 6 part course. By the end of this video you'll have Claude Code installed, signed in, and you'll have watched it finish its first real task on your own machine. No coding experience needed.\n\nFirst, what you need. Claude Code comes with the paid Claude plans, that's Pro, Max, Team or Enterprise, or you can pay as you go with a Console account. The cheapest way in is Pro. You'll also need a computer, Mac, Windows or Linux. A phone won't do for this course.\n\nStep 1, install it. If a terminal scares you, there's a desktop app, and there are extensions for VS Code and JetBrains. But the terminal is simpler than it looks, and it's what we'll use in this course. Open the official quickstart page, the link is in the description, and copy the one line for your system. There's one for Mac and Linux, and one for Windows PowerShell. Paste it into your terminal and press Enter. You'll see text scroll for a few seconds while it downloads. That's the whole install.\n\nStep 2, check it worked. Open a new terminal window and type claude, then dash dash version. If you see a version number, you're in. If it says command not found, that's the most common beginner problem, and it almost always means the terminal started before the install finished. Close it, open a fresh one, and try again.\n\nStep 3, make a folder for your work. Claude Code works inside one folder at a time, and it only touches what's in that folder. So make a new one called my first project. Move into it, type claude and press Enter. The first time, it asks you to log in. Pick your Claude account, approve it in the browser, and come back. You'll see a box waiting for your message.\n\nStep 4, your first task. Type this in plain words: create a simple web page that says hello and shows today's date. Now watch what happens. Claude looks at the empty folder, tells you what it plans to do, and then asks your permission before it creates the file. You'll see the exact file and its contents before anything is saved.\n\nThat permission step matters. Claude Code doesn't change your files without showing you first, unless you tell it to. Say yes. Then ask it to open the page for you. And there it is, your first page, built by an assistant you directed with one sentence.\n\nNow change it, because this is where it clicks. Type: make the background dark blue and the text large and white. It shows you the change, you approve it, and you refresh the page. You didn't touch a line of code.\n\nStep 5, learn three keys. Type slash help to see every command. Press Escape to stop Claude in the middle of a task when it heads the wrong way. And press the up arrow to bring back your last message, so you can fix a typo and send it again.\n\nSo here's what you have now. Claude Code installed, logged in, and a working page it built and changed from your words. That's the whole loop you'll use for the rest of this course. You describe, it plans, you approve, it builds.\n\nQuick recap. Install from the quickstart page. Check the version. Make a folder and start claude inside it. Ask in plain words, approve, and test. And remember Escape, slash help and the up arrow.\n\nIn part 2 we build a real project, something you'd actually use, and you'll learn how to plan it with Claude before a single file is written. Follow the channel so part 2 finds you. And the 3D blocks you see in this course are free on golidee.com, the link is in the description.",
+    "link": "",
+    "reference_ref": "",
+    "reference_link": ""
+  },
+  "owner_voice_media_ref": "r2://temp/2026/12/05/7948a648408f4a1cbb12c3d1766e7eed-5.12.26.mp3",
+  "owner_voice_required": true,
+  "budget_class": "scheduled",
+  "generate_at": "2026-12-05T04:08:50.447Z",
+  "max_cost_usd": 6,
+  "production_authorized": true,
+  "output_destination": "render-and-upload",
+  "concept": {
+    "family": "owner-video",
+    "promise": "The owner's own script, illustrated",
+    "scores": {
+      "click_promise": 9,
+      "thumbnail_title_fit": 9,
+      "narrative_engine": 9,
+      "visual_depth": 9,
+      "evidence_strength": 8,
+      "retention_design": 9,
+      "broad_relevance": 8,
+      "novelty": 8,
+      "revenue_fit": 7
+    }
+  },
+  "platform_demand": {
+    "verdict": "pass",
+    "reason": "owner-started external video"
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video"
+  },
+  "music": {
+    "mood": "curious-tension"
+  },
+  "avatar_reference_images": [],
+  "release": {
+    "approved": true,
+    "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+    "scheduled_at": "2026-12-05T04:08:50Z"
+  },
+  "platforms": [
+    "youtube"
+  ],
+  "_studio_job_id": "golide-external-2026-12-05-0608"
+}
