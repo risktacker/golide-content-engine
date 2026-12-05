@@ -35,6 +35,18 @@ def main() -> None:
 
     art = thumb_art.art_story(args["title"], args.get("hook", ""), args.get("words", ""), args.get("brands") or [],
                               shots, outfit=args.get("outfit", "royal"), about=args.get("about"))
+    if args.get("designs"):
+        # hand-written designs (free, no model call): drawn in order, the first clean one is the thumbnail
+        for i, d in enumerate(args["designs"]):
+            img, hits = thumb_art.draw(d, art)
+            img.save(out / f"art-{i + 1}.jpg", quality=90)
+            say({"status": "hand_design", "design": i, "collisions": hits[:6]})
+            if not hits and not (out / "final.jpg").exists():
+                img.save(out / "final.jpg", quality=92)
+                say({"picked": f"hand:{i}"})
+        if not (out / "final.jpg").exists():
+            raise SystemExit("every hand design collides")
+        return
     text = ProviderRegistry(Path("config") / "providers.json").text(live=True)
     style = thumb_art.make(text, art, out / "final.jpg", model_url=args.get("model_url", ""),
                            model_title=args.get("model_title", ""), keep=out, log=say)
