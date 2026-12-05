@@ -1108,15 +1108,27 @@ async function prepareUpload(file) {
       media_kind: "audio",
     }),
   });
-  // Upload through Studio itself (same origin), not straight to the bucket.
-  const uploaded = await fetch("/api/media/upload?ref=" + encodeURIComponent(prepared.media_ref), {
-    method: "PUT",
-    headers: { "Content-Type": file.type || "application/octet-stream" },
-    body: file,
-  });
+  // Upload through Studio itself (same origin), not straight to the bucket. 2026-12-05 (owner, 408 on mobile data):
+  // a timeout, a server error or a dropped connection is tried again, 3 tries in all.
+  let uploaded = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, attempt * 3000));
+    try {
+      uploaded = await fetch("/api/media/upload?ref=" + encodeURIComponent(prepared.media_ref), {
+        method: "PUT",
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: file,
+      });
+    } catch (e) {
+      if (attempt === 2) throw new Error("Upload failed: the connection dropped. Check your network and try again.");
+      continue;
+    }
+    if (uploaded.ok || (uploaded.status !== 408 && uploaded.status < 500)) break;
+  }
   if (!uploaded.ok) {
     let reason = "";
     try { reason = (await uploaded.json()).error || ""; } catch {}
+    if (uploaded.status === 408) throw new Error("Upload timed out 3 times (408): the connection is too slow right now. Try again on Wi-Fi or a stronger signal.");
     throw new Error("Upload failed (" + uploaded.status + ")" + (reason ? ": " + reason : ""));
   }
   return prepared.media_ref;
