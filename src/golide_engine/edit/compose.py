@@ -1141,6 +1141,8 @@ class Composer:
         long = self.fmt == "long"
         fw = (1380 if self.zone else 1500) if long else 960      # with Goli beside it, the window keeps clear of him
         lh, fs = (50, 36) if long else (50, 34)
+        if data.get("shown"):
+            lh, fs = (66, 46) if long else (58, 40)   # a command to copy: big enough to read and type from
         # owner 2026-11-25: code is shown whole, inside its frame with room at the edges: a line longer than the
         # window wraps onto the next rows (never cut at the frame), and the long lines shrink the type first
         cols = int((fw - 56 - 24) / (fs * 0.6))
@@ -1168,6 +1170,8 @@ class Composer:
             data = dict(data, mark=m0)
         # a Short's window is sized to its rows and sits in the proof area on top (owner 2026-11-25: framed like long)
         visible = 12 if long else max(6, min(14, len(rows) + 1))
+        if data.get("shown"):
+            visible = max(4, min(10, len(rows) + 2))
         fh = lh * visible + 40
         fx, fy = ((70 if self.zone and long else (self.w - fw) // 2),
                   max(70, (self.h - fh - 50) // 2) if long else max(200, self.cy - fh // 2))
@@ -1185,6 +1189,16 @@ class Composer:
                 base = clock + typing
             else:
                 at.append(base + r["t"] * k)
+        if data.get("shown"):
+            # owner 2026-12-05: a command he tells the viewer to type is typed as he says it (the row's own time)
+            typing = 0.75
+            last = t0 + 0.3
+            for i, r in enumerate(rows):
+                if r["kind"] == "cmd" and r.get("at") is not None:
+                    at[i] = max(last, t0 + float(r["at"]))
+                elif r["kind"] != "cmd":
+                    at[i] = max(at[i], last + 0.2)
+                last = at[i] + (typing if r["kind"] == "cmd" else 0.05)
         if at and at[-1] > t0 + dur - 0.9:          # never past the end: squeeze the tail evenly
             sq = (t0 + dur - 0.9 - t0 - 0.6) / max(0.1, at[-1] - t0 - 0.6)
             at = [t0 + 0.6 + (a - t0 - 0.6) * sq for a in at]
@@ -1194,14 +1208,15 @@ class Composer:
             text = _e(r["text"]) or "&nbsp;"
             if r["kind"] == "cmd":
                 body += (f'<div id="{sid}-r{i}" style="height:{lh}px;white-space:pre;opacity:0">'
-                         f'<span style="color:#7EE787">$ </span><span id="{sid}-c{i}" style="display:inline-block;'
+                         f'<span style="color:#7EE787">{"&gt; " if r["text"].startswith("/") else "$ "}</span><span id="{sid}-c{i}" style="display:inline-block;'
                          f'overflow:hidden;vertical-align:top;white-space:pre;width:0">{text}</span></div>')
             else:
                 body += (f'<div id="{sid}-r{i}" style="height:{lh}px;white-space:pre;overflow:hidden;opacity:0;'
                          f'color:{"#0B0E16" if mark else "#C9D1D9"};{"background:#E8C268;border-radius:6px;font-weight:800;" if mark else ""}'
                          f'padding:0 8px;margin:0 -8px">{text}</div>')
         title = _e(data.get("title", ""))
-        real_txt = f"real run · {real:.1f} s" if real >= 1 else "real run"
+        real_txt = ("type this" if data.get("shown") else
+                    f"real run · {real:.1f} s" if real >= 1 else "real run")
         inner = (f'<div class="frame" id="{sid}-f" style="left:{fx}px;top:{fy}px;width:{fw}px;height:{fh + 50}px;background:#0D1117;'
                  f'border:1.5px solid rgba(232,194,104,.5);box-shadow:0 30px 90px rgba(0,0,0,.7)">'
                  f'<div class="bar"><div class="dot" style="background:#ff5f57"></div><div class="dot" style="background:#febc2e">'
@@ -1212,6 +1227,11 @@ class Composer:
                  f'<div id="{sid}-ok" style="position:absolute;right:26px;bottom:20px;width:64px;height:64px;border-radius:50%;'
                  f'background:#28c840;display:grid;place-items:center;opacity:0"><svg width="38" height="38" viewBox="0 0 24 24">'
                  f'<path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#0B0E16" stroke-width="3.4" stroke-linecap="round"/></svg></div></div>')
+        if data.get("enter_at") is not None:
+            inner = inner[:-6] + (f'<div id="{sid}-enter" style="position:absolute;right:30px;bottom:22px;width:190px;'
+                                  f'height:70px;border-radius:14px;background:#F4F1EA;color:#0B0E16;font:800 30px Inter,'
+                                  f'Poppins;display:grid;place-items:center;box-shadow:0 7px 0 #8a8578;opacity:0">'
+                                  f'Enter ⏎</div></div>')
         self.scene(sid, t0, dur, inner)
         self.tw(f'tl.fromTo("#{sid}-f",{{y:50,scale:.92,opacity:0}},{{y:0,scale:1,opacity:1,duration:.45,ease:"power3.out"}},{t0:.3f});')
         self.cue("whoosh", t0)
@@ -1234,9 +1254,54 @@ class Composer:
                 self.tw(f'tl.to("#{sid}-f",{{scale:{lean:.3f},transformOrigin:"0% {oy / (fh + 50) * 100:.1f}%",duration:.6,'
                         f'ease:"power3.inOut"}},{at[mark] + 0.1:.3f});')
             self.cue("pop", at[mark])
+        if data.get("enter_at") is not None and cmds:
+            # Enter pressed: a keycap flashes in the window's corner on the word
+            ea = max(at[cmds[-1]] + typing, t0 + float(data["enter_at"]))
+            if ea < t0 + dur - 0.3:
+                self.tw(f'tl.set("#{sid}-enter",{{opacity:1}},{ea:.3f});tl.fromTo("#{sid}-enter",{{y:0,boxShadow:'
+                        f'"0 7px 0 #8a8578"}},{{y:6,boxShadow:"0 1px 0 #8a8578",duration:.08,yoyo:true,repeat:1}},{ea:.3f});'
+                        f'tl.to("#{sid}-enter",{{opacity:0,duration:.25}},{min(t0 + dur - 0.3, ea + 1.2):.3f});')
+                self.cue("click", ea)
         if data.get("ok") and at:
             self.tw(f'tl.fromTo("#{sid}-ok",{{scale:0,opacity:0}},{{scale:1,opacity:1,duration:.35,ease:"back.out(2.2)"}},{at[-1] + 0.3:.3f});')
             self.cue("pop", at[-1] + 0.3)
+        self.drift(sid, t0, dur, 0.008)
+
+    def keys_card(self, t0, dur, data, how="rise"):
+        """Owner 2026-12-05 ("escape was shown as a door key"): the real keys on a keyboard, each pressed on the word
+        that says it, the pressed key lit gold."""
+        sid = self._id("keys")
+        keys = [k for k in (data.get("keys") or []) if str(k.get("key") or "").strip()][:4]
+        long = self.fmt == "long"
+        size = 230 if long else 200
+        gap = 60 if long else 36
+        widths = [max(size, int(size * 0.42 * len(str(k["key"])) + 60)) if len(str(k["key"])) > 3 else size
+                  for k in keys]
+        room = (self.w * (0.74 if self.zone and long else 0.92))
+        scale = min(1.0, room / max(1, sum(widths) + gap * (len(keys) - 1)))
+        widths = [int(w * scale) for w in widths]
+        h = int(size * scale)
+        total = sum(widths) + int(gap * scale) * (len(keys) - 1)
+        x = int(((70 + room) / 2 if self.zone and long else self.w / 2) - total / 2)
+        caps = ""
+        for i, (k, w) in enumerate(zip(keys, widths)):
+            label = _e(str(k["key"]))
+            fs = int(h * (0.42 if len(label) <= 2 else 0.3))
+            caps += (f'<div id="{sid}-k{i}" style="position:absolute;left:{x}px;top:{int(self.cy - h / 2)}px;width:{w}px;'
+                     f'height:{h}px;border-radius:{int(h * 0.16)}px;background:linear-gradient(#2A2F3A,#1A1E27);'
+                     f'border:2px solid rgba(255,255,255,.16);box-shadow:0 {int(h * 0.07)}px 0 #0B0E16,0 30px 60px rgba(0,0,0,.55);'
+                     f'display:grid;place-items:center;color:#F4F1EA;font:800 {fs}px Inter, Poppins;opacity:0">{label}</div>')
+            x += w + int(gap * scale)
+        self.scene(sid, t0, dur, f'<div style="position:absolute;inset:0">{caps}</div>')
+        for i, k in enumerate(keys):
+            at = t0 + max(0.2, min(dur - 0.5, float(k.get("at") or 0.3 + i * 0.6)))
+            self.tw(f'tl.fromTo("#{sid}-k{i}",{{y:40,opacity:0}},{{y:0,opacity:1,duration:.35,ease:"back.out(1.8)"}},'
+                    f'{max(t0, at - 0.45 - 0.05 * i):.3f});')
+            self.tw(f'tl.to("#{sid}-k{i}",{{y:{int(h * 0.06)},background:"linear-gradient(#F0CF7C,#C99A3A)",color:"#0B0E16",'
+                    f'boxShadow:"0 1px 0 #0B0E16,0 0 60px rgba(232,194,104,.55)",duration:.1}},{at:.3f});')
+            self.tw(f'tl.to("#{sid}-k{i}",{{y:0,boxShadow:"0 {int(h * 0.07)}px 0 #0B0E16,0 0 40px rgba(232,194,104,.35)",'
+                    f'duration:.18}},{at + 0.14:.3f});')
+            self.cue("click", at)
         self.drift(sid, t0, dur, 0.008)
 
     def prompt_card(self, t0, dur, data, how="rise"):

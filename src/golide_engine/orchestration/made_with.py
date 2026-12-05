@@ -13,7 +13,7 @@ from typing import Any
 NAMES = {"recipe_clip": "styles", "puppet_clip": "puppets", "object3d": "3D objects", "metaphor": "metaphors",
          "photo": "photos", "browser_shot": "pages", "source": "pages", "walkthrough": "steps on pages",
          "steps": "steps on pages", "terminal": "real runs", "logo_tiles": "logos", "stat_counter": "numbers",
-         "quote_card": "quotes", "prompt_card": "prompts", "chapter_card": "chapter cards"}
+         "quote_card": "quotes", "prompt_card": "prompts", "keys_card": "keys", "chapter_card": "chapter cards"}
 
 
 def _read(path: Path) -> dict:

@@ -19,7 +19,7 @@ from typing import Any
 POSES = ["talk", "explain", "point", "point_up", "point_left", "shock", "think", "thumbs_up", "shrug", "wave"]
 # 2026-11-18 (owner: "draw what is being said, no text blocks except those 3"): no compare, steps, checklist,
 # timeline, flow or words scenes; text only as a quote, a prompt to copy or the key number (stat)
-TYPES = ["studio", "source", "terminal", "metaphor", "object3d", "recipe", "puppets", "walkthrough", "photo", "stat",
+TYPES = ["studio", "source", "terminal", "command", "keys", "metaphor", "object3d", "recipe", "puppets", "walkthrough", "photo", "stat",
          "prompt", "quote", "logos", "icon", "chapter", "follow"]
 TEXT_CARDS = {"kinetic_title", "comparison", "steps", "checklist", "timeline", "flow"}
 
@@ -283,6 +283,16 @@ Scene types (fill only the fields the type uses; null or [] for the rest):
 - terminal: a REAL RUN (listed under REAL RUNS) proves what the beat says (the repo, the tool, the model actually
   working): source = the run's index, phrase = the words in its output to highlight. The viewer watches the real
   commands and the real output. Use each real run once, on the beat it proves best, over 2 beats.
+- command (owner 2026-12-05, "commands should be written down... people need to learn"): the beat tells the viewer
+  to type, run, paste or install something in a terminal (an install line, a version check, making a folder, starting
+  a tool): items = the exact commands, 1-3, written as typed (the research's or the official page's own lines:
+  "claude --version", "mkdir my-first-project"); quote = what the terminal prints back, if the research says (max 4
+  lines joined by " | ", else null); label = the window (Terminal, PowerShell). Typed on screen as he says it. A beat
+  naming two systems (Mac/Linux and Windows) shows both lines. FIRST CHOICE on every beat that names a command:
+  never a metaphor, circuit board, layer stack, puppet or Goli with one word there.
+- keys: the beat says to press keys (Escape, the up arrow, Enter, Ctrl+C, slash help): items = the keys as printed on
+  a keyboard ("Esc", "↑", "Enter", "/help"), pressed on the words that say them. FIRST CHOICE for key beats: never a
+  door key, gauge or padlock for a keyboard key.
 - walkthrough: the beat tells the viewer how to do something IN a product (open, click, set, choose, install, type)
   and a captured page is that product's own page, docs or settings: source = page index, items = 2 to 4 steps (max
   4 words each, as spoken), shots = for each step the shot on that page where its button, menu, field, setting or
@@ -953,6 +963,23 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
             shown_runs.add(s["source"])
             out.append({"type": "terminal", "start": t0, "duration": dur, "data": scene_data(demos[s["source"]],
                                                                                              s.get("phrase"))})
+        elif kind == "command" and s.get("items"):
+            cmds = [" ".join(str(c).split()) for c in s["items"] if str(c).strip()][:3]
+            rows = []
+            for c in cmds:
+                at = _phrase_time(lines, c.split()[0], t0 - 0.5, t1)
+                rows.append({"kind": "cmd", "text": c, "t": 0.0,
+                             **({"at": round(max(0.2, at - t0), 3)} if at is not None else {})})
+            for j, o in enumerate([x.strip() for x in str(s.get("quote") or "").split("|") if x.strip()][:4]):
+                rows.append({"kind": "out", "text": o, "t": 0.25 + 0.2 * j})     # what it prints, after the last line
+            out.append({"type": "terminal", "start": t0, "duration": dur, "_teach": True, "data": {
+                "title": s.get("label") or "Terminal", "rows": rows, "mark": None, "ok": False, "shown": True}})
+        elif kind == "keys" and s.get("items"):
+            keys = [str(x).strip() for x in s["items"] if str(x).strip()][:4]
+            ats = _item_times(keys, lines, t0, t1)
+            out.append({"type": "keys_card", "start": t0, "duration": dur, "_teach": True, "in": "rise", "data": {
+                "keys": [{"key": k, "at": ats[i] if ats and i < len(ats) else 0.4 + i * 0.6}
+                         for i, k in enumerate(keys)]}})
         elif kind == "walkthrough" and walk:
             out.append({"type": "walkthrough", "start": t0, "duration": dur, "data": walk})
         elif kind == "prompt" and s.get("quote") and _quote_times(s["quote"], lines, t0 - 1.0, t1 + 6.0):
@@ -1057,6 +1084,8 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
         out = one_goli(_cap_cards(out, lines, cues, notes, fmt))      # a page moved to the TV keeps the hold limit too
         out = _fill_gaps_with_studio(out, lines, cues, notes, duration)
     if lines:
+        from . import tutorial          # owner 2026-12-05: a beat that teaches a command or a key shows it, first
+        out = one_goli(tutorial.apply(out, lines, notes, fmt))
         out = free_showreel(out, lines, notes)
     return {"format": fmt, "duration": duration, "scenes": out, "notes": notes, "captions": captions(lines, fmt),
             "rows": [s.get("_row") for s in fixed],
@@ -1344,7 +1373,7 @@ def save(edit: dict[str, Any], path: Path) -> None:
 # A Short shows the proof on top and keeps Goli at his desk below it for the whole run of cards
 # (owner 2026-11-11: no empty space above and below the cards). His pose follows each card.
 REACT = {"browser_shot": "point_up", "stat_counter": "shock", "comparison": "explain", "steps": "point_up",
-         "walkthrough": "point_up", "terminal": "point", "metaphor": "point", "object3d": "point", "recipe_clip": "point", "puppet_clip": "point", "prompt_card": "point_up", "checklist": "thumbs_up", "timeline": "explain", "quote_card": "think", "logo_tiles": "thumbs_up", "kinetic_title": "talk",
+         "walkthrough": "point_up", "terminal": "point", "metaphor": "point", "object3d": "point", "recipe_clip": "point", "puppet_clip": "point", "prompt_card": "point_up", "keys_card": "point_up", "checklist": "thumbs_up", "timeline": "explain", "quote_card": "think", "logo_tiles": "thumbs_up", "kinetic_title": "talk",
          "chapter_card": "talk", "follow_cta": "wave"}
 
 
@@ -1434,7 +1463,7 @@ def captions(lines: list[Any], fmt: str) -> list[dict[str, Any]]:
 # than a beat is cut at word boundaries into beats that each show something new.
 BEAT = {"short": 2.2, "long": 6.5}
 STUDIO_BEAT = {"short": 3.0, "long": 10.0}
-HOLD = {"recipe_clip", "puppet_clip", "stat_counter", "comparison", "steps", "walkthrough", "terminal", "metaphor", "object3d", "prompt_card", "checklist", "timeline", "quote_card", "logo_tiles", "chapter_card", "follow_cta"}
+HOLD = {"keys_card", "recipe_clip", "puppet_clip", "stat_counter", "comparison", "steps", "walkthrough", "terminal", "metaphor", "object3d", "prompt_card", "checklist", "timeline", "quote_card", "logo_tiles", "chapter_card", "follow_cta"}
 
 
 # owner 2026-11-25: a 3D object is shown only when it is the real thing being said. A device with a screen (laptop,
@@ -2035,7 +2064,7 @@ def _lists_to_dock(scenes: list[dict], lines, notes: list[str]) -> list[dict]:
 
 
 HOLD_MAX = 6.5
-HOLD_FREE = {"host", "walkthrough", "terminal", "prompt_card", "steps"}
+HOLD_FREE = {"host", "walkthrough", "terminal", "keys_card", "prompt_card", "steps"}
 
 
 def _hold_limit(sc: dict, lines, fmt: str = "long") -> float:

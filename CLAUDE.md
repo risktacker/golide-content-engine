@@ -42,6 +42,12 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   told as ours; what is personal to another creator (the name of their product, their life) is never claimed. Theirs
   is told as theirs or handed to the viewer ("name yours whatever you like"); our build gets a GOLIDE trial name
   (`story.CLOSE_MODEL`, `config/script-voice.md`).
+- Tutorial blocks (owner 2026-12-05, course part 1: "commands should be written down... people need to learn"):
+  a sentence that says what to type, run, paste or press shows exactly that, first in line (`edit/tutorial.py`, after
+  the room and before the showreel): a typed terminal (`claude --version`, `mkdir my-first-project`, `/help`, typed as
+  he says it, Enter pressed on the word) or real keycaps (`keys_card`: Esc, ↑, Shift+Tab). The storyboard has the same
+  two types (`command`, `keys`). A teaching block already there (prompt, real run, walkthrough, page) stays; nothing
+  is removed from the engine, the other blocks just do not take those sentences.
 - Studio TV (owner 2026-11-25, long and Shorts): no decoration chart; it shows the real thing being said: a picture
   whose page names what the line names (never black/blank/texture, never twice unless it is the product, 3 at most),
   else the line's own words with the key word lit (`editor._screen_pictures`, `studio.back3d`).
