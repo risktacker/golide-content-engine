@@ -713,7 +713,9 @@ function jobPlatforms(job) {
 }
 
 function refreshPostTo() {
-  $$(".post-to").forEach((box) => {
+  // 2026-12-05 (owner: "Post to shows 3 times, no format choice"): only the real platform lists are refreshed, never
+  // the format and visual choices that share the chip look
+  $$(".post-to:not(.choice-row)").forEach((box) => {
     const chosen = box.dataset.chosen ? box.dataset.chosen.split(",") : null;
     const fresh = document.createElement("div");
     fresh.innerHTML = postToHtml(chosen);
@@ -1413,7 +1415,8 @@ $("#ext-voice").onchange = (e) => showPicked(e.target, "#ext-voice-name");
 $("#ext-ref").onchange = (e) => showPicked(e.target, "#ext-ref-name");
 
 // 2026-11-17 (owner): his own video can be a Short or a long video, in Goli or Inkee
-function extFormat() { return document.querySelector('input[name="ext-format"]:checked')?.value === "long" ? "long" : "short"; }
+// 2026-12-05 (owner): no default format, he picks Short or Long video every time
+function extFormat() { return document.querySelector('input[name="ext-format"]:checked')?.value || ""; }
 // Stickman + Goli only for a long video (owner 2026-11-17: on a Short, Goli would distract)
 function syncExtStyles() {
   // 2026-11-18 (owner): Stickman is on Shorts again; Stickman + Goli is long videos only
@@ -1445,6 +1448,7 @@ $("#external-form").onsubmit = async (event) => {
   const picture = $("#ext-ref").files?.[0];
   if (script.split(/\s+/).filter(Boolean).length < 8) return say("Paste the script you recorded.", true);
   if (!voice) return say("Choose your recording.", true);
+  if (!extFormat()) return say("Choose the format: Short or Long video.", true);
   try {
     const problem = recordingLengthProblem(extFormat(), await audioDuration(voice));
     if (problem) return say(problem, true);
