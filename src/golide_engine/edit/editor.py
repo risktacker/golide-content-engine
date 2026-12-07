@@ -373,7 +373,9 @@ def _looks_text(allowed: list[str], paid: dict[str, int], puppets: bool) -> str:
   in the ReachMora story format below: ONE shot of kind wide, closeup, walk, crowd, table, versus, icon, map,
   counter, chart or skyline (a city at night with a tag: a place or a time jump); cast = 1-3 original characters (distinct hair and outfit colours); "at" cues are words of this
   beat; at most 2 labels of 1-3 words; no talk, no title, no lower_third, no polaroid. A real person the words name
-  is a photo scene, never a puppet. ALSO set metaphor (+ its fields) as the stand-in if the shot cannot be drawn.""")
+  is a photo scene, never a puppet. A table shot (a hand holding a paper) only when the line names that paper, and its
+  items say which (newspaper only for news, headlines or reports; letter, contract, receipt, photo, cash, phone for
+  the others); never a newspaper on a line that is not news. ALSO set metaphor (+ its fields) as the stand-in if the shot cannot be drawn.""")
     if puppets:
         from ..stickman.longform import KIT as RM
         out.append("PUPPET SHOT FORMAT (the ReachMora kit's own reference):\n"

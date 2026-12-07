@@ -22,13 +22,52 @@ KINDS = ("wide", "closeup", "walk", "crowd", "table", "versus", "icon", "map", "
 DROP = ("s", "lower_third", "polaroid", "talk", "whip")
 
 
-def shot_from(doc: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+# owner 2026-12-07 ("that news block is coming on unrelated matter"): the table shot's paper is the document the
+# line names; with no items the kit drew a newspaper on every table shot. The newspaper only on news lines.
+DOC_WORDS = {
+    "newspaper": ("news", "newspaper", "headline", "headlines", "report", "reported", "reports", "article", "press",
+                  "journalist", "journalists", "front page", "story broke", "paper"),
+    "letter": ("letter", "email", "mail", "message", "note", "memo", "notice", "warning"),
+    "contract": ("contract", "deal", "agreement", "signed", "sign", "lawsuit", "court", "law", "ruling", "patent",
+                 "terms", "license", "licence"),
+    "receipt": ("receipt", "bill", "invoice", "charged", "fee", "fees", "price", "cost", "costs", "paid", "pay"),
+    "photo": ("photo", "photos", "picture", "pictures", "camera", "filmed", "film", "footage", "video", "videos"),
+    "cash": ("cash", "money", "dollars", "dollar", "payout", "won", "winnings", "salary", "profit", "million",
+             "billion", "thousand"),
+    "phone": ("phone", "phones", "smartphone", "app", "text", "texted", "call", "called", "buzzes", "notification"),
+}
+
+
+def doc_for(text: str) -> str | None:
+    """The document a line names, the first one it names; None when it names none."""
+    low = " " + " ".join(str(text or "").lower().replace("'", " ").split()) + " "
+    best, at = None, 10 ** 9
+    for kind, words in DOC_WORDS.items():
+        for w in words:
+            k = low.find(" " + w + " ")
+            if 0 <= k < at:
+                best, at = kind, k
+    return best
+
+
+def shot_from(doc: dict[str, Any], text: str | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     """(cast, shot) from what the storyboard wrote: {"cast": {...}, "shot": {...}}. Raises ValueError when it is
-    not a shot this scene can draw."""
+    not a shot this scene can draw. With the line's `text`, a table shot is checked: its papers are what the line
+    names (a newspaper only on a news line); a line that names no document is sent back for another shot."""
     cast = doc.get("cast") or {}
     shot = dict(doc.get("shot") or {})
     if not isinstance(cast, dict) or shot.get("kind", "wide") not in KINDS:
         raise ValueError(f"puppet shot kind {shot.get('kind')!r} is not one of {', '.join(KINDS)}")
+    if shot.get("kind") == "table" and text is not None:
+        named = doc_for(text)
+        items = [dict(it) for it in (shot.get("items") or []) if isinstance(it, dict)]
+        if not named:
+            raise ValueError("a table shot shows a paper on a desk, but this line names no newspaper, letter, contract, "
+                             "receipt, photo, cash or phone: show what the line is about (people in a room, a walk, "
+                             "a map, a counter) or another block")
+        if not items or any(it.get("type", "newspaper") == "newspaper" for it in items) and named != "newspaper":
+            items = [dict(it, type=named) for it in items] or [{"type": named}]
+        shot["items"] = items
     for key in DROP:
         shot.pop(key, None)
     for c in shot.get("chars") or []:
@@ -63,7 +102,7 @@ def shot_from(doc: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
 def prepare(project: Path, text: str, words: list[dict[str, Any]], duration: float, doc: dict[str, Any]) -> None:
     """A one-shot ReachMora project: the beat's words as the script, their timing (seconds from the beat's start),
     a silent voice track of the beat's length (the video's own voice plays over it), and story.json."""
-    cast, shot = shot_from(doc)
+    cast, shot = shot_from(doc, text)
     project.mkdir(parents=True, exist_ok=True)
     script = longform.script_text(text)
     (project / "script.txt").write_text(script, encoding="utf-8")

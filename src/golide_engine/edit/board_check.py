@@ -188,7 +188,7 @@ def problems(raw: dict[str, Any], lines, fmt: str, looks: dict[str, Any], source
                     doc = json.loads(s.get("puppet") or "")
                     if not isinstance(doc, dict):
                         raise ValueError("puppet must be a JSON object {cast, shot}")
-                    cast, shot = puppet.shot_from(doc)
+                    cast, shot = puppet.shot_from(doc, said)
                     if not cast:
                         raise ValueError("cast is empty")
                     if shot.get("kind") == "closeup" and not shot.get("who"):
