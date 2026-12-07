@@ -1,0 +1,80 @@
+{
+  "id": "golide-external-2026-12-07-1219",
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  },
+  "studio_managed": true,
+  "format": "short",
+  "video_style": "goli",
+  "purpose": "external-video",
+  "title": "The Russian Hackers Who Beat Casinos With a Phone",
+  "brief": "A video built from the owner's own script and recording.",
+  "external": {
+    "title": "The Russian Hackers Who Beat Casinos With a Phone",
+    "script": "You are a Russian hacker, and you just figured out how to beat a casino slot machine with your phone. In 2009 Russia bans almost all gambling, and thousands of slot machines get sold off cheap. Some end up in your lab in St. Petersburg. You open them up and find the casino's dirtiest secret. A slot machine isn't really random. It uses a math formula that spits out new numbers thousands of times a second. It looks random, but it's a pattern, like a song stuck on repeat. So your players sit at slot machines around the world and quietly film about two dozen spins. Your team cracks where the machine is in its pattern, and the player's phone buzzes a quarter of a second before the perfect moment. Tap, win, again and again. Each player makes over 10,000 dollars a day, until a casino in St. Louis notices its machines paying out more than people put in. The FBI gets involved. The house always wins, unless the house runs on math. Follow for more. Free 3D blocks on golidee.com.",
+    "link": "https://youtu.be/PtPvAdmh4bE",
+    "reference_ref": "",
+    "reference_link": ""
+  },
+  "owner_voice_media_ref": "r2://temp/2026/12/07/af972238a51c41cf93b851f137b4ba37-7.12.26.mp3",
+  "owner_voice_required": true,
+  "budget_class": "scheduled",
+  "generate_at": "2026-12-07T10:19:13.621Z",
+  "max_cost_usd": 6,
+  "production_authorized": true,
+  "output_destination": "render-and-upload",
+  "concept": {
+    "family": "owner-video",
+    "promise": "The owner's own script, illustrated",
+    "scores": {
+      "scroll_stop": 9,
+      "visual_payoff": 9,
+      "curiosity_gap": 9,
+      "retention_design": 9,
+      "broad_relevance": 8,
+      "evidence_strength": 8,
+      "novelty": 8,
+      "replay_or_loop": 8,
+      "revenue_fit": 6
+    }
+  },
+  "platform_demand": {
+    "verdict": "pass",
+    "reason": "owner-started external video"
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video"
+  },
+  "music": {
+    "mood": "curious-tension"
+  },
+  "avatar_reference_images": [],
+  "release": {
+    "approved": true,
+    "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+    "scheduled_at": "2026-12-07T10:19:13Z"
+  },
+  "platforms": [
+    "youtube"
+  ],
+  "_studio_job_id": "golide-external-2026-12-07-1219"
+}

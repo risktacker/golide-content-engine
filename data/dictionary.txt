@@ -64,3 +64,4 @@ ikigai  # seen in your recording
 opusplan  # seen in your recording and the research sources
 resends  # seen in your recording and the research sources
 quickstart  # seen in your recording
+youtu  # seen in the research sources
