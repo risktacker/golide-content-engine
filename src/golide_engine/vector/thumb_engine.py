@@ -779,6 +779,27 @@ QA_JS = r"""() => {
       if (w > 2 && h > 2) hits.push(`${a.kind} #${a.i} x ${b.kind} #${b.i}`);
     }
   }
+  // owner 2026-12-05 ("GIANT" sat under Goli's raised arm; the face and trunk boxes missed it): words under any solid
+  // part of Goli's drawing count, read from his own pixels
+  const g = document.querySelector('img[data-qa="goli"]');
+  if (g && g.naturalWidth) {
+    const gr = g.getBoundingClientRect(), cv = document.createElement('canvas');
+    cv.width = Math.round(gr.width); cv.height = Math.round(gr.height);
+    const cx = cv.getContext('2d'); cx.drawImage(g, 0, 0, cv.width, cv.height);
+    let px = null; try { px = cx.getImageData(0, 0, cv.width, cv.height).data; } catch (e) {}
+    const gz = +(getComputedStyle(g).zIndex || 0);
+    for (const t of els.filter(e => e.kind === 'title')) {
+      if (!px) break;
+      const te = document.querySelectorAll('[data-qa]')[t.i];
+      if (+(getComputedStyle(te).zIndex || 0) > gz && gz) continue;      // words drawn over him stay readable
+      const x0 = Math.max(0, Math.floor(t.x - gr.left)), y0 = Math.max(0, Math.floor(t.y - gr.top));
+      const x1 = Math.min(cv.width, Math.ceil(t.x + t.w - gr.left)), y1 = Math.min(cv.height, Math.ceil(t.y + t.h - gr.top));
+      if (x1 <= x0 || y1 <= y0) continue;
+      let n = 0;
+      for (let y = y0; y < y1; y += 3) for (let x = x0; x < x1; x += 3) if (px[(y * cv.width + x) * 4 + 3] > 120) n++;
+      if (n * 9 > 0.015 * t.w * t.h) hits.push(`title #${t.i} under goli`);
+    }
+  }
   return hits;
 }"""
 

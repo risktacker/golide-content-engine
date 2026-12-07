@@ -30,3 +30,18 @@ def test_bad_news_never_gets_a_happy_face():
     assert A.match_face(d, "Unfortunately, Claude Code Limits Are Too Easy to Hit")["goli"]["expression"] == "disappointed"
     good = {"goli": {"pose": "thumbs_up", "expression": "excited"}, "items": [{"kind": "text", "text": "IT'S FREE"}]}
     assert A.match_face(good, "Claude Code is now free")["goli"]["expression"] == "excited"
+
+
+def test_weak_words_refuse_bare_number_and_filler():
+    from golide_engine.vector import thumb_art as A
+    d = {"items": [{"kind": "text", "text": "0"}, {"kind": "text", "text": "CODE?"}]}
+    assert any("bare number" in w for w in A.weak_words(d))
+    assert A.weak_words({"items": [{"kind": "text", "text": "HOW?"}]})
+    assert not A.weak_words({"items": [{"kind": "change", "text": "GIANT", "old": "LAB"},
+                                       {"kind": "text", "text": "IN 5 YEARS"}]})
+
+
+def test_good_news_gets_a_face_that_shows_it():
+    from golide_engine.vector import thumb_art as A
+    d = {"feeling": "amazed at the rise", "goli": {"expression": "sleepy", "pose": "point"}, "items": []}
+    assert A.match_face(d, "The Rise of Anthropic")["goli"]["expression"] == "astonished"

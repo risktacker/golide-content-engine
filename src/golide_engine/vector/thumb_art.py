@@ -60,6 +60,28 @@ FACE_FOR_FEELING = {"frustrated": "disappointed", "scared": "scared", "angry": "
                     "worried": "scared", "shocked": "scared"}
 
 
+GOOD_FEEL = re.compile(r"amaz|astonish|excit|thrill|impress|wow|delight|proud|win|surg|rise|explod|boom", re.I)
+FLAT_FACES = {"sleepy", "smug", "neutral", "thinking", "shy"}
+WEAK_WORDS = {"how", "why", "what", "wow", "omg", "wait", "huh", "this", "new", "yes", "no", "ok", "stop", "look"}
+
+
+def weak_words(d: dict) -> list[str]:
+    """Owner 2026-12-05 ("0 CODE?", "HOW?"): the picture's words must say something. A lone number with no unit, a
+    split phrase or a single filler word is refused, so a design that says something wins."""
+    texts = [str(i.get("text") or "").strip() for i in d.get("items") or []
+             if i.get("kind") in ("text", "change", "badge") and str(i.get("text") or "").strip()]
+    out = []
+    for t in texts:
+        core = re.sub(r"[^A-Za-z0-9$%]", "", t)
+        if re.fullmatch(r"\d{1,2}", core):
+            out.append(f"weak words: '{t}' is a bare number with nothing beside it")
+        elif core.lower() in WEAK_WORDS:
+            out.append(f"weak words: '{t}' says nothing about the story")
+    if texts and all(len(re.sub(r"[^A-Za-z0-9]", "", t)) <= 1 for t in texts):
+        out.append("weak words: no readable headline")
+    return out
+
+
 def match_face(d: dict, title: str) -> dict:
     """Owner 2026-12-03: Goli's face must match the words. Bad-news words on the picture (or a bad-news title with
     no words) never get a happy face: the design's own feeling picks the face, else disappointed."""
@@ -70,6 +92,10 @@ def match_face(d: dict, title: str) -> dict:
         g["expression"] = next((f for k, f in FACE_FOR_FEELING.items() if k in feel), "disappointed")
         if g.get("pose") in ("thumbs_up", "wave", "point_both_up"):
             g["pose"] = "facepalm" if g["expression"] == "disappointed" else "shock"
+        return dict(d, goli=g)
+    # owner 2026-12-05: an amazed story went out with a bored, half-lidded face; good news gets a face that shows it
+    if g.get("expression") in FLAT_FACES and GOOD_FEEL.search(str(d.get("feeling") or "") + " " + words):
+        g["expression"] = "astonished"
         return dict(d, goli=g)
     return d
 
@@ -568,7 +594,7 @@ def grade(img: Image.Image, g: dict) -> Image.Image:
 def draw(d: dict, a: Art) -> tuple[Image.Image, list[str]]:
     d = match_face(d, a.title)
     image, hits = E.shoot(page(d, a))
-    return grade(image, d.get("grade") or {}), hits
+    return grade(image, d.get("grade") or {}), hits + weak_words(d)
 
 
 def make(text, a: Art, out: Path, *, model_url: str = "", model_title: str = "", keep: Path | None = None,
