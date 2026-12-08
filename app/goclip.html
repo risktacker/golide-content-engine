@@ -116,7 +116,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
   </section>
 
   <section class="panel">
-    <h2>Accounts</h2>
+    <h2>Accounts <span style="color:var(--faint);font-size:13px;font-weight:400">optional, for posting from here</span></h2>
     <div class="acc" id="accounts"></div>
     <div class="add">
       <a class="ghost" href="/api/goclip/oauth/youtube">+ YouTube channel</a>
@@ -169,7 +169,7 @@ function renderJobs(){
     const clips=data.clips.filter((c)=>c.job_id===j.id).sort((a,b)=>b.score-a.score);
     const cls=LIVE.has(j.status)?"live":j.status==="done"?"ok":j.status==="failed"?"bad":"";
     return `<div class="job"><div class="jobhead"><b>${esc(j.title)}</b><span class="pill ${cls}">${esc(j.status)}</span><div class="grow"></div>
-      ${LIVE.has(j.status)?"":`<button class="ghost" data-rerun="${esc(j.id)}">Run again</button>`}<button class="ghost" data-del="${esc(j.id)}">Delete</button></div>
+      ${clips.length?`<button class="ghost" data-all="${esc(j.id)}">Download kept</button>`:""}${LIVE.has(j.status)?"":`<button class="ghost" data-rerun="${esc(j.id)}">Run again</button>`}<button class="ghost" data-del="${esc(j.id)}">Delete</button></div>
       ${j.note?`<div class="note">${esc(j.note)}</div>`:""}
       ${clips.length?`<div class="grid">${clips.map(card).join("")}</div>`:""}</div>`;
   }).join("");
@@ -188,7 +188,8 @@ function card(c){
       ${c.reason?`<div class="why">${esc(c.reason)}</div>`:""}
       <div class="acts"><button class="ghost ${c.mark==="keep"?"on":""}" data-mark="keep" data-id="${esc(c.id)}">Keep</button>
         <button class="ghost ${c.mark==="skip"?"on":""}" data-mark="skip" data-id="${esc(c.id)}">Skip</button>
-        <a class="ghost" href="${file(c.video_key,1)}">Download</a></div>
+        <a class="ghost" href="${file(c.video_key,1)}">Download</a>
+        <button class="ghost" data-copy="${esc(c.id)}">Copy caption</button></div>
       ${posts.length?`<div class="posts">${posts.map((p)=>`<span class="${p.status==="posted"?"ok":p.status==="failed"?"bad":""}">${esc(NAMES[p.platform]||p.platform)} · ${esc(p.account_label)}: ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.status)}</a>`:esc(p.status)}${p.error?" · "+esc(p.error):""}</span>`).join("")}</div>`:""}
     </div></div>`;
 }
@@ -241,6 +242,10 @@ $("#go").onclick=async()=>{
 document.addEventListener("click",async(ev)=>{
   const t=ev.target;
   if(t.dataset.play){const c=data.clips.find((x)=>x.id===t.dataset.play);const v=document.createElement("video");v.src=file(c.video_key);v.controls=true;v.autoplay=true;v.playsInline=true;v.poster=t.src;t.replaceWith(v);return;}
+  if(t.dataset.copy){try{await navigator.clipboard.writeText(captions[t.dataset.copy]||"");toast("Caption copied");}catch(e){toast("Copy failed");}return;}
+  if(t.dataset.all){const list=data.clips.filter((c)=>c.job_id===t.dataset.all&&c.mark!=="skip").sort((a,b)=>b.score-a.score);
+    for(const c of list){const a=document.createElement("a");a.href=file(c.video_key,1);a.download="";document.body.appendChild(a);a.click();a.remove();await new Promise((r)=>setTimeout(r,900));}
+    toast(list.length+" clips downloading");return;}
   if(t.dataset.pick){t.checked?picked.add(t.dataset.pick):picked.delete(t.dataset.pick);t.closest(".clip").classList.toggle("sel",t.checked);renderDock();return;}
   if(t.dataset.t){t.checked?targets.add(t.dataset.t):targets.delete(t.dataset.t);return;}
   try{
