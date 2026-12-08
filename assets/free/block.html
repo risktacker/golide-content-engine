@@ -13,7 +13,7 @@
 .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 80px}
 .back{color:var(--muted);text-decoration:none;font-size:var(--type-small)}.back:hover{color:var(--cyan)}
 .cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;margin-top:22px;align-items:start}
-@media(max-width:860px){.cols{grid-template-columns:1fr}}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 .stage{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,#1b2130,#07080B 70%)}
 .stage canvas,.stage svg{position:absolute;inset:0;width:100%;height:100%}
 .live{position:absolute;top:14px;left:14px;font-size:.72rem;font-weight:700;letter-spacing:.1em;color:#0b0c10;background:var(--cyan);border-radius:999px;padding:4px 10px;z-index:4}
@@ -21,13 +21,30 @@
 h1{margin:.25em 0 .35em}p{color:var(--muted)}
 .btn{display:inline-flex;padding:12px 18px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--panel);margin:6px 8px 0 0}
 .btn.gold{background:var(--cyan);color:#0b0c10;border-color:var(--cyan)}
+.hint{font-size:var(--type-small);margin:12px 0 0}
 pre{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;overflow:auto;font-size:.8rem;color:var(--text)}
+.mine{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
+.mine h3{margin:0 0 4px}.mine label{display:block;font-size:var(--type-small);color:var(--muted);margin:10px 0 4px}
+.mine input[type=text],.mine input[type=number],.mine select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit}
+.mine .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mine .pair{display:flex;gap:8px;align-items:center}
+.mine input[type=color]{width:42px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:2px}
+.mine .status{font-size:var(--type-small);color:var(--muted);margin-top:8px;min-height:1.2em}
+.stage.green{background:#00b140}
 </style></head>
 <body><div class="wrap">
 <a class="back" href="/free">&larr; Free library</a>
 <div class="cols"><div class="stage"><span class="live">LIVE</span><canvas id="c" width="1000" height="1000"></canvas><svg id="o"></svg></div>
 <div><div class="eyebrow" id="group">3D block</div><h1 id="name">Loading...</h1><p id="use"></p>
-<a class="btn gold" href="/free/golide-3d-blocks.zip" download>Download the 3D kit (.zip)</a><a class="btn" href="/free">More free blocks</a>
+<a class="btn gold" id="dl" href="/api/free/download?from=block">Download the 3D kit (.zip)</a><a class="btn" href="/free">More free blocks</a>
+<p class="hint">Free with a GOLIDE account: sign in once and the kit is yours.</p>
+<div class="mine" id="mine"><h3>Make it yours</h3>
+<p class="hint">Your own words and colours, and the second the move lands, so it falls on your own narration.</p>
+<div id="fields"></div>
+<div class="row"><div><label for="at">The move lands at (seconds)</label><input type="number" id="at" min="0" step="0.1" value="1"></div>
+<div><label for="len">Length (seconds)</label><input type="number" id="len" min="2" max="30" step="0.5" value="6"></div></div>
+<label for="bg">Background</label><select id="bg"><option value="dark">Dark</option><option value="green">Green screen (key it out)</option><option value="none">Transparent (embed only)</option></select>
+<a class="btn gold" id="rec" href="#">Download my video</a><a class="btn" id="copy" href="#">Copy embed code</a>
+<div class="status" id="status"></div></div>
 <h3>Use it</h3><p>Unzip the kit, start any local web server in its folder, then open <code>example.html?id=<span id="id1"></span></code>. Or in your own page:</p>
 <pre id="code"></pre></div></div></div>
 <script type="module">
@@ -41,6 +58,7 @@ document.getElementById('group').textContent = G[b.group];
 document.getElementById('name').textContent = b.name;
 document.getElementById('use').textContent = b.use;
 document.getElementById('id1').textContent = b.id;
+document.getElementById('dl').href = `/api/free/download?block=${encodeURIComponent(b.id)}&from=block`;
 document.getElementById('code').textContent =
 `<script type="importmap">{"imports":{"three":"./three.module.js"}}<\/script>
 <canvas id="c" width="1000" height="1000"></canvas><svg id="o"></svg>
@@ -49,5 +67,132 @@ import { play } from './player.js';
 const block = ${JSON.stringify(b)};
 play(document.getElementById('c'), block, { base: './', overlay: document.getElementById('o') });
 <\/script>`;
-play(document.getElementById('c'), b, { base: '/free/kit/', overlay: document.getElementById('o') });
+// ---- Make it yours (owner 2026-12-07): words, colours, the second the move lands, background; a video recorded in
+// this browser (no server render) and an embed code that carries the same settings.
+const enc = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const dec = (t) => { try { return JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; } };
+const saved = dec(new URLSearchParams(location.search).get('c') || '') || {};
+const cfg = { inputs: JSON.parse(JSON.stringify(b.args.inputs || {})), colors: { ...(b.args.colors || {}) }, at: 1, loop: 6, bg: 'dark' };
+Object.assign(cfg.inputs, saved.inputs || {}); Object.assign(cfg.colors, saved.colors || {});
+for (const k of ['at', 'loop', 'bg']) if (saved[k] !== undefined) cfg[k] = saved[k];
+const $ = (x) => document.getElementById(x), stage = document.querySelector('.stage');
+const fields = $('fields');
+const NAMES = { left: 'Left', right: 'Right', label: 'Label', value: 'Number', winner: 'Heavier side', items: 'Items' };
+function input(label, value, onchange, colorKey) {
+  const w = document.createElement('div');
+  w.innerHTML = `<label>${label}</label><div class="pair"></div>`;
+  const pair = w.querySelector('.pair'), i = document.createElement('input');
+  i.type = typeof value === 'number' ? 'number' : 'text'; i.value = value; i.maxLength = 40;
+  i.oninput = () => { onchange(i.type === 'number' ? +i.value : i.value); restart(); };
+  pair.append(i);
+  if (colorKey && cfg.colors[colorKey]) {
+    const c = document.createElement('input'); c.type = 'color'; c.value = cfg.colors[colorKey];
+    c.oninput = () => { cfg.colors[colorKey] = c.value; restart(); }; pair.append(c);
+  }
+  fields.append(w);
+}
+if (b.group === 'metaphor') {
+  for (const [k, v] of Object.entries(cfg.inputs)) {
+    if (k === 'winner') {
+      const w = document.createElement('div');
+      w.innerHTML = `<label>${NAMES[k]}</label><select><option value="left">Left</option><option value="right">Right</option></select>`;
+      const sel = w.querySelector('select'); sel.value = v; sel.onchange = () => { cfg.inputs.winner = sel.value; restart(); };
+      fields.append(w);
+    } else if (Array.isArray(v)) {
+      v.forEach((it, n) => input(`Item ${n + 1}`, it, (x) => { cfg.inputs.items[n] = x; }, `item${n}`));
+    } else {
+      input(NAMES[k] || k, v, (x) => { cfg.inputs[k] = x; }, k === 'left' || k === 'right' ? k : null);
+    }
+  }
+} else {
+  fields.innerHTML = '<p class="hint">This block names its own parts; set when it moves and its background.</p>';
+}
+$('at').value = cfg.at; $('len').value = cfg.loop; $('bg').value = cfg.bg;
+$('at').oninput = () => { cfg.at = Math.max(0, +$('at').value || 0); restart(); };
+$('len').oninput = () => { cfg.loop = Math.min(30, Math.max(2, +$('len').value || 6)); restart(); };
+$('bg').onchange = () => { cfg.bg = $('bg').value; paintBg(); };
+function paintBg() { stage.classList.toggle('green', cfg.bg === 'green'); stage.style.background = cfg.bg === 'none' ? 'transparent' : ''; }
+let player = null, timer = 0;
+async function restart(now) {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    if (player) player.stop();
+    const c = $('c'), o = $('o');
+    const fresh = c.cloneNode(false); c.replaceWith(fresh); o.innerHTML = '';
+    const block = { ...b, args: { ...b.args, inputs: cfg.inputs, colors: cfg.colors } };
+    player = await play(fresh, block, { base: '/free/kit/', overlay: o, at: cfg.at, loop: cfg.loop });
+    history.replaceState(null, '', `?id=${encodeURIComponent(b.id)}&c=${enc(cfg)}`);
+    $('code').textContent = `<script type="importmap">{"imports":{"three":"./three.module.js"}}<\/script>
+<canvas id="c" width="1000" height="1000"></canvas><svg id="o"></svg>
+<script type="module">
+import { play } from './player.js';
+const block = ${JSON.stringify(block)};
+play(document.getElementById('c'), block, { base: './', overlay: document.getElementById('o'), at: ${cfg.at}, loop: ${cfg.loop} });
+<\/script>`;
+  }, now ? 0 : 350);
+}
+paintBg(); restart(true);
+$('copy').onclick = async (e) => {
+  e.preventDefault();
+  const src = `https://golidee.com/free/embed?id=${encodeURIComponent(b.id)}&c=${enc(cfg)}${cfg.bg === 'none' ? '&bg=none' : ''}`;
+  const code = `<iframe src="${src}" width="540" height="540" style="border:0" allow="autoplay" title="${b.name} (GOLIDE free 3D block)"></iframe>`;
+  try { await navigator.clipboard.writeText(code); $('status').textContent = 'Embed code copied.'; }
+  catch (err) { $('status').textContent = code; }
+};
+let fontCss = null;
+async function fontFace() {
+  if (fontCss !== null) return fontCss;
+  try {
+    const buf = await (await fetch('/free/kit/fonts/poppins-latin-800-normal.woff')).arrayBuffer();
+    let bin = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode(...u.subarray(i, i + 8192));
+    fontCss = `@font-face{font-family:Poppins;font-weight:800;src:url(data:font/woff;base64,${btoa(bin)})}`;
+  } catch (e) { fontCss = ''; }
+  return fontCss;
+}
+function svgImage(svg, w, h, css) {
+  const copy = svg.cloneNode(true); copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  copy.setAttribute('width', w); copy.setAttribute('height', h);
+  const st = document.createElementNS('http://www.w3.org/2000/svg', 'style'); st.textContent = css; copy.prepend(st);
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  return new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = url; });
+}
+$('rec').onclick = async (e) => {
+  e.preventDefault();
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { $('status').textContent = 'This browser cannot record video. Try Chrome or Edge on a computer.'; return; }
+  const back = `/free/block?id=${encodeURIComponent(b.id)}&c=${enc(cfg)}`;
+  const r = await fetch(`/api/free/record?block=${encodeURIComponent(b.id)}&back=${encodeURIComponent(back)}`, { method: 'POST' });
+  if (r.status === 401) { const j = await r.json(); location.href = j.login; return; }
+  const S = 1080, out = document.createElement('canvas'); out.width = out.height = S;
+  // each frame is built whole off screen, then copied in one step: the recorder never catches a frame half drawn
+  const buf = document.createElement('canvas'); buf.width = buf.height = S;
+  const g = buf.getContext('2d'), og = out.getContext('2d'), css = await fontFace();
+  const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t));
+  const rec = new MediaRecorder(out.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8e6 }), parts = [];
+  rec.ondataavailable = (ev) => ev.data.size && parts.push(ev.data);
+  const done = new Promise((ok) => { rec.onstop = ok; });
+  player.stop(); $('rec').style.pointerEvents = 'none';
+  const c = $('c'), o = $('o'), len = cfg.loop;
+  const paint = () => {
+    if (cfg.bg === 'green') { g.fillStyle = '#00b140'; g.fillRect(0, 0, S, S); }
+    else { const gr = g.createRadialGradient(S / 2, S * .4, 0, S / 2, S * .4, S * .7); gr.addColorStop(0, '#1b2130'); gr.addColorStop(1, '#07080B'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }
+    g.drawImage(c, 0, 0, S, S);
+  };
+  rec.start(250);
+  const t0 = performance.now();
+  for (;;) {
+    const t = (performance.now() - t0) / 1000;
+    if (t > len) break;
+    player.still(t); paint();
+    const im = await svgImage(o, S, S, css); if (im) g.drawImage(im, 0, 0, S, S);
+    og.drawImage(buf, 0, 0);
+    $('status').textContent = `Recording ${t.toFixed(1)} / ${len} s...`;
+    await new Promise((ok) => requestAnimationFrame(ok));
+  }
+  rec.stop(); await done;
+  const blob = new Blob(parts, { type: mime.split(';')[0] });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `golide-${b.id}.${mime.startsWith('video/mp4') ? 'mp4' : 'webm'}`; a.click();
+  $('status').textContent = 'Done. Your video is in your downloads.'; $('rec').style.pointerEvents = '';
+  player.start();
+};
 </script></body></html>

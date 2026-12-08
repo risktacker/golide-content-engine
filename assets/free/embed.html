@@ -17,7 +17,15 @@ html.clear,html.clear body{background:transparent}
 <script type="module">
 // one block, playing live, for the golidee.com home page (owner 2026-12-01: "happening live when someone goes through")
 import { play } from '/free/kit/player.js';
-const id = new URLSearchParams(location.search).get('id') || 'metaphor-scales';
+// ?c=<settings>: the words, colours, move time, length and background someone set on /free/block (owner 2026-12-07)
+const q = new URLSearchParams(location.search);
+const id = q.get('id') || 'metaphor-scales';
+let c = {};
+try { c = JSON.parse(decodeURIComponent(escape(atob((q.get('c') || '').replace(/-/g, '+').replace(/_/g, '/'))))) || {}; } catch (e) { c = {}; }
 const { blocks } = await (await fetch('/free/blocks.json')).json();
-play(document.getElementById('c'), blocks.find((b) => b.id === id) || blocks[0], { base: '/free/kit/', overlay: document.getElementById('o') });
+const b = blocks.find((x) => x.id === id) || blocks[0];
+const block = { ...b, args: { ...b.args, inputs: { ...(b.args.inputs || {}), ...(c.inputs || {}) }, colors: { ...(b.args.colors || {}), ...(c.colors || {}) } } };
+if (c.bg === 'green') document.documentElement.style.background = document.body.style.background = '#00b140';
+if (c.bg === 'none') document.documentElement.classList.add('clear');
+play(document.getElementById('c'), block, { base: '/free/kit/', overlay: document.getElementById('o'), at: c.at ?? 1, loop: c.loop || 6 });
 </script></body></html>
