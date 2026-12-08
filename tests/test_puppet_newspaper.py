@@ -1,6 +1,4 @@
 """Owner 2026-12-07: the newspaper puppet shot only on lines about news; a table shot shows what the line names."""
-import pytest
-
 from golide_engine.stickman import scene
 
 CAST = {"a": {"skin": 1}}
@@ -14,8 +12,12 @@ def table(items=None):
 
 
 def test_unrelated_line_is_sent_back():
-    with pytest.raises(ValueError, match="names no newspaper"):
+    try:
         scene.shot_from(table(), "Some end up in your lab in St Petersburg.")
+    except ValueError as e:
+        assert "names no newspaper" in str(e)
+    else:
+        raise AssertionError("an unrelated line kept its table shot")
 
 
 def test_news_line_keeps_newspaper():

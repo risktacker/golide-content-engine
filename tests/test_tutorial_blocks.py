@@ -60,3 +60,21 @@ def test_keys_card_and_shown_terminal_draw(tmp_path):
     html = Composer("long").build(edit, tmp_path / "out").read_text()
     assert "claude --version" in html and "type this" in html and "Enter" in html
     assert ">Esc<" in html and ">↑<" in html and "real run" not in html
+
+
+def test_recording_without_full_stops_never_becomes_one_huge_beat():
+    """Owner 2026-12-08: word timings from his recording had no full stops; the whole video became one keys block."""
+    from types import SimpleNamespace as N
+    lines, t = [], 0.0
+    for i in range(40):
+        text = "press shift tab to change the mode" if i == 20 else "and this is how the tool works for you"
+        ws = []
+        for w in text.split():
+            ws.append(N(text=w, start=t, end=t + 0.28))
+            t += 0.3
+        lines.append(N(words=ws, text=text))
+    scenes = [{"type": "metaphor", "start": float(k * 5), "duration": 5.0, "data": {}} for k in range(int(t // 5) + 1)]
+    out = tutorial.apply(scenes, lines, [])
+    keys = [s for s in out if s["type"] == "keys_card"]
+    assert len(keys) == 1 and keys[0]["duration"] < 4
+    assert sum(1 for s in out if s["type"] == "metaphor") >= len(scenes) - 1

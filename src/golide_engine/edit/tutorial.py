@@ -37,16 +37,22 @@ def _w(word) -> str:
     return re.sub(r"[^a-z0-9'+-]", "", str(word.text).lower())
 
 
+MAX_SPAN = 12.0     # a teaching beat is one sentence: never more than this many seconds
+
+
 def sentences(lines) -> list[list]:
-    words = [w for line in lines for w in (getattr(line, "words", []) or [])]
-    out, cur = [], []
-    for w in words:
-        cur.append(w)
-        if str(w.text).rstrip().endswith((".", "!", "?")):
+    """Sentences of the spoken words. A recording's word timings often carry no full stops (owner 2026-12-08: the
+    course video came out as ONE 218 s 'sentence' and lost every block), so a screen line always ends a sentence too."""
+    out = []
+    for line in lines:
+        cur = []
+        for w in getattr(line, "words", []) or []:
+            cur.append(w)
+            if str(w.text).rstrip().endswith((".", "!", "?")):
+                out.append(cur)
+                cur = []
+        if cur:
             out.append(cur)
-            cur = []
-    if cur:
-        out.append(cur)
     return out
 
 
@@ -195,7 +201,7 @@ def _covered(scenes: list[dict], a: float, b: float) -> bool:
 
 def apply(scenes: list[dict], lines, notes: list[str], fmt: str = "long") -> list[dict]:
     """Give each teaching sentence its block (merged with the next one when they follow on), first in line."""
-    events = [e for e in find(lines) if e["end"] - e["start"] >= 0.6]
+    events = [e for e in find(lines) if 0.6 <= e["end"] - e["start"] <= MAX_SPAN]
     if not events:
         return scenes
     spans = []
@@ -203,7 +209,8 @@ def apply(scenes: list[dict], lines, notes: list[str], fmt: str = "long") -> lis
         if _covered(scenes, ev["start"], ev["end"]):
             continue
         prev = spans[-1] if spans else None
-        if prev and prev["kind"] == ev["kind"] == "command" and ev["start"] - prev["end"] < 0.8:
+        if prev and prev["kind"] == ev["kind"] == "command" and ev["start"] - prev["end"] < 0.8 \
+                and ev["end"] - prev["start"] <= MAX_SPAN:
             prev["commands"] += ev["commands"]
             prev["end"] = ev["end"]
             prev["enter"] = ev.get("enter") if ev.get("enter") is not None else prev.get("enter")
