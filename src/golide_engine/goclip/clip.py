@@ -520,8 +520,13 @@ def run(job_id: str, work: Path) -> None:
         for chunk in parts:
             text = "\n".join(f"[{ln.start:.1f}-{ln.end:.1f}] {ln.text}" for ln in chunk)
             got = call("POST", "/api/engine/goclip/moments", {"id": job_id, "transcript": text, "want": want})
-            candidates += parse_moments(got)
+            found = parse_moments(got)
+            print(json.dumps({"goclip": job_id, "window_lines": len(chunk), "moments_raw": str(got)[:600],
+                              "parsed": len(found)}), flush=True)
+            candidates += found
         chosen = pick(candidates, lines, max_clips)
+        print(json.dumps({"goclip": job_id, "lines": len(lines), "candidates": len(candidates), "chosen": len(chosen),
+                          "first_lines": [[ln.start, ln.end, ln.text[:40]] for ln in lines[:3]]}), flush=True)
         if not chosen:
             raise RuntimeError("no stand-alone 30-60 s moment was found in this video")
         say("cutting", f"{len(chosen)} clips")
