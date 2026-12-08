@@ -96,7 +96,10 @@ async function openToken(env, platform, value) {
   return new TextDecoder().decode(clear);
 }
 
+// Checked once per Worker instance (owner 2026-12-08: GoClip was slow; every call re-ran these and a failing ALTER).
+let socialSchemaReady = false;
 export async function ensureSocialOauthSchema(db) {
+  if (socialSchemaReady) return;
   await db.prepare(
     "CREATE TABLE IF NOT EXISTS social_oauth_sessions (" +
     "state TEXT PRIMARY KEY, platform TEXT NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL)"
@@ -114,6 +117,7 @@ export async function ensureSocialOauthSchema(db) {
     "account_label TEXT NOT NULL DEFAULT '', metadata_json TEXT NOT NULL DEFAULT '{}', updated_at TEXT NOT NULL, " +
     "UNIQUE(platform, account_id))"
   ).run();
+  socialSchemaReady = true;
   await db.prepare(
     "CREATE TABLE IF NOT EXISTS social_oauth_tokens (" +
     "platform TEXT PRIMARY KEY, access_token_enc TEXT NOT NULL, refresh_token_enc TEXT NOT NULL DEFAULT '', " +
@@ -547,8 +551,12 @@ async function saveGoclipAccount(env, platform, data) {
 
 // GoClip's own layer of accounts (owner 2026-12-08): Studio's connected accounts show in GoClip until he removes them
 // there (goclip_hidden), which leaves them connected in Studio; plus the extra accounts linked from GoClip.
+let hiddenReady = false;
 async function goclipHidden(env) {
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS goclip_hidden (platform TEXT PRIMARY KEY, at TEXT NOT NULL)").run();
+  if (!hiddenReady) {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS goclip_hidden (platform TEXT PRIMARY KEY, at TEXT NOT NULL)").run();
+    hiddenReady = true;
+  }
   return new Set(((await env.DB.prepare("SELECT platform FROM goclip_hidden").all()).results || []).map((r) => text(r.platform)));
 }
 
@@ -561,9 +569,9 @@ export async function goclipStudioAccounts(env) {
       studio:true, expires_at:null, hidden:hidden.has(row.platform)}));
 }
 
-export async function goclipAccountRows(env) {
+export async function goclipAccountRows(env, studio = null) {
   await ensureSocialOauthSchema(env.DB);
-  const main = (await goclipStudioAccounts(env)).filter((row) => !row.hidden);
+  const main = (studio || await goclipStudioAccounts(env)).filter((row) => !row.hidden);
   const extra = ((await env.DB.prepare(
     "SELECT id,platform,account_label,expires_at FROM goclip_accounts ORDER BY platform,account_label"
   ).all()).results || []).map((row) => ({id:"acct:" + row.id, platform:text(row.platform),

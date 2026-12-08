@@ -62,11 +62,12 @@ function youtubeLink(value) {
 // Clips live 3 days, like Opus Clip's own free plan and the same 72 hours Studio's sweep clears R2 on. A card leaves
 // with its files, so the page never shows a clip that is gone; a clip still waiting to be posted stays.
 const KEEP_HOURS = 72;
-async function expire(env) {
+export async function expire(env) {
   const cutoff = new Date(Date.now() - KEEP_HOURS * 3600e3).toISOString();
   const pending = "SELECT clip_id FROM goclip_posts WHERE status IN ('queued','posting')";
   await env.DB.prepare(`DELETE FROM goclip_posts WHERE clip_id IN (SELECT id FROM goclip_clips WHERE created_at<? AND id NOT IN (${pending}))`).bind(cutoff).run();
   await env.DB.prepare(`DELETE FROM goclip_clips WHERE created_at<? AND id NOT IN (${pending})`).bind(cutoff).run();
+  await env.DB.prepare("DELETE FROM goclip_usage WHERE at<?").bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   await env.DB.prepare(`DELETE FROM goclip_jobs WHERE updated_at<? AND status IN ('done','failed')
     AND id NOT IN (SELECT job_id FROM goclip_clips)`).bind(cutoff).run();
 }
@@ -81,7 +82,6 @@ function lusakaTime(iso) {
 }
 export async function goclipUsage(env) {
   const since = new Date(Date.now() - 24 * 3600e3).toISOString();
-  await env.DB.prepare("DELETE FROM goclip_usage WHERE at<?").bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
   const rows = (await env.DB.prepare("SELECT at,bytes FROM goclip_usage WHERE at>=? ORDER BY at").bind(since).all()).results || [];
   const used = rows.reduce((n, r) => n + Number(r.bytes || 0), 0);
   const full = used >= DAILY_LIMIT_BYTES * NEAR;
@@ -96,9 +96,11 @@ export async function goclipUsage(env) {
     reset_at:resetAt, reset_label:resetAt ? lusakaTime(resetAt) : ""};
 }
 
+let lastExpire = 0;
 async function state(env) {
-  await expire(env);
-  const accounts = await goclipAccountRows(env);
+  if (Date.now() - lastExpire > 10 * 60e3) { await expire(env); lastExpire = Date.now(); }
+  const studio = await goclipStudioAccounts(env);
+  const accounts = await goclipAccountRows(env, studio);
   const jobs = (await env.DB.prepare("SELECT * FROM goclip_jobs ORDER BY created_at DESC LIMIT 25").all()).results || [];
   const ids = jobs.map((j) => j.id);
   let clips = [], posts = [];
@@ -111,7 +113,7 @@ async function state(env) {
         WHERE clip_id IN (${clipIds.map(() => "?").join(",")}) ORDER BY created_at`).bind(...clipIds).all()).results || [];
     }
   }
-  const studio_hidden = (await goclipStudioAccounts(env)).filter((a) => a.hidden);
+  const studio_hidden = studio.filter((a) => a.hidden);
   return {accounts, studio_hidden, jobs, clips, posts, keep_hours:KEEP_HOURS, usage:await goclipUsage(env), ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
 }
 

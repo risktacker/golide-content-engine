@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { handleGoclipApi, handleGoclipMachine } from "../../worker/goclip.js";
+import { handleGoclipApi, handleGoclipMachine, expire } from "../../worker/goclip.js";
 
 function d1() {
   const db = new DatabaseSync(":memory:");
@@ -86,6 +86,7 @@ test("Delete removes the clip and its files at once; old clips leave after 3 day
   await call(handleGoclipApi, "POST", `/api/goclip/clips/${a.id}/delete`, {});
   assert.deepEqual(removed, ["temp/goclip/a.mp4", "temp/goclip/a.jpg"]);
   DB.raw.prepare("UPDATE goclip_clips SET created_at='2020-01-01T00:00:00Z' WHERE id=?").run(b.id);
+  await expire(env);  // the page runs this at most every 10 minutes
   const st = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body;
   assert.ok(!st.clips.some((c) => c.job_id === id));
   delete env.MEDIA;

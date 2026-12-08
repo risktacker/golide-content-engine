@@ -54,7 +54,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .jobhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .jobhead b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(560px,70vw)}
 .pill{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line-strong);color:var(--muted)}
-.pill.live{color:var(--cyan);border-color:var(--cyan)}
+.pill.live{color:var(--cyan);border-color:var(--cyan);display:inline-flex;align-items:center}
 .pill.ok{color:var(--ok);border-color:var(--ok)}
 .pill.bad{color:var(--danger);border-color:var(--danger)}
 .note{font-size:13px;color:var(--muted);margin-top:4px}
@@ -85,6 +85,20 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .dock .acc input{accent-color:var(--gold)}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--raised);border:1px solid var(--line-strong);border-radius:8px;padding:9px 14px;font-size:14px;display:none;z-index:9}
 .empty{color:var(--faint);font-size:14px}
+.gl-load{width:15px;height:15px;flex:none;vertical-align:-3px;margin-right:6px;overflow:visible}
+.gl-load circle{fill:currentColor;opacity:.25;animation:glPhase 1.4s ease-in-out infinite}
+.gl-load .gl-gold{fill:var(--gold)}
+@keyframes glPhase{0%,100%{opacity:.22}45%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.gl-load circle{animation:none;opacity:.8}}
+.acc-list{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.acc-row{display:grid;grid-template-columns:78px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);font-size:14px}
+.acc-row:first-child{border-top:0}
+.acc-plat{color:var(--muted);font-size:13px}
+.acc-name{font-weight:500;overflow-wrap:anywhere}
+.acc-tag{font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.acc-x{background:none;border:0;color:var(--faint);cursor:pointer;font-size:13px;padding:4px}
+.acc-x:hover{color:var(--danger)}
+.acc-sub{font-size:12px;color:var(--faint);margin:14px 0 6px}
 .post-text{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}
 .post-text summary{cursor:pointer;color:var(--muted)}
 .pt{margin-top:8px}.pt-h{display:flex;align-items:center;justify-content:space-between;color:var(--faint);font-size:12px}
@@ -122,8 +136,9 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 
   <section class="panel">
     <h2>Accounts <span style="color:var(--faint);font-size:13px;font-weight:400">optional, for posting from here</span></h2>
-    <div class="acc" id="accounts"></div>
-    <div class="add">
+    <div id="accounts"></div>
+    <div class="acc-sub">Link another account</div>
+    <div class="add" style="margin-top:0">
       <a class="ghost" href="/api/goclip/oauth/youtube">+ YouTube channel</a>
       <a class="ghost" href="/api/goclip/oauth/instagram">+ Instagram</a>
       <a class="ghost" href="/api/goclip/oauth/linkedin">+ LinkedIn</a>
@@ -147,6 +162,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 <script>
 const $=(s)=>document.querySelector(s);
 const esc=(v)=>String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LOADER=`<svg class="gl-load" viewBox="0 0 64 64" aria-hidden="true"><circle cx="48.85" cy="17.86" r="2.2" style="animation-delay:0.52s"/><circle cx="53.6" cy="27.8" r="2.42" style="animation-delay:0.68s"/><circle cx="52.92" cy="38.8" r="2.64" style="animation-delay:0.8s"/><circle cx="47.0" cy="48.09" r="2.86" style="animation-delay:0.83s"/><circle cx="37.32" cy="53.35" r="3.08" style="animation-delay:0.79s"/><circle cx="26.31" cy="53.25" r="3.3000000000000003" style="animation-delay:0.66s"/><circle cx="16.72" cy="47.83" r="3.52" style="animation-delay:0.49s"/><circle cx="10.96" cy="38.43" r="3.74" style="animation-delay:0.33s"/><circle cx="10.48" cy="27.43" r="3.96" style="animation-delay:0.2s"/><circle cx="15.4" cy="17.57" r="4.18" style="animation-delay:0.14s"/><circle cx="24.48" cy="11.33" r="4.3999999999999995" style="animation-delay:0.18s"/><circle cx="36" cy="32" r="2.6" style="animation-delay:0.53s"/><circle class="gl-gold" cx="44" cy="32" r="4" style="animation-delay:0.62s"/></svg>`;
 const LIVE=new Set(["queued","downloading","transcribing","finding moments","cutting"]);
 const NAMES={youtube:"YouTube",instagram:"Instagram",linkedin:"LinkedIn"};
 let data={accounts:[],jobs:[],clips:[],posts:[]};
@@ -164,8 +180,11 @@ const file=(k,dl)=>"/api/goclip/file?key="+encodeURIComponent(k)+(dl?"&download=
 const mmss=(s)=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 
 function renderAccounts(){
-  $("#accounts").innerHTML=data.accounts.length?data.accounts.map((a)=>`<span class="chip">${esc(NAMES[a.platform]||a.platform)} <b style="font-weight:500">${esc(a.label)}</b>${a.studio?"<small>Studio</small>":""}<button title="Remove from GoClip" data-rm="${esc(a.id)}">✕</button></span>`).join(""):'<span class="empty">No accounts yet.</span>';
-  $("#studio-back").innerHTML=(data.studio_hidden||[]).map((a)=>`<button class="ghost" data-restore="${esc(a.id)}">+ ${esc(NAMES[a.platform]||a.platform)} from Studio (${esc(a.label)})</button>`).join("");
+  const order={youtube:0,instagram:1,linkedin:2};
+  const list=[...data.accounts].sort((a,b)=>(order[a.platform]??9)-(order[b.platform]??9)||String(a.label).localeCompare(String(b.label)));
+  $("#accounts").innerHTML=list.length?`<div class="acc-list">${list.map((a)=>`<div class="acc-row"><span class="acc-plat">${esc(NAMES[a.platform]||a.platform)}</span><span class="acc-name">${esc(a.label)}</span>${a.studio?'<span class="acc-tag">Studio</span>':"<span></span>"}<button class="acc-x" title="Remove from GoClip" data-rm="${esc(a.id)}">Remove</button></div>`).join("")}</div>`:'<span class="empty">No accounts yet.</span>';
+  $("#studio-back").innerHTML=(data.studio_hidden||[]).length?'<div class="acc-sub" style="flex-basis:100%">Studio accounts removed from GoClip</div>':"";
+  $("#studio-back").innerHTML+=(data.studio_hidden||[]).map((a)=>`<button class="ghost" data-restore="${esc(a.id)}">+ ${esc(NAMES[a.platform]||a.platform)} from Studio (${esc(a.label)})</button>`).join("");
   $("#targets").innerHTML=data.accounts.map((a)=>`<label class="chip"><input type="checkbox" data-t="${esc(a.id)}" ${targets.has(a.id)?"checked":""}> ${esc(NAMES[a.platform]||a.platform)} · ${esc(a.label)}</label>`).join("")||'<span class="empty">Link an account first.</span>';
 }
 
@@ -175,7 +194,7 @@ function renderJobs(){
   box.innerHTML=data.jobs.map((j)=>{
     const clips=data.clips.filter((c)=>c.job_id===j.id).sort((a,b)=>b.score-a.score);
     const cls=LIVE.has(j.status)?"live":j.status==="done"?"ok":j.status==="failed"?"bad":"";
-    return `<div class="job"><div class="jobhead"><b>${esc(j.title)}</b><span class="pill ${cls}">${esc(j.status)}</span><div class="grow"></div>
+    return `<div class="job"><div class="jobhead"><b>${esc(j.title)}</b><span class="pill ${cls}">${LIVE.has(j.status)?LOADER:""}${esc(j.status)}</span><div class="grow"></div>
       ${clips.length?`<button class="ghost" data-all="${esc(j.id)}">Download all</button>`:""}${LIVE.has(j.status)?"":`<button class="ghost" data-rerun="${esc(j.id)}">Run again</button>`}<button class="ghost" data-del="${esc(j.id)}">Delete</button></div>
       ${j.note?`<div class="note">${esc(j.note)}</div>`:""}
       ${clips.length?`<div class="grid">${clips.map(card).join("")}</div>`:""}</div>`;

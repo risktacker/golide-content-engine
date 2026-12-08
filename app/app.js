@@ -219,6 +219,10 @@ async function loadAttention() {
 }
 
 function statusLabel(value) { return STATUS_LABELS[value] || pretty(value); }
+// 2026-12-09 (owner): the GOLIDE dots breathe in a diagonal wave on anything at work
+const WORKING = new Set(["queued", "claimed", "running", "publishing"]);
+const GOLIDE_LOADER = '<svg class="gl-load" viewBox="0 0 64 64" aria-hidden="true"><circle cx="48.85" cy="17.86" r="2.2" style="animation-delay:0.52s"/><circle cx="53.6" cy="27.8" r="2.42" style="animation-delay:0.68s"/><circle cx="52.92" cy="38.8" r="2.64" style="animation-delay:0.8s"/><circle cx="47.0" cy="48.09" r="2.86" style="animation-delay:0.83s"/><circle cx="37.32" cy="53.35" r="3.08" style="animation-delay:0.79s"/><circle cx="26.31" cy="53.25" r="3.3000000000000003" style="animation-delay:0.66s"/><circle cx="16.72" cy="47.83" r="3.52" style="animation-delay:0.49s"/><circle cx="10.96" cy="38.43" r="3.74" style="animation-delay:0.33s"/><circle cx="10.48" cy="27.43" r="3.96" style="animation-delay:0.2s"/><circle cx="15.4" cy="17.57" r="4.18" style="animation-delay:0.14s"/><circle cx="24.48" cy="11.33" r="4.3999999999999995" style="animation-delay:0.18s"/><circle cx="36" cy="32" r="2.6" style="animation-delay:0.53s"/><circle class="gl-gold" cx="44" cy="32" r="4" style="animation-delay:0.62s"/></svg>';
+function workingMark(status) { return WORKING.has(status) ? GOLIDE_LOADER : ""; }
 
 // A video handed to YouTube as "scheduled" goes live on its own at that time;
 // nothing reports back, so after the time passes it is shown as published.
@@ -626,7 +630,7 @@ function renderJobList() {
       esc(jobSecondary(job)) + '</small>' + (spent.length ? '<small class="job-spend">' + esc(spent.join(" · ")) + '</small>' : '') +
       madeWithLine(job) + '</div>' +
       stageBars(job) +
-      '<div><span class="status-pill ' + escAttr(jobStatus(job)) + '">' +
+      '<div><span class="status-pill ' + escAttr(jobStatus(job)) + '">' + workingMark(jobStatus(job)) +
       esc(statusLabel(jobStatus(job))) + '</span>' + retry + skip + remove + '</div></div>';
   }).join("");
 
@@ -1276,7 +1280,7 @@ function renderUpcoming(root, items, { grouped = true } = {}) {
       '<span class="up-time">' + esc(time) + '</span>' +
       '<div class="item-main"><strong>' + esc(item.title || item.label) + '</strong>' +
       (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' +
-      '<span class="pill status-pill ' + escAttr(item.status) + '">' + esc(label) + '</span></div>';
+      '<span class="pill status-pill ' + escAttr(item.status) + '">' + workingMark(item.status) + esc(label) + '</span></div>';
   }
   root.className = "stack";
   root.innerHTML = html;

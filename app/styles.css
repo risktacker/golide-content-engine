@@ -622,3 +622,12 @@ body.sheet-open{overflow:hidden}
   .topbar::after{content:"";grid-column:1/-1;grid-row:2;align-self:start;height:1px;margin:0 -16px;background:var(--line);transform:translateY(-9px)}
   .topbar h1{grid-area:title;padding-top:4px}
 }
+
+/* The GOLIDE dots breathing on anything at work (owner 2026-12-09) */
+.gl-load{width:15px;height:15px;flex:none;vertical-align:-3px;margin-right:6px;overflow:visible}
+.gl-load circle{fill:currentColor;opacity:.25;animation:glPhase 1.4s ease-in-out infinite}
+.gl-load .gl-gold{fill:var(--gold)}
+@keyframes glPhase{0%,100%{opacity:.22}45%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.gl-load circle{animation:none;opacity:.8}}
+.status-pill .gl-load{margin-right:5px}
+.status-pill{display:inline-flex;align-items:center}
