@@ -107,8 +107,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
       <div class="bar" id="bar"><i></i></div>
     </div>
     <div class="row">
-      <label>Clips<input class="field" id="max" type="number" min="1" max="30" value="10"></label>
-      <label>Min score<input class="field" id="min" type="number" min="0" max="100" value="70"></label>
+      <span class="note">Clips are 30-60 s. How many you get follows the video's length, like Opus Clip.</span>
       <div class="grow"></div>
       <button class="primary" id="go" type="button">Find clips</button>
     </div>
@@ -126,7 +125,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
   </section>
 
   <section class="panel">
-    <h2>Clips</h2>
+    <h2>Clips <span style="color:var(--faint);font-size:13px;font-weight:400">kept 3 days, then deleted</span></h2>
     <div id="jobs"><div class="empty">Nothing yet. Paste a link above.</div></div>
   </section>
 </div>
@@ -169,16 +168,21 @@ function renderJobs(){
     const clips=data.clips.filter((c)=>c.job_id===j.id).sort((a,b)=>b.score-a.score);
     const cls=LIVE.has(j.status)?"live":j.status==="done"?"ok":j.status==="failed"?"bad":"";
     return `<div class="job"><div class="jobhead"><b>${esc(j.title)}</b><span class="pill ${cls}">${esc(j.status)}</span><div class="grow"></div>
-      ${clips.length?`<button class="ghost" data-all="${esc(j.id)}">Download kept</button>`:""}${LIVE.has(j.status)?"":`<button class="ghost" data-rerun="${esc(j.id)}">Run again</button>`}<button class="ghost" data-del="${esc(j.id)}">Delete</button></div>
+      ${clips.length?`<button class="ghost" data-all="${esc(j.id)}">Download all</button>`:""}${LIVE.has(j.status)?"":`<button class="ghost" data-rerun="${esc(j.id)}">Run again</button>`}<button class="ghost" data-del="${esc(j.id)}">Delete</button></div>
       ${j.note?`<div class="note">${esc(j.note)}</div>`:""}
       ${clips.length?`<div class="grid">${clips.map(card).join("")}</div>`:""}</div>`;
   }).join("");
 }
 
+// Opus Clip shows each part of the Virality Score as a letter grade
+const letter=(n)=>n>=90?"A":n>=85?"A-":n>=80?"B+":n>=75?"B":n>=70?"B-":n>=60?"C":"D";
+function grades(c){let g={};try{g=JSON.parse(c.grades||"{}");}catch(e){}
+  const parts=[["hook","Hook"],["flow","Flow"],["value","Value"],["trend","Trend"]].filter(([k])=>g[k]!==undefined);
+  return parts.length?`<div class="why" style="color:var(--muted)">${parts.map(([k,n])=>`${n} <b style="color:var(--text);font-weight:500">${letter(g[k])}</b>`).join(" · ")}</div>`:"";}
 function card(c){
   const posts=data.posts.filter((p)=>p.clip_id===c.id);
   if(captions[c.id]===undefined) captions[c.id]=c.title||"";
-  return `<div class="clip ${picked.has(c.id)?"sel":""} ${c.mark==="skip"?"skip":""}" data-clip="${esc(c.id)}">
+  return `<div class="clip ${picked.has(c.id)?"sel":""} " data-clip="${esc(c.id)}">
     <div class="vid"><img src="${file(c.thumb_key)}" alt="" loading="lazy" data-play="${esc(c.id)}">
       <span class="score ${c.score>=85?"hi":""}">${c.score}</span>
       <input class="pick" type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select clip">
@@ -186,9 +190,9 @@ function card(c){
     <div class="body">
       <textarea data-cap="${esc(c.id)}" aria-label="Caption">${esc(captions[c.id])}</textarea>
       ${c.reason?`<div class="why">${esc(c.reason)}</div>`:""}
-      <div class="acts"><button class="ghost ${c.mark==="keep"?"on":""}" data-mark="keep" data-id="${esc(c.id)}">Keep</button>
-        <button class="ghost ${c.mark==="skip"?"on":""}" data-mark="skip" data-id="${esc(c.id)}">Skip</button>
-        <a class="ghost" href="${file(c.video_key,1)}">Download</a>
+      ${grades(c)}
+      <div class="acts"><a class="ghost" href="${file(c.video_key,1)}">Download</a>
+        <button class="ghost" data-drop="${esc(c.id)}">Delete</button>
         <button class="ghost" data-copy="${esc(c.id)}">Copy caption</button></div>
       ${posts.length?`<div class="posts">${posts.map((p)=>`<span class="${p.status==="posted"?"ok":p.status==="failed"?"bad":""}">${esc(NAMES[p.platform]||p.platform)} · ${esc(p.account_label)}: ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.status)}</a>`:esc(p.status)}${p.error?" · "+esc(p.error):""}</span>`).join("")}</div>`:""}
     </div></div>`;
@@ -230,7 +234,7 @@ async function upload(f){
 $("#go").onclick=async()=>{
   const btn=$("#go");btn.disabled=true;
   try{
-    const body={max_clips:$("#max").value,min_score:$("#min").value};
+    const body={};
     if(mode==="link"){body.source_url=$("#link").value.trim();if(!body.source_url) throw new Error("Paste a link first");}
     else{const f=$("#file").files[0];if(!f) throw new Error("Pick a video first");btn.textContent="Uploading";body.upload_key=await upload(f);body.title=f.name;}
     await api("/api/goclip/jobs",{method:"POST",body:JSON.stringify(body)});
@@ -243,7 +247,7 @@ document.addEventListener("click",async(ev)=>{
   const t=ev.target;
   if(t.dataset.play){const c=data.clips.find((x)=>x.id===t.dataset.play);const v=document.createElement("video");v.src=file(c.video_key);v.controls=true;v.autoplay=true;v.playsInline=true;v.poster=t.src;t.replaceWith(v);return;}
   if(t.dataset.copy){try{await navigator.clipboard.writeText(captions[t.dataset.copy]||"");toast("Caption copied");}catch(e){toast("Copy failed");}return;}
-  if(t.dataset.all){const list=data.clips.filter((c)=>c.job_id===t.dataset.all&&c.mark!=="skip").sort((a,b)=>b.score-a.score);
+  if(t.dataset.all){const list=data.clips.filter((c)=>c.job_id===t.dataset.all&&true).sort((a,b)=>b.score-a.score);
     for(const c of list){const a=document.createElement("a");a.href=file(c.video_key,1);a.download="";document.body.appendChild(a);a.click();a.remove();await new Promise((r)=>setTimeout(r,900));}
     toast(list.length+" clips downloading");return;}
   if(t.dataset.pick){t.checked?picked.add(t.dataset.pick):picked.delete(t.dataset.pick);t.closest(".clip").classList.toggle("sel",t.checked);renderDock();return;}
@@ -252,7 +256,8 @@ document.addEventListener("click",async(ev)=>{
     if(t.dataset.mark){const c=data.clips.find((x)=>x.id===t.dataset.id);const m=c.mark===t.dataset.mark?"new":t.dataset.mark;await api(`/api/goclip/clips/${c.id}/mark`,{method:"POST",body:JSON.stringify({mark:m})});c.mark=m;renderJobs();}
     else if(t.dataset.rm){if(!confirm("Remove this account from GoClip?"))return;await api("/api/goclip/accounts/remove",{method:"POST",body:JSON.stringify({id:t.dataset.rm})});load();}
     else if(t.dataset.del){if(!confirm("Delete this job and its clips?"))return;await api(`/api/goclip/jobs/${t.dataset.del}/delete`,{method:"POST",body:"{}"});load();}
-    else if(t.dataset.rerun){const v=prompt("Min score for this run (0-100)",String(data.jobs.find((j)=>j.id===t.dataset.rerun)?.min_score??70));if(v===null)return;await api(`/api/goclip/jobs/${t.dataset.rerun}/run`,{method:"POST",body:JSON.stringify({min_score:v})});load();}
+    else if(t.dataset.rerun){await api(`/api/goclip/jobs/${t.dataset.rerun}/run`,{method:"POST",body:"{}"});load();}
+    else if(t.dataset.drop){if(!confirm("Delete this clip? Its file is removed now."))return;await api(`/api/goclip/clips/${t.dataset.drop}/delete`,{method:"POST",body:"{}"});load();}
   }catch(e){toast(e.message);}
 });
 document.addEventListener("input",(ev)=>{if(ev.target.dataset.cap) captions[ev.target.dataset.cap]=ev.target.value;});

@@ -31,6 +31,7 @@ export async function ensureGoclipSchema(db) {
       account_label TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '', caption TEXT NOT NULL DEFAULT '', status TEXT NOT NULL,
       url TEXT NOT NULL DEFAULT '', error TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
   ]) await db.prepare(sql).run();
+  try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN grades TEXT NOT NULL DEFAULT '{}'").run(); } catch {}
   ready = true;
 }
 
@@ -55,7 +56,20 @@ function youtubeLink(value) {
   return u.toString();
 }
 
+// Clips live 3 days, like Opus Clip's own free plan and the same 72 hours Studio's sweep clears R2 on. A card leaves
+// with its files, so the page never shows a clip that is gone; a clip still waiting to be posted stays.
+const KEEP_HOURS = 72;
+async function expire(env) {
+  const cutoff = new Date(Date.now() - KEEP_HOURS * 3600e3).toISOString();
+  const pending = "SELECT clip_id FROM goclip_posts WHERE status IN ('queued','posting')";
+  await env.DB.prepare(`DELETE FROM goclip_posts WHERE clip_id IN (SELECT id FROM goclip_clips WHERE created_at<? AND id NOT IN (${pending}))`).bind(cutoff).run();
+  await env.DB.prepare(`DELETE FROM goclip_clips WHERE created_at<? AND id NOT IN (${pending})`).bind(cutoff).run();
+  await env.DB.prepare(`DELETE FROM goclip_jobs WHERE updated_at<? AND status IN ('done','failed')
+    AND id NOT IN (SELECT job_id FROM goclip_clips)`).bind(cutoff).run();
+}
+
 async function state(env) {
+  await expire(env);
   const accounts = await goclipAccountRows(env);
   const jobs = (await env.DB.prepare("SELECT * FROM goclip_jobs ORDER BY created_at DESC LIMIT 25").all()).results || [];
   const ids = jobs.map((j) => j.id);
@@ -69,7 +83,7 @@ async function state(env) {
         WHERE clip_id IN (${clipIds.map(() => "?").join(",")}) ORDER BY created_at`).bind(...clipIds).all()).results || [];
     }
   }
-  return {accounts, jobs, clips, posts, ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
+  return {accounts, jobs, clips, posts, keep_hours:KEEP_HOURS, ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
 }
 
 // ---------------------------------------------------------------- the page's API (owner signed in)
@@ -127,8 +141,9 @@ export async function handleGoclipApi(request, env, url) {
     if (uploadKey && !uploadKey.startsWith("temp/goclip/source/")) return fail("bad upload");
     const id = crypto.randomUUID().slice(0, 12);
     const at = nowIso();
-    const maxClips = Math.max(1, Math.min(30, Number.parseInt(body.max_clips, 10) || 10));
-    const minScore = Math.max(0, Math.min(100, Number.parseInt(body.min_score, 10) || 70));
+    // Like Opus Clip, the number of clips follows the video's length (decided by the engine); 0 = automatic.
+    const maxClips = 0;
+    const minScore = 0;
     await env.DB.prepare(`INSERT INTO goclip_jobs (id,title,source_url,upload_key,status,note,max_clips,min_score,created_at,updated_at)
       VALUES (?,?,?,?,'queued','',?,?,?,?)`).bind(id, text(body.title).slice(0, 120) || (link || uploadKey.split("/").pop()),
       link, uploadKey, maxClips, minScore, at, at).run();
@@ -143,11 +158,6 @@ export async function handleGoclipApi(request, env, url) {
   if (rerun && method === "POST") {
     const job = await env.DB.prepare("SELECT id FROM goclip_jobs WHERE id=?").bind(rerun[1]).first();
     if (!job) return fail("job not found", 404);
-    const body = await request.json().catch(() => ({}));
-    const minScore = Number.parseInt(body.min_score, 10);
-    if (Number.isFinite(minScore)) {
-      await env.DB.prepare("UPDATE goclip_jobs SET min_score=? WHERE id=?").bind(Math.max(0, Math.min(100, minScore)), job.id).run();
-    }
     await env.DB.prepare("DELETE FROM goclip_clips WHERE job_id=? AND id NOT IN (SELECT clip_id FROM goclip_posts)").bind(job.id).run();
     await env.DB.prepare("UPDATE goclip_jobs SET status='queued', note='', updated_at=? WHERE id=?").bind(nowIso(), job.id).run();
     try { await dispatch(env, "goclip.yml", {job_id:job.id}); } catch (e) { return fail(e.message, 503); }
@@ -166,6 +176,17 @@ export async function handleGoclipApi(request, env, url) {
     return json({deleted:true});
   }
 
+  const drop = path.match(/^\/api\/goclip\/clips\/([A-Za-z0-9-]+)\/delete$/);
+  if (drop && method === "POST") {
+    const clip = await env.DB.prepare("SELECT video_key,thumb_key FROM goclip_clips WHERE id=?").bind(drop[1]).first();
+    if (!clip) return fail("clip not found", 404);
+    const busy = await env.DB.prepare("SELECT id FROM goclip_posts WHERE clip_id=? AND status IN ('queued','posting')").bind(drop[1]).first();
+    if (busy) return fail("This clip is still being posted");
+    if (env.MEDIA) await env.MEDIA.delete([clip.video_key, clip.thumb_key].filter(Boolean));
+    await env.DB.prepare("DELETE FROM goclip_posts WHERE clip_id=?").bind(drop[1]).run();
+    await env.DB.prepare("DELETE FROM goclip_clips WHERE id=?").bind(drop[1]).run();
+    return json({deleted:true});
+  }
   const mark = path.match(/^\/api\/goclip\/clips\/([A-Za-z0-9-]+)\/mark$/);
   if (mark && method === "POST") {
     const body = await request.json().catch(() => ({}));
@@ -246,9 +267,14 @@ A good moment:
 Each transcript line is "[start-end] words" in seconds. Use only those times: a moment starts on a line's start and
 ends on a line's end, and runs 30 to 60 seconds.
 
-Score each moment 0-100 for how likely it is to hold viewers and get shared (90+ only for the truly best).
-Return JSON only: {"moments":[{"start":12.3,"end":55.1,"score":87,"title":"short catchy caption for the post",
-"hook":"the opening line","reason":"why it works in a few words"}]}. Give up to WANT moments, best first, no overlaps.`;
+Grade each moment the way Opus Clip's Virality Score does, each part 0-99 (90+ only for the truly best):
+- hook: does the opening grab attention in the first seconds and tie straight to what the clip is about?
+- flow: does it run logically from one part to the next and end on a satisfying conclusion (no cut-off thought)?
+- value: does it give the viewer something (a lesson, a laugh, an emotion) and make a personal connection?
+- trend: does the topic match what audiences care about and talk about right now?
+Return JSON only: {"moments":[{"start":12.3,"end":55.1,"hook":88,"flow":82,"value":85,"trend":70,
+"title":"short catchy caption for the post","hook_line":"the opening line","reason":"why it works in a few words"}]}.
+Give up to WANT moments, best first, no overlaps.`;
 
 async function findMoments(env, transcript, want) {
   if (!env.AI) throw new Error("Workers AI is not bound to Studio (wrangler.jsonc \"ai\")");
@@ -292,12 +318,13 @@ export async function handleGoclipMachine(request, env, url) {
     const body = await request.json();
     const jobId = text(body.job_id);
     for (const c of body.clips || []) {
-      await env.DB.prepare(`INSERT INTO goclip_clips (id,job_id,n,start_s,end_s,duration,score,title,hook,reason,video_key,thumb_key,mark,created_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'new',?)
+      await env.DB.prepare(`INSERT INTO goclip_clips (id,job_id,n,start_s,end_s,duration,score,title,hook,reason,video_key,thumb_key,mark,created_at,grades)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'new',?,?)
         ON CONFLICT(job_id,n) DO UPDATE SET start_s=excluded.start_s,end_s=excluded.end_s,duration=excluded.duration,score=excluded.score,
-        title=excluded.title,hook=excluded.hook,reason=excluded.reason,video_key=excluded.video_key,thumb_key=excluded.thumb_key`)
+        title=excluded.title,hook=excluded.hook,reason=excluded.reason,video_key=excluded.video_key,thumb_key=excluded.thumb_key,grades=excluded.grades`)
         .bind(crypto.randomUUID(), jobId, Number(c.n), Number(c.start), Number(c.end), Number(c.duration), Number(c.score) || 0,
-          text(c.title).slice(0, 120), text(c.hook).slice(0, 240), text(c.reason).slice(0, 240), text(c.video_key), text(c.thumb_key), nowIso()).run();
+          text(c.title).slice(0, 120), text(c.hook).slice(0, 240), text(c.reason).slice(0, 240), text(c.video_key), text(c.thumb_key), nowIso(),
+          JSON.stringify(c.grades || {})).run();
     }
     return json({ok:true});
   }

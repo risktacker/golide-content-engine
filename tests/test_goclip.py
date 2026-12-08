@@ -24,10 +24,13 @@ def test_clips_snap_to_sentences_within_length():
         assert min(a.end, b.end) - max(a.start, b.start) <= 0.3 * (b.end - b.start)
 
 
-def test_score_floor_and_parse():
-    got = parse_moments({"moments": [{"start": 1, "end": 40, "score": 55}, {"start": "x"}, {"start": 5, "end": 2}]})
-    assert len(got) == 1 and got[0].score == 55
-    assert pick(got, lines_from(_words()), 5, 70) == []
+def test_score_is_opus_four_parts_and_count_follows_length():
+    from golide_engine.goclip.clip import clip_target
+    got = parse_moments({"moments": [{"start": 1, "end": 40, "hook": 90, "flow": 80, "value": 70, "trend": 60},
+                                     {"start": "x"}, {"start": 5, "end": 2}]})
+    assert len(got) == 1 and got[0].score == 75 and got[0].grades["hook"] == 90
+    assert pick(got, lines_from(_words()), 5, 80) == []
+    assert clip_target(2) == 3 and clip_target(45) == 25 and clip_target(90) == 38 and clip_target(200) == 45
 
 
 def test_captions_have_no_logo_text(tmp_path: Path):

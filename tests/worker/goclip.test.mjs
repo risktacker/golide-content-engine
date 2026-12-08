@@ -34,8 +34,7 @@ test("Find clips starts a job and the cutting workflow", async () => {
   const r = await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://www.youtube.com/watch?v=abc", max_clips: 5, min_score: 75 });
   assert.equal(r.status, 200);
   const job = DB.raw.prepare("SELECT * FROM goclip_jobs WHERE id=?").get(r.body.id);
-  assert.equal(job.max_clips, 5);
-  assert.equal(job.min_score, 75);
+  assert.equal(job.max_clips, 0, "the clip count follows the video's length, like Opus Clip");
   assert.match(dispatched.at(-1).url, /goclip\.yml\/dispatches$/);
   assert.equal(JSON.parse(dispatched.at(-1).body).inputs.job_id, r.body.id);
 });
@@ -70,6 +69,23 @@ test("The machine gets moments, stores clips; Keep, Skip and Post work", async (
   assert.equal(after.posts[0].status, "posted");
   assert.equal(after.accounts.find((a) => a.id === "acct:a1").label, "Clips channel");
   assert.equal((await call(handleGoclipMachine, "POST", "/api/engine/goclip/publish/next", {})).body.post, null);
+});
+
+test("Delete removes the clip and its files at once; old clips leave after 3 days", async () => {
+  const { id } = (await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/y" })).body;
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [
+    { n: 1, start: 0, end: 31, duration: 31, score: 80, grades: { hook: 90, flow: 80, value: 80, trend: 70 }, video_key: "temp/goclip/a.mp4", thumb_key: "temp/goclip/a.jpg" },
+    { n: 2, start: 40, end: 75, duration: 35, score: 70, video_key: "temp/goclip/b.mp4", thumb_key: "temp/goclip/b.jpg" }] });
+  const removed = [];
+  env.MEDIA = { delete: async (keys) => removed.push(...keys) };
+  const [a, b] = DB.raw.prepare("SELECT id FROM goclip_clips WHERE job_id=? ORDER BY n").all(id);
+  assert.equal(JSON.parse(DB.raw.prepare("SELECT grades FROM goclip_clips WHERE id=?").get(a.id).grades).hook, 90);
+  await call(handleGoclipApi, "POST", `/api/goclip/clips/${a.id}/delete`, {});
+  assert.deepEqual(removed, ["temp/goclip/a.mp4", "temp/goclip/a.jpg"]);
+  DB.raw.prepare("UPDATE goclip_clips SET created_at='2020-01-01T00:00:00Z' WHERE id=?").run(b.id);
+  const st = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body;
+  assert.ok(!st.clips.some((c) => c.job_id === id));
+  delete env.MEDIA;
 });
 
 test("Studio's own accounts cannot be removed from GoClip", async () => {

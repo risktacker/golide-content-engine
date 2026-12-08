@@ -49,6 +49,16 @@ class Moment:
     title: str
     hook: str
     reason: str
+    grades: dict | None = None
+
+
+# Opus Clip's own clip counts by video length (help.opus.pro "How many clips can I get"): the count follows the
+# video, there is no cap to set. GoClip aims for the top of each band.
+def clip_target(minutes: float) -> int:
+    for limit, count in ((3, 3), (10, 12), (30, 18), (60, 25), (120, 38)):
+        if minutes <= limit:
+            return count
+    return 45
 
 
 # ---------------------------------------------------------------- source
@@ -169,7 +179,7 @@ def snap(moment_start: float, moment_end: float, lines: list[Line]) -> tuple[flo
     return round(max(0.0, start - 0.15), 2), round(end + 0.25, 2)
 
 
-def pick(candidates: list[Moment], lines: list[Line], max_clips: int, min_score: int) -> list[Moment]:
+def pick(candidates: list[Moment], lines: list[Line], max_clips: int, min_score: int = 0) -> list[Moment]:
     chosen: list[Moment] = []
     for m in sorted(candidates, key=lambda c: c.score, reverse=True):
         if m.score < min_score:
@@ -180,7 +190,7 @@ def pick(candidates: list[Moment], lines: list[Line], max_clips: int, min_score:
         s, e = span
         if any(min(e, c.end) - max(s, c.start) > 0.3 * (e - s) for c in chosen):
             continue
-        chosen.append(Moment(s, e, m.score, m.title, m.hook, m.reason))
+        chosen.append(Moment(s, e, m.score, m.title, m.hook, m.reason, m.grades))
         if len(chosen) >= max_clips:
             break
     return sorted(chosen, key=lambda c: c.start)
@@ -196,8 +206,22 @@ def parse_moments(payload: Any) -> list[Moment]:
             continue
         if e <= s:
             continue
-        out.append(Moment(s, e, max(0, min(100, int(float(it.get("score", 0))))),
-                          str(it.get("title", ""))[:90], str(it.get("hook", ""))[:200], str(it.get("reason", ""))[:240]))
+        # Opus Clip's Virality Score: 0-99 from Hook, Flow, Value and Trend
+        grades = {}
+        for part in ("hook", "flow", "value", "trend"):
+            try:
+                grades[part] = max(0, min(99, int(float(it.get(part)))))
+            except (TypeError, ValueError):
+                pass
+        if len(grades) == 4:
+            score = round(sum(grades.values()) / 4)
+        else:
+            try:
+                score = int(float(it.get("score", 0)))
+            except (TypeError, ValueError):
+                score = 0
+        out.append(Moment(s, e, max(0, min(99, score)), str(it.get("title", ""))[:90], str(it.get("hook_line") or "")[:200],
+                          str(it.get("reason", ""))[:240], grades or None))
     return out
 
 
@@ -390,17 +414,17 @@ def run(job_id: str, work: Path) -> None:
         words = transcribe(source, work)
         lines = lines_from(words)
         say("finding moments")
-        max_clips = max(1, min(int(job.get("max_clips") or 10), 30))
-        min_score = max(0, min(int(job.get("min_score") or 70), 100))
+        max_clips = clip_target(info["duration"] / 60)
+        parts = windows(lines)
+        want = max(3, min(12, round(max_clips * 1.5 / max(1, len(parts)))))
         candidates: list[Moment] = []
-        for chunk in windows(lines):
+        for chunk in parts:
             text = "\n".join(f"[{ln.start:.1f}-{ln.end:.1f}] {ln.text}" for ln in chunk)
-            got = call("POST", "/api/engine/goclip/moments",
-                       {"id": job_id, "transcript": text, "want": max(3, min(12, max_clips))})
+            got = call("POST", "/api/engine/goclip/moments", {"id": job_id, "transcript": text, "want": want})
             candidates += parse_moments(got)
-        chosen = pick(candidates, lines, max_clips, min_score)
+        chosen = pick(candidates, lines, max_clips)
         if not chosen:
-            raise RuntimeError(f"no moment scored {min_score} or more; lower the minimum score and run it again")
+            raise RuntimeError("no stand-alone 30-60 s moment was found in this video")
         say("cutting", f"{len(chosen)} clips")
         clips_dir = work / "clips"
         for i, m in enumerate(chosen, 1):
@@ -412,9 +436,16 @@ def run(job_id: str, work: Path) -> None:
                                 "--data-binary", f"@{path}", store._presign("PUT", k, 900)], check=True)
             call("POST", "/api/engine/goclip/clips", {"job_id": job_id, "clips": [{
                 "n": i, "start": m.start, "end": m.end, "duration": round(m.end - m.start, 2), "score": m.score,
-                "title": m.title, "hook": m.hook, "reason": m.reason, "video_key": key, "thumb_key": tkey}]})
+                "title": m.title, "hook": m.hook, "reason": m.reason, "grades": m.grades or {},
+                "video_key": key, "thumb_key": tkey}]})
             video.unlink(missing_ok=True)
             say("cutting", f"{i} of {len(chosen)} clips ready")
+        # an uploaded long video is not kept once its clips are cut (a YouTube link never reaches storage)
+        if job.get("upload_key"):
+            try:
+                store.delete("r2://" + str(job["upload_key"]))
+            except Exception as error:  # noqa: BLE001 - the 72-hour sweep still removes it
+                print(json.dumps({"goclip": job_id, "source_delete": str(error)[:200]}))
         say("done", f"{len(chosen)} clips")
     except Exception as error:  # the job shows the reason in GoClip
         try:
