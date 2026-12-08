@@ -124,20 +124,22 @@ def probe(path: Path) -> dict[str, float]:
 # ---------------------------------------------------------------- words
 
 def transcribe(source: Path, folder: Path, model_name: str = "small") -> list[Word]:
-    audio = folder / "audio.wav"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(source), "-vn", "-ac", "1", "-ar", "16000", str(audio)],
-                   check=True)
+    # ffmpeg hands the sound over as 16 kHz mono samples, so faster-whisper never opens the file itself (its own
+    # file reader broke on the new PyAV: "open() got an unexpected keyword argument 'metadata_errors'")
+    import numpy as np
     from faster_whisper import WhisperModel
 
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(source), "-vn", "-ac", "1", "-ar", "16000",
+                          "-f", "f32le", "-"], check=True, capture_output=True).stdout
+    audio = np.frombuffer(raw, dtype=np.float32).copy()
     model = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
-    segments, _info = model.transcribe(str(audio), word_timestamps=True, vad_filter=True, beam_size=1)
+    segments, _info = model.transcribe(audio, word_timestamps=True, vad_filter=True, beam_size=1)
     words: list[Word] = []
     for seg in segments:
         for w in seg.words or []:
             token = w.word.strip()
             if token:
                 words.append(Word(float(w.start), float(w.end), token))
-    audio.unlink(missing_ok=True)
     if not words:
         raise RuntimeError("no speech was found in the video")
     return words
