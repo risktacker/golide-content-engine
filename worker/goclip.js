@@ -373,7 +373,9 @@ Grade each moment the way Opus Clip's Virality Score does, each part 0-99 (90+ o
 - trend: does the topic match what audiences care about and talk about right now?
 Return JSON only: {"moments":[{"start":12.3,"end":55.1,"hook":88,"flow":82,"value":85,"trend":70,
 "title":"short catchy caption for the post","hook_line":"the opening line","reason":"why it works in a few words"}]}.
-Give up to WANT moments, best first, no overlaps.`;
+Always return exactly WANT moments (fewer only if the transcript is too short to hold that many 30-60 second spans),
+best first, no overlaps. Never return an empty list: when nothing is perfect, return the best spans there are and let
+the score say how good they are.`;
 
 async function findMoments(env, transcript, want) {
   return aiJson(env, MOMENT_PROMPT.replace("WANT", String(want)), transcript.slice(0, 60000), 2500);
