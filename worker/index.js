@@ -1588,6 +1588,18 @@ export default {
       await ensureSchema(env.DB);
       return handleContact(request,env);
     }
+    // 2026-12-09 (owner): golidee.com's Studio section lists the channel's newest long videos (public, no login). The
+    // titles and ids come from the channel's own daily stats in D1; nothing private is returned.
+    if(url.pathname==="/api/public/videos"&&request.method==="GET"){
+      await ensureSchema(env.DB);
+      const rows=await env.DB.prepare(`SELECT video_id, MAX(title) AS title, MAX(format) AS format, MAX(published_at) AS published_at
+        FROM yt_video_daily WHERE is_golide=1 GROUP BY video_id
+        HAVING MAX(updated_at) >= datetime('now','-3 days') OR MAX(published_at) >= datetime('now','-3 days')
+        ORDER BY published_at DESC LIMIT 40`).all().catch(()=>({results:[]}));
+      const videos=(rows.results||[]).filter(r=>r.format!=="short").map(r=>({id:String(r.video_id),title:String(r.title||""),published:String(r.published_at||"")}));
+      return new Response(JSON.stringify({videos}),{headers:{"content-type":"application/json","cache-control":"public, max-age=900",
+        "access-control-allow-origin":"*"}});
+    }
     if(url.pathname==="/api/x/callback"&&request.method==="GET"){
       try{return await xHandleCallback(env,url);}catch{return xCallbackRedirect("error");}
     }
