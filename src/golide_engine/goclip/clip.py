@@ -525,7 +525,20 @@ def run(job_id: str, work: Path) -> None:
     from ..storage.r2 import r2_store_from_environment
     from ..studio_bridge import StudioBridge
 
-    bridge = StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com"))
+    from urllib.error import HTTPError
+    from urllib.request import Request, urlopen
+    from ..studio_bridge import USER_AGENT
+
+    def transport(method: str, url: str, headers: dict, body: bytes | None) -> tuple[int, bytes]:
+        # the moment finder and the post-text writer are model calls: they need longer than the engine's 30 s
+        req = Request(url, data=body, method=method, headers={"User-Agent": USER_AGENT, "Accept": "application/json", **headers})
+        try:
+            with urlopen(req, timeout=240) as resp:
+                return int(resp.status), resp.read()
+        except HTTPError as error:
+            return int(error.code), error.read() or b""
+
+    bridge = StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com"), transport=transport)
     store = r2_store_from_environment()
     if store is None:
         raise RuntimeError("R2 secrets are missing")
