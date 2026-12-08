@@ -48,7 +48,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .chip small{color:var(--faint)}
 .chip button{background:none;border:0;color:var(--faint);cursor:pointer;padding:0 0 0 2px}
 .chip button:hover{color:var(--danger)}
-.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.add:empty{display:none}
 .job{border-top:1px solid var(--line);padding:14px 0}
 .job:first-of-type{border-top:0;padding-top:0}
 .jobhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -128,6 +128,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
       <a class="ghost" href="/api/goclip/oauth/instagram">+ Instagram</a>
       <a class="ghost" href="/api/goclip/oauth/linkedin">+ LinkedIn</a>
     </div>
+    <div class="add" id="studio-back"></div>
   </section>
 
   <section class="panel">
@@ -163,7 +164,8 @@ const file=(k,dl)=>"/api/goclip/file?key="+encodeURIComponent(k)+(dl?"&download=
 const mmss=(s)=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 
 function renderAccounts(){
-  $("#accounts").innerHTML=data.accounts.length?data.accounts.map((a)=>`<span class="chip">${esc(NAMES[a.platform]||a.platform)} <b style="font-weight:500">${esc(a.label)}</b>${a.studio?"<small>Studio</small>":`<button title="Remove" data-rm="${esc(a.id)}">✕</button>`}</span>`).join(""):'<span class="empty">No accounts yet.</span>';
+  $("#accounts").innerHTML=data.accounts.length?data.accounts.map((a)=>`<span class="chip">${esc(NAMES[a.platform]||a.platform)} <b style="font-weight:500">${esc(a.label)}</b>${a.studio?"<small>Studio</small>":""}<button title="Remove from GoClip" data-rm="${esc(a.id)}">✕</button></span>`).join(""):'<span class="empty">No accounts yet.</span>';
+  $("#studio-back").innerHTML=(data.studio_hidden||[]).map((a)=>`<button class="ghost" data-restore="${esc(a.id)}">+ ${esc(NAMES[a.platform]||a.platform)} from Studio (${esc(a.label)})</button>`).join("");
   $("#targets").innerHTML=data.accounts.map((a)=>`<label class="chip"><input type="checkbox" data-t="${esc(a.id)}" ${targets.has(a.id)?"checked":""}> ${esc(NAMES[a.platform]||a.platform)} · ${esc(a.label)}</label>`).join("")||'<span class="empty">Link an account first.</span>';
 }
 
@@ -269,7 +271,8 @@ document.addEventListener("click",async(ev)=>{
   if(t.dataset.t){t.checked?targets.add(t.dataset.t):targets.delete(t.dataset.t);return;}
   try{
     if(t.dataset.mark){const c=data.clips.find((x)=>x.id===t.dataset.id);const m=c.mark===t.dataset.mark?"new":t.dataset.mark;await api(`/api/goclip/clips/${c.id}/mark`,{method:"POST",body:JSON.stringify({mark:m})});c.mark=m;renderJobs();}
-    else if(t.dataset.rm){if(!confirm("Remove this account from GoClip?"))return;await api("/api/goclip/accounts/remove",{method:"POST",body:JSON.stringify({id:t.dataset.rm})});load();}
+    else if(t.dataset.restore){await api("/api/goclip/accounts/restore",{method:"POST",body:JSON.stringify({id:t.dataset.restore})});load();}
+    else if(t.dataset.rm){if(!confirm(t.dataset.rm.startsWith("main:")?"Remove this account from GoClip? It stays connected in Studio.":"Remove this account from GoClip?"))return;await api("/api/goclip/accounts/remove",{method:"POST",body:JSON.stringify({id:t.dataset.rm})});load();}
     else if(t.dataset.del){if(!confirm("Delete this job and its clips?"))return;await api(`/api/goclip/jobs/${t.dataset.del}/delete`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.rerun){await api(`/api/goclip/jobs/${t.dataset.rerun}/run`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.drop){if(!confirm("Delete this clip? Its file is removed now."))return;await api(`/api/goclip/clips/${t.dataset.drop}/delete`,{method:"POST",body:"{}"});load();}

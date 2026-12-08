@@ -545,13 +545,25 @@ async function saveGoclipAccount(env, platform, data) {
   ).run();
 }
 
-// Every account GoClip can post to: Studio's own connected accounts plus the extra GoClip ones.
-export async function goclipAccountRows(env) {
+// GoClip's own layer of accounts (owner 2026-12-08): Studio's connected accounts show in GoClip until he removes them
+// there (goclip_hidden), which leaves them connected in Studio; plus the extra accounts linked from GoClip.
+async function goclipHidden(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS goclip_hidden (platform TEXT PRIMARY KEY, at TEXT NOT NULL)").run();
+  return new Set(((await env.DB.prepare("SELECT platform FROM goclip_hidden").all()).results || []).map((r) => text(r.platform)));
+}
+
+export async function goclipStudioAccounts(env) {
   await ensureSocialOauthSchema(env.DB);
-  const main = (await studioSocialConnectionRows(env.DB, env))
+  const hidden = await goclipHidden(env);
+  return (await studioSocialConnectionRows(env.DB, env))
     .filter((row) => row.connected && row.platform !== "facebook")
     .map((row) => ({id:"main:" + row.platform, platform:row.platform, label:row.account_label || row.platform,
-      studio:true, expires_at:null}));
+      studio:true, expires_at:null, hidden:hidden.has(row.platform)}));
+}
+
+export async function goclipAccountRows(env) {
+  await ensureSocialOauthSchema(env.DB);
+  const main = (await goclipStudioAccounts(env)).filter((row) => !row.hidden);
   const extra = ((await env.DB.prepare(
     "SELECT id,platform,account_label,expires_at FROM goclip_accounts ORDER BY platform,account_label"
   ).all()).results || []).map((row) => ({id:"acct:" + row.id, platform:text(row.platform),
@@ -561,10 +573,22 @@ export async function goclipAccountRows(env) {
 
 export async function removeGoclipAccount(env, id) {
   await ensureSocialOauthSchema(env.DB);
+  if (text(id).startsWith("main:")) {
+    // removed from GoClip only: the account stays connected in Studio
+    await goclipHidden(env);
+    await env.DB.prepare("INSERT OR REPLACE INTO goclip_hidden (platform,at) VALUES (?,?)").bind(text(id).slice(5), nowIso()).run();
+    return {removed:true, studio_kept:true};
+  }
   const key = text(id).replace(/^acct:/, "");
-  if (!key || text(id).startsWith("main:")) throw new Error("Studio's own accounts are removed in Studio, not GoClip");
+  if (!key) throw new Error("account not found");
   await env.DB.prepare("DELETE FROM goclip_accounts WHERE id=?").bind(key).run();
   return {removed:true};
+}
+
+export async function restoreGoclipStudioAccount(env, id) {
+  await goclipHidden(env);
+  await env.DB.prepare("DELETE FROM goclip_hidden WHERE platform=?").bind(text(id).replace(/^main:/, "")).run();
+  return {restored:true};
 }
 
 // The same credential shape the engine's publishers already read, for any GoClip account.

@@ -3,7 +3,8 @@
 // (goclip.yml); the moments are picked and scored here with Cloudflare Workers AI (env.AI, free daily allowance);
 // files live in the existing R2 bucket under temp/goclip/ and go with the 72-hour sweep.
 
-import {startSocialOauth, goclipAccountRows, removeGoclipAccount, goclipCredential} from "./social-oauth.js";
+import {startSocialOauth, goclipAccountRows, goclipStudioAccounts, removeGoclipAccount, restoreGoclipStudioAccount,
+  goclipCredential} from "./social-oauth.js";
 
 const ENGINE_REPO = "risktacker/golide-content-engine";
 const MOMENT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
@@ -110,7 +111,8 @@ async function state(env) {
         WHERE clip_id IN (${clipIds.map(() => "?").join(",")}) ORDER BY created_at`).bind(...clipIds).all()).results || [];
     }
   }
-  return {accounts, jobs, clips, posts, keep_hours:KEEP_HOURS, usage:await goclipUsage(env), ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
+  const studio_hidden = (await goclipStudioAccounts(env)).filter((a) => a.hidden);
+  return {accounts, studio_hidden, jobs, clips, posts, keep_hours:KEEP_HOURS, usage:await goclipUsage(env), ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
 }
 
 // ---------------------------------------------------------------- the page's API (owner signed in)
@@ -129,6 +131,11 @@ export async function handleGoclipApi(request, env, url) {
   if (path === "/api/goclip/accounts/remove" && method === "POST") {
     const body = await request.json().catch(() => ({}));
     try { return json(await removeGoclipAccount(env, body.id)); } catch (e) { return fail(e.message); }
+  }
+
+  if (path === "/api/goclip/accounts/restore" && method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    return json(await restoreGoclipStudioAccount(env, body.id));
   }
 
   // Upload a long video straight into R2 in parts (a single request is capped at 100 MB by Cloudflare).

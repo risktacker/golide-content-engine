@@ -13,7 +13,7 @@
     // Theme before first paint: dark by default, the owner's choice remembered per device.
     try { var t = localStorage.getItem("golide-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/styles.css?v=20261208a">
+  <link rel="stylesheet" href="/styles.css?v=20261208b">
 </head>
 <body>
   <div class="splash" id="splash" role="status" aria-live="polite">
@@ -75,6 +75,7 @@
 
     <main>
       <header class="topbar">
+        <a class="top-brand" href="https://golidee.com/" aria-label="GOLIDE home"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="48.85" cy="17.86" r="1.60" fill="currentColor"/><circle cx="53.60" cy="27.80" r="1.82" fill="currentColor"/><circle cx="52.92" cy="38.80" r="2.04" fill="currentColor"/><circle cx="47.00" cy="48.09" r="2.26" fill="currentColor"/><circle cx="37.32" cy="53.35" r="2.48" fill="currentColor"/><circle cx="26.31" cy="53.25" r="2.70" fill="currentColor"/><circle cx="16.72" cy="47.83" r="2.92" fill="currentColor"/><circle cx="10.96" cy="38.43" r="3.14" fill="currentColor"/><circle cx="10.48" cy="27.43" r="3.36" fill="currentColor"/><circle cx="15.40" cy="17.57" r="3.58" fill="currentColor"/><circle cx="24.48" cy="11.33" r="3.80" fill="currentColor"/><circle cx="36" cy="32" r="2.2" fill="currentColor" opacity=".55"/><circle cx="44" cy="32" r="3.6" style="fill:var(--gold)"/></svg><span class="brand-text">GOLIDE <span>Studio</span></span></a>
         <h1 id="view-title">Dashboard</h1>
         <div class="top-actions">
           <span id="health" class="health">Checking engine…</span>

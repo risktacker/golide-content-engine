@@ -91,9 +91,13 @@ test("Delete removes the clip and its files at once; old clips leave after 3 day
   delete env.MEDIA;
 });
 
-test("Studio's own accounts cannot be removed from GoClip", async () => {
+test("A Studio account removed from GoClip stays connected in Studio and can be brought back", async () => {
   const r = await call(handleGoclipApi, "POST", "/api/goclip/accounts/remove", { id: "main:youtube" });
-  assert.equal(r.status, 400);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.studio_kept, true);
+  assert.ok(DB.raw.prepare("SELECT 1 FROM goclip_hidden WHERE platform='youtube'").get());
+  await call(handleGoclipApi, "POST", "/api/goclip/accounts/restore", { id: "main:youtube" });
+  assert.equal(DB.raw.prepare("SELECT 1 FROM goclip_hidden WHERE platform='youtube'").get(), undefined);
 });
 
 test("Post text: SEO title without hashtags, few hashtags with #shorts, clean tags, keywords from the clip only", async () => {
