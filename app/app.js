@@ -253,7 +253,7 @@ function switchView(name) {
   if (name === "connections") loadConnections();
 }
 
-$$(".nav").forEach((button) => {
+$$(".nav[data-view]").forEach((button) => {
   button.onclick = () => switchView(button.dataset.view);
 });
 $$("[data-open-automation]").forEach((button) => {

@@ -1,0 +1,86 @@
+"""GoClip posting (owner 2026-12-08): clips he marked go to the accounts he picked.
+
+Instagram and LinkedIn go through the engine's own publishers; YouTube is a plain public Shorts upload on the chosen
+channel. Credentials come from Studio per account (Studio's own accounts or the extra GoClip ones)."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+
+def _youtube(cred: dict, video: Path, title: str, description: str) -> str:
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+    from googleapiclient.http import MediaFileUpload
+
+    creds = Credentials(token=cred["access_token"], refresh_token=cred.get("refresh_token"),
+                        token_uri=cred.get("token_uri"), client_id=cred.get("client_id"),
+                        client_secret=cred.get("client_secret"), scopes=cred.get("scopes") or None)
+    yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
+    body = {"snippet": {"title": (title or "Clip")[:100], "description": description[:4900], "categoryId": "22"},
+            "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
+    request = yt.videos().insert(part="snippet,status", body=body,
+                                 media_body=MediaFileUpload(str(video), chunksize=-1, resumable=True))
+    response = None
+    while response is None:
+        _status, response = request.next_chunk()
+    return f"https://youtube.com/shorts/{response['id']}"
+
+
+def run(work: Path) -> None:
+    from ..providers.base import PublishRequest
+    from ..providers.social_factory import provider_from_studio_credentials
+    from ..storage.r2 import r2_store_from_environment
+    from ..studio_bridge import StudioBridge
+
+    bridge = StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com"))
+    store = r2_store_from_environment()
+    if store is None:
+        raise RuntimeError("R2 secrets are missing")
+    os.environ["GOLIDE_ENABLE_SOCIAL_PUBLISH"] = "1"  # only posts the owner pressed "Post" on reach this
+    work.mkdir(parents=True, exist_ok=True)
+
+    def call(method: str, path: str, payload: dict | None = None) -> dict:
+        status, body = bridge._request(method, path, payload)
+        data = json.loads(body.decode("utf-8") or "{}") if body else {}
+        if status >= 400:
+            raise RuntimeError(f"Studio {path} answered {status}: {data.get('error', '')}")
+        return data
+
+    failed = 0
+    while True:
+        post = call("POST", "/api/engine/goclip/publish/next", {}).get("post")
+        if not post:
+            break
+        pid = post["id"]
+        try:
+            cred = call("GET", f"/api/engine/goclip/credentials?account={post['account_id']}")
+            platform = post["platform"]
+            caption = (post.get("caption") or post.get("title") or "").strip()
+            if platform == "youtube":
+                video = work / f"{pid}.mp4"
+                subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(video),
+                                store._presign("GET", post["video_key"], 3600)], check=True)
+                url = _youtube(cred, video, post.get("title") or caption.split("\n")[0], caption)
+                video.unlink(missing_ok=True)
+                result = {"status": "posted", "url": url}
+            else:
+                provider = provider_from_studio_credentials(platform, cred)
+                media = store._presign("GET", post["video_key"], 3 * 3600)
+                done = provider.publish(PublishRequest(post_id=pid, variant_id=pid, platform=platform,
+                                                       body=caption, title=post.get("title") or "", media_ref=media))
+                result = {"status": "posted", "url": done.url or "", "content_id": done.content_id}
+        except Exception as error:  # noqa: BLE001 - one failed account never stops the others
+            failed += 1
+            result = {"status": "failed", "error": str(error)[:400]}
+        print(json.dumps({"goclip_post": pid, **result}), flush=True)
+        call("POST", "/api/engine/goclip/publish/report", {"id": pid, **result})
+    if failed:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    run(Path(sys.argv[1] if len(sys.argv) > 1 else "goclip-post"))

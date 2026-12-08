@@ -101,6 +101,19 @@ export async function ensureSocialOauthSchema(db) {
     "CREATE TABLE IF NOT EXISTS social_oauth_sessions (" +
     "state TEXT PRIMARY KEY, platform TEXT NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL)"
   ).run();
+  // 2026-12-08 (GoClip): a sign-in is either Studio's own account ('main') or an extra GoClip account ('goclip').
+  try {
+    await db.prepare("ALTER TABLE social_oauth_sessions ADD COLUMN purpose TEXT NOT NULL DEFAULT 'main'").run();
+  } catch {}
+  // GoClip: any number of extra accounts per platform (the clips YouTube channel, more Instagram accounts ...).
+  // Studio's own accounts in social_oauth_tokens are untouched by these.
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS goclip_accounts (" +
+    "id TEXT PRIMARY KEY, platform TEXT NOT NULL, access_token_enc TEXT NOT NULL, refresh_token_enc TEXT NOT NULL DEFAULT '', " +
+    "expires_at TEXT NOT NULL DEFAULT '', scope TEXT NOT NULL DEFAULT '', account_id TEXT NOT NULL, " +
+    "account_label TEXT NOT NULL DEFAULT '', metadata_json TEXT NOT NULL DEFAULT '{}', updated_at TEXT NOT NULL, " +
+    "UNIQUE(platform, account_id))"
+  ).run();
   await db.prepare(
     "CREATE TABLE IF NOT EXISTS social_oauth_tokens (" +
     "platform TEXT PRIMARY KEY, access_token_enc TEXT NOT NULL, refresh_token_enc TEXT NOT NULL DEFAULT '', " +
@@ -118,29 +131,30 @@ export async function ensureSocialOauthSchema(db) {
   } catch {}
 }
 
-async function createSession(env, platform) {
+async function createSession(env, platform, purpose = "main") {
   const state = randomUrlSafe(32);
   const now = nowIso();
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
   await env.DB.prepare("DELETE FROM social_oauth_sessions WHERE expires_at<?").bind(now).run();
   await env.DB.prepare(
-    "INSERT INTO social_oauth_sessions(state,platform,expires_at,created_at) VALUES(?,?,?,?)"
-  ).bind(state, platform, expiresAt, now).run();
+    "INSERT INTO social_oauth_sessions(state,platform,expires_at,created_at,purpose) VALUES(?,?,?,?,?)"
+  ).bind(state, platform, expiresAt, now, purpose === "goclip" ? "goclip" : "main").run();
   return state;
 }
 
 async function consumeSession(env, platform, state) {
   const row = await env.DB.prepare(
-    "SELECT platform,expires_at FROM social_oauth_sessions WHERE state=?"
+    "SELECT platform,expires_at,purpose FROM social_oauth_sessions WHERE state=?"
   ).bind(state).first();
-  if (!row || text(row.platform) !== platform || new Date(row.expires_at).valueOf() <= Date.now()) return false;
+  if (!row || text(row.platform) !== platform || new Date(row.expires_at).valueOf() <= Date.now()) return "";
   await env.DB.prepare("DELETE FROM social_oauth_sessions WHERE state=?").bind(state).run();
-  return true;
+  return text(row.purpose) === "goclip" ? "goclip" : "main";
 }
 
-function resultRedirect(platform, status) {
+function resultRedirect(platform, status, purpose = "main") {
   const params = new URLSearchParams({provider:platform, oauth:status});
-  return Response.redirect(STUDIO_BASE + "/?" + params.toString(), 302);
+  const page = purpose === "goclip" ? "/goclip?" : "/?";
+  return Response.redirect(STUDIO_BASE + page + params.toString(), 302);
 }
 
 async function saveToken(env, platform, data) {
@@ -232,7 +246,7 @@ export async function studioSocialConnectionRows(db, env) {
   });
 }
 
-export async function startSocialOauth(env, platform) {
+export async function startSocialOauth(env, platform, purpose = "main") {
   if (!["instagram","facebook","linkedin","youtube"].includes(platform)) {
     throw new Error("unsupported OAuth provider");
   }
@@ -241,7 +255,8 @@ export async function startSocialOauth(env, platform) {
   }
 
   await ensureSocialOauthSchema(env.DB);
-  const state = await createSession(env, platform);
+  if (purpose === "goclip" && platform === "facebook") throw new Error("GoClip does not post to Facebook");
+  const state = await createSession(env, platform, purpose);
   const redirect = REDIRECTS[platform];
 
   if (platform === "instagram") {
@@ -273,7 +288,7 @@ export async function startSocialOauth(env, platform) {
   const params = new URLSearchParams({
     response_type:"code", client_id:clientId(env,platform), redirect_uri:redirect,
     scope:YOUTUBE_SCOPES.join(" "), access_type:"offline", include_granted_scopes:"true",
-    prompt:"consent", state,
+    prompt:purpose === "goclip" ? "select_account consent" : "consent", state,
   });
   return "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
 }
@@ -313,7 +328,7 @@ async function instagramCallback(env, code) {
   if (!text(me.id)) throw new Error("Instagram did not return an account id");
 
   const expiresIn = Math.max(3600, Number(longToken.expires_in || 5184000));
-  await saveToken(env, "instagram", {
+  return ({
     accessToken:access,
     expiresAt:new Date(Date.now()+expiresIn*1000).toISOString(),
     scope:INSTAGRAM_SCOPES,
@@ -366,7 +381,7 @@ async function facebookCallback(env, code) {
   if (!page) throw new Error("Multiple Facebook Pages were returned and no GOLIDE Page was identifiable");
 
   const expiresIn = Math.max(3600, Number(long.expires_in || 5184000));
-  await saveToken(env, "facebook", {
+  return ({
     accessToken:text(page.access_token),
     refreshToken:userAccess,
     expiresAt:new Date(Date.now()+expiresIn*1000).toISOString(),
@@ -407,7 +422,7 @@ async function linkedinCallback(env, code) {
     "LinkedIn";
   const expiresIn = Math.max(300, Number(token.expires_in || 5184000));
 
-  await saveToken(env, "linkedin", {
+  return ({
     accessToken:access,
     refreshToken:text(token.refresh_token),
     expiresAt:new Date(Date.now()+expiresIn*1000).toISOString(),
@@ -418,7 +433,7 @@ async function linkedinCallback(env, code) {
   });
 }
 
-async function youtubeCallback(env, code) {
+async function youtubeCallback(env, code, purpose = "main") {
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method:"POST",
     headers:{"content-type":"application/x-www-form-urlencoded", accept:"application/json"},
@@ -442,20 +457,22 @@ async function youtubeCallback(env, code) {
   );
   if (!channelResponse.ok) throw new Error("YouTube channel verification failed");
   const items = (await channelResponse.json())?.items || [];
-  if (items.length !== 1 || text(items[0]?.id) !== YOUTUBE_EXPECTED_CHANNEL_ID) {
+  if (items.length !== 1) throw new Error("Pick one YouTube channel when Google asks");
+  const channelId = text(items[0]?.id);
+  if (purpose !== "goclip" && channelId !== YOUTUBE_EXPECTED_CHANNEL_ID) {
     throw new Error("The authorized Google account does not own the GOLIDE YouTube channel");
   }
 
   const expiresIn = Math.max(300, Number(token.expires_in || 3600));
-  await saveToken(env, "youtube", {
+  return {
     accessToken:access,
     refreshToken:refresh,
     expiresAt:new Date(Date.now()+expiresIn*1000).toISOString(),
     scope:text(token.scope) || YOUTUBE_SCOPES.join(" "),
-    accountId:YOUTUBE_EXPECTED_CHANNEL_ID,
-    accountLabel:text(items[0]?.snippet?.title) || "GOLIDE YouTube",
-    metadata:{channel_id:YOUTUBE_EXPECTED_CHANNEL_ID},
-  });
+    accountId:channelId,
+    accountLabel:text(items[0]?.snippet?.title) || "YouTube",
+    metadata:{channel_id:channelId},
+  };
 }
 
 export async function handleSocialOauthCallback(env, platform, url) {
@@ -465,24 +482,118 @@ export async function handleSocialOauthCallback(env, platform, url) {
   }
 
   const state = text(url.searchParams.get("state"));
-  if (!state || !(await consumeSession(env, platform, state))) {
-    return resultRedirect(platform, "expired");
-  }
-  if (text(url.searchParams.get("error"))) return resultRedirect(platform, "cancelled");
+  const purpose = state ? await consumeSession(env, platform, state) : "";
+  if (!purpose) return resultRedirect(platform, "expired");
+  if (text(url.searchParams.get("error"))) return resultRedirect(platform, "cancelled", purpose);
   const code = text(url.searchParams.get("code"));
-  if (!code || !socialOAuthConfigured(env, platform)) return resultRedirect(platform, "error");
+  if (!code || !socialOAuthConfigured(env, platform)) return resultRedirect(platform, "error", purpose);
 
   try {
-    if (platform === "instagram") await instagramCallback(env, code);
-    else if (platform === "facebook") await facebookCallback(env, code);
-    else if (platform === "linkedin") await linkedinCallback(env, code);
-    else await youtubeCallback(env, code);
-    return resultRedirect(platform, "connected");
+    let data;
+    if (platform === "instagram") data = await instagramCallback(env, code);
+    else if (platform === "facebook") data = await facebookCallback(env, code);
+    else if (platform === "linkedin") data = await linkedinCallback(env, code);
+    else data = await youtubeCallback(env, code, purpose);
+    if (purpose === "goclip") await saveGoclipAccount(env, platform, data);
+    else await saveToken(env, platform, data);
+    return resultRedirect(platform, "connected", purpose);
   } catch (error) {
     const message = text(error?.message || error || "OAuth connection failed").slice(0,280);
-    await markReconnect(env, platform, message);
-    return resultRedirect(platform, "error");
+    // A failed extra GoClip account never marks Studio's own account for reconnect.
+    if (purpose !== "goclip") await markReconnect(env, platform, message);
+    else console.log(JSON.stringify({goclip_oauth:"error", platform, message}));
+    return resultRedirect(platform, "error", purpose);
   }
+}
+
+function mainStore(platform) {
+  return async (env, accessEnc, expiresAt) => {
+    await env.DB.prepare(
+      "UPDATE social_oauth_tokens SET access_token_enc=?,expires_at=?,updated_at=? WHERE platform=?"
+    ).bind(accessEnc, expiresAt, nowIso(), platform).run();
+  };
+}
+
+function goclipStore(id) {
+  return async (env, accessEnc, expiresAt) => {
+    await env.DB.prepare(
+      "UPDATE goclip_accounts SET access_token_enc=?,expires_at=?,updated_at=? WHERE id=?"
+    ).bind(accessEnc, expiresAt, nowIso(), id).run();
+  };
+}
+
+async function saveGoclipAccount(env, platform, data) {
+  const accessToken = text(data.accessToken);
+  if (!accessToken) throw new Error(platform + " access token is empty");
+  const accountId = text(data.accountId);
+  if (!accountId) throw new Error(platform + " did not return an account id");
+  const refreshToken = text(data.refreshToken);
+  await env.DB.prepare(
+    "INSERT INTO goclip_accounts " +
+    "(id,platform,access_token_enc,refresh_token_enc,expires_at,scope,account_id,account_label,metadata_json,updated_at) " +
+    "VALUES(?,?,?,?,?,?,?,?,?,?) " +
+    "ON CONFLICT(platform,account_id) DO UPDATE SET access_token_enc=excluded.access_token_enc," +
+    "refresh_token_enc=CASE WHEN excluded.refresh_token_enc<>'' THEN excluded.refresh_token_enc ELSE goclip_accounts.refresh_token_enc END," +
+    "expires_at=excluded.expires_at,scope=excluded.scope,account_label=excluded.account_label," +
+    "metadata_json=excluded.metadata_json,updated_at=excluded.updated_at"
+  ).bind(
+    crypto.randomUUID(), platform,
+    await seal(env, platform, accessToken),
+    refreshToken ? await seal(env, platform, refreshToken) : "",
+    text(data.expiresAt), text(data.scope), accountId, text(data.accountLabel),
+    JSON.stringify(data.metadata || {}), nowIso()
+  ).run();
+}
+
+// Every account GoClip can post to: Studio's own connected accounts plus the extra GoClip ones.
+export async function goclipAccountRows(env) {
+  await ensureSocialOauthSchema(env.DB);
+  const main = (await studioSocialConnectionRows(env.DB, env))
+    .filter((row) => row.connected && row.platform !== "facebook")
+    .map((row) => ({id:"main:" + row.platform, platform:row.platform, label:row.account_label || row.platform,
+      studio:true, expires_at:null}));
+  const extra = ((await env.DB.prepare(
+    "SELECT id,platform,account_label,expires_at FROM goclip_accounts ORDER BY platform,account_label"
+  ).all()).results || []).map((row) => ({id:"acct:" + row.id, platform:text(row.platform),
+    label:text(row.account_label) || text(row.platform), studio:false, expires_at:text(row.expires_at) || null}));
+  return [...main, ...extra];
+}
+
+export async function removeGoclipAccount(env, id) {
+  await ensureSocialOauthSchema(env.DB);
+  const key = text(id).replace(/^acct:/, "");
+  if (!key || text(id).startsWith("main:")) throw new Error("Studio's own accounts are removed in Studio, not GoClip");
+  await env.DB.prepare("DELETE FROM goclip_accounts WHERE id=?").bind(key).run();
+  return {removed:true};
+}
+
+// The same credential shape the engine's publishers already read, for any GoClip account.
+export async function goclipCredential(env, id) {
+  const value = text(id);
+  if (value.startsWith("main:")) return studioSocialCredential(env, value.slice(5));
+  await ensureSocialOauthSchema(env.DB);
+  const row = await env.DB.prepare("SELECT * FROM goclip_accounts WHERE id=?").bind(value.replace(/^acct:/, "")).first();
+  if (!row) throw new Error("GoClip account not found; link it again");
+  const platform = text(row.platform);
+  if (!socialOAuthConfigured(env, platform)) throw new Error(platform + " OAuth app credentials are not configured");
+  const store = goclipStore(row.id);
+  if (platform === "instagram") {
+    const refreshed = await refreshInstagram(env, row, store);
+    return {platform, access_token:refreshed.access, instagram_user_id:text(row.account_id),
+      graph_host:"graph.instagram.com", api_version:META_API_VERSION};
+  }
+  if (platform === "linkedin") {
+    const refreshed = await refreshLinkedIn(env, row, store, true);
+    return {platform, access_token:refreshed.access, author_urn:text(row.account_id)};
+  }
+  if (platform === "youtube") {
+    const refreshed = await refreshYouTube(env, row, store);
+    return {platform:"youtube", channel_id:text(row.account_id), access_token:refreshed.access,
+      refresh_token:refreshed.refresh, token_uri:"https://oauth2.googleapis.com/token",
+      client_id:clientId(env,"youtube"), client_secret:clientSecret(env,"youtube"),
+      scopes:text(row.scope).split(/\s+/).filter(Boolean), expires_at:text(row.expires_at)};
+  }
+  throw new Error("GoClip does not post to " + platform);
 }
 
 async function readToken(env, platform) {
@@ -494,7 +605,7 @@ async function readToken(env, platform) {
   return row;
 }
 
-async function refreshInstagram(env, row) {
+async function refreshInstagram(env, row, store = mainStore("instagram")) {
   const expiry = new Date(row.expires_at).valueOf();
   const current = await openToken(env, "instagram", row.access_token_enc);
   if (Number.isFinite(expiry) && expiry > Date.now()+7*24*3600*1000) {
@@ -513,14 +624,12 @@ async function refreshInstagram(env, row) {
   const expiresIn = Math.max(3600, Number(payload.expires_in || 5184000));
   const expiresAt = new Date(Date.now()+expiresIn*1000).toISOString();
 
-  await env.DB.prepare(
-    "UPDATE social_oauth_tokens SET access_token_enc=?,expires_at=?,updated_at=? WHERE platform='instagram'"
-  ).bind(await seal(env,"instagram",access),expiresAt,nowIso()).run();
+  await store(env, await seal(env,"instagram",access), expiresAt);
   row.expires_at = expiresAt;
   return {row,access};
 }
 
-async function refreshYouTube(env, row) {
+async function refreshYouTube(env, row, store = mainStore("youtube")) {
   const expiry = new Date(row.expires_at).valueOf();
   let access = await openToken(env, "youtube", row.access_token_enc);
   const refresh = await openToken(env, "youtube", row.refresh_token_enc);
@@ -545,14 +654,12 @@ async function refreshYouTube(env, row) {
   const expiresIn = Math.max(300, Number(payload.expires_in || 3600));
   const expiresAt = new Date(Date.now()+expiresIn*1000).toISOString();
 
-  await env.DB.prepare(
-    "UPDATE social_oauth_tokens SET access_token_enc=?,expires_at=?,updated_at=? WHERE platform='youtube'"
-  ).bind(await seal(env,"youtube",access),expiresAt,nowIso()).run();
+  await store(env, await seal(env,"youtube",access), expiresAt);
   row.expires_at = expiresAt;
   return {row,access,refresh};
 }
 
-async function refreshLinkedIn(env, row) {
+async function refreshLinkedIn(env, row, store = mainStore("linkedin"), goclip = false) {
   const expiry = new Date(row.expires_at).valueOf();
   let access = await openToken(env, "linkedin", row.access_token_enc);
   if (!Number.isFinite(expiry) || expiry > Date.now()+5*60*1000) {
@@ -561,7 +668,7 @@ async function refreshLinkedIn(env, row) {
 
   const refresh = await openToken(env, "linkedin", row.refresh_token_enc);
   if (!refresh) {
-    await markReconnect(env,"linkedin","LinkedIn authorization expired. Reconnect from Studio.");
+    if (!goclip) await markReconnect(env,"linkedin","LinkedIn authorization expired. Reconnect from Studio.");
     throw new Error("LinkedIn authorization expired; reconnect in Studio");
   }
 
@@ -576,7 +683,7 @@ async function refreshLinkedIn(env, row) {
     }),
   });
   if (!response.ok) {
-    await markReconnect(env,"linkedin","LinkedIn authorization expired. Reconnect from Studio.");
+    if (!goclip) await markReconnect(env,"linkedin","LinkedIn authorization expired. Reconnect from Studio.");
     throw new Error("LinkedIn token refresh unavailable; reconnect in Studio");
   }
 
@@ -584,9 +691,7 @@ async function refreshLinkedIn(env, row) {
   access = text(payload.access_token);
   const expiresIn = Math.max(300, Number(payload.expires_in || 5184000));
   const expiresAt = new Date(Date.now()+expiresIn*1000).toISOString();
-  await env.DB.prepare(
-    "UPDATE social_oauth_tokens SET access_token_enc=?,expires_at=?,updated_at=? WHERE platform='linkedin'"
-  ).bind(await seal(env,"linkedin",access),expiresAt,nowIso()).run();
+  await store(env, await seal(env,"linkedin",access), expiresAt);
   row.expires_at = expiresAt;
   return {row,access};
 }

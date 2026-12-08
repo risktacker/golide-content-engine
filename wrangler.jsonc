@@ -32,6 +32,9 @@
     { "binding": "MEDIA", "bucket_name": "golide-content-temp" }
   ],
 
+  // Workers AI (GoClip 2026-12-08): picks and scores clip moments. Free daily allowance, no key needed.
+  "ai": { "binding": "AI" },
+
   // Secrets (set once, survive every deploy, never in git):
   //   npx wrangler secret put R2_ACCOUNT_ID
   //   npx wrangler secret put R2_ACCESS_KEY_ID

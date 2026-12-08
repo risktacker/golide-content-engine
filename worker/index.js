@@ -5,6 +5,7 @@ import { labelMissing } from "./triage.js";
 import { buildExternalSpec, cleanLooks } from "./external.js";
 import { handleContact } from "./contact.js";
 import { sweepMedia } from "./storage.js";
+import { handleGoclipApi, handleGoclipMachine } from "./goclip.js";
 import { collectHealth, renderHealth, sendHealthEmail } from "./health.js";
 import { closeThread, deleteThread, emailScript, markRead, receiveMail, sendAndRecord, unreadCount } from "./mail.js";
 import {
@@ -1033,6 +1034,7 @@ async function xAccessToken(env){
 
 async function handleMachineApi(request,env,url){
   await ensureSchema(env.DB);
+  if(url.pathname.startsWith("/api/engine/goclip/")) return handleGoclipMachine(request,env,url);
   if(url.pathname==="/api/engine/automation/status"&&request.method==="GET"){
     return json(await automationState(env.DB));
   }
@@ -1223,6 +1225,7 @@ async function receiveUpload(env,request,refValue){
 
 export async function handleApi(request,env,url){
   await ensureSchema(env.DB);
+  if(url.pathname.startsWith("/api/goclip/")) return handleGoclipApi(request,env,url);
   if(url.pathname==="/api/health"&&request.method==="GET") return json({status:"ok"});
   if(url.pathname==="/api/overview"&&request.method==="GET") return json(await overview(env));
   if(url.pathname==="/api/policy"&&request.method==="GET") return json(POLICY);

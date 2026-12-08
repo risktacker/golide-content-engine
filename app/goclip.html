@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GoClip · GOLIDE</title>
+<meta name="theme-color" content="#0b0c10">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem("golide-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+@font-face{font-family:"Geist";src:url("/fonts/Geist-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root,[data-theme="dark"]{color-scheme:dark;--bg:#0b0c10;--surface:#121419;--raised:#181b21;--line:rgba(255,255,255,.075);
+  --line-strong:rgba(255,255,255,.14);--text:#ecedef;--muted:#9a9ea8;--faint:#6b6f79;--gold:#e9c46a;--gold-ink:#1a1407;
+  --gold-soft:rgba(233,196,106,.12);--cyan:#7fd8ea;--ok:#7ad9a3;--danger:#ef8a85}
+[data-theme="light"]{color-scheme:light;--bg:#f3f4f6;--surface:#fff;--raised:#f7f8fa;--line:rgba(16,18,24,.09);
+  --line-strong:rgba(16,18,24,.18);--text:#15171c;--muted:#5b606b;--faint:#8a8f99;--gold:#9a6f12;--gold-ink:#fff;
+  --gold-soft:rgba(154,111,18,.1);--cyan:#1a7f94;--ok:#1f8a54;--danger:#b4413b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 "Geist",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
+header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
+.mark{width:30px;height:30px;color:var(--text)}
+.word{font-weight:500;font-size:19px;letter-spacing:-.01em}
+.word span{color:var(--gold)}
+.grow{flex:1}
+.ghost{background:none;border:1px solid var(--line-strong);border-radius:8px;padding:7px 11px;cursor:pointer;color:var(--muted);text-decoration:none;font-size:13px}
+.ghost:hover{color:var(--text)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.panel h2{font-size:15px;font-weight:500;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:4px;margin-bottom:12px}
+.tab{background:none;border:1px solid transparent;border-radius:8px;padding:6px 12px;color:var(--muted);cursor:pointer}
+.tab.on{border-color:var(--line-strong);color:var(--text);background:var(--raised)}
+.field{width:100%;background:var(--raised);border:1px solid var(--line-strong);border-radius:8px;padding:11px 12px;outline:none}
+.field:focus{border-color:var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.row label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.row input[type=number]{width:96px}
+.primary{background:var(--gold);color:var(--gold-ink);border:0;border-radius:8px;padding:11px 18px;font-weight:500;cursor:pointer}
+.primary:disabled{opacity:.5;cursor:default}
+.drop{border:1px dashed var(--line-strong);border-radius:10px;padding:22px;text-align:center;color:var(--muted);cursor:pointer}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.acc{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:999px;padding:5px 10px;font-size:13px}
+.chip small{color:var(--faint)}
+.chip button{background:none;border:0;color:var(--faint);cursor:pointer;padding:0 0 0 2px}
+.chip button:hover{color:var(--danger)}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.job{border-top:1px solid var(--line);padding:14px 0}
+.job:first-of-type{border-top:0;padding-top:0}
+.jobhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.jobhead b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(560px,70vw)}
+.pill{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line-strong);color:var(--muted)}
+.pill.live{color:var(--cyan);border-color:var(--cyan)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+.pill.bad{color:var(--danger);border-color:var(--danger)}
+.note{font-size:13px;color:var(--muted);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.clip{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--raised);display:flex;flex-direction:column}
+.clip.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.clip.skip{opacity:.45}
+.vid{position:relative;aspect-ratio:9/16;background:#000}
+.vid img,.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.score{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:2px 7px;font-size:13px;font-weight:600}
+.score.hi{color:#e9c46a}
+.pick{position:absolute;top:8px;right:8px;width:24px;height:24px;accent-color:#e9c46a}
+.len{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:1px 6px;font-size:12px}
+.body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body textarea{width:100%;min-height:58px;resize:vertical;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px;font-size:13px}
+.why{font-size:12px;color:var(--faint)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button,.acts a{font-size:12px;padding:5px 9px}
+.acts .on{color:var(--gold);border-color:var(--gold)}
+.posts{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.posts .bad{color:var(--danger)}
+.posts .ok{color:var(--ok)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line-strong);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none}
+.dock.show{display:block}
+.dock .in{max-width:1120px;margin:0 auto}
+.dock .acc label{cursor:pointer}
+.dock .acc input{accent-color:var(--gold)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--raised);border:1px solid var(--line-strong);border-radius:8px;padding:9px 14px;font-size:14px;display:none;z-index:9}
+.empty{color:var(--faint);font-size:14px}
+.warn{color:var(--danger);font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="48.85" cy="17.86" r="1.6" fill="currentColor"/><circle cx="53.6" cy="27.8" r="1.82" fill="currentColor"/><circle cx="52.92" cy="38.8" r="2.04" fill="currentColor"/><circle cx="47" cy="48.09" r="2.26" fill="currentColor"/><circle cx="37.32" cy="53.35" r="2.48" fill="currentColor"/><circle cx="26.31" cy="53.25" r="2.7" fill="currentColor"/><circle cx="16.72" cy="47.83" r="2.92" fill="currentColor"/><circle cx="10.96" cy="38.43" r="3.14" fill="currentColor"/><circle cx="10.48" cy="27.43" r="3.36" fill="currentColor"/><circle cx="15.4" cy="17.57" r="3.58" fill="currentColor"/><circle cx="24.48" cy="11.33" r="3.8" fill="currentColor"/><circle cx="36" cy="32" r="2.2" fill="currentColor" opacity=".55"/><circle cx="44" cy="32" r="3.6" style="fill:var(--gold)"/></svg>
+    <div class="word">Go<span>Clip</span></div>
+    <div class="grow"></div>
+    <button class="ghost" id="theme" type="button">Theme</button>
+    <a class="ghost" href="/">Studio</a>
+  </header>
+
+  <section class="panel">
+    <h2>New clips</h2>
+    <div class="tabs"><button class="tab on" data-tab="link" type="button">YouTube link</button><button class="tab" data-tab="file" type="button">Upload video</button></div>
+    <div id="tab-link"><input class="field" id="link" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..."></div>
+    <div id="tab-file" hidden>
+      <label class="drop" id="drop">Tap to pick a long video (mp4, mov)<input id="file" type="file" accept="video/*" hidden></label>
+      <div class="bar" id="bar"><i></i></div>
+    </div>
+    <div class="row">
+      <label>Clips<input class="field" id="max" type="number" min="1" max="30" value="10"></label>
+      <label>Min score<input class="field" id="min" type="number" min="0" max="100" value="70"></label>
+      <div class="grow"></div>
+      <button class="primary" id="go" type="button">Find clips</button>
+    </div>
+    <div class="warn" id="setup"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Accounts</h2>
+    <div class="acc" id="accounts"></div>
+    <div class="add">
+      <a class="ghost" href="/api/goclip/oauth/youtube">+ YouTube channel</a>
+      <a class="ghost" href="/api/goclip/oauth/instagram">+ Instagram</a>
+      <a class="ghost" href="/api/goclip/oauth/linkedin">+ LinkedIn</a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Clips</h2>
+    <div id="jobs"><div class="empty">Nothing yet. Paste a link above.</div></div>
+  </section>
+</div>
+
+<div class="dock" id="dock"><div class="in">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b id="selcount" style="font-weight:500"></b><div class="grow"></div><button class="ghost" id="clear" type="button">Clear</button></div>
+  <div class="acc" id="targets"></div>
+  <div class="row" style="margin-top:10px"><div class="grow"></div><button class="primary" id="post" type="button">Post</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=(s)=>document.querySelector(s);
+const esc=(v)=>String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LIVE=new Set(["queued","downloading","transcribing","finding moments","cutting"]);
+const NAMES={youtube:"YouTube",instagram:"Instagram",linkedin:"LinkedIn"};
+let data={accounts:[],jobs:[],clips:[],posts:[]};
+const picked=new Set(), targets=new Set(), captions={};
+let timer=null;
+
+function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4200);}
+async function api(path,opt={}){
+  const res=await fetch(path,{credentials:"same-origin",...opt,headers:{"content-type":"application/json",...(opt.headers||{})}});
+  const body=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(body.error||("HTTP "+res.status));
+  return body;
+}
+const file=(k,dl)=>"/api/goclip/file?key="+encodeURIComponent(k)+(dl?"&download=1":"");
+const mmss=(s)=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+
+function renderAccounts(){
+  $("#accounts").innerHTML=data.accounts.length?data.accounts.map((a)=>`<span class="chip">${esc(NAMES[a.platform]||a.platform)} <b style="font-weight:500">${esc(a.label)}</b>${a.studio?"<small>Studio</small>":`<button title="Remove" data-rm="${esc(a.id)}">✕</button>`}</span>`).join(""):'<span class="empty">No accounts yet.</span>';
+  $("#targets").innerHTML=data.accounts.map((a)=>`<label class="chip"><input type="checkbox" data-t="${esc(a.id)}" ${targets.has(a.id)?"checked":""}> ${esc(NAMES[a.platform]||a.platform)} · ${esc(a.label)}</label>`).join("")||'<span class="empty">Link an account first.</span>';
+}
+
+function renderJobs(){
+  const box=$("#jobs");
+  if(!data.jobs.length){box.innerHTML='<div class="empty">Nothing yet. Paste a link above.</div>';return;}
+  box.innerHTML=data.jobs.map((j)=>{
+    const clips=data.clips.filter((c)=>c.job_id===j.id).sort((a,b)=>b.score-a.score);
+    const cls=LIVE.has(j.status)?"live":j.status==="done"?"ok":j.status==="failed"?"bad":"";
+    return `<div class="job"><div class="jobhead"><b>${esc(j.title)}</b><span class="pill ${cls}">${esc(j.status)}</span><div class="grow"></div>
+      ${LIVE.has(j.status)?"":`<button class="ghost" data-rerun="${esc(j.id)}">Run again</button>`}<button class="ghost" data-del="${esc(j.id)}">Delete</button></div>
+      ${j.note?`<div class="note">${esc(j.note)}</div>`:""}
+      ${clips.length?`<div class="grid">${clips.map(card).join("")}</div>`:""}</div>`;
+  }).join("");
+}
+
+function card(c){
+  const posts=data.posts.filter((p)=>p.clip_id===c.id);
+  if(captions[c.id]===undefined) captions[c.id]=c.title||"";
+  return `<div class="clip ${picked.has(c.id)?"sel":""} ${c.mark==="skip"?"skip":""}" data-clip="${esc(c.id)}">
+    <div class="vid"><img src="${file(c.thumb_key)}" alt="" loading="lazy" data-play="${esc(c.id)}">
+      <span class="score ${c.score>=85?"hi":""}">${c.score}</span>
+      <input class="pick" type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select clip">
+      <span class="len">${mmss(c.duration)}</span></div>
+    <div class="body">
+      <textarea data-cap="${esc(c.id)}" aria-label="Caption">${esc(captions[c.id])}</textarea>
+      ${c.reason?`<div class="why">${esc(c.reason)}</div>`:""}
+      <div class="acts"><button class="ghost ${c.mark==="keep"?"on":""}" data-mark="keep" data-id="${esc(c.id)}">Keep</button>
+        <button class="ghost ${c.mark==="skip"?"on":""}" data-mark="skip" data-id="${esc(c.id)}">Skip</button>
+        <a class="ghost" href="${file(c.video_key,1)}">Download</a></div>
+      ${posts.length?`<div class="posts">${posts.map((p)=>`<span class="${p.status==="posted"?"ok":p.status==="failed"?"bad":""}">${esc(NAMES[p.platform]||p.platform)} · ${esc(p.account_label)}: ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.status)}</a>`:esc(p.status)}${p.error?" · "+esc(p.error):""}</span>`).join("")}</div>`:""}
+    </div></div>`;
+}
+
+function renderDock(){
+  $("#dock").classList.toggle("show",picked.size>0);
+  $("#selcount").textContent=picked.size+(picked.size===1?" clip selected":" clips selected");
+}
+
+function render(){renderAccounts();renderJobs();renderDock();
+  const w=[];if(!data.ai)w.push("Workers AI is not bound yet.");if(!data.dispatch)w.push("GITHUB_DISPATCH_TOKEN is missing.");$("#setup").textContent=w.join(" ");}
+
+async function load(){
+  try{data=await api("/api/goclip/state");render();}catch(e){toast(e.message);}
+  const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting");
+  clearTimeout(timer);timer=setTimeout(load,busy?8000:30000);
+}
+
+// tabs
+let mode="link";
+document.querySelectorAll(".tab").forEach((b)=>b.onclick=()=>{mode=b.dataset.tab;document.querySelectorAll(".tab").forEach((x)=>x.classList.toggle("on",x===b));$("#tab-link").hidden=mode!=="link";$("#tab-file").hidden=mode!=="file";});
+$("#file").onchange=()=>{const f=$("#file").files[0];$("#drop").firstChild.textContent=f?f.name+" ("+Math.round(f.size/1048576)+" MB)":"Tap to pick a long video (mp4, mov)";};
+
+async function upload(f){
+  const start=await api("/api/goclip/upload/start",{method:"POST",body:JSON.stringify({filename:f.name,type:f.type})});
+  const parts=[];const size=start.part_size;const total=Math.ceil(f.size/size);
+  const bar=$("#bar");bar.style.display="block";
+  for(let i=0;i<total;i++){
+    const blob=f.slice(i*size,Math.min(f.size,(i+1)*size));
+    const res=await fetch(`/api/goclip/upload/part?key=${encodeURIComponent(start.key)}&upload_id=${encodeURIComponent(start.upload_id)}&part=${i+1}`,{method:"PUT",body:blob,credentials:"same-origin"});
+    const b=await res.json().catch(()=>({}));if(!res.ok) throw new Error(b.error||"upload failed");
+    parts.push(b);bar.firstElementChild.style.width=Math.round((i+1)/total*100)+"%";
+  }
+  await api("/api/goclip/upload/complete",{method:"POST",body:JSON.stringify({key:start.key,upload_id:start.upload_id,parts})});
+  return start.key;
+}
+
+$("#go").onclick=async()=>{
+  const btn=$("#go");btn.disabled=true;
+  try{
+    const body={max_clips:$("#max").value,min_score:$("#min").value};
+    if(mode==="link"){body.source_url=$("#link").value.trim();if(!body.source_url) throw new Error("Paste a link first");}
+    else{const f=$("#file").files[0];if(!f) throw new Error("Pick a video first");btn.textContent="Uploading";body.upload_key=await upload(f);body.title=f.name;}
+    await api("/api/goclip/jobs",{method:"POST",body:JSON.stringify(body)});
+    $("#link").value="";toast("Started. Clips show up here as they are cut.");load();
+  }catch(e){toast(e.message);}
+  finally{btn.disabled=false;btn.textContent="Find clips";$("#bar").style.display="none";}
+};
+
+document.addEventListener("click",async(ev)=>{
+  const t=ev.target;
+  if(t.dataset.play){const c=data.clips.find((x)=>x.id===t.dataset.play);const v=document.createElement("video");v.src=file(c.video_key);v.controls=true;v.autoplay=true;v.playsInline=true;v.poster=t.src;t.replaceWith(v);return;}
+  if(t.dataset.pick){t.checked?picked.add(t.dataset.pick):picked.delete(t.dataset.pick);t.closest(".clip").classList.toggle("sel",t.checked);renderDock();return;}
+  if(t.dataset.t){t.checked?targets.add(t.dataset.t):targets.delete(t.dataset.t);return;}
+  try{
+    if(t.dataset.mark){const c=data.clips.find((x)=>x.id===t.dataset.id);const m=c.mark===t.dataset.mark?"new":t.dataset.mark;await api(`/api/goclip/clips/${c.id}/mark`,{method:"POST",body:JSON.stringify({mark:m})});c.mark=m;renderJobs();}
+    else if(t.dataset.rm){if(!confirm("Remove this account from GoClip?"))return;await api("/api/goclip/accounts/remove",{method:"POST",body:JSON.stringify({id:t.dataset.rm})});load();}
+    else if(t.dataset.del){if(!confirm("Delete this job and its clips?"))return;await api(`/api/goclip/jobs/${t.dataset.del}/delete`,{method:"POST",body:"{}"});load();}
+    else if(t.dataset.rerun){const v=prompt("Min score for this run (0-100)",String(data.jobs.find((j)=>j.id===t.dataset.rerun)?.min_score??70));if(v===null)return;await api(`/api/goclip/jobs/${t.dataset.rerun}/run`,{method:"POST",body:JSON.stringify({min_score:v})});load();}
+  }catch(e){toast(e.message);}
+});
+document.addEventListener("input",(ev)=>{if(ev.target.dataset.cap) captions[ev.target.dataset.cap]=ev.target.value;});
+$("#clear").onclick=()=>{picked.clear();render();};
+$("#post").onclick=async()=>{
+  if(!targets.size) return toast("Pick at least one account");
+  const ids=[...picked];
+  try{const r=await api("/api/goclip/post",{method:"POST",body:JSON.stringify({clip_ids:ids,account_ids:[...targets],captions:Object.fromEntries(ids.map((i)=>[i,captions[i]||""]))})});
+    toast(r.queued+" posts queued");picked.clear();load();}catch(e){toast(e.message);}
+};
+$("#theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("golide-theme",n);}catch(e){}};
+
+const q=new URLSearchParams(location.search);
+if(q.get("oauth")){const p=NAMES[q.get("provider")]||q.get("provider");toast(q.get("oauth")==="connected"?p+" linked":p+": "+q.get("oauth"));history.replaceState(null,"","/goclip");}
+load();
+</script>
+</body>
+</html>

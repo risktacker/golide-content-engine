@@ -1,0 +1,32 @@
+name: GoClip - post clips
+
+# 2026-12-08 (owner): clips marked in GoClip go to the accounts he picked (YouTube, Instagram, LinkedIn).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: goclip-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -e '.[production]'
+      - name: Post
+        env:
+          GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: python -m golide_engine.goclip.publish "$RUNNER_TEMP/goclip-post"
