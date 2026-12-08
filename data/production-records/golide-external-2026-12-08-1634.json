@@ -1,18 +1,18 @@
 {
   "production_id": "golide-external-2026-12-08-1634",
-  "youtube_video_id": "ilywrssWI6k",
+  "youtube_video_id": "D5auHJDg0CE",
   "retention_hours": 48,
   "upload": {
-    "youtube_video_id": "ilywrssWI6k",
-    "upload_status": "scheduled",
-    "privacy_status": "private",
+    "youtube_video_id": "D5auHJDg0CE",
+    "upload_status": "published",
+    "privacy_status": "public",
     "scheduled_at": null,
-    "uploaded_at": "2026-12-08T15:32:40.890300+00:00"
+    "uploaded_at": "2026-12-08T19:41:36.541118+00:00"
   },
   "production": {
     "format": "long",
     "title": "How to Build Your First App With Claude Code, No Coding Needed (Part 2)",
-    "status": "scheduled",
+    "status": "published",
     "scheduled_at": "2026-12-08T14:34:41Z",
     "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
   },
@@ -117,15 +117,15 @@
     "passed": true,
     "failures": [],
     "audio": {
-      "integrated_lufs": -15.09,
-      "true_peak_dbtp": -1.71,
-      "loudness_range": 2.3
+      "integrated_lufs": -15.74,
+      "true_peak_dbtp": -2.2,
+      "loudness_range": 2.2
     },
     "editorial": {
-      "beats": 20,
+      "beats": 96,
       "renderer": "vector"
     },
-    "checked_at": "2026-12-08T15:32:09.073542+00:00",
+    "checked_at": "2026-12-08T19:06:43.280843+00:00",
     "warnings": []
   },
   "generation_parameters": {
@@ -149,7 +149,7 @@
   "package_manifest": {
     "version": 1,
     "production_id": "golide-external-2026-12-08-1634",
-    "created_at": "2026-12-08T15:32:22.353927+00:00",
+    "created_at": "2026-12-08T19:06:43.347249+00:00",
     "release": {
       "approved": true,
       "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
@@ -161,8 +161,8 @@
     "files": {
       "video": {
         "file": "video.mp4",
-        "sha256": "fe4839d56f562beab4658355986bd2f1849ebd3fedd92e8d003ca018469919f2",
-        "bytes": 42922146
+        "sha256": "4c649950bfc0b3e167a3805675c1bb27701bdee071dae4ba594c05bf4a016988",
+        "bytes": 66467419
       },
       "thumbnail": {
         "file": "thumbnail.png",
@@ -196,8 +196,8 @@
       },
       "qa_report": {
         "file": "qa-report.json",
-        "sha256": "252199a06158235c68eb4e7bcf61b148147760a5817c81c2227269fd5edcce11",
-        "bytes": 277
+        "sha256": "f0ea09f97a74343a0ef4c02c0bc8f8a0664a8baa34ab3bd0dcc82781bd873f5c",
+        "bytes": 276
       }
     },
     "cost_summary": "cost-summary.json"
@@ -282,5 +282,5 @@
       "created_at": "2026-12-08T15:29:26.763110+00:00"
     }
   ],
-  "recorded_at": "2026-12-08T15:32:40.894221+00:00"
+  "recorded_at": "2026-12-08T19:41:36.547013+00:00"
 }

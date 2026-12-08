@@ -1,7 +1,7 @@
 {
   "production_id": "golide-external-2026-12-08-1634",
   "previous": null,
-  "status": "awaiting_approval",
+  "status": "published",
   "media_ref": "r2://temp/2026/12/08/81beff54f3924234a8cd4a4e4015ffdd-golide-external-2026-12-08-1634-rebuild.mp4",
   "built_at": "2026-12-08T19:06:53.164290+00:00",
   "preview_expires_at": "2026-12-10T19:06:53.164296+00:00",
@@ -11,5 +11,9 @@
     "mix-edit-v3",
     "qa",
     "release"
-  ]
+  ],
+  "youtube_video_id": "D5auHJDg0CE",
+  "social_post_id": "golide-external-2026-12-08-1634-reels-20261208190653",
+  "reels_status": "published",
+  "published_at": "2026-12-08T19:43:08.883861+00:00"
 }
