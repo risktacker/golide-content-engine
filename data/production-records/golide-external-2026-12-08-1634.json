@@ -1,0 +1,286 @@
+{
+  "production_id": "golide-external-2026-12-08-1634",
+  "youtube_video_id": "ilywrssWI6k",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "ilywrssWI6k",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-08T15:32:40.890300+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "How to Build Your First App With Claude Code, No Coding Needed (Part 2)",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-08T14:34:41Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "The biggest mistake beginners make with Claude Code is one giant message.\nBuild me an app.\nClaude starts writing straight away, guesses half of what you wanted,\nand an hour later you're untangling a mess.\nThe fix is one habit: plan first, then build.\nThis is part 2 of the course.\nBy the end of this video you'll have\na habit tracker you can really use, saved safely,\nand you'll have built it the way people\nwho use Claude Code every day do it.\nStep 1, pick something small and useful.\nOurs is a habit tracker on one web page.\nYou can add a habit, tick it off for today,\nand it still remembers your ticks after you close the browser.\nSmall enough to finish in one sitting, real enough to use tomorrow.\nIf your first project is too big, you'll never find out what went wrong.\nStep 2, switch on plan mode.\nMake a new folder, start Claude Code inside it,\nand press Shift and Tab until you see\nplan mode at the bottom of the screen.\nIn plan mode Claude only reads and thinks.\nIt won't touch a single file,\nso you can talk the whole thing through first.\nStep 3, describe the goal and the must haves.\nSomething like this.\nBuild a habit tracker as one web page.\nI can add a habit, tick it for today,\nand it remembers after I close the browser.\nKeep it simple, no sign in.\nThen add one more line that changes everything:\nask me anything you need to know before you plan.\nClaude will come back with questions.\nDark or light theme?\nShould ticks reset at midnight?\nDo you want a streak counter?\nAnswer them.\nEvery answer is a guess it won't have to make,\nand every guess it doesn't make is a\nfix you won't have to ask for later.\nStep 4, read the plan before you approve it.\nThis is where you catch the problems that cost an hour later.\nIf something's wrong, say so in plain words.\nStore everything in the browser, not on a server.\nMake the tick buttons bigger.\nLeave the streak counter out for now.\nWhen the plan reads right, approve it, and Claude switches to building.\nStep 5, let it build, then test it like a user,\nnot like a programmer.\nOpen the page.\nAdd three habits.\nTick two.\nClose the browser completely, open it again.\nAre your ticks still there?\nTry the strange things too.\nAdd a habit with no name.\nAdd a really long one.\nThat's how you find what breaks.\nStep 6, when something breaks, describe what you saw,\nnot what you think the fix is.\nWhen I reopen the page, my ticks are gone.\nThat's enough.\nA common beginner mistake is guessing the cause,\nlike telling it to fix the database when there isn't one.\nJust say what happened, and Claude finds the real cause.\nAsk it to explain what went wrong, and you'll learn something every time.\nStep 7, save your work.\nAsk Claude to set up git for this\nfolder and commit everything with a clear message.\nGit is a save system for code.\nEvery commit is a snapshot you can return to.\nSo if a later change breaks something,\nyou just ask Claude to go back to the last commit,\nand you're safe again.\nSo here's your result.\nA habit tracker that works, saved safely,\nand a habit that's worth more than the app.\nPlan, build, test, save.\nQuick recap.\nPick something small.\nSwitch on plan mode with Shift and Tab.\nDescribe the goal and ask Claude to question you first.\nRead and fix the plan.\nTest like a user.\nDescribe what you saw when it breaks.\nAnd commit with git.\nYou'll use those steps on every project from now on.\nIn part 3 we fix the thing that annoys everyone.\nClaude forgets your rules every time you start a new session.\nThere's one file that solves it.\nFollow the channel so part 3 finds you.\nAnd the 3D blocks you see in this course are free on golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "Video built from the owner's own script and recording.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ]
+  },
+  "metadata": {
+    "title": "How to Build Your First App With Claude Code, No Coding Needed (Part 2)",
+    "description": "Learn how to build a habit tracker with Claude Code by planning first, testing it, and saving your work with Git.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nYou’ll use plan mode to ask the right questions before Claude writes code, then build a simple one-page app that remembers your daily ticks after you close the browser.\n\nThis beginner-friendly Claude Code tutorial also shows you how to test like a real user, describe bugs clearly, and commit your project so you can safely undo future mistakes.\n\n#ClaudeCode #AITutorial #CodingForBeginners #HabitTracker #PlanMode #GitForBeginners #WebApp\n\nMusic: Crimson Fly by Huma-Huma",
+    "tags": [
+      "claude code",
+      "claude code tutorial",
+      "claude code for beginners",
+      "plan mode claude code",
+      "claude code plan mode",
+      "how to use claude code",
+      "build app with claude",
+      "build app with claude code",
+      "habit tracker app",
+      "build a habit tracker",
+      "ai coding tutorial",
+      "coding with ai",
+      "claude code prompts",
+      "claude code tips",
+      "claude code git",
+      "git for beginners",
+      "save code with git",
+      "web app tutorial",
+      "beginner coding project",
+      "one page web app",
+      "local storage app"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude Code tutorial",
+      "Claude Code",
+      "Claude Code beginners",
+      "Claude Code plan mode",
+      "build app with Claude Code",
+      "habit tracker app",
+      "build a habit tracker",
+      "AI coding tutorial",
+      "Claude Code prompts",
+      "Claude Code Git",
+      "Claude Code project",
+      "plan before coding",
+      "Claude Code tips",
+      "coding with Claude",
+      "Claude Code web app"
+    ],
+    "hashtags": [
+      "#ClaudeCode",
+      "#AITutorial",
+      "#CodingForBeginners",
+      "#HabitTracker",
+      "#PlanMode",
+      "#GitForBeginners",
+      "#WebApp"
+    ],
+    "format": "long",
+    "title_description_language": "en",
+    "seo_body": "Learn how to build a habit tracker with Claude Code by planning first, testing it, and saving your work with Git.\n\nYou’ll use plan mode to ask the right questions before Claude writes code, then build a simple one-page app that remembers your daily ticks after you close the browser.\n\nThis beginner-friendly Claude Code tutorial also shows you how to test like a real user, describe bugs clearly, and commit your project so you can safely undo future mistakes.",
+    "link": ""
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -15.09,
+      "true_peak_dbtp": -1.71,
+      "loudness_range": 2.3
+    },
+    "editorial": {
+      "beats": 20,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-08T15:32:09.073542+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "thumbnail_style": "point_up",
+    "intro": "coffee",
+    "outro": "lights_off",
+    "look3d": "white",
+    "kit": "crimson"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-08-1634",
+    "created_at": "2026-12-08T15:32:22.353927+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-08T14:34:41Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "fe4839d56f562beab4658355986bd2f1849ebd3fedd92e8d003ca018469919f2",
+        "bytes": 42922146
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "ce2cdcf07f2b916a5fc3ead4cab9d61ef08e0a1f479d8556ac635546eebde794",
+        "bytes": 523117
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "3a0bb5285ff3bae6791e29290b5cb67655d73e3b32cf93242633c353508e769d",
+        "bytes": 2670
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "cec4f31a84cfc0dfe163ac88034d1d6441375d0b95b6a8dcaf25a75e731fdc38",
+        "bytes": 8264
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "19eb9ce9e042c59cefd1d881a0911e8d5275e06a00ba4bf0414065500564e868",
+        "bytes": 408
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "bc5481e875c6a8a7366c603e0c512baa58fed7f0d285ecdd8480b252a5ec1797",
+        "bytes": 548
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "4878af04b235092abdea473f4d0a917f7bc34d808a196ab2cda0b636dd450ef8",
+        "bytes": 455
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "252199a06158235c68eb4e7bcf61b148147760a5817c81c2227269fd5edcce11",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "demo-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 384.0,
+      "cached_input_units": 0.0,
+      "output_units": 290.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000425,
+      "created_at": "2026-12-08T15:04:27.017904+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 12544.0,
+      "cached_input_units": 0.0,
+      "output_units": 22123.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.029056,
+      "created_at": "2026-12-08T15:08:40.015570+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 24139.0,
+      "cached_input_units": 0.0,
+      "output_units": 14032.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.021666,
+      "created_at": "2026-12-08T15:10:53.627811+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 23836.0,
+      "cached_input_units": 10306.0,
+      "output_units": 4214.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007969,
+      "created_at": "2026-12-08T15:11:43.973561+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 23708.0,
+      "cached_input_units": 10306.0,
+      "output_units": 2625.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006037,
+      "created_at": "2026-12-08T15:12:26.302065+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10078.0,
+      "cached_input_units": 0.0,
+      "output_units": 1210.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003468,
+      "created_at": "2026-12-08T15:29:26.763110+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-08T15:32:40.894221+00:00"
+}

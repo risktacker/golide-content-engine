@@ -1,0 +1,80 @@
+{
+  "id": "golide-external-2026-12-08-1634",
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  },
+  "studio_managed": true,
+  "format": "long",
+  "video_style": "goli",
+  "purpose": "external-video",
+  "title": "How to Build Your First App With Claude Code, No Coding Needed (Part 2)",
+  "brief": "A video built from the owner's own script and recording.",
+  "external": {
+    "title": "How to Build Your First App With Claude Code, No Coding Needed (Part 2)",
+    "script": "The biggest mistake beginners make with Claude Code is one giant message. Build me an app. Claude starts writing straight away, guesses half of what you wanted, and an hour later you're untangling a mess. The fix is one habit: plan first, then build.\n\nThis is part 2 of the course. By the end of this video you'll have a habit tracker you can really use, saved safely, and you'll have built it the way people who use Claude Code every day do it.\n\nStep 1, pick something small and useful. Ours is a habit tracker on one web page. You can add a habit, tick it off for today, and it still remembers your ticks after you close the browser. Small enough to finish in one sitting, real enough to use tomorrow. If your first project is too big, you'll never find out what went wrong.\n\nStep 2, switch on plan mode. Make a new folder, start Claude Code inside it, and press Shift and Tab until you see plan mode at the bottom of the screen. In plan mode Claude only reads and thinks. It won't touch a single file, so you can talk the whole thing through first.\n\nStep 3, describe the goal and the must haves. Something like this. Build a habit tracker as one web page. I can add a habit, tick it for today, and it remembers after I close the browser. Keep it simple, no sign in. Then add one more line that changes everything: ask me anything you need to know before you plan.\n\nClaude will come back with questions. Dark or light theme? Should ticks reset at midnight? Do you want a streak counter? Answer them. Every answer is a guess it won't have to make, and every guess it doesn't make is a fix you won't have to ask for later.\n\nStep 4, read the plan before you approve it. This is where you catch the problems that cost an hour later. If something's wrong, say so in plain words. Store everything in the browser, not on a server. Make the tick buttons bigger. Leave the streak counter out for now. When the plan reads right, approve it, and Claude switches to building.\n\nStep 5, let it build, then test it like a user, not like a programmer. Open the page. Add three habits. Tick two. Close the browser completely, open it again. Are your ticks still there? Try the strange things too. Add a habit with no name. Add a really long one. That's how you find what breaks.\n\nStep 6, when something breaks, describe what you saw, not what you think the fix is. When I reopen the page, my ticks are gone. That's enough. A common beginner mistake is guessing the cause, like telling it to fix the database when there isn't one. Just say what happened, and Claude finds the real cause. Ask it to explain what went wrong, and you'll learn something every time.\n\nStep 7, save your work. Ask Claude to set up git for this folder and commit everything with a clear message. Git is a save system for code. Every commit is a snapshot you can return to. So if a later change breaks something, you just ask Claude to go back to the last commit, and you're safe again.\n\nSo here's your result. A habit tracker that works, saved safely, and a habit that's worth more than the app. Plan, build, test, save.\n\nQuick recap. Pick something small. Switch on plan mode with Shift and Tab. Describe the goal and ask Claude to question you first. Read and fix the plan. Test like a user. Describe what you saw when it breaks. And commit with git. You'll use those steps on every project from now on.\n\nIn part 3 we fix the thing that annoys everyone. Claude forgets your rules every time you start a new session. There's one file that solves it. Follow the channel so part 3 finds you. And the 3D blocks you see in this course are free on golidee.com, the link is in the description.",
+    "link": "",
+    "reference_ref": "",
+    "reference_link": ""
+  },
+  "owner_voice_media_ref": "r2://temp/2026/12/08/82375e5c721a42758f1ce5faf071d0c5-8.12.26.mp3",
+  "owner_voice_required": true,
+  "budget_class": "scheduled",
+  "generate_at": "2026-12-08T14:34:41.092Z",
+  "max_cost_usd": 6,
+  "production_authorized": true,
+  "output_destination": "render-and-upload",
+  "concept": {
+    "family": "owner-video",
+    "promise": "The owner's own script, illustrated",
+    "scores": {
+      "click_promise": 9,
+      "thumbnail_title_fit": 9,
+      "narrative_engine": 9,
+      "visual_depth": 9,
+      "evidence_strength": 8,
+      "retention_design": 9,
+      "broad_relevance": 8,
+      "novelty": 8,
+      "revenue_fit": 7
+    }
+  },
+  "platform_demand": {
+    "verdict": "pass",
+    "reason": "owner-started external video"
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video"
+  },
+  "music": {
+    "mood": "curious-tension"
+  },
+  "avatar_reference_images": [],
+  "release": {
+    "approved": true,
+    "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+    "scheduled_at": "2026-12-08T14:34:41Z"
+  },
+  "platforms": [
+    "youtube"
+  ],
+  "_studio_job_id": "golide-external-2026-12-08-1634"
+}
