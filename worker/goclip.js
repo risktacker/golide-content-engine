@@ -32,6 +32,8 @@ export async function ensureGoclipSchema(db) {
       url TEXT NOT NULL DEFAULT '', error TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
   ]) await db.prepare(sql).run();
   try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN grades TEXT NOT NULL DEFAULT '{}'").run(); } catch {}
+  try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN meta TEXT NOT NULL DEFAULT '{}'").run(); } catch {}
+  await db.prepare("CREATE TABLE IF NOT EXISTS goclip_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, bytes INTEGER NOT NULL)").run();
   ready = true;
 }
 
@@ -68,6 +70,31 @@ async function expire(env) {
     AND id NOT IN (SELECT job_id FROM goclip_clips)`).bind(cutoff).run();
 }
 
+// Daily storage allowance (owner 2026-12-08): what GoClip may store in any 24 hours. 3 GB a day x 3 days kept stays
+// inside R2's free 10 GB. Reached: no new job starts and a running job stops cutting; it reopens as the oldest
+// clips of the last 24 hours roll out of the window.
+const DAILY_LIMIT_BYTES = 3 * 1024 ** 3;
+const NEAR = 0.97;
+function lusakaTime(iso) {
+  return new Date(iso).toLocaleString("en-GB", {timeZone:"Africa/Lusaka", weekday:"short", hour:"2-digit", minute:"2-digit"});
+}
+export async function goclipUsage(env) {
+  const since = new Date(Date.now() - 24 * 3600e3).toISOString();
+  await env.DB.prepare("DELETE FROM goclip_usage WHERE at<?").bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
+  const rows = (await env.DB.prepare("SELECT at,bytes FROM goclip_usage WHERE at>=? ORDER BY at").bind(since).all()).results || [];
+  const used = rows.reduce((n, r) => n + Number(r.bytes || 0), 0);
+  const full = used >= DAILY_LIMIT_BYTES * NEAR;
+  let resetAt = null, left = used;
+  if (full) {
+    for (const r of rows) {
+      left -= Number(r.bytes || 0);
+      if (left < DAILY_LIMIT_BYTES * NEAR) { resetAt = new Date(new Date(r.at).getTime() + 24 * 3600e3).toISOString(); break; }
+    }
+  }
+  return {used, limit:DAILY_LIMIT_BYTES, remaining:Math.max(0, DAILY_LIMIT_BYTES - used), full,
+    reset_at:resetAt, reset_label:resetAt ? lusakaTime(resetAt) : ""};
+}
+
 async function state(env) {
   await expire(env);
   const accounts = await goclipAccountRows(env);
@@ -83,7 +110,7 @@ async function state(env) {
         WHERE clip_id IN (${clipIds.map(() => "?").join(",")}) ORDER BY created_at`).bind(...clipIds).all()).results || [];
     }
   }
-  return {accounts, jobs, clips, posts, keep_hours:KEEP_HOURS, ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
+  return {accounts, jobs, clips, posts, keep_hours:KEEP_HOURS, usage:await goclipUsage(env), ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
 }
 
 // ---------------------------------------------------------------- the page's API (owner signed in)
@@ -138,6 +165,8 @@ export async function handleGoclipApi(request, env, url) {
     try { link = youtubeLink(body.source_url); } catch (e) { return fail(e.message); }
     const uploadKey = text(body.upload_key);
     if (!link && !uploadKey) return fail("Paste a link or upload a video");
+    const usage = await goclipUsage(env);
+    if (usage.full) return fail(`You're done clipping for today. GoClip opens again ${usage.reset_label}.`, 429);
     if (uploadKey && !uploadKey.startsWith("temp/goclip/source/")) return fail("bad upload");
     const id = crypto.randomUUID().slice(0, 12);
     const at = nowIso();
@@ -158,6 +187,8 @@ export async function handleGoclipApi(request, env, url) {
   if (rerun && method === "POST") {
     const job = await env.DB.prepare("SELECT id FROM goclip_jobs WHERE id=?").bind(rerun[1]).first();
     if (!job) return fail("job not found", 404);
+    const usage = await goclipUsage(env);
+    if (usage.full) return fail(`You're done clipping for today. GoClip opens again ${usage.reset_label}.`, 429);
     await env.DB.prepare("DELETE FROM goclip_clips WHERE job_id=? AND id NOT IN (SELECT clip_id FROM goclip_posts)").bind(job.id).run();
     await env.DB.prepare("UPDATE goclip_jobs SET status='queued', note='', updated_at=? WHERE id=?").bind(nowIso(), job.id).run();
     try { await dispatch(env, "goclip.yml", {job_id:job.id}); } catch (e) { return fail(e.message, 503); }
@@ -201,16 +232,18 @@ export async function handleGoclipApi(request, env, url) {
     const accountIds = (body.account_ids || []).map(text).filter(Boolean);
     if (!clipIds.length || !accountIds.length) return fail("Pick at least one clip and one account");
     const accounts = new Map((await goclipAccountRows(env)).map((a) => [a.id, a]));
-    const captions = body.captions || {};
+
     const at = nowIso();
     let queued = 0;
     for (const clipId of clipIds) {
-      const clip = await env.DB.prepare("SELECT id,title FROM goclip_clips WHERE id=?").bind(clipId).first();
+      const clip = await env.DB.prepare("SELECT id,title,meta FROM goclip_clips WHERE id=?").bind(clipId).first();
       if (!clip) continue;
-      const caption = text(captions[clipId] ?? body.caption ?? clip.title).slice(0, 2200);
       for (const accountId of accountIds) {
         const account = accounts.get(accountId);
         if (!account) continue;
+        // YouTube carries the title on its own; Instagram and LinkedIn get it as the first line
+        const caption = (account.platform === "youtube" ? postText(clip)
+          : [text(clipMeta(clip).title || clip.title), postText(clip)].filter(Boolean).join("\n\n")).slice(0, 2200);
         await env.DB.prepare(`INSERT INTO goclip_posts (id,clip_id,account_id,platform,account_label,title,caption,status,created_at,updated_at)
           VALUES (?,?,?,?,?,?,?,'queued',?,?)`).bind(crypto.randomUUID(), clipId, accountId, account.platform, account.label,
           text(clip.title).slice(0, 100), caption, at, at).run();
@@ -253,7 +286,64 @@ export async function handleGoclipApi(request, env, url) {
   return fail("not found", 404);
 }
 
+function clipMeta(clip) { try { return JSON.parse(clip.meta || "{}") || {}; } catch { return {}; } }
+// Same order as Studio's posts (youtube_metadata.compose_description): the description, then the hashtags.
+function postText(clip) {
+  const m = clipMeta(clip);
+  return [text(m.description), (m.hashtags || []).join(" ")].filter(Boolean).join("\n\n") || text(clip.title);
+}
+
 // ---------------------------------------------------------------- the machine's API (GitHub Actions)
+
+const META_PROMPT = `You write the post text for one short vertical clip (YouTube Shorts, TikTok, Instagram Reels) cut from
+a longer video. Make it SEO-first and viral: words people actually type into search about this exact moment.
+- title: 40-70 characters, built around the main searchable keyword of the clip (name the creator if known and it
+  helps search), a curiosity or payoff angle, no hashtags, no clickbait that the clip does not deliver, no emoji
+- description: 1-2 short lines saying what the viewer gets, with the main keyword in the first line
+- hashtags: 3-5, the most searched ones for this topic first, include #shorts
+- tags: 5-8 search phrases (2-4 words each) a viewer would type
+- keywords: 2-6 single words from the transcript that carry the meaning, for the caption highlighter
+- emojis: 1-3 pairs {"word": one word from the transcript, "emoji": one fitting emoji}, only on the strongest words
+Never misquote or put the speaker in a bad light. Return JSON only:
+{"title":"","description":"","hashtags":["#a"],"tags":["a b"],"keywords":["a"],"emojis":[{"word":"a","emoji":"🔥"}]}`;
+
+function cleanMeta(raw, transcript) {
+  const words = new Set(text(transcript).toLowerCase().match(/[\w']+/g) || []);
+  const hashtags = [];
+  for (const h of raw.hashtags || []) {
+    const w = String(h).replace(/[^\p{L}\p{N}]/gu, "");
+    if (w && !hashtags.some((x) => x.toLowerCase() === "#" + w.toLowerCase())) hashtags.push("#" + w);
+  }
+  if (!hashtags.some((h) => h.toLowerCase() === "#shorts")) hashtags.push("#shorts");
+  const tags = [];
+  for (const t of raw.tags || []) {
+    const v = String(t).replace(/[^\p{L}\p{N} \-&.]/gu, "").replace(/\s+/g, " ").trim().slice(0, 30);
+    if (v.length > 1 && !tags.some((x) => x.toLowerCase() === v.toLowerCase())) tags.push(v);
+  }
+  return {
+    title:text(raw.title).replace(/#\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 100),
+    description:text(raw.description).replace(/#\S+/g, "").trim().slice(0, 400),
+    hashtags:hashtags.slice(0, 5),
+    tags:tags.slice(0, 8),
+    keywords:(raw.keywords || []).map((k) => text(k)).filter((k) => words.has(k.toLowerCase())).slice(0, 6),
+    emojis:(raw.emojis || []).filter((e) => e && words.has(text(e.word).toLowerCase()) && text(e.emoji)).slice(0, 3)
+      .map((e) => ({word:text(e.word), emoji:text(e.emoji).slice(0, 8)})),
+  };
+}
+
+async function aiJson(env, system, user, maxTokens) {
+  if (!env.AI) throw new Error("Workers AI is not bound to Studio (wrangler.jsonc \"ai\")");
+  const answer = await env.AI.run(MOMENT_MODEL, {
+    messages:[{role:"system", content:system}, {role:"user", content:user}],
+    max_tokens:maxTokens, temperature:0.4, response_format:{type:"json_object"},
+  });
+  const raw = answer?.response;
+  if (raw && typeof raw === "object") return raw;
+  const s = text(raw);
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a < 0 || b <= a) throw new Error("Workers AI gave no JSON");
+  return JSON.parse(s.slice(a, b + 1));
+}
 
 const MOMENT_PROMPT = `You are the editor of a clipping channel. From the transcript of a long video, pick the moments that
 will work as stand-alone vertical clips (TikTok, YouTube Shorts, Instagram Reels) of 30 to 60 seconds.
@@ -277,22 +367,7 @@ Return JSON only: {"moments":[{"start":12.3,"end":55.1,"hook":88,"flow":82,"valu
 Give up to WANT moments, best first, no overlaps.`;
 
 async function findMoments(env, transcript, want) {
-  if (!env.AI) throw new Error("Workers AI is not bound to Studio (wrangler.jsonc \"ai\")");
-  const answer = await env.AI.run(MOMENT_MODEL, {
-    messages:[
-      {role:"system", content:MOMENT_PROMPT.replace("WANT", String(want))},
-      {role:"user", content:transcript.slice(0, 60000)},
-    ],
-    max_tokens:2500,
-    temperature:0.3,
-    response_format:{type:"json_object"},
-  });
-  const raw = answer?.response;
-  if (raw && typeof raw === "object") return raw;
-  const s = text(raw);
-  const start = s.indexOf("{"), end = s.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new Error("the moment finder gave no JSON");
-  return JSON.parse(s.slice(start, end + 1));
+  return aiJson(env, MOMENT_PROMPT.replace("WANT", String(want)), transcript.slice(0, 60000), 2500);
 }
 
 export async function handleGoclipMachine(request, env, url) {
@@ -308,6 +383,14 @@ export async function handleGoclipMachine(request, env, url) {
       .bind(text(body.status).slice(0, 40), text(body.note).slice(0, 400), nowIso(), text(body.id)).run();
     return json({ok:true});
   }
+  if (path === "/api/engine/goclip/budget" && method === "GET") return json(await goclipUsage(env));
+  if (path === "/api/engine/goclip/meta" && method === "POST") {
+    const body = await request.json();
+    const transcript = text(body.transcript).slice(0, 6000);
+    const user = `Source video: ${text(body.source_title) || "unknown"}\nCreator: ${text(body.creator) || "unknown"}\n\nClip transcript:\n${transcript}`;
+    try { return json(cleanMeta(await aiJson(env, META_PROMPT, user, 700), transcript)); }
+    catch (e) { return fail(e?.message || String(e), 502); }
+  }
   if (path === "/api/engine/goclip/moments" && method === "POST") {
     const body = await request.json();
     try {
@@ -318,18 +401,19 @@ export async function handleGoclipMachine(request, env, url) {
     const body = await request.json();
     const jobId = text(body.job_id);
     for (const c of body.clips || []) {
-      await env.DB.prepare(`INSERT INTO goclip_clips (id,job_id,n,start_s,end_s,duration,score,title,hook,reason,video_key,thumb_key,mark,created_at,grades)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'new',?,?)
+      if (Number(c.bytes) > 0) await env.DB.prepare("INSERT INTO goclip_usage (at,bytes) VALUES (?,?)").bind(nowIso(), Math.round(Number(c.bytes))).run();
+      await env.DB.prepare(`INSERT INTO goclip_clips (id,job_id,n,start_s,end_s,duration,score,title,hook,reason,video_key,thumb_key,mark,created_at,grades,meta)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'new',?,?,?)
         ON CONFLICT(job_id,n) DO UPDATE SET start_s=excluded.start_s,end_s=excluded.end_s,duration=excluded.duration,score=excluded.score,
-        title=excluded.title,hook=excluded.hook,reason=excluded.reason,video_key=excluded.video_key,thumb_key=excluded.thumb_key,grades=excluded.grades`)
+        title=excluded.title,hook=excluded.hook,reason=excluded.reason,video_key=excluded.video_key,thumb_key=excluded.thumb_key,grades=excluded.grades,meta=excluded.meta`)
         .bind(crypto.randomUUID(), jobId, Number(c.n), Number(c.start), Number(c.end), Number(c.duration), Number(c.score) || 0,
           text(c.title).slice(0, 120), text(c.hook).slice(0, 240), text(c.reason).slice(0, 240), text(c.video_key), text(c.thumb_key), nowIso(),
-          JSON.stringify(c.grades || {})).run();
+          JSON.stringify(c.grades || {}), JSON.stringify(c.meta || {})).run();
     }
     return json({ok:true});
   }
   if (path === "/api/engine/goclip/publish/next" && method === "POST") {
-    const row = await env.DB.prepare(`SELECT p.*, c.video_key FROM goclip_posts p JOIN goclip_clips c ON c.id=p.clip_id
+    const row = await env.DB.prepare(`SELECT p.*, c.video_key, c.meta FROM goclip_posts p JOIN goclip_clips c ON c.id=p.clip_id
       WHERE p.status='queued' ORDER BY p.created_at LIMIT 1`).first();
     if (!row) return json({post:null});
     await env.DB.prepare("UPDATE goclip_posts SET status='posting', updated_at=? WHERE id=? AND status='queued'").bind(nowIso(), row.id).run();

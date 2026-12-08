@@ -21,7 +21,10 @@ function d1() {
 const DB = d1();
 const dispatched = [];
 globalThis.fetch = async (url, init) => { dispatched.push({ url: String(url), body: init?.body }); return new Response(null, { status: 204 }); };
-const env = { DB, GITHUB_DISPATCH_TOKEN: "t", AI: { run: async () => ({ response: { moments: [{ start: 1, end: 40, score: 88, title: "t" }] } }) } };
+const env = { DB, GITHUB_DISPATCH_TOKEN: "t", AI: { run: async (_m, req) => req.messages[0].content.startsWith("You write the post text")
+  ? { response: { title: "Why Traders Lose Money #fyp", description: "The one habit. #x", hashtags: ["trading", "#Forex Tips", "trading"],
+      tags: ["trading psychology", "forex*tips"], keywords: ["money", "unicorn"], emojis: [{ word: "money", emoji: "💸" }, { word: "zzz", emoji: "x" }] } }
+  : { response: { moments: [{ start: 1, end: 40, score: 88, title: "t" }] } } } };
 
 async function call(handler, method, path, body) {
   const url = new URL("https://studio.golidee.com" + path);
@@ -58,11 +61,11 @@ test("The machine gets moments, stores clips; Keep, Skip and Post work", async (
   // posting needs a linked account: add an extra GoClip one straight in the table
   DB.raw.prepare(`INSERT INTO goclip_accounts (id,platform,access_token_enc,account_id,account_label,updated_at)
     VALUES ('a1','youtube','x','UC1','Clips channel','now')`).run();
-  const p = await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: ["acct:a1"], captions: { [clip.id]: "cap" } });
+  const p = await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: ["acct:a1"] });
   assert.equal(p.body.queued, 1);
   assert.match(dispatched.at(-1).url, /goclip-post\.yml\/dispatches$/);
   const next = (await call(handleGoclipMachine, "POST", "/api/engine/goclip/publish/next", {})).body.post;
-  assert.equal(next.caption, "cap");
+  assert.equal(next.caption, "t", "a clip without written post text falls back to its title");
   assert.equal(next.video_key, clip.video_key);
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/publish/report", { id: next.id, status: "posted", url: "https://youtube.com/shorts/1" });
   const after = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body;
@@ -91,4 +94,25 @@ test("Delete removes the clip and its files at once; old clips leave after 3 day
 test("Studio's own accounts cannot be removed from GoClip", async () => {
   const r = await call(handleGoclipApi, "POST", "/api/goclip/accounts/remove", { id: "main:youtube" });
   assert.equal(r.status, 400);
+});
+
+test("Post text: SEO title without hashtags, few hashtags with #shorts, clean tags, keywords from the clip only", async () => {
+  const r = await call(handleGoclipMachine, "POST", "/api/engine/goclip/meta", { transcript: "most traders lose money every day", source_title: "TJR" });
+  assert.equal(r.body.title, "Why Traders Lose Money");
+  assert.deepEqual(r.body.hashtags, ["#trading", "#ForexTips", "#shorts"]);
+  assert.deepEqual(r.body.tags, ["trading psychology", "forextips"]);
+  assert.deepEqual(r.body.keywords, ["money"]);
+  assert.deepEqual(r.body.emojis, [{ word: "money", emoji: "💸" }]);
+});
+
+test("Daily storage limit: near 3 GB in 24 hours no job starts and the page says when it opens again", async () => {
+  DB.raw.prepare("INSERT INTO goclip_usage (at,bytes) VALUES (?,?)").run(new Date().toISOString(), 3 * 1024 ** 3);
+  const r = await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/z" });
+  assert.equal(r.status, 429);
+  assert.match(r.body.error, /done clipping for today/);
+  const b = (await call(handleGoclipMachine, "GET", "/api/engine/goclip/budget")).body;
+  assert.equal(b.full, true);
+  assert.ok(b.reset_at && b.reset_label);
+  DB.raw.exec("DELETE FROM goclip_usage");
+  assert.equal((await call(handleGoclipMachine, "GET", "/api/engine/goclip/budget")).body.full, false);
 });

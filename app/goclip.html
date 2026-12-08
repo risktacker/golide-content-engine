@@ -85,6 +85,10 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .dock .acc input{accent-color:var(--gold)}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--raised);border:1px solid var(--line-strong);border-radius:8px;padding:9px 14px;font-size:14px;display:none;z-index:9}
 .empty{color:var(--faint);font-size:14px}
+.post-text{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}
+.post-text summary{cursor:pointer;color:var(--muted)}
+.pt{margin-top:8px}.pt-h{display:flex;align-items:center;justify-content:space-between;color:var(--faint);font-size:12px}
+.pt-h button{font-size:11px;padding:3px 8px}.pt-v{margin-top:2px;word-break:break-word}
 .warn{color:var(--danger);font-size:13px;margin-top:8px}
 </style>
 </head>
@@ -111,6 +115,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
       <div class="grow"></div>
       <button class="primary" id="go" type="button">Find clips</button>
     </div>
+    <div class="note" id="usage"></div>
     <div class="warn" id="setup"></div>
   </section>
 
@@ -179,21 +184,27 @@ const letter=(n)=>n>=90?"A":n>=85?"A-":n>=80?"B+":n>=75?"B":n>=70?"B-":n>=60?"C"
 function grades(c){let g={};try{g=JSON.parse(c.grades||"{}");}catch(e){}
   const parts=[["hook","Hook"],["flow","Flow"],["value","Value"],["trend","Trend"]].filter(([k])=>g[k]!==undefined);
   return parts.length?`<div class="why" style="color:var(--muted)">${parts.map(([k,n])=>`${n} <b style="color:var(--text);font-weight:500">${letter(g[k])}</b>`).join(" · ")}</div>`:"";}
+// Title, description + hashtags and tags for every clip, ready to copy for manual uploads (the same text API posts use)
+function meta(c){try{return JSON.parse(c.meta||"{}")||{};}catch(e){return {};}}
+function postBox(c){const m=meta(c);
+  const title=m.title||c.title||"", desc=[m.description||"",(m.hashtags||[]).join(" ")].filter(Boolean).join("\n\n"), tags=(m.tags||[]).join(", ");
+  const row=(label,val)=>val?`<div class="pt"><div class="pt-h"><span>${label}</span><button class="ghost" data-copytext="${esc(val)}">Copy</button></div><div class="pt-v">${esc(val).replace(/\n/g,"<br>")}</div></div>`:"";
+  return `<details class="post-text"><summary>Title, description, tags</summary>${row("Title",title)}${row("Description",desc)}${row("Tags",tags)}</details>`;}
 function card(c){
   const posts=data.posts.filter((p)=>p.clip_id===c.id);
-  if(captions[c.id]===undefined) captions[c.id]=c.title||"";
+
   return `<div class="clip ${picked.has(c.id)?"sel":""} " data-clip="${esc(c.id)}">
     <div class="vid"><img src="${file(c.thumb_key)}" alt="" loading="lazy" data-play="${esc(c.id)}">
       <span class="score ${c.score>=85?"hi":""}">${c.score}</span>
       <input class="pick" type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select clip">
       <span class="len">${mmss(c.duration)}</span></div>
     <div class="body">
-      <textarea data-cap="${esc(c.id)}" aria-label="Caption">${esc(captions[c.id])}</textarea>
+      ${postBox(c)}
       ${c.reason?`<div class="why">${esc(c.reason)}</div>`:""}
       ${grades(c)}
       <div class="acts"><a class="ghost" href="${file(c.video_key,1)}">Download</a>
         <button class="ghost" data-drop="${esc(c.id)}">Delete</button>
-        <button class="ghost" data-copy="${esc(c.id)}">Copy caption</button></div>
+</div>
       ${posts.length?`<div class="posts">${posts.map((p)=>`<span class="${p.status==="posted"?"ok":p.status==="failed"?"bad":""}">${esc(NAMES[p.platform]||p.platform)} · ${esc(p.account_label)}: ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.status)}</a>`:esc(p.status)}${p.error?" · "+esc(p.error):""}</span>`).join("")}</div>`:""}
     </div></div>`;
 }
@@ -203,7 +214,10 @@ function renderDock(){
   $("#selcount").textContent=picked.size+(picked.size===1?" clip selected":" clips selected");
 }
 
-function render(){renderAccounts();renderJobs();renderDock();
+function renderUsage(){const u=data.usage;if(!u)return;const gb=(b)=>(b/1073741824).toFixed(1);
+  $("#usage").textContent=u.full?`You're done clipping for today (${gb(u.used)} of ${gb(u.limit)} GB). GoClip opens again ${u.reset_label}.`:`Today: ${gb(u.used)} of ${gb(u.limit)} GB used.`;
+  $("#usage").style.color=u.full?"var(--danger)":"";$("#go").disabled=Boolean(u.full);}
+function render(){renderAccounts();renderJobs();renderDock();renderUsage();
   const w=[];if(!data.ai)w.push("Workers AI is not bound yet.");if(!data.dispatch)w.push("GITHUB_DISPATCH_TOKEN is missing.");$("#setup").textContent=w.join(" ");}
 
 async function load(){
@@ -240,13 +254,13 @@ $("#go").onclick=async()=>{
     await api("/api/goclip/jobs",{method:"POST",body:JSON.stringify(body)});
     $("#link").value="";toast("Started. Clips show up here as they are cut.");load();
   }catch(e){toast(e.message);}
-  finally{btn.disabled=false;btn.textContent="Find clips";$("#bar").style.display="none";}
+  finally{btn.disabled=Boolean(data.usage&&data.usage.full);btn.textContent="Find clips";$("#bar").style.display="none";}
 };
 
 document.addEventListener("click",async(ev)=>{
   const t=ev.target;
   if(t.dataset.play){const c=data.clips.find((x)=>x.id===t.dataset.play);const v=document.createElement("video");v.src=file(c.video_key);v.controls=true;v.autoplay=true;v.playsInline=true;v.poster=t.src;t.replaceWith(v);return;}
-  if(t.dataset.copy){try{await navigator.clipboard.writeText(captions[t.dataset.copy]||"");toast("Caption copied");}catch(e){toast("Copy failed");}return;}
+  if(t.dataset.copytext!==undefined){try{await navigator.clipboard.writeText(t.dataset.copytext);toast("Copied");}catch(e){toast("Copy failed");}return;}
   if(t.dataset.all){const list=data.clips.filter((c)=>c.job_id===t.dataset.all&&true).sort((a,b)=>b.score-a.score);
     for(const c of list){const a=document.createElement("a");a.href=file(c.video_key,1);a.download="";document.body.appendChild(a);a.click();a.remove();await new Promise((r)=>setTimeout(r,900));}
     toast(list.length+" clips downloading");return;}
@@ -260,12 +274,11 @@ document.addEventListener("click",async(ev)=>{
     else if(t.dataset.drop){if(!confirm("Delete this clip? Its file is removed now."))return;await api(`/api/goclip/clips/${t.dataset.drop}/delete`,{method:"POST",body:"{}"});load();}
   }catch(e){toast(e.message);}
 });
-document.addEventListener("input",(ev)=>{if(ev.target.dataset.cap) captions[ev.target.dataset.cap]=ev.target.value;});
 $("#clear").onclick=()=>{picked.clear();render();};
 $("#post").onclick=async()=>{
   if(!targets.size) return toast("Pick at least one account");
   const ids=[...picked];
-  try{const r=await api("/api/goclip/post",{method:"POST",body:JSON.stringify({clip_ids:ids,account_ids:[...targets],captions:Object.fromEntries(ids.map((i)=>[i,captions[i]||""]))})});
+  try{const r=await api("/api/goclip/post",{method:"POST",body:JSON.stringify({clip_ids:ids,account_ids:[...targets]})});
     toast(r.queued+" posts queued");picked.clear();load();}catch(e){toast(e.message);}
 };
 $("#theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("golide-theme",n);}catch(e){}};

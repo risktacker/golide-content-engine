@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 
-def _youtube(cred: dict, video: Path, title: str, description: str) -> str:
+def _youtube(cred: dict, video: Path, title: str, description: str, tags: list[str] | None = None) -> str:
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
@@ -20,7 +20,10 @@ def _youtube(cred: dict, video: Path, title: str, description: str) -> str:
                         token_uri=cred.get("token_uri"), client_id=cred.get("client_id"),
                         client_secret=cred.get("client_secret"), scopes=cred.get("scopes") or None)
     yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
-    body = {"snippet": {"title": (title or "Clip")[:100], "description": description[:4900], "categoryId": "22"},
+    snippet = {"title": (title or "Clip")[:100], "description": description[:4900], "categoryId": "22"}
+    if tags:
+        snippet["tags"] = tags[:15]
+    body = {"snippet": snippet,
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False}}
     request = yt.videos().insert(part="snippet,status", body=body,
                                  media_body=MediaFileUpload(str(video), chunksize=-1, resumable=True))
@@ -64,7 +67,12 @@ def run(work: Path) -> None:
                 video = work / f"{pid}.mp4"
                 subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(video),
                                 store._presign("GET", post["video_key"], 3600)], check=True)
-                url = _youtube(cred, video, post.get("title") or caption.split("\n")[0], caption)
+                try:
+                    meta = json.loads(post.get("meta") or "{}")
+                except ValueError:
+                    meta = {}
+                url = _youtube(cred, video, meta.get("title") or post.get("title") or caption.split("\n")[0], caption,
+                               meta.get("tags") or [])
                 video.unlink(missing_ok=True)
                 result = {"status": "posted", "url": url}
             else:

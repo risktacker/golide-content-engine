@@ -30,7 +30,7 @@ jobs:
       - uses: denoland/setup-deno@v2   # yt-dlp reads YouTube's player with a JS runtime
         with: { deno-version: v2.x }
       - name: ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && ffmpeg -version | head -1
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji >/dev/null && ffmpeg -version | head -1
       - name: Faster-whisper model cache
         uses: actions/cache@v4
         with:

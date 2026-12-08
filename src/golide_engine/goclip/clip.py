@@ -20,6 +20,12 @@ ROOT = Path(__file__).resolve().parents[3]
 FACE_MODEL = ROOT / "assets" / "goclip" / "face_detection_yunet_2023mar.onnx"
 FONT_DIR = ROOT / "assets" / "fonts" / "captions"
 FONT_NAME = "Poppins ExtraBold"
+EMOJI_FONT = Path("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf")
+# Opus Clip's caption recipe: a word tracker (the spoken word lights up), an AI keyword highlighter in a second
+# colour, emoji on the strongest words (one at a time) and a pop as each caption appears. ASS colours are BGR.
+TRACKER = "&H00E6FF&"     # #FFE600 yellow: the word being spoken
+KEYWORD = "&H2AF82B&"     # #2BF82A green: the AI's keywords
+MIN_FREE_BYTES = 80 * 1024 * 1024  # stop cutting once today's storage allowance has less than this left
 
 OUT_W, OUT_H = 1080, 1920
 MIN_CLIP, MAX_CLIP = 30.0, 60.0
@@ -63,13 +69,13 @@ def clip_target(minutes: float) -> int:
 
 # ---------------------------------------------------------------- source
 
-def fetch_source(job: dict[str, Any], folder: Path, resolve_r2: Callable[[str], str]) -> Path:
+def fetch_source(job: dict[str, Any], folder: Path, resolve_r2: Callable[[str], str]) -> tuple[Path, dict]:
     folder.mkdir(parents=True, exist_ok=True)
     upload_key = str(job.get("upload_key") or "").strip()
     if upload_key:
         target = folder / ("source" + (Path(upload_key).suffix or ".mp4"))
         subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(target), resolve_r2(upload_key)], check=True)
-        return target
+        return target, {"title": str(job.get("title") or ""), "creator": ""}
     url = str(job.get("source_url") or "").strip()
     if not url:
         raise ValueError("the job has neither a link nor an upload")
@@ -88,11 +94,11 @@ def fetch_source(job: dict[str, Any], folder: Path, resolve_r2: Callable[[str], 
         jar.write_text(cookies + "\n", encoding="utf-8")
         opts["cookiefile"] = str(jar)
     with yt_dlp.YoutubeDL(opts) as ydl:
-        ydl.download([url])
+        info = ydl.extract_info(url, download=True) or {}
     got = sorted(p for p in folder.glob("source.*") if p.suffix != ".part")
     if not got:
         raise RuntimeError("the video did not download")
-    return got[0]
+    return got[0], {"title": str(info.get("title") or ""), "creator": str(info.get("uploader") or info.get("channel") or "")}
 
 
 def probe(path: Path) -> dict[str, float]:
@@ -285,14 +291,20 @@ def ass_time(t: float) -> str:
     return f"{int(h)}:{int(m):02d}:{s:05.2f}"
 
 
-def captions_ass(words: list[Word], offset: float, length: float, path: Path) -> None:
-    """Clean captions: 1-3 words at a time, white with a black outline, the spoken word in gold."""
+def _bare(text: str) -> str:
+    return re.sub(r"[^\w']", "", text).casefold()
+
+
+def captions_ass(words: list[Word], offset: float, length: float, path: Path, keywords: list[str] | None = None) -> None:
+    """Opus-style captions: 1-3 words at a time in heavy white capitals, the spoken word in yellow, the AI's keywords
+    in green, each caption popping in."""
+    keys = {_bare(k) for kw in (keywords or []) for k in str(kw).split() if len(_bare(k)) > 2}
     head = (
         "[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\n\n"
         "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
         "MarginL, MarginR, MarginV, Encoding\n"
-        f"Style: Cap,{FONT_NAME},96,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,8,2,2,70,70,560,1\n\n"
+        f"Style: Cap,{FONT_NAME},110,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,8,2,2,70,70,560,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
     inside = [Word(w.start - offset, w.end - offset, w.text) for w in words
@@ -301,7 +313,7 @@ def captions_ass(words: list[Word], offset: float, length: float, path: Path) ->
     for w in inside:
         g = groups[-1] if groups else None
         if (g and len(g) < 3 and w.start - g[-1].end < 0.5 and not re.search(r"[.!?,]$", g[-1].text)
-                and sum(len(x.text) for x in g) + len(w.text) <= 14):
+                and sum(len(x.text) for x in g) + len(w.text) <= 12):
             g.append(w)
         else:
             groups.append([w])
@@ -317,14 +329,79 @@ def captions_ass(words: list[Word], offset: float, length: float, path: Path) ->
             parts = []
             for xi, x in enumerate(g):
                 word = re.sub(r"[{}\\]", "", x.text).upper()
-                parts.append("{\\c&H4AC4E9&}" + word + "{\\c&HFFFFFF&}" if xi == wi else word)
-            events.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Cap,,0,0,0,,{' '.join(parts)}")
+                key = _bare(x.text) in keys
+                if xi == wi:
+                    parts.append("{\\c" + TRACKER + "}" + word + "{\\c&HFFFFFF&}")
+                elif key:
+                    parts.append("{\\c" + KEYWORD + "}" + word + "{\\c&HFFFFFF&}")
+                else:
+                    parts.append(word)
+            pop = "{\\fscx70\\fscy70\\t(0,90,\\fscx108\\fscy108)\\t(90,150,\\fscx100\\fscy100)}" if wi == 0 else ""
+            events.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Cap,,0,0,0,,{pop}{' '.join(parts)}")
     path.write_text(head + "\n".join(events) + "\n", encoding="utf-8")
 
 
-def render_clip(source: Path, info: dict[str, float], moment: Moment, words: list[Word], folder: Path,
-                index: int) -> tuple[Path, Path]:
+def emoji_cues(words: list[Word], offset: float, length: float, pairs: list[dict] | None) -> list[tuple[float, float, str]]:
+    """Opus-style emoji: at most one on screen, on the first time its word is spoken, held 1.2 s, never closer than
+    2.5 s to the last one."""
+    cues: list[tuple[float, float, str]] = []
+    wanted = [(_bare(str(p.get("word", ""))), str(p.get("emoji", "")).strip()) for p in (pairs or [])]
+    wanted = [(w, e) for w, e in wanted if w and e]
+    used: set[str] = set()
+    for w in words:
+        t = w.start - offset
+        if t < 0 or t > length - 0.5:
+            continue
+        for word, emoji in wanted:
+            if word in used or _bare(w.text) != word:
+                continue
+            if cues and t - cues[-1][0] < 2.5:
+                continue
+            cues.append((t, min(t + 1.2, length), emoji))
+            used.add(word)
+    return cues
+
+
+def emoji_image(emoji: str, size: int = 150):
+    """The emoji as a BGRA picture from Noto Color Emoji (OFL licence); None when the font has no picture for it."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+
+    if not EMOJI_FONT.exists():
+        return None
+    try:
+        font = ImageFont.truetype(str(EMOJI_FONT), 109)
+    except OSError:
+        return None
+    canvas = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+    ImageDraw.Draw(canvas).text((80, 80), emoji, font=font, embedded_color=True, anchor="mm")
+    box = canvas.getbbox()
+    if not box:
+        return None
+    img = canvas.crop(box)
+    img = img.resize((size, max(1, round(img.height * size / img.width))), Image.LANCZOS)
+    arr = np.array(img)
+    return arr[:, :, [2, 1, 0, 3]]
+
+
+def _paste(frame, art, cx: int, cy: int, scale: float) -> None:
     import cv2
+
+    if scale <= 0.05:
+        return
+    a = cv2.resize(art, (max(1, int(art.shape[1] * scale)), max(1, int(art.shape[0] * scale))))
+    y0, x0 = cy - a.shape[0] // 2, cx - a.shape[1] // 2
+    y1, x1 = y0 + a.shape[0], x0 + a.shape[1]
+    if y0 < 0 or x0 < 0 or y1 > frame.shape[0] or x1 > frame.shape[1]:
+        return
+    alpha = a[:, :, 3:4] / 255.0
+    frame[y0:y1, x0:x1] = (frame[y0:y1, x0:x1] * (1 - alpha) + a[:, :, :3] * alpha).astype(frame.dtype)
+
+
+def render_clip(source: Path, info: dict[str, float], moment: Moment, words: list[Word], folder: Path,
+                index: int, keywords: list[str] | None = None, emojis: list[dict] | None = None) -> tuple[Path, Path]:
+    import cv2
+    import numpy as np
 
     folder.mkdir(parents=True, exist_ok=True)
     length = moment.end - moment.start
@@ -336,44 +413,55 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     seg_info = probe(segment)
     w, h, fps = int(seg_info["width"]), int(seg_info["height"]), seg_info["fps"]
     ass = folder / f"cap{index}.ass"
-    captions_ass(words, moment.start, length, ass)
+    captions_ass(words, moment.start, length, ass, keywords)
+    cues = [(a, b, art) for a, b, e in emoji_cues(words, moment.start, length, emojis)
+            if (art := emoji_image(e)) is not None]
     out = folder / f"goclip-{index:02d}.mp4"
     sub = f"subtitles={ass.as_posix()}:fontsdir={FONT_DIR.as_posix()}"
     encode = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", f"{fps:.3f}",
               "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-map_metadata", "-1", str(out)]
 
-    if w / h <= 9 / 16 + 0.01:
-        # already vertical: fit and centre, nothing cropped
-        vf = (f"scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=decrease,pad={OUT_W}:{OUT_H}:(ow-iw)/2:(oh-ih)/2,"
-              f"setsar=1,{sub}")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(segment), "-vf", vf, *encode], check=True)
+    vertical = w / h <= 9 / 16 + 0.01
+    if vertical:  # already vertical: fit and centre, nothing cropped
+        sc = min(OUT_W / w, OUT_H / h)
+        fit_w, fit_h = int(w * sc) // 2 * 2, int(h * sc) // 2 * 2
     else:
         path = face_track(segment, seg_info)
         crop_w = int(round(h * 9 / 16)) // 2 * 2
-        every = 0.2
-        proc = subprocess.Popen(
-            ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OUT_W}x{OUT_H}",
-             "-r", f"{fps:.3f}", "-i", "-", "-i", str(segment), "-map", "0:v", "-map", "1:a?", "-vf", sub,
-             "-shortest", *encode], stdin=subprocess.PIPE)
-        cap = cv2.VideoCapture(str(segment))
-        n = 0
-        while True:
-            ok, frame = cap.read()
-            if not ok:
-                break
-            t = n / fps
+    every = 0.2
+    proc = subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OUT_W}x{OUT_H}",
+         "-r", f"{fps:.3f}", "-i", "-", "-i", str(segment), "-map", "0:v", "-map", "1:a?", "-vf", sub,
+         "-shortest", *encode], stdin=subprocess.PIPE)
+    cap = cv2.VideoCapture(str(segment))
+    n = 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        t = n / fps
+        if vertical:
+            canvas = np.zeros((OUT_H, OUT_W, 3), dtype=np.uint8)
+            y0, x0 = (OUT_H - fit_h) // 2, (OUT_W - fit_w) // 2
+            canvas[y0:y0 + fit_h, x0:x0 + fit_w] = cv2.resize(frame, (fit_w, fit_h), interpolation=cv2.INTER_CUBIC)
+        else:
             k = t / every
             lo = min(int(k), len(path) - 1)
             hi = min(lo + 1, len(path) - 1)
             centre = path[lo] + (path[hi] - path[lo]) * (k - int(k))
             x = int(round(min(max(centre - crop_w / 2, 0), w - crop_w)))
-            view = frame[:, x:x + crop_w]
-            proc.stdin.write(cv2.resize(view, (OUT_W, OUT_H), interpolation=cv2.INTER_CUBIC).tobytes())
-            n += 1
-        cap.release()
-        proc.stdin.close()
-        if proc.wait() != 0:
-            raise RuntimeError(f"clip {index} failed to encode")
+            canvas = cv2.resize(frame[:, x:x + crop_w], (OUT_W, OUT_H), interpolation=cv2.INTER_CUBIC)
+        for a, b, art in cues:  # the emoji pops in just above the captions
+            if a <= t < b:
+                age = t - a
+                scale = min(1.0, age / 0.12) * (1.12 if age < 0.2 else 1.0) * (min(1.0, (b - t) / 0.1))
+                _paste(canvas, art, OUT_W // 2, 1160, scale)
+        proc.stdin.write(canvas.tobytes())
+        n += 1
+    cap.release()
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise RuntimeError(f"clip {index} failed to encode")
     thumb = folder / f"goclip-{index:02d}.jpg"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.0", "-i", str(out), "-frames:v", "1",
                     "-vf", "scale=540:-2", "-q:v", "4", str(thumb)], check=True)
@@ -406,7 +494,9 @@ def run(job_id: str, work: Path) -> None:
     try:
         job = call("GET", f"/api/engine/goclip/job?id={job_id}")
         say("downloading")
-        source = fetch_source(job, work, lambda key: store._presign("GET", key, 6 * 3600))
+        if call("GET", "/api/engine/goclip/budget").get("remaining", 0) < MIN_FREE_BYTES:
+            raise RuntimeError("Daily storage limit reached. You're done clipping for today.")
+        source, origin = fetch_source(job, work, lambda key: store._presign("GET", key, 6 * 3600))
         info = probe(source)
         if info["duration"] > 4 * 3600:
             raise RuntimeError("the video is longer than 4 hours")
@@ -427,8 +517,20 @@ def run(job_id: str, work: Path) -> None:
             raise RuntimeError("no stand-alone 30-60 s moment was found in this video")
         say("cutting", f"{len(chosen)} clips")
         clips_dir = work / "clips"
+        made = 0
         for i, m in enumerate(chosen, 1):
-            video, thumb = render_clip(source, info, m, words, clips_dir, i)
+            budget = call("GET", "/api/engine/goclip/budget")
+            if budget.get("remaining", 0) < MIN_FREE_BYTES:
+                say("done", f"Daily storage limit reached: {made} of {len(chosen)} clips cut. "
+                            f"You're done clipping for today; GoClip opens again at {budget.get('reset_label', '')}.")
+                return
+            clip_text = " ".join(w.text for w in words if m.start <= w.start < m.end)
+            # title, description, hashtags, tags, caption keywords and emoji for this clip (Workers AI, free)
+            meta = call("POST", "/api/engine/goclip/meta", {"id": job_id, "transcript": clip_text,
+                                                            "source_title": origin.get("title", ""),
+                                                            "creator": origin.get("creator", "")})
+            video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"))
+            size = video.stat().st_size + thumb.stat().st_size
             key = f"temp/goclip/{job_id}/goclip-{i:02d}.mp4"
             tkey = f"temp/goclip/{job_id}/goclip-{i:02d}.jpg"
             for path, k, kind in ((video, key, "video/mp4"), (thumb, tkey, "image/jpeg")):
@@ -436,8 +538,9 @@ def run(job_id: str, work: Path) -> None:
                                 "--data-binary", f"@{path}", store._presign("PUT", k, 900)], check=True)
             call("POST", "/api/engine/goclip/clips", {"job_id": job_id, "clips": [{
                 "n": i, "start": m.start, "end": m.end, "duration": round(m.end - m.start, 2), "score": m.score,
-                "title": m.title, "hook": m.hook, "reason": m.reason, "grades": m.grades or {},
-                "video_key": key, "thumb_key": tkey}]})
+                "title": meta.get("title") or m.title, "hook": m.hook, "reason": m.reason, "grades": m.grades or {},
+                "meta": meta, "bytes": size, "video_key": key, "thumb_key": tkey}]})
+            made += 1
             video.unlink(missing_ok=True)
             say("cutting", f"{i} of {len(chosen)} clips ready")
         # an uploaded long video is not kept once its clips are cut (a YouTube link never reaches storage)
