@@ -1040,8 +1040,24 @@ class Composer:
                  f'const r = mount(document.getElementById("{sid}-cv"), {json.dumps(data["object"])}, '
                  f'Object.assign({json.dumps(opts)}, {{overlay: document.getElementById("{sid}-ov")}}));'
                  f'window.__g3d["{sid}"] = r; r(0, {yaw0}, 0);</script>')
+        # owner 2026-12-08: the laptop push-in: a laptop showing the real page ends with the camera diving into its
+        # screen, and the page itself fills the frame (a framed card, the source still named on it)
+        push = (str(data.get("object")) == "laptop" and opts.get("screen") and dur >= 3.0)
+        if push:
+            pw, ph = (1500, 900) if long else (940, 600)
+            inner += (f'<div id="{sid}-pg" style="position:absolute;left:{(self.w - pw) / 2:.0f}px;top:{self.cy - ph / 2:.0f}px;'
+                      f'width:{pw}px;height:{ph}px;border-radius:18px;overflow:hidden;opacity:0;border:2px solid rgba(232,194,104,.6);'
+                      f'box-shadow:0 30px 90px rgba(0,0,0,.7)"><img src="{self.asset(Path(data["screen"]))}" '
+                      f'style="width:100%;height:100%;object-fit:cover;object-position:top"></div>')
         self.scene(sid, t0, dur, inner)
         self.entrance(sid, t0, how)
+        if push:
+            p0 = t0 + dur - 1.1
+            self.tw(f'tl.to("#{sid}-cv,#{sid}-ov",{{scale:2.6,opacity:.0,duration:.75,ease:"power2.in",'
+                    f'transformOrigin:"50% 42%"}},{p0:.3f});')
+            self.tw(f'tl.fromTo("#{sid}-pg",{{scale:.38,opacity:0}},{{scale:1,opacity:1,duration:.6,ease:"power3.out"}},'
+                    f'{p0 + 0.3:.3f});')
+            self.cue("whoosh", p0)
         move = {"explode": 1.4, "assemble": 1.4, "rise": 1.8, "spin": 1.6}.get(move3d, 0.9)
         self.tw(f'(function(){{var o={{s:0}};tl.fromTo(o,{{s:0}},{{s:{dur:.3f},duration:{dur:.3f},ease:"none",onUpdate:function(){{'
                 f'var f=window.__g3d&&window.__g3d["{sid}"];if(!f)return;var m=Math.min(1,Math.max(0,(o.s-{at:.3f})/{move}));'
@@ -1321,6 +1337,31 @@ class Composer:
             self.tw(f'tl.fromTo("#{sid}-ok",{{scale:0,opacity:0}},{{scale:1,opacity:1,duration:.35,ease:"back.out(2.2)"}},{at[-1] + 0.3:.3f});')
             self.cue("pop", at[-1] + 0.3)
         self.drift(sid, t0, dur, 0.008)
+
+    def headline(self, t0, dur, data, how="cut"):
+        """Owner 2026-12-08 (the Outskill style): a big line said as it lands, word by word on his voice, the key word
+        in gold. Only on the few big lines (hook, a number reveal, the turn): at most 2 a long video, 1 a Short."""
+        sid = self._id("head")
+        words = [w for w in (data.get("words") or []) if str(w.get("text") or "").strip()][:8]
+        key = str(data.get("punch") or "").lower().strip(".,!?")
+        long = self.fmt == "long"
+        n = sum(len(str(w["text"])) for w in words) + len(words)
+        fs = max(70, min(150 if long else 120, int((1300 if long else 760) * 1.7 / max(8, n))))
+        spans = "".join(
+            f'<span id="{sid}-w{i}" style="display:inline-block;margin:0 .14em;opacity:0;'
+            f'color:{"#E8C268" if key and str(w["text"]).lower().strip(".,!?") == key else "#F4F1EA"}">{_e(str(w["text"]))}</span>'
+            for i, w in enumerate(words))
+        box = 1300 if long else 800
+        left = (70 + (self.w * 0.74 - box) / 2) if self.zone and long else (self.w - box) / 2
+        inner = (f'<div style="position:absolute;left:{left:.0f}px;top:{self.cy - fs * 1.4:.0f}px;width:{box}px;'
+                 f'text-align:center;font:900 {fs}px Poppins, Inter;line-height:1.08;letter-spacing:-.02em;'
+                 f'text-shadow:0 8px 30px rgba(0,0,0,.6)">{spans}</div>')
+        self.scene(sid, t0, dur, inner)
+        for i, w in enumerate(words):
+            at = t0 + max(0.0, min(dur - 0.3, float(w.get("t") or 0.12 * i)))
+            self.tw(f'tl.fromTo("#{sid}-w{i}",{{y:40,scale:.8,opacity:0}},{{y:0,scale:1,opacity:1,duration:.22,'
+                    f'ease:"back.out(2)"}},{at:.3f});')
+        self.drift(sid, t0, dur, 0.012)
 
     def keys_card(self, t0, dur, data, how="rise"):
         """Owner 2026-12-05 ("escape was shown as a door key"): the real keys on a keyboard, each pressed on the word

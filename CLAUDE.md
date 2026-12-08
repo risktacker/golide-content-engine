@@ -48,6 +48,11 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   he says it, Enter pressed on the word) or real keycaps (`keys_card`: Esc, ↑, Shift+Tab). The storyboard has the same
   two types (`command`, `keys`). A teaching block already there (prompt, real run, walkthrough, page) stays; nothing
   is removed from the engine, the other blocks just do not take those sentences.
+- Owner 2026-12-08: word-by-word headline (`compose.headline`, storyboard type `headline`): only the biggest lines,
+  at most 2 a long video and 1 a Short, the exception to "no words blocks". Laptop push-in: a laptop showing the real
+  page ends with the camera diving into the screen and the page filling the frame. 3D blocks use a free CC0 model of
+  the named thing when one exists (`compose.cc0_model`). Cuts never fade to an empty frame. The newspaper puppet only
+  on news lines (`stickman/scene.doc_for`).
 - Studio TV (owner 2026-11-25, long and Shorts): no decoration chart; it shows the real thing being said: a picture
   whose page names what the line names (never black/blank/texture, never twice unless it is the product, 3 at most),
   else the line's own words with the key word lit (`editor._screen_pictures`, `studio.back3d`).

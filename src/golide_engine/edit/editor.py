@@ -19,7 +19,7 @@ from typing import Any
 POSES = ["talk", "explain", "point", "point_up", "point_left", "shock", "think", "thumbs_up", "shrug", "wave"]
 # 2026-11-18 (owner: "draw what is being said, no text blocks except those 3"): no compare, steps, checklist,
 # timeline, flow or words scenes; text only as a quote, a prompt to copy or the key number (stat)
-TYPES = ["studio", "source", "terminal", "command", "keys", "metaphor", "object3d", "recipe", "puppets", "walkthrough", "photo", "stat",
+TYPES = ["studio", "source", "terminal", "command", "keys", "headline", "metaphor", "object3d", "recipe", "puppets", "walkthrough", "photo", "stat",
          "prompt", "quote", "logos", "icon", "chapter", "follow"]
 TEXT_CARDS = {"kinetic_title", "comparison", "steps", "checklist", "timeline", "flow"}
 
@@ -290,6 +290,9 @@ Scene types (fill only the fields the type uses; null or [] for the rest):
   lines joined by " | ", else null); label = the window (Terminal, PowerShell). Typed on screen as he says it. A beat
   naming two systems (Mac/Linux and Windows) shows both lines. FIRST CHOICE on every beat that names a command:
   never a metaphor, circuit board, layer stack, puppet or Goli with one word there.
+- headline (owner 2026-12-08): ONLY the video's biggest lines (the hook, a number reveal, the turn), at most 2 in a long
+  video and 1 in a Short: the line's own words pop in one by one as he says them; quote = the exact spoken words
+  (3-8), punch = the one key word (gold). Never for an ordinary line.
 - keys: the beat says to press keys (Escape, the up arrow, Enter, Ctrl+C, slash help): items = the keys as printed on
   a keyboard ("Esc", "↑", "Enter", "/help"), pressed on the words that say them. FIRST CHOICE for key beats: never a
   door key, gauge or padlock for a keyboard key.
@@ -976,6 +979,13 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
                 rows.append({"kind": "out", "text": o, "t": 0.25 + 0.2 * j})     # what it prints, after the last line
             out.append({"type": "terminal", "start": t0, "duration": dur, "_teach": True, "data": {
                 "title": s.get("label") or "Terminal", "rows": rows, "mark": None, "ok": False, "shown": True}})
+        elif kind == "headline" and s.get("quote") and sum(1 for o in out if o["type"] == "headline") < (2 if fmt == "long" else 1):
+            said = [w for l in lines for w in (getattr(l, "words", None) or []) if t0 - 0.01 <= float(w.start) < t1]
+            want = [x.lower().strip(".,!?\"'") for x in str(s["quote"]).split()][:8]
+            pick = [w for w in said if str(w.text).lower().strip(".,!?\"'") in want][:8] or said[:8]
+            out.append({"type": "headline", "start": t0, "duration": dur, "data": {
+                "words": [{"text": str(w.text).strip(), "t": round(float(w.start) - t0, 2)} for w in pick],
+                "punch": (s.get("punch") or "").lower().strip(".,!?")}})
         elif kind == "keys" and s.get("items"):
             keys = [str(x).strip() for x in s["items"] if str(x).strip()][:4]
             ats = _item_times(keys, lines, t0, t1)
