@@ -505,12 +505,37 @@ def run(job_id: str, work: Path) -> None:
         say("downloading")
         if call("GET", "/api/engine/goclip/budget").get("remaining", 0) < MIN_FREE_BYTES:
             raise RuntimeError("Daily storage limit reached. You're done clipping for today.")
-        source, origin = fetch_source(job, work, lambda key: store._presign("GET", key, 6 * 3600))
+        # a job's long video and words are kept (temp/goclip/cache/, the 72-hour sweep) so Run again never asks
+        # YouTube for the same video twice: repeated downloads are what gets a link refused
+        cache = f"temp/goclip/cache/{job_id}"
+        work.mkdir(parents=True, exist_ok=True)
+        cached_src, cached_meta = work / "source.mp4", work / "cache.json"
+        def _get(key: str, path: Path) -> bool:
+            return subprocess.run(["curl", "-sSfL", "-o", str(path), store._presign("GET", key, 3600)],
+                                  capture_output=True).returncode == 0
+        def _put(path: Path, key: str, kind: str) -> None:
+            subprocess.run(["curl", "-sSf", "--retry", "3", "-X", "PUT", "-H", f"Content-Type: {kind}",
+                            "--data-binary", f"@{path}", store._presign("PUT", key, 3600)], check=True)
+        if _get(f"{cache}/source.mp4", cached_src) and _get(f"{cache}/cache.json", cached_meta):
+            source = cached_src
+            saved = json.loads(cached_meta.read_text(encoding="utf-8"))
+            origin = saved.get("origin", {})
+            words = [Word(*w) for w in saved.get("words", [])]
+            print(json.dumps({"goclip": job_id, "cache": "video and words reused"}), flush=True)
+        else:
+            source, origin = fetch_source(job, work, lambda key: store._presign("GET", key, 6 * 3600))
+            words = []
         info = probe(source)
         if info["duration"] > 4 * 3600:
             raise RuntimeError("the video is longer than 4 hours")
-        say("transcribing", f"{int(info['duration'] // 60)} min of video")
-        words = transcribe(source, work)
+        if not words:
+            say("transcribing", f"{int(info['duration'] // 60)} min of video")
+            words = transcribe(source, work)
+            cached_meta.write_text(json.dumps({"origin": origin, "words": [[w.start, w.end, w.text] for w in words]}),
+                                   encoding="utf-8")
+            if source != cached_src:
+                _put(source, f"{cache}/source.mp4", "video/mp4")
+            _put(cached_meta, f"{cache}/cache.json", "application/json")
         lines = lines_from(words)
         say("finding moments")
         max_clips = clip_target(info["duration"] / 60)
@@ -563,6 +588,11 @@ def run(job_id: str, work: Path) -> None:
                 store.delete("r2://" + str(job["upload_key"]))
             except Exception as error:  # noqa: BLE001 - the 72-hour sweep still removes it
                 print(json.dumps({"goclip": job_id, "source_delete": str(error)[:200]}))
+        for key in (f"{cache}/source.mp4", f"{cache}/cache.json"):
+            try:
+                store.delete("r2://" + key)
+            except Exception:  # noqa: BLE001 - the 72-hour sweep still removes it
+                pass
         say("done", f"{len(chosen)} clips")
     except Exception as error:  # the job shows the reason in GoClip
         try:
