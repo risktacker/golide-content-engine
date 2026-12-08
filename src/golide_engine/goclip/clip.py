@@ -525,6 +525,10 @@ def run(job_id: str, work: Path) -> None:
         else:
             source, origin = fetch_source(job, work, lambda key: store._presign("GET", key, 6 * 3600))
             words = []
+            # saved the moment it lands, before anything else can fail
+            _put(source, f"{cache}/source.mp4", "video/mp4")
+            cached_meta.write_text(json.dumps({"origin": origin, "words": []}), encoding="utf-8")
+            _put(cached_meta, f"{cache}/cache.json", "application/json")
         info = probe(source)
         if info["duration"] > 4 * 3600:
             raise RuntimeError("the video is longer than 4 hours")
@@ -533,8 +537,6 @@ def run(job_id: str, work: Path) -> None:
             words = transcribe(source, work)
             cached_meta.write_text(json.dumps({"origin": origin, "words": [[w.start, w.end, w.text] for w in words]}),
                                    encoding="utf-8")
-            if source != cached_src:
-                _put(source, f"{cache}/source.mp4", "video/mp4")
             _put(cached_meta, f"{cache}/cache.json", "application/json")
         lines = lines_from(words)
         say("finding moments")
