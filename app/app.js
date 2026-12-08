@@ -1563,3 +1563,27 @@ boot().finally(() => {
 // New mail shows on the Inbox button without reloading Studio.
 setInterval(() => { if (!document.hidden) refreshInboxBadge(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshInboxBadge(); });
+
+// 2026-12-08 (owner): phone menu drawer like golidee.com, and the signed-in account line ("Admin · Esiah").
+(function studioMenu(){
+  const shell = document.querySelector(".shell"), toggle = document.getElementById("menu-toggle"), scrim = document.getElementById("menu-scrim");
+  if (!shell || !toggle || !scrim) return;
+  const set = (open) => {
+    shell.classList.toggle("menu-open", open);
+    scrim.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.body.style.overflow = open ? "hidden" : "";
+  };
+  toggle.addEventListener("click", () => set(!shell.classList.contains("menu-open")));
+  scrim.addEventListener("click", () => set(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+  document.querySelectorAll("#studio-menu .nav, #studio-menu a").forEach((el) => el.addEventListener("click", () => set(false)));
+  fetch("/api/me", {credentials:"same-origin", cache:"no-store"}).then((r) => r.ok ? r.json() : null).then((u) => {
+    const el = document.getElementById("account-identity");
+    if (!u || !el) return;
+    const first = (u.displayName || "").split(/\s+/)[0] || u.email;
+    el.textContent = (u.isAdmin ? "Admin" : "Account") + " · " + first;
+    el.title = u.displayName || u.email;
+  }).catch(() => {});
+})();

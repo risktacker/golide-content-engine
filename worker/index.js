@@ -1605,6 +1605,8 @@ export default {
       if(url.pathname.startsWith("/api/")) return err("admin authentication required",401);
       return Response.redirect("https://golidee.com/login?returnTo=%2Fstudio",302);
     }
+    // 2026-12-08 (owner): the account line in Studio's menu, like golidee.com's ("Admin · Esiah  Sign out")
+    if(url.pathname==="/api/me") return json({displayName:safeText(user.displayName),email:safeText(user.email),isAdmin:Boolean(user.isAdmin)});
     if(url.pathname.startsWith("/api/")) return handleApi(request,env,url);
     if(!env.ASSETS) return new Response("GOLIDE Studio assets binding is unavailable",{status:503});
     return env.ASSETS.fetch(request);
