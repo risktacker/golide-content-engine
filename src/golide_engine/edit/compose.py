@@ -12,6 +12,7 @@ kinetic_title, chapter_card, follow_cta.
 from __future__ import annotations
 
 import html
+import os
 import re
 import json
 import shutil
@@ -160,6 +161,46 @@ def thing_color(*texts: str) -> str:
     return "#E8C268"
 
 
+CC0_LIB = Path(os.environ.get("GOLIDE_CC0_LIB", str(Path.home() / ".cache" / "golide-cc0")))
+GLASS_DEVICES = ("laptop", "phone", "server", "chip", "battery")
+_CC0_INDEX: list | None = None
+
+
+def cc0_model(name: str) -> tuple[str, Path] | None:
+    """Owner 2026-12-08 (real objects, not boxes): a free CC0 model of the thing the line names (Poly Haven's
+    catalogue; Kenney kits already on this machine), found by its own noun. Returns (id, folder with the model) or
+    None. Needs the network the first time; a miss or no network means the object keeps its own parts."""
+    global _CC0_INDEX
+    from ..shorts3d import things
+    thing = {"name": str(name or ""), "search": str(name or "")}
+    if not things.head(thing["name"]):
+        return None
+    try:
+        if _CC0_INDEX is None:
+            CC0_LIB.mkdir(parents=True, exist_ok=True)
+            idx = []
+            try:
+                idx += things._polyhaven_index(CC0_LIB)
+            except Exception as e:                       # noqa: BLE001 - no network: parts as before
+                print(f"cc0: Poly Haven unavailable ({e})")
+            for kit in sorted((CC0_LIB / "kenney").glob("*")) if (CC0_LIB / "kenney").exists() else []:
+                idx += [{"lib": "kenney", "id": f"{kit.name}/{g.name}", "path": str(g), "words": sorted(set(things.words(g.stem)))}
+                        for g in sorted(kit.glob("*.glb"))]
+            _CC0_INDEX = idx
+        entry = things.best(thing, _CC0_INDEX)
+        if not entry:
+            return None
+        dest = CC0_LIB / "ready" / re.sub(r"[^a-z0-9_-]+", "-", entry["id"].lower())
+        if not any(dest.glob("*.gl*")):
+            dest.mkdir(parents=True, exist_ok=True)
+            rel = things._fetch(entry, CC0_LIB, dest)          # copies the model (and its textures) into dest
+            print(f"cc0: {name!r} -> {entry['lib']} {entry['id']} ({rel})")
+        return dest.name, dest
+    except Exception as e:                                   # noqa: BLE001 - the object keeps its own parts
+        print(f"cc0: {name!r} failed ({e})")
+        return None
+
+
 def hero_for(data: dict) -> str:
     """The hero model for a 3D object scene, by the object's name (then its label), or '' for the glass objects."""
     if not HERO_DIR.exists():
@@ -292,14 +333,16 @@ class Composer:
                     f'{{clipPath:"inset(0 0% 0 0)",duration:.45,ease:"power2.inOut"}},{t0:.3f});')
             self.cue("whoosh", t0)
         elif how == "rise":
-            self.tw(f'tl.fromTo("{sel}",{{y:90,scale:.94,opacity:0}},'
-                    f'{{y:0,scale:1,opacity:1,duration:.7,ease:"back.out(1.4)"}},{t0:.3f});')
+            # owner 2026-12-08 (half-second black frames between blocks): a scene comes in already visible, from
+            # 0.45 opacity, so the cut never shows an empty stage
+            self.tw(f'tl.fromTo("{sel}",{{y:90,scale:.94,opacity:.45}},'
+                    f'{{y:0,scale:1,opacity:1,duration:.6,ease:"back.out(1.4)"}},{t0:.3f});')
         elif how == "push":
             # 2026-11-13 (owner, point 6): the same thought goes on: the last shot slides away as this one pushes in
             # 2026-11-13 (owner: "smooth"): a short glide with a fade, never a slam against the frame edge
-            self.tw(f'tl.fromTo("{sel}",{{x:{self.w * 0.12:.0f},opacity:0,filter:"blur(4px)"}},'
-                    f'{{x:0,opacity:1,filter:"blur(0px)",duration:.5,ease:"power2.out"}},{t0:.3f});')
-            self._exit(t0, f'{{x:{-self.w * 0.10:.0f},opacity:0,filter:"blur(4px)",duration:.3,ease:"power1.in"}}')
+            self.tw(f'tl.fromTo("{sel}",{{x:{self.w * 0.12:.0f},opacity:.5,filter:"blur(4px)"}},'
+                    f'{{x:0,opacity:1,filter:"blur(0px)",duration:.45,ease:"power2.out"}},{t0:.3f});')
+            self._exit(t0, f'{{x:{-self.w * 0.10:.0f},opacity:.6,filter:"blur(4px)",duration:.3,ease:"power1.in"}}')
             self.cue("whoosh", t0 - 0.1)
         elif how == "zoom":
             # going deeper into the same thing: the camera flies into the last shot and lands in this one
@@ -803,7 +846,7 @@ class Composer:
                  f'<div id="{sid}-col" style="position:absolute;left:{cx}px;width:{cw}px;top:{cy:.0f}px;transform:translateY(-50%)">'
                  f'{head}{rows}</div>')
         self.scene(sid, t0, dur, inner)
-        self.tw(f'tl.fromTo("#{sid}-f",{{x:-80,opacity:0}},{{x:0,opacity:1,duration:.5,ease:"power3.out"}},{t0:.3f});')
+        self.tw(f'tl.fromTo("#{sid}-f",{{x:-80,opacity:.4}},{{x:0,opacity:1,duration:.5,ease:"power3.out"}},{t0:.3f});')
         self.cue("whoosh", t0)
         travel = max(0.0, min(img_h - ph, ph * 0.6))
         if travel > 10:
@@ -903,7 +946,7 @@ class Composer:
             inner += (f'<div class="chip" id="{sid}-h" style="position:absolute;left:{fx}px;top:{fy - 64:.0f}px;'
                       f'font-size:28px">{_e(data["heading"])}</div>')
         self.scene(sid, t0, dur, inner)
-        self.tw(f'tl.fromTo("#{sid}-f",{{scale:.7,y:60,opacity:0}},{{scale:1,y:0,opacity:1,duration:.55,ease:"back.out(1.3)"}},{t0:.3f});')
+        self.tw(f'tl.fromTo("#{sid}-f",{{scale:.7,y:60,opacity:.4}},{{scale:1,y:0,opacity:1,duration:.55,ease:"back.out(1.3)"}},{t0:.3f});')
         self.cue("whoosh", t0)
         self.tweens.extend(tw)
 
@@ -925,7 +968,7 @@ class Composer:
         long = self.fmt == "long"
         cw, ch = (1500, 940) if long else (1000, 1100)
         at = float(data.get("at", 1.0))
-        name = hero_for(data)
+        name = data.get("_model") or hero_for(data)
         said = [c for c in (data.get("colors") or []) if re.fullmatch(r"#[0-9A-Fa-f]{6}", str(c))]
         opts = {"at": at, "move": str(data.get("move") or "own"), "lead": data.get("lead") or "", "base": "./hero",
                 "color": data.get("color") or (said[0] if said else "") or thing_color(data.get("label"), data.get("lead"), json.dumps(data.get("object")),
@@ -955,6 +998,18 @@ class Composer:
         Rendered by three.js in the video itself (assets/edit/g3d/glass3d.js)."""
         if hero_for(data):          # owner 2026-11-26: a real Blender model when we have one for the thing
             return self.hero3d(t0, dur, data, how)
+        obj = data.get("object")
+        oname = (obj if isinstance(obj, str) else (obj or {}).get("name", "") if isinstance(obj, dict) else "") or ""
+        if oname and not any(d in str(oname).lower() for d in GLASS_DEVICES) and not data.get("screen"):
+            got = cc0_model(oname)   # owner 2026-12-08: a real free model of the named thing before a box of parts
+            if got:
+                key, folder = got
+                f = next((x for x in sorted(folder.rglob("*")) if x.suffix in (".glb", ".gltf")), None)
+                if f:
+                    self.cc0 = getattr(self, "cc0", {})
+                    self.cc0[key] = folder
+                    return self.hero3d(t0, dur, dict(data, _model=f"cc0/{key}/{f.relative_to(folder).as_posix()}",
+                                                     lead=data.get("lead") or data.get("label") or str(oname)), how)
         sid = self._id("g3d")
         self.uses_three = True
         long = self.fmt == "long"
@@ -1018,8 +1073,8 @@ class Composer:
         self.parts.append(f'<video id="{vid}" class="clip" src="{name}" muted playsinline data-start="{t0:.3f}" '
                           f'data-duration="{dur:.3f}" data-volume="0" style="position:absolute;left:{x:.0f}px;top:{y:.0f}px;'
                           f'width:{w:.0f}px;height:{h:.0f}px;object-fit:cover;border-radius:14px"></video>')
-        self.tw(f'tl.fromTo("#{vid}",{{opacity:0,scale:.94}},{{opacity:1,scale:1,duration:.45,ease:"power3.out"}},{t0:.3f});')
-        self.tw(f'tl.to("#{vid}",{{opacity:0,duration:.2,ease:"none"}},{t0 + dur - 0.2:.3f});')
+        # owner 2026-12-08: no fade to black at either end of a clip (it left an empty black frame between blocks)
+        self.tw(f'tl.fromTo("#{vid}",{{opacity:.5,scale:.94}},{{opacity:1,scale:1,duration:.3,ease:"power3.out"}},{t0:.3f});')
         self.cue("whoosh", t0)
         sounds = {"part": "shimmer", "flow": "whoosh"}     # no impact: that is for a big number only (Shorts rule)
         for e in data.get("events") or []:
@@ -1233,7 +1288,7 @@ class Composer:
                                   f'Poppins;display:grid;place-items:center;box-shadow:0 7px 0 #8a8578;opacity:0">'
                                   f'Enter ⏎</div></div>')
         self.scene(sid, t0, dur, inner)
-        self.tw(f'tl.fromTo("#{sid}-f",{{y:50,scale:.92,opacity:0}},{{y:0,scale:1,opacity:1,duration:.45,ease:"power3.out"}},{t0:.3f});')
+        self.tw(f'tl.fromTo("#{sid}-f",{{y:50,scale:.92,opacity:.4}},{{y:0,scale:1,opacity:1,duration:.45,ease:"power3.out"}},{t0:.3f});')
         self.cue("whoosh", t0)
         for i, r in enumerate(rows):
             self.tw(f'tl.set("#{sid}-r{i}",{{opacity:1}},{at[i]:.3f});')
@@ -2230,6 +2285,8 @@ class Composer:
             shutil.copy(ASSETS / "g3d" / "metaphor3d.js", out / "three" / "g3d" / "metaphor3d.js")
             shutil.copy(ASSETS / "g3d" / "goli_live.js", out / "three" / "g3d" / "goli_live.js")
             shutil.copytree(HERO_DIR, out / "hero", dirs_exist_ok=True)
+            for key, folder in getattr(self, "cc0", {}).items():     # the free CC0 models this video uses
+                shutil.copytree(folder, out / "hero" / "cc0" / key, dirs_exist_ok=True)
         if getattr(self, "uses_live", False):      # the living studio: its players and the built room and Goli
             for f in ("goli_live.js", "studio_live.js"):
                 shutil.copy(ASSETS / "g3d" / f, out / "three" / "g3d" / f)

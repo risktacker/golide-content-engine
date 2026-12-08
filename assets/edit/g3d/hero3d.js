@@ -61,7 +61,9 @@ export async function mount(canvas, name, opts = {}) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: 0.35 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
-  const gltf = await new GLTFLoader().loadAsync(`${opts.base || './hero'}/${name}.glb`);
+  // a free CC0 model comes as its own path (cc0/<id>/<file>.gltf or .glb); our heroes by name
+  const file = /\.(glb|gltf)$/.test(name) ? name : `${name}.glb`;
+  const gltf = await new GLTFLoader().loadAsync(`${opts.base || './hero'}/${file}`);
   const turn = new THREE.Group(); scene.add(turn);
   const model = gltf.scene; turn.add(model);
   const accent = new THREE.Color(opts.color || '#E8C268');
@@ -90,7 +92,8 @@ export async function mount(canvas, name, opts = {}) {
 
   // callouts (same look as glass3d.js): a line from the part to a label beside the object
   const overlay = opts.overlay || null, ns = 'http://www.w3.org/2000/svg';
-  const want = (opts.callouts && opts.callouts.length ? opts.callouts.map((c) => ({ key: c.key || info.show[c.part] || info.show[0], text: c.text }))
+  if (!HERO[name] && opts.lead) parts.__all = [model];   // a CC0 model: one gold label on the thing itself
+  const want = (!HERO[name] && opts.lead) ? [{ key: '__all', k: 0, text: opts.lead }] : (opts.callouts && opts.callouts.length ? opts.callouts.map((c) => ({ key: c.key || info.show[c.part] || info.show[0], text: c.text }))
     : info.show.map((k) => ({ key: k }))).filter((c) => parts[c.key]).slice(0, 3)
     .map((c, k) => ({ ...c, k, text: (k === 0 && opts.lead) || c.text || info.parts[c.key] || c.key }));
   const els = overlay ? want.map((c) => {
