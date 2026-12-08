@@ -340,11 +340,23 @@ function cleanMeta(raw, transcript) {
   };
 }
 
-async function aiJson(env, system, user, maxTokens) {
+// Workers AI JSON mode needs the shape spelled out as a JSON Schema (owner 2026-12-09: with a bare "json_object"
+// the model answered {"moments": []} on every video).
+const MOMENTS_SCHEMA = {type:"object", properties:{moments:{type:"array", minItems:1, items:{type:"object", properties:{
+  start:{type:"number"}, end:{type:"number"}, hook:{type:"number"}, flow:{type:"number"}, value:{type:"number"},
+  trend:{type:"number"}, title:{type:"string"}, hook_line:{type:"string"}, reason:{type:"string"}},
+  required:["start","end","hook","flow","value","trend","title"]}}}, required:["moments"]};
+const META_SCHEMA = {type:"object", properties:{title:{type:"string"}, description:{type:"string"},
+  hashtags:{type:"array", items:{type:"string"}}, tags:{type:"array", items:{type:"string"}},
+  keywords:{type:"array", items:{type:"string"}},
+  emojis:{type:"array", items:{type:"object", properties:{word:{type:"string"}, emoji:{type:"string"}}, required:["word","emoji"]}}},
+  required:["title","description","hashtags","tags","keywords","emojis"]};
+
+async function aiJson(env, system, user, maxTokens, schema) {
   if (!env.AI) throw new Error("Workers AI is not bound to Studio (wrangler.jsonc \"ai\")");
   const answer = await env.AI.run(MOMENT_MODEL, {
     messages:[{role:"system", content:system}, {role:"user", content:user}],
-    max_tokens:maxTokens, temperature:0.4, response_format:{type:"json_object"},
+    max_tokens:maxTokens, temperature:0.4, response_format:{type:"json_schema", json_schema:schema},
   });
   const raw = answer?.response;
   if (raw && typeof raw === "object") return raw;
@@ -378,7 +390,7 @@ best first, no overlaps. Never return an empty list: when nothing is perfect, re
 the score say how good they are.`;
 
 async function findMoments(env, transcript, want) {
-  return aiJson(env, MOMENT_PROMPT.replace("WANT", String(want)), transcript.slice(0, 60000), 2500);
+  return aiJson(env, MOMENT_PROMPT.replace("WANT", String(want)), transcript.slice(0, 60000), 2500, MOMENTS_SCHEMA);
 }
 
 export async function handleGoclipMachine(request, env, url) {
@@ -399,7 +411,7 @@ export async function handleGoclipMachine(request, env, url) {
     const body = await request.json();
     const transcript = text(body.transcript).slice(0, 6000);
     const user = `Source video: ${text(body.source_title) || "unknown"}\nCreator: ${text(body.creator) || "unknown"}\n\nClip transcript:\n${transcript}`;
-    try { return json(cleanMeta(await aiJson(env, META_PROMPT, user, 700), transcript)); }
+    try { return json(cleanMeta(await aiJson(env, META_PROMPT, user, 700, META_SCHEMA), transcript)); }
     catch (e) { return fail(e?.message || String(e), 502); }
   }
   if (path === "/api/engine/goclip/moments" && method === "POST") {
