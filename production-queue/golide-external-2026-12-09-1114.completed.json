@@ -1,0 +1,81 @@
+{
+  "id": "golide-external-2026-12-09-1114",
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  },
+  "studio_managed": true,
+  "format": "short",
+  "video_style": "goli",
+  "purpose": "external-video",
+  "title": "Turn Your Laptop Into Your Own Jarvis",
+  "brief": "A video built from the owner's own script and recording.",
+  "external": {
+    "title": "Turn Your Laptop Into Your Own Jarvis",
+    "script": "What if your laptop could talk back like Jarvis? A free GitHub repo does exactly that, and here's how you set it up. First, copy the GitHub repo link and paste it into Claude Code. Tell Claude to set it up on your computer, and it handles the boring part itself. It grabs the repo, installs what it needs and gets everything running. Then ask Claude to show you how to start it and say hello. If anything breaks along the way, copy the error, paste it back to Claude, and tell it to fix it. Next, grab a voice key from ElevenLabs, pick a voice you actually like, and tell Claude to plug it in. Now your agent can talk to you. And this is where it gets interesting. Connect it to things you already use, your calendar, inbox, dashboards and files. So instead of opening 40 emails every morning, it tells you what's important, what's pending, and what you still haven't replied to. And because the project is open source, you run it and change it yourself instead of being locked into one app. Follow for more. Free 3D blocks on golidee.com.",
+    "link": "",
+    "reference_ref": "",
+    "reference_link": "https://youtu.be/NX9T7PnAhpI"
+  },
+  "owner_voice_media_ref": "r2://temp/2026/12/09/c12144c3351a48c89f9dc27edde92913-9.12.26.mp3",
+  "owner_voice_required": true,
+  "budget_class": "scheduled",
+  "generate_at": "2026-12-09T09:14:06.853Z",
+  "max_cost_usd": 6,
+  "production_authorized": true,
+  "output_destination": "render-and-upload",
+  "concept": {
+    "family": "owner-video",
+    "promise": "The owner's own script, illustrated",
+    "scores": {
+      "scroll_stop": 9,
+      "visual_payoff": 9,
+      "curiosity_gap": 9,
+      "retention_design": 9,
+      "broad_relevance": 8,
+      "evidence_strength": 8,
+      "novelty": 8,
+      "replay_or_loop": 8,
+      "revenue_fit": 6
+    }
+  },
+  "platform_demand": {
+    "verdict": "pass",
+    "reason": "owner-started external video"
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video"
+  },
+  "music": {
+    "mood": "curious-tension"
+  },
+  "avatar_reference_images": [],
+  "release": {
+    "approved": true,
+    "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+    "scheduled_at": "2026-12-09T09:14:06Z"
+  },
+  "platforms": [
+    "youtube",
+    "instagram"
+  ],
+  "_studio_job_id": "golide-external-2026-12-09-1114"
+}

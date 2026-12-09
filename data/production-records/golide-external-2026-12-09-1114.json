@@ -1,0 +1,288 @@
+{
+  "production_id": "golide-external-2026-12-09-1114",
+  "youtube_video_id": "qAB0Yccf_oE",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "qAB0Yccf_oE",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-09T10:02:47.116991+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "Turn Your Laptop Into Your Own Jarvis",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-09T09:14:06Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "What if your laptop could talk back like Jarvis?\nA free GitHub repo does exactly that, and here's how you set it up.\nFirst, copy the GitHub repo link and paste it into Claude Code.\nTell Claude to set it up on your computer,\nand it handles the boring part itself.\nIt grabs the repo, installs what it needs and gets everything running.\nThen ask Claude to show you how to start it and say hello.\nIf anything breaks along the way, copy the error, paste it back to Claude,\nand tell it to fix it.\nNext, grab a voice key from ElevenLabs, pick a voice you actually like,\nand tell Claude to plug it in.\nNow your agent can talk to you.\nAnd this is where it gets interesting.\nConnect it to things you already use, your calendar, inbox, dashboards and files.\nSo instead of opening 40 emails every morning, it tells you what's important,\nwhat's pending, and what you still haven't replied to.\nAnd because the project is open source,\nyou run it and change it yourself instead of being locked into one app.\nFollow for more.\nFree 3D blocks on golidee.com.\n",
+  "research": {
+    "summary": "Video built from the owner's own script and recording.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ]
+  },
+  "metadata": {
+    "title": "Turn Your Laptop Into Your Own Jarvis",
+    "description": "Build a free Jarvis AI assistant with GitHub, Claude Code, and ElevenLabs—and make your laptop talk back.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\n#ClaudeCode #JarvisAI #AIAssistant #VoiceAssistant #GitHub #ElevenLabs #OpenSourceAI",
+    "tags": [
+      "claude code",
+      "jarvis ai",
+      "ai assistant",
+      "voice assistant",
+      "github ai projects",
+      "claude code tutorial",
+      "open source ai",
+      "elevenlabs",
+      "personal ai assistant",
+      "ai assistant for pc",
+      "build jarvis",
+      "jarvis voice assistant",
+      "ai automation",
+      "claude code projects",
+      "open source jarvis",
+      "free ai assistant",
+      "talking computer",
+      "ai productivity",
+      "desktop ai assistant",
+      "claude ai",
+      "github ai",
+      "voice ai",
+      "ai tools",
+      "computer assistant",
+      "iron man jarvis",
+      "AI news"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "claude code",
+      "jarvis ai",
+      "ai assistant",
+      "voice assistant",
+      "github ai projects",
+      "claude code tutorial",
+      "open source ai",
+      "elevenlabs",
+      "personal ai assistant",
+      "ai assistant for pc",
+      "build jarvis",
+      "jarvis voice assistant",
+      "ai automation",
+      "claude code projects",
+      "open source jarvis"
+    ],
+    "hashtags": [
+      "#ClaudeCode",
+      "#JarvisAI",
+      "#AIAssistant",
+      "#VoiceAssistant",
+      "#GitHub",
+      "#ElevenLabs",
+      "#OpenSourceAI"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "Build a free Jarvis AI assistant with GitHub, Claude Code, and ElevenLabs—and make your laptop talk back.",
+    "link": ""
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.78,
+      "true_peak_dbtp": -1.69,
+      "loudness_range": 1.8
+    },
+    "editorial": {
+      "beats": 32,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-09T10:02:39.625159+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "look3d": "glass",
+    "kit": "royal"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-09-1114",
+    "created_at": "2026-12-09T10:02:41.116845+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-09T09:14:06Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "d68eb343794122e9f4cad473960406f7c0b9e06101081cf0b896cd439da73918",
+        "bytes": 15254322
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "6d56f68ea8ea405560124b2dc9a998f45c72440427a238ece403566884c7cbdd",
+        "bytes": 108523
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "7fca632e0c0aaba557469bbfaa48f0d310d69704015634b27bb8ef65ed318638",
+        "bytes": 1845
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "ec6ba669ea606aa259bba0e60f3651dbd5d39a3c4668ab1b213e809bc2ef7a2a",
+        "bytes": 1968
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "79301bda7da416f4a2e580fcc615eff7385f88e54249d32f489c9fd05dc0d315",
+        "bytes": 834
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "bc5481e875c6a8a7366c603e0c512baa58fed7f0d285ecdd8480b252a5ec1797",
+        "bytes": 548
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "3922d966df7614800c8c1e0248e17a72cf83494199bf05ceaf6de1af3062e8b5",
+        "bytes": 374
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "4072007bfe33dfee94baf43bd31dbec43b0e9a3eacb4d6f32643a90f5d832047",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 12300.0,
+      "cached_input_units": 0.0,
+      "output_units": 8186.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.012283,
+      "created_at": "2026-12-09T09:20:22.707733+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 16028.0,
+      "cached_input_units": 0.0,
+      "output_units": 2148.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005783,
+      "created_at": "2026-12-09T09:20:58.799414+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 15767.0,
+      "cached_input_units": 9793.0,
+      "output_units": 1526.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003222,
+      "created_at": "2026-12-09T09:21:20.019435+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 15748.0,
+      "cached_input_units": 9793.0,
+      "output_units": 989.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002574,
+      "created_at": "2026-12-09T09:21:33.656603+00:00"
+    },
+    {
+      "stage": "edit-repair-3",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 15851.0,
+      "cached_input_units": 9793.0,
+      "output_units": 802.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00237,
+      "created_at": "2026-12-09T09:26:01.957271+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 9335.0,
+      "cached_input_units": 0.0,
+      "output_units": 848.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002885,
+      "created_at": "2026-12-09T10:02:30.900606+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-09T10:02:47.120304+00:00"
+}

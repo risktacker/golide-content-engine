@@ -65,3 +65,5 @@ opusplan  # seen in your recording and the research sources
 resends  # seen in your recording and the research sources
 quickstart  # seen in your recording
 youtu  # seen in the research sources
+inbox  # seen in your recording
+repo  # seen in your recording
