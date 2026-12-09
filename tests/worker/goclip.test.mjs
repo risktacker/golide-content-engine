@@ -160,3 +160,9 @@ test("Post text names the creator of the pasted video: credit line with the link
     assert.match(post.caption, /#TomBilyeu/);
   }
 });
+
+test("Published YouTube clips are listed with the credited description for the credit update", async () => {
+  const list = (await call(handleGoclipMachine, "GET", "/api/engine/goclip/credit/list")).body.posts;
+  assert.ok(list.length >= 1);
+  assert.ok(list.every((p) => /Credit: Tom Bilyeu/.test(p.description) && p.tags[0] === "Tom Bilyeu" && p.url));
+});

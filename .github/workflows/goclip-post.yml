@@ -3,6 +3,11 @@ name: GoClip - post clips
 # 2026-12-08 (owner): clips marked in GoClip go to the accounts he picked (YouTube, Instagram, LinkedIn).
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "post = queued posts; credit = add the creator credit to published YouTube clips"
+        required: false
+        default: "post"
 
 permissions:
   contents: read
@@ -29,4 +34,4 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
-        run: python -m golide_engine.goclip.publish "$RUNNER_TEMP/goclip-post"
+        run: python -m golide_engine.goclip.publish "$RUNNER_TEMP/goclip-post" "${{ inputs.mode || 'post' }}"

@@ -33,7 +33,43 @@ def _youtube(cred: dict, video: Path, title: str, description: str, tags: list[s
     return f"https://youtube.com/shorts/{response['id']}"
 
 
-def run(work: Path) -> None:
+def _youtube_client(cred: dict):
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+
+    creds = Credentials(token=cred["access_token"], refresh_token=cred.get("refresh_token"),
+                        token_uri=cred.get("token_uri"), client_id=cred.get("client_id"),
+                        client_secret=cred.get("client_secret"), scopes=cred.get("scopes") or None)
+    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+
+def credit_published(call) -> int:
+    """Adds the creator credit to YouTube clips already published (owner 2026-12-09). Keeps each video's title and
+    category; replaces the description with the credited post text and puts the creator first in the tags."""
+    failed = 0
+    for post in call("GET", "/api/engine/goclip/credit/list").get("posts", []):
+        video_id = post["url"].rstrip("/").split("/")[-1].split("?")[0]
+        try:
+            yt = _youtube_client(call("GET", f"/api/engine/goclip/credentials?account={post['account_id']}"))
+            items = yt.videos().list(part="snippet", id=video_id).execute().get("items", [])
+            if not items:
+                raise RuntimeError("video not found on the channel")
+            snippet = items[0]["snippet"]
+            if "Credit:" in (snippet.get("description") or ""):
+                print(json.dumps({"goclip_credit": video_id, "status": "already credited"}), flush=True)
+                continue
+            body = {"id": video_id, "snippet": {"title": snippet["title"], "categoryId": snippet.get("categoryId", "22"),
+                                                "description": post["description"][:4900],
+                                                "tags": (post.get("tags") or snippet.get("tags") or [])[:15]}}
+            yt.videos().update(part="snippet", body=body).execute()
+            print(json.dumps({"goclip_credit": video_id, "status": "updated"}), flush=True)
+        except Exception as error:  # noqa: BLE001 - one video never stops the others
+            failed += 1
+            print(json.dumps({"goclip_credit": video_id, "status": "failed", "error": str(error)[:300]}), flush=True)
+    return failed
+
+
+def run(work: Path, mode: str = "post") -> None:
     from ..providers.base import PublishRequest
     from ..providers.social_factory import provider_from_studio_credentials
     from ..storage.r2 import r2_store_from_environment
@@ -52,6 +88,11 @@ def run(work: Path) -> None:
         if status >= 400:
             raise RuntimeError(f"Studio {path} answered {status}: {data.get('error', '')}")
         return data
+
+    if mode == "credit":
+        if credit_published(call):
+            sys.exit(1)
+        return
 
     failed = 0
     while True:
@@ -93,4 +134,4 @@ def run(work: Path) -> None:
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1] if len(sys.argv) > 1 else "goclip-post"))
+    run(Path(sys.argv[1] if len(sys.argv) > 1 else "goclip-post"), sys.argv[2] if len(sys.argv) > 2 else "post")

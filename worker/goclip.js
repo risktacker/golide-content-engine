@@ -506,6 +506,21 @@ export async function handleGoclipMachine(request, env, url) {
       .bind(text(body.status) === "posted" ? "posted" : "failed", text(body.url), text(body.error).slice(0, 400), nowIso(), text(body.id)).run();
     return json({ok:true});
   }
+  // Published YouTube clips whose description lacks the creator credit (owner 2026-12-09: add it to the ones already out)
+  if (path === "/api/engine/goclip/credit/list" && method === "GET") {
+    const rows = (await env.DB.prepare(`SELECT p.id, p.account_id, p.url, c.meta, c.title, c.job_id FROM goclip_posts p
+      JOIN goclip_clips c ON c.id=p.clip_id WHERE p.status='posted' AND p.platform='youtube' AND p.url<>''`).all()).results || [];
+    const jobs = new Map();
+    const out = [];
+    for (const r of rows) {
+      if (!jobs.has(r.job_id)) jobs.set(r.job_id, await findCreator(env, await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(r.job_id).first()));
+      const clip = creditedClip(r, jobs.get(r.job_id));
+      const meta = clipMeta(clip);
+      if (!meta.creator) continue;
+      out.push({id:r.id, account_id:r.account_id, url:r.url, description:postText(clip), tags:meta.tags || []});
+    }
+    return json({posts:out});
+  }
   if (path === "/api/engine/goclip/credentials" && method === "GET") {
     try { return json(await goclipCredential(env, url.searchParams.get("account"))); }
     catch (e) { return fail(e?.message || String(e), 503); }
