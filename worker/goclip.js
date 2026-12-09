@@ -110,7 +110,7 @@ async function state(env) {
     clips = (await env.DB.prepare(`SELECT * FROM goclip_clips WHERE job_id IN (${marks}) ORDER BY job_id, n`).bind(...ids).all()).results || [];
     const clipIds = clips.map((c) => c.id);
     if (clipIds.length) {
-      posts = (await env.DB.prepare(`SELECT id,clip_id,account_id,platform,account_label,status,url,error,updated_at FROM goclip_posts
+      posts = (await env.DB.prepare(`SELECT id,clip_id,account_id,platform,account_label,status,url,error,trial,updated_at FROM goclip_posts
         WHERE clip_id IN (${clipIds.map(() => "?").join(",")}) ORDER BY created_at`).bind(...clipIds).all()).results || [];
     }
   }

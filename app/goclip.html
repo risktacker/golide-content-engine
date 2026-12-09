@@ -75,9 +75,17 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .acts button,.acts a{font-size:12px;padding:5px 9px}
 .acts .on{color:var(--gold);border-color:var(--gold)}
-.posts{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
-.posts .bad{color:var(--danger)}
-.posts .ok{color:var(--ok)}
+.posts{display:flex;flex-direction:column;gap:6px}
+.post{display:flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--muted);flex-wrap:wrap}
+.post b{font-weight:500;color:var(--text)}
+.post .st{margin-left:auto;display:inline-flex;align-items:center;border-radius:999px;padding:1px 8px;border:1px solid var(--line-strong)}
+.post.live .st{color:var(--cyan);border-color:var(--cyan)}
+.post.ok .st{color:var(--ok);border-color:var(--ok)}
+.post.bad .st{color:var(--danger);border-color:var(--danger)}
+.post .why-bad{flex-basis:100%;color:var(--danger)}
+.postbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.postbar .n{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+.postbar .n b{color:var(--text);font-weight:500}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line-strong);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none}
 .dock.show{display:block}
 .dock .in{max-width:1120px;margin:0 auto}
@@ -148,6 +156,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 
   <section class="panel">
     <h2>Clips <span style="color:var(--faint);font-size:13px;font-weight:400">kept 3 days, then deleted</span></h2>
+    <div class="postbar" id="postbar" hidden></div>
     <div id="jobs"><div class="empty">Nothing yet. Paste a link above.</div></div>
   </section>
 </div>
@@ -213,6 +222,22 @@ function postBox(c){const m=meta(c);
   const title=m.title||c.title||"", desc=[m.description||"",(m.hashtags||[]).join(" ")].filter(Boolean).join("\n\n"), tags=(m.tags||[]).join(", ");
   const row=(label,val)=>val?`<div class="pt"><div class="pt-h"><span>${label}</span><button class="ghost" data-copytext="${esc(val)}">Copy</button></div><div class="pt-v">${esc(val).replace(/\n/g,"<br>")}</div></div>`:"";
   return `<details class="post-text"><summary>Title, description, tags</summary>${row("Title",title)}${row("Description",desc)}${row("Tags",tags)}</details>`;}
+// Each post of a clip: waiting -> uploading (GOLIDE dots breathing) -> published (link) or failed (Instagram's/YouTube's reason)
+const POST_LABEL={queued:"waiting",posting:"uploading",posted:"published",failed:"failed"};
+function postRow(p){
+  const cls=p.status==="posted"?"ok":p.status==="failed"?"bad":"live";
+  const label=POST_LABEL[p.status]||p.status;
+  const st=cls==="live"?LOADER+label:(p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:inherit">${label} ↗</a>`:label);
+  return `<div class="post ${cls}"><span>${esc(NAMES[p.platform]||p.platform)}</span><b>${esc(p.account_label)}</b>${p.trial?'<span class="acc-tag">trial</span>':""}<span class="st">${st}</span>${p.error?`<span class="why-bad">${esc(p.error)}</span>`:""}</div>`;}
+function renderPostbar(){
+  const box=$("#postbar"); if(!box) return;
+  const cnt={queued:0,posting:0,posted:0,failed:0};(data.posts||[]).forEach((p)=>{cnt[p.status]=(cnt[p.status]||0)+1;});
+  const live=cnt.queued+cnt.posting;
+  if(!live&&!cnt.failed&&!cnt.posted){box.hidden=true;return;}
+  box.hidden=false;
+  box.innerHTML=`${live?LOADER:""}<b style="font-weight:500">${live?"Posting":"Posts"}</b>
+    <span class="n">uploading <b>${cnt.posting}</b></span><span class="n">waiting <b>${cnt.queued}</b></span>
+    <span class="n" style="color:var(--ok)">published <b>${cnt.posted}</b></span><span class="n" style="color:var(--danger)">failed <b>${cnt.failed}</b></span>`;}
 function card(c){
   const posts=data.posts.filter((p)=>p.clip_id===c.id);
 
@@ -228,7 +253,7 @@ function card(c){
       <div class="acts"><a class="ghost" href="${file(c.video_key,1)}">Download</a>
         <button class="ghost" data-drop="${esc(c.id)}">Delete</button>
 </div>
-      ${posts.length?`<div class="posts">${posts.map((p)=>`<span class="${p.status==="posted"?"ok":p.status==="failed"?"bad":""}">${esc(NAMES[p.platform]||p.platform)} · ${esc(p.account_label)}: ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.status)}</a>`:esc(p.status)}${p.error?" · "+esc(p.error):""}</span>`).join("")}</div>`:""}
+      ${posts.length?`<div class="posts">${posts.map(postRow).join("")}</div>`:""}
     </div></div>`;
 }
 
@@ -240,7 +265,7 @@ function renderDock(){
 function renderUsage(){const u=data.usage;if(!u)return;const gb=(b)=>(b/1073741824).toFixed(1);
   $("#usage").textContent=u.full?`You're done clipping for today (${gb(u.used)} of ${gb(u.limit)} GB). GoClip opens again ${u.reset_label}.`:`Today: ${gb(u.used)} of ${gb(u.limit)} GB used.`;
   $("#usage").style.color=u.full?"var(--danger)":"";$("#go").disabled=Boolean(u.full);}
-function render(){renderAccounts();renderJobs();renderDock();renderUsage();
+function render(){renderAccounts();renderJobs();renderDock();renderUsage();renderPostbar();
   const w=[];if(!data.ai)w.push("Workers AI is not bound yet.");if(!data.dispatch)w.push("GITHUB_DISPATCH_TOKEN is missing.");$("#setup").textContent=w.join(" ");}
 
 async function load(){
