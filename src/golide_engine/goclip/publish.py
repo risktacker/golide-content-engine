@@ -78,8 +78,10 @@ def run(work: Path) -> None:
             else:
                 provider = provider_from_studio_credentials(platform, cred)
                 media = store._presign("GET", post["video_key"], 3 * 3600)
+                trial = "MANUAL" if platform == "instagram" and int(post.get("trial") or 0) else None
                 done = provider.publish(PublishRequest(post_id=pid, variant_id=pid, platform=platform,
-                                                       body=caption, title=post.get("title") or "", media_ref=media))
+                                                       body=caption, title=post.get("title") or "", media_ref=media,
+                                                       trial=trial))
                 result = {"status": "posted", "url": done.url or "", "content_id": done.content_id}
         except Exception as error:  # noqa: BLE001 - one failed account never stops the others
             failed += 1

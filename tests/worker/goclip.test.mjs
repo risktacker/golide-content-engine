@@ -65,6 +65,7 @@ test("The machine gets moments, stores clips; Keep, Skip and Post work", async (
   assert.equal(p.body.queued, 1);
   assert.match(dispatched.at(-1).url, /goclip-post\.yml\/dispatches$/);
   const next = (await call(handleGoclipMachine, "POST", "/api/engine/goclip/publish/next", {})).body.post;
+  assert.equal(next.trial, 0, "a YouTube post is never a trial");
   assert.equal(next.caption, "t", "a clip without written post text falls back to its title");
   assert.equal(next.video_key, clip.video_key);
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/publish/report", { id: next.id, status: "posted", url: "https://youtube.com/shorts/1" });
@@ -120,4 +121,17 @@ test("Daily storage limit: near 3 GB in 24 hours no job starts and the page says
   assert.ok(b.reset_at && b.reset_label);
   DB.raw.exec("DELETE FROM goclip_usage");
   assert.equal((await call(handleGoclipMachine, "GET", "/api/engine/goclip/budget")).body.full, false);
+});
+
+test("Instagram posts go out as trial reels unless switched off", async () => {
+  const { id } = (await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/t" })).body;
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [{ n: 1, start: 0, end: 40, duration: 40,
+    score: 80, video_key: "temp/goclip/t.mp4", thumb_key: "temp/goclip/t.jpg" }] });
+  const clip = DB.raw.prepare("SELECT id FROM goclip_clips WHERE job_id=?").get(id);
+  DB.raw.prepare(`INSERT INTO goclip_accounts (id,platform,access_token_enc,account_id,account_label,updated_at)
+    VALUES ('ig1','instagram','x','IG1','Clips IG','now')`).run();
+  await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: ["acct:ig1"] });
+  await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: ["acct:ig1"], ig_trial: false });
+  const rows = DB.raw.prepare("SELECT trial FROM goclip_posts WHERE clip_id=? ORDER BY created_at, rowid").all(clip.id);
+  assert.deepEqual(rows.map((r) => r.trial), [1, 0]);
 });

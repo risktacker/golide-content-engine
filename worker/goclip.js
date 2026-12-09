@@ -34,6 +34,7 @@ export async function ensureGoclipSchema(db) {
   ]) await db.prepare(sql).run();
   try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN grades TEXT NOT NULL DEFAULT '{}'").run(); } catch {}
   try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN meta TEXT NOT NULL DEFAULT '{}'").run(); } catch {}
+  try { await db.prepare("ALTER TABLE goclip_posts ADD COLUMN trial INTEGER NOT NULL DEFAULT 0").run(); } catch {}
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, bytes INTEGER NOT NULL)").run();
   ready = true;
 }
@@ -253,9 +254,12 @@ export async function handleGoclipApi(request, env, url) {
         // YouTube carries the title on its own; Instagram and LinkedIn get it as the first line
         const caption = (account.platform === "youtube" ? postText(clip)
           : [text(clipMeta(clip).title || clip.title), postText(clip)].filter(Boolean).join("\n\n")).slice(0, 2200);
-        await env.DB.prepare(`INSERT INTO goclip_posts (id,clip_id,account_id,platform,account_label,title,caption,status,created_at,updated_at)
-          VALUES (?,?,?,?,?,?,?,'queued',?,?)`).bind(crypto.randomUUID(), clipId, accountId, account.platform, account.label,
-          text(clip.title).slice(0, 100), caption, at, at).run();
+        // Instagram goes out as a trial reel unless he switches it off (owner 2026-12-09: trials reach new viewers;
+        // he shares the good ones to his profile himself)
+        const trial = account.platform === "instagram" && body.ig_trial !== false ? 1 : 0;
+        await env.DB.prepare(`INSERT INTO goclip_posts (id,clip_id,account_id,platform,account_label,title,caption,status,created_at,updated_at,trial)
+          VALUES (?,?,?,?,?,?,?,'queued',?,?,?)`).bind(crypto.randomUUID(), clipId, accountId, account.platform, account.label,
+          text(clip.title).slice(0, 100), caption, at, at, trial).run();
         queued += 1;
       }
       await env.DB.prepare("UPDATE goclip_clips SET mark='keep' WHERE id=?").bind(clipId).run();

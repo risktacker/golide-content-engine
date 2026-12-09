@@ -50,6 +50,7 @@ class PublishRequest:
     parts: tuple[str, ...] = ()
     cover_url: str | None = None  # Reels cover image (signed HTTPS URL)
     extra_media: tuple[str, ...] = ()  # further carousel images (signed HTTPS URLs)
+    trial: str | None = None  # Instagram trial reel: "MANUAL" or "SS_PERFORMANCE" (owner 2026-12-09, GoClip)
 
 
 @dataclass(frozen=True)

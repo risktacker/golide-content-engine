@@ -185,6 +185,10 @@ class InstagramProvider(SocialProvider):
             )
             if request.cover_url:
                 payload["cover_url"] = request.cover_url
+            if request.trial:
+                # a trial reel goes to non-followers first; MANUAL: the owner shares it to his profile in the app
+                payload["trial_params"] = json.dumps({"graduation_strategy": request.trial})
+                payload.pop("share_to_feed", None)
         else:
             payload["image_url"] = media_url
 

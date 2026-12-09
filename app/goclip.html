@@ -155,6 +155,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 <div class="dock" id="dock"><div class="in">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b id="selcount" style="font-weight:500"></b><div class="grow"></div><button class="ghost" id="clear" type="button">Clear</button></div>
   <div class="acc" id="targets"></div>
+  <label class="note" style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="igtrial" checked style="accent-color:var(--gold)"> Instagram as a trial reel (non-followers first; you share it to your profile in the app)</label>
   <div class="row" style="margin-top:10px"><div class="grow"></div><button class="primary" id="post" type="button">Post</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -301,7 +302,7 @@ $("#clear").onclick=()=>{picked.clear();render();};
 $("#post").onclick=async()=>{
   if(!targets.size) return toast("Pick at least one account");
   const ids=[...picked];
-  try{const r=await api("/api/goclip/post",{method:"POST",body:JSON.stringify({clip_ids:ids,account_ids:[...targets]})});
+  try{const r=await api("/api/goclip/post",{method:"POST",body:JSON.stringify({clip_ids:ids,account_ids:[...targets],ig_trial:$("#igtrial").checked})});
     toast(r.queued+" posts queued");picked.clear();load();}catch(e){toast(e.message);}
 };
 $("#theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("golide-theme",n);}catch(e){}};
