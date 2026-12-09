@@ -123,6 +123,7 @@ class StudioSocialPublisher:
                                     if not str(p).startswith(("cover:", "slide:"))),
                         cover_url=cover_url,
                         extra_media=extra_media,
+                        trial=_instagram_trial() if platform == "instagram" else None,
                     )
                     published = provider.publish(request)
                 except Exception as exc:
@@ -160,3 +161,17 @@ class StudioSocialPublisher:
             })
 
         return results
+
+
+def _instagram_trial() -> str | None:
+    """Owner 2026-12-09: Instagram reels go out as trial reels (non-followers first); he shares the good ones to his
+    profile in the app. config/edit-engine.json "instagram_trial": "MANUAL" | "SS_PERFORMANCE" | "" (off)."""
+    import json
+    from pathlib import Path
+
+    try:
+        cfg = json.loads((Path(__file__).resolve().parents[3] / "config" / "edit-engine.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    value = str(cfg.get("instagram_trial") or "").strip().upper()
+    return value if value in {"MANUAL", "SS_PERFORMANCE"} else None
