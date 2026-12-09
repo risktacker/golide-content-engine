@@ -29,6 +29,9 @@ MIN_FREE_BYTES = 80 * 1024 * 1024  # stop cutting once today's storage allowance
 
 OUT_W, OUT_H = 1080, 1920
 MIN_CLIP, MAX_CLIP = 30.0, 60.0
+# Owner 2026-12-09: clips came out 31-38 s and cut context. A clip now runs on toward 45-60 s, as long as the next
+# sentence still fits, and ends on a finished sentence; 30 s stays only the floor.
+TARGET_CLIP = 45.0
 WINDOW = 15 * 60.0          # transcript sent to the moment finder in 15-minute windows
 WINDOW_OVERLAP = 60.0
 
@@ -130,7 +133,7 @@ def apify_download(url: str, folder: Path) -> tuple[Path, dict]:
             return json.loads(resp.read().decode() or "{}")
 
     run = req("POST", f"/acts/{APIFY_ACTOR}/runs?memory=4096&maxTotalChargeUsd=0.5",
-              {"videoUrls": [url], "format": "video", "quality": "1080p", "videoCodec": "h264"})["data"]
+              {"videoUrls": [url], "format": "video", "quality": "1080p", "videoCodec": "smallest"})["data"]
     deadline = time.time() + 3 * 3600
     while run.get("status") in ("READY", "RUNNING"):
         if time.time() > deadline:
@@ -227,6 +230,16 @@ def snap(moment_start: float, moment_end: float, lines: list[Line]) -> tuple[flo
         last += 1
     while lines[last].end - start > MAX_CLIP and last > first:
         last -= 1
+    # keep the thought going: on toward 45 s, then on to a finished sentence, never past 60 s
+    while (last + 1 < len(lines) and lines[last].end - start < TARGET_CLIP
+           and lines[last + 1].end - start <= MAX_CLIP):
+        last += 1
+    probe_last = last
+    while (not re.search(r"[.!?]$", lines[probe_last].text) and probe_last + 1 < len(lines)
+           and lines[probe_last + 1].end - start <= MAX_CLIP):
+        probe_last += 1
+    if re.search(r"[.!?]$", lines[probe_last].text):
+        last = probe_last
     end = lines[last].end
     if end - start > MAX_CLIP:  # one very long sentence: cut on the word boundary nearest 60 s
         end = start + MAX_CLIP

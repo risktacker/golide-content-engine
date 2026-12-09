@@ -376,7 +376,8 @@ A good moment:
 - never mocks, misquotes or shows the speaker in a bad light, and is not cut to change what they meant
 
 Each transcript line is "[start-end] words" in seconds. Use only those times: a moment starts on a line's start and
-ends on a line's end, and runs 30 to 60 seconds.
+ends on a line's end. Aim for 45 to 60 seconds so the viewer gets the whole thought with its context; go as short as
+30 seconds only when the thought truly ends there.
 
 Grade each moment the way Opus Clip's Virality Score does, each part 0-99 (90+ only for the truly best):
 - hook: does the opening grab attention in the first seconds and tie straight to what the clip is about?
