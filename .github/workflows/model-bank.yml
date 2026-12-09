@@ -21,6 +21,7 @@ jobs:
       - run: pip install -q -e . "yt-dlp[default]>=2025.11"
       - env:
           YT_COOKIES: ${{ secrets.YT_COOKIES }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           IDS: ${{ inputs.ids }}
           GOLIDE_STUDIO_BASE_URL: https://studio.golidee.com
         run: |

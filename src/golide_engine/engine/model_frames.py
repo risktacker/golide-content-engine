@@ -35,12 +35,21 @@ NOT_LEADS = re.compile(r"(youtube\.com/watch|youtu\.be|googlevideo|ytimg|google\
 
 
 def download(url: str, folder: Path) -> Path | None:
-    """The model video, picture only, at most 720p. None when it will not come (bot wall, removed, too long)."""
+    """The model video, picture only. None when it will not come (bot wall, removed, too long).
+    With APIFY_TOKEN set (owner 2026-12-09) it comes through Apify at 360p, no YouTube cookies; else yt-dlp, 720p."""
+    folder.mkdir(parents=True, exist_ok=True)
+    if os.environ.get("APIFY_TOKEN", "").strip():
+        try:
+            from ..apify_video import apify_download
+            path, _info = apify_download(url, folder, quality="360p", name="model")
+            return path
+        except Exception as error:  # noqa: BLE001 - the leads are a help, never a stop
+            print(json.dumps({"status": "model_frames_download_failed", "via": "apify", "error": str(error)[:240]}))
+            return None
     try:
         import yt_dlp
     except ImportError:
         return None
-    folder.mkdir(parents=True, exist_ok=True)
     opts = {"format": "bv*[height<=720][ext=mp4]/bv*[height<=720]/b[height<=720]/b",
             "outtmpl": str(folder / "model.%(ext)s"), "quiet": True, "no_warnings": True, "noplaylist": True,
             "match_filter": yt_dlp.utils.match_filter_func(f"duration < {MAX_MINUTES * 60}"),
