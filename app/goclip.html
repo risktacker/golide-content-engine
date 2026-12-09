@@ -196,6 +196,17 @@ let data={accounts:[],jobs:[],clips:[],posts:[]};
 const picked=new Set(), targets=new Set(), captions={};
 let timer=null;
 
+// Copy that works in iPhone Safari, in-app browsers and http: the selected-textarea copy runs inside the tap itself
+// (owner 2026-12-09: "the details of videos are not being copied"); the Clipboard API is only a second try.
+function copyText(val){
+  const ta=document.createElement("textarea");ta.value=val;ta.setAttribute("readonly","");
+  ta.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+  document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,val.length);
+  let ok=false;try{ok=document.execCommand("copy");}catch(e){}
+  ta.remove();
+  if(!ok&&navigator.clipboard){navigator.clipboard.writeText(val).then(()=>toast("Copied"),()=>{});return true;}
+  return ok;
+}
 function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4200);}
 async function api(path,opt={}){
   const res=await fetch(path,{credentials:"same-origin",...opt,headers:{"content-type":"application/json",...(opt.headers||{})}});
@@ -245,11 +256,14 @@ function grades(c){let g={};try{g=JSON.parse(c.grades||"{}");}catch(e){}
   const parts=[["hook","Hook"],["flow","Flow"],["value","Value"],["trend","Trend"]].filter(([k])=>g[k]!==undefined);
   return parts.length?`<div class="why" style="color:var(--muted)">${parts.map(([k,n])=>`${n} <b style="color:var(--text);font-weight:500">${letter(g[k])}</b>`).join(" · ")}</div>`:"";}
 // Title, description + hashtags and tags for every clip, ready to copy for manual uploads (the same text API posts use)
+const openPT=new Set();
+document.addEventListener("toggle",(e)=>{const d=e.target;if(d.dataset&&d.dataset.pt)d.open?openPT.add(d.dataset.pt):openPT.delete(d.dataset.pt);},true);
 function meta(c){try{return JSON.parse(c.meta||"{}")||{};}catch(e){return {};}}
 function postBox(c){const m=meta(c);
   const title=m.title||c.title||"", desc=[m.description||"",(m.hashtags||[]).join(" ")].filter(Boolean).join("\n\n"), tags=(m.tags||[]).join(", ");
   const row=(label,val)=>val?`<div class="pt"><div class="pt-h"><span>${label}</span><button class="ghost" data-copytext="${esc(val)}">Copy</button></div><div class="pt-v">${esc(val).replace(/\n/g,"<br>")}</div></div>`:"";
-  return `<details class="post-text"><summary>Title, description, tags</summary>${row("Title",title)}${row("Description",desc)}${row("Tags",tags)}</details>`;}
+  const all=[title,desc,tags?"Tags: "+tags:""].filter(Boolean).join("\n\n");
+  return `<details class="post-text" data-pt="${esc(c.id)}" ${openPT.has(c.id)?"open":""}><summary>Title, description, tags</summary>${row("Title",title)}${row("Description",desc)}${row("Tags",tags)}<div class="pt" style="text-align:right"><button class="ghost" data-copytext="${esc(all)}">Copy all</button></div></details>`;}
 // Each post of a clip: waiting -> uploading (GOLIDE dots breathing) -> published (link) or failed (Instagram's/YouTube's reason)
 const POST_LABEL={queued:"waiting",posting:"uploading",posted:"published",failed:"failed"};
 function postRow(p){
@@ -339,7 +353,7 @@ $("#go").onclick=async()=>{
 document.addEventListener("click",async(ev)=>{
   const t=ev.target;
   if(t.dataset.play){const c=data.clips.find((x)=>x.id===t.dataset.play);const v=document.createElement("video");v.src=file(c.video_key);v.controls=true;v.autoplay=true;v.playsInline=true;v.poster=t.src;t.replaceWith(v);return;}
-  if(t.dataset.copytext!==undefined){try{await navigator.clipboard.writeText(t.dataset.copytext);toast("Copied");}catch(e){toast("Copy failed");}return;}
+  if(t.dataset.copytext!==undefined){toast(copyText(t.dataset.copytext)?"Copied":"Copy failed: hold on the text to copy it");return;}
   if(t.dataset.all){const list=data.clips.filter((c)=>c.job_id===t.dataset.all&&true).sort((a,b)=>b.score-a.score);
     for(const c of list){const a=document.createElement("a");a.href=file(c.video_key,1);a.download="";document.body.appendChild(a);a.click();a.remove();await new Promise((r)=>setTimeout(r,900));}
     toast(list.length+" clips downloading");return;}
