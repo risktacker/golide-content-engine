@@ -44,7 +44,8 @@ def _youtube_client(cred: dict):
 
 
 def credit_published(call) -> int:
-    """Adds the creator credit to YouTube clips already published (owner 2026-12-09). Keeps each video's title and
+    """Brings YouTube clips already published up to their post text: creator credit and the campaign's rules
+    (owner 2026-12-09). Keeps each video's title and
     category; replaces the description with the credited post text and puts the creator first in the tags."""
     failed = 0
     for post in call("GET", "/api/engine/goclip/credit/list").get("posts", []):
@@ -55,8 +56,8 @@ def credit_published(call) -> int:
             if not items:
                 raise RuntimeError("video not found on the channel")
             snippet = items[0]["snippet"]
-            if "Credit:" in (snippet.get("description") or ""):
-                print(json.dumps({"goclip_credit": video_id, "status": "already credited"}), flush=True)
+            if (snippet.get("description") or "").strip() == post["description"][:4900].strip():
+                print(json.dumps({"goclip_credit": video_id, "status": "already up to date"}), flush=True)
                 continue
             body = {"id": video_id, "snippet": {"title": snippet["title"], "categoryId": snippet.get("categoryId", "22"),
                                                 "description": post["description"][:4900],

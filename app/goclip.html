@@ -83,6 +83,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .post.ok .st{color:var(--ok);border-color:var(--ok)}
 .post.bad .st{color:var(--danger);border-color:var(--danger)}
 .post .why-bad{flex-basis:100%;color:var(--danger)}
+.postbar[hidden]{display:none}
 .postbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
 .postbar .n{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
 .postbar .n b{color:var(--text);font-weight:500}
@@ -112,6 +113,14 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .pt{margin-top:8px}.pt-h{display:flex;align-items:center;justify-content:space-between;color:var(--faint);font-size:12px}
 .pt-h button{font-size:11px;padding:3px 8px}.pt-v{margin-top:2px;word-break:break-word}
 .warn{color:var(--danger);font-size:13px;margin-top:8px}
+.rules{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:10px;font-size:14px}
+.rules summary{cursor:pointer;color:var(--muted)}
+.rules-grid{display:grid;gap:8px;margin-top:8px}
+@media(min-width:720px){.rules-grid{grid-template-columns:1fr 1fr 1.4fr}}
+.rules-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--faint)}
+.rules-grid input{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:14px;color:var(--text)}
+.rule-tags{font-size:12px;color:var(--muted);margin-top:4px}
+.rule-edit{margin-top:8px}
 </style>
 </head>
 <body>
@@ -133,6 +142,14 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
       <label class="drop" id="drop">Tap to pick a long video (mp4, mov)<input id="file" type="file" accept="video/*" hidden></label>
       <div class="bar" id="bar"><i></i></div>
     </div>
+    <details class="rules" id="newrules"><summary>Campaign rules <span style="color:var(--faint)">(from the campaign page: hashtag, tags, extra line)</span></summary>
+      <div class="rules-grid">
+        <label>Required hashtags<input data-r="hashtags" placeholder="#TJR"></label>
+        <label>Tag accounts<input data-r="mentions" placeholder="@creator"></label>
+        <label>Extra caption line<input data-r="extra" placeholder="#ad, a link, a follow line"></label>
+      </div>
+      <div class="note">Every clip of this video gets them in its description, hashtags and tags. The creator is credited with the link either way.</div>
+    </details>
     <div class="row">
       <span class="note">Clips are 30-60 s. How many you get follows the video's length, like Opus Clip.</span>
       <div class="grow"></div>
@@ -198,17 +215,28 @@ function renderAccounts(){
   $("#targets").innerHTML=data.accounts.map((a)=>`<label class="chip"><input type="checkbox" data-t="${esc(a.id)}" ${targets.has(a.id)?"checked":""}> ${esc(NAMES[a.platform]||a.platform)} · ${esc(a.label)}</label>`).join("")||'<span class="empty">Link an account first.</span>';
 }
 
+function rulesOf(j){try{return JSON.parse(j.rules||"{}")||{};}catch(e){return {};}}
+function readRules(box){const r={};box.querySelectorAll("[data-r]").forEach((i)=>r[i.dataset.r]=i.value.trim());return r;}
+function fillRules(box,r){box.querySelectorAll("[data-r]").forEach((i)=>{const v=r[i.dataset.r];i.value=Array.isArray(v)?v.join(" "):(v||"");});}
+function rulesLine(j){const r=rulesOf(j);const bits=[...(r.hashtags||[]),...(r.mentions||[])];if(r.extra)bits.push(r.extra);
+  return `<div class="rule-tags">${j.creator?`Credit: ${esc(j.creator)}`:""}${j.creator&&bits.length?" · ":""}${bits.length?"Rules: "+esc(bits.join(" ")):""}</div>`;}
+const openRules=new Set();
 function renderJobs(){
   const box=$("#jobs");
   if(!data.jobs.length){box.innerHTML='<div class="empty">Nothing yet. Paste a link above.</div>';return;}
+  const typing=[...document.querySelectorAll("[data-rulebox]")].map((b)=>[b.dataset.rulebox,readRules(b)]);
   box.innerHTML=data.jobs.map((j)=>{
     const clips=data.clips.filter((c)=>c.job_id===j.id).sort((a,b)=>b.score-a.score);
     const cls=LIVE.has(j.status)?"live":j.status==="done"?"ok":j.status==="failed"?"bad":"";
     return `<div class="job"><div class="jobhead"><b>${esc(j.title)}</b><span class="pill ${cls}">${LIVE.has(j.status)?LOADER:""}${esc(j.status)}</span><div class="grow"></div>
-      ${clips.length?`<button class="ghost" data-all="${esc(j.id)}">Download all</button>`:""}${LIVE.has(j.status)?"":`<button class="ghost" data-rerun="${esc(j.id)}">Run again</button>`}<button class="ghost" data-del="${esc(j.id)}">Delete</button></div>
+      ${clips.length?`<button class="ghost" data-all="${esc(j.id)}">Download all</button>`:""}${LIVE.has(j.status)?"":`<button class="ghost" data-rerun="${esc(j.id)}">Run again</button>`}<button class="ghost" data-rules="${esc(j.id)}">Rules</button><button class="ghost" data-del="${esc(j.id)}">Delete</button></div>
+      ${rulesLine(j)}
+      ${openRules.has(j.id)?`<div class="rules rule-edit" data-rulebox="${esc(j.id)}"><div class="rules-grid">        <label>Required hashtags<input data-r="hashtags" placeholder="#TJR"></label>        <label>Tag accounts<input data-r="mentions" placeholder="@creator"></label>        <label>Extra caption line<input data-r="extra" placeholder="#ad, a link, a follow line"></label>      </div><div class="row" style="margin-top:8px"><span class="note">Saved rules apply to clips not yet posted.</span><div class="grow"></div><button class="primary" data-saverules="${esc(j.id)}">Save rules</button></div></div>`:""}
       ${j.note?`<div class="note">${esc(j.note)}</div>`:""}
       ${clips.length?`<div class="grid">${clips.map(card).join("")}</div>`:""}</div>`;
   }).join("");
+  // keep what he is typing across the 8-second refresh; a freshly opened box starts from the job's saved rules
+  document.querySelectorAll("[data-rulebox]").forEach((b)=>{const t=typing.find(([id])=>id===b.dataset.rulebox);fillRules(b,t?t[1]:rulesOf(data.jobs.find((j)=>j.id===b.dataset.rulebox)||{}));});
 }
 
 // Opus Clip shows each part of the Virality Score as a letter grade
@@ -274,6 +302,8 @@ async function load(){
   clearTimeout(timer);timer=setTimeout(load,busy?8000:30000);
 }
 
+// the last campaign's rules come back (clipping is usually many videos of one campaign)
+try{const r=JSON.parse(localStorage.getItem("goclip.rules")||"{}");fillRules($("#newrules"),r);if(Object.values(r).some(Boolean))$("#newrules").open=true;}catch(e){}
 // tabs
 let mode="link";
 document.querySelectorAll(".tab").forEach((b)=>b.onclick=()=>{mode=b.dataset.tab;document.querySelectorAll(".tab").forEach((x)=>x.classList.toggle("on",x===b));$("#tab-link").hidden=mode!=="link";$("#tab-file").hidden=mode!=="file";});
@@ -296,7 +326,8 @@ async function upload(f){
 $("#go").onclick=async()=>{
   const btn=$("#go");btn.disabled=true;
   try{
-    const body={};
+    const body={rules:readRules($("#newrules"))};
+    try{localStorage.setItem("goclip.rules",JSON.stringify(body.rules));}catch(e){}
     if(mode==="link"){body.source_url=$("#link").value.trim();if(!body.source_url) throw new Error("Paste a link first");}
     else{const f=$("#file").files[0];if(!f) throw new Error("Pick a video first");btn.textContent="Uploading";body.upload_key=await upload(f);body.title=f.name;}
     await api("/api/goclip/jobs",{method:"POST",body:JSON.stringify(body)});
@@ -319,6 +350,9 @@ document.addEventListener("click",async(ev)=>{
     else if(t.dataset.restore){await api("/api/goclip/accounts/restore",{method:"POST",body:JSON.stringify({id:t.dataset.restore})});load();}
     else if(t.dataset.rm){if(!confirm(t.dataset.rm.startsWith("main:")?"Remove this account from GoClip? It stays connected in Studio.":"Remove this account from GoClip?"))return;await api("/api/goclip/accounts/remove",{method:"POST",body:JSON.stringify({id:t.dataset.rm})});load();}
     else if(t.dataset.del){if(!confirm("Delete this job and its clips?"))return;await api(`/api/goclip/jobs/${t.dataset.del}/delete`,{method:"POST",body:"{}"});load();}
+    else if(t.dataset.rules){openRules.has(t.dataset.rules)?openRules.delete(t.dataset.rules):openRules.add(t.dataset.rules);renderJobs();}
+    else if(t.dataset.saverules){const id=t.dataset.saverules;const box=document.querySelector(`[data-rulebox="${id}"]`);
+      await api(`/api/goclip/jobs/${id}/rules`,{method:"POST",body:JSON.stringify(readRules(box))});openRules.delete(id);toast("Rules saved");load();}
     else if(t.dataset.rerun){await api(`/api/goclip/jobs/${t.dataset.rerun}/run`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.drop){if(!confirm("Delete this clip? Its file is removed now."))return;await api(`/api/goclip/clips/${t.dataset.drop}/delete`,{method:"POST",body:"{}"});load();}
   }catch(e){toast(e.message);}
@@ -328,7 +362,7 @@ $("#post").onclick=async()=>{
   if(!targets.size) return toast("Pick at least one account");
   const ids=[...picked];
   try{const r=await api("/api/goclip/post",{method:"POST",body:JSON.stringify({clip_ids:ids,account_ids:[...targets],ig_trial:$("#igtrial").checked})});
-    toast(r.queued+" posts queued");picked.clear();load();}catch(e){toast(e.message);}
+    toast(r.queued+" posts queued"+(r.skipped?`, ${r.skipped} skipped (already posted there)`:""));picked.clear();load();}catch(e){toast(e.message);}
 };
 $("#theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("golide-theme",n);}catch(e){}};
 

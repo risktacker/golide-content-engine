@@ -38,6 +38,7 @@ export async function ensureGoclipSchema(db) {
   try { await db.prepare("ALTER TABLE goclip_jobs ADD COLUMN creator TEXT NOT NULL DEFAULT ''").run(); } catch {}
   try { await db.prepare("ALTER TABLE goclip_jobs ADD COLUMN creator_url TEXT NOT NULL DEFAULT ''").run(); } catch {}
   try { await db.prepare("ALTER TABLE goclip_jobs ADD COLUMN creator_checked INTEGER NOT NULL DEFAULT 0").run(); } catch {}
+  try { await db.prepare("ALTER TABLE goclip_jobs ADD COLUMN rules TEXT NOT NULL DEFAULT '{}'").run(); } catch {}
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, bytes INTEGER NOT NULL)").run();
   ready = true;
 }
@@ -186,12 +187,14 @@ export async function handleGoclipApi(request, env, url) {
     if (uploadKey && !uploadKey.startsWith("temp/goclip/source/")) return fail("bad upload");
     const id = crypto.randomUUID().slice(0, 12);
     const at = nowIso();
+    const rules = JSON.stringify(cleanRules(body.rules || {}));
     // Like Opus Clip, the number of clips follows the video's length (decided by the engine); 0 = automatic.
     const maxClips = 0;
     const minScore = 0;
     await env.DB.prepare(`INSERT INTO goclip_jobs (id,title,source_url,upload_key,status,note,max_clips,min_score,created_at,updated_at)
       VALUES (?,?,?,?,'queued','',?,?,?,?)`).bind(id, text(body.title).slice(0, 120) || (link || uploadKey.split("/").pop()),
       link, uploadKey, maxClips, minScore, at, at).run();
+    await env.DB.prepare("UPDATE goclip_jobs SET rules=? WHERE id=?").bind(rules, id).run();
     if (link) await findCreator(env, {id, source_url:link, creator_checked:0});
     try { await dispatch(env, "goclip.yml", {job_id:id}); }
     catch (e) {
@@ -199,6 +202,14 @@ export async function handleGoclipApi(request, env, url) {
       return fail(e.message, 503);
     }
     return json({id});
+  }
+  const editRules = path.match(/^\/api\/goclip\/jobs\/([A-Za-z0-9-]+)\/rules$/);
+  if (editRules && method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    const rules = cleanRules(body);
+    const done = await env.DB.prepare("UPDATE goclip_jobs SET rules=?, updated_at=? WHERE id=?").bind(JSON.stringify(rules), nowIso(), editRules[1]).run();
+    if (!done.meta?.changes) return fail("job not found", 404);
+    return json({rules});
   }
   const rerun = path.match(/^\/api\/goclip\/jobs\/([A-Za-z0-9-]+)\/run$/);
   if (rerun && method === "POST") {
@@ -251,7 +262,7 @@ export async function handleGoclipApi(request, env, url) {
     const accounts = new Map((await goclipAccountRows(env)).map((a) => [a.id, a]));
 
     const at = nowIso();
-    let queued = 0;
+    let queued = 0, skipped = 0;
     for (const clipId of clipIds) {
       const found = await env.DB.prepare("SELECT id,title,meta,job_id FROM goclip_clips WHERE id=?").bind(clipId).first();
       if (!found) continue;
@@ -260,6 +271,10 @@ export async function handleGoclipApi(request, env, url) {
       for (const accountId of accountIds) {
         const account = accounts.get(accountId);
         if (!account) continue;
+        // campaigns reject reposts: a clip goes to an account once (a failed post may be tried again)
+        const already = await env.DB.prepare("SELECT 1 FROM goclip_posts WHERE clip_id=? AND account_id=? AND status<>'failed'")
+          .bind(clipId, accountId).first();
+        if (already) { skipped += 1; continue; }
         // YouTube carries the title on its own; Instagram and LinkedIn get it as the first line
         const caption = (account.platform === "youtube" ? postText(clip)
           : [text(clipMeta(clip).title || clip.title), postText(clip)].filter(Boolean).join("\n\n")).slice(0, 2200);
@@ -273,9 +288,9 @@ export async function handleGoclipApi(request, env, url) {
       }
       await env.DB.prepare("UPDATE goclip_clips SET mark='keep' WHERE id=?").bind(clipId).run();
     }
-    if (!queued) return fail("Nothing to post");
+    if (!queued) return fail(skipped ? "Already posted there: campaigns reject reposts of the same clip" : "Nothing to post");
     try { await dispatch(env, "goclip-post.yml"); } catch (e) { return fail(e.message, 503); }
-    return json({queued});
+    return json({queued, skipped});
   }
 
   // Clip files for the page (preview, download). Range requests so the phone's player can seek.
@@ -331,22 +346,56 @@ export async function findCreator(env, job) {
 // Every clip's post text names the creator: a credit line with the original link at the end of the description,
 // the creator's hashtag first and the creator's name as the first tag. Done when the text is read, so clips made
 // before this rule get it too.
+// A campaign's own caption rules (owner 2026-12-09, Reach / Content Rewards: "Your captions must use the hashtag: #TJR",
+// "tag @creator in every caption", "#ad"): set per job from the campaign page and put on every clip of that job.
+export function jobRules(job) {
+  let raw = {};
+  try { raw = JSON.parse(job?.rules || "{}") || {}; } catch {}
+  return cleanRules(raw);
+}
+export function cleanRules(raw = {}) {
+  const words = (v) => text(Array.isArray(v) ? v.join(" ") : v).split(/[\s,]+/).filter(Boolean);
+  const hashtags = [];
+  for (const w of words(raw.hashtags)) {
+    const h = "#" + w.replace(/[^\p{L}\p{N}_]/gu, "");
+    if (h.length > 1 && !hashtags.some((x) => x.toLowerCase() === h.toLowerCase())) hashtags.push(h);
+  }
+  const mentions = [];
+  for (const w of words(raw.mentions)) {
+    const m = "@" + w.replace(/^@+/, "").replace(/[^\p{L}\p{N}_.]/gu, "");
+    if (m.length > 1 && !mentions.some((x) => x.toLowerCase() === m.toLowerCase())) mentions.push(m);
+  }
+  return {hashtags:hashtags.slice(0, 6), mentions:mentions.slice(0, 4), extra:text(raw.extra).slice(0, 300)};
+}
+
 export function credited(meta, job) {
   const name = text(job?.creator);
-  if (!name) return meta;
+  const rules = jobRules(job);
+  if (!name && !rules.hashtags.length && !rules.mentions.length && !rules.extra) return meta;
   const out = {...meta};
-  const credit = `Credit: ${name}${job.source_url ? ` | ${job.source_url}` : ""}`;
-  const description = text(out.description);
-  out.description = description.includes("Credit:") ? description : [description, credit].filter(Boolean).join("\n");
+  // the credit line: the campaign's @ tags when it asks for them, else the creator's name; then the original link
+  const who = rules.mentions.length ? rules.mentions.join(" ") : name;
+  const credit = who ? `Credit: ${who}${job?.source_url ? ` | ${job.source_url}` : ""}` : "";
+  const lines = [text(out.description).split("\n").filter((l) => !l.startsWith("Credit:")).join("\n").trim()];
+  if (credit) lines.push(credit);
+  if (rules.extra && !lines.join("\n").includes(rules.extra)) lines.push(rules.extra);
+  out.description = lines.filter(Boolean).join("\n");
+  // hashtags: the campaign's required ones first (never cut), the creator's, the topic's, #shorts last
   const handle = name.replace(/[^\p{L}\p{N}]/gu, "");
-  const own = handle ? "#" + handle : "";
-  const rest = (out.hashtags || []).map(text).filter((h) => h && h.toLowerCase() !== own.toLowerCase());
-  const shorts = rest.filter((h) => h.toLowerCase() === "#shorts");
+  const first = [...rules.hashtags, ...(handle ? ["#" + handle] : [])]
+    .filter((h, i, a) => a.findIndex((x) => x.toLowerCase() === h.toLowerCase()) === i);
+  const seen = new Set(first.map((h) => h.toLowerCase()));
+  const rest = (out.hashtags || []).map(text).filter((h) => h && !seen.has(h.toLowerCase()));
+  const shorts = rest.filter((h) => h.toLowerCase() === "#shorts").slice(0, 1);
   const others = rest.filter((h) => h.toLowerCase() !== "#shorts");
-  out.hashtags = [own, ...others.slice(0, 5 - (own ? 1 : 0) - shorts.length), ...shorts.slice(0, 1)].filter(Boolean);
-  const tags = (out.tags || []).filter((t) => text(t).toLowerCase() !== name.toLowerCase());
-  out.tags = [name.slice(0, 30), ...tags].slice(0, 8);
-  out.creator = name;
+  const room = Math.max(0, Math.max(5, first.length + 2) - first.length - shorts.length);
+  out.hashtags = [...first, ...others.slice(0, room), ...shorts];
+  // tags: the creator's name and the campaign's hashtags as words, then the topic's
+  const lead = [name, ...rules.hashtags.map((h) => h.slice(1))].filter(Boolean).map((t) => t.slice(0, 30));
+  const tags = (out.tags || []).filter((t) => !lead.some((l) => l.toLowerCase() === text(t).toLowerCase()));
+  out.tags = [...lead, ...tags].slice(0, 10);
+  if (name) out.creator = name;
+  out.rules = rules;
   return out;
 }
 function creditedClip(clip, job) { return {...clip, meta:JSON.stringify(credited(clipMeta(clip), job))}; }
@@ -506,7 +555,7 @@ export async function handleGoclipMachine(request, env, url) {
       .bind(text(body.status) === "posted" ? "posted" : "failed", text(body.url), text(body.error).slice(0, 400), nowIso(), text(body.id)).run();
     return json({ok:true});
   }
-  // Published YouTube clips whose description lacks the creator credit (owner 2026-12-09: add it to the ones already out)
+  // Published YouTube clips with their current post text (creator credit and campaign rules) for the update run
   if (path === "/api/engine/goclip/credit/list" && method === "GET") {
     const rows = (await env.DB.prepare(`SELECT p.id, p.account_id, p.url, c.meta, c.title, c.job_id FROM goclip_posts p
       JOIN goclip_clips c ON c.id=p.clip_id WHERE p.status='posted' AND p.platform='youtube' AND p.url<>''`).all()).results || [];
@@ -516,7 +565,7 @@ export async function handleGoclipMachine(request, env, url) {
       if (!jobs.has(r.job_id)) jobs.set(r.job_id, await findCreator(env, await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(r.job_id).first()));
       const clip = creditedClip(r, jobs.get(r.job_id));
       const meta = clipMeta(clip);
-      if (!meta.creator) continue;
+      if (!meta.creator && !meta.rules) continue;
       out.push({id:r.id, account_id:r.account_id, url:r.url, description:postText(clip), tags:meta.tags || []});
     }
     return json({posts:out});

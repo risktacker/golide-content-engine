@@ -133,6 +133,7 @@ test("Instagram posts go out as trial reels unless switched off", async () => {
   DB.raw.prepare(`INSERT INTO goclip_accounts (id,platform,access_token_enc,account_id,account_label,updated_at)
     VALUES ('ig1','instagram','x','IG1','Clips IG','now')`).run();
   await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: ["acct:ig1"] });
+  DB.raw.prepare("UPDATE goclip_posts SET status='failed' WHERE clip_id=?").run(clip.id); // a failed post may be tried again
   await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: ["acct:ig1"], ig_trial: false });
   const rows = DB.raw.prepare("SELECT trial FROM goclip_posts WHERE clip_id=? ORDER BY created_at, rowid").all(clip.id);
   assert.deepEqual(rows.map((r) => r.trial), [1, 0]);
@@ -165,4 +166,31 @@ test("Published YouTube clips are listed with the credited description for the c
   const list = (await call(handleGoclipMachine, "GET", "/api/engine/goclip/credit/list")).body.posts;
   assert.ok(list.length >= 1);
   assert.ok(list.every((p) => /Credit: Tom Bilyeu/.test(p.description) && p.tags[0] === "Tom Bilyeu" && p.url));
+});
+
+test("Campaign rules: required hashtag first and never cut, @ tags in the credit, extra line; editable; no reposts", async () => {
+  const r = await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://www.youtube.com/watch?v=tjr1",
+    rules: { hashtags: "TJR #trading", mentions: "tjrtrades", extra: "#ad" } });
+  const id = r.body.id;
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [{ n: 1, start: 0, end: 45, duration: 45, score: 80,
+    title: "t", meta: { title: "t", description: "Why gold moves.", hashtags: ["#a", "#b", "#c", "#d", "#e", "#shorts"], tags: ["gold"] },
+    video_key: "temp/goclip/r/x.mp4", thumb_key: "" }] });
+  let clip = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body.clips.find((c) => c.job_id === id);
+  let m = JSON.parse(clip.meta);
+  assert.deepEqual(m.hashtags.slice(0, 3), ["#TJR", "#trading", "#TomBilyeu"]);
+  assert.equal(m.hashtags.at(-1), "#shorts");
+  assert.match(m.description, /^Why gold moves\.\nCredit: @tjrtrades \| https:\/\/www\.youtube\.com\/watch\?v=tjr1\n#ad$/);
+  assert.equal(m.tags[0], "Tom Bilyeu");
+  assert.ok(m.tags.includes("TJR"));
+  const saved = await call(handleGoclipApi, "POST", `/api/goclip/jobs/${id}/rules`, { hashtags: "#TJRclips", mentions: "", extra: "" });
+  assert.deepEqual(saved.body.rules.hashtags, ["#TJRclips"]);
+  clip = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body.clips.find((c) => c.job_id === id);
+  m = JSON.parse(clip.meta);
+  assert.equal(m.hashtags[0], "#TJRclips");
+  assert.match(m.description, /Credit: Tom Bilyeu \|/);
+  const first = await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: ["acct:a1"] });
+  assert.equal(first.body.queued, 1);
+  const again = await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: ["acct:a1"] });
+  assert.equal(again.status, 400);
+  assert.match(again.body.error, /reposts/);
 });
