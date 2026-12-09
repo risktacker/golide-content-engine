@@ -20,7 +20,9 @@ function d1() {
 
 const DB = d1();
 const dispatched = [];
-globalThis.fetch = async (url, init) => { dispatched.push({ url: String(url), body: init?.body }); return new Response(null, { status: 204 }); };
+globalThis.fetch = async (url, init) => { if (String(url).startsWith("https://www.youtube.com/oembed"))
+  return new Response(JSON.stringify({ author_name: "Tom Bilyeu", author_url: "https://www.youtube.com/@TomBilyeu" }));
+  dispatched.push({ url: String(url), body: init?.body }); return new Response(null, { status: 204 }); };
 const env = { DB, GITHUB_DISPATCH_TOKEN: "t", AI: { run: async (_m, req) => req.messages[0].content.startsWith("You write the post text")
   ? { response: { title: "Why Traders Lose Money #fyp", description: "The one habit. #x", hashtags: ["trading", "#Forex Tips", "trading"],
       tags: ["trading psychology", "forex*tips"], keywords: ["money", "unicorn"], emojis: [{ word: "money", emoji: "💸" }, { word: "zzz", emoji: "x" }] } }
@@ -66,7 +68,7 @@ test("The machine gets moments, stores clips; Keep, Skip and Post work", async (
   assert.match(dispatched.at(-1).url, /goclip-post\.yml\/dispatches$/);
   const next = (await call(handleGoclipMachine, "POST", "/api/engine/goclip/publish/next", {})).body.post;
   assert.equal(next.trial, 0, "a YouTube post is never a trial");
-  assert.equal(next.caption, "t", "a clip without written post text falls back to its title");
+  assert.match(next.caption, /^Credit: Tom Bilyeu \| https:\/\/youtu.be\/x/, "a clip without written post text still credits the creator");
   assert.equal(next.video_key, clip.video_key);
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/publish/report", { id: next.id, status: "posted", url: "https://youtube.com/shorts/1" });
   const after = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body;
@@ -134,4 +136,27 @@ test("Instagram posts go out as trial reels unless switched off", async () => {
   await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: ["acct:ig1"], ig_trial: false });
   const rows = DB.raw.prepare("SELECT trial FROM goclip_posts WHERE clip_id=? ORDER BY created_at, rowid").all(clip.id);
   assert.deepEqual(rows.map((r) => r.trial), [1, 0]);
+});
+
+test("Post text names the creator of the pasted video: credit line with the link, creator hashtag and tag", async () => {
+  const r = await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://www.youtube.com/watch?v=cred1" });
+  const job = DB.raw.prepare("SELECT * FROM goclip_jobs WHERE id=?").get(r.body.id);
+  assert.equal(job.creator, "Tom Bilyeu");
+  const meta = (await call(handleGoclipMachine, "POST", "/api/engine/goclip/meta", { id: job.id, transcript: "money habit" })).body;
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: job.id, clips: [{ n: 1, start: 0, end: 45, duration: 45,
+    score: 80, title: meta.title, meta, video_key: "temp/goclip/c/x.mp4", thumb_key: "" }] });
+  const state = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body;
+  const clip = state.clips.find((c) => c.job_id === job.id);
+  const m = JSON.parse(clip.meta);
+  assert.match(m.description, /Credit: Tom Bilyeu \| https:\/\/www.youtube.com\/watch\?v=cred1/);
+  assert.equal(m.hashtags[0], "#TomBilyeu");
+  assert.ok(m.hashtags.includes("#shorts") && m.hashtags.length <= 5);
+  assert.equal(m.tags[0], "Tom Bilyeu");
+  const acc = state.accounts[0];
+  if (acc) {
+    await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: [acc.id] });
+    const post = DB.raw.prepare("SELECT caption FROM goclip_posts WHERE clip_id=?").get(clip.id);
+    assert.match(post.caption, /Credit: Tom Bilyeu/);
+    assert.match(post.caption, /#TomBilyeu/);
+  }
 });

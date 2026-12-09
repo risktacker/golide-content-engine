@@ -35,6 +35,9 @@ export async function ensureGoclipSchema(db) {
   try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN grades TEXT NOT NULL DEFAULT '{}'").run(); } catch {}
   try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN meta TEXT NOT NULL DEFAULT '{}'").run(); } catch {}
   try { await db.prepare("ALTER TABLE goclip_posts ADD COLUMN trial INTEGER NOT NULL DEFAULT 0").run(); } catch {}
+  try { await db.prepare("ALTER TABLE goclip_jobs ADD COLUMN creator TEXT NOT NULL DEFAULT ''").run(); } catch {}
+  try { await db.prepare("ALTER TABLE goclip_jobs ADD COLUMN creator_url TEXT NOT NULL DEFAULT ''").run(); } catch {}
+  try { await db.prepare("ALTER TABLE goclip_jobs ADD COLUMN creator_checked INTEGER NOT NULL DEFAULT 0").run(); } catch {}
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, bytes INTEGER NOT NULL)").run();
   ready = true;
 }
@@ -102,12 +105,15 @@ async function state(env) {
   if (Date.now() - lastExpire > 10 * 60e3) { await expire(env); lastExpire = Date.now(); }
   const studio = await goclipStudioAccounts(env);
   const accounts = await goclipAccountRows(env, studio);
-  const jobs = (await env.DB.prepare("SELECT * FROM goclip_jobs ORDER BY created_at DESC LIMIT 25").all()).results || [];
+  let jobs = (await env.DB.prepare("SELECT * FROM goclip_jobs ORDER BY created_at DESC LIMIT 25").all()).results || [];
+  jobs = await Promise.all(jobs.map((j) => findCreator(env, j)));
+  const byJob = new Map(jobs.map((j) => [j.id, j]));
   const ids = jobs.map((j) => j.id);
   let clips = [], posts = [];
   if (ids.length) {
     const marks = ids.map(() => "?").join(",");
     clips = (await env.DB.prepare(`SELECT * FROM goclip_clips WHERE job_id IN (${marks}) ORDER BY job_id, n`).bind(...ids).all()).results || [];
+    clips = clips.map((c) => creditedClip(c, byJob.get(c.job_id)));
     const clipIds = clips.map((c) => c.id);
     if (clipIds.length) {
       posts = (await env.DB.prepare(`SELECT id,clip_id,account_id,platform,account_label,status,url,error,trial,updated_at FROM goclip_posts
@@ -186,6 +192,7 @@ export async function handleGoclipApi(request, env, url) {
     await env.DB.prepare(`INSERT INTO goclip_jobs (id,title,source_url,upload_key,status,note,max_clips,min_score,created_at,updated_at)
       VALUES (?,?,?,?,'queued','',?,?,?,?)`).bind(id, text(body.title).slice(0, 120) || (link || uploadKey.split("/").pop()),
       link, uploadKey, maxClips, minScore, at, at).run();
+    if (link) await findCreator(env, {id, source_url:link, creator_checked:0});
     try { await dispatch(env, "goclip.yml", {job_id:id}); }
     catch (e) {
       await env.DB.prepare("UPDATE goclip_jobs SET status='failed', note=?, updated_at=? WHERE id=?").bind(e.message, nowIso(), id).run();
@@ -246,8 +253,10 @@ export async function handleGoclipApi(request, env, url) {
     const at = nowIso();
     let queued = 0;
     for (const clipId of clipIds) {
-      const clip = await env.DB.prepare("SELECT id,title,meta FROM goclip_clips WHERE id=?").bind(clipId).first();
-      if (!clip) continue;
+      const found = await env.DB.prepare("SELECT id,title,meta,job_id FROM goclip_clips WHERE id=?").bind(clipId).first();
+      if (!found) continue;
+      const clip = creditedClip(found, await findCreator(env,
+        await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(found.job_id).first()));
       for (const accountId of accountIds) {
         const account = accounts.get(accountId);
         if (!account) continue;
@@ -300,6 +309,47 @@ export async function handleGoclipApi(request, env, url) {
 }
 
 function clipMeta(clip) { try { return JSON.parse(clip.meta || "{}") || {}; } catch { return {}; } }
+
+// The creator of the pasted video (owner 2026-12-09: "title or description and hashtag should mention the creator in
+// the link"). YouTube's own oEmbed gives the channel name and link, free and without a key; asked once per job.
+export async function findCreator(env, job) {
+  if (!job || job.creator_checked || !job.source_url) return job;
+  let creator = "", creatorUrl = "";
+  try {
+    const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(job.source_url)}`);
+    if (res.ok) {
+      const data = await res.json();
+      creator = text(data.author_name).slice(0, 80);
+      creatorUrl = text(data.author_url).slice(0, 200);
+    }
+  } catch {}
+  await env.DB.prepare("UPDATE goclip_jobs SET creator=?, creator_url=?, creator_checked=1 WHERE id=?")
+    .bind(creator, creatorUrl, job.id).run();
+  return {...job, creator, creator_url:creatorUrl, creator_checked:1};
+}
+
+// Every clip's post text names the creator: a credit line with the original link at the end of the description,
+// the creator's hashtag first and the creator's name as the first tag. Done when the text is read, so clips made
+// before this rule get it too.
+export function credited(meta, job) {
+  const name = text(job?.creator);
+  if (!name) return meta;
+  const out = {...meta};
+  const credit = `Credit: ${name}${job.source_url ? ` | ${job.source_url}` : ""}`;
+  const description = text(out.description);
+  out.description = description.includes("Credit:") ? description : [description, credit].filter(Boolean).join("\n");
+  const handle = name.replace(/[^\p{L}\p{N}]/gu, "");
+  const own = handle ? "#" + handle : "";
+  const rest = (out.hashtags || []).map(text).filter((h) => h && h.toLowerCase() !== own.toLowerCase());
+  const shorts = rest.filter((h) => h.toLowerCase() === "#shorts");
+  const others = rest.filter((h) => h.toLowerCase() !== "#shorts");
+  out.hashtags = [own, ...others.slice(0, 5 - (own ? 1 : 0) - shorts.length), ...shorts.slice(0, 1)].filter(Boolean);
+  const tags = (out.tags || []).filter((t) => text(t).toLowerCase() !== name.toLowerCase());
+  out.tags = [name.slice(0, 30), ...tags].slice(0, 8);
+  out.creator = name;
+  return out;
+}
+function creditedClip(clip, job) { return {...clip, meta:JSON.stringify(credited(clipMeta(clip), job))}; }
 // Same order as Studio's posts (youtube_metadata.compose_description): the description, then the hashtags.
 function postText(clip) {
   const m = clipMeta(clip);
@@ -310,8 +360,8 @@ function postText(clip) {
 
 const META_PROMPT = `You write the post text for one short vertical clip (YouTube Shorts, TikTok, Instagram Reels) cut from
 a longer video. Make it SEO-first and viral: words people actually type into search about this exact moment.
-- title: 40-70 characters, built around the main searchable keyword of the clip (name the creator if known and it
-  helps search), a curiosity or payoff angle, no hashtags, no clickbait that the clip does not deliver, no emoji
+- title: 40-70 characters, built around the main searchable keyword of the clip (name the creator when it is known
+  and fits, e.g. "<Creator> on ..." or "... | <Creator>"), a curiosity or payoff angle, no hashtags, no clickbait that the clip does not deliver, no emoji
 - description: 1-2 short lines saying what the viewer gets, with the main keyword in the first line
 - hashtags: 3-5, the most searched ones for this topic first, include #shorts
 - tags: 5-8 search phrases (2-4 words each) a viewer would type
@@ -415,7 +465,8 @@ export async function handleGoclipMachine(request, env, url) {
   if (path === "/api/engine/goclip/meta" && method === "POST") {
     const body = await request.json();
     const transcript = text(body.transcript).slice(0, 6000);
-    const user = `Source video: ${text(body.source_title) || "unknown"}\nCreator: ${text(body.creator) || "unknown"}\n\nClip transcript:\n${transcript}`;
+    const job = await findCreator(env, await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(text(body.id)).first());
+    const user = `Source video: ${text(body.source_title) || "unknown"}\nCreator: ${text(job?.creator) || text(body.creator) || "unknown"}\n\nClip transcript:\n${transcript}`;
     try { return json(cleanMeta(await aiJson(env, META_PROMPT, user, 700, META_SCHEMA), transcript)); }
     catch (e) { return fail(e?.message || String(e), 502); }
   }
@@ -441,9 +492,11 @@ export async function handleGoclipMachine(request, env, url) {
     return json({ok:true});
   }
   if (path === "/api/engine/goclip/publish/next" && method === "POST") {
-    const row = await env.DB.prepare(`SELECT p.*, c.video_key, c.meta FROM goclip_posts p JOIN goclip_clips c ON c.id=p.clip_id
+    const found = await env.DB.prepare(`SELECT p.*, c.video_key, c.meta, c.job_id FROM goclip_posts p JOIN goclip_clips c ON c.id=p.clip_id
       WHERE p.status='queued' ORDER BY p.created_at LIMIT 1`).first();
-    if (!row) return json({post:null});
+    if (!found) return json({post:null});
+    const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(found.job_id).first();
+    const row = creditedClip(found, job);
     await env.DB.prepare("UPDATE goclip_posts SET status='posting', updated_at=? WHERE id=? AND status='queued'").bind(nowIso(), row.id).run();
     return json({post:row});
   }
