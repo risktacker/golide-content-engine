@@ -329,8 +329,15 @@ async function upload(f){
   const bar=$("#bar");bar.style.display="block";
   for(let i=0;i<total;i++){
     const blob=f.slice(i*size,Math.min(f.size,(i+1)*size));
-    const res=await fetch(`/api/goclip/upload/part?key=${encodeURIComponent(start.key)}&upload_id=${encodeURIComponent(start.upload_id)}&part=${i+1}`,{method:"PUT",body:blob,credentials:"same-origin"});
-    const b=await res.json().catch(()=>({}));if(!res.ok) throw new Error(b.error||"upload failed");
+    // a phone connection drops now and then: each 90 MB part is tried up to 4 times before the upload stops
+    let b=null,last="upload failed";
+    for(let tries=0;tries<4&&!b;tries++){
+      if(tries)await new Promise((r)=>setTimeout(r,3000*tries));
+      try{const res=await fetch(`/api/goclip/upload/part?key=${encodeURIComponent(start.key)}&upload_id=${encodeURIComponent(start.upload_id)}&part=${i+1}`,{method:"PUT",body:blob,credentials:"same-origin"});
+        const got=await res.json().catch(()=>({}));if(res.ok)b=got;else last=got.error||"upload failed";}
+      catch(e){last="connection dropped";}
+    }
+    if(!b)throw new Error(`${last} (part ${i+1} of ${total})`);
     parts.push(b);bar.firstElementChild.style.width=Math.round((i+1)/total*100)+"%";
   }
   await api("/api/goclip/upload/complete",{method:"POST",body:JSON.stringify({key:start.key,upload_id:start.upload_id,parts})});
