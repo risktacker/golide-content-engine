@@ -231,3 +231,23 @@ test("Campaign link: rules read from the page (no invented hashtag); titles carr
   assert.deepEqual(m.hashtags.slice(0, 2), ["#IShowSpeed", "#Expedia"]);
   assert.deepEqual(m.keywords, ["prize"], "the drawn captions' keywords stay");
 });
+
+test("Hook text on the video only states what the clip says: numbers and names are checked against its words", async () => {
+  const { safeHook } = await import("../../worker/goclip.js");
+  const said = "got some good news for you bro, expedia is giving you $10,000 to go to hong kong";
+  assert.equal(safeHook("Speed gives a fan $10,000 from Expedia", said, ["Speed", "Expedia"]), "Speed gives a fan $10,000 from Expedia");
+  assert.equal(safeHook("Speed gives a fan $10K from Expedia", said, ["Speed", "Expedia"]), "Speed gives a fan $10K from Expedia");
+  assert.equal(safeHook("Hudson gets $10K to go to Japan", said, ["Speed"]), "", "a place never said is refused");
+  assert.equal(safeHook("He wins $5,000", said), "", "an amount never said is refused");
+  assert.equal(safeHook("Fan wins 10K trip", "expedia gives ten thousand dollars"), "Fan wins 10K trip");
+  assert.equal(safeHook("This fan is going to Hong Kong #fyp 🔥", said), "This fan is going to Hong Kong");
+});
+
+test("A burned hook is recorded on its clip and reported, so it is never drawn twice", async () => {
+  const id = DB.raw.prepare("SELECT id, video_key FROM goclip_clips LIMIT 1").get();
+  const before = (await call(handleGoclipMachine, "POST", "/api/engine/goclip/hook/check", { video_keys: [id.video_key] })).body;
+  assert.deepEqual(before.burned, []);
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/hook", { video_key: id.video_key, hook_text: "Hook" });
+  const after = (await call(handleGoclipMachine, "POST", "/api/engine/goclip/hook/check", { video_keys: [id.video_key] })).body;
+  assert.deepEqual(after.burned, [id.video_key]);
+});

@@ -1,0 +1,47 @@
+name: GoClip - hook text
+
+# 2026-12-10 (owner): the hook headline on clips already cut. stills = a contact sheet to approve (artifact);
+# apply = drawn over the finished clips (sound copied), uploaded over the same keys, never twice.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "stills | apply"
+        required: true
+        default: "stills"
+      hooks:
+        description: 'JSON {"temp/goclip/<job>/goclip-01.mp4": "hook text", ...}'
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  hook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: python -m pip install -q -e . 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10,<13'
+      - name: Hook text
+        env:
+          GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          MODE: ${{ inputs.mode }}
+          HOOKS: ${{ inputs.hooks }}
+        run: python -m golide_engine.goclip.hook_overlay "$MODE" "$HOOKS" "$RUNNER_TEMP/hook"
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode == 'stills'
+        with:
+          name: hook-stills
+          path: ${{ runner.temp }}/hook/hook-stills.jpg

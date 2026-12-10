@@ -227,6 +227,7 @@ export async function handleGoclipApi(request, env, url) {
         const meta = await writeMeta(env, job, words);
         // the caption highlighter's words stay with the cut video (its captions are already drawn)
         meta.keywords = old.keywords || meta.keywords; meta.emojis = old.emojis || meta.emojis;
+        if (old.hook_burned) { meta.hook_text = old.hook_text; meta.hook_burned = old.hook_burned; }
         await env.DB.prepare("UPDATE goclip_clips SET meta=?, title=? WHERE id=?").bind(JSON.stringify(meta), text(meta.title).slice(0, 120), c.id).run();
         return 1;
       } catch { return 0; }
@@ -511,17 +512,50 @@ a longer video. Make it SEO-first and viral: words people actually type into sea
 - tags: 5-8 search phrases (2-4 words each) a viewer would type
 - keywords: 2-6 single words from the transcript that carry the meaning, for the caption highlighter
 - emojis: 1-3 pairs {"word": one word from the transcript, "emoji": one fitting emoji}, only on the strongest words
+- hook_text: the headline shown on top of the video, 4-9 words, plain words (no hashtags, no emoji), the moment's
+  payoff told so a scroller stops ("Speed gives a fan $10,000 from Expedia"). Every name, place and number in it must be
+  said in the transcript; if you are not sure a fact belongs to this clip, leave it out
 When a campaign is given, its rules win: name the creator exactly as given (never a name from the transcript you are unsure
 of), put the campaign's must-name words in the title and the description, keep its focus.
 Never misquote or put the speaker in a bad light. Return JSON only:
-{"title":"","description":"","hashtags":["#a"],"tags":["a b"],"keywords":["a"],"emojis":[{"word":"a","emoji":"🔥"}]}`;
+{"title":"","description":"","hashtags":["#a"],"tags":["a b"],"keywords":["a"],"emojis":[{"word":"a","emoji":"🔥"}],"hook_text":""}`;
 
 async function writeMeta(env, job, transcript, sourceTitle = "", creatorHint = "") {
   const rules = jobRules(job);
   const note = campaignNote(rules, job);
   const user = `Source video: ${sourceTitle || job?.title || "unknown"}\nCreator: ${rules.creator || text(job?.creator) || creatorHint || "unknown"}` +
     `${note ? `\n\n${note}` : ""}\n\nClip transcript:\n${text(transcript).slice(0, 6000)}`;
-  return cleanMeta(await aiJson(env, META_PROMPT, user, 700, META_SCHEMA), transcript);
+  const meta = cleanMeta(await aiJson(env, META_PROMPT, user, 700, META_SCHEMA), transcript);
+  meta.hook_text = safeHook(meta.hook_text, transcript, [rules.creator, text(job?.creator), ...rules.must, rules.campaign]);
+  return meta;
+}
+
+// The hook on the video is checked against what was said (owner 2026-12-10: a wrong destination or amount gets a clip
+// rejected): every number and every name in it must be in the clip's own words (or be the campaign's creator/brand).
+export function safeHook(hook, transcript, known = []) {
+  const h = text(hook).replace(/#\S+/g, "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").replace(/\s+/g, " ").trim();
+  if (!h || h.split(" ").length > 12) return "";
+  const said = text(transcript).toLowerCase();
+  // numbers said in the clip, as digits ("$10,000" -> 10000) and spelled ("ten thousand" -> 10000)
+  const ones = {one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, twenty:20, fifty:50, hundred:100};
+  const saidNumbers = new Set((said.match(/\d[\d,.]*/g) || []).map((n) => n.replace(/[,.](?=\d{3})/g, "").replace(/\.$/, "")));
+  for (const m of said.matchAll(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|hundred)\s*(k|thousand|million)\b/g)) {
+    const base = Number(ones[m[1]] ?? m[1]);
+    saidNumbers.add(String(base * (m[2] === "million" ? 1e6 : 1e3)));
+  }
+  for (const n of (h.match(/\d[\d,.]*(\s*(k|thousand|million)\b)?/gi) || []).map((x) => x.trim())) {
+    const base = n.replace(/\s*(k|thousand|million)$/i, "").replace(/[,.](?=\d{3})/g, "");
+    const unit = (n.match(/(k|thousand|million)$/i) || [])[1];
+    const value = unit ? String(Number(base) * (unit.toLowerCase() === "million" ? 1e6 : 1e3)) : base;
+    if (!saidNumbers.has(value) && !saidNumbers.has(base)) return "";
+  }
+  const knownWords = known.map(text).join(" ").toLowerCase();
+  const names = h.split(" ").slice(1).filter((w) => !/\d/.test(w)).map((w) => w.replace(/[^\p{L}'’]/gu, "").replace(/['’]s$/i, "")).filter((w) => /^\p{Lu}/u.test(w));
+  for (const name of names) {
+    const low = name.toLowerCase();
+    if (!said.includes(low) && !knownWords.includes(low)) return "";
+  }
+  return h.slice(0, 80);
 }
 
 function cleanMeta(raw, transcript) {
@@ -557,8 +591,9 @@ const MOMENTS_SCHEMA = {type:"object", properties:{moments:{type:"array", minIte
 const META_SCHEMA = {type:"object", properties:{title:{type:"string"}, description:{type:"string"},
   hashtags:{type:"array", items:{type:"string"}}, tags:{type:"array", items:{type:"string"}},
   keywords:{type:"array", items:{type:"string"}},
-  emojis:{type:"array", items:{type:"object", properties:{word:{type:"string"}, emoji:{type:"string"}}, required:["word","emoji"]}}},
-  required:["title","description","hashtags","tags","keywords","emojis"]};
+  emojis:{type:"array", items:{type:"object", properties:{word:{type:"string"}, emoji:{type:"string"}}, required:["word","emoji"]}},
+  hook_text:{type:"string"}},
+  required:["title","description","hashtags","tags","keywords","emojis","hook_text"]};
 
 async function aiJson(env, system, user, maxTokens, schema) {
   if (!env.AI) throw new Error("Workers AI is not bound to Studio (wrangler.jsonc \"ai\")");
@@ -616,6 +651,24 @@ export async function handleGoclipMachine(request, env, url) {
     return json({ok:true});
   }
   if (path === "/api/engine/goclip/budget" && method === "GET") return json(await goclipUsage(env));
+  // the hook headline burned onto a finished clip (goclip-hook.yml apply): the clip's text keeps it and it is never drawn twice
+  if (path === "/api/engine/goclip/hook" && method === "POST") {
+    const body = await request.json();
+    const clip = await env.DB.prepare("SELECT id, meta FROM goclip_clips WHERE video_key=?").bind(text(body.video_key)).first();
+    if (!clip) return fail("clip not found", 404);
+    const meta = {...clipMeta(clip), hook_text:text(body.hook_text).slice(0, 80), hook_burned:1};
+    await env.DB.prepare("UPDATE goclip_clips SET meta=? WHERE id=?").bind(JSON.stringify(meta), clip.id).run();
+    return json({ok:true});
+  }
+  if (path === "/api/engine/goclip/hook/check" && method === "POST") {
+    const body = await request.json();
+    const burned = [];
+    for (const key of (body.video_keys || []).slice(0, 50)) {
+      const clip = await env.DB.prepare("SELECT meta FROM goclip_clips WHERE video_key=?").bind(text(key)).first();
+      if (clip && clipMeta(clip).hook_burned) burned.push(key);
+    }
+    return json({burned});
+  }
   if (path === "/api/engine/goclip/meta" && method === "POST") {
     const body = await request.json();
     const transcript = text(body.transcript).slice(0, 6000);

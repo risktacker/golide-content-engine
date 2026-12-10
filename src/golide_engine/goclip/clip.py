@@ -21,6 +21,9 @@ FACE_MODEL = ROOT / "assets" / "goclip" / "face_detection_yunet_2023mar.onnx"
 FONT_DIR = ROOT / "assets" / "fonts" / "captions"
 FONT_NAME = "Poppins ExtraBold"
 EMOJI_FONT = Path("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf")
+HOOK_FONT = ROOT / "assets" / "fonts" / "Poppins-SemiBold.ttf"
+HOOK_Y = 300          # top of the hook text: under the phone's top bar (230 px), above the face
+HOOK_MAX_W = 900      # widest line, px of the 1080 frame
 # Opus Clip's caption recipe: a word tracker (the spoken word lights up), an AI keyword highlighter in a second
 # colour, emoji on the strongest words (one at a time) and a pop as each caption appears. ASS colours are BGR.
 TRACKER = "&H00E6FF&"     # #FFE600 yellow: the word being spoken
@@ -411,6 +414,85 @@ def emoji_image(emoji: str, size: int = 150):
     return arr[:, :, [2, 1, 0, 3]]
 
 
+def hook_text_on() -> bool:
+    """The hook headline on the video: config/edit-engine.json goclip.hook_text (off until the owner approves the stills)."""
+    try:
+        cfg = json.loads((ROOT / "config" / "edit-engine.json").read_text())
+    except (OSError, ValueError):
+        return False
+    return bool((cfg.get("goclip") or {}).get("hook_text"))
+
+
+def hook_lines(text: str, font, max_w: int = HOOK_MAX_W) -> list[str]:
+    """Breaks the hook into 1-3 balanced lines (the way clippers break them by hand: even lines, no orphan word)."""
+    words = text.split()
+    if not words:
+        return []
+    width = lambda s: font.getlength(s)
+    best = [text]
+    for count in (1, 2, 3):
+        if count > len(words):
+            break
+        # the most even split into `count` lines
+        target = width(text) / count
+        lines, line = [], []
+        for w in words:
+            if line and width(" ".join(line + [w])) > target * 1.12 and len(lines) < count - 1:
+                lines.append(" ".join(line)); line = []
+            line.append(w)
+        lines.append(" ".join(line))
+        best = lines
+        if max(width(l) for l in lines) <= max_w:
+            return lines
+    return best
+
+
+def hook_card(text: str, width: int = OUT_W):
+    """The hook headline as a BGRA picture: dark words on white rounded boxes that hug each line and touch, the
+    look of the text clippers put on top of their clips (owner 2026-12-10). Poppins SemiBold (OFL)."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+
+    text = " ".join(str(text or "").split())
+    if not text:
+        return None
+    size = 74
+    font = ImageFont.truetype(str(HOOK_FONT), size)
+    lines = hook_lines(text, font)
+    while size > 50 and max(font.getlength(l) for l in lines) > HOOK_MAX_W:
+        size -= 4
+        font = ImageFont.truetype(str(HOOK_FONT), size)
+        lines = hook_lines(text, font)
+    pad_x, pad_y, radius = int(size * 0.42), int(size * 0.20), int(size * 0.30)
+    asc, desc = font.getmetrics()
+    line_h = asc + desc + 2 * pad_y
+    step = line_h - int(size * 0.14)          # boxes overlap a little so they read as one block
+    height = step * (len(lines) - 1) + line_h + 8
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    boxes = []
+    for i, line in enumerate(lines):
+        w = font.getlength(line)
+        x0 = (width - w) / 2 - pad_x
+        y0 = i * step + 4
+        boxes.append((x0, y0, x0 + w + 2 * pad_x, y0 + line_h))
+    for box in boxes:
+        draw.rounded_rectangle(box, radius=radius, fill=(255, 255, 255, 255))
+    for line, (x0, y0, x1, y1) in zip(lines, boxes):
+        draw.text(((x0 + x1) / 2, y0 + pad_y + asc), line, font=font, fill=(18, 18, 18, 255), anchor="ms")
+    arr = np.array(img)
+    return arr[:, :, [2, 1, 0, 3]]
+
+
+def paste_top(frame, art, top: int = HOOK_Y) -> None:
+    """Pastes a full-width BGRA picture with its top at `top`."""
+    h = min(art.shape[0], frame.shape[0] - top)
+    a = art[:h]
+    alpha = a[:, :, 3:4] / 255.0
+    region = frame[top:top + h, :a.shape[1]]
+    frame[top:top + h, :a.shape[1]] = (region * (1 - alpha) + a[:, :, :3] * alpha).astype(frame.dtype)
+
+
 def _paste(frame, art, cx: int, cy: int, scale: float) -> None:
     import cv2
 
@@ -426,7 +508,8 @@ def _paste(frame, art, cx: int, cy: int, scale: float) -> None:
 
 
 def render_clip(source: Path, info: dict[str, float], moment: Moment, words: list[Word], folder: Path,
-                index: int, keywords: list[str] | None = None, emojis: list[dict] | None = None) -> tuple[Path, Path]:
+                index: int, keywords: list[str] | None = None, emojis: list[dict] | None = None,
+                hook: str = "") -> tuple[Path, Path]:
     import cv2
     import numpy as np
 
@@ -443,6 +526,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     captions_ass(words, moment.start, length, ass, keywords)
     cues = [(a, b, art) for a, b, e in emoji_cues(words, moment.start, length, emojis)
             if (art := emoji_image(e)) is not None]
+    headline = hook_card(hook) if hook else None
     out = folder / f"goclip-{index:02d}.mp4"
     sub = f"subtitles={ass.as_posix()}:fontsdir={FONT_DIR.as_posix()}"
     encode = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", f"{fps:.3f}",
@@ -483,6 +567,8 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
                 age = t - a
                 scale = min(1.0, age / 0.12) * (1.12 if age < 0.2 else 1.0) * (min(1.0, (b - t) / 0.1))
                 _paste(canvas, art, OUT_W // 2, 1160, scale)
+        if headline is not None:  # the hook headline stays on top for the whole clip
+            paste_top(canvas, headline)
         proc.stdin.write(canvas.tobytes())
         n += 1
     cap.release()
@@ -601,7 +687,8 @@ def run(job_id: str, work: Path) -> None:
             meta = call("POST", "/api/engine/goclip/meta", {"id": job_id, "transcript": clip_text,
                                                             "source_title": origin.get("title", ""),
                                                             "creator": origin.get("creator", "")})
-            video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"))
+            video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"),
+                                       meta.get("hook_text", "") if hook_text_on() else "")
             size = video.stat().st_size + thumb.stat().st_size
             key = f"temp/goclip/{job_id}/goclip-{i:02d}.mp4"
             tkey = f"temp/goclip/{job_id}/goclip-{i:02d}.jpg"
