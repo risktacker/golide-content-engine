@@ -147,7 +147,15 @@ def _new_uploads(youtube: Any, channel_id: str, known: set[str], today: date) ->
         items = with_retry(lambda: youtube.playlistItems().list(
             part="contentDetails", playlistId=uploads, maxResults=25).execute()).get("items", [])
         ids = [i["contentDetails"]["videoId"] for i in items if i["contentDetails"]["videoId"] not in known]
-        meta = _video_metadata(youtube, ids) if ids else {}
+        meta = {}
+        for offset in range(0, len(ids), 50):
+            chunk = ids[offset:offset + 50]
+            got = with_retry(lambda chunk=chunk: youtube.videos().list(
+                part="snippet,contentDetails,status", id=",".join(chunk), maxResults=50).execute())
+            for item in got.get("items", []):
+                # scheduled and private uploads stay off the public site until they are live
+                if item.get("status", {}).get("privacyStatus") == "public":
+                    meta[item["id"]] = item
     except Exception as error:  # noqa: BLE001 - the sync itself must still go through
         print(f"new uploads skipped: {error}")
         return []
