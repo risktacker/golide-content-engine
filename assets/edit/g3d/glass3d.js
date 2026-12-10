@@ -205,7 +205,10 @@ export function mount(canvas, name, opts = {}) {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   for (const [c, i, p] of look.lights) { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); scene.add(l); }
 
-  const base = OBJECTS[name] ? ((u) => OBJECTS[name](u, opts))
+  // owner 2026-12-10: a file is the real thing, one standing editor window with its name and its lines on it
+  const file = !OBJECTS[name] && opts.file && opts.file.lines ? opts.file : null;
+  const base = file ? (() => [B(0, 0, 0, 2.6, 0.09, 2.7, false)])
+    : OBJECTS[name] ? ((u) => OBJECTS[name](u, opts))
     : (opts.parts && opts.parts.length ? custom(opts.parts) : OBJECTS.chip);
   const keyMat = (hue) => opts.keys === 'neon'      // neon keys: a lit rainbow across the board
     ? new THREE.MeshStandardMaterial({ color: 0x0b0d14, emissive: new THREE.Color().setHSL(0.5 + 0.45 * hue, 1, 0.38),
@@ -272,6 +275,46 @@ export function mount(canvas, name, opts = {}) {
     plane.position.y = glass.y * (thick / 2 + 0.004);
     host.add(plane);
   }
+  if (file) {                // the window: tab with the file's name, line numbers, markdown coloured as an editor does
+    const host = meshes[0].m, W = 1040, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    g.fillStyle = '#0E1117'; rr(0, 0, W, H, 34); g.fill();
+    g.fillStyle = '#161B24'; rr(0, 0, W, 112, [34, 34, 0, 0]); g.fill();
+    ['#FF5F57', '#FEBC2E', '#28C840'].forEach((col, k) => { g.fillStyle = col; g.beginPath(); g.arc(52 + k * 40, 56, 13, 0, 7); g.fill(); });
+    g.font = '600 38px Inter, Poppins, sans-serif';
+    const tab = String(file.name || 'file').slice(0, 26), tw = g.measureText(tab).width + 96;
+    g.fillStyle = '#0E1117'; rr(190, 22, tw, 90, [18, 18, 0, 0]); g.fill();
+    g.fillStyle = '#E8C268'; g.fillRect(190, 22, tw, 5);
+    g.fillStyle = '#E6EDF3'; g.fillText(tab, 238, 82);
+    g.fillStyle = '#5B8DEF'; g.font = '700 30px monospace'; g.fillText('M', 206, 80);
+    const wrap = (text, max) => { const out = []; let cur = '';
+      for (const w of String(text).split(/\s+/)) { const t = cur ? cur + ' ' + w : w;
+        if (g.measureText(t).width > max && cur) { out.push(cur); cur = w; } else cur = t; }
+      if (cur) out.push(cur); return out; };
+    let y = 200, n = 1;
+    for (const raw of file.lines.slice(0, 8)) {
+      const head = raw.startsWith('#'), bullet = raw.startsWith('- ');
+      g.font = head ? '700 46px "JetBrains Mono", Menlo, monospace' : '500 40px "JetBrains Mono", Menlo, monospace';
+      for (const [k, part] of wrap(raw, W - 210).entries()) {
+        if (y > H - 60) break;
+        if (k === 0) { g.fillStyle = '#4A5468'; g.font = '500 30px monospace'; g.fillText(String(n++).padStart(2, ' '), 40, y); }
+        g.font = head ? '700 46px "JetBrains Mono", Menlo, monospace' : '500 40px "JetBrains Mono", Menlo, monospace';
+        if (head && k === 0) { g.fillStyle = '#E8C268'; g.fillText(part, 120, y); }
+        else if (bullet && k === 0) { g.fillStyle = '#5B8DEF'; g.fillText('-', 120, y); g.fillStyle = '#E6EDF3'; g.fillText(part.slice(2), 160, y); }
+        else { g.fillStyle = '#C9D1D9'; g.fillText(part, bullet ? 160 : 120, y); }
+        y += head ? 84 : 66;
+      }
+      if (head) y += 16;
+    }
+    g.fillStyle = 'rgba(232,194,104,.9)'; g.fillRect(120, Math.min(y - 46, H - 90), 4, 48);   // the cursor
+    const ftex = new THREE.CanvasTexture(c); ftex.colorSpace = THREE.SRGBColorSpace; ftex.anisotropy = 8;
+    host.material = new THREE.MeshStandardMaterial({ color: 0x0b0e14, metalness: 0.3, roughness: 0.4 });
+    meshes[0].e.material = new THREE.LineBasicMaterial({ color: 0xE8C268, transparent: true, opacity: 0.7 });
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.6),
+      new THREE.MeshBasicMaterial({ map: ftex, toneMapped: false, transparent: true }));
+    face.position.z = 0.09 / 2 + 0.004; host.add(face);
+  }
   const fit = () => {       // the page's top, cropped to fill the screen (cover), once the picture has loaded
     if (!tex || shown || !shot.complete || !shot.naturalWidth) return;
     const a = (shot.naturalWidth / shot.naturalHeight) / (glass.w / glass.h);
@@ -283,7 +326,7 @@ export function mount(canvas, name, opts = {}) {
 
   // callouts: a thin line from the exact spot on a part to a small label beside the object (owner 2026-11-13)
   const overlay = opts.overlay || null;
-  const want = opts.callouts && opts.callouts.length ? opts.callouts
+  const want = file ? [] : opts.callouts && opts.callouts.length ? opts.callouts
     : (DEFAULT[name] || [goldIndex, ...parts0.map((_, k) => k).filter((k) => k !== goldIndex && opts.parts && opts.parts[k] && opts.parts[k].name)]).map((i) => ({ part: i }));
   const callouts = want.filter((c) => c.part >= 0 && c.part < parts0.length).slice(0, 3)
     .map((c, k) => ({ ...c, text: (k === 0 && opts.lead) || c.text || names[c.part] || '', k }))

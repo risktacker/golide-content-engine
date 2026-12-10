@@ -317,3 +317,6 @@ best unmodelled video of the last 45 days, no numbers bar. The channel's style i
 
 ## Checks
 `python3 -m pytest -q` must pass before every push (692 tests as of 2026-11-25).
+- Files are real (owner 2026-12-10: "yellow glass blocks... you can't even tell what they are"): a custom 3D object that is a
+  file, page or document (`editor.file_of`) is drawn as one editor window, its name on the tab and its lines written on it
+  (glass3d.js `file`), no callouts. Captions split two script words that timing glued ("Claudereads", `_glued_pairs`).

@@ -1000,7 +1000,8 @@ class Composer:
             return self.hero3d(t0, dur, data, how)
         obj = data.get("object")
         oname = (obj if isinstance(obj, str) else (obj or {}).get("name", "") if isinstance(obj, dict) else "") or ""
-        if oname and not any(d in str(oname).lower() for d in GLASS_DEVICES) and not data.get("screen"):
+        if oname and not any(d in str(oname).lower() for d in GLASS_DEVICES) and not data.get("screen") \
+                and not data.get("file"):
             got = cc0_model(oname)   # owner 2026-12-08: a real free model of the named thing before a box of parts
             if got:
                 key, folder = got
@@ -1023,7 +1024,7 @@ class Composer:
         opts = {"at": at, "callouts": data.get("callouts") or [], "lead": data.get("lead") or "",
                 "look": data.get("look") or getattr(self, "look", "glass"), "move": move3d,
                 "parts": data.get("parts") or [], "view": int(data.get("view") or 0),
-                "keys": str(data.get("keys") or "none"),
+                "keys": str(data.get("keys") or "none"), "file": data.get("file") or None,
                 "safe": self._safe_in((self.w - cw) / 2, self.cy - ch / 2, cw, ch)}
         shot = ""
         if data.get("screen") and Path(data["screen"]).exists():
@@ -1032,6 +1033,8 @@ class Composer:
             shot = f'<img id="{sid}-scr" src="{self.asset(Path(data["screen"]))}" style="display:none">'
         # each showing turns its own way (owner 2026-11-25: "same way" every time)
         yaw0, sweep = [(-0.6, 0.55), (0.45, -0.5), (-0.25, 0.4), (0.75, -0.45)][opts["view"] % 4]
+        if opts["file"]:            # a file faces the viewer so its lines can be read: a small turn only
+            yaw0, sweep = [(-0.22, 0.16), (0.2, -0.14)][opts["view"] % 2]
         pos = f'position:absolute;left:{(self.w - cw) / 2:.0f}px;top:{self.cy - ch / 2:.0f}px;width:{cw}px;height:{ch}px'
         inner = (f'<canvas id="{sid}-cv" width="{cw}" height="{ch}" style="{pos}"></canvas>'
                  f'<svg id="{sid}-ov" viewBox="0 0 {cw} {ch}" width="{cw}" height="{ch}" style="{pos};overflow:visible"></svg>{label}{shot}'

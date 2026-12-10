@@ -895,6 +895,10 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
                 "at": round(max(0.5, min(dur - 1.6, (land - t0) if land else 0.8)), 3),
                 "said": " ".join(str(w.text) for w in _spoken(lines, t0, t1)),
                 "lead": " ".join(str(s.get("label") or s.get("screen_words") or "").split()[:5])}})
+            if out[-1]["data"]["object"] == "custom":
+                doc = file_of(s.get("object3d"), out[-1]["data"]["parts"], out[-1]["data"]["lead"], out[-1]["data"]["said"])
+                if doc:
+                    out[-1]["data"]["file"] = doc
         elif kind == "puppets" and "puppets" in looks["free"] and s.get("puppet") \
                 and _kept_in_row(out, "puppet_clip", k, notes):
             try:
@@ -1462,13 +1466,64 @@ def captions(lines: list[Any], fmt: str) -> list[dict[str, Any]]:
     from ..vector.align import caption_chunks
 
     out = []
+    glued = _glued_pairs(lines)
     for c in caption_chunks(lines, max_words=4 if fmt == "short" else 7):
         if not c.words:
             continue
+        words = []
+        for w in c.words:
+            text, at = _no_dots(w.text), round(float(w.start), 3)
+            pair = glued.get(text.lower())
+            if pair:   # owner 2026-12-10 ("Claudereads"): two script words heard as one get their space back
+                mid = round(at + max(0.05, (float(getattr(w, "end", at) or at) - at) * len(pair[0]) / max(1, len(text))), 3)
+                words += [{"text": text[:len(pair[0])], "at": at}, {"text": text[len(pair[0]):], "at": mid}]
+            else:
+                words.append({"text": text, "at": at})
         out.append({"start": round(float(c.words[0].start) - 0.05, 3), "end": round(float(c.end), 3),
-                    "words": [{"text": _no_dots(w.text), "at": round(float(w.start), 3)} for w in c.words],
-                    "keys": sorted(int(k) for k in c.keys)})
+                    "words": words, "keys": sorted(int(k) for k in c.keys)})
     return out
+
+
+# owner 2026-12-10 ("those yellow glass blocks... you can't even tell what they are"): a file, page or document is
+# shown as the real thing, an editor window with its name on the tab and its lines written on it, never a gold slab
+# with labels pointing at it.
+FILE_WORDS = re.compile(r"\.(md|txt|json|ya?ml|py|js|ts|html|css|env)\b|\b(file|readme|document|doc|docs|notes?|page|"
+                        r"rules?|config|settings|claude\.md|markdown|script)\b", re.I)
+NOT_FILE = re.compile(r"\b(folder|laptop|phone|server|chip|battery|box|drawer|cabinet|robot)\b", re.I)
+GENERIC_PARTS = {"body", "page", "sheet", "shell", "tab", "file", "base", "cover", "paper", "panel", "frame", "edge",
+                 "header", "line", "lines", "text"}
+
+
+def file_of(name: Any, parts: list[dict], lead: str, said: str) -> dict[str, Any] | None:
+    """The file a custom object stands for: {"name": tab name, "lines": what is written in it}, else None."""
+    name = " ".join(str(name or "").split())
+    hay = f"{name} {lead}"
+    if not FILE_WORDS.search(hay) or NOT_FILE.search(name):
+        return None
+    found = re.search(r"[\w-]+\.(md|txt|json|ya?ml|py|js|ts|html|css|env)\b", f"{name} {lead} {said}", re.I)
+    tab = found.group(0) if found else (name[:1].upper() + name[1:])[:28]
+    lines = [f"# {(lead or name)[:34]}"]
+    for p in parts:
+        n = " ".join(str(p.get("name") or "").split())
+        if n and n.lower() not in GENERIC_PARTS and n.lower() != tab.lower() and len(lines) < 7:
+            lines.append(f"- {n[:1].upper()}{n[1:40]}")
+    if len(lines) < 3 and said:
+        lines.append(" ".join(said.split())[:44])
+    return {"name": tab, "lines": lines}
+
+
+def _glued_pairs(lines: list[Any]) -> dict[str, tuple[str, str]]:
+    """Two neighbouring words of the screen text joined without their space ("claudereads" -> claude, reads), so a
+    timing word that glued them can be split again. Words that are real on their own in the text are left alone."""
+    toks = [t for l in lines for t in re.findall(r"[A-Za-z0-9'.]+", str(getattr(l, "text", "") or ""))]
+    single = {t.lower().strip(".") for t in toks}
+    pairs: dict[str, tuple[str, str]] = {}
+    for a, b in zip(toks, toks[1:]):
+        a, b = a.strip("."), b.strip(".")
+        joined = (a + b).lower()
+        if a and b and joined not in single:
+            pairs.setdefault(joined, (a, b))
+    return pairs
 
 
 # 2026-11-11 (owner): "too slow": in the niche the picture changes every second or two. A stretch longer
