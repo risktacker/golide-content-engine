@@ -149,8 +149,14 @@ def transcribe(source: Path, folder: Path, model_name: str = "small") -> list[Wo
     for seg in segments:
         for w in seg.words or []:
             token = w.word.strip()
-            if token:
-                words.append(Word(float(w.start), float(w.end), token))
+            if not token:
+                continue
+            # whisper splits numbers ("$10" ",000", "50" "%"): the pieces join the word before, so a caption
+            # never shows ",000 TO PURSUE"
+            if words and (re.match(r"^[,.]\d", token) or token in {"%", "k", "K"}) and re.search(r"\d$", words[-1].text):
+                words[-1] = Word(words[-1].start, float(w.end), words[-1].text + token)
+                continue
+            words.append(Word(float(w.start), float(w.end), token))
     if not words:
         raise RuntimeError("no speech was found in the video")
     return words
