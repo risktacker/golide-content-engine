@@ -1,0 +1,81 @@
+{
+  "id": "golide-external-2026-12-10-1816",
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  },
+  "studio_managed": true,
+  "format": "long",
+  "video_style": "goli",
+  "purpose": "external-video",
+  "title": "CLAUDE.md Explained: Make Claude Code Remember Your Rules (Part 3)",
+  "brief": "A video built from the owner's own script and recording.",
+  "external": {
+    "title": "CLAUDE.md Explained: Make Claude Code Remember Your Rules (Part 3)",
+    "script": "You tell Claude to use a dark theme. It does. The next day you start a new session, and it's back to white. You tell it again. And again. That's not Claude being stubborn. Every session starts fresh. It simply doesn't know what you told it yesterday.\n\nThis is part 3 of the course, and today we fix that for good with one plain text file called CLAUDE.md. Claude reads it at the start of every session in that project, before you type anything. By the end of this video, Claude will start every session already knowing your project and your rules.\n\nStep 1, let Claude write the first version. Open your habit tracker folder from part 2, start Claude Code and type slash init. Claude reads your whole project and writes a CLAUDE.md for you. How to run it, how it's laid out, what it's built with. You'll find the new file sitting in your project folder.\n\nStep 2, open it and cut it down. This is the part people skip. Every line in that file is read every single session, so every line costs a little of your usage. Keep only what Claude couldn't work out by itself. How to run and test the project. The rules that matter to you. Dark theme everywhere. Never delete saved habits. Explain every change in one plain sentence. Delete the rest.\n\nA good CLAUDE.md for a small project is often under 20 lines. If yours is a page long, it's probably repeating things Claude would figure out anyway.\n\nStep 3, write rules Claude can actually follow. Be specific. Make it look nice is a wish. Use a dark background and white text, with one accent colour, is a rule. And say what to do, not only what not to do. Instead of don't use big files, write keep each file under 300 lines and split it when it grows.\n\nHere's a quick example of a rule that works. When you add a feature, update the README in one line. Claude reads that, and from then on your notes stay up to date without you asking.\n\nStep 4, use the two strike rule. Anthropic's own docs put it simply. If Claude gets the same convention wrong twice, add it to CLAUDE.md. Not before. That keeps the file short and full of things that actually happened, instead of rules you imagined you'd need.\n\nStep 5, know the two levels. The CLAUDE.md inside your project is for that project. It travels with the folder, so anyone you share it with gets the same rules. There's also a personal one in the Claude folder in your home directory. Rules in that one follow you into every project. That's the place for how you like to work. Short answers. Ask before deleting anything. Explain things simply.\n\nStep 6, test it. Type slash clear to start a clean session, so you know nothing is left over from before. Then ask for something your rules cover, like add a settings page. If it comes out dark, and Claude tells you what it changed in one plain sentence, your rules are working. If it doesn't follow a rule, the rule is probably too vague. Rewrite it more specifically and test again.\n\nOne more trick. You don't have to open the file every time you want to add a rule. Just tell Claude, add this to CLAUDE.md: always ask before deleting a file. It edits the file for you, and you can read the line it added.\n\nAnd keep the file honest. Once a month, read it from top to bottom and delete any rule you no longer care about. An old rule that nobody follows only costs you usage and confuses Claude.\n\nSo here's your result. Claude starts every session already knowing your project and your rules. You stop repeating yourself, and your results get more consistent from the very first message.\n\nQuick recap. Run slash init. Cut the file down to what Claude can't guess. Write specific rules. Add a rule only after the second mistake. Use the personal file for how you like to work. And test with slash clear.\n\nIn part 4 we go further. Skills, so Claude can repeat a whole job with one short command, and subagents, extra workers that take a task off your main conversation. Follow the channel so part 4 finds you. And the 3D blocks you see in this course are free on golidee.com, the link is in the description.",
+    "link": "",
+    "reference_ref": "",
+    "reference_link": ""
+  },
+  "owner_voice_media_ref": "r2://temp/2026/12/10/575c2c794046455091046f8d28b62196-10.12.26.mp3",
+  "owner_voice_required": true,
+  "budget_class": "scheduled",
+  "generate_at": "2026-12-10T16:16:34.253Z",
+  "max_cost_usd": 6,
+  "production_authorized": true,
+  "output_destination": "render-and-upload",
+  "concept": {
+    "family": "owner-video",
+    "promise": "The owner's own script, illustrated",
+    "scores": {
+      "click_promise": 9,
+      "thumbnail_title_fit": 9,
+      "narrative_engine": 9,
+      "visual_depth": 9,
+      "evidence_strength": 8,
+      "retention_design": 9,
+      "broad_relevance": 8,
+      "novelty": 8,
+      "revenue_fit": 7
+    }
+  },
+  "platform_demand": {
+    "verdict": "pass",
+    "reason": "owner-started external video"
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video"
+  },
+  "music": {
+    "mood": "curious-tension"
+  },
+  "avatar_reference_images": [],
+  "release": {
+    "approved": true,
+    "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+    "scheduled_at": "2026-12-10T16:16:34Z"
+  },
+  "platforms": [
+    "youtube",
+    "instagram"
+  ],
+  "_studio_job_id": "golide-external-2026-12-10-1816"
+}

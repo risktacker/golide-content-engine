@@ -1,0 +1,300 @@
+{
+  "production_id": "golide-external-2026-12-10-1816",
+  "youtube_video_id": "Y2QNTkmsrYU",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "Y2QNTkmsrYU",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-10T18:25:17.824021+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "CLAUDE.md Explained: Make Claude Code Remember Your Rules (Part 3)",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-10T16:16:34Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "You tell Claude to use a dark theme.\nIt does.\nThe next day you start a new session, and it's back to white.\nYou tell it again.\nAnd again.\nThat's not Claude being stubborn.\nEvery session starts fresh.\nIt simply doesn't know what you told it yesterday.\nThis is part 3 of the course,\nand today we fix that for good with one plain text file called CLAUDE.md.\nClaude reads it at the start of every session in that project,\nbefore you type anything.\nBy the end of this video,\nClaude will start every session already knowing your project and your rules.\nStep 1, let Claude write the first version.\nOpen your habit tracker folder from part 2,\nstart Claude Code and type slash init.\nClaude reads your whole project and writes a CLAUDE.md for you.\nHow to run it, how it's laid out, what it's built with.\nYou'll find the new file sitting in your project folder.\nStep 2, open it and cut it down.\nThis is the part people skip.\nEvery line in that file is read every single session,\nso every line costs a little of your usage.\nKeep only what Claude couldn't work out by itself.\nHow to run and test the project.\nThe rules that matter to you.\nDark theme everywhere.\nNever delete saved habits.\nExplain every change in one plain sentence.\nDelete the rest.\nA good CLAUDE.md for a small project is often under 20 lines.\nIf yours is a page long,\nit's probably repeating things Claude would figure out anyway.\nStep 3, write rules Claude can actually follow.\nBe specific.\nMake it look nice is a wish.\nUse a dark background and white text, with one accent colour, is a rule.\nAnd say what to do, not only what not to do.\nInstead of don't use big files,\nwrite keep each file under 300 lines and split it when it grows.\nHere's a quick example of a rule that works.\nWhen you add a feature, update the README in one line.\nClaude reads that,\nand from then on your notes stay up to date without you asking.\nStep 4, use the two strike rule.\nAnthropic's own docs put it simply.\nIf Claude gets the same convention wrong twice, add it to CLAUDE.md.\nNot before.\nThat keeps the file short and full of things that actually happened,\ninstead of rules you imagined you'd need.\nStep 5, know the two levels.\nThe CLAUDE.md inside your project is for that project.\nIt travels with the folder,\nso anyone you share it with gets the same rules.\nThere's also a personal one in the Claude folder in your home directory.\nRules in that one follow you into every project.\nThat's the place for how you like to work.\nShort answers.\nAsk before deleting anything.\nExplain things simply.\nStep 6, test it.\nType slash clear to start a clean session,\nso you know nothing is left over from before.\nThen ask for something your rules cover, like add a settings page.\nIf it comes out dark,\nand Claude tells you what it changed in one plain sentence,\nyour rules are working.\nIf it doesn't follow a rule, the rule is probably too vague.\nRewrite it more specifically and test again.\nOne more trick.\nYou don't have to open the file every\ntime you want to add a rule.\nJust tell Claude, add this to CLAUDE.md: always ask before deleting a file.\nIt edits the file for you, and you can read the line it added.\nAnd keep the file honest.\nOnce a month,\nread it from top to bottom and delete\nany rule you no longer care about.\nAn old rule that nobody follows only costs you usage and confuses Claude.\nSo here's your result.\nClaude starts every session already knowing your project and your rules.\nYou stop repeating yourself,\nand your results get more consistent from the very first message.\nQuick recap.\nRun slash init.\nCut the file down to what Claude can't guess.\nWrite specific rules.\nAdd a rule only after the second mistake.\nUse the personal file for how you like to work.\nAnd test with slash clear.\nIn part 4 we go further.\nSkills, so Claude can repeat a whole job with one short command, and subagents,\nextra workers that take a task off your main conversation.\nFollow the channel so part 4 finds you.\nAnd the 3D blocks you see in this course are free on golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "Video built from the owner's own script and recording.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ]
+  },
+  "metadata": {
+    "title": "CLAUDE.md Explained: Make Claude Code Remember Your Rules (Part 3)",
+    "description": "Learn how to use Claude Code and CLAUDE.md to make Claude remember your project rules, preferences, and coding instructions in every new session.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nThis video shows how to create a CLAUDE.md file with /init, cut it down to useful rules, add project and personal instructions, and test everything with /clear. Stop repeating yourself and get more consistent results from Claude Code.\n\n#ClaudeCode #ClaudeAI #CLAUDEmd #AICoding #CodingTutorial #Anthropic #Programming\n\nMusic: Pulsar by The Grey Room / Density & Time",
+    "tags": [
+      "Claude Code",
+      "CLAUDE.md",
+      "Claude memory",
+      "Claude Code tutorial",
+      "Claude Code setup",
+      "Claude instructions",
+      "Claude project rules",
+      "Claude coding rules",
+      "Claude Code tips",
+      "Anthropic Claude",
+      "AI coding assistant",
+      "Claude Code memory",
+      "Claude slash init",
+      "Claude slash clear",
+      "Claude coding tutorial",
+      "AI programming",
+      "coding with Claude",
+      "Claude configuration",
+      "Claude personal rules",
+      "Claude project instructions",
+      "how to use Claude Code",
+      "Claude Code habits"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude Code",
+      "CLAUDE.md",
+      "Claude Code tutorial",
+      "Claude memory",
+      "Claude Code setup",
+      "Claude instructions",
+      "Claude Code tips",
+      "Claude project rules",
+      "Claude coding rules",
+      "Anthropic Claude",
+      "Claude slash init",
+      "Claude slash clear",
+      "AI coding assistant",
+      "coding with Claude",
+      "how to use Claude Code"
+    ],
+    "hashtags": [
+      "#ClaudeCode",
+      "#ClaudeAI",
+      "#CLAUDEmd",
+      "#AICoding",
+      "#CodingTutorial",
+      "#Anthropic",
+      "#Programming"
+    ],
+    "format": "long",
+    "title_description_language": "en",
+    "seo_body": "Learn how to use Claude Code and CLAUDE.md to make Claude remember your project rules, preferences, and coding instructions in every new session.\n\nThis video shows how to create a CLAUDE.md file with /init, cut it down to useful rules, add project and personal instructions, and test everything with /clear. Stop repeating yourself and get more consistent results from Claude Code.",
+    "link": ""
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.97,
+      "true_peak_dbtp": -1.63,
+      "loudness_range": 2.2
+    },
+    "editorial": {
+      "beats": 97,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-10T18:25:07.718612+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "thumbnail_style": "side_course",
+    "intro": "screen_on",
+    "outro": "end_card",
+    "look3d": "xray",
+    "kit": "ember"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-10-1816",
+    "created_at": "2026-12-10T18:25:08.768449+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-10T16:16:34Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "24c61cdd9b1ce5db5d94a781b96ef3648da1200250e27b6c0298b035b6fc7995",
+        "bytes": 72284700
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "7a53fed5334cf50cdab40378cb50d43af5e010327836f782e00440a2fd36751b",
+        "bytes": 654856
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "23952cae07b15b2e4d594dcd851ae4f4f4ec2f72c3941fe6c89ac2999588a0db",
+        "bytes": 2470
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "a38ccf47a13c5c7a48a90311c2394c7ff7d9ec5b02d79ee60fd526963c67fcdd",
+        "bytes": 9222
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "977717ebdd0b769ad5d1de755a1b055ccf0bbc2bb328edf73b83dd29d2ab6724",
+        "bytes": 2484
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "bc5481e875c6a8a7366c603e0c512baa58fed7f0d285ecdd8480b252a5ec1797",
+        "bytes": 548
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "17a7f1fee6add7876587c844bab94093b58c96164261b66f157891257be01bdd",
+        "bytes": 456
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "7d6e40e9efc3cecef75e27d7df43e2906a64eb09f36537decf06c7757a171b11",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "demo-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 383.0,
+      "cached_input_units": 0.0,
+      "output_units": 376.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000528,
+      "created_at": "2026-12-10T16:19:55.235534+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 13555.0,
+      "cached_input_units": 0.0,
+      "output_units": 22983.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.030291,
+      "created_at": "2026-12-10T16:24:07.515791+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 25760.0,
+      "cached_input_units": 0.0,
+      "output_units": 16417.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.024852,
+      "created_at": "2026-12-10T16:26:02.524552+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 29389.0,
+      "cached_input_units": 10306.0,
+      "output_units": 8553.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.014286,
+      "created_at": "2026-12-10T16:27:15.520111+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 29346.0,
+      "cached_input_units": 10306.0,
+      "output_units": 5936.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.011137,
+      "created_at": "2026-12-10T16:28:10.919335+00:00"
+    },
+    {
+      "stage": "edit-repair-3",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 29493.0,
+      "cached_input_units": 0.0,
+      "output_units": 2566.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.008978,
+      "created_at": "2026-12-10T17:47:07.879902+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 9817.0,
+      "cached_input_units": 0.0,
+      "output_units": 729.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002838,
+      "created_at": "2026-12-10T18:22:15.206779+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-10T18:25:17.828194+00:00"
+}
