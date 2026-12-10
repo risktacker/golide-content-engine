@@ -132,6 +132,36 @@ def build_studio_analytics_payload(
             **({"generationParameters": parameters} if parameters is not None else {}),
         })
 
+    videos += _new_uploads(youtube, channel_id, {v["videoId"] for v in videos}, today)
     # 2026-10-24: every video-day of the window, so Studio's dashboard has the full picture
     # (it used to be cut to the 250 most recent rows).
     return {"channelId": channel_id, "daily": daily[-100:], "videos": videos}
+
+
+def _new_uploads(youtube: Any, channel_id: str, known: set[str], today: date) -> list[dict[str, Any]]:
+    """Owner 2026-12-10 (golidee.com listed only Part 1 of the course): YouTube's numbers arrive 2-3 days late, so a
+    new upload had no row yet. The channel's latest public uploads come from its uploads list the same day, with zero
+    numbers until the real ones land (the real day's row replaces them)."""
+    try:
+        uploads = "UU" + channel_id[2:]
+        items = with_retry(lambda: youtube.playlistItems().list(
+            part="contentDetails", playlistId=uploads, maxResults=25).execute()).get("items", [])
+        ids = [i["contentDetails"]["videoId"] for i in items if i["contentDetails"]["videoId"] not in known]
+        meta = _video_metadata(youtube, ids) if ids else {}
+    except Exception as error:  # noqa: BLE001 - the sync itself must still go through
+        print(f"new uploads skipped: {error}")
+        return []
+    out = []
+    for video_id in ids:
+        item = meta.get(video_id)
+        if not item:
+            continue
+        snippet = item.get("snippet", {})
+        duration = _duration_seconds(item.get("contentDetails", {}).get("duration", ""))
+        out.append({"videoId": video_id, "title": str(snippet.get("title") or video_id)[:200],
+                    "format": "short" if 0 < duration <= 180 else "long", "isGolide": True,
+                    "publishedAt": snippet.get("publishedAt") or f"{today.isoformat()}T00:00:00Z",
+                    "snapshotDate": today.isoformat(), "views": 0, "engagedViews": 0, "estimatedMinutesWatched": 0,
+                    "averageViewDurationSeconds": 0, "averageViewPercentage": 0, "subscribersGained": 0,
+                    "likes": 0, "comments": 0, "shares": 0, "estimatedRevenueUsd": None})
+    return out
