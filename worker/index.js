@@ -1593,7 +1593,7 @@ export default {
     if(url.pathname==="/api/public/videos"&&request.method==="GET"){
       await ensureSchema(env.DB);
       const rows=await env.DB.prepare(`SELECT video_id, MAX(title) AS title, MAX(format) AS format, MAX(published_at) AS published_at
-        FROM yt_video_daily WHERE is_golide=1 GROUP BY video_id
+        FROM yt_video_daily WHERE is_golide=1 OR title IN (SELECT title FROM production_jobs WHERE title<>'') GROUP BY video_id
         HAVING MAX(updated_at) >= datetime('now','-3 days') OR MAX(published_at) >= datetime('now','-3 days')
         ORDER BY published_at DESC LIMIT 40`).all().catch(()=>({results:[]}));
       const videos=(rows.results||[]).filter(r=>r.format!=="short").map(r=>({id:String(r.video_id),title:String(r.title||""),published:String(r.published_at||"")}));

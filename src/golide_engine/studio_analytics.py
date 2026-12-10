@@ -167,7 +167,7 @@ def _new_uploads(youtube: Any, channel_id: str, known: set[str], today: date) ->
         snippet = item.get("snippet", {})
         duration = _duration_seconds(item.get("contentDetails", {}).get("duration", ""))
         out.append({"videoId": video_id, "title": str(snippet.get("title") or video_id)[:200],
-                    "format": "short" if 0 < duration <= 180 else "long", "isGolide": True,
+                    "format": "short" if 0 < duration <= 180 else "long", "isGolide": False,
                     "publishedAt": snippet.get("publishedAt") or f"{today.isoformat()}T00:00:00Z",
                     "snapshotDate": today.isoformat(), "views": 0, "engagedViews": 0, "estimatedMinutesWatched": 0,
                     "averageViewDurationSeconds": 0, "averageViewPercentage": 0, "subscribersGained": 0,
