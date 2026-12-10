@@ -97,7 +97,12 @@ def main() -> None:
         urlretrieve(store._presign("GET", key, 900), local)
         items.append((key, local, text))
     if mode == "stills":
-        print(stills([(v, t) for _, v, t in items], work / "hook-stills.jpg"))
+        sheet = stills([(v, t) for _, v, t in items], work / "hook-stills.jpg")
+        # the sheet also goes into the log (base64 lines), for reviewers who cannot reach the artifact store
+        import base64
+        data = base64.b64encode(sheet.read_bytes()).decode()
+        for i in range(0, len(data), 4000):
+            print("HOOKSTILL:" + data[i:i + 4000], flush=True)
         return
     for i, (key, local, text) in enumerate(items, 1):
         done = burn(local, text, work / f"out{i:02d}.mp4")
