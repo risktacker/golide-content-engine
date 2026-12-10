@@ -116,11 +116,14 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .rules{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:10px;font-size:14px}
 .rules summary{cursor:pointer;color:var(--muted)}
 .rules-grid{display:grid;gap:8px;margin-top:8px}
-@media(min-width:720px){.rules-grid{grid-template-columns:1fr 1fr 1.4fr}}
+@media(min-width:720px){.rules-grid{grid-template-columns:1fr 1fr 1fr}}
 .rules-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--faint)}
 .rules-grid input{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:14px;color:var(--text)}
 .rule-tags{font-size:12px;color:var(--muted);margin-top:4px}
 .rule-edit{margin-top:8px}
+.camp{display:flex;gap:8px;margin-top:8px}
+.camp input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:14px;color:var(--text)}
+[data-briefnote]:empty{display:none}
 </style>
 </head>
 <body>
@@ -143,11 +146,17 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
       <div class="bar" id="bar"><i></i></div>
     </div>
     <details class="rules" id="newrules"><summary>Campaign rules <span style="color:var(--faint)">(from the campaign page: hashtag, tags, extra line)</span></summary>
+      <div class="camp"><input data-camp placeholder="Campaign link (reachclipping.com/..., Whop) or its page text"><button class="ghost" data-readcamp>Read rules</button></div>
       <div class="rules-grid">
-        <label>Required hashtags<input data-r="hashtags" placeholder="#TJR"></label>
+        <label>Required hashtags<input data-r="hashtags" placeholder="#IShowSpeed"></label>
+        <label>Must name (title and description)<input data-r="must" placeholder="Expedia"></label>
+        <label>Creator<input data-r="creator" placeholder="IShowSpeed"></label>
         <label>Tag accounts<input data-r="mentions" placeholder="@creator"></label>
-        <label>Extra caption line<input data-r="extra" placeholder="#ad, a link, a follow line"></label>
+        <label>Footage link (for the credit)<input data-r="source" placeholder="https://youtube.com/..."></label>
+        <label>Extra caption line<input data-r="extra" placeholder="#ad, a follow line"></label>
       </div>
+      <input type="hidden" data-r="campaign"><input type="hidden" data-r="brief">
+      <div class="note" data-briefnote></div>
       <div class="note">Every clip of this video gets them in its description, hashtags and tags. The creator is credited with the link either way.</div>
     </details>
     <div class="row">
@@ -228,26 +237,28 @@ function renderAccounts(){
 
 function rulesOf(j){try{return JSON.parse(j.rules||"{}")||{};}catch(e){return {};}}
 function readRules(box){const r={};box.querySelectorAll("[data-r]").forEach((i)=>r[i.dataset.r]=i.value.trim());return r;}
-function fillRules(box,r){box.querySelectorAll("[data-r]").forEach((i)=>{const v=r[i.dataset.r];i.value=Array.isArray(v)?v.join(" "):(v||"");});}
-function rulesLine(j){const r=rulesOf(j);const bits=[...(r.hashtags||[]),...(r.mentions||[])];if(r.extra)bits.push(r.extra);
-  return `<div class="rule-tags">${j.creator?`Credit: ${esc(j.creator)}`:""}${j.creator&&bits.length?" · ":""}${bits.length?"Rules: "+esc(bits.join(" ")):""}</div>`;}
+function fillRules(box,r){box.querySelectorAll("[data-r]").forEach((i)=>{const v=r[i.dataset.r];i.value=Array.isArray(v)?v.join(i.dataset.r==="must"?", ":" "):(v||"");});
+  const n=box.querySelector("[data-briefnote]");if(n)n.textContent=r.brief?`${r.campaign?r.campaign+": ":""}${r.brief}`:"";}
+function rulesLine(j){const r=rulesOf(j);const bits=[...(r.hashtags||[]),...(r.must||[]),...(r.mentions||[])];if(r.extra)bits.push(r.extra);
+  const who=r.creator||j.creator;
+  return `<div class="rule-tags">${r.campaign?esc(r.campaign)+" · ":""}${who?`Credit: ${esc(who)}`:""}${who&&bits.length?" · ":""}${bits.length?"Rules: "+esc(bits.join(" ")):""}</div>`;}
 const openRules=new Set();
 function renderJobs(){
   const box=$("#jobs");
   if(!data.jobs.length){box.innerHTML='<div class="empty">Nothing yet. Paste a link above.</div>';return;}
-  const typing=[...document.querySelectorAll("[data-rulebox]")].map((b)=>[b.dataset.rulebox,readRules(b)]);
+  const typing=[...document.querySelectorAll("[data-rulebox]")].map((b)=>[b.dataset.rulebox,{...readRules(b),_camp:b.querySelector("[data-camp]").value}]);
   box.innerHTML=data.jobs.map((j)=>{
     const clips=data.clips.filter((c)=>c.job_id===j.id).sort((a,b)=>b.score-a.score);
     const cls=LIVE.has(j.status)?"live":j.status==="done"?"ok":j.status==="failed"?"bad":"";
     return `<div class="job"><div class="jobhead"><b>${esc(j.title)}</b><span class="pill ${cls}">${LIVE.has(j.status)?LOADER:""}${esc(j.status)}</span><div class="grow"></div>
       ${clips.length?`<button class="ghost" data-all="${esc(j.id)}">Download all</button>`:""}${LIVE.has(j.status)?"":`<button class="ghost" data-rerun="${esc(j.id)}">Run again</button>`}<button class="ghost" data-rules="${esc(j.id)}">Rules</button><button class="ghost" data-del="${esc(j.id)}">Delete</button></div>
       ${rulesLine(j)}
-      ${openRules.has(j.id)?`<div class="rules rule-edit" data-rulebox="${esc(j.id)}"><div class="rules-grid">        <label>Required hashtags<input data-r="hashtags" placeholder="#TJR"></label>        <label>Tag accounts<input data-r="mentions" placeholder="@creator"></label>        <label>Extra caption line<input data-r="extra" placeholder="#ad, a link, a follow line"></label>      </div><div class="row" style="margin-top:8px"><span class="note">Saved rules apply to clips not yet posted.</span><div class="grow"></div><button class="primary" data-saverules="${esc(j.id)}">Save rules</button></div></div>`:""}
+      ${openRules.has(j.id)?`<div class="rules rule-edit" data-rulebox="${esc(j.id)}"><div class="camp"><input data-camp placeholder="Campaign link (reachclipping.com/..., Whop) or its page text"><button class="ghost" data-readcamp>Read rules</button></div>      <div class="rules-grid">        <label>Required hashtags<input data-r="hashtags" placeholder="#IShowSpeed"></label>        <label>Must name (title and description)<input data-r="must" placeholder="Expedia"></label>        <label>Creator<input data-r="creator" placeholder="IShowSpeed"></label>        <label>Tag accounts<input data-r="mentions" placeholder="@creator"></label>        <label>Footage link (for the credit)<input data-r="source" placeholder="https://youtube.com/..."></label>        <label>Extra caption line<input data-r="extra" placeholder="#ad, a follow line"></label>      </div>      <input type="hidden" data-r="campaign"><input type="hidden" data-r="brief">      <div class="note" data-briefnote></div><div class="row" style="margin-top:8px"><span class="note">Saving rewrites the titles and text of clips not yet posted.</span><div class="grow"></div><button class="primary" data-saverules="${esc(j.id)}">Save rules</button></div></div>`:""}
       ${j.note?`<div class="note">${esc(j.note)}</div>`:""}
       ${clips.length?`<div class="grid">${clips.map(card).join("")}</div>`:""}</div>`;
   }).join("");
   // keep what he is typing across the 8-second refresh; a freshly opened box starts from the job's saved rules
-  document.querySelectorAll("[data-rulebox]").forEach((b)=>{const t=typing.find(([id])=>id===b.dataset.rulebox);fillRules(b,t?t[1]:rulesOf(data.jobs.find((j)=>j.id===b.dataset.rulebox)||{}));});
+  document.querySelectorAll("[data-rulebox]").forEach((b)=>{const t=typing.find(([id])=>id===b.dataset.rulebox);fillRules(b,t?t[1]:rulesOf(data.jobs.find((j)=>j.id===b.dataset.rulebox)||{}));if(t)b.querySelector("[data-camp]").value=t[1]._camp||"";});
 }
 
 // Opus Clip shows each part of the Virality Score as a letter grade
@@ -373,7 +384,16 @@ document.addEventListener("click",async(ev)=>{
     else if(t.dataset.del){if(!confirm("Delete this job and its clips?"))return;await api(`/api/goclip/jobs/${t.dataset.del}/delete`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.rules){openRules.has(t.dataset.rules)?openRules.delete(t.dataset.rules):openRules.add(t.dataset.rules);renderJobs();}
     else if(t.dataset.saverules){const id=t.dataset.saverules;const box=document.querySelector(`[data-rulebox="${id}"]`);
-      await api(`/api/goclip/jobs/${id}/rules`,{method:"POST",body:JSON.stringify(readRules(box))});openRules.delete(id);toast("Rules saved");load();}
+      t.disabled=true;t.textContent="Rewriting titles...";
+      try{const r=await api(`/api/goclip/jobs/${id}/rules`,{method:"POST",body:JSON.stringify(readRules(box))});
+        openRules.delete(id);toast(`Rules saved · ${r.rewritten} of ${r.clips} clips rewritten`);load();}
+      finally{t.disabled=false;t.textContent="Save rules";}}
+    else if(t.dataset.readcamp!==undefined){const box=t.closest(".rules");const input=box.querySelector("[data-camp]").value.trim();
+      if(!input){toast("Paste the campaign link first");return;}
+      t.disabled=true;t.textContent="Reading...";
+      try{const r=await api("/api/goclip/campaign",{method:"POST",body:JSON.stringify({input})});fillRules(box,r.rules);
+        toast(r.rules.hashtags.length?`Read: ${r.rules.hashtags.join(" ")}${r.rules.must.length?" · must name "+r.rules.must.join(", "):""}`:"Read, but the page names no required hashtag");}
+      finally{t.disabled=false;t.textContent="Read rules";}}
     else if(t.dataset.rerun){await api(`/api/goclip/jobs/${t.dataset.rerun}/run`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.drop){if(!confirm("Delete this clip? Its file is removed now."))return;await api(`/api/goclip/clips/${t.dataset.drop}/delete`,{method:"POST",body:"{}"});load();}
   }catch(e){toast(e.message);}

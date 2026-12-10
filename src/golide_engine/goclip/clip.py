@@ -611,7 +611,7 @@ def run(job_id: str, work: Path) -> None:
             call("POST", "/api/engine/goclip/clips", {"job_id": job_id, "clips": [{
                 "n": i, "start": m.start, "end": m.end, "duration": round(m.end - m.start, 2), "score": m.score,
                 "title": meta.get("title") or m.title, "hook": m.hook, "reason": m.reason, "grades": m.grades or {},
-                "meta": meta, "bytes": size, "video_key": key, "thumb_key": tkey}]})
+                "meta": meta, "transcript": clip_text, "bytes": size, "video_key": key, "thumb_key": tkey}]})
             made += 1
             video.unlink(missing_ok=True)
             say("cutting", f"{i} of {len(chosen)} clips ready")

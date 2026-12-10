@@ -39,6 +39,7 @@ export async function ensureGoclipSchema(db) {
   try { await db.prepare("ALTER TABLE goclip_jobs ADD COLUMN creator_url TEXT NOT NULL DEFAULT ''").run(); } catch {}
   try { await db.prepare("ALTER TABLE goclip_jobs ADD COLUMN creator_checked INTEGER NOT NULL DEFAULT 0").run(); } catch {}
   try { await db.prepare("ALTER TABLE goclip_jobs ADD COLUMN rules TEXT NOT NULL DEFAULT '{}'").run(); } catch {}
+  try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN transcript TEXT NOT NULL DEFAULT ''").run(); } catch {}
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, bytes INTEGER NOT NULL)").run();
   ready = true;
 }
@@ -203,13 +204,34 @@ export async function handleGoclipApi(request, env, url) {
     }
     return json({id});
   }
+  if (path === "/api/goclip/campaign" && method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    if (!text(body.input)) return fail("Paste the campaign link or its page text");
+    try { return json({rules:await readCampaign(env, body.input)}); }
+    catch (e) { return fail(e?.message || String(e), 502); }
+  }
   const editRules = path.match(/^\/api\/goclip\/jobs\/([A-Za-z0-9-]+)\/rules$/);
   if (editRules && method === "POST") {
     const body = await request.json().catch(() => ({}));
     const rules = cleanRules(body);
     const done = await env.DB.prepare("UPDATE goclip_jobs SET rules=?, updated_at=? WHERE id=?").bind(JSON.stringify(rules), nowIso(), editRules[1]).run();
     if (!done.meta?.changes) return fail("job not found", 404);
-    return json({rules});
+    // new rules rewrite the post text of the job's clips that are not posted yet, from each clip's own words
+    const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(editRules[1]).first();
+    const clips = (await env.DB.prepare(`SELECT * FROM goclip_clips WHERE job_id=? AND id NOT IN
+      (SELECT clip_id FROM goclip_posts WHERE status IN ('queued','posting','posted'))`).bind(editRules[1]).all()).results || [];
+    const rewritten = await Promise.all(clips.map(async (c) => {
+      const old = clipMeta(c);
+      const words = text(c.transcript) || [c.hook, c.reason, old.title, old.description].map(text).filter(Boolean).join(". ");
+      try {
+        const meta = await writeMeta(env, job, words);
+        // the caption highlighter's words stay with the cut video (its captions are already drawn)
+        meta.keywords = old.keywords || meta.keywords; meta.emojis = old.emojis || meta.emojis;
+        await env.DB.prepare("UPDATE goclip_clips SET meta=?, title=? WHERE id=?").bind(JSON.stringify(meta), text(meta.title).slice(0, 120), c.id).run();
+        return 1;
+      } catch { return 0; }
+    }));
+    return json({rules, rewritten:rewritten.reduce((a, b) => a + b, 0), clips:clips.length});
   }
   const rerun = path.match(/^\/api\/goclip\/jobs\/([A-Za-z0-9-]+)\/run$/);
   if (rerun && method === "POST") {
@@ -365,24 +387,96 @@ export function cleanRules(raw = {}) {
     const m = "@" + w.replace(/^@+/, "").replace(/[^\p{L}\p{N}_.]/gu, "");
     if (m.length > 1 && !mentions.some((x) => x.toLowerCase() === m.toLowerCase())) mentions.push(m);
   }
-  return {hashtags:hashtags.slice(0, 6), mentions:mentions.slice(0, 4), extra:text(raw.extra).slice(0, 300)};
+  const must = [];
+  for (const w of text(Array.isArray(raw.must) ? raw.must.join(",") : raw.must).split(/[,;\n]+/).map((x) => x.replace(/^#/, "").trim())) {
+    if (w && w.length <= 40 && !must.some((x) => x.toLowerCase() === w.toLowerCase())) must.push(w);
+  }
+  const link = text(raw.source).match(/^https?:\/\/\S+$/) ? text(raw.source) : "";
+  return {hashtags:hashtags.slice(0, 6), mentions:mentions.slice(0, 4), extra:text(raw.extra).slice(0, 300),
+    must:must.slice(0, 4), creator:text(raw.creator).replace(/^@/, "").slice(0, 60), source:link.slice(0, 300),
+    brief:text(raw.brief).slice(0, 700), campaign:text(raw.campaign).slice(0, 200)};
+}
+
+// Reads a campaign page (Reach, Content Rewards / Whop) and turns its rules into GoClip's fields (owner 2026-12-10:
+// "paste links like reachclipping.com/Expedia-IShowSpeed so the rules are not mismatched"). Pasted page text works too.
+const CAMPAIGN_PROMPT = `You read a clipping campaign page (Reach, Whop Content Rewards) and return the rules a clip's post text
+must follow. Copy what the page says; never invent a rule.
+- hashtags: hashtags the page REQUIRES in the caption, exactly as written (e.g. "#IShowSpeed")
+- mentions: accounts the page requires to be tagged (@handles), else []
+- must: brand or name words the video or caption must mention (e.g. "Expedia"), else []
+- creator: the creator or streamer the campaign is about (e.g. "IShowSpeed")
+- campaign: the campaign name (e.g. "Expedia x IShowSpeed")
+- source: the footage link the page gives (a YouTube link), else ""
+- brief: 2-4 short sentences of the other caption and content rules a writer must follow (what must be the focus, what
+  must be named accurately, what is forbidden), in plain words
+Return JSON only.`;
+const CAMPAIGN_SCHEMA = {type:"object", properties:{hashtags:{type:"array", items:{type:"string"}},
+  mentions:{type:"array", items:{type:"string"}}, must:{type:"array", items:{type:"string"}}, creator:{type:"string"},
+  campaign:{type:"string"}, source:{type:"string"}, brief:{type:"string"}},
+  required:["hashtags","mentions","must","creator","campaign","source","brief"]};
+
+export function pageText(html) {
+  return text(html).replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>/gi, " $1 ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'")
+    .replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+}
+
+async function readCampaign(env, input) {
+  let body = text(input), url = "";
+  if (/^https?:\/\/\S+$/.test(body)) {
+    url = body;
+    const res = await fetch(url, {headers:{"user-agent":"Mozilla/5.0 (GoClip campaign reader)", accept:"text/html"}});
+    if (!res.ok) throw new Error(`The campaign page answered ${res.status}. Paste the page's text instead.`);
+    body = pageText(await res.text());
+    if (body.length < 200) throw new Error("The campaign page came back empty. Paste the page's text instead.");
+  }
+  const raw = await aiJson(env, CAMPAIGN_PROMPT, `Campaign page${url ? ` (${url})` : ""}:\n${body.slice(0, 14000)}`, 600, CAMPAIGN_SCHEMA);
+  // the required hashtag must really be on the page: a model never adds one
+  const onPage = body.toLowerCase();
+  raw.hashtags = (raw.hashtags || []).filter((h) => onPage.includes(text(h).toLowerCase()));
+  return {...cleanRules(raw), campaign_url:url};
+}
+
+// The writer's view of the campaign, put in front of every clip's post text call.
+function campaignNote(rules, job) {
+  const lines = [];
+  const creator = rules.creator || text(job?.creator);
+  if (rules.campaign) lines.push(`Campaign: ${rules.campaign}`);
+  if (creator) lines.push(`Creator in the clip: ${creator} (use this exact name; never another name)`);
+  if (rules.must.length) lines.push(`The title AND the description must name: ${rules.must.join(", ")}`);
+  if (rules.hashtags.length) lines.push(`Required hashtags (the title ends with the first one): ${rules.hashtags.join(" ")}`);
+  if (rules.brief) lines.push(`Campaign rules: ${rules.brief}`);
+  return lines.join("\n");
 }
 
 export function credited(meta, job) {
-  const name = text(job?.creator);
   const rules = jobRules(job);
-  if (!name && !rules.hashtags.length && !rules.mentions.length && !rules.extra) return meta;
+  const name = rules.creator || text(job?.creator);
+  if (!name && !rules.hashtags.length && !rules.mentions.length && !rules.extra && !rules.must.length) return meta;
   const out = {...meta};
+  // the title carries the campaign's words and its first required hashtag (owner 2026-12-10: "the title is the key")
+  let title = text(out.title);
+  const has = (w) => title.toLowerCase().includes(w.toLowerCase());
+  const missing = rules.must.filter((w) => !has(w));
+  if (missing.length) title = `${missing.join(" x ")}: ${title}`;
+  const tag = rules.hashtags[0];
+  if (tag && !has(tag)) title = `${title.slice(0, 99 - tag.length).trim()} ${tag}`;
+  out.title = title.slice(0, 100);
   // the credit line: the campaign's @ tags when it asks for them, else the creator's name; then the original link
   const who = rules.mentions.length ? rules.mentions.join(" ") : name;
-  const credit = who ? `Credit: ${who}${job?.source_url ? ` | ${job.source_url}` : ""}` : "";
+  const link = job?.source_url || rules.source;
+  const credit = who ? `Credit: ${who}${link ? ` | ${link}` : ""}` : "";
   const lines = [text(out.description).split("\n").filter((l) => !l.startsWith("Credit:")).join("\n").trim()];
   if (credit) lines.push(credit);
   if (rules.extra && !lines.join("\n").includes(rules.extra)) lines.push(rules.extra);
+  const absent = rules.must.filter((w) => !lines[0].toLowerCase().includes(w.toLowerCase()));
+  if (absent.length && rules.campaign) lines[0] = [lines[0], rules.campaign].filter(Boolean).join(" | ");
+  else if (absent.length) lines[0] = [lines[0], absent.join(" x ")].filter(Boolean).join(" | ");
   out.description = lines.filter(Boolean).join("\n");
   // hashtags: the campaign's required ones first (never cut), the creator's, the topic's, #shorts last
   const handle = name.replace(/[^\p{L}\p{N}]/gu, "");
-  const first = [...rules.hashtags, ...(handle ? ["#" + handle] : [])]
+  const mustTags = rules.must.map((w) => "#" + w.replace(/[^\p{L}\p{N}]/gu, "")).filter((h) => h.length > 1);
+  const first = [...rules.hashtags, ...(handle ? ["#" + handle] : []), ...mustTags]
     .filter((h, i, a) => a.findIndex((x) => x.toLowerCase() === h.toLowerCase()) === i);
   const seen = new Set(first.map((h) => h.toLowerCase()));
   const rest = (out.hashtags || []).map(text).filter((h) => h && !seen.has(h.toLowerCase()));
@@ -391,7 +485,8 @@ export function credited(meta, job) {
   const room = Math.max(0, Math.max(5, first.length + 2) - first.length - shorts.length);
   out.hashtags = [...first, ...others.slice(0, room), ...shorts];
   // tags: the creator's name and the campaign's hashtags as words, then the topic's
-  const lead = [name, ...rules.hashtags.map((h) => h.slice(1))].filter(Boolean).map((t) => t.slice(0, 30));
+  const lead = [name, ...rules.must, ...rules.hashtags.map((h) => h.slice(1))].filter(Boolean).map((t) => t.slice(0, 30))
+    .filter((t, i, a) => a.findIndex((x) => x.toLowerCase() === t.toLowerCase()) === i);
   const tags = (out.tags || []).filter((t) => !lead.some((l) => l.toLowerCase() === text(t).toLowerCase()));
   out.tags = [...lead, ...tags].slice(0, 10);
   if (name) out.creator = name;
@@ -416,8 +511,18 @@ a longer video. Make it SEO-first and viral: words people actually type into sea
 - tags: 5-8 search phrases (2-4 words each) a viewer would type
 - keywords: 2-6 single words from the transcript that carry the meaning, for the caption highlighter
 - emojis: 1-3 pairs {"word": one word from the transcript, "emoji": one fitting emoji}, only on the strongest words
+When a campaign is given, its rules win: name the creator exactly as given (never a name from the transcript you are unsure
+of), put the campaign's must-name words in the title and the description, keep its focus.
 Never misquote or put the speaker in a bad light. Return JSON only:
 {"title":"","description":"","hashtags":["#a"],"tags":["a b"],"keywords":["a"],"emojis":[{"word":"a","emoji":"🔥"}]}`;
+
+async function writeMeta(env, job, transcript, sourceTitle = "", creatorHint = "") {
+  const rules = jobRules(job);
+  const note = campaignNote(rules, job);
+  const user = `Source video: ${sourceTitle || job?.title || "unknown"}\nCreator: ${rules.creator || text(job?.creator) || creatorHint || "unknown"}` +
+    `${note ? `\n\n${note}` : ""}\n\nClip transcript:\n${text(transcript).slice(0, 6000)}`;
+  return cleanMeta(await aiJson(env, META_PROMPT, user, 700, META_SCHEMA), transcript);
+}
 
 function cleanMeta(raw, transcript) {
   const words = new Set(text(transcript).toLowerCase().match(/[\w']+/g) || []);
@@ -515,8 +620,7 @@ export async function handleGoclipMachine(request, env, url) {
     const body = await request.json();
     const transcript = text(body.transcript).slice(0, 6000);
     const job = await findCreator(env, await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(text(body.id)).first());
-    const user = `Source video: ${text(body.source_title) || "unknown"}\nCreator: ${text(job?.creator) || text(body.creator) || "unknown"}\n\nClip transcript:\n${transcript}`;
-    try { return json(cleanMeta(await aiJson(env, META_PROMPT, user, 700, META_SCHEMA), transcript)); }
+    try { return json(await writeMeta(env, job, transcript, text(body.source_title), text(body.creator))); }
     catch (e) { return fail(e?.message || String(e), 502); }
   }
   if (path === "/api/engine/goclip/moments" && method === "POST") {
@@ -530,13 +634,14 @@ export async function handleGoclipMachine(request, env, url) {
     const jobId = text(body.job_id);
     for (const c of body.clips || []) {
       if (Number(c.bytes) > 0) await env.DB.prepare("INSERT INTO goclip_usage (at,bytes) VALUES (?,?)").bind(nowIso(), Math.round(Number(c.bytes))).run();
-      await env.DB.prepare(`INSERT INTO goclip_clips (id,job_id,n,start_s,end_s,duration,score,title,hook,reason,video_key,thumb_key,mark,created_at,grades,meta)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'new',?,?,?)
+      await env.DB.prepare(`INSERT INTO goclip_clips (id,job_id,n,start_s,end_s,duration,score,title,hook,reason,video_key,thumb_key,mark,created_at,grades,meta,transcript)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'new',?,?,?,?)
         ON CONFLICT(job_id,n) DO UPDATE SET start_s=excluded.start_s,end_s=excluded.end_s,duration=excluded.duration,score=excluded.score,
-        title=excluded.title,hook=excluded.hook,reason=excluded.reason,video_key=excluded.video_key,thumb_key=excluded.thumb_key,grades=excluded.grades,meta=excluded.meta`)
+        title=excluded.title,hook=excluded.hook,reason=excluded.reason,video_key=excluded.video_key,thumb_key=excluded.thumb_key,grades=excluded.grades,meta=excluded.meta,
+        transcript=excluded.transcript`)
         .bind(crypto.randomUUID(), jobId, Number(c.n), Number(c.start), Number(c.end), Number(c.duration), Number(c.score) || 0,
           text(c.title).slice(0, 120), text(c.hook).slice(0, 240), text(c.reason).slice(0, 240), text(c.video_key), text(c.thumb_key), nowIso(),
-          JSON.stringify(c.grades || {}), JSON.stringify(c.meta || {})).run();
+          JSON.stringify(c.grades || {}), JSON.stringify(c.meta || {}), text(c.transcript).slice(0, 8000)).run();
     }
     return json({ok:true});
   }

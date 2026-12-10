@@ -20,10 +20,20 @@ function d1() {
 
 const DB = d1();
 const dispatched = [];
-globalThis.fetch = async (url, init) => { if (String(url).startsWith("https://www.youtube.com/oembed"))
+const CAMPAIGN_HTML = `<html><head><script>x()</script></head><body><h1>$8,000 Expedia x IShowSpeed Campaign</h1>
+  <li>Captions must use the hashtag: #IShowSpeed</li><li>Submitted videos must mention Expedia.</li>
+  <a href="https://www.youtube.com/live/Kyv61l2vF6M">Footage</a> ${"Clips must come from the Expedia segment. ".repeat(8)}</body></html>`;
+globalThis.fetch = async (url, init) => { if (String(url).startsWith("https://reachclipping.com/"))
+  return new Response(CAMPAIGN_HTML, { headers: { "content-type": "text/html" } });
+  if (String(url).startsWith("https://www.youtube.com/oembed"))
   return new Response(JSON.stringify({ author_name: "Tom Bilyeu", author_url: "https://www.youtube.com/@TomBilyeu" }));
   dispatched.push({ url: String(url), body: init?.body }); return new Response(null, { status: 204 }); };
-const env = { DB, GITHUB_DISPATCH_TOKEN: "t", AI: { run: async (_m, req) => req.messages[0].content.startsWith("You write the post text")
+const aiSeen = [];
+const env = { DB, GITHUB_DISPATCH_TOKEN: "t", AI: { run: async (_m, req) => (aiSeen.push(req.messages[1].content),
+  req.messages[0].content.startsWith("You read a clipping campaign page"))
+  ? { response: { hashtags: ["#IShowSpeed", "#MadeUp"], mentions: [], must: ["Expedia"], creator: "IShowSpeed",
+      campaign: "Expedia x IShowSpeed", source: "https://www.youtube.com/live/Kyv61l2vF6M", brief: "Expedia must be the focus." } }
+  : req.messages[0].content.startsWith("You write the post text")
   ? { response: { title: "Why Traders Lose Money #fyp", description: "The one habit. #x", hashtags: ["trading", "#Forex Tips", "trading"],
       tags: ["trading psychology", "forex*tips"], keywords: ["money", "unicorn"], emojis: [{ word: "money", emoji: "💸" }, { word: "zzz", emoji: "x" }] } }
   : { response: { moments: [{ start: 1, end: 40, score: 88, title: "t" }] } } } };
@@ -193,4 +203,31 @@ test("Campaign rules: required hashtag first and never cut, @ tags in the credit
   const again = await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: ["acct:a1"] });
   assert.equal(again.status, 400);
   assert.match(again.body.error, /reposts/);
+});
+
+test("Campaign link: rules read from the page (no invented hashtag); titles carry the must-name word and the hashtag; saving rewrites clips", async () => {
+  const read = await call(handleGoclipApi, "POST", "/api/goclip/campaign", { input: "https://reachclipping.com/Expedia-IShowSpeed" });
+  assert.equal(read.status, 200);
+  const rules = read.body.rules;
+  assert.deepEqual(rules.hashtags, ["#IShowSpeed"], "a hashtag the page does not show is dropped");
+  assert.deepEqual(rules.must, ["Expedia"]);
+  assert.equal(rules.creator, "IShowSpeed");
+  // an uploaded recording made before the rules were set
+  const job = await call(handleGoclipApi, "POST", "/api/goclip/jobs", { upload_key: "temp/goclip/source/speed.mp4" });
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: job.body.id, clips: [{ n: 1, start: 0, end: 50, duration: 50,
+    score: 88, title: "Hudson on Travel Dramas", meta: { title: "Hudson on Travel Dramas", description: "Travel stories.", hashtags: ["#travel", "#shorts"],
+    tags: [], keywords: ["prize"], emojis: [] }, transcript: "news for you, ten thousand dollars from expedia", video_key: "temp/goclip/s/x.mp4", thumb_key: "" }] });
+  const saved = await call(handleGoclipApi, "POST", `/api/goclip/jobs/${job.body.id}/rules`, rules);
+  assert.equal(saved.body.rewritten, 1);
+  assert.match(aiSeen.at(-1), /Creator in the clip: IShowSpeed/);
+  assert.match(aiSeen.at(-1), /must name: Expedia/);
+  assert.match(aiSeen.at(-1), /ten thousand dollars from expedia/, "the rewrite reads the clip's own words");
+  const clip = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body.clips.find((c) => c.job_id === job.body.id);
+  const m = JSON.parse(clip.meta);
+  assert.match(m.title, /^Expedia: .* #IShowSpeed$/);
+  assert.ok(m.title.length <= 100);
+  assert.match(m.description.split("\n")[0], /Expedia x IShowSpeed/);
+  assert.match(m.description, /Credit: IShowSpeed \| https:\/\/www\.youtube\.com\/live\/Kyv61l2vF6M/);
+  assert.deepEqual(m.hashtags.slice(0, 2), ["#IShowSpeed", "#Expedia"]);
+  assert.deepEqual(m.keywords, ["prize"], "the drawn captions' keywords stay");
 });
