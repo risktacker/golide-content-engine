@@ -223,7 +223,9 @@ async function api(path,opt={}){
   if(!res.ok) throw new Error(body.error||("HTTP "+res.status));
   return body;
 }
-const file=(k,dl)=>"/api/goclip/file?key="+encodeURIComponent(k)+(dl?"&download=1":"");
+// a clip edited after it was cut (its hook burned on) gets a new address, so the phone never shows its cached old copy
+const file=(k,dl,c)=>"/api/goclip/file?key="+encodeURIComponent(k)+(dl?"&download=1":"")+(c&&version(c)?"&v="+version(c):"");
+function version(c){try{return (JSON.parse(c.meta||"{}").hook_burned)?"h1":"";}catch(e){return "";}}
 const mmss=(s)=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 
 function renderAccounts(){
@@ -295,7 +297,7 @@ function card(c){
   const posts=data.posts.filter((p)=>p.clip_id===c.id);
 
   return `<div class="clip ${picked.has(c.id)?"sel":""} " data-clip="${esc(c.id)}">
-    <div class="vid"><img src="${file(c.thumb_key)}" alt="" loading="lazy" data-play="${esc(c.id)}">
+    <div class="vid"><img src="${file(c.thumb_key,0,c)}" alt="" loading="lazy" data-play="${esc(c.id)}">
       <span class="score ${c.score>=85?"hi":""}">${c.score}</span>
       <input class="pick" type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select clip">
       <span class="len">${mmss(c.duration)}</span></div>
@@ -303,7 +305,7 @@ function card(c){
       ${postBox(c)}
       ${c.reason?`<div class="why">${esc(c.reason)}</div>`:""}
       ${grades(c)}
-      <div class="acts"><a class="ghost" href="${file(c.video_key,1)}">Download</a>
+      <div class="acts"><a class="ghost" href="${file(c.video_key,1,c)}">Download</a>
         <button class="ghost" data-drop="${esc(c.id)}">Delete</button>
 </div>
       ${posts.length?`<div class="posts">${posts.map(postRow).join("")}</div>`:""}
@@ -370,10 +372,10 @@ $("#go").onclick=async()=>{
 
 document.addEventListener("click",async(ev)=>{
   const t=ev.target;
-  if(t.dataset.play){const c=data.clips.find((x)=>x.id===t.dataset.play);const v=document.createElement("video");v.src=file(c.video_key);v.controls=true;v.autoplay=true;v.playsInline=true;v.poster=t.src;t.replaceWith(v);return;}
+  if(t.dataset.play){const c=data.clips.find((x)=>x.id===t.dataset.play);const v=document.createElement("video");v.src=file(c.video_key,0,c);v.controls=true;v.autoplay=true;v.playsInline=true;v.poster=t.src;t.replaceWith(v);return;}
   if(t.dataset.copytext!==undefined){toast(copyText(t.dataset.copytext)?"Copied":"Copy failed: hold on the text to copy it");return;}
   if(t.dataset.all){const list=data.clips.filter((c)=>c.job_id===t.dataset.all&&true).sort((a,b)=>b.score-a.score);
-    for(const c of list){const a=document.createElement("a");a.href=file(c.video_key,1);a.download="";document.body.appendChild(a);a.click();a.remove();await new Promise((r)=>setTimeout(r,900));}
+    for(const c of list){const a=document.createElement("a");a.href=file(c.video_key,1,c);a.download="";document.body.appendChild(a);a.click();a.remove();await new Promise((r)=>setTimeout(r,900));}
     toast(list.length+" clips downloading");return;}
   if(t.dataset.pick){t.checked?picked.add(t.dataset.pick):picked.delete(t.dataset.pick);t.closest(".clip").classList.toggle("sel",t.checked);renderDock();return;}
   if(t.dataset.t){t.checked?targets.add(t.dataset.t):targets.delete(t.dataset.t);return;}
