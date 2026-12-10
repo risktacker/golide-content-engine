@@ -40,7 +40,7 @@
     "_note": "Owner 2026-12-03 (approved, on): the art director writes 3 designs per long video (never the same layout twice, no filler, light from behind, real 3D logo tiles, Goli in the video's kit), the critic picks and fixes one; the old designs are the fallback. spec.thumb_art true/false per video wins."
   },
   "goclip": {
-    "hook_text": false,
-    "_note": "owner 2026-12-10: hook headline on top of each GoClip clip (white boxes, Poppins SemiBold, written from the clip's own words); off until he approves the stills"
+    "hook_text": true,
+    "_note": "owner 2026-12-10 (approved the stills): hook headline on top of each GoClip clip (white boxes, Poppins SemiBold, written from the clip's own words, checked against them)"
   }
 }
