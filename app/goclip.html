@@ -276,7 +276,10 @@ function postBox(c){const m=meta(c);
   const title=m.title||c.title||"", desc=[m.description||"",(m.hashtags||[]).join(" ")].filter(Boolean).join("\n\n"), tags=(m.tags||[]).join(", ");
   const row=(label,val)=>val?`<div class="pt"><div class="pt-h"><span>${label}</span><button class="ghost" data-copytext="${esc(val)}">Copy</button></div><div class="pt-v">${esc(val).replace(/\n/g,"<br>")}</div></div>`:"";
   const all=[title,desc,tags?"Tags: "+tags:""].filter(Boolean).join("\n\n");
-  return `<details class="post-text" data-pt="${esc(c.id)}" ${openPT.has(c.id)?"open":""}><summary>Title, description, tags</summary>${row("Title",title)}${row("Description",desc)}${row("Tags",tags)}<div class="pt" style="text-align:right"><button class="ghost" data-copytext="${esc(all)}">Copy all</button></div></details>`;}
+  // TikTok: no links in the caption (spam signal), the credit stays as the creator's name
+  const tiktok=[title,(m.description||"").replace(/\s*\|\s*https?:\/\/\S+/g,"").replace(/https?:\/\/\S+/g,"").trim(),(m.hashtags||[]).join(" ")].filter(Boolean).join("\n\n").slice(0,2200);
+  const risk=m.tiktok_risk==="gambling"?`<div class="warn">Not for TikTok: this clip is about gambling. TikTok removes these and gives the account a violation.</div>`:"";
+  return `<details class="post-text" data-pt="${esc(c.id)}" ${openPT.has(c.id)?"open":""}><summary>Title, description, tags${m.tiktok_risk?" · ⚠ not for TikTok":""}</summary>${risk}${row("Title",title)}${row("Description",desc)}${row("Tags",tags)}${risk?"":row("TikTok caption",tiktok)}<div class="pt" style="text-align:right"><button class="ghost" data-copytext="${esc(all)}">Copy all</button></div></details>`;}
 // Each post of a clip: waiting -> uploading (GOLIDE dots breathing) -> published (link) or failed (Instagram's/YouTube's reason)
 const POST_LABEL={queued:"waiting",posting:"uploading",posted:"published",failed:"failed"};
 function postRow(p){

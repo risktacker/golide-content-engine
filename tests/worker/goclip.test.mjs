@@ -261,3 +261,13 @@ test("The writer's hook text survives cleaning and is checked; hooks/write fills
   assert.equal(out.clips, 1);
   assert.equal(out.hooks["temp/goclip/hk/goclip-01.mp4"], "Why traders lose money every week");
 });
+
+test("TikTok: gambling never named in post text; a gambling clip is marked not for TikTok", async () => {
+  const { tiktokSafe } = await import("../../worker/goclip.js");
+  const m = tiktokSafe({ title: "TJR doubles $50,000", description: "Big win.", hashtags: ["#TJR", "#Gambling", "#DoublingMoney"], tags: ["blackjack", "TJR"] },
+    { transcript: "we are at the blackjack table" });
+  assert.deepEqual(m.hashtags, ["#TJR", "#DoublingMoney"]);
+  assert.deepEqual(m.tags, ["TJR"]);
+  assert.equal(m.tiktok_risk, "gambling");
+  assert.equal(tiktokSafe({ title: "Speed's gift", hashtags: [] }, { transcript: "you are going to japan" }).tiktok_risk, undefined);
+});

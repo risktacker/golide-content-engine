@@ -494,7 +494,19 @@ export function credited(meta, job) {
   out.rules = rules;
   return out;
 }
-function creditedClip(clip, job) { return {...clip, meta:JSON.stringify(credited(clipMeta(clip), job))}; }
+// TikTok removes clips that show or name gambling (owner 2026-12-11: a TJR blackjack clip with #Gambling was taken
+// down and the account got a violation). The post text never names it; a clip whose words are about it is marked so
+// it is not posted to TikTok.
+export const GAMBLING = /\b(gambl\w*|casinos?|blackjack|poker|roulette|slot machines?|slots|bets?|betting|wager\w*|sportsbook|parlays?|stake\.com)\b/i;
+export function tiktokSafe(meta, clip = {}) {
+  const out = {...meta};
+  out.hashtags = (out.hashtags || []).filter((h) => !GAMBLING.test(text(h)));
+  out.tags = (out.tags || []).filter((t) => !GAMBLING.test(text(t)));
+  const said = [clip.transcript, clip.hook, clip.reason, out.title, out.description, out.hook_text].map(text).join(" ");
+  if (GAMBLING.test(said)) out.tiktok_risk = "gambling";
+  return out;
+}
+function creditedClip(clip, job) { return {...clip, meta:JSON.stringify(tiktokSafe(credited(clipMeta(clip), job), clip))}; }
 // Same order as Studio's posts (youtube_metadata.compose_description): the description, then the hashtags.
 function postText(clip) {
   const m = clipMeta(clip);
@@ -518,6 +530,8 @@ a longer video. Make it SEO-first and viral: words people actually type into sea
   said in the transcript; if you are not sure a fact belongs to this clip, leave it out
 When a campaign is given, its rules win: name the creator exactly as given (never a name from the transcript you are unsure
 of), put the campaign's must-name words in the title and the description, keep its focus.
+Never name gambling in the title, description, hashtags, tags or hook (no gambling, casino, blackjack, poker, betting,
+wager): TikTok removes those clips. Say challenge, win, money, risk instead.
 Never misquote or put the speaker in a bad light. Return JSON only:
 {"title":"","description":"","hashtags":["#a"],"tags":["a b"],"keywords":["a"],"emojis":[{"word":"a","emoji":"🔥"}],"hook_text":""}`;
 
