@@ -65,8 +65,8 @@ def _backup_run(req, url: str, quality: str) -> dict:
     row = next((i for i in items if i.get("downloadUrl") and i.get("status", "success") == "success"), None)
     if not row:
         reason = next((i.get("failureReason") or i.get("error") or i.get("failureCode") for i in items if i), None)
-        raise RuntimeError(f"YouTube blocked both downloaders ({reason or str(run.get('status')).lower()}); "
-                           f"upload this video instead")
+        raise RuntimeError(f"The backup downloader could not take this video: {reason or str(run.get('status')).lower()}. "
+                           f"Upload the video instead")
     print(json.dumps({"apify": "backup downloaded", "paid_mb": row.get("paidMegabytes"),
                       "size_mb": round((row.get("fileSizeBytes") or 0) / 1e6)}), flush=True)
     return {"fileUrl": row["downloadUrl"], "title": row.get("title"), "channel": row.get("uploader")}
