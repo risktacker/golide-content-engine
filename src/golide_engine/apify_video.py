@@ -28,25 +28,48 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
         with urllib.request.urlopen(r, timeout=120) as resp:
             return json.loads(resp.read().decode() or "{}")
 
-    # YouTube now and then blocks the address Apify's downloader comes from (owner 2026-12-11: YOUTUBE_BLOCKED on a
-    # TJR video). Each new run comes from another address, so a block is tried again, up to 3 runs in all.
-    row, reason = None, "no file came back"
-    for attempt in range(3):
-        if attempt:
-            print(json.dumps({"apify": "retry", "attempt": attempt + 1, "after": reason}), flush=True)
-            time.sleep(60 * attempt)
-        try:
-            row = _one_run(req, url, quality)
-        except _Blocked as blocked:
-            reason = str(blocked)
-            continue
-        break
-    if not row:
-        raise RuntimeError(f"Apify could not download this video after 3 tries: {reason}")
+    # YouTube now and then blocks the address Apify's downloader comes from (owner 2026-12-11: YOUTUBE_BLOCKED three
+    # times on a TJR video). The cheap downloader goes first; when YouTube blocks it, the backup downloader takes the
+    # video from another network and, only if that is blocked too, over a rented residential connection (charged only
+    # when it delivers). Each backup run is capped (owner 2026-12-11: $1.50 a video).
+    try:
+        row = _one_run(req, url, quality)
+    except _Blocked as blocked:
+        print(json.dumps({"apify": "backup downloader", "after": str(blocked)}), flush=True)
+        row = _backup_run(req, url, quality)
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{name}.mp4"
     subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(target), row["fileUrl"]], check=True)
     return target, {"title": str(row.get("title") or ""), "creator": str(row.get("channel") or row.get("uploader") or "")}
+
+
+BACKUP_ACTOR = "solidcode~youtube-video-downloader"
+BACKUP_CAP_USD = 1.5
+
+
+def _backup_run(req, url: str, quality: str) -> dict:
+    """solidcode's downloader: $0.036 a video minute at 1080p, residential fallback from $0.015/MB only when it
+    delivers, failed downloads free. Returns a row shaped like the main downloader's (fileUrl, title, channel)."""
+    import time
+
+    cap = BACKUP_CAP_USD if quality.startswith("1080") else 0.5
+    run = req("POST", f"/acts/{BACKUP_ACTOR}/runs?memory=4096&maxTotalChargeUsd={cap}",
+              {"urls": [url], "quality": quality.rstrip("p"), "format": "video", "residentialProxyMode": "fallback"})["data"]
+    deadline = time.time() + 3 * 3600
+    while run.get("status") in ("READY", "RUNNING"):
+        if time.time() > deadline:
+            raise RuntimeError("the backup download took longer than 3 hours")
+        run = req("GET", f"/actor-runs/{run['id']}?waitForFinish=60")["data"]
+    items = req("GET", f"/datasets/{run['defaultDatasetId']}/items?clean=1&format=json")
+    items = items if isinstance(items, list) else []
+    row = next((i for i in items if i.get("downloadUrl") and i.get("status", "success") == "success"), None)
+    if not row:
+        reason = next((i.get("failureReason") or i.get("error") or i.get("failureCode") for i in items if i), None)
+        raise RuntimeError(f"YouTube blocked both downloaders ({reason or str(run.get('status')).lower()}); "
+                           f"upload this video instead")
+    print(json.dumps({"apify": "backup downloaded", "paid_mb": row.get("paidMegabytes"),
+                      "size_mb": round((row.get("fileSizeBytes") or 0) / 1e6)}), flush=True)
+    return {"fileUrl": row["downloadUrl"], "title": row.get("title"), "channel": row.get("uploader")}
 
 
 class _Blocked(RuntimeError):
