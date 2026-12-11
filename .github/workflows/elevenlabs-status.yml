@@ -1,0 +1,21 @@
+name: elevenlabs-status
+# Owner 2026-12-11: which ElevenLabs plan the key is on, characters used and left, and when the month resets. Free, read only.
+on: workflow_dispatch
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the subscription
+        env:
+          KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          curl -s -H "xi-api-key: $KEY" https://api.elevenlabs.io/v1/user/subscription | python3 -c "
+          import sys, json, datetime as d
+          s = json.load(sys.stdin)
+          keys = ['tier','status','character_count','character_limit','next_character_count_reset_unix','billing_period','currency','has_open_invoices','can_extend_character_limit']
+          for k in keys: print(k, '=', s.get(k))
+          r = s.get('next_character_count_reset_unix')
+          if r: print('resets', d.datetime.utcfromtimestamp(r).isoformat(), 'UTC')
+          inv = s.get('next_invoice') or {}
+          print('next_invoice', {k: inv.get(k) for k in ('amount_due_cents','next_payment_attempt_unix')} if inv else None)
+          "
