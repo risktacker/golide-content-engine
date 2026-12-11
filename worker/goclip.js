@@ -512,7 +512,8 @@ a longer video. Make it SEO-first and viral: words people actually type into sea
 - tags: 5-8 search phrases (2-4 words each) a viewer would type
 - keywords: 2-6 single words from the transcript that carry the meaning, for the caption highlighter
 - emojis: 1-3 pairs {"word": one word from the transcript, "emoji": one fitting emoji}, only on the strongest words
-- hook_text: the headline shown on top of the video, 4-9 words, plain words (no hashtags, no emoji), the moment's
+- hook_text: the headline shown on top of the video, 4-9 words in sentence case (only names capitalized), plain words
+  (no hashtags, no emoji), the moment's
   payoff told so a scroller stops ("Speed gives a fan $10,000 from Expedia"). Every name, place and number in it must be
   said in the transcript; if you are not sure a fact belongs to this clip, leave it out
 When a campaign is given, its rules win: name the creator exactly as given (never a name from the transcript you are unsure
@@ -533,6 +534,7 @@ async function writeMeta(env, job, transcript, sourceTitle = "", creatorHint = "
 
 // The hook on the video is checked against what was said (owner 2026-12-10: a wrong destination or amount gets a clip
 // rejected): every number and every name in it must be in the clip's own words (or be the campaign's creator/brand).
+const PLACES = new Set("afghanistan albania algeria argentina armenia australia austria azerbaijan bahamas bahrain bangladesh barbados belarus belgium belize benin bhutan bolivia bosnia botswana brazil brunei bulgaria burundi cambodia cameroon canada chad chile china colombia congo croatia cuba cyprus czechia denmark djibouti dominica ecuador egypt eritrea estonia eswatini ethiopia fiji finland france gabon gambia georgia germany ghana greece grenada guatemala guinea guyana haiti honduras hungary iceland india indonesia iran iraq ireland israel italy jamaica japan jordan kazakhstan kenya korea kosovo kuwait laos latvia lebanon lesotho liberia libya lithuania luxembourg madagascar malawi malaysia maldives mali malta mauritius mexico moldova monaco mongolia montenegro morocco mozambique myanmar namibia nepal netherlands nicaragua niger nigeria norway oman pakistan panama paraguay peru philippines poland portugal qatar romania russia rwanda samoa senegal serbia seychelles singapore slovakia slovenia somalia spain sudan suriname sweden switzerland syria taiwan tajikistan tanzania thailand togo tonga tunisia turkey uganda ukraine uruguay uzbekistan vanuatu venezuela vietnam yemen zambia zimbabwe england scotland wales dubai tokyo osaka kyoto seoul beijing shanghai hong kong macau bangkok bali manila jakarta mumbai delhi paris london rome milan madrid barcelona lisbon berlin amsterdam vienna prague istanbul cairo lagos nairobi johannesburg lusaka sydney melbourne toronto vancouver montreal miami vegas orlando chicago houston dallas atlanta boston seattle hawaii mexico cancun rio".split(" "));
 export function safeHook(hook, transcript, known = []) {
   const h = text(hook).replace(/#\S+/g, "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").replace(/\s+/g, " ").trim();
   if (!h || h.split(" ").length > 12) return "";
@@ -551,12 +553,32 @@ export function safeHook(hook, transcript, known = []) {
     if (!saidNumbers.has(value) && !saidNumbers.has(base)) return "";
   }
   const knownWords = known.map(text).join(" ").toLowerCase();
-  const names = h.split(" ").slice(1).filter((w) => !/\d/.test(w)).map((w) => w.replace(/[^\p{L}'’]/gu, "").replace(/['’]s$/i, "")).filter((w) => /^\p{Lu}/u.test(w));
+  // A Title Case hook ("TJR Goes Back to Back") is put in sentence case first, keeping capitals only on acronyms, the
+  // campaign's names and words the transcript itself capitalizes; then the capitals left are real names to check.
+  const parts = h.split(" ");
+  const capped = parts.slice(1).filter((w) => /^\p{Lu}/u.test(w)).length;
+  if (parts.length > 2 && capped / (parts.length - 1) >= 0.6) {
+    const raw = text(transcript);
+    for (let i = 1; i < parts.length; i++) {
+      const w = parts[i], bare = w.replace(/[^\p{L}'’]/gu, "");
+      const keep = !bare || /^\p{Lu}{2,}$/u.test(bare) || knownWords.split(/\s+/).includes(bare.toLowerCase())
+        || new RegExp(`(^|[^.!?]\\s)${bare.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "u").test(raw);
+      if (!keep) parts[i] = w.toLowerCase();
+    }
+    hook = parts.join(" ");
+  }
+  const hs = parts.join(" ");
+  // a place is the fact a campaign rejects most (a wrong destination): one the clip never names is refused,
+  // whatever its case
+  for (const w of hs.toLowerCase().replace(/[^\p{L}\s]/gu, " ").split(/\s+/)) {
+    if (PLACES.has(w) && !said.includes(w) && !knownWords.includes(w)) return "";
+  }
+  const names = hs.split(" ").slice(1).filter((w) => !/\d/.test(w)).map((w) => w.replace(/[^\p{L}'’]/gu, "").replace(/['’]s$/i, "")).filter((w) => /^\p{Lu}/u.test(w));
   for (const name of names) {
     const low = name.toLowerCase();
     if (!said.includes(low) && !knownWords.includes(low)) return "";
   }
-  return h.slice(0, 80);
+  return hs.slice(0, 80);
 }
 
 function cleanMeta(raw, transcript) {
