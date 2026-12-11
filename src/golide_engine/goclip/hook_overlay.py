@@ -87,8 +87,9 @@ def main() -> None:
         status, body = bridge._request("POST", "/api/engine/goclip/hooks/write", {"job_id": raw[4:]})
         if status >= 400:
             raise SystemExit(f"Studio could not write the hooks ({status}): {body[:200]!r}")
-        hooks = json.loads(body).get("hooks", {})
-        print(json.dumps({"goclip_hooks": hooks}), flush=True)
+        answer = json.loads(body)
+        hooks = answer.get("hooks", {})
+        print(json.dumps({"goclip_hooks": hooks, "rejected": answer.get("rejected", {})}), flush=True)
         if not hooks:
             print("no clip needs a hook")
             return

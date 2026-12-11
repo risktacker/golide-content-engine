@@ -526,6 +526,7 @@ async function writeMeta(env, job, transcript, sourceTitle = "", creatorHint = "
   const user = `Source video: ${sourceTitle || job?.title || "unknown"}\nCreator: ${rules.creator || text(job?.creator) || creatorHint || "unknown"}` +
     `${note ? `\n\n${note}` : ""}\n\nClip transcript:\n${text(transcript).slice(0, 6000)}`;
   const meta = cleanMeta(await aiJson(env, META_PROMPT, user, 700, META_SCHEMA), transcript);
+  meta.hook_raw = meta.hook_text;
   meta.hook_text = safeHook(meta.hook_text, transcript, [rules.creator, text(job?.creator), ...rules.must, rules.campaign]);
   return meta;
 }
@@ -668,21 +669,22 @@ export async function handleGoclipMachine(request, env, url) {
     const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(text(body.job_id)).first();
     if (!job) return fail("job not found", 404);
     const clips = (await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? ORDER BY n").bind(job.id).all()).results || [];
-    const hooks = {};
+    const hooks = {}, rejected = {};
     await Promise.all(clips.map(async (c) => {
       const meta = clipMeta(c);
       if (meta.hook_burned) return;
       let hook = text(meta.hook_text);
       const words = text(c.transcript) || [c.hook, c.reason].map(text).join(". ");
       for (let tries = 0; !hook && tries < 2; tries++) {
-        try { hook = (await writeMeta(env, job, words)).hook_text; } catch {}
+        try { const m = await writeMeta(env, job, words); hook = m.hook_text; if (!hook) rejected[c.video_key] = m.hook_raw; }
+        catch (e) { rejected[c.video_key] = `error: ${e?.message || e}`; }
       }
       if (!hook) return;
       meta.hook_text = hook;
       await env.DB.prepare("UPDATE goclip_clips SET meta=? WHERE id=?").bind(JSON.stringify(meta), c.id).run();
       hooks[c.video_key] = hook;
     }));
-    return json({hooks, clips:clips.length});
+    return json({hooks, rejected, clips:clips.length});
   }
   if (path === "/api/engine/goclip/hook/check" && method === "POST") {
     const body = await request.json();
