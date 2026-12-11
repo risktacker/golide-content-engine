@@ -579,6 +579,7 @@ function cleanMeta(raw, transcript) {
     keywords:(raw.keywords || []).map((k) => text(k)).filter((k) => words.has(k.toLowerCase())).slice(0, 6),
     emojis:(raw.emojis || []).filter((e) => e && words.has(text(e.word).toLowerCase()) && text(e.emoji)).slice(0, 3)
       .map((e) => ({word:text(e.word), emoji:text(e.emoji).slice(0, 8)})),
+    hook_text:text(raw.hook_text),  // checked against the clip's words by safeHook in writeMeta
   };
 }
 
@@ -659,6 +660,29 @@ export async function handleGoclipMachine(request, env, url) {
     const meta = {...clipMeta(clip), hook_text:text(body.hook_text).slice(0, 80), hook_burned:1};
     await env.DB.prepare("UPDATE goclip_clips SET meta=? WHERE id=?").bind(JSON.stringify(meta), clip.id).run();
     return json({ok:true});
+  }
+  // hooks for a job's clips that have none on the video yet (clips cut before the hook was on, or whose hook was lost):
+  // written from each clip's own words, checked, saved; goclip-hook.yml then draws them on the finished clips
+  if (path === "/api/engine/goclip/hooks/write" && method === "POST") {
+    const body = await request.json();
+    const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(text(body.job_id)).first();
+    if (!job) return fail("job not found", 404);
+    const clips = (await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? ORDER BY n").bind(job.id).all()).results || [];
+    const hooks = {};
+    await Promise.all(clips.map(async (c) => {
+      const meta = clipMeta(c);
+      if (meta.hook_burned) return;
+      let hook = text(meta.hook_text);
+      const words = text(c.transcript) || [c.hook, c.reason].map(text).join(". ");
+      for (let tries = 0; !hook && tries < 2; tries++) {
+        try { hook = (await writeMeta(env, job, words)).hook_text; } catch {}
+      }
+      if (!hook) return;
+      meta.hook_text = hook;
+      await env.DB.prepare("UPDATE goclip_clips SET meta=? WHERE id=?").bind(JSON.stringify(meta), c.id).run();
+      hooks[c.video_key] = hook;
+    }));
+    return json({hooks, clips:clips.length});
   }
   if (path === "/api/engine/goclip/hook/check" && method === "POST") {
     const body = await request.json();

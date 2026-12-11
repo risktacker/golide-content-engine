@@ -80,7 +80,20 @@ def main() -> None:
     from ..storage.r2 import r2_store_from_environment
     from ..studio_bridge import StudioBridge
 
-    mode, hooks, work = sys.argv[1], json.loads(sys.argv[2]), Path(sys.argv[3])
+    mode, raw, work = sys.argv[1], sys.argv[2].strip(), Path(sys.argv[3])
+    if raw.startswith("job:"):
+        # the hooks are written by Studio for the job's clips that have none on the video yet
+        bridge = StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com"))
+        status, body = bridge._request("POST", "/api/engine/goclip/hooks/write", {"job_id": raw[4:]})
+        if status >= 400:
+            raise SystemExit(f"Studio could not write the hooks ({status}): {body[:200]!r}")
+        hooks = json.loads(body).get("hooks", {})
+        print(json.dumps({"goclip_hooks": hooks}), flush=True)
+        if not hooks:
+            print("no clip needs a hook")
+            return
+    else:
+        hooks = json.loads(raw)
     work.mkdir(parents=True, exist_ok=True)
     store = r2_store_from_environment()
     if store is None:

@@ -35,7 +35,7 @@ const env = { DB, GITHUB_DISPATCH_TOKEN: "t", AI: { run: async (_m, req) => (aiS
       campaign: "Expedia x IShowSpeed", source: "https://www.youtube.com/live/Kyv61l2vF6M", brief: "Expedia must be the focus." } }
   : req.messages[0].content.startsWith("You write the post text")
   ? { response: { title: "Why Traders Lose Money #fyp", description: "The one habit. #x", hashtags: ["trading", "#Forex Tips", "trading"],
-      tags: ["trading psychology", "forex*tips"], keywords: ["money", "unicorn"], emojis: [{ word: "money", emoji: "💸" }, { word: "zzz", emoji: "x" }] } }
+      tags: ["trading psychology", "forex*tips"], keywords: ["money", "unicorn"], emojis: [{ word: "money", emoji: "💸" }, { word: "zzz", emoji: "x" }], hook_text: "Why traders lose money every week" } }
   : { response: { moments: [{ start: 1, end: 40, score: 88, title: "t" }] } } } };
 
 async function call(handler, method, path, body) {
@@ -250,4 +250,14 @@ test("A burned hook is recorded on its clip and reported, so it is never drawn t
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/hook", { video_key: id.video_key, hook_text: "Hook" });
   const after = (await call(handleGoclipMachine, "POST", "/api/engine/goclip/hook/check", { video_keys: [id.video_key] })).body;
   assert.deepEqual(after.burned, [id.video_key]);
+});
+
+test("The writer's hook text survives cleaning and is checked; hooks/write fills clips that have none", async () => {
+  const job = await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://www.youtube.com/watch?v=hk1" });
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: job.body.id, clips: [{ n: 1, start: 0, end: 40, duration: 40,
+    score: 80, title: "t", meta: { title: "t", hook_text: "" }, transcript: "why traders lose money every week",
+    video_key: "temp/goclip/hk/goclip-01.mp4", thumb_key: "" }] });
+  const out = (await call(handleGoclipMachine, "POST", "/api/engine/goclip/hooks/write", { job_id: job.body.id })).body;
+  assert.equal(out.clips, 1);
+  assert.equal(out.hooks["temp/goclip/hk/goclip-01.mp4"], "Why traders lose money every week");
 });

@@ -10,7 +10,7 @@ on:
         required: true
         default: "stills"
       hooks:
-        description: 'JSON {"temp/goclip/<job>/goclip-01.mp4": "hook text", ...}'
+        description: 'JSON {"temp/goclip/<job>/goclip-01.mp4": "hook text", ...} or job:<job id> (Studio writes the hooks)'
         required: true
 
 permissions:
