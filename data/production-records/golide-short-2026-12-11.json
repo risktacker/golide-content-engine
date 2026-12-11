@@ -1,0 +1,543 @@
+{
+  "production_id": "golide-short-2026-12-11",
+  "youtube_video_id": "ZYTiZgJ9SAs",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "ZYTiZgJ9SAs",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-11T12:38:26.694287+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "10Gbps! Explained",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-11T11:00:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-shorts-mon-wed-fri\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "Is our internet speed actually 10 gigabits per second?\nLet me show you.\n7, 8, 9, yep, 10, 11.\nAnd the creator's old studio was famously right around 100 megabits per second.\nBut on Wi-Fi, it's only somewhere between 1 and 3 gigabits per second typically.\nBut when the creator is wired into the main frame,\nthat's when they get 10, sometimes up to 15.\nAnd so that means everything downloads in a matter of seconds.\nLike everything, huge files, seconds, tiny files instantly.\nBut uploading is insanely fast.\nThat's the main benefit.\nUploading a 10 GB video would take on the old internet like 15 minutes.\nBut now the same file will typically take\nsomewhere in the 60-second to 2 minute range.\nSo the creator says they're no longer the bottleneck;\nit's how fast the server they're talking to can talk back.\nIf there were no bottlenecks,\ntheoretically that 10 GB 4K video could upload in like 8 seconds.\nThat's a good problem to have.\nSo follow the channel for more.\nAnd a lot of viewers were wondering since the creator's last studio tour.\nThese 3D blocks are free on golidee.com, link in the description.\n",
+  "research": {
+    "summary": "A 10Gbps internet plan is mainly a capacity upgrade: it can move very large files much faster and lets many people or devices use the connection simultaneously with less competition. At the ideal line rate, 10Gbps equals about 1.25GB per second, so a 100GB game could theoretically download in roughly 80 seconds before protocol overhead and real-world limitations. But ordinary browsing, messaging and many streaming sessions may feel little different because those activities are often limited by latency, server capacity, Wi-Fi conditions, router performance, device ports and congestion elsewhere on the internet. DOCSIS 4.0 can provide up to 10Gbps downstream and 6Gbps upstream over hybrid fiber-coax networks; fiber systems such as XGS-PON are designed for nominally 10Gbps in both directions.",
+    "claims": [
+      {
+        "claim": "CableLabs says DOCSIS 4.0 supports up to 10Gbps downstream capacity and up to 6Gbps upstream capacity over hybrid fiber-coax networks. These are specification capacities, so deployed service performance can vary.",
+        "source_title": "DOCSIS 4.0 Technology - CableLabs",
+        "source_url": "https://www.cablelabs.com/technologies/docsis-4-0-technology",
+        "published_or_updated": "Undated page; accessed December 11, 2026. The page lists the DOCSIS 4.0 specification issue date as 2019."
+      },
+      {
+        "claim": "A 10Gbps connection is a bandwidth figure, not a guarantee that every application will respond ten times faster. Cloudflare distinguishes bandwidth from latency and says application performance depends on the bottleneck in the path between the user and the server.",
+        "source_title": "Making home Internet faster has little to do with “speed” - Cloudflare",
+        "source_url": "https://blog.cloudflare.com/making-home-internet-faster",
+        "published_or_updated": "March 10, 2023"
+      },
+      {
+        "claim": "At the ideal advertised rate, 10Gbps is approximately 1.25 gigabytes per second. A 100GB download would therefore take about 80 seconds in a simple rate calculation, before protocol overhead, server limits, congestion and storage constraints.",
+        "source_title": "DOCSIS 4.0 Technology - CableLabs",
+        "source_url": "https://www.cablelabs.com/technologies/docsis-4-0-technology",
+        "published_or_updated": "Undated page; accessed December 11, 2026. The conversion and download time are calculations from the listed 10Gbps capacity."
+      },
+      {
+        "claim": "DOCSIS 4.0's headline 10Gbps figure is not automatically symmetric: CableLabs lists up to 10Gbps downstream and 6Gbps upstream. By contrast, ITU-T's XGS-PON specification defines nominal 10Gbps downstream and 10Gbps upstream line rates for fiber access.",
+        "source_title": "Recommendation ITU-T G.9807.1 - 10-Gigabit-capable symmetric passive optical network",
+        "source_url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-G.9807.1-201606-S%21%21PDF-E&lang=e&type=items",
+        "published_or_updated": "June 22, 2016; the recommendation page identifies the 2023 edition as the later published version."
+      },
+      {
+        "claim": "Cable networks can raise capacity by changing the usable radio-frequency spectrum and network equipment rather than replacing every existing coaxial cable. CableLabs reported in September 2026 that an optional DOCSIS 4.0 annex extends downstream operation to 3GHz and targets up to 25Gbps of aggregate network capacity over existing HFC infrastructure.",
+        "source_title": "Turning Up the Spectrum: DOCSIS 4.0 Technology Goes to 3 GHz - CableLabs",
+        "source_url": "https://www.cablelabs.com/blog/docsis-4-0-technology-goes-to-3-ghz",
+        "published_or_updated": "September 28, 2026"
+      },
+      {
+        "claim": "The home network can become the bottleneck before the ISP connection does. Cisco documents Ethernet equipment with 1Gbps, 2.5Gbps, 5Gbps and 10Gbps ports, while noting that 10Gbps over twisted-pair cabling depends on cable type, distance and installation conditions.",
+        "source_title": "Cisco Catalyst 9200CX Compact Series Switches Hardware Installation Guide",
+        "source_url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/hardware/install/b-c9200cx-hig/b-c9200cx-product-overview.html",
+        "published_or_updated": "Updated approximately November 27, 2026; accessed December 11, 2026."
+      },
+      {
+        "claim": "Wi-Fi does not automatically deliver the full wired internet-plan rate to every device. Intel describes Wi-Fi 7's theoretical maximum as 46Gbps but says actual performance is affected by the ISP plan, equipment, congestion, interference and physical obstructions; it cites approximately 5.8Gbps as a typical gaming-oriented experience under suitable conditions.",
+        "source_title": "Wi-Fi 7 for Gaming - Intel",
+        "source_url": "https://www.intel.com/content/www/us/en/gaming/resources/wifi-7.html",
+        "published_or_updated": "Undated page; accessed December 11, 2026."
+      },
+      {
+        "claim": "More household users benefit from 10Gbps mainly because they can share a larger pool of capacity. Cloudflare notes that congestion can occur on a home LAN router or when multiple people use bandwidth-intensive applications simultaneously.",
+        "source_title": "Network issues - Cloudflare",
+        "source_url": "https://www.cloudflare.com/resources/assets/slt3lc6tev37/4pTKy26aymXm28T8FS9hxQ/f5a11d97b402cd7e93b8b83517747af7/BDES-453_M_E_Whitepaper_Letter_EN_200409__1_.pdf",
+        "published_or_updated": "April 9, 2020"
+      },
+      {
+        "claim": "Web browsing may show little visible improvement from moving to 10Gbps because page performance can be dominated by latency, DNS resolution, server response time and the number of back-and-forth requests rather than the raw capacity of the last-mile connection.",
+        "source_title": "How to make the Internet faster for everyone - Cloudflare",
+        "source_url": "https://www.cloudflare.com/en-ca/learning/performance/more/speed-up-the-web/",
+        "published_or_updated": "Undated page; accessed December 11, 2026."
+      }
+    ],
+    "core_fact": {
+      "fact": "CableLabs says DOCSIS 4.0 is designed to support up to 10Gbps downstream capacity and up to 6Gbps upstream capacity over hybrid fiber-coax networks; the page also states that real deployed performance varies by implementation.",
+      "source_url": "https://www.cablelabs.com/technologies/docsis-4-0-technology",
+      "published_or_updated": "Undated CableLabs page; accessed and verified December 11, 2026. The page lists 2019 as the first DOCSIS 4.0 specification issue date.",
+      "verified": true
+    }
+  },
+  "metadata": {
+    "title": "10Gbps!",
+    "description": "MKBHD's 10Gbps internet speed test shows how fast 10 gig internet can upload huge videos. See the difference between Wi-Fi and a wired connection, plus how quickly a 10GB video can upload.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\n#10Gbps #MKBHD #InternetSpeed #GigabitInternet #FiberInternet #UploadSpeed #Tech",
+    "tags": [
+      "10Gbps",
+      "10 gig internet",
+      "MKBHD",
+      "Marques Brownlee",
+      "internet speed test",
+      "upload speed",
+      "download speed",
+      "fiber internet",
+      "gigabit internet",
+      "10 gigabit internet",
+      "WiFi speed",
+      "wired internet",
+      "10GB upload",
+      "fastest internet",
+      "internet speed",
+      "WiFi vs ethernet",
+      "how fast is 10Gbps",
+      "what is 10Gbps",
+      "MKBHD studio",
+      "MKBHD internet",
+      "4K video upload",
+      "upload 10GB file",
+      "fast internet",
+      "internet upload speed",
+      "AI news",
+      "tech news",
+      "artificial intelligence"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "10Gbps",
+      "10 gig internet",
+      "MKBHD",
+      "internet speed test",
+      "upload speed",
+      "gigabit internet",
+      "fiber internet",
+      "10 gigabit internet",
+      "WiFi speed",
+      "internet speed",
+      "download speed",
+      "10GB upload",
+      "wired internet",
+      "fastest internet",
+      "4K video upload"
+    ],
+    "hashtags": [
+      "#10Gbps",
+      "#MKBHD",
+      "#InternetSpeed",
+      "#GigabitInternet",
+      "#FiberInternet",
+      "#UploadSpeed",
+      "#Tech"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "MKBHD's 10Gbps internet speed test shows how fast 10 gig internet can upload huge videos. See the difference between Wi-Fi and a wired connection, plus how quickly a 10GB video can upload.",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "CableLabs says DOCSIS 4.0 supports up to 10Gbps downstream capacity and up to 6Gbps upstream capacity over hybrid fiber-coax networks. These are specification capacities, so deployed service performance can vary.",
+        "source_title": "DOCSIS 4.0 Technology - CableLabs",
+        "source_url": "https://www.cablelabs.com/technologies/docsis-4-0-technology",
+        "published_or_updated": "Undated page; accessed December 11, 2026. The page lists the DOCSIS 4.0 specification issue date as 2019."
+      },
+      {
+        "claim": "A 10Gbps connection is a bandwidth figure, not a guarantee that every application will respond ten times faster. Cloudflare distinguishes bandwidth from latency and says application performance depends on the bottleneck in the path between the user and the server.",
+        "source_title": "Making home Internet faster has little to do with “speed” - Cloudflare",
+        "source_url": "https://blog.cloudflare.com/making-home-internet-faster",
+        "published_or_updated": "March 10, 2023"
+      },
+      {
+        "claim": "At the ideal advertised rate, 10Gbps is approximately 1.25 gigabytes per second. A 100GB download would therefore take about 80 seconds in a simple rate calculation, before protocol overhead, server limits, congestion and storage constraints.",
+        "source_title": "DOCSIS 4.0 Technology - CableLabs",
+        "source_url": "https://www.cablelabs.com/technologies/docsis-4-0-technology",
+        "published_or_updated": "Undated page; accessed December 11, 2026. The conversion and download time are calculations from the listed 10Gbps capacity."
+      },
+      {
+        "claim": "DOCSIS 4.0's headline 10Gbps figure is not automatically symmetric: CableLabs lists up to 10Gbps downstream and 6Gbps upstream. By contrast, ITU-T's XGS-PON specification defines nominal 10Gbps downstream and 10Gbps upstream line rates for fiber access.",
+        "source_title": "Recommendation ITU-T G.9807.1 - 10-Gigabit-capable symmetric passive optical network",
+        "source_url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-G.9807.1-201606-S%21%21PDF-E&lang=e&type=items",
+        "published_or_updated": "June 22, 2016; the recommendation page identifies the 2023 edition as the later published version."
+      },
+      {
+        "claim": "Cable networks can raise capacity by changing the usable radio-frequency spectrum and network equipment rather than replacing every existing coaxial cable. CableLabs reported in September 2026 that an optional DOCSIS 4.0 annex extends downstream operation to 3GHz and targets up to 25Gbps of aggregate network capacity over existing HFC infrastructure.",
+        "source_title": "Turning Up the Spectrum: DOCSIS 4.0 Technology Goes to 3 GHz - CableLabs",
+        "source_url": "https://www.cablelabs.com/blog/docsis-4-0-technology-goes-to-3-ghz",
+        "published_or_updated": "September 28, 2026"
+      },
+      {
+        "claim": "The home network can become the bottleneck before the ISP connection does. Cisco documents Ethernet equipment with 1Gbps, 2.5Gbps, 5Gbps and 10Gbps ports, while noting that 10Gbps over twisted-pair cabling depends on cable type, distance and installation conditions.",
+        "source_title": "Cisco Catalyst 9200CX Compact Series Switches Hardware Installation Guide",
+        "source_url": "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/hardware/install/b-c9200cx-hig/b-c9200cx-product-overview.html",
+        "published_or_updated": "Updated approximately November 27, 2026; accessed December 11, 2026."
+      },
+      {
+        "claim": "Wi-Fi does not automatically deliver the full wired internet-plan rate to every device. Intel describes Wi-Fi 7's theoretical maximum as 46Gbps but says actual performance is affected by the ISP plan, equipment, congestion, interference and physical obstructions; it cites approximately 5.8Gbps as a typical gaming-oriented experience under suitable conditions.",
+        "source_title": "Wi-Fi 7 for Gaming - Intel",
+        "source_url": "https://www.intel.com/content/www/us/en/gaming/resources/wifi-7.html",
+        "published_or_updated": "Undated page; accessed December 11, 2026."
+      },
+      {
+        "claim": "More household users benefit from 10Gbps mainly because they can share a larger pool of capacity. Cloudflare notes that congestion can occur on a home LAN router or when multiple people use bandwidth-intensive applications simultaneously.",
+        "source_title": "Network issues - Cloudflare",
+        "source_url": "https://www.cloudflare.com/resources/assets/slt3lc6tev37/4pTKy26aymXm28T8FS9hxQ/f5a11d97b402cd7e93b8b83517747af7/BDES-453_M_E_Whitepaper_Letter_EN_200409__1_.pdf",
+        "published_or_updated": "April 9, 2020"
+      },
+      {
+        "claim": "Web browsing may show little visible improvement from moving to 10Gbps because page performance can be dominated by latency, DNS resolution, server response time and the number of back-and-forth requests rather than the raw capacity of the last-mile connection.",
+        "source_title": "How to make the Internet faster for everyone - Cloudflare",
+        "source_url": "https://www.cloudflare.com/en-ca/learning/performance/more/speed-up-the-web/",
+        "published_or_updated": "Undated page; accessed December 11, 2026."
+      }
+    ],
+    "platform_demand": {
+      "query": "10Gbps home internet DOCSIS 4.0 Wi-Fi bottlenecks explained",
+      "score": 78.8,
+      "verdict": "pass",
+      "recent_videos": 1,
+      "median_views_per_day": 886480.7999999999,
+      "top_views_per_day": 886480.7999999999,
+      "market_coverage": 1,
+      "title_query_overlap": 1.0,
+      "measured_at": "2026-12-11T11:02:44.677214+00:00",
+      "signal_type": "youtube-breakout-v1"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.85,
+      "true_peak_dbtp": -1.61,
+      "loudness_range": 2.6
+    },
+    "editorial": {
+      "beats": 47,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-11T12:38:17.914943+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-shorts-mon-wed-fri",
+    "look3d": "circuit",
+    "kit": "emerald"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-short-2026-12-11",
+    "created_at": "2026-12-11T12:38:23.723443+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-11T11:00:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "025546bde8979be9eb1c41f10e71774f5e928ffce759285f5244cb154598f8c2",
+        "bytes": 21007427
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "89f21a5eca2f18f0958717590201b32b334e5c0e3a0c411e6ee174904d5c1469",
+        "bytes": 106348
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "848e32c20a1784b7c8a0737a4657538b373b15d3944cef1418f28ea8733874fd",
+        "bytes": 1951
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "1edb528b45f64a7eae70fc95121486173b8777912f5a56ba1c2db97c1e3c260d",
+        "bytes": 2668
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "0f2a6a627d9d0c9e149f5254156790007facb5d63d6956ea71381eec0d4c0a02",
+        "bytes": 1128
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "619dc89fd40f82ccc0d27ce3c49a8935c79b00df821002239849d9b10ca935c0",
+        "bytes": 5982
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "fba9ca635021a8b02c9758364fefa8c034154e9ca5742a653fed821c67cb3053",
+        "bytes": 425
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "0e92774a9c55c8c9109216ec974bb6a70acd8e7735d8f1a14392ad5368855f6d",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "trend-candidates",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 26421.0,
+      "cached_input_units": 0.0,
+      "output_units": 1910.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007576,
+      "created_at": "2026-12-11T11:02:39.185456+00:00"
+    },
+    {
+      "stage": "trend-candidates-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-11T11:02:39.186573+00:00"
+    },
+    {
+      "stage": "research",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 21779.0,
+      "cached_input_units": 0.0,
+      "output_units": 2409.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007247,
+      "created_at": "2026-12-11T11:03:14.844536+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-11T11:03:14.845680+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2902.0,
+      "cached_input_units": 0.0,
+      "output_units": 11565.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.014458,
+      "created_at": "2026-12-11T11:06:53.272563+00:00"
+    },
+    {
+      "stage": "script-story-delivery",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1194.0,
+      "cached_input_units": 0.0,
+      "output_units": 8442.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.010369,
+      "created_at": "2026-12-11T11:08:12.268576+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 799.0,
+      "cached_input_units": 0.0,
+      "output_units": 379.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000615,
+      "created_at": "2026-12-11T11:08:15.598439+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 665.0,
+      "cached_input_units": 0.0,
+      "output_units": 1418.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001835,
+      "created_at": "2026-12-11T11:08:28.613506+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1194.0,
+      "cached_input_units": 0.0,
+      "output_units": 8442.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.010369,
+      "created_at": "2026-12-11T11:08:28.615485+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 1164,
+      "cost_usd": 0.2328,
+      "created_at": "2026-12-11T11:08:57.505923+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17430.0,
+      "cached_input_units": 0.0,
+      "output_units": 9569.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.014969,
+      "created_at": "2026-12-11T11:12:10.299674+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 22718.0,
+      "cached_input_units": 0.0,
+      "output_units": 7194.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.013176,
+      "created_at": "2026-12-11T11:13:20.496665+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 23478.0,
+      "cached_input_units": 9793.0,
+      "output_units": 3912.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007627,
+      "created_at": "2026-12-11T11:13:59.683407+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 22582.0,
+      "cached_input_units": 9793.0,
+      "output_units": 2524.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005782,
+      "created_at": "2026-12-11T11:14:26.178960+00:00"
+    },
+    {
+      "stage": "edit-repair-3",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 22637.0,
+      "cached_input_units": 9793.0,
+      "output_units": 1803.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004928,
+      "created_at": "2026-12-11T11:24:47.123185+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 9535.0,
+      "cached_input_units": 0.0,
+      "output_units": 956.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003054,
+      "created_at": "2026-12-11T12:37:48.970132+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 514.0,
+      "cached_input_units": 0.0,
+      "output_units": 313.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000478,
+      "created_at": "2026-12-11T12:37:58.017401+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-11T12:38:26.697723+00:00"
+}
