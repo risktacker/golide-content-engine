@@ -36,7 +36,19 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
         row = _one_run(req, url, quality)
     except _Blocked as blocked:
         print(json.dumps({"apify": "backup downloader", "after": str(blocked)}), flush=True)
-        row = _backup_run(req, url, quality)
+        # the backup takes files up to its own size limit (230 MB): a video too big for it is taken again at the next
+        # lower quality, down to 360p (owner 2026-12-11: "nobody's caring about the quality, they're caring about the
+        # information"). A refused run is free.
+        steps = [q for q in ("1080p", "720p", "480p", "360p") if int(q[:-1]) <= int(quality.rstrip("p"))] or [quality]
+        for i, step in enumerate(steps):
+            try:
+                row = _backup_run(req, url, step)
+                break
+            except _TooBig as big:
+                if i == len(steps) - 1:
+                    raise RuntimeError(f"The video is too big for the backup downloader even at 360p ({big}). "
+                                       f"Record or trim the part you need and upload it") from None
+                print(json.dumps({"apify": "too big", "at": step, "next": steps[i + 1]}), flush=True)
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{name}.mp4"
     subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(target), row["fileUrl"]], check=True)
@@ -65,11 +77,17 @@ def _backup_run(req, url: str, quality: str) -> dict:
     row = next((i for i in items if i.get("downloadUrl") and i.get("status", "success") == "success"), None)
     if not row:
         reason = next((i.get("failureReason") or i.get("error") or i.get("failureCode") for i in items if i), None)
+        if re.search(r"larger than|too large|size limit|MB limit", str(reason), re.I):
+            raise _TooBig(str(reason))
         raise RuntimeError(f"The backup downloader could not take this video: {reason or str(run.get('status')).lower()}. "
                            f"Upload the video instead")
-    print(json.dumps({"apify": "backup downloaded", "paid_mb": row.get("paidMegabytes"),
+    print(json.dumps({"apify": "backup downloaded", "quality": quality, "paid_mb": row.get("paidMegabytes"),
                       "size_mb": round((row.get("fileSizeBytes") or 0) / 1e6)}), flush=True)
     return {"fileUrl": row["downloadUrl"], "title": row.get("title"), "channel": row.get("uploader")}
+
+
+class _TooBig(RuntimeError):
+    """The backup downloader's file is over its size limit at this quality."""
 
 
 class _Blocked(RuntimeError):
