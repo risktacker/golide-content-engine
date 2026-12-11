@@ -24,6 +24,8 @@ EMOJI_FONT = Path("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf")
 HOOK_FONT = ROOT / "assets" / "fonts" / "Poppins-SemiBold.ttf"
 HOOK_Y = 300          # top of the hook text: under the phone's top bar (230 px), above the face
 HOOK_MAX_W = 900      # widest line, px of the 1080 frame
+HOOK_SHOW = 3.0       # owner 2026-12-11: on for the first 3 s, then fades (it sat on the face), like Opus Clip
+HOOK_FADE = 0.4
 # Opus Clip's caption recipe: a word tracker (the spoken word lights up), an AI keyword highlighter in a second
 # colour, emoji on the strongest words (one at a time) and a pop as each caption appears. ASS colours are BGR.
 TRACKER = "&H00E6FF&"     # #FFE600 yellow: the word being spoken
@@ -490,11 +492,20 @@ def hook_card(text: str, width: int = OUT_W):
     return arr[:, :, [2, 1, 0, 3]]
 
 
-def paste_top(frame, art, top: int = HOOK_Y) -> None:
+def hook_opacity(t: float) -> float:
+    """How much of the hook shows at time t: whole for HOOK_SHOW seconds, then a HOOK_FADE fade out."""
+    if t <= HOOK_SHOW:
+        return 1.0
+    return max(0.0, 1.0 - (t - HOOK_SHOW) / HOOK_FADE)
+
+
+def paste_top(frame, art, top: int = HOOK_Y, opacity: float = 1.0) -> None:
     """Pastes a full-width BGRA picture with its top at `top`."""
+    if opacity <= 0:
+        return
     h = min(art.shape[0], frame.shape[0] - top)
     a = art[:h]
-    alpha = a[:, :, 3:4] / 255.0
+    alpha = a[:, :, 3:4] / 255.0 * opacity
     region = frame[top:top + h, :a.shape[1]]
     frame[top:top + h, :a.shape[1]] = (region * (1 - alpha) + a[:, :, :3] * alpha).astype(frame.dtype)
 
@@ -573,8 +584,8 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
                 age = t - a
                 scale = min(1.0, age / 0.12) * (1.12 if age < 0.2 else 1.0) * (min(1.0, (b - t) / 0.1))
                 _paste(canvas, art, OUT_W // 2, 1160, scale)
-        if headline is not None:  # the hook headline stays on top for the whole clip
-            paste_top(canvas, headline)
+        if headline is not None:  # the hook headline: the first 3 s, then it fades off the face
+            paste_top(canvas, headline, opacity=hook_opacity(t))
         proc.stdin.write(canvas.tobytes())
         n += 1
     cap.release()

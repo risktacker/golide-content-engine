@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .clip import HOOK_Y, OUT_W, hook_card
+from .clip import HOOK_FADE, HOOK_SHOW, HOOK_Y, OUT_W, hook_card
 
 
 def _frames(video: Path, times: list[float]):
@@ -66,9 +66,11 @@ def burn(video: Path, text: str, out: Path) -> Path:
     art = hook_card(text, OUT_W)
     png = out.with_suffix(".png")
     cv2.imwrite(str(png), art[:, :, [0, 1, 2, 3]])
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-i", str(png),
-                    "-filter_complex", f"[0:v][1:v]overlay=0:{HOOK_Y}", "-c:v", "libx264", "-preset", "veryfast",
-                    "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart",
+    # the PNG is one frame: loop it for the whole clip so the fade has a timeline
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-loop", "1", "-i", str(png),
+                    "-filter_complex",
+                    f"[1:v]format=rgba,fade=t=out:st={HOOK_SHOW}:d={HOOK_FADE}:alpha=1[h];[0:v][h]overlay=0:{HOOK_Y}", "-c:v", "libx264", "-preset", "veryfast",
+                    "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy", "-shortest", "-movflags", "+faststart",
                     "-map_metadata", "-1", str(out)], check=True)
     return out
 
@@ -123,7 +125,9 @@ def main() -> None:
         thumb = work / f"out{i:02d}.jpg"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.0", "-i", str(done), "-frames:v", "1",
                         "-vf", "scale=540:-2", "-q:v", "4", str(thumb)], check=True)
-        for path, k, kind in ((done, key, "video/mp4"), (thumb, key[:-4] + ".jpg", "image/jpeg")):
+        # the clean clip is kept beside it, so a hook can be changed later without cutting the video again
+        for path, k, kind in ((local, key[:-4] + "-clean.mp4", "video/mp4"), (done, key, "video/mp4"),
+                              (thumb, key[:-4] + ".jpg", "image/jpeg")):
             subprocess.run(["curl", "-sSf", "--retry", "3", "-X", "PUT", "-H", f"Content-Type: {kind}",
                             "--data-binary", f"@{path}", store._presign("PUT", k, 900)], check=True)
         status, body = bridge._request("POST", "/api/engine/goclip/hook", {"video_key": key, "hook_text": text})
