@@ -9,7 +9,7 @@ jobs:
         env:
           KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
-          curl -s -H "xi-api-key: $KEY" https://api.elevenlabs.io/v1/user/subscription | python3 -c "
+          curl -s -H "xi-api-key: $KEY" https://api.elevenlabs.io/v1/user/subscription > s.json; python3 -c "import json;d=json.load(open('s.json'));print('detail =', d.get('detail'))"; curl -s -H "xi-api-key: $KEY" https://api.elevenlabs.io/v1/user | python3 -c "import sys,json;d=json.load(sys.stdin);s=d.get('subscription') or {};print('user_detail =', d.get('detail'));[print('u.'+k,'=',s.get(k)) for k in ('tier','status','character_count','character_limit','next_character_count_reset_unix')]"; cat s.json | python3 -c "
           import sys, json, datetime as d
           s = json.load(sys.stdin)
           keys = ['tier','status','character_count','character_limit','next_character_count_reset_unix','billing_period','currency','has_open_invoices','can_extend_character_limit']
