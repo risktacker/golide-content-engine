@@ -1,0 +1,288 @@
+{
+  "production_id": "golide-external-2026-12-12-1916",
+  "youtube_video_id": "I-dPdn5Avwk",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "I-dPdn5Avwk",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-12T19:25:19.843278+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "Claude Code Skills and Subagents Explained for Beginners (Part 4)",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-12T17:16:16Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "If you've been using Claude Code for a while,\nyou've probably caught yourself typing the same long instructions again and again.\nWrite the release notes like last time.\nCheck the code the way I showed you.\nThere are two features built exactly for this, and most beginners never touch them.\nThis is part 4 of the course.\nBy the end of this video you'll have made one skill and one subagent,\nand you'll know which one to reach for.\nFirst, skills.\nA skill is a set of instructions saved as a file,\nso Claude can do a whole job from one short command.\nYou call it with a slash and its name,\nor Claude picks it up by itself when your request matches it.\nAnd skills are cheap to keep around,\nbecause Claude only sees a short description of each one until it needs it.\nStep 1, make one.\nIn your project, inside the dot claude folder, make a folder called skills,\nand inside that a folder named after your skill.\nLet's call it release notes.\nIn there goes one file, SKILL.md.\nStep 2, write it.\nAt the top, a name and one line saying when to use it,\nbecause that line is how Claude decides whether it fits your request.\nThen the steps, as a short numbered list.\nRead the commits since the last release.\nGroup them into new, fixed and changed.\nWrite one plain sentence for each, for a customer, not a programmer.\nAnd say what the finished result should look like.\nStep 3, run it.\nType slash release notes, and the whole job happens the same way every time.\nAnd here's the shortcut most people miss.\nAfter you've done a job well together,\njust ask Claude to turn what you just did into a skill.\nIt writes the file for you, with the steps that actually worked.\nA common mistake here is a vague description line, like helps with writing.\nClaude won't know when to use it.\nBe specific: use this when the user asks for release notes or a changelog.\nSkills also travel.\nBecause a skill is just a folder with a text file in it,\nyou can copy it into another project, share it with a friend,\nor keep a set of your favourites in\nthe personal Claude folder so they work everywhere.\nNow subagents.\nA subagent is a separate worker with its own clean conversation.\nYou hand it one task, it does the work on its own,\nand it brings back a short summary.\nYour main chat stays clean, because all the reading and searching happened somewhere else.\nStep 4, make one.\nType slash agents and create a new one.\nLet's make a reviewer.\nIts job is to read your latest changes\nand list anything risky before you commit.\nGive it a clear description, only the tools it needs, and a model.\nA reviewer only needs to read, so don't give it permission to edit files.\nStep 5, pick a cheaper model for simple jobs.\nA reviewer doesn't need the biggest model you have.\nSonnet or Haiku does the job and uses far less of your limit.\nStep 6, keep each subagent to one job.\nGive it the task, let it report back, and let it finish.\nSubagents that sit around waiting for more work keep using your limit.\nHere's how to tell if a job deserves a subagent.\nIf Claude would need to read a lot\nof files or search the web to answer,\nand you only care about the conclusion, send a subagent.\nIf the work needs your eyes at every step,\nkeep it in the main chat.\nTo use it, just ask.\nHave the reviewer check my changes.\nYou'll see it start, work on its own, and hand back a short list.\nSo here's how to choose.\nA skill is know how you want to reuse.\nA subagent is a worker you want kept separate.\nRepeat a job, make a skill.\nBig job that would flood your chat, send a subagent.\nQuick recap.\nSkills live in dot claude, skills, a folder, and a SKILL.md.\nA clear description line decides when it's used.\nAsk Claude to turn good work into a skill.\nSubagents come from slash agents, with only the tools they need, a cheaper model,\nand one job each.\nIn part 5 we connect Claude Code to\nthe tools your work actually lives in, like GitHub, with something called MCP.\nFollow the channel so part 5 finds you.\nAnd the 3D blocks you see in this course are free on golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "Video built from the owner's own script and recording.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ]
+  },
+  "metadata": {
+    "title": "Claude Code Skills and Subagents Explained for Beginners (Part 4)",
+    "description": "Learn how to use Claude Code skills and subagents to automate repeatable work, save prompts, and keep large tasks out of your main chat.\n\nGet the Claude Code Starter Kit (CLAUDE.md files, 5 skills and every prompt from this course): https://whop.com/easy-with-golide/claude-code-starter-kit-9d/\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nThis beginner-friendly tutorial shows you how to create a reusable skill with SKILL.md, run it with a slash command, and turn successful workflows into skills automatically. You’ll also create a read-only code reviewer subagent and learn when to use a skill versus a separate worker.\n\nThis is part 4 of the Claude Code course. Part 5 covers connecting Claude Code to tools like GitHub with MCP.\n\n#ClaudeCode #ClaudeAI #AIcoding #CodingTutorial #AIAgents #Subagents #DeveloperTools\n\nMusic: Infinity Love by Luminewave",
+    "tags": [
+      "Claude Code",
+      "Claude Code tutorial",
+      "Claude Code skills",
+      "Claude Code subagents",
+      "Claude Code agents",
+      "Claude Code automation",
+      "Claude Code tips",
+      "Claude Code slash commands",
+      "Claude Code skills tutorial",
+      "skills vs subagents",
+      "Claude Code code review",
+      "Claude Code release notes",
+      "Claude Code workflow",
+      "Claude AI coding",
+      "SKILL.md",
+      "AI news",
+      "tech news",
+      "artificial intelligence",
+      "AI explained",
+      "automation",
+      "technology",
+      "AI tools",
+      "AI trends",
+      "future of AI"
+    ],
+    "category_id": 27,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude Code",
+      "Claude Code tutorial",
+      "Claude Code skills",
+      "Claude Code subagents",
+      "Claude Code agents",
+      "Claude Code automation",
+      "Claude Code tips",
+      "Claude Code slash commands",
+      "Claude Code skills tutorial",
+      "skills vs subagents",
+      "Claude Code code review",
+      "Claude Code release notes",
+      "Claude Code workflow",
+      "SKILL.md"
+    ],
+    "hashtags": [
+      "#ClaudeCode",
+      "#ClaudeAI",
+      "#AIcoding",
+      "#CodingTutorial",
+      "#AIAgents",
+      "#Subagents",
+      "#DeveloperTools"
+    ],
+    "format": "long",
+    "title_description_language": "en",
+    "seo_body": "Learn how to use Claude Code skills and subagents to automate repeatable work, save prompts, and keep large tasks out of your main chat.\n\nThis beginner-friendly tutorial shows you how to create a reusable skill with SKILL.md, run it with a slash command, and turn successful workflows into skills automatically. You’ll also create a read-only code reviewer subagent and learn when to use a skill versus a separate worker.\n\nThis is part 4 of the Claude Code course. Part 5 covers connecting Claude Code to tools like GitHub with MCP.",
+    "link": ""
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -15.23,
+      "true_peak_dbtp": -1.87,
+      "loudness_range": 2.3
+    },
+    "editorial": {
+      "beats": 95,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-12T19:25:09.609825+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "thumbnail_style": "side_course",
+    "intro": "close_pull",
+    "outro": "chair_spin_away",
+    "look3d": "layers",
+    "kit": "midnight"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-12-1916",
+    "created_at": "2026-12-12T19:25:10.467647+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-12T17:16:16Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "7f0e4a633fea8708afa3086a5db68f334b1745ef7250cbda853e40e5362d4bb7",
+        "bytes": 73900820
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "51f8c64d6f85e100edc990b4413a77aa51e365177065859c3aec632187c4be5a",
+        "bytes": 630029
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "e7e99666dba9a4c17ebedd86d1c7b7495845b40e9e9b4cf51a2be713ebdc738f",
+        "bytes": 2960
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "36c2d9122042952cceb6449507e57df7f0d7655a798424a22717a2d391b53c13",
+        "bytes": 9253
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "53d8cfe1e36845a385ad49ec70c0f33cd287f35dbb15dfa7aaa73ea4e5d0238b",
+        "bytes": 2462
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "bc5481e875c6a8a7366c603e0c512baa58fed7f0d285ecdd8480b252a5ec1797",
+        "bytes": 548
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "c825649f5c38e3a8ac293dd44de56dc69e24071d6d2705e1eb780efe99c89222",
+        "bytes": 469
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "996bc598d048480787a190c7b7c3a7066298f2fca01b67c10a4341c721a80e72",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "demo-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 380.0,
+      "cached_input_units": 0.0,
+      "output_units": 97.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000192,
+      "created_at": "2026-12-12T17:18:33.363826+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 15430.0,
+      "cached_input_units": 0.0,
+      "output_units": 20822.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.028072,
+      "created_at": "2026-12-12T17:22:56.231578+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 27143.0,
+      "cached_input_units": 0.0,
+      "output_units": 17065.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.025907,
+      "created_at": "2026-12-12T17:25:07.113369+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 31248.0,
+      "cached_input_units": 10306.0,
+      "output_units": 7514.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.013411,
+      "created_at": "2026-12-12T17:26:14.320961+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 29344.0,
+      "cached_input_units": 10306.0,
+      "output_units": 5483.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.010593,
+      "created_at": "2026-12-12T17:27:00.449906+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10141.0,
+      "cached_input_units": 0.0,
+      "output_units": 909.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003119,
+      "created_at": "2026-12-12T19:20:18.447589+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-12T19:25:19.848086+00:00"
+}
