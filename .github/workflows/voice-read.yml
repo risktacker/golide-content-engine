@@ -35,7 +35,7 @@ jobs:
           git config user.name "golide-production-bot"
           git config user.email "golide-production-bot@users.noreply.github.com"
           git checkout --orphan voice-read
-          git rm -rq --cached .
+          git rm -rqf --cached .
           git add -f "out/${{ inputs.name }}"
           git commit -qm "voice read: ${{ inputs.name }}"
           git push -f origin voice-read
