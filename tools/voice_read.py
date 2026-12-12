@@ -9,12 +9,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from golide_engine.providers.elevenlabs import ElevenLabsProvider  # noqa: E402
+from golide_engine.providers.elevenlabs import ElevenLabsVoiceProvider  # noqa: E402
 
 
 def main(script_path: str, out_dir: str) -> None:
     cfg = json.loads((ROOT / "config" / "providers.json").read_text(encoding="utf-8"))["voice"]
-    voice = ElevenLabsProvider(model=cfg["model"], voice_id=cfg["voice_id"],
+    voice = ElevenLabsVoiceProvider(model=cfg["model"], voice_id=cfg["voice_id"],
                                voice_settings=cfg.get("voice_settings"),
                                max_characters_per_request=cfg.get("max_characters_per_request", 9800),
                                monthly_character_limit=cfg.get("monthly_character_limit", 115000), hook_takes=1)
