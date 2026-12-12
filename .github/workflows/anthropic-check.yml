@@ -1,0 +1,16 @@
+name: anthropic-check
+# 12 Dec 2026 switch: one tiny call (about $0.0001) proving ANTHROPIC_API_KEY answers before Anthropic goes first.
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: One short call to each model the engine uses
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          for m in claude-haiku-5-5 claude-sonnet-5-5; do
+            curl -s https://api.anthropic.com/v1/messages -H "x-api-key: $KEY" -H "anthropic-version: 2023-06-01" -H "content-type: application/json" \
+              -d "{\"model\":\"$m\",\"max_tokens\":8,\"messages\":[{\"role\":\"user\",\"content\":\"Say OK\"}]}" \
+              | python3 -c "import sys,json; d=json.load(sys.stdin); print('$m', 'OK' if d.get('content') else ('FAIL', d.get('error')))"
+          done
