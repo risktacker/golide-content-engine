@@ -196,7 +196,15 @@ export async function handleGoclipApi(request, env, url) {
       VALUES (?,?,?,?,'queued','',?,?,?,?)`).bind(id, text(body.title).slice(0, 120) || (link || uploadKey.split("/").pop()),
       link, uploadKey, maxClips, minScore, at, at).run();
     await env.DB.prepare("UPDATE goclip_jobs SET rules=? WHERE id=?").bind(rules, id).run();
-    if (link) await findCreator(env, {id, source_url:link, creator_checked:0});
+    if (link) {
+      // the pasted link wins: rules written for another creator (a campaign left over from the last video) are dropped
+      const found = await findCreator(env, {id, source_url:link, creator_checked:0});
+      const ruled = text(JSON.parse(rules).creator).toLowerCase().replace(/[^a-z0-9]/g, "");
+      const real = text(found?.creator).toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (ruled && real && !real.includes(ruled) && !ruled.includes(real)) {
+        await env.DB.prepare("UPDATE goclip_jobs SET rules='{}' WHERE id=?").bind(id).run();
+      }
+    }
     try { await dispatch(env, "goclip.yml", {job_id:id}); }
     catch (e) {
       await env.DB.prepare("UPDATE goclip_jobs SET status='failed', note=?, updated_at=? WHERE id=?").bind(e.message, nowIso(), id).run();
