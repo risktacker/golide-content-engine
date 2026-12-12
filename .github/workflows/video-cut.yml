@@ -7,6 +7,7 @@ on:
       stills: { description: "seconds, space separated", required: true }
       clip_start: { description: "clip start (s)", required: false, default: "" }
       clip_len: { description: "clip length (s)", required: false, default: "60" }
+      voice: { description: "r2:// voice to lay under the clip (the picture has no sound)", required: false, default: "" }
 permissions:
   contents: write
 jobs:
@@ -22,6 +23,7 @@ jobs:
       STILLS: ${{ inputs.stills }}
       CS: ${{ inputs.clip_start }}
       CL: ${{ inputs.clip_len }}
+      VOICE: ${{ inputs.voice }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,7 +37,24 @@ jobs:
           open('/tmp/v.mp4','wb').write(urllib.request.urlopen(url, timeout=600).read())"
           mkdir -p out
           for s in $STILLS; do ffmpeg -loglevel error -ss "$s" -i /tmp/v.mp4 -frames:v 1 -q:v 2 "out/still_${s}.jpg"; done
-          if [ -n "$CS" ]; then ffmpeg -loglevel error -ss "$CS" -i /tmp/v.mp4 -t "$CL" -vf "scale=1280:-2" -c:v libx264 -preset veryfast -crf 26 -c:a aac -b:a 128k -movflags +faststart out/clip.mp4; fi
+          if [ -n "$VOICE" ]; then python3 -c "
+          import os, urllib.request
+          from golide_engine.storage.r2 import r2_store_from_environment
+          url = r2_store_from_environment().resolve(os.environ['VOICE'], expires_seconds=900)
+          open('/tmp/voice.mp3','wb').write(urllib.request.urlopen(url, timeout=600).read())"; fi
+          if [ -n "$CS" ]; then
+            if [ -n "$VOICE" ]; then
+              ffmpeg -loglevel error -ss "$CS" -i /tmp/v.mp4 -ss "$CS" -i /tmp/voice.mp3 -t "$CL" -map 0:v -map 1:a -vf "scale=1280:-2" -af "loudnorm=I=-16" -c:v libx264 -preset veryfast -crf 26 -c:a aac -b:a 128k -movflags +faststart out/clip.mp4
+              pip install -q faster-whisper && python3 -c "
+          from faster_whisper import WhisperModel
+          m = WhisperModel('small.en', compute_type='int8')
+          segs, _ = m.transcribe('out/clip.mp4', word_timestamps=True)
+          for s in segs:
+              print(f'{s.start:6.1f} {s.text.strip()}')" | tee out/clip-words.txt
+            else
+              ffmpeg -loglevel error -ss "$CS" -i /tmp/v.mp4 -t "$CL" -vf "scale=1280:-2" -c:v libx264 -preset veryfast -crf 26 -movflags +faststart out/clip.mp4
+            fi
+          fi
           ls -la out
       - name: Push to the review branch
         run: |
