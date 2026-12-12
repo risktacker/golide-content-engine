@@ -46,9 +46,11 @@ jobs:
             if [ -n "$VOICE" ]; then
               ffmpeg -loglevel error -ss "$CS" -i /tmp/v.mp4 -ss "$CS" -i /tmp/voice.mp3 -t "$CL" -map 0:v -map 1:a -vf "scale=1280:-2" -af "loudnorm=I=-16" -c:v libx264 -preset veryfast -crf 26 -c:a aac -b:a 128k -movflags +faststart out/clip.mp4
               pip install -q faster-whisper && python3 -c "
+          import subprocess, numpy as np
           from faster_whisper import WhisperModel
+          raw = subprocess.run(['ffmpeg','-loglevel','error','-i','out/clip.mp4','-f','f32le','-ac','1','-ar','16000','-'], capture_output=True).stdout
           m = WhisperModel('small.en', compute_type='int8')
-          segs, _ = m.transcribe('out/clip.mp4', word_timestamps=True)
+          segs, _ = m.transcribe(np.frombuffer(raw, np.float32), word_timestamps=True)
           for s in segs:
               print(f'{s.start:6.1f} {s.text.strip()}')" | tee out/clip-words.txt
             else
