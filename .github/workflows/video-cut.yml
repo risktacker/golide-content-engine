@@ -1,0 +1,46 @@
+name: Video cut (stills and a sample clip)
+# Owner 2026-12-12: full-size stills and one short clip of a published video, for gig galleries and listings.
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: "r2:// media of a published video", required: true }
+      stills: { description: "seconds, space separated", required: true }
+      clip_start: { description: "clip start (s)", required: false, default: "" }
+      clip_len: { description: "clip length (s)", required: false, default: "60" }
+permissions:
+  contents: write
+jobs:
+  cut:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      REF: ${{ inputs.ref }}
+      STILLS: ${{ inputs.stills }}
+      CS: ${{ inputs.clip_start }}
+      CL: ${{ inputs.clip_len }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null && pip install -q -e "$GITHUB_WORKSPACE"
+      - run: |
+          python3 -c "
+          import os, urllib.request
+          from golide_engine.storage.r2 import r2_store_from_environment
+          url = r2_store_from_environment().resolve(os.environ['REF'], expires_seconds=900)
+          open('/tmp/v.mp4','wb').write(urllib.request.urlopen(url, timeout=600).read())"
+          mkdir -p out
+          for s in $STILLS; do ffmpeg -loglevel error -ss "$s" -i /tmp/v.mp4 -frames:v 1 -q:v 2 "out/still_${s}.jpg"; done
+          if [ -n "$CS" ]; then ffmpeg -loglevel error -ss "$CS" -i /tmp/v.mp4 -t "$CL" -vf "scale=1280:-2" -c:v libx264 -preset veryfast -crf 26 -c:a aac -b:a 128k -movflags +faststart out/clip.mp4; fi
+          ls -la out
+      - name: Push to the review branch
+        run: |
+          d=$(mktemp -d); cp out/* "$d"/
+          git config user.name "golide-bot"; git config user.email "bot@golidee.com"
+          git checkout --orphan review-cut; git rm -rfq . ; git clean -fdq
+          cp "$d"/* . ; git add -A; git commit -qm "cut of $REF"
+          git push -f origin review-cut
