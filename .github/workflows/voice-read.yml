@@ -1,0 +1,41 @@
+name: Voice read
+
+# Owner 2026-12-12: one hand-written script read by the house AI voice (Mark, Eleven v4, one read).
+# Costs ElevenLabs characters (about the script's length). Output: voice.mp3 + words.json on the voice-read branch.
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script file in the repo"
+        required: true
+      name:
+        description: "Folder name for the output"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: python -m pip install -q -e '.[production]'
+      - name: Read
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python tools/voice_read.py "${{ inputs.script }}" "out/${{ inputs.name }}"
+      - name: Save
+        run: |
+          git config user.name "golide-production-bot"
+          git config user.email "golide-production-bot@users.noreply.github.com"
+          git checkout --orphan voice-read
+          git rm -rq --cached .
+          git add -f "out/${{ inputs.name }}"
+          git commit -qm "voice read: ${{ inputs.name }}"
+          git push -f origin voice-read
