@@ -1,0 +1,25 @@
+name: youtube-description
+# Owner 2026-12-12: add one line (a product link) to chosen videos' descriptions. Free.
+on:
+  workflow_dispatch:
+    inputs:
+      line: { description: "The line to add", required: true }
+      video_ids: { description: "Video ids, space separated", required: true }
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  edit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e '.[production]'
+      - name: Add the line
+        env:
+          GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+          LINE: ${{ inputs.line }}
+          IDS: ${{ inputs.video_ids }}
+        run: python tools/youtube_description.py "$LINE" $IDS
