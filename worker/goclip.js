@@ -559,7 +559,8 @@ async function writeMeta(env, job, transcript, sourceTitle = "", creatorHint = "
   const meta = cleanMeta(await aiJson(env, META_PROMPT, user, 700, META_SCHEMA), transcript);
   meta.hook_raw = meta.hook_text;
   meta.hook_text = safeHook(meta.hook_text, transcript, [rules.creator, text(job?.creator), ...rules.must, rules.campaign]);
-  return meta;
+  // cleaned at write too: the hook is burned into the video, so a word that slips here can't be fixed later
+  return tiktokSafe(meta, {transcript});
 }
 
 // The hook on the video is checked against what was said (owner 2026-12-10: a wrong destination or amount gets a clip
