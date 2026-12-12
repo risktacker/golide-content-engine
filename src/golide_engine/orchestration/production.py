@@ -2580,6 +2580,10 @@ class ProductionService:
                     extra.append(f"Free guide to this video (steps and every source): {guide_url}")
                 if offer.get("free_library_url") and offer["free_library_url"] not in metadata["description"]:
                     extra.append(f"The 3D blocks from our videos, free and playing live: {offer['free_library_url']}")
+                for prod in offer.get("products") or []:   # owner 2026-12-12: a product goes on the videos it belongs to
+                    if prod.get("url") and prod["url"] not in metadata["description"] and \
+                            all(w.lower() in str(metadata.get("title") or "").lower() for w in prod.get("title_has") or []):
+                        extra.insert(0, f"{prod.get('line') or 'Get it here'}: {prod['url']}")
                 if offer.get("community_url") and offer["community_url"] not in metadata["description"]:
                     extra.append(f"Join the GOLIDE community for updates and all these stories: {offer['community_url']}")
                 if extra:

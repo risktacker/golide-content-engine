@@ -4,5 +4,14 @@
   "short": "these 3D blocks are free on golidee.com, link in the description",
   "community_url": "",
   "guide_base_url": "",
-  "free_library_url": "https://golidee.com/#free-3d"
+  "free_library_url": "https://golidee.com/#free-3d",
+  "products": [
+    {
+      "title_has": [
+        "Claude Code"
+      ],
+      "line": "Get the Claude Code Starter Kit (CLAUDE.md files, 5 skills and every prompt from this course)",
+      "url": "https://whop.com/easy-with-golide/claude-code-starter-kit-9d/"
+    }
+  ]
 }
