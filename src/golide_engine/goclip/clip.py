@@ -23,7 +23,7 @@ FONT_NAME = "Poppins ExtraBold"
 EMOJI_FONT = Path("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf")
 HOOK_FONT = ROOT / "assets" / "fonts" / "Poppins-SemiBold.ttf"
 HOOK_Y = 300          # top of the hook text: under the phone's top bar (230 px), above the face
-HOOK_MAX_W = 900      # widest line, px of the 1080 frame
+HOOK_MAX_W = 820      # widest line, px of the 1080 frame (the block with its padding stays inside SAFE_W)
 HOOK_SHOW = 3.0       # owner 2026-12-11: on for the first 3 s, then fades (it sat on the face), like Opus Clip
 HOOK_FADE = 0.4
 # Opus Clip's caption recipe: a word tracker (the spoken word lights up), an AI keyword highlighter in a second
@@ -271,8 +271,29 @@ def parse_moments(payload: Any) -> list[Moment]:
 
 # ---------------------------------------------------------------- faces and the cut
 
-def face_track(segment: Path, info: dict[str, float], every: float = 0.2) -> list[float]:
-    """Centre x of the main face (source pixels) every `every` seconds, smoothed like a camera operator would."""
+def face_samples(segment: Path, info: dict[str, float], every: float = 0.2) -> list[tuple[float, float, float] | None]:
+    """The speaker's face every `every` seconds as (centre x, centre y, height) in source pixels, None where no face.
+    The speaker is the face that stays put across the clip (a presenter card, the host), not the biggest face of the
+    moment (a puppet or a guest shown for a second)."""
+    return main_track(all_faces(segment, info, every), int(info["width"]))
+
+
+def main_track(samples: list[list[tuple[float, float, float]]], w: int) -> list[tuple[float, float, float] | None]:
+    flat = [f for faces in samples for f in faces]
+    if not flat:
+        return [None] * len(samples)
+    near = lambda a, b: abs(a[0] - b[0]) < 0.12 * w and abs(a[1] - b[1]) < 0.12 * w
+    # the anchor: the place a face is seen in the most samples (ties go to the bigger face)
+    anchor = max(flat, key=lambda f: (sum(any(near(f, g) for g in faces) for faces in samples), f[2]))
+    out: list[tuple[float, float, float] | None] = []
+    for faces in samples:
+        close = [f for f in faces if near(f, anchor)]
+        out.append(max(close, key=lambda f: f[2]) if close else None)
+    return out
+
+
+def all_faces(segment: Path, info: dict[str, float], every: float = 0.2) -> list[list[tuple[float, float, float]]]:
+    """Every face every `every` seconds as (centre x, centre y, height) in source pixels."""
     import cv2
 
     cap = cv2.VideoCapture(str(segment))
@@ -281,7 +302,7 @@ def face_track(segment: Path, info: dict[str, float], every: float = 0.2) -> lis
     dw, dh = int(w * scale), int(h * scale)
     det = cv2.FaceDetectorYN.create(str(FACE_MODEL), "", (dw, dh), 0.6, 0.3, 5000)
     step = max(1, int(round(info["fps"] * every)))
-    raw: list[float | None] = []
+    raw: list[list[tuple[float, float, float]]] = []
     i = 0
     while True:
         ok = cap.grab()
@@ -289,37 +310,112 @@ def face_track(segment: Path, info: dict[str, float], every: float = 0.2) -> lis
             break
         if i % step == 0:
             ok, frame = cap.retrieve()
-            centre = None
+            found = []
             if ok:
                 small = cv2.resize(frame, (dw, dh)) if scale != 1.0 else frame
                 _, faces = det.detect(small)
-                if faces is not None and len(faces):
-                    best = max(faces, key=lambda f: f[2] * f[3])  # the biggest face is the one talking to camera
-                    centre = (best[0] + best[2] / 2) / scale
-            raw.append(centre)
+                for f in (faces if faces is not None else []):
+                    found.append(((f[0] + f[2] / 2) / scale, (f[1] + f[3] / 2) / scale, f[3] / scale))
+            raw.append(found)
         i += 1
     cap.release()
-    if not raw:
-        return [w / 2]
-    # gaps take the nearest known face; no face at all keeps the frame centred
-    known = [c for c in raw if c is not None]
-    if not known:
-        return [w / 2] * len(raw)
-    filled, last = [], known[0]
-    for c in raw:
-        last = c if c is not None else last
-        filled.append(last)
-    # camera: hold still inside a dead zone, ease toward the face, jump on a cut (the face moved far at once)
-    crop_w = h * 9 / 16
-    path, cam = [], filled[0]
-    for target in filled:
+    return raw
+
+
+def _camera(targets: list[float], span: float) -> list[float]:
+    """A camera operator: hold still inside a dead zone, ease toward the target, jump on a cut."""
+    path, cam = [], targets[0]
+    for target in targets:
         delta = target - cam
-        if abs(delta) > 0.45 * crop_w:
+        if abs(delta) > 0.45 * span:
             cam = target
-        elif abs(delta) > 0.08 * crop_w:
+        elif abs(delta) > 0.08 * span:
             cam += delta * 0.25
         path.append(cam)
     return path
+
+
+def _filled(raw: list[tuple[float, float, float] | None], default: tuple[float, float, float]):
+    known = [f for f in raw if f is not None]
+    if not known:
+        return [default] * max(1, len(raw))
+    out, last = [], known[0]
+    for f in raw:
+        last = f if f is not None else last
+        out.append(last)
+    return out
+
+
+def face_track(segment: Path, info: dict[str, float], every: float = 0.2) -> list[float]:
+    """Centre x of the main face (source pixels) every `every` seconds, smoothed like a camera operator would."""
+    w, h = int(info["width"]), int(info["height"])
+    filled = _filled(face_samples(segment, info, every), (w / 2, h / 2, h))
+    return _camera([f[0] for f in filled], h * 9 / 16)
+
+
+# Owner 2026-12-12: a presenter in a corner card or a screen recording lost its content to the face crop (the Part 3
+# clips showed an empty panel and Goli's card). Like Opus Clip, the layout follows the source:
+#   face  - one person fills the frame: the 9:16 crop follows the face (talking heads, TJR);
+#   split - the face is small (corner card, wide shot): the whole frame on top, the speaker cropped below,
+#           the captions between them, never on a face;
+#   fit   - no face (screen recording, slides): the whole frame across the width, captions under it.
+SMALL_FACE = 0.10          # face height / frame height under this = a wide shot: the speaker is not the frame
+CARD_FACE = 0.30           # under this and well off centre = a presenter card in a corner
+CONTENT_TOP = 250          # split/fit: the whole frame, 1080 x 608, under the phone's top bar
+SPEAKER_TOP, SPEAKER_H = 1080, 620
+SAFE_W = 920               # widest caption line (px of 1080): words never leave the frame
+
+
+def choose_layout(raw: list[tuple[float, float, float] | None], w: int, h: int) -> str:
+    known = [f for f in raw if f is not None]
+    if len(known) < max(2, 0.3 * len(raw)):
+        return "fit"
+    mid = len(known) // 2
+    size = sorted(f[2] for f in known)[mid]
+    off = sorted(abs(f[0] - w / 2) for f in known)[mid]
+    # a corner card (the face well off centre and not filling the frame) or a wide shot (a tiny face)
+    if (size < CARD_FACE * h and off > 0.25 * w) or size < SMALL_FACE * h:
+        return "split"
+    return "face"
+
+
+def speaker_path(raw, w: int, h: int) -> list[tuple[int, int, int, int]]:
+    """Split layout: the speaker crop (x, y, width, height) per sample, eased like a camera, the head in the top third."""
+    filled = _filled(raw, (w / 2, h / 2, h * 0.1))
+    sizes = sorted(f[2] for f in filled)
+    fh = sizes[len(sizes) // 2]
+    ch = int(min(h, max(fh * 3.0, h * 0.22)))
+    cw = int(min(w, ch * OUT_W / SPEAKER_H))
+    ch = int(cw * SPEAKER_H / OUT_W)
+    xs = _camera([f[0] for f in filled], cw)
+    ys = _camera([f[1] for f in filled], ch)
+    out = []
+    for cx, cy in zip(xs, ys):
+        # centred on the speaker: near an edge the window narrows evenly instead of sliding (a corner card stays in
+        # the middle of its panel), the backdrop fills the sides
+        half = int(min(cw / 2, cx, w - cx))
+        y = int(min(max(cy - ch * 0.4, 0), h - ch))
+        out.append((int(cx) - half, y, 2 * half, ch))
+    return out
+
+
+def backdrop(frame):
+    """The frame blurred and darkened to fill the 9:16 canvas behind split and fit layouts (drawn at quarter size)."""
+    import cv2
+
+    fh, fw = frame.shape[:2]
+    s = max(OUT_W / 4 / fw, OUT_H / 4 / fh)
+    small = cv2.resize(frame, (max(1, int(fw * s)), max(1, int(fh * s))), interpolation=cv2.INTER_AREA)
+    y0, x0 = (small.shape[0] - OUT_H // 4) // 2, (small.shape[1] - OUT_W // 4) // 2
+    small = small[y0:y0 + OUT_H // 4, x0:x0 + OUT_W // 4]
+    small = cv2.GaussianBlur(small, (0, 0), 6)
+    small = cv2.convertScaleAbs(small, alpha=0.45)
+    return cv2.resize(small, (OUT_W, OUT_H), interpolation=cv2.INTER_LINEAR)
+
+
+def caption_margin(layout: str) -> int:
+    """MarginV of the captions (bottom of the line from the frame bottom) for each layout."""
+    return {"split": OUT_H - (SPEAKER_TOP - 50), "fit": OUT_H - 1150}.get(layout, 560)
 
 
 def ass_time(t: float) -> str:
@@ -333,7 +429,8 @@ def _bare(text: str) -> str:
     return re.sub(r"[^\w']", "", text).casefold()
 
 
-def captions_ass(words: list[Word], offset: float, length: float, path: Path, keywords: list[str] | None = None) -> None:
+def captions_ass(words: list[Word], offset: float, length: float, path: Path, keywords: list[str] | None = None,
+                 margin_v: int = 560) -> None:
     """Opus-style captions: 1-3 words at a time in heavy white capitals, the spoken word in yellow, the AI's keywords
     in green, each caption popping in."""
     keys = {_bare(k) for kw in (keywords or []) for k in str(kw).split() if len(_bare(k)) > 2}
@@ -342,7 +439,7 @@ def captions_ass(words: list[Word], offset: float, length: float, path: Path, ke
         "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
         "MarginL, MarginR, MarginV, Encoding\n"
-        f"Style: Cap,{FONT_NAME},110,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,8,2,2,70,70,560,1\n\n"
+        f"Style: Cap,{FONT_NAME},110,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,8,2,2,70,70,{margin_v},1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
     inside = [Word(w.start - offset, w.end - offset, w.text) for w in words
@@ -375,8 +472,22 @@ def captions_ass(words: list[Word], offset: float, length: float, path: Path, ke
                 else:
                     parts.append(word)
             pop = "{\\fscx70\\fscy70\\t(0,90,\\fscx108\\fscy108)\\t(90,150,\\fscx100\\fscy100)}" if wi == 0 else ""
-            events.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Cap,,0,0,0,,{pop}{' '.join(parts)}")
+            fit = _caption_size(" ".join(x.text.upper() for x in g))
+            size = "{\\fs%d}" % fit if fit < 110 else ""
+            events.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Cap,,0,0,0,,{size}{pop}{' '.join(parts)}")
     path.write_text(head + "\n".join(events) + "\n", encoding="utf-8")
+
+
+def _caption_size(text: str, size: int = 110) -> int:
+    """The caption's font size so the line (outline included, popped to 108%) stays inside SAFE_W."""
+    from PIL import ImageFont
+
+    try:
+        font = ImageFont.truetype(str(FONT_DIR / "Poppins-ExtraBold.ttf"), size)
+    except OSError:
+        return size
+    width = font.getlength(text) * 1.08 + 16
+    return size if width <= SAFE_W else max(48, int(size * SAFE_W / width))
 
 
 def emoji_cues(words: list[Word], offset: float, length: float, pairs: list[dict] | None) -> list[tuple[float, float, str]]:
@@ -456,40 +567,47 @@ def hook_lines(text: str, font, max_w: int = HOOK_MAX_W) -> list[str]:
 
 
 def hook_card(text: str, width: int = OUT_W):
-    """The hook headline as a BGRA picture: dark words on white rounded boxes that hug each line and touch, the
-    look of the text clippers put on top of their clips (owner 2026-12-10). Poppins SemiBold (OFL)."""
+    """The hook headline as a BGRA picture: ONE white rounded block, its lines broken evenly and centred, dark words
+    (owner 2026-12-12: one text layer, not a box per line; never wider than the safe frame). Poppins SemiBold (OFL)."""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont
 
     text = " ".join(str(text or "").split())
     if not text:
         return None
-    size = 74
+    size = 70
     font = ImageFont.truetype(str(HOOK_FONT), size)
     lines = hook_lines(text, font)
-    while size > 50 and max(font.getlength(l) for l in lines) > HOOK_MAX_W:
+    while size > 44 and max(font.getlength(l) for l in lines) > HOOK_MAX_W:
         size -= 4
         font = ImageFont.truetype(str(HOOK_FONT), size)
         lines = hook_lines(text, font)
-    pad_x, pad_y, radius = int(size * 0.42), int(size * 0.20), int(size * 0.30)
+    pad_x, pad_y, radius = int(size * 0.55), int(size * 0.38), int(size * 0.34)
     asc, desc = font.getmetrics()
-    line_h = asc + desc + 2 * pad_y
-    step = line_h - int(size * 0.14)          # boxes overlap a little so they read as one block
-    height = step * (len(lines) - 1) + line_h + 8
-    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    line_h = int((asc + desc) * 1.08)
+    block_w = int(max(font.getlength(l) for l in lines)) + 2 * pad_x
+    block_h = line_h * len(lines) + 2 * pad_y
+    img = Image.new("RGBA", (width, block_h + 8), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    boxes = []
+    x0 = (width - block_w) // 2
+    draw.rounded_rectangle((x0, 4, x0 + block_w, 4 + block_h), radius=radius, fill=(255, 255, 255, 255))
     for i, line in enumerate(lines):
-        w = font.getlength(line)
-        x0 = (width - w) / 2 - pad_x
-        y0 = i * step + 4
-        boxes.append((x0, y0, x0 + w + 2 * pad_x, y0 + line_h))
-    for box in boxes:
-        draw.rounded_rectangle(box, radius=radius, fill=(255, 255, 255, 255))
-    for line, (x0, y0, x1, y1) in zip(lines, boxes):
-        draw.text(((x0 + x1) / 2, y0 + pad_y + asc), line, font=font, fill=(18, 18, 18, 255), anchor="ms")
+        draw.text((width / 2, 4 + pad_y + i * line_h + asc), line, font=font, fill=(18, 18, 18, 255), anchor="ms")
     arr = np.array(img)
     return arr[:, :, [2, 1, 0, 3]]
+
+
+HOOK_IN = 0.3
+
+
+def hook_motion(t: float) -> tuple[float, float, int]:
+    """The hook's motion at time t: (opacity, scale, y offset). It drops in and settles (0.3 s, eased), holds, then
+    fades off at HOOK_SHOW."""
+    if t < HOOK_IN:
+        k = t / HOOK_IN
+        e = 1 - (1 - k) ** 3
+        return min(1.0, k * 2), 0.86 + 0.14 * e, int(-30 * (1 - e))
+    return hook_opacity(t), 1.0, 0
 
 
 def hook_opacity(t: float) -> float:
@@ -508,6 +626,23 @@ def paste_top(frame, art, top: int = HOOK_Y, opacity: float = 1.0) -> None:
     alpha = a[:, :, 3:4] / 255.0 * opacity
     region = frame[top:top + h, :a.shape[1]]
     frame[top:top + h, :a.shape[1]] = (region * (1 - alpha) + a[:, :, :3] * alpha).astype(frame.dtype)
+
+
+def paste_hook(frame, art, t: float, top: int = HOOK_Y) -> None:
+    """The hook block at time t with its motion (drop in, settle, fade), scaled about its own centre."""
+    import cv2
+
+    opacity, scale, dy = hook_motion(t)
+    if opacity <= 0:
+        return
+    if abs(scale - 1.0) > 0.005:
+        h0 = art.shape[0]
+        a = cv2.resize(art, (max(1, int(art.shape[1] * scale)), max(1, int(h0 * scale))), interpolation=cv2.INTER_AREA)
+        pad = (art.shape[1] - a.shape[1]) // 2
+        full = __import__("numpy").zeros((a.shape[0], art.shape[1], 4), dtype=art.dtype)
+        full[:, pad:pad + a.shape[1]] = a
+        art, top = full, top + (h0 - a.shape[0]) // 2
+    paste_top(frame, art, max(0, top + dy), opacity)
 
 
 def _paste(frame, art, cx: int, cy: int, scale: float) -> None:
@@ -539,24 +674,33 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
                     "-c:a", "aac", "-b:a", "192k", str(segment)], check=True)
     seg_info = probe(segment)
     w, h, fps = int(seg_info["width"]), int(seg_info["height"]), seg_info["fps"]
+    vertical = w / h <= 9 / 16 + 0.01
+    every = 0.2
+    layout = "vertical"
+    if not vertical:
+        raw = face_samples(segment, seg_info, every)
+        layout = choose_layout(raw, w, h)
+        if layout == "face":
+            filled = _filled(raw, (w / 2, h / 2, h))
+            path = _camera([f[0] for f in filled], h * 9 / 16)
+            crop_w = int(round(h * 9 / 16)) // 2 * 2
+        elif layout == "split":
+            spk = speaker_path(raw, w, h)
+    print(f"GOCLIP_LAYOUT clip {index}: {layout}", flush=True)
     ass = folder / f"cap{index}.ass"
-    captions_ass(words, moment.start, length, ass, keywords)
+    captions_ass(words, moment.start, length, ass, keywords, margin_v=caption_margin(layout))
     cues = [(a, b, art) for a, b, e in emoji_cues(words, moment.start, length, emojis)
-            if (art := emoji_image(e)) is not None]
+            if (art := emoji_image(e)) is not None] if layout in ("face", "vertical", "fit") else []
+    emoji_y = 1500 if layout == "fit" else 1160
     headline = hook_card(hook) if hook else None
     out = folder / f"goclip-{index:02d}.mp4"
     sub = f"subtitles={ass.as_posix()}:fontsdir={FONT_DIR.as_posix()}"
     encode = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", f"{fps:.3f}",
               "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-map_metadata", "-1", str(out)]
-
-    vertical = w / h <= 9 / 16 + 0.01
     if vertical:  # already vertical: fit and centre, nothing cropped
         sc = min(OUT_W / w, OUT_H / h)
         fit_w, fit_h = int(w * sc) // 2 * 2, int(h * sc) // 2 * 2
-    else:
-        path = face_track(segment, seg_info)
-        crop_w = int(round(h * 9 / 16)) // 2 * 2
-    every = 0.2
+    content_h = int(round(h * OUT_W / w)) // 2 * 2
     proc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OUT_W}x{OUT_H}",
          "-r", f"{fps:.3f}", "-i", "-", "-i", str(segment), "-map", "0:v", "-map", "1:a?", "-vf", sub,
@@ -568,24 +712,34 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
         if not ok:
             break
         t = n / fps
-        if vertical:
+        k = t / every
+        if layout == "vertical":
             canvas = np.zeros((OUT_H, OUT_W, 3), dtype=np.uint8)
             y0, x0 = (OUT_H - fit_h) // 2, (OUT_W - fit_w) // 2
             canvas[y0:y0 + fit_h, x0:x0 + fit_w] = cv2.resize(frame, (fit_w, fit_h), interpolation=cv2.INTER_CUBIC)
-        else:
-            k = t / every
+        elif layout == "face":
             lo = min(int(k), len(path) - 1)
             hi = min(lo + 1, len(path) - 1)
             centre = path[lo] + (path[hi] - path[lo]) * (k - int(k))
             x = int(round(min(max(centre - crop_w / 2, 0), w - crop_w)))
             canvas = cv2.resize(frame[:, x:x + crop_w], (OUT_W, OUT_H), interpolation=cv2.INTER_CUBIC)
+        else:
+            canvas = backdrop(frame)
+            top = CONTENT_TOP if layout == "split" else 400
+            canvas[top:top + content_h] = cv2.resize(frame, (OUT_W, content_h), interpolation=cv2.INTER_AREA)
+            if layout == "split":
+                sx, sy, sw, sh = spk[min(int(round(k)), len(spk) - 1)]
+                pw = min(OUT_W, int(sw * SPEAKER_H / sh)) // 2 * 2
+                px = (OUT_W - pw) // 2
+                canvas[SPEAKER_TOP:SPEAKER_TOP + SPEAKER_H, px:px + pw] = cv2.resize(
+                    frame[sy:sy + sh, sx:sx + sw], (pw, SPEAKER_H), interpolation=cv2.INTER_CUBIC)
         for a, b, art in cues:  # the emoji pops in just above the captions
             if a <= t < b:
                 age = t - a
                 scale = min(1.0, age / 0.12) * (1.12 if age < 0.2 else 1.0) * (min(1.0, (b - t) / 0.1))
-                _paste(canvas, art, OUT_W // 2, 1160, scale)
-        if headline is not None:  # the hook headline: the first 3 s, then it fades off the face
-            paste_top(canvas, headline, opacity=hook_opacity(t))
+                _paste(canvas, art, OUT_W // 2, emoji_y, scale)
+        if headline is not None:  # the hook: drops in, holds 3 s, fades off
+            paste_hook(canvas, headline, t)
         proc.stdin.write(canvas.tobytes())
         n += 1
     cap.release()

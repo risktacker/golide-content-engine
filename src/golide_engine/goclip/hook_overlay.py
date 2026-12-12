@@ -69,7 +69,7 @@ def burn(video: Path, text: str, out: Path) -> Path:
     # the PNG is one frame: loop it for the whole clip so the fade has a timeline
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-loop", "1", "-i", str(png),
                     "-filter_complex",
-                    f"[1:v]format=rgba,fade=t=out:st={HOOK_SHOW}:d={HOOK_FADE}:alpha=1[h];[0:v][h]overlay=0:{HOOK_Y}", "-c:v", "libx264", "-preset", "veryfast",
+                    f"[1:v]format=rgba,fade=t=in:st=0:d=0.25:alpha=1,fade=t=out:st={HOOK_SHOW}:d={HOOK_FADE}:alpha=1[h];[0:v][h]overlay=0:{HOOK_Y}", "-c:v", "libx264", "-preset", "veryfast",
                     "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy", "-shortest", "-movflags", "+faststart",
                     "-map_metadata", "-1", str(out)], check=True)
     return out

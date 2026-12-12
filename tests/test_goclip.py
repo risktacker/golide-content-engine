@@ -38,3 +38,37 @@ def test_captions_have_no_logo_text(tmp_path: Path):
     captions_ass(_words(30), 0, 10, path)
     body = path.read_text()
     assert "Dialogue:" in body and "GOLIDE" not in body.upper().split("[EVENTS]")[1]
+
+
+def test_layout_follows_the_source():
+    from golide_engine.goclip.clip import choose_layout
+    w, h = 1920, 1080
+    talking_head = [(960, 400, 380)] * 10
+    corner_card = [(1700, 900, 150)] * 10
+    screen = [None] * 10
+    assert choose_layout(talking_head, w, h) == "face"
+    assert choose_layout(corner_card, w, h) == "split"
+    assert choose_layout(screen, w, h) == "fit"
+
+
+def test_speaker_is_the_face_that_stays():
+    from golide_engine.goclip.clip import main_track
+    card, guest = (1700, 900, 150), (900, 500, 300)
+    samples = [[card, guest]] * 3 + [[card]] * 7
+    assert all(f == card for f in main_track(samples, 1920))
+
+
+def test_hook_is_one_block_inside_the_frame():
+    import numpy as np
+    from golide_engine.goclip.clip import SAFE_W, hook_card
+    art = hook_card("GOLIDE helps Claude remember your project rules with one text file and a very long tail of words")
+    cols = np.where(art[:, :, 3].max(axis=0) > 0)[0]
+    assert cols.max() - cols.min() <= SAFE_W
+    rows = np.where(art[:, :, 3].max(axis=1) > 0)[0]
+    assert len(rows) == rows.max() - rows.min() + 1  # one block, no gaps between lines
+
+
+def test_long_caption_words_shrink_to_fit():
+    from golide_engine.goclip.clip import _caption_size
+    assert _caption_size("THE NEW") == 110
+    assert _caption_size("CONVERSATIONALLY INTERNATIONAL") < 110
