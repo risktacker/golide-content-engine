@@ -463,7 +463,7 @@ def captions_ass(words: list[Word], offset: float, length: float, path: Path, ke
                 continue
             parts = []
             for xi, x in enumerate(g):
-                word = re.sub(r"[{}\\]", "", x.text).upper()
+                word = clean_word(re.sub(r"[{}\\]", "", x.text)).upper()
                 key = _bare(x.text) in keys
                 if xi == wi:
                     parts.append("{\\c" + TRACKER + "}" + word + "{\\c&HFFFFFF&}")
@@ -476,6 +476,15 @@ def captions_ass(words: list[Word], offset: float, length: float, path: Path, ke
             size = "{\\fs%d}" % fit if fit < 110 else ""
             events.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Cap,,0,0,0,,{size}{pop}{' '.join(parts)}")
     path.write_text(head + "\n".join(events) + "\n", encoding="utf-8")
+
+
+SWEAR = re.compile(r"(?i)\b(f+u+c+k\w*|motherf\w*|shit\w*|bullshit|bitch\w*|asshole\w*|dick\w*|pussy|cunt\w*|bastard\w*|damn\w*|nigg\w*)\b")
+
+
+def clean_word(word: str) -> str:
+    """Swear words keep their first letter (owner 2026-12-12: a TJR clip burned 'FUCKING' on screen; platforms limit
+    reach for on-screen profanity)."""
+    return SWEAR.sub(lambda m: m.group(0)[0] + "*" * (len(m.group(0)) - 1), word)
 
 
 def _caption_size(text: str, size: int = 110) -> int:
@@ -628,6 +637,24 @@ def paste_top(frame, art, top: int = HOOK_Y, opacity: float = 1.0) -> None:
     frame[top:top + h, :a.shape[1]] = (region * (1 - alpha) + a[:, :, :3] * alpha).astype(frame.dtype)
 
 
+def hook_top(art_h: int, face_band: tuple[int, int] | None) -> int:
+    """Where the hook block goes: HOOK_Y, unless the speaker's face is there in the first seconds (a selfie video's face
+    sits high). Then just under the chin, above the captions; else just above the head; never over the face."""
+    if not face_band:
+        return HOOK_Y
+    top, bottom = face_band
+    if HOOK_Y + art_h <= top or HOOK_Y >= bottom:
+        return HOOK_Y
+    below = bottom + 30
+    if below + art_h <= CAPTION_CEILING:
+        return below
+    above = top - art_h - 20
+    return above if above >= 230 else min(below, CAPTION_CEILING - art_h)
+
+
+CAPTION_CEILING = 1245      # captions (face layout) start about here (110 px line, bottom at 1360)
+
+
 def paste_hook(frame, art, t: float, top: int = HOOK_Y) -> None:
     """The hook block at time t with its motion (drop in, settle, fade), scaled about its own centre."""
     import cv2
@@ -677,6 +704,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     vertical = w / h <= 9 / 16 + 0.01
     every = 0.2
     layout = "vertical"
+    face_band = None
     if not vertical:
         raw = face_samples(segment, seg_info, every)
         layout = choose_layout(raw, w, h)
@@ -684,6 +712,11 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
             filled = _filled(raw, (w / 2, h / 2, h))
             path = _camera([f[0] for f in filled], h * 9 / 16)
             crop_w = int(round(h * 9 / 16)) // 2 * 2
+            early = [f for f in raw[:int((HOOK_SHOW + HOOK_FADE) / every) + 1] if f is not None]
+            if early:
+                k_out = OUT_H / h
+                face_band = (int(min(f[1] - 0.9 * f[2] for f in early) * k_out),
+                             int(max(f[1] + 0.7 * f[2] for f in early) * k_out))
         elif layout == "split":
             spk = speaker_path(raw, w, h)
     print(f"GOCLIP_LAYOUT clip {index}: {layout}", flush=True)
@@ -693,6 +726,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
             if (art := emoji_image(e)) is not None] if layout in ("face", "vertical", "fit") else []
     emoji_y = 1500 if layout == "fit" else 1160
     headline = hook_card(hook) if hook else None
+    hook_y = hook_top(headline.shape[0], face_band) if headline is not None else HOOK_Y
     out = folder / f"goclip-{index:02d}.mp4"
     sub = f"subtitles={ass.as_posix()}:fontsdir={FONT_DIR.as_posix()}"
     encode = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-r", f"{fps:.3f}",
@@ -739,7 +773,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
                 scale = min(1.0, age / 0.12) * (1.12 if age < 0.2 else 1.0) * (min(1.0, (b - t) / 0.1))
                 _paste(canvas, art, OUT_W // 2, emoji_y, scale)
         if headline is not None:  # the hook: drops in, holds 3 s, fades off
-            paste_hook(canvas, headline, t)
+            paste_hook(canvas, headline, t, hook_y)
         proc.stdin.write(canvas.tobytes())
         n += 1
     cap.release()

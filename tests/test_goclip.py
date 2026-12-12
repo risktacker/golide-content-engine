@@ -72,3 +72,18 @@ def test_long_caption_words_shrink_to_fit():
     from golide_engine.goclip.clip import _caption_size
     assert _caption_size("THE NEW") == 110
     assert _caption_size("CONVERSATIONALLY INTERNATIONAL") < 110
+
+
+def test_hook_never_sits_on_the_face():
+    from golide_engine.goclip.clip import HOOK_Y, hook_top
+    assert hook_top(200, None) == HOOK_Y
+    assert hook_top(200, (700, 1100)) == HOOK_Y          # face lower down: hook stays on top
+    y = hook_top(200, (250, 800))                          # selfie face high in frame
+    assert y >= 800 or y + 200 <= 250
+
+
+def test_swear_words_are_masked_in_captions():
+    from golide_engine.goclip.clip import clean_word
+    assert clean_word("fucking") == "f******"
+    assert clean_word("Shit,") == "S***,"
+    assert clean_word("number") == "number"
