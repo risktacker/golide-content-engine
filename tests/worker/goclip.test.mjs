@@ -271,3 +271,12 @@ test("TikTok: gambling never named in post text; a gambling clip is marked not f
   assert.equal(m.tiktok_risk, "gambling");
   assert.equal(tiktokSafe({ title: "Speed's gift", hashtags: [] }, { transcript: "you are going to japan" }).tiktok_risk, undefined);
 });
+
+test("post text never carries gambling or get-rich words (2026-12-12 TikTok ban)", async () => {
+  const { tiktokSafe } = await import("../../worker/goclip.js");
+  const r = tiktokSafe({ title: "TJR plays Blackjack for guaranteed profits", description: "Betting at the casino",
+    hook_text: "Poker night", hashtags: ["#TJR", "#Gambling", "#EasyMoney"], tags: ["poker tips", "trading"] }, {});
+  const all = [r.title, r.description, r.hook_text, ...r.hashtags, ...r.tags].join(" ");
+  assert.doesNotMatch(all, /gambl|casino|blackjack|poker|betting|guaranteed|easymoney/i);
+  assert.deepEqual(r.hashtags, ["#TJR"]);
+});

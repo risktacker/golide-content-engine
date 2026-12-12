@@ -498,10 +498,26 @@ export function credited(meta, job) {
 // down and the account got a violation). The post text never names it; a clip whose words are about it is marked so
 // it is not posted to TikTok.
 export const GAMBLING = /\b(gambl\w*|casinos?|blackjack|poker|roulette|slot machines?|slots|bets?|betting|wager\w*|sportsbook|parlays?|stake\.com)\b/i;
+// Owner 2026-12-12 (the 2-day TikTok ban): the writer is told not to, but the text is also cleaned here so a slip never
+// reaches a post. Gambling words and get-rich promises (TikTok's financial-scam rule, trading creators like TJR) are
+// swapped for plain words in the title, description and hook; hashtags and tags carrying them are dropped.
+export const PROMISE = /\b(guaranteed (profits?|returns?|income|money)|risk[- ]free (profits?|money|trading)|get rich quick|easy money|quick money|financial freedom fast|100% (win|profit)\w*)\b/i;
+const SWAPS = [[/\bgambl\w*/gi, "risk"], [/\bcasinos?\b/gi, "table"], [/\bblackjack\b/gi, "card game"],
+  [/\bpoker\b/gi, "card game"], [/\broulette\b/gi, "wheel"], [/\bslot machines?\b|\bslots\b/gi, "machine"],
+  [/\bsportsbook\b|\bstake\.com\b/gi, "app"], [/\bparlays?\b/gi, "picks"], [/\bwager\w*/gi, "risk"],
+  [/\bbetting\b/gi, "risking"], [/\bbets?\b/gi, "calls"]];
+export function cleanPostText(value) {
+  let v = text(value);
+  for (const [re, word] of SWAPS) v = v.replace(re, word);
+  return v.replace(new RegExp(PROMISE.source, "gi"), "results").replace(/\s{2,}/g, " ").trim();
+}
 export function tiktokSafe(meta, clip = {}) {
   const out = {...meta};
-  out.hashtags = (out.hashtags || []).filter((h) => !GAMBLING.test(text(h)));
-  out.tags = (out.tags || []).filter((t) => !GAMBLING.test(text(t)));
+  const compact = /(gambl|casino|blackjack|poker|roulette|betting|sportsbook|easymoney|quickmoney|getrichquick|guaranteed(profit|return|income|money)|riskfree)/i;
+  const risky = (v) => GAMBLING.test(text(v)) || PROMISE.test(text(v)) || compact.test(text(v).replace(/[^a-z]/gi, ""));
+  out.hashtags = (out.hashtags || []).filter((h) => !risky(h));
+  out.tags = (out.tags || []).filter((t) => !risky(t));
+  for (const k of ["title", "description", "hook_text"]) if (out[k]) out[k] = cleanPostText(out[k]);
   const said = [clip.transcript, clip.hook, clip.reason, out.title, out.description, out.hook_text].map(text).join(" ");
   if (GAMBLING.test(said)) out.tiktok_risk = "gambling";
   return out;
