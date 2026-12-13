@@ -1,0 +1,287 @@
+{
+  "production_id": "golide-external-2026-12-13-1207",
+  "youtube_video_id": "iA7IXc49U4A",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "iA7IXc49U4A",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-13T11:49:47.782741+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "5 Free Tools That Turn Claude Into a Designer",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-13T10:07:50Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "You can turn Claude into a seriously good designer with 5 free tools.\nFirst, Taste Skill.\nIt gives Claude actual design rules to follow,\nso instead of those generic AI-looking websites, it builds interfaces that look designed.\nSecond, Impeccable.\nIt improves your existing front-end designs with a proper design system,\nand you can edit the changes right in your browser.\nThird, Playwright CLI.\nClaude spins up browsers,\ntests your website automatically and takes screenshots to check everything works and looks right.\nFourth, Awesome Design.\nIt gives Claude design systems inspired by real websites, the typography, spacing,\nbuttons and layouts.\nAnd finally, image to 3D.\nGive Claude a picture of something like a bike,\nand it rebuilds it as an interactive 3D model, entirely in code.\nAnd the crazy part, all 5 are completely free.\nFollow for more.\nFree 3D blocks on golidee.com.\n",
+  "research": {
+    "summary": "Video built from the owner's own script and recording.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ]
+  },
+  "metadata": {
+    "title": "5 Free Tools That Turn Claude Into a Designer",
+    "description": "Learn how to use Claude for AI web design with five free tools that improve layouts, design systems, browser testing, and 3D models.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nTaste Skill, Impeccable, Playwright CLI, Awesome Design, and image-to-3D tools help Claude build websites that look better, work properly, and feel less generic.\n\n#ClaudeAI #ClaudeCode #AIDesign #WebDesign #VibeCoding #AITools #3DModeling",
+    "tags": [
+      "Claude AI",
+      "AI web design",
+      "Claude Code",
+      "AI design tools",
+      "free AI tools",
+      "website design AI",
+      "Claude website design",
+      "AI frontend development",
+      "vibe coding",
+      "AI coding tools",
+      "Claude design tools",
+      "Taste Skill",
+      "Impeccable AI",
+      "Playwright CLI",
+      "Awesome Design",
+      "image to 3D",
+      "AI 3D model",
+      "3D website design",
+      "web design tools",
+      "frontend design",
+      "AI website builder",
+      "better Claude prompts",
+      "Claude for developers",
+      "free design tools",
+      "AI UX design"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude AI",
+      "AI web design",
+      "Claude Code",
+      "AI design tools",
+      "free AI tools",
+      "website design AI",
+      "Claude design tools",
+      "AI frontend development",
+      "vibe coding",
+      "Playwright CLI",
+      "Taste Skill",
+      "Impeccable AI",
+      "image to 3D",
+      "AI 3D model",
+      "Awesome Design"
+    ],
+    "hashtags": [
+      "#ClaudeAI",
+      "#ClaudeCode",
+      "#AIDesign",
+      "#WebDesign",
+      "#VibeCoding",
+      "#AITools",
+      "#3DModeling"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "Learn how to use Claude for AI web design with five free tools that improve layouts, design systems, browser testing, and 3D models.\n\nTaste Skill, Impeccable, Playwright CLI, Awesome Design, and image-to-3D tools help Claude build websites that look better, work properly, and feel less generic.",
+    "link": ""
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.9,
+      "true_peak_dbtp": -1.76,
+      "loudness_range": 1.7
+    },
+    "editorial": {
+      "beats": 32,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-13T11:49:39.802531+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "look3d": "white",
+    "kit": "violet"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-13-1207",
+    "created_at": "2026-12-13T11:49:40.692026+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-13T10:07:50Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "679de4530df49406c64452ac4f048855b1a111a4e3dfee8947a07c83a5fabeb5",
+        "bytes": 20414735
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "25c3a0a4dae4b2553567c573a259a54740ec91cdf6cc686db1bce75e8ceb360d",
+        "bytes": 118716
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "04bd5a82dd4239db09b426bc62398b89568f3492ff3fdf7f1862a0a99b0e396b",
+        "bytes": 2174
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "40a076acd65b106e8083a8a6f9f5476f8fc310d8b9039b6790180ab28a8d4418",
+        "bytes": 1862
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "fc5c4f0e2e00af6e6462a661e5f384ef0bafb08e5889d1fb7d691f96818cda82",
+        "bytes": 811
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "bc5481e875c6a8a7366c603e0c512baa58fed7f0d285ecdd8480b252a5ec1797",
+        "bytes": 548
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "331aa2af8e1a6ff23986417085a5d44971d920517614e0723bf4f4178e34c86f",
+        "bytes": 375
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "99370d94c41ff31c652d37d5801c619e463634492ae875701b612a1792744fee",
+        "bytes": 276
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "script-from-audio-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 583.0,
+      "cached_input_units": 0.0,
+      "output_units": 890.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001185,
+      "created_at": "2026-12-13T10:09:37.680440+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 12775.0,
+      "cached_input_units": 0.0,
+      "output_units": 8602.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.012877,
+      "created_at": "2026-12-13T10:11:31.539231+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 17865.0,
+      "cached_input_units": 0.0,
+      "output_units": 6545.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.011427,
+      "created_at": "2026-12-13T10:12:29.399708+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 18458.0,
+      "cached_input_units": 9793.0,
+      "output_units": 1380.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003585,
+      "created_at": "2026-12-13T10:12:42.584786+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 18648.0,
+      "cached_input_units": 9793.0,
+      "output_units": 1450.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003707,
+      "created_at": "2026-12-13T10:12:57.067168+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 9339.0,
+      "cached_input_units": 0.0,
+      "output_units": 717.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002728,
+      "created_at": "2026-12-13T11:49:23.280397+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-13T11:49:47.787671+00:00"
+}
