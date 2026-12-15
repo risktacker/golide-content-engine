@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+    inputs:
+      news_only:
+        description: "true = only list what is happening (free check, posts nothing)"
+        required: false
+        default: "false"
 concurrency:
   group: golide-loop-posting
   cancel-in-progress: false
@@ -70,16 +75,18 @@ jobs:
           else
             echo "::notice::Studio automation is PAUSED (Start automation not switched on); no paid work will run."
           fi
-      - if: steps.automation.outputs.enabled == 'true'
+      - if: steps.automation.outputs.enabled == 'true' || inputs.news_only == 'true'
         uses: actions/checkout@v4
-      - if: steps.automation.outputs.enabled == 'true'
+      - if: steps.automation.outputs.enabled == 'true' || inputs.news_only == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - if: steps.automation.outputs.enabled == 'true'
+      - if: steps.automation.outputs.enabled == 'true' || inputs.news_only == 'true'
         run: |
           sudo apt-get install -y -qq fonts-inter >/dev/null || true
           python -m pip install -q -e '.[production]'
-      - if: steps.automation.outputs.enabled == 'true'
+      - if: inputs.news_only == 'true'
+        run: golide loop-news
+      - if: steps.automation.outputs.enabled == 'true' && inputs.news_only != 'true'
         run: golide loop-run

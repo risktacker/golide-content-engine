@@ -208,5 +208,9 @@
   "replies": {
     "_note": "Part 2 (next): read comments and messages, answer real questions with the right golidee.com link; never the same text twice, never to spam or bots; DMs only where the platform allows (the person wrote first, inside its window). Apify reads what an API does not give (Instagram, TikTok comments); replies always go through the platform's official API.",
     "apify": "APIFY_TOKEN (already in GitHub secrets)"
+  },
+  "posts": {
+    "_note": "owner 2026-12-15, approved: every post starts from something happening (last 48 h: Hacker News front page, GitHub trending, OpenAI, Google AI, Hugging Face, Product Hunt, The Verge AI) and sends people to the golidee.com page that helps them act on it; no fit = no post. Formats: just_dropped, head_to_head, use_it_today. Links carry utm_source/utm_content so visits show which platform and format pull; loop/formats.json (R2) weights the formats.",
+    "news_hours": 48
   }
 }

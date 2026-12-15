@@ -8,6 +8,12 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[3]
 
+FORMATS = {
+    "just_dropped": "the news in one line, why it matters to someone building with AI, then our page that lets them use it",
+    "head_to_head": "the new thing against the tool people already use: 2-3 honest differences, then our comparison or tool page",
+    "use_it_today": "3 short steps to try the new thing today, then our page or workflow that goes further",
+}
+
 KINDS = {
     "thread": "an X thread: a hook post (max 270 characters) and 2-3 replies (max 270 each) that teach one useful thing; "
               "the link goes in the LAST reply only (links in the first post cost more and reach less)",
@@ -51,8 +57,9 @@ def material(root: Path = ROOT, most: int = 12) -> str:
 
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["posts"], "properties": {"posts": {
     "type": "array", "items": {"type": "object", "additionalProperties": False,
-                               "required": ["text", "replies", "title", "link", "headline", "points"],
-                               "properties": {"text": {"type": "string"}, "replies": {"type": "array", "items": {"type": "string"}},
+                               "required": ["news", "format", "text", "replies", "title", "link", "headline", "points"],
+                               "properties": {"news": {"type": "string"}, "format": {"type": "string", "enum": list(FORMATS)},
+                                              "text": {"type": "string"}, "replies": {"type": "array", "items": {"type": "string"}},
                                               "title": {"type": "string"}, "link": {"type": "string"},
                                               "headline": {"type": "string"}, "points": {"type": "array", "items": {"type": "string"}}}}}}}
 
@@ -60,6 +67,10 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["posts"]
 def instructions(platform: str, kind: str, recent: list[str]) -> str:
     return (f"You write social posts for GOLIDE (golidee.com: AI tools, workflows and explainer videos) for {platform}. "
             f"Each post is {KINDS[kind]}. The goal: people learn something real and click through to the promised thing. "
+            "EVERY post starts from one item of HAPPENING (news of the last 48 hours): name it, say what changed, then "
+            "send people to the MATERIAL link that helps them act on it. Put the item's title in `news`. Pick a format "
+            "per post: " + "; ".join(f"{k}: {v}" for k, v in FORMATS.items()) + ". If no HAPPENING item fits any page "
+            "of ours, write fewer posts: never a post without a happening item, never a link that does not serve it. "
             "Rules: facts only from the MATERIAL; the link must be one of the MATERIAL's links, the one that delivers what "
             "the post promises (a tool's own page, the workflow, the video, the offer); at least 2 relevant hashtags in "
             "every post; plain words, no hype, no emojis walls, no 'game-changer'; every post different from the others and "
@@ -68,11 +79,40 @@ def instructions(platform: str, kind: str, recent: list[str]) -> str:
             + "\n".join(recent[-30:]))
 
 
-def draft(text_provider, platform: str, kind: str, recent: list[str], n: int = 6) -> list[dict[str, Any]]:
+def tagged(link: str, platform: str, fmt: str) -> str:
+    """Every link carries where it was posted and in which format, so visits to golidee.com tell what pulls."""
+    if "golidee.com" not in link:
+        return link
+    sep = "&" if "?" in link else "?"
+    return f"{link}{sep}utm_source={platform}&utm_medium=social&utm_campaign=loop&utm_content={fmt}"
+
+
+def draft(text_provider, platform: str, kind: str, recent: list[str], n: int = 6, news: list[dict] | None = None,
+          weights: dict[str, float] | None = None) -> list[dict[str, Any]]:
+    if news is None:
+        from .news import happening
+        news = happening()
+    if not news:
+        return []                          # nothing happening: no post (owner: no posts that pull nothing)
+    heard = "\n".join(f"- {i['title']} ({i['source']}) {i['url']}" for i in news)
+    lean = ""
+    if weights:
+        lean = "\nLean toward these formats (they bring visits): " + ", ".join(
+            f"{k} {v:.0%}" for k, v in sorted(weights.items(), key=lambda kv: -kv[1]))
     out = text_provider.generate_json(instructions(platform, kind, recent),
-                                      f"MATERIAL\n{material()}\n\nWrite {n} posts.", SCHEMA, max_output_tokens=6000,
-                                      reasoning_effort="low")
+                                      f"HAPPENING\n{heard}\n\nMATERIAL\n{material()}{lean}\n\nWrite up to {n} posts.",
+                                      SCHEMA, max_output_tokens=6000, reasoning_effort="low")
     posts = out.value.get("posts") or []
     links = set(l.split(" | ")[1] for l in material().splitlines() if " | " in l)
-    return [p for p in posts if p.get("text") and (not p.get("link") or p["link"] in links) and p["text"].count("#") +
-            sum(r.count("#") for r in p.get("replies") or []) >= 2]
+    keep = []
+    for p in posts:
+        if not (p.get("text") and p.get("news") and p.get("link") in links):
+            continue
+        if p["text"].count("#") + sum(r.count("#") for r in p.get("replies") or []) < 2:
+            continue
+        tag = tagged(p["link"], platform, p.get("format", "just_dropped"))
+        p["text"] = p["text"].replace(p["link"], tag)
+        p["replies"] = [r.replace(p["link"], tag) for r in p.get("replies") or []]
+        p["link"] = tag
+        keep.append(p)
+    return keep

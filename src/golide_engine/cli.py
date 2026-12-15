@@ -106,6 +106,7 @@ def main() -> int:
     sub.add_parser("connection-reminders")
     sub.add_parser("studio-social-publish")
     sub.add_parser("loop-run")             # owner 2026-12-15: the posting loop (config/distribution.json)
+    sub.add_parser("loop-news")            # what the loop would post about right now (free check)
     studio_parser = sub.add_parser("studio-serve")
     studio_parser.add_argument("--database", default="data/golide.sqlite3")
     studio_parser.add_argument("--app-dir", default="app")
@@ -273,6 +274,11 @@ def main() -> int:
         print(json.dumps({"status": "static_automation", "results": results}, indent=2))
         return 0
 
+    if args.command == "loop-news":
+        from .distribution.news import happening
+        print(json.dumps({"status": "loop_news", "items": happening()}, indent=2))
+        return 0
+
     if args.command == "loop-run":
         from .distribution import loop as posting
         from .storage.r2 import r2_store_from_environment
@@ -293,9 +299,16 @@ def main() -> int:
                                  content_type="image/png", retention_hours=48)
             return r2.resolve(up.media_ref, expires_seconds=86400)
 
-        report = posting.run(posting.Store(r2), posting.studio_publisher(),
-                             lambda name, kind, recent: drafts.draft(writer, name, kind, recent),
-                             make_card, ready=posting.keys_ready)
+        store = posting.Store(r2)
+        heard: list = []
+
+        def write(name, kind, recent):
+            if not heard:                       # the news once per run, shared by every platform
+                from .distribution.news import happening
+                heard.append(happening())
+            return drafts.draft(writer, name, kind, recent, news=heard[0], weights=store.get("loop/formats.json", {}))
+
+        report = posting.run(store, posting.studio_publisher(), write, make_card, ready=posting.keys_ready)
         print(json.dumps({"status": "loop_run", "report": report}, indent=2))
         return 0
 

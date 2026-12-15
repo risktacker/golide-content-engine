@@ -69,3 +69,25 @@ def test_bluesky_facets_are_byte_offsets():
     f = _facets("Try it — https://golidee.com #AI")
     link = next(x for x in f if x["features"][0]["$type"].endswith("#link"))
     assert "Try it — ".encode().__len__() == link["index"]["byteStart"]
+
+
+def test_posts_start_from_news_and_links_are_tagged():
+    from types import SimpleNamespace
+    from golide_engine.distribution import drafts
+
+    class Fake:
+        def generate_json(self, instr, content, schema, **kw):
+            assert "HAPPENING" in content and "Claude 6 ships" in content
+            link = "https://golidee.com/ai-tools/claude"
+            return SimpleNamespace(value={"posts": [
+                {"news": "Claude 6 ships", "format": "use_it_today", "text": f"Claude 6 is out. Try it: {link} #AI #Claude",
+                 "replies": [], "title": "t", "link": link, "headline": "", "points": []},
+                {"news": "", "format": "just_dropped", "text": "no news #a #b", "replies": [], "title": "", "link": link,
+                 "headline": "", "points": []},
+                {"news": "x", "format": "just_dropped", "text": "bad link #a #b", "replies": [], "title": "",
+                 "link": "https://evil.example", "headline": "", "points": []}]})
+    out = drafts.draft(Fake(), "bluesky", "short", [], news=[{"title": "Claude 6 ships", "source": "HN", "url": "u"}])
+    assert len(out) == 1
+    assert out[0]["link"].endswith("utm_source=bluesky&utm_medium=social&utm_campaign=loop&utm_content=use_it_today")
+    assert out[0]["link"] in out[0]["text"]
+    assert drafts.draft(Fake(), "x", "thread", [], news=[]) == []      # nothing happening: nothing posted
