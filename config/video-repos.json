@@ -59,7 +59,7 @@
     }
   ],
   "python": [
-    "manim==0.22.1",
-    "librosa==1.1.0"
+    "manim>=0.18",
+    "librosa>=0.11"
   ]
 }
