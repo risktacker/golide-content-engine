@@ -141,6 +141,12 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   (`remotion/scripts/capture_pages.mjs`, only its CONFIG is ours); shots are the recipe cards' demos played as made, only
   their data swapped (`remotion/src/shotcraft/demos/`); targets follow the card's own rules (`shotcraft.pick_target`).
 - Music and sound stay ours (owner 2026-12-15: the mix we have is okay): the ReachMora mix, not ShotCraft's sound design.
+- The goal (owner 2026-12-15): "we show the people what they really want... they learn, they get the value." Real pages
+  (ShotCraft crash-zoom), real runs, logos, photos and real numbers (Manim, Lemo dark-keynote look) carry every video.
+- 3D is premium (owner 2026-12-15): only the approved website objects (golidee.com/free: 5 glass devices, 8 hero models,
+  the metaphors), at most 2 a long video and 1 a Short, where it matters most (`editor._premium_3d`). Things built from
+  boxes (parts3d), free CC0 models, file windows and Blender things are out of the code; the recipe 3D styles
+  (Futurepedia's) are off (`editor.FREE_LOOKS`). This replaces the older 3D rules below where they differ.
 
 ## Script writer (`src/golide_engine/engine/story.py`)
 One story call writes the whole narration the way working videos do (model scripts of the day plus

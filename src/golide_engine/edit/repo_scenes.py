@@ -195,6 +195,7 @@ def apply_to_edit(edit: dict[str, Any], folder: Path, fmt: str, most3d: int = 4)
         sc["type"] = "recipe_clip"
         sc["data"] = {"video": str(clip), "size": size, "events": [{"what": "part", "t": 1.25}], "made_with": "manim"}
         made["manim"] += 1
+    # owner 2026-12-15: only the website's 3D objects; Blender things are off (most3d 0 in the config)
     things = [s for s in edit["scenes"] if s["type"] == "object3d" and str(s["data"].get("object", "custom")) != "custom"]
     for k, sc in enumerate(things[:most3d]):
         name = str(sc["data"]["object"]).replace("_", " ")

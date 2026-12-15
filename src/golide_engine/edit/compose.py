@@ -166,41 +166,6 @@ GLASS_DEVICES = ("laptop", "phone", "server", "chip", "battery")
 _CC0_INDEX: list | None = None
 
 
-def cc0_model(name: str) -> tuple[str, Path] | None:
-    """Owner 2026-12-08 (real objects, not boxes): a free CC0 model of the thing the line names (Poly Haven's
-    catalogue; Kenney kits already on this machine), found by its own noun. Returns (id, folder with the model) or
-    None. Needs the network the first time; a miss or no network means the object keeps its own parts."""
-    global _CC0_INDEX
-    from ..shorts3d import things
-    thing = {"name": str(name or ""), "search": str(name or "")}
-    if not things.head(thing["name"]):
-        return None
-    try:
-        if _CC0_INDEX is None:
-            CC0_LIB.mkdir(parents=True, exist_ok=True)
-            idx = []
-            try:
-                idx += things._polyhaven_index(CC0_LIB)
-            except Exception as e:                       # noqa: BLE001 - no network: parts as before
-                print(f"cc0: Poly Haven unavailable ({e})")
-            for kit in sorted((CC0_LIB / "kenney").glob("*")) if (CC0_LIB / "kenney").exists() else []:
-                idx += [{"lib": "kenney", "id": f"{kit.name}/{g.name}", "path": str(g), "words": sorted(set(things.words(g.stem)))}
-                        for g in sorted(kit.glob("*.glb"))]
-            _CC0_INDEX = idx
-        entry = things.best(thing, _CC0_INDEX)
-        if not entry:
-            return None
-        dest = CC0_LIB / "ready" / re.sub(r"[^a-z0-9_-]+", "-", entry["id"].lower())
-        if not any(dest.glob("*.gl*")):
-            dest.mkdir(parents=True, exist_ok=True)
-            rel = things._fetch(entry, CC0_LIB, dest)          # copies the model (and its textures) into dest
-            print(f"cc0: {name!r} -> {entry['lib']} {entry['id']} ({rel})")
-        return dest.name, dest
-    except Exception as e:                                   # noqa: BLE001 - the object keeps its own parts
-        print(f"cc0: {name!r} failed ({e})")
-        return None
-
-
 def hero_for(data: dict) -> str:
     """The hero model for a 3D object scene, by the object's name (then its label), or '' for the glass objects."""
     if not HERO_DIR.exists():
@@ -998,19 +963,10 @@ class Composer:
         Rendered by three.js in the video itself (assets/edit/g3d/glass3d.js)."""
         if hero_for(data):          # owner 2026-11-26: a real Blender model when we have one for the thing
             return self.hero3d(t0, dur, data, how)
-        obj = data.get("object")
-        oname = (obj if isinstance(obj, str) else (obj or {}).get("name", "") if isinstance(obj, dict) else "") or ""
-        if oname and not any(d in str(oname).lower() for d in GLASS_DEVICES) and not data.get("screen") \
-                and not data.get("file"):
-            got = cc0_model(oname)   # owner 2026-12-08: a real free model of the named thing before a box of parts
-            if got:
-                key, folder = got
-                f = next((x for x in sorted(folder.rglob("*")) if x.suffix in (".glb", ".gltf")), None)
-                if f:
-                    self.cc0 = getattr(self, "cc0", {})
-                    self.cc0[key] = folder
-                    return self.hero3d(t0, dur, dict(data, _model=f"cc0/{key}/{f.relative_to(folder).as_posix()}",
-                                                     lead=data.get("lead") or data.get("label") or str(oname)), how)
+        # owner 2026-12-15: only the 3D objects on golidee.com/free (the 5 glass devices, the 8 hero models, the
+        # metaphors); free CC0 models and things built from boxes are out of the code
+        if str(data.get("object", "")) not in GLASS_DEVICES:
+            raise ValueError(f"3D object '{data.get('object')}' is not one of the website's objects")
         sid = self._id("g3d")
         self.uses_three = True
         long = self.fmt == "long"
@@ -2329,8 +2285,6 @@ class Composer:
             shutil.copy(ASSETS / "g3d" / "metaphor3d.js", out / "three" / "g3d" / "metaphor3d.js")
             shutil.copy(ASSETS / "g3d" / "goli_live.js", out / "three" / "g3d" / "goli_live.js")
             shutil.copytree(HERO_DIR, out / "hero", dirs_exist_ok=True)
-            for key, folder in getattr(self, "cc0", {}).items():     # the free CC0 models this video uses
-                shutil.copytree(folder, out / "hero" / "cc0" / key, dirs_exist_ok=True)
         if getattr(self, "uses_live", False):      # the living studio: its players and the built room and Goli
             for f in ("goli_live.js", "studio_live.js"):
                 shutil.copy(ASSETS / "g3d" / f, out / "three" / "g3d" / f)

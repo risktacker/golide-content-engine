@@ -49,7 +49,7 @@
   },
   "repo_scenes": {
     "enabled": true,
-    "most3d": 4,
-    "_note": "owner 2026-12-15: numbers in Manim, things in Blender (MCP, Poly Haven), Lemo dark-keynote look"
+    "most3d": 0,
+    "_note": "owner 2026-12-15: numbers in Manim (Lemo dark-keynote look); Blender things OFF: only the website's 3D objects are accepted"
   }
 }

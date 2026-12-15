@@ -29,7 +29,8 @@ RECIPE_KEYS = ("xray", "layers", "white", "circuit", "glass", "blueprint")
 # 2026-11-17 (owner): cost to cents. Free styles (the storyboard fills the reference's content block, no model call)
 # and the free puppet scenes are on unless switched off for the video; paid styles (a model writes the scene) only
 # when switched on for the video, each up to its count. Scheduled automatic runs use the free ones only.
-FREE_LOOKS = ("layers", "circuit", "glass", "white", "xray", "blueprint", "puppets")
+# owner 2026-12-15: only the website's 3D objects are accepted; the recipe 3D styles (Futurepedia's) are out
+FREE_LOOKS = ("puppets",)
 PAID_LOOKS: tuple[str, ...] = ()   # 2026-11-18: every style is a free kit now; the paid path stays for later ones
 
 
@@ -200,7 +201,7 @@ Scenes cover every beat exactly once, in order, no gaps: scene N+1's first_line 
 You also get CAPTURED PAGES: the real web pages behind the story, each cut into SHOTS (its headline, the exact
 facts found on it, and every paragraph, list item and table cell with its text). A shot is a place on the page the
 camera zooms to. Match beats to shots by meaning: when a beat states a fact, pick the shot whose text says it.
-Never use the same shot twice in the whole video. {"On a Short, screenshots are the proof, not the whole show: at most one beat in three is a source scene, never two source scenes in a row; the rest are the drawn styles (recipes), 3D objects, metaphors, photos and logos." if short else "On a long video the pages carry the explanation: walk through a page across its shots, but put another kind of picture between pages."}
+Never use the same shot twice in the whole video. {"On a Short, show the real thing every beat: its real page, a real run, its logo, a photo, the real number. A 3D object or metaphor is premium: at most 1 in a Short, only on the line where it matters most (owner 2026-12-15)." if short else "On a long video the real pages, runs, logos, photos and numbers carry the explanation: walk through a page across its shots, a real run between pages. A 3D object or metaphor is premium: at most 2 in a video, only where it matters most (owner 2026-12-15)."}
 
 DRAW WHAT IS SAID (owner 2026-11-18, no two ways): every beat is a moving PICTURE of what its words say, made with
 the graphics below: a recipe style first (X-Ray, Layer Stack, White Model, Circuit City, Glass and Light, Blueprint,
@@ -226,8 +227,9 @@ Scene types (fill only the fields the type uses; null or [] for the rest):
   by the thing, whatever word the line uses): robot, padlock (a lock, locked data), shield (security, protection),
   cloud, database (storage, records), brain (an AI model, reasoning), key (an API key, a password, access), globe (the
   world, the internet); parts3d = [] for those. Five more are built in glass:
-  laptop, phone, server (a data centre rack), chip (a GPU), battery; parts3d = [] for those. ANY other real thing
-  (a robot, a car, a drone, a headset, a power plant, a house...): build it from 3 to 12 simple parts in parts3d
+  laptop, phone, server (a data centre rack), chip (a GPU), battery; parts3d = [] for those. THOSE 13 ARE THE ONLY 3D
+  OBJECTS (owner 2026-12-15): any other thing is never a 3D block; show its real page, photo or logo instead. (parts3d
+  stays [] always; the following describes an old format kept only for reading old plans: 3 to 12 simple parts
   (shape box/cyl/sphere, x y z = where its base sits, w d h = its size, about 0.1 to 3 units, z up; name = what the
   part is; gold = true on the ONE part the story is about; mover = true on a part that slides out). move3d = how it
   moves on punch, the spoken word: own (the built-in move: lid opens, a server slides out, the chip lid lifts, the
@@ -882,23 +884,18 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
                 "rows": [[r["label"], r["a"], r["b"]] for r in rows],
                 "winners": [r["winner"] if r["winner"] != "none" else None for r in rows],
                 "gap": min(0.55, max(0.25, (dur - 0.8) / max(1, len(rows))))}})
-        elif kind == "object3d" and (s.get("object3d") in OBJECTS3D or _hero_name(s.get("object3d"))
-                                     or len(s.get("parts3d") or []) >= 2) \
+        elif kind == "object3d" and (s.get("object3d") in OBJECTS3D or _hero_name(s.get("object3d"))) \
                 and _kept_in_row(out, "object3d", k, notes) and not _object_unsaid(s, lines, t0, t1, shown_3d, notes, k):
             shown_3d.append(s["object3d"])
             land = _word_time(lines, s.get("punch") or "", t0, t1)
             out.append({"type": "object3d", "start": t0, "duration": dur, "in": "rise", "data": {
-                "object": s["object3d"] if s["object3d"] in OBJECTS3D else _hero_name(s["object3d"]) or "custom",
+                "object": s["object3d"] if s["object3d"] in OBJECTS3D else _hero_name(s["object3d"]),
                 "move": s.get("move3d") if s.get("move3d") in MOVES3D else "own",
-                "parts": [] if s["object3d"] in OBJECTS3D else [dict(p) for p in (s.get("parts3d") or [])[:12]],
+                "parts": [],
                 "colors": [str(c) for c in (s.get("colors") or [])][:8],
                 "at": round(max(0.5, min(dur - 1.6, (land - t0) if land else 0.8)), 3),
                 "said": " ".join(str(w.text) for w in _spoken(lines, t0, t1)),
                 "lead": " ".join(str(s.get("label") or s.get("screen_words") or "").split()[:5])}})
-            if out[-1]["data"]["object"] == "custom":
-                doc = file_of(s.get("object3d"), out[-1]["data"]["parts"], out[-1]["data"]["lead"], out[-1]["data"]["said"])
-                if doc:
-                    out[-1]["data"]["file"] = doc
         elif kind == "puppets" and "puppets" in looks["free"] and s.get("puppet") \
                 and _kept_in_row(out, "puppet_clip", k, notes):
             try:
@@ -922,11 +919,11 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
             if s["recipe"] in paid_left:
                 paid_left[s["recipe"]] -= 1
             fallback = None
-            if s.get("object3d") in OBJECTS3D or len(s.get("parts3d") or []) >= 2:
+            if s.get("object3d") in OBJECTS3D:
                 land = _word_time(lines, s.get("punch") or "", t0, t1)
-                fallback = {"object": s["object3d"] if s.get("object3d") in OBJECTS3D else "custom",
+                fallback = {"object": s["object3d"],
                             "move": s.get("move3d") if s.get("move3d") in MOVES3D else "own",
-                            "parts": [] if s.get("object3d") in OBJECTS3D else [dict(p) for p in (s.get("parts3d") or [])[:12]],
+                            "parts": [],
                             "at": round(max(0.5, min(dur - 1.6, (land - t0) if land else 0.8)), 3),
                             "lead": " ".join(str(s.get("label") or "").split()[:5])}
             words = [{"text": w.text, "t": round(float(w.start) - t0, 2)} for l in lines for w in (getattr(l, "words", None) or [])
@@ -1084,6 +1081,7 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
     out = _no_repeats(out, lines, fmt, notes)
     out = _pace(out, lines, fmt)
     out = _words_cap(out, notes, fmt, cues)
+    out = _premium_3d(out, notes, fmt)
     out = _short_cards(out, notes, cues)
     out = _screen_pictures(out, sources, capture_dir, lines, cues, notes, look if look in LOOKS3D else "glass")
     out = _min_length(out, fmt)
@@ -1492,24 +1490,6 @@ FILE_WORDS = re.compile(r"\.(md|txt|json|ya?ml|py|js|ts|html|css|env)\b|\b(file|
 NOT_FILE = re.compile(r"\b(folder|laptop|phone|server|chip|battery|box|drawer|cabinet|robot)\b", re.I)
 GENERIC_PARTS = {"body", "page", "sheet", "shell", "tab", "file", "base", "cover", "paper", "panel", "frame", "edge",
                  "header", "line", "lines", "text"}
-
-
-def file_of(name: Any, parts: list[dict], lead: str, said: str) -> dict[str, Any] | None:
-    """The file a custom object stands for: {"name": tab name, "lines": what is written in it}, else None."""
-    name = " ".join(str(name or "").split())
-    hay = f"{name} {lead}"
-    if not FILE_WORDS.search(hay) or NOT_FILE.search(name):
-        return None
-    found = re.search(r"[\w-]+\.(md|txt|json|ya?ml|py|js|ts|html|css|env)\b", f"{name} {lead} {said}", re.I)
-    tab = found.group(0) if found else (name[:1].upper() + name[1:])[:28]
-    lines = [f"# {(lead or name)[:34]}"]
-    for p in parts:
-        n = " ".join(str(p.get("name") or "").split())
-        if n and n.lower() not in GENERIC_PARTS and n.lower() != tab.lower() and len(lines) < 7:
-            lines.append(f"- {n[:1].upper()}{n[1:40]}")
-    if len(lines) < 3 and said:
-        lines.append(" ".join(said.split())[:44])
-    return {"name": tab, "lines": lines}
 
 
 def _glued_pairs(lines: list[Any]) -> dict[str, tuple[str, str]]:
@@ -2204,6 +2184,33 @@ def _short_cards(scenes: list[dict], notes: list[str], cues: list[dict] | None) 
         else:
             out.append(sc)
     return sorted(out, key=lambda s: (s["start"], s["type"] == "host"))
+
+
+# owner 2026-12-15: "we show the people what they really want": real pages, real runs, real numbers first; the approved
+# website 3D blocks (the 5 glass devices, the 8 hero models, the metaphors) are premium, only where it matters most
+PREMIUM_3D = {"long": 2, "short": 1}
+
+
+def _premium_3d(scenes: list[dict], notes: list[str], fmt: str = "long") -> list[dict]:
+    """Keep at most PREMIUM_3D 3D blocks (the longest beats, where the line leans on them); every other one gives its
+    time to the picture before it (it holds), or to the one after when nothing comes before."""
+    three = [s for s in scenes if s["type"] in ("object3d", "metaphor")]
+    keep = set(id(s) for s in sorted(three, key=lambda s: -float(s["duration"]))[:PREMIUM_3D.get(fmt, 2)])
+    out: list[dict] = []
+    for s in sorted(scenes, key=lambda s: s["start"]):
+        if s["type"] in ("object3d", "metaphor") and id(s) not in keep:
+            prev = next((p for p in reversed(out) if p["type"] != "host" or p["data"].get("place") == "studio"), None)
+            notes.append(f"3D block at {s['start']:.1f}s dropped: premium, at most {PREMIUM_3D.get(fmt, 2)} a video")
+            if prev is not None:
+                prev["duration"] = round(float(s["start"]) + float(s["duration"]) - float(prev["start"]), 3)
+                continue
+            nxt = next((n for n in scenes if n["start"] > s["start"] and n["type"] not in ("object3d", "metaphor", "host")), None)
+            if nxt is not None:
+                end = float(nxt["start"]) + float(nxt["duration"])
+                nxt["start"] = s["start"]; nxt["duration"] = round(end - float(s["start"]), 3)
+                continue
+        out.append(s)
+    return sorted(out, key=lambda s: s["start"])
 
 
 def _words_cap(scenes: list[dict], notes: list[str], fmt: str = "long", cues: list[dict] | None = None) -> list[dict]:

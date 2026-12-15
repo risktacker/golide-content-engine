@@ -249,3 +249,14 @@ def test_white_model_is_a_free_kit_laid_out_by_code():
     else:
         raise AssertionError("one stop is not a flow")
     assert "THE REAL THING ONLY" in editor.instructions("long")
+
+
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _recipe_styles_switched_on(monkeypatch):
+    """Owner 2026-12-15: the recipe 3D styles are off in production (FREE_LOOKS); these tests switch them on to keep
+    the engine's own mechanics checked."""
+    from golide_engine.edit import editor as _ed
+    monkeypatch.setattr(_ed, "FREE_LOOKS", ("layers", "circuit", "glass", "white", "xray", "blueprint", "puppets"))

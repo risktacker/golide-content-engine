@@ -121,3 +121,14 @@ def test_a_second_number_card_in_a_short_is_sent_back():
                       _row(type="stat", first_line=1, last_line=1, value=1000)]}
     found = board_check.problems(raw, lines, "short", editor.looks_for(None, "short"), [], None)
     assert 0 not in found and "one number card" in found[1][0]
+
+
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _recipe_styles_switched_on(monkeypatch):
+    """Owner 2026-12-15: the recipe 3D styles are off in production (FREE_LOOKS); these tests switch them on to keep
+    the engine's own mechanics checked."""
+    from golide_engine.edit import editor as _ed
+    monkeypatch.setattr(_ed, "FREE_LOOKS", ("layers", "circuit", "glass", "white", "xray", "blueprint", "puppets"))

@@ -74,3 +74,12 @@ def test_numbers_and_things_become_repo_clips(tmp_path, monkeypatch):
     assert [s["type"] for s in edit["scenes"]] == ["recipe_clip", "object3d", "object3d"]
     job = rs.blender_job("office chair", 2.0, "short", tmp_path)
     assert job["commands"][1]["params"]["query"] == "office chair" and job["render"]["width"] == 720
+
+
+def test_3d_blocks_are_premium():
+    from golide_engine.edit import editor
+    sc = lambda t, kind, d: {"type": kind, "start": t, "duration": d, "data": {}}
+    scenes = [sc(0, "browser_shot", 3), sc(3, "object3d", 2), sc(5, "metaphor", 4), sc(9, "photo", 2), sc(11, "object3d", 3)]
+    out = editor._premium_3d(scenes, [], "short")
+    assert [s["type"] for s in out] == ["browser_shot", "metaphor", "photo"]
+    assert out[0]["duration"] == 5 and out[2]["duration"] == 5          # the pictures before hold
