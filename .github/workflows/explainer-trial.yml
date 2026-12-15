@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.13' }
+        with: { python-version: '3.11' }
       - uses: ./.github/actions/video-repos-setup
       - run: pip install -e '.[production,video]' playwright && python -m playwright install --with-deps chromium
       - run: python tools/explainer_trial.py out/explainer-trial
