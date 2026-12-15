@@ -35,12 +35,14 @@ export const CRASHZOOM_DUR = 132;
 export type CrashZoomData = {
   src: string; pageH: number; card: { x: number; y: number; w: number; h: number }; hires: string; url: string;
   eyebrow: string; big: string; line1: string; line2: string;
+  look?: keyof typeof LOOKS;   // GOLIDE: one of ShotCraft's own looks (default ember, the demo's)
+  flat?: boolean;              // GOLIDE (owner 2026-12-15: 'bending'): the page stays a flat card, no lean-back
 };
 const file = (s: string) => (s.startsWith('http') || s.startsWith('data:') ? s : staticFile(s));
 
 export const crashZoomFor = (D: CrashZoomData) => {
+const L = LOOKS[D.look ?? 'ember'] ?? LOOKS.ember;
 
-const L = LOOKS.ember;
 const CARD = D.card;
 const TARGET = { cx: CARD.x + CARD.w / 2, cy: CARD.y + CARD.h / 2 }; // ≈ (960, 772) 页面坐标
 const CARD_R = 8.5; // 截图里卡片圆角（页面 px）
@@ -65,7 +67,7 @@ const camAt = (f: number) => {
   const settle = ramp(f, 0, 34, EASE.smooth);
   const wind = ramp(f, 34, 6, EASE.smooth);
   const z0 = mix(0.7, 0.72, settle) * mix(1, 0.96, wind);
-  const tilt0 = mix(13, 11, settle) + 1.5 * wind;
+  const tilt0 = D.flat === false ? mix(13, 11, settle) + 1.5 * wind : 0;
   // 全景下目标卡的屏幕位置（窗口几何中心 → 屏幕 (960,540)）
   const wideSx = 960 + (TARGET.cx - WIN_C.x) * z0;
   const wideSy = 540 + (TARGET.cy - WIN_C.y) * z0;
@@ -127,7 +129,7 @@ const World: React.FC<{ f: number; lift: number; lock: number; breath: number }>
                   <div
                     style={{
                       position: 'absolute', left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: CARD_R,
-                      boxShadow: `0 0 0 4000px rgba(14,6,2,${(0.86 * lift).toFixed(3)}), ${softShadow(14 * lift, { color: '#050100', strength: 2.4 })}`,
+                      boxShadow: `0 0 0 4000px ${alpha(L.bg[2], 0.86 * lift)}, ${softShadow(14 * lift, { color: L.shadow, strength: 2.4 })}`,
                     }}
                   />
                 )}
@@ -206,9 +208,9 @@ const CrashZoomReal: React.FC = () => {
     <Stage look={L} keyLight={{ x: 0.5, y: 0.0 }} fill={{ x: 0.5, y: 1.05 }} horizon={0.86} intensity={0.9} breathe={0.5} vignette={mix(0.1, 0.5, wideFade)}>
       {/* 背光：窗口身后一圈橙色光晕，勾出轮廓；地面反光椭圆 */}
       <div style={{ position: 'absolute', inset: 0, opacity: wideFade, background: `radial-gradient(ellipse 38% 44% at 50% 46%, ${alpha(L.accent, 0.34)}, ${alpha(L.accent, 0)} 70%)` }} />
-      <div style={{ position: 'absolute', left: 360, right: 360, top: 900, height: 160, opacity: wideFade, borderRadius: '50%', background: `radial-gradient(closest-side, ${alpha('#ff9a5c', 0.28)}, ${alpha('#ff9a5c', 0)})`, filter: 'blur(8px)' }} />
+      <div style={{ position: 'absolute', left: 360, right: 360, top: 900, height: 160, opacity: wideFade, borderRadius: '50%', background: `radial-gradient(closest-side, ${alpha(L.light, 0.28)}, ${alpha(L.light, 0)})`, filter: 'blur(8px)' }} />
       <div style={{ position: 'absolute', inset: 0, opacity: wideFade }}>
-        <Dust look={L} count={34} seed={7} drift={0.3} opacity={0.55} color="#ffb27a" />
+        <Dust look={L} count={34} seed={7} drift={0.3} opacity={0.55} color={L.accent2} />
       </div>
 
       {n > 1 ? (
@@ -229,7 +231,7 @@ const CrashZoomReal: React.FC = () => {
       {/* 右栏读数：跟随左移让出的位置。右侧加一层暖黑压暗保证可读 */}
       {callout && (
         <>
-          <div style={{ position: 'absolute', inset: 0, opacity: scrim, background: `linear-gradient(90deg, ${alpha('#0e0603', 0)} ${scrimX.toFixed(1)}px, ${alpha('#0e0603', 0.96)} ${(scrimX + 90).toFixed(1)}px, ${alpha('#0e0603', 0.97)} 100%)` }} />
+          <div style={{ position: 'absolute', inset: 0, opacity: scrim, background: `linear-gradient(90deg, ${alpha(L.bg[2], 0)} ${scrimX.toFixed(1)}px, ${alpha(L.bg[2], 0.96)} ${(scrimX + 90).toFixed(1)}px, ${alpha(L.bg[2], 0.97)} 100%)` }} />
           <div style={{ position: 'absolute', left: 1212, top: 300, width: 620, color: L.ink }}>
             <div style={{ ...type(28, 650, { caps: true }), letterSpacing: '0.2em', color: L.accent, display: 'flex', alignItems: 'center', gap: 16, opacity: ramp(frame, 68, 10, EASE.out), transform: `translateY(${(14 * (1 - ramp(frame, 68, 14, EASE.snappy))).toFixed(2)}px)` }}>
               <span style={{ width: 12, height: 12, borderRadius: 6, background: L.accent, boxShadow: `0 0 14px ${alpha(L.accent, 0.8)}` }} />
