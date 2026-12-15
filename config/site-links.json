@@ -1,0 +1,216 @@
+{
+ "_note": "owner 2026-12-15: deep links straight to the promised thing (golidee.com pages). Snapshot of the website's app/ai/data.ts; refresh when tools are added.",
+ "base": "https://golidee.com",
+ "tools": [
+  {
+   "id": "claude",
+   "name": "Claude"
+  },
+  {
+   "id": "chatgpt",
+   "name": "ChatGPT"
+  },
+  {
+   "id": "gemini",
+   "name": "Gemini"
+  },
+  {
+   "id": "perplexity",
+   "name": "Perplexity"
+  },
+  {
+   "id": "notebooklm",
+   "name": "NotebookLM"
+  },
+  {
+   "id": "grammarly",
+   "name": "Grammarly"
+  },
+  {
+   "id": "canva",
+   "name": "Canva"
+  },
+  {
+   "id": "midjourney",
+   "name": "Midjourney"
+  },
+  {
+   "id": "capcut",
+   "name": "CapCut"
+  },
+  {
+   "id": "descript",
+   "name": "Descript"
+  },
+  {
+   "id": "opusclip",
+   "name": "OpusClip"
+  },
+  {
+   "id": "runway",
+   "name": "Runway"
+  },
+  {
+   "id": "heygen",
+   "name": "HeyGen"
+  },
+  {
+   "id": "elevenlabs",
+   "name": "ElevenLabs"
+  },
+  {
+   "id": "suno",
+   "name": "Suno"
+  },
+  {
+   "id": "claude-code",
+   "name": "Claude Code"
+  },
+  {
+   "id": "cursor",
+   "name": "Cursor (Grok Build)"
+  },
+  {
+   "id": "lovable",
+   "name": "Lovable"
+  },
+  {
+   "id": "zapier",
+   "name": "Zapier"
+  },
+  {
+   "id": "make",
+   "name": "Make"
+  },
+  {
+   "id": "n8n",
+   "name": "n8n"
+  },
+  {
+   "id": "notion",
+   "name": "Notion"
+  },
+  {
+   "id": "otter",
+   "name": "Otter.ai"
+  },
+  {
+   "id": "gamma",
+   "name": "Gamma"
+  },
+  {
+   "id": "ideogram",
+   "name": "Ideogram"
+  },
+  {
+   "id": "firefly",
+   "name": "Adobe Firefly"
+  },
+  {
+   "id": "photoroom",
+   "name": "Photoroom"
+  },
+  {
+   "id": "synthesia",
+   "name": "Synthesia"
+  },
+  {
+   "id": "veed",
+   "name": "VEED"
+  },
+  {
+   "id": "kling",
+   "name": "Kling"
+  },
+  {
+   "id": "murf",
+   "name": "Murf"
+  },
+  {
+   "id": "jasper",
+   "name": "Jasper"
+  },
+  {
+   "id": "copilot-gh",
+   "name": "GitHub Copilot"
+  },
+  {
+   "id": "replit",
+   "name": "Replit"
+  },
+  {
+   "id": "bolt",
+   "name": "Bolt"
+  },
+  {
+   "id": "v0",
+   "name": "v0"
+  },
+  {
+   "id": "framer",
+   "name": "Framer"
+  },
+  {
+   "id": "fireflies",
+   "name": "Fireflies.ai"
+  },
+  {
+   "id": "motion",
+   "name": "Motion"
+  },
+  {
+   "id": "beautiful-ai",
+   "name": "Beautiful.ai"
+  }
+ ],
+ "workflows": [
+  {
+   "slug": "faceless-youtube-video",
+   "title": "Make a faceless YouTube video"
+  },
+  {
+   "slug": "long-video-to-shorts",
+   "title": "Turn one long video into ten Shorts"
+  },
+  {
+   "slug": "research-report-with-sources",
+   "title": "Research a topic and write a sourced report"
+  },
+  {
+   "slug": "landing-page-without-code",
+   "title": "Launch a landing page without code"
+  },
+  {
+   "slug": "build-an-app-with-claude-code",
+   "title": "Build your first app with Claude Code"
+  },
+  {
+   "slug": "automate-lead-follow-up",
+   "title": "Automate lead follow-up"
+  },
+  {
+   "slug": "content-calendar-in-an-hour",
+   "title": "Plan a month of content in an hour"
+  },
+  {
+   "slug": "pitch-deck-in-a-day",
+   "title": "Make an investor pitch deck in a day"
+  },
+  {
+   "slug": "meeting-notes-to-actions",
+   "title": "Turn meetings into actions automatically"
+  },
+  {
+   "slug": "client-deliverables-faster",
+   "title": "Deliver client work twice as fast"
+  },
+  {
+   "slug": "podcast-from-notes",
+   "title": "Make a podcast episode from your notes"
+  },
+  {
+   "slug": "self-hosted-ai-agent",
+   "title": "Run your own AI agent on a schedule"
+  }
+ ]
+}

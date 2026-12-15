@@ -166,8 +166,44 @@ def fit_tags(tags: list[str], keywords: list[str], limit_chars: int = 460, minim
     return out
 
 
+def title_hashtags(metadata: dict, fmt: str | None = None) -> list[str]:
+    """The hashtags a title carries: the video's own (its hashtags, then its keywords as one word each)."""
+    fmt = fmt or str(metadata.get("format") or "")
+    found = _clean_hashtags(list(metadata.get("hashtags") or []) +
+                            ["".join(w[:1].upper() + w[1:] for w in str(k).split()) for k in metadata.get("keywords") or []])
+    found = [h for h in found if 3 <= len(h) <= 24 and not h[1:].isdigit()]
+    if fmt == "short" and "#shorts" not in {h.casefold() for h in found}:
+        found.insert(0, "#Shorts")
+    if len(found) < 2:
+        found.append("#GOLIDE")                       # never fewer than 2
+    return found
+
+
+def title_with_hashtags(title: str, metadata: dict, fmt: str | None = None, limit: int = 100) -> str:
+    """Owner 2026-12-15: every title on every platform carries at least 2 hashtags (3 when they fit). The title's
+    own words stay as written; the hashtags follow it, within the platform's 100 characters (the words are shortened
+    at a word only when two hashtags would not fit). A title that already has 2 is left as it is."""
+    title = " ".join(str(title or "").split())
+    if title.count("#") >= 2:
+        return title[:limit]
+    have = {w.casefold() for w in title.split() if w.startswith("#")}
+    tags = [h for h in title_hashtags(metadata, fmt) if h.casefold() not in have]
+    need = max(0, 2 - len(have))
+    if not tags or need == 0:
+        return title[:limit]
+    picked = tags[:need]
+    for extra in tags[need:need + 1]:                 # a third when it still fits
+        if len(title) + len(" ".join(picked + [extra])) + 1 <= limit:
+            picked.append(extra)
+    tail = " " + " ".join(picked)
+    if len(title) + len(tail) > limit:
+        title = title[:limit - len(tail)].rsplit(" ", 1)[0].rstrip(",.;:-")
+    return (title + tail)[:limit]
+
+
 def social_caption(title: str, metadata: dict, limit: int, include_link: bool = True) -> str:
     """Title, summary, keywords, chapters and hashtags, trimming only the summary to fit."""
+    title = title_with_hashtags(title, metadata)        # owner 2026-12-15: 2+ hashtags in every title
     keys = ", ".join(_clean_keywords(metadata.get("keywords") or []))
     tags = " ".join(_clean_hashtags(metadata.get("hashtags") or []))
     chapters = "\n".join(metadata.get("chapters") or [])
@@ -183,3 +219,28 @@ def social_caption(title: str, metadata: dict, limit: int, include_link: bool = 
     if len(body) > room:
         body = body[:room].rsplit(" ", 1)[0].rstrip(",.;:") + "..."
     return "\n\n".join(p for p in (title.strip(), lead, body, tail) if p)[:limit]
+
+
+def deep_links(text: str, root: Path | None = None, most: int = 3) -> list[tuple[str, str]]:
+    """Owner 2026-12-15: a link straight to the promised thing. The golidee.com page of every tool the video names
+    (and a workflow whose title words it says), most-named first: [(label, url)]."""
+    import re
+    root = root or Path(__file__).resolve().parents[2]
+    try:
+        site = json.loads((root / "config" / "site-links.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    low = str(text or "").lower()
+    hits = []
+    for t in site.get("tools") or []:
+        n = len(re.findall(rf"(?<![a-z0-9]){re.escape(t['name'].lower())}(?![a-z0-9])", low))
+        if n:
+            hits.append((n, t["name"], f"{site['base']}/ai-tools/{t['id']}"))
+    hits.sort(key=lambda h: -h[0])
+    out = [(name, url) for _, name, url in hits[:most]]
+    for w in site.get("workflows") or []:
+        words = [x for x in re.findall(r"[a-z]+", w["title"].lower()) if len(x) > 3]
+        if words and sum(x in low for x in words) >= max(2, len(words) - 1):
+            out.append((w["title"], f"{site['base']}/workflows/{w['slug']}"))
+            break
+    return out

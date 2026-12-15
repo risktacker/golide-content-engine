@@ -67,6 +67,12 @@ def paused_platforms() -> set[str]:
     return {str(p).strip().lower() for p in cfg.get("paused_platforms") or []}
 
 
+def _tagged(title: Any, metadata: dict[str, Any]) -> str:
+    """Owner 2026-12-15: every title on every platform carries at least 2 hashtags."""
+    from ..youtube_metadata import title_with_hashtags
+    return title_with_hashtags(str(title or ""), metadata)
+
+
 def chosen_platforms(spec: dict[str, Any]) -> set[str]:
     chosen = spec.get("platforms")
     base = set(PLATFORMS) if not isinstance(chosen, list) else {str(p).strip().lower() for p in chosen} & set(PLATFORMS)
@@ -129,7 +135,7 @@ def reels_payload(*, content_id: str, metadata: dict[str, Any], video_ref: str, 
             {"platform": "instagram", "title": "", "body": instagram_caption, "media_ref": video_ref, "parts": cover},
             {"platform": "facebook", "title": "", "body": caption, "media_ref": video_ref, "parts": cover},
             {"platform": "linkedin", "title": "", "body": caption, "media_ref": video_ref, "parts": cover},
-            {"platform": "youtube", "title": metadata.get("title", ""), "body": "",
+            {"platform": "youtube", "title": _tagged(metadata.get("title", ""), metadata), "body": "",
              "media_ref": video_ref, "parts": [f"youtube:{youtube_video_id}"]},
         ],
     }
@@ -185,10 +191,10 @@ def long_social_payload(*, content_id: str, metadata: dict[str, Any], video_ref:
         "release_approved": True,
         "scheduled_at": publish_at,
         "variants": [
-            {"platform": "youtube", "title": title, "body": "", "media_ref": video_ref,
+            {"platform": "youtube", "title": _tagged(title, metadata), "body": "", "media_ref": video_ref,
              "parts": [f"youtube:{youtube_video_id}"]},
             # A title marks a normal (landscape) Facebook video rather than a Reel.
-            {"platform": "facebook", "title": title, "body": caption, "media_ref": video_ref,
+            {"platform": "facebook", "title": _tagged(title, metadata), "body": caption, "media_ref": video_ref,
              "parts": [f"cover:{cover_ref}"] if cover_ref else []},
             {"platform": "linkedin", "title": "", "body": caption, "media_ref": video_ref,
              "parts": [f"cover:{cover_ref}"] if cover_ref else []},

@@ -90,3 +90,16 @@ def test_short_target_fits_the_square():
     fits = {"x": 600, "y": 200, "w": 380, "h": 290}
     assert sc.pick_target([wide], 1920) == wide and sc.pick_target([wide], 1080) is None
     assert sc.pick_target([wide, fits], 1080) == fits
+
+
+def test_titles_carry_two_hashtags_and_posts_deep_links():
+    from golide_engine.youtube_metadata import deep_links, social_caption, title_with_hashtags
+    m = {"hashtags": ["ClaudeCode", "AI"], "format": "long"}
+    t = title_with_hashtags("Claude Code Skills Explained", m)
+    assert t.count("#") >= 2 and len(t) <= 100 and t.startswith("Claude Code Skills Explained")
+    assert title_with_hashtags("A #b #c", m) == "A #b #c"
+    s = title_with_hashtags("Five tools", {"format": "short"})
+    assert s.count("#") >= 1 and "#Shorts" in s
+    assert social_caption("Claude Code Skills", dict(m, description="x"), 500).split("\n")[0].count("#") >= 2
+    links = deep_links("I use Perplexity and then Claude, and Perplexity again")
+    assert links[0] == ("Perplexity", "https://golidee.com/ai-tools/perplexity")

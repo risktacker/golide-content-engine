@@ -1,0 +1,25 @@
+name: Hashtags in every title (channel)
+# owner 2026-12-15: at least 2 hashtags in every title. Dry run lists old -> new; apply=true changes them.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "true = change the titles (false = only list them)"
+        required: false
+        default: "false"
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  titles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -e '.[production]'
+      - env:
+          GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+        run: python tools/titles_hashtags.py ${{ inputs.apply == 'true' && '--apply' || '' }}

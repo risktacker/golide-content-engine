@@ -2580,6 +2580,14 @@ class ProductionService:
                     extra.append(f"Free guide to this video (steps and every source): {guide_url}")
                 if offer.get("free_library_url") and offer["free_library_url"] not in metadata["description"]:
                     extra.append(f"The 3D blocks from our videos, free and playing live: {offer['free_library_url']}")
+                # owner 2026-12-15: links straight to the promised thing: the golidee.com page of each tool it names
+                from ..youtube_metadata import deep_links
+                links = deep_links(f"{metadata.get('title', '')}\n{script}", self.root)
+                for label, url in reversed(links):
+                    if url not in metadata["description"]:
+                        extra.insert(0, f"{label} on GOLIDE: {url}")
+                if links and not str(metadata.get("link") or "").strip():
+                    metadata["link"] = links[0][1]           # posts carry it under the title (not Instagram)
                 for prod in offer.get("products") or []:   # owner 2026-12-12: a product goes on the videos it belongs to
                     if prod.get("url") and prod["url"] not in metadata["description"] and \
                             all(w.lower() in str(metadata.get("title") or "").lower() for w in prod.get("title_has") or []):

@@ -6,6 +6,8 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from ..youtube_metadata import title_with_hashtags
+
 from ..operations.retry import with_retry
 from ..storage.database import Database, utc_now
 
@@ -82,7 +84,8 @@ class YouTubeUploader:
         status["containsSyntheticMedia"] = bool(metadata["altered_content"])
         body = {
             "snippet": {
-                "title": metadata["title"], "description": metadata["description"],
+                # owner 2026-12-15: at least 2 hashtags in every title (metadata["title"] stays clean for covers)
+                "title": title_with_hashtags(metadata["title"], metadata), "description": metadata["description"],
                 "tags": metadata.get("tags", []), "categoryId": str(metadata.get("category_id", 28)),
                 "defaultLanguage": metadata.get("video_language", "en"),
             },
