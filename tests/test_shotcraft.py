@@ -47,7 +47,7 @@ def test_pages_become_the_crash_zoom_clip(tmp_path, monkeypatch):
                        {"type": "photo", "start": 4, "duration": 2, "data": {}}]}
     full = tmp_path / "p1-full.png"; full.write_bytes(b"x")
     hires = tmp_path / "p1-focus3.png"; hires.write_bytes(b"x")
-    monkeypatch.setattr(sc, "capture_targets", lambda urls, out: {"p1": {
+    monkeypatch.setattr(sc, "capture_targets", lambda urls, out, frame_w=1920: {"p1": {
         "full": str(full), "pageH": 3000, "card": {"x": 600, "y": 200, "w": 560, "h": 300}, "hires": str(hires),
         "url": "https://a.dev"}})
     def fake_render(jobs, out, browser=None):
@@ -83,3 +83,10 @@ def test_3d_blocks_are_premium():
     out = editor._premium_3d(scenes, [], "short")
     assert [s["type"] for s in out] == ["browser_shot", "metaphor", "photo"]
     assert out[0]["duration"] == 5 and out[2]["duration"] == 5          # the pictures before hold
+
+
+def test_short_target_fits_the_square():
+    wide = {"x": 600, "y": 200, "w": 560, "h": 300}      # 68% of 1920 at rest, 121% of a 1080 square
+    fits = {"x": 600, "y": 200, "w": 380, "h": 290}
+    assert sc.pick_target([wide], 1920) == wide and sc.pick_target([wide], 1080) is None
+    assert sc.pick_target([wide, fits], 1080) == fits

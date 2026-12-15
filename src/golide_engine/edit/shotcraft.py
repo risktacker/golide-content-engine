@@ -211,12 +211,12 @@ def capture_job(rows: list[dict[str, Any]], out_dir: Path) -> dict[str, Any]:
     return {"OUT_DIR": str(out_dir), "LAYOUT_JSON": str(out_dir / "layout.json"), "PAGES": list(pages.values())}
 
 
-def pick_index(boxes: list[dict[str, float]]) -> int | None:
-    best = pick_target(boxes)
+def pick_index(boxes: list[dict[str, float]], frame_w: int = 1920) -> int | None:
+    best = pick_target(boxes, frame_w)
     return None if best is None else next(i for i, b in enumerate(boxes) if b is best)
 
 
-def pick_target(boxes: list[dict[str, float]]) -> dict[str, float] | None:
+def pick_target(boxes: list[dict[str, float]], frame_w: int = 1920) -> dict[str, float] | None:
     """The demo card's own rule: the target lies in the window and fills 60-75% of the frame at the resting zoom."""
     x0, y0, w0, h0 = WIN
     fits = []
@@ -225,7 +225,7 @@ def pick_target(boxes: list[dict[str, float]]) -> dict[str, float] | None:
             continue
         if b["x"] < x0 or b["x"] + b["w"] > x0 + w0 or b["y"] < y0 + 60 or b["y"] + b["h"] > y0 + h0 - 40:
             continue
-        fill = max(b["w"] * REST / 1920, b["h"] * REST / 1080)
+        fill = max(b["w"] * REST / frame_w, b["h"] * REST / 1080)      # frame_w 1080 on a Short's square
         if not 0.4 <= fill <= 0.95:              # too small reads as empty, past the frame it is cropped
             continue
         fits.append((abs(fill - 0.675), b))
@@ -277,7 +277,7 @@ def _run_capture(job: dict[str, Any], out_dir: Path) -> dict[str, Any]:
     return json.loads(Path(job["LAYOUT_JSON"]).read_text())
 
 
-def capture_targets(urls: dict[str, str], out_dir: Path) -> dict[str, dict[str, Any]]:
+def capture_targets(urls: dict[str, str], out_dir: Path, frame_w: int = 1920) -> dict[str, dict[str, Any]]:
     """The template twice, CONFIG only: pass 1 records the candidate boxes, the card's rule picks one; pass 2 takes that
     element's own cutout (the template's 2x element screenshot) and the full page again, in one coordinate system."""
     out_dir = Path(out_dir).resolve()
@@ -285,7 +285,7 @@ def capture_targets(urls: dict[str, str], out_dir: Path) -> dict[str, dict[str, 
     one = _run_capture(dict(base, PAGES=[{"name": n, "path": u, "waitMs": 2500,
                                           "boxes": [{"key": "candidates", "selector": CANDIDATES, "all": True, "max": 400}],
                                           "cutouts": []} for n, u in urls.items()]), out_dir)
-    picks = {n: pick_index(((one.get(n) or {}).get("boxes") or {}).get("candidates") or []) for n in urls}
+    picks = {n: pick_index(((one.get(n) or {}).get("boxes") or {}).get("candidates") or [], frame_w) for n in urls}
     pages = [{"name": n, "path": urls[n], "waitMs": 2500, "boxes": [],
               "cutouts": [{"name": f"{n}-focus", "selector": CANDIDATES, "all": True, "max": i + 1}]}
              for n, i in picks.items() if i is not None]
@@ -296,7 +296,7 @@ def capture_targets(urls: dict[str, str], out_dir: Path) -> dict[str, dict[str, 
             continue
         page = two.get(n) or {}
         cut = next((c for c in page.get("cutouts") or [] if c["file"] == f"{n}-focus{i + 1}.png"), None)
-        if cut and pick_target([cut]):
+        if cut and pick_target([cut], frame_w):
             found[n] = {"full": str(out_dir / f"{n}-full.png"), "pageH": int(page["pageH"]),
                         "card": {k: cut[k] for k in ("x", "y", "w", "h")}, "hires": str(out_dir / cut["file"]),
                         "url": urls[n]}
@@ -322,7 +322,7 @@ def render_clips(jobs: list[dict[str, Any]], out_dir: Path, browser: str | None 
     for job in jobs:
         props = out_dir / f"{job['name']}.props.json"
         props.write_text(json.dumps({"data": job["data"], "frames": job["frames"]}))
-        subprocess.run(["npx", "remotion", "render", str(build), "crashzoom", job["video"], f"--props={props}",
+        subprocess.run(["npx", "remotion", "render", str(build), job.get("composition", "crashzoom"), job["video"], f"--props={props}",
                         "--log=error", "--muted", *extra], cwd=REMOTION, check=True, timeout=1200)
 
 
@@ -340,7 +340,7 @@ def apply_to_edit(edit: dict[str, Any], folder: Path, browser: str | None = None
         u = s["data"]["url"]
         names.setdefault(u, f"p{len(names) + 1}")
         urls[names[u]] = u
-    found = capture_targets(urls, work / "pages")
+    found = capture_targets(urls, work / "pages", 1080 if str(edit.get("format")) == "short" else 1920)
     public = REMOTION / "public" / "shotcraft"
     jobs = []
     for k, s in enumerate(shots):
@@ -352,14 +352,17 @@ def apply_to_edit(edit: dict[str, Any], folder: Path, browser: str | None = None
                 "hires": _asset(page["hires"], public),
                 "url": re.sub(r"^https?://(www\.)?", "", page["url"]).rstrip("/")[:48],
                 **readout(str(spot.get("label") or ""), str(spot.get("sub") or ""), page["url"])}
+        short = str(edit.get("format")) == "short"
         jobs.append({"name": f"shot{k}", "scene": s, "data": data, "frames": max(30, int(round(float(s["duration"]) * FPS))),
-                     "video": str((work / f"shot{k}.mp4").resolve())})
+                     "video": str((work / f"shot{k}.mp4").resolve()),
+                     # owner 2026-12-15: Shorts get the square version (the target followed in a 1080 window)
+                     "composition": "crashzoom-square" if short else "crashzoom", "size": [1080, 1080] if short else [1920, 1080]})
     if not jobs:
         return 0
     render_clips(jobs, work, browser)
     for j in jobs:
         if Path(j["video"]).exists():
             j["scene"]["type"] = "recipe_clip"
-            j["scene"]["data"] = {"video": j["video"], "size": [1920, 1080], "events": [], "shotcraft": "crash-zoom-punch",
+            j["scene"]["data"] = {"video": j["video"], "size": j["size"], "events": [], "shotcraft": "crash-zoom-punch",
                                   "url": j["scene"]["data"].get("url")}
     return sum(1 for j in jobs if Path(j["video"]).exists())

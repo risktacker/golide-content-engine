@@ -253,5 +253,6 @@ const CrashZoomReal: React.FC = () => {
     </Stage>
   );
 };
-  return CrashZoomReal;
+  // GOLIDE: the demo's own camera, read by the 9:16 Short wrapper to keep the target in a square crop (no change to it)
+  return Object.assign(CrashZoomReal, { camAt });
 };
