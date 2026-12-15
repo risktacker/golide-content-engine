@@ -15,3 +15,4 @@ runs:
       run: |
         sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2-dev libpango1.0-dev >/dev/null
         bash tools/setup_video_repos.sh
+        (cd remotion && npx -y puppeteer browsers install chrome >/dev/null)   # the capture-template's browser
