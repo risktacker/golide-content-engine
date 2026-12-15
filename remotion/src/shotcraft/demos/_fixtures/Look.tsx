@@ -11,7 +11,7 @@ import { EASE, FONT, Grain, Vignette, tracking } from './Polish';
 // 每个 look = 一套完整的明暗、表面、文字、强调色与光色。一个镜头只用一个 look；
 // 强调色只给主角/关键信息，accent2 只做点缀（≤ 画面 5%）。
 
-export type LookName = 'midnight' | 'aurora' | 'ember' | 'graphite' | 'lime' | 'paper' | 'porcelain' | 'sand';
+export type LookName = 'midnight' | 'aurora' | 'ember' | 'graphite' | 'lime' | 'paper' | 'porcelain' | 'sand' | 'sky' | 'skywhite';
 
 export type Look = {
   name: LookName;
@@ -72,6 +72,17 @@ export const LOOKS: Record<LookName, Look> = {
     name: 'porcelain', dark: false, bg: ['#f7f9fc', '#eef2f8', '#e3e9f2'], light: '#ffffff',
     surface: '#ffffff', surface2: '#f3f6fb', line: 'rgba(15,30,60,0.10)',
     ink: '#0d1324', ink2: '#4c566e', ink3: '#8d96ab', accent: '#2f5bff', accent2: '#00b39a', onAccent: '#ffffff', shadow: '#0c1a3a',
+  },
+  // GOLIDE (owner 2026-12-15: "if it's blue it's got to be sky blue"): porcelain with a sky-blue accent
+  sky: {
+    name: 'sky', dark: false, bg: ['#f4f9ff', '#e8f3fd', '#d9ebf9'], light: '#ffffff',
+    surface: '#ffffff', surface2: '#f1f7fd', line: 'rgba(12,60,100,0.10)',
+    ink: '#0b1a2b', ink2: '#46607a', ink3: '#8aa0b5', accent: '#0ea5e9', accent2: '#38bdf8', onAccent: '#ffffff', shadow: '#0b2a45',
+  },
+  skywhite: {
+    name: 'skywhite', dark: false, bg: ['#f7f9fc', '#eef2f8', '#e3e9f2'], light: '#ffffff',
+    surface: '#ffffff', surface2: '#f3f6fb', line: 'rgba(15,30,60,0.10)',
+    ink: '#0d1324', ink2: '#4c566e', ink3: '#8d96ab', accent: '#0ea5e9', accent2: '#38bdf8', onAccent: '#ffffff', shadow: '#0c1a3a',
   },
   // 沙：温暖、生活方式、柔和——米色 + 赤陶
   sand: {
