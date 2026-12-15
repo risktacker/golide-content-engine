@@ -1,0 +1,85 @@
+name: Posting loop
+# Owner 2026-12-15 (step 2): every platform posts on its own random 30-40 minute loop, inside posting hours, up to its
+# daily cap (config/distribution.json). This run only posts what is due; a platform without keys waits.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: golide-loop-posting
+  cancel-in-progress: false
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  loop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+      GOLIDE_ENABLE_SOCIAL_PUBLISH: "1"
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+      BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      MASTODON_BASE_URL: ${{ secrets.MASTODON_BASE_URL }}
+      MASTODON_ACCESS_TOKEN: ${{ secrets.MASTODON_ACCESS_TOKEN }}
+      WHOP_API_KEY: ${{ secrets.WHOP_API_KEY }}
+      WHOP_FORUM_EXPERIENCE_ID: ${{ secrets.WHOP_FORUM_EXPERIENCE_ID }}
+      UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+      UPLOAD_POST_USER: ${{ secrets.UPLOAD_POST_USER }}
+      PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+      PINTEREST_BOARD_ID: ${{ secrets.PINTEREST_BOARD_ID }}
+    steps:
+      - name: Check Studio automation control
+        id: automation
+        shell: bash
+        run: |
+          set -u
+          echo "enabled=false" >> "$GITHUB_OUTPUT"
+          OIDC_JSON="$(curl --fail --silent --show-error \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=golide-studio-engine" || true)"
+          TOKEN="$(printf '%s' "$OIDC_JSON" | jq -r '.value // empty')"
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::GitHub OIDC token unavailable; Studio automation gate failing closed."
+            exit 0
+          fi
+          HTTP_CODE="$(curl --silent --show-error -o gate.json -w '%{http_code}' \
+            -H "Authorization: Bearer $TOKEN" \
+            "https://studio.golidee.com/api/engine/automation/status" || echo 000)"
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "::warning::Studio automation gate returned HTTP $HTTP_CODE; failing closed."
+            head -c 300 gate.json 2>/dev/null || true
+            exit 0
+          fi
+          # 2026-11-17 (owner): static posts have their own switch in Studio (sections.static)
+          # 2026-11-18: jq's // also replaces false, so "off" read as on; only a missing switch counts as on
+          ENABLED="$(jq -r '(.enabled == true) and (.sections.static != false)' gate.json)"
+          if [ "$ENABLED" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Studio automation is RUNNING."
+          else
+            echo "::notice::Studio automation is PAUSED (Start automation not switched on); no paid work will run."
+          fi
+      - if: steps.automation.outputs.enabled == 'true'
+        uses: actions/checkout@v4
+      - if: steps.automation.outputs.enabled == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.automation.outputs.enabled == 'true'
+        run: |
+          sudo apt-get install -y -qq fonts-inter >/dev/null || true
+          python -m pip install -q -e '.[production]'
+      - if: steps.automation.outputs.enabled == 'true'
+        run: golide loop-run

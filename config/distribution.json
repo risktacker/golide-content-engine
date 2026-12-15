@@ -1,0 +1,209 @@
+{
+  "live": false,
+  "_live": "false = the loop drafts and makes the cards but posts nothing (the owner reviews samples first); true = it posts",
+  "_note": "Owner 2026-12-15, step 2: a consistency run. Every platform posts on its own random loop (30-40 minutes between posts), only inside posting hours, up to its daily cap. Posts are drafted by Claude (Anthropic) from our real material: the latest videos, the golidee.com tools and workflows, the Whop offers; every post carries 2+ hashtags and a link straight to the promised thing. A platform posts only when its keys are set (secrets listed per platform); until then it is skipped and reported. Engine: src/golide_engine/distribution/, workflow loop-posting.yml (every 15 min, public repo = free minutes).",
+  "gap_minutes": [
+    30,
+    40
+  ],
+  "hours_lusaka": [
+    7,
+    23
+  ],
+  "draft_model": "claude-haiku-5-5",
+  "platforms": {
+    "x": {
+      "loop": true,
+      "kind": "thread",
+      "daily_cap": 20,
+      "keys": "Studio X connection (Connect X in Studio)",
+      "cost": "X API pay-per-use: about $0.01 a post; posts with links cost more, so the link goes in the last reply",
+      "replies": {
+        "read": "X API (pay-per-use, about $0.005 a read)",
+        "reply": "X API",
+        "dm": "off (X rules on automated DMs)"
+      }
+    },
+    "threads": {
+      "loop": true,
+      "kind": "short",
+      "daily_cap": 20,
+      "keys": "THREADS_ACCESS_TOKEN, THREADS_USER_ID (Meta app with the Threads use case; free)",
+      "cost": "free (Meta lists no fee; 250 API posts a day)",
+      "replies": {
+        "read": "Threads API threads_read_replies",
+        "reply": "Threads API threads_manage_replies",
+        "dm": "none (Threads has no DMs)"
+      }
+    },
+    "bluesky": {
+      "loop": true,
+      "kind": "short",
+      "daily_cap": 20,
+      "keys": "BLUESKY_HANDLE, BLUESKY_APP_PASSWORD (Settings > App passwords; free)",
+      "cost": "free",
+      "replies": {
+        "read": "AT Protocol notifications",
+        "reply": "AT Protocol",
+        "dm": "off"
+      }
+    },
+    "instagram": {
+      "loop": true,
+      "kind": "card",
+      "daily_cap": 8,
+      "keys": "Studio Instagram connection (already connected)",
+      "cost": "free (Meta Graph API; 50 API posts a day)",
+      "replies": {
+        "read": "Graph API comments (instagram_manage_comments) or Apify instagram-comment-scraper",
+        "reply": "Graph API comment reply",
+        "dm": "Instagram Messaging API: replies to people who wrote first, inside 24 h; comment-to-DM private reply inside 7 days; needs Meta app review"
+      }
+    },
+    "facebook": {
+      "loop": true,
+      "kind": "short",
+      "daily_cap": 8,
+      "keys": "Studio Facebook connection (reconnect in Studio)",
+      "cost": "free",
+      "replies": {
+        "read": "Graph API page comments",
+        "reply": "Graph API",
+        "dm": "Messenger Platform: replies inside 24 h of the person's message"
+      }
+    },
+    "linkedin": {
+      "loop": true,
+      "kind": "long",
+      "daily_cap": 3,
+      "keys": "Studio LinkedIn connection (login expired: reconnect in Studio)",
+      "cost": "free",
+      "replies": {
+        "read": "LinkedIn API comments (Community Management, needs approval)",
+        "reply": "same",
+        "dm": "none for members"
+      }
+    },
+    "telegram": {
+      "loop": true,
+      "kind": "long",
+      "daily_cap": 12,
+      "keys": "TELEGRAM_BOT_TOKEN (@BotFather), TELEGRAM_CHAT_ID (our channel, bot as admin)",
+      "cost": "free",
+      "replies": {
+        "read": "Bot API updates",
+        "reply": "Bot API",
+        "dm": "Bot API: replies to people who message the bot"
+      }
+    },
+    "discord": {
+      "loop": true,
+      "kind": "long",
+      "daily_cap": 12,
+      "keys": "DISCORD_WEBHOOK_URL (our server's announcements channel)",
+      "cost": "free",
+      "replies": {
+        "read": "needs a bot token",
+        "reply": "bot",
+        "dm": "off"
+      }
+    },
+    "mastodon": {
+      "loop": true,
+      "kind": "short",
+      "daily_cap": 12,
+      "keys": "MASTODON_BASE_URL, MASTODON_ACCESS_TOKEN",
+      "cost": "free",
+      "replies": {
+        "read": "notifications API",
+        "reply": "statuses API",
+        "dm": "off"
+      }
+    },
+    "whop": {
+      "loop": true,
+      "kind": "long",
+      "daily_cap": 6,
+      "keys": "WHOP_API_KEY (forum:post:create), WHOP_FORUM_EXPERIENCE_ID",
+      "cost": "free",
+      "replies": {
+        "read": "Whop forum and chat API",
+        "reply": "forum comments / chat messages",
+        "dm": "dms:message:manage"
+      }
+    },
+    "tiktok": {
+      "loop": true,
+      "kind": "card",
+      "daily_cap": 6,
+      "keys": "UPLOAD_POST_API_KEY, UPLOAD_POST_USER (Upload-Post, an audited TikTok app: posts are public from day one) -- or later our own TikTok app once it passes TikTok's audit",
+      "cost": "Upload-Post Basic $24/month ($16 on annual); TikTok is not on its free plan. Our own TikTok app is free but posts stay private until the audit passes (days to 2 weeks)",
+      "replies": {
+        "read": "Apify TikTok comments scraper (read only)",
+        "reply": "no public reply API: replies stay manual",
+        "dm": "none"
+      }
+    },
+    "pinterest": {
+      "loop": true,
+      "kind": "card",
+      "daily_cap": 10,
+      "keys": "PINTEREST_ACCESS_TOKEN, PINTEREST_BOARD_ID (Pinterest app; trial access writes to a sandbox until approved)",
+      "cost": "free",
+      "replies": {
+        "read": "none",
+        "reply": "none",
+        "dm": "none"
+      }
+    },
+    "youtube": {
+      "loop": false,
+      "kind": "community",
+      "keys": "existing YouTube connection",
+      "why_off": "Monetised channel: no repeated posting. Community posts have no public API yet (YouTube's posts API is a pilot for approved partners, general access planned for 2027); they join the loop, a few a week, when it opens to us",
+      "replies": {
+        "read": "YouTube Data API commentThreads (works now, existing login)",
+        "reply": "comments.insert (works now): real answers only, never the same text twice",
+        "dm": "none"
+      }
+    },
+    "devto": {
+      "loop": false,
+      "kind": "article",
+      "weekly": 1,
+      "keys": "DEVTO_API_KEY (free)",
+      "why_off": "articles, not a loop: one a week from a long video"
+    },
+    "hashnode": {
+      "loop": false,
+      "kind": "article",
+      "weekly": 1,
+      "keys": "HASHNODE_TOKEN, HASHNODE_PUBLICATION_ID (free)",
+      "why_off": "articles, not a loop: one a week from a long video"
+    },
+    "reddit": {
+      "loop": false,
+      "why_off": "promotional posting on a loop gets accounts banned; answer real questions by hand in the right subreddits"
+    },
+    "indie_hackers": {
+      "loop": false,
+      "why_off": "no API; posting opens after you become an established member; we post there by hand (Chrome) once it opens: build-in-public threads"
+    },
+    "fiverr": {
+      "loop": false,
+      "why_off": "no posting feed or API for sellers: gigs and portfolio only"
+    },
+    "medium": {
+      "loop": false,
+      "why_off": "Medium no longer issues API tokens: cross-post articles by hand or through its import tool"
+    },
+    "quora": {
+      "loop": false,
+      "why_off": "no API; answers by hand"
+    }
+  },
+  "replies": {
+    "_note": "Part 2 (next): read comments and messages, answer real questions with the right golidee.com link; never the same text twice, never to spam or bots; DMs only where the platform allows (the person wrote first, inside its window). Apify reads what an API does not give (Instagram, TikTok comments); replies always go through the platform's official API.",
+    "apify": "APIFY_TOKEN (already in GitHub secrets)"
+  }
+}

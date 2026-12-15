@@ -105,6 +105,7 @@ def main() -> int:
     sub.add_parser("static-automation-run")
     sub.add_parser("connection-reminders")
     sub.add_parser("studio-social-publish")
+    sub.add_parser("loop-run")             # owner 2026-12-15: the posting loop (config/distribution.json)
     studio_parser = sub.add_parser("studio-serve")
     studio_parser.add_argument("--database", default="data/golide.sqlite3")
     studio_parser.add_argument("--app-dir", default="app")
@@ -270,6 +271,32 @@ def main() -> int:
         from .orchestration.static_automation import StaticAutomation
         results = StaticAutomation().run_due()
         print(json.dumps({"status": "static_automation", "results": results}, indent=2))
+        return 0
+
+    if args.command == "loop-run":
+        from .distribution import loop as posting
+        from .storage.r2 import r2_store_from_environment
+        from .providers.anthropic_text import AnthropicTextProvider
+        from .distribution import drafts, card as cards
+        r2 = r2_store_from_environment()
+        if r2 is None:
+            raise RuntimeError("R2 is required for the posting loop")
+        cfg = posting.config()
+        writer = AnthropicTextProvider(cfg.get("draft_model", "claude-haiku-5-5"))
+
+        def make_card(item, name):
+            if not item.get("headline"):
+                return None
+            path = Path("/tmp") / f"loop-card-{name}.png"
+            cards.make(item["headline"], list(item.get("points") or []), "golidee.com", path)
+            up = r2.upload_bytes(filename=path.name, media_kind="image", data=path.read_bytes(),
+                                 content_type="image/png", retention_hours=48)
+            return r2.resolve(up.media_ref, expires_seconds=86400)
+
+        report = posting.run(posting.Store(r2), posting.studio_publisher(),
+                             lambda name, kind, recent: drafts.draft(writer, name, kind, recent),
+                             make_card, ready=posting.keys_ready)
+        print(json.dumps({"status": "loop_run", "report": report}, indent=2))
         return 0
 
     if args.command == "studio-social-publish":
