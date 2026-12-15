@@ -84,11 +84,6 @@ jobs:
           key: golide-production-checkpoint-${{ github.run_id }}
           restore-keys: |
             golide-production-checkpoint-
-      - name: Python 3.13 for Blender (bpy)   # owner 2026-12-15: things in Blender through MCP for Blender
-        id: py313
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -127,10 +122,6 @@ jobs:
               && unzip -qo "$R/r.zip" -d "$R" && rm "$R/r.zip" || echo "::warning title=Rhubarb::download failed, mouth follows loudness"
           fi
           npx -y hyperframes@0.9.32 --version || true
-      - name: Blender (bpy) for the 3D things
-        run: |
-          "${{ steps.py313.outputs.python-path }}" -m pip install -q bpy==5.3.0
-          echo "GOLIDE_BLENDER_PY=${{ steps.py313.outputs.python-path }}" >> "$GITHUB_ENV"
       - name: Video repos (Remotion, ShotCraft capture) for real pages   # owner 2026-12-15
         uses: ./.github/actions/video-repos-setup
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0   # Chrome's sandbox (capture-template)
