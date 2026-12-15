@@ -187,6 +187,7 @@ jobs:
           fi
           npx -y hyperframes@0.9.32 --version || true
       - name: Video repos (Remotion, ShotCraft capture) for real pages   # owner 2026-12-15
+        continue-on-error: true      # never stops a video: the page shots and numbers fall back to the engine's own blocks
         if: steps.automation.outputs.enabled == 'true'
         uses: ./.github/actions/video-repos-setup
       - if: steps.automation.outputs.enabled == 'true'

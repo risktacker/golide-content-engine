@@ -123,6 +123,7 @@ jobs:
           fi
           npx -y hyperframes@0.9.32 --version || true
       - name: Video repos (Remotion, ShotCraft capture) for real pages   # owner 2026-12-15
+        continue-on-error: true      # never stops a video: the page shots and numbers fall back to the engine's own blocks
         uses: ./.github/actions/video-repos-setup
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0   # Chrome's sandbox (capture-template)
       - name: Rebuild (${{ inputs.step }})
