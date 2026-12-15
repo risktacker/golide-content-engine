@@ -13,6 +13,7 @@ jobs:
         with: { python-version: '3.12' }
       - uses: ./.github/actions/video-repos-setup
       - run: pip install -e '.[production,video]' playwright && python -m playwright install --with-deps chromium
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0   # Chrome's sandbox on Ubuntu 24 runners
       - run: python tools/explainer_trial.py out/explainer-trial
       - uses: actions/upload-artifact@v4
         if: always()
