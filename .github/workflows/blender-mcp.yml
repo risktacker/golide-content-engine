@@ -1,0 +1,29 @@
+name: Blender MCP (headless, on GitHub)
+
+# owner 2026-12-15: Blender never runs on the owner's computer. A job (a list of MCP for Blender commands: run code,
+# fetch a Poly Haven asset, inspect the scene ...) is sent here; Blender runs as the bpy module, does it, renders,
+# and the picture, the .glb and the log come back as the run's artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      job: {description: "The job as JSON (commands, settings, render, export)", required: true}
+      name: {description: "A short name for the result", default: "blender-mcp"}
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: python -m pip install -q bpy==5.3.0 pillow
+      - name: MCP for Blender at its pin
+        run: |
+          read -r URL COMMIT < <(python3 -c "import json;r=[x for x in json.load(open('config/video-repos.json'))['repos'] if x['name']=='mcp-for-blender'][0];print(r['url'],r['commit'])")
+          mkdir -p .cache/video-repos/mcp-for-blender && cd .cache/video-repos/mcp-for-blender
+          git init -q && git remote add origin "$URL" && git fetch -q --depth 1 origin "$COMMIT" && git checkout -q FETCH_HEAD
+      - env: {JOB: "${{ inputs.job }}", BLENDER_MCP_OUT: out}
+        run: printf '%s' "$JOB" > job.json && python tools/blender_mcp_run.py job.json
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ inputs.name }}", path: out/}

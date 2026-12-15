@@ -20,6 +20,7 @@ done
 link() { [ -f "$1/SKILL.md" ] && ln -sfn "$1" ".claude/skills/$2" && echo "skill $2"; }
 link "$CACHE/video-shotcraft" video-shotcraft
 link "$CACHE/pixelfx/skills/pixelfx" pixelfx
+link "$CACHE/lemo-opuscar/tools/directory" lemo-opuscar-directory
 python3 -m pip install -q $(python3 -c "import json;print(' '.join(json.load(open('config/video-repos.json'))['python']))") || \
   python3 -m pip install -q --break-system-packages $(python3 -c "import json;print(' '.join(json.load(open('config/video-repos.json'))['python']))")
 (cd remotion && npm install --no-audit --no-fund --loglevel=error)

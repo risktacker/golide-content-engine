@@ -9,6 +9,13 @@
       "licence": "Remotion licence: free for an individual or a company of up to 3 employees, commercial use included"
     },
     {
+      "name": "lemo-opuscar",
+      "url": "https://github.com/lemomo-ai/lemo-opuscar",
+      "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "role": "film style of a video (99 styles)",
+      "licence": "code MIT; films CC BY 4.0; style docs and prompts CC BY-NC 4.0: used as instructions to make our own video, never pasted into anything we publish (owner 2026-12-15)"
+    },
+    {
       "name": "manim",
       "url": "https://github.com/ManimCommunity/manim",
       "commit": "637c86fd63af247eee6adde55fb9280a8e2ac422",
@@ -40,7 +47,7 @@
       "name": "mcp-for-blender",
       "url": "https://github.com/ahujasid/mcp-for-blender",
       "commit": "72ead2e4e61649ca4ce8ff6f7b43bc212f3bbee1",
-      "role": "lets Claude drive an open Blender live on the PC; the pipeline itself keeps running Blender headless on GitHub Actions (goli3d)",
+      "role": "drives Blender headless on GitHub Actions (tools/blender_mcp_run.py, blender-mcp.yml), the same way goli3d renders Goli; Blender never runs on the owner's computer",
       "licence": "GPL-3.0 / MIT, see repo"
     },
     {
@@ -54,11 +61,5 @@
   "python": [
     "manim==0.22.1",
     "librosa==1.1.0"
-  ],
-  "dropped": [
-    {
-      "name": "lemo-opuscar",
-      "why": "owner 2026-12-15: its style docs and prompts are CC BY-NC (non-commercial), so they cannot be used on the monetised channel. We write our own styles in our own words; we copy none of its text."
-    }
   ]
 }
