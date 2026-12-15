@@ -32,11 +32,16 @@ LONG_PROOF = (1920, 1080)
 
 
 def words_of(text: str) -> list[dict[str, Any]]:
-    """'Show the *real* tool' -> words with the starred one as the accent."""
-    out = []
+    """'Show the *real* tool' -> words with the starred ones as the accent (a star may span several words)."""
+    out, lit = [], False
     for w in text.split():
-        accent = w.startswith("*") and w.rstrip(".,!?").endswith("*")
-        out.append({"text": w.replace("*", ""), "accent": accent} if accent else {"text": w})
+        opens = w.startswith("*")
+        closes = w.rstrip(".,!?").endswith("*")
+        if opens:
+            lit = True
+        out.append({"text": w.replace("*", ""), "accent": True} if lit else {"text": w})
+        if closes:
+            lit = False
     return out
 
 
