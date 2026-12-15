@@ -47,3 +47,13 @@ def test_the_editor_makes_a_puppet_scene_with_a_metaphor_stand_in():
     assert sc["data"]["fallback"]["kind"] == "funnel"
     off = editor.build({"scenes": [s]}, _lines(), 4.0, "long", [], None, [], [], looks=editor.looks_for({"free": []}))
     assert not any(x["type"] == "puppet_clip" for x in off["scenes"])
+
+
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _puppets_switched_on(monkeypatch):
+    """Owner 2026-12-15: no old style blocks in production; switched on here to keep the mechanics checked."""
+    from golide_engine.edit import editor as _ed
+    monkeypatch.setattr(_ed, "FREE_LOOKS", ("puppets",))

@@ -30,7 +30,7 @@ RECIPE_KEYS = ("xray", "layers", "white", "circuit", "glass", "blueprint")
 # and the free puppet scenes are on unless switched off for the video; paid styles (a model writes the scene) only
 # when switched on for the video, each up to its count. Scheduled automatic runs use the free ones only.
 # owner 2026-12-15: only the website's 3D objects are accepted; the recipe 3D styles (Futurepedia's) are out
-FREE_LOOKS = ("puppets",)
+FREE_LOOKS: tuple[str, ...] = ()   # owner 2026-12-15: none of the old style blocks (Studio chips are ignored until removed)
 PAID_LOOKS: tuple[str, ...] = ()   # 2026-11-18: every style is a free kit now; the paid path stays for later ones
 
 
@@ -204,8 +204,8 @@ camera zooms to. Match beats to shots by meaning: when a beat states a fact, pic
 Never use the same shot twice in the whole video. {"On a Short, show the real thing every beat: its real page, a real run, its logo, a photo, the real number. A 3D object or metaphor is premium: at most 1 in a Short, only on the line where it matters most (owner 2026-12-15)." if short else "On a long video the real pages, runs, logos, photos and numbers carry the explanation: walk through a page across its shots, a real run between pages. A 3D object or metaphor is premium: at most 2 in a video, only where it matters most (owner 2026-12-15)."}
 
 DRAW WHAT IS SAID (owner 2026-11-18, no two ways): every beat is a moving PICTURE of what its words say, made with
-the graphics below: a recipe style first (X-Ray, Layer Stack, White Model, Circuit City, Glass and Light, Blueprint,
-Puppets), a 3D object, a metaphor, a real photo, a real page, a real run, logos, Goli. Something that moves, never a
+the graphics below: the REAL thing first (owner 2026-12-15: a real page, a real run, a real photo, logos, a command,
+the key number), a 3D object or metaphor only as premium, a style only when switched on below, Goli. Something that moves, never a
 still card. NO TEXT CARDS: text appears only as a real quote (quote), a prompt the viewer copies (prompt) or the key
 number (stat, at most 1 in a Short and 1 per minute of a long video). There are no compare, steps, checklist,
 timeline, flow or words scenes any more: draw them (a comparison is scales or two objects side by side, steps are a

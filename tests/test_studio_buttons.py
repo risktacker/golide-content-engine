@@ -20,9 +20,9 @@ class StudioButtonsReachTheEngine(unittest.TestCase):
                 "looks": {"free": ["layers", "puppets"], "paid": {}}}
         self.assertEqual(chosen_platforms(spec), {"youtube", "instagram"})
         looks = editor.looks_for(spec["looks"], "long")
-        self.assertEqual(looks, {"free": ["puppets"], "paid": {}})   # owner 2026-12-15: recipe 3D styles off
+        self.assertEqual(looks, {"free": [], "paid": {}})   # owner 2026-12-15: no old style blocks
         text = editor.instructions("long", looks)
-        self.assertIn("puppets may be used", text)
+        self.assertIn("Do not use puppets", text)
         self.assertNotIn("circuit", text.split("How to fill them")[0])
 
     def test_made_with_reports_what_the_video_really_used(self):
