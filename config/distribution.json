@@ -87,17 +87,18 @@
     "telegram": {
       "loop": true,
       "kind": "long",
-      "daily_cap": 12,
+      "daily_cap": 4,
       "keys": "TELEGRAM_BOT_TOKEN (@BotFather), TELEGRAM_CHAT_ID (our channel, bot as admin)",
       "cost": "free",
       "replies": {
         "read": "Bot API updates",
         "reply": "Bot API",
         "dm": "Bot API: replies to people who message the bot"
-      }
+      },
+      "note": "a channel, not a group: Telegram's News feed (Dec 2026, Premium first) shows channel posts to people who do not follow yet"
     },
     "discord": {
-      "loop": true,
+      "loop": false,
       "kind": "long",
       "daily_cap": 12,
       "keys": "DISCORD_WEBHOOK_URL (our server's announcements channel)",
@@ -106,10 +107,11 @@
         "read": "needs a bot token",
         "reply": "bot",
         "dm": "off"
-      }
+      },
+      "why_off": "owner 2026-12-15: a server needs members brought in from elsewhere; the focus is leads to golidee.com"
     },
     "mastodon": {
-      "loop": true,
+      "loop": false,
       "kind": "short",
       "daily_cap": 12,
       "keys": "MASTODON_BASE_URL, MASTODON_ACCESS_TOKEN",
@@ -118,7 +120,8 @@
         "read": "notifications API",
         "reply": "statuses API",
         "dm": "off"
-      }
+      },
+      "why_off": "owner 2026-12-15: small, scattered reach; Bluesky covers the same open-network crowd"
     },
     "whop": {
       "loop": true,
