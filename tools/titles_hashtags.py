@@ -11,6 +11,7 @@ from golide_engine.youtube.auth import services          # noqa: E402
 from golide_engine.youtube_metadata import title_with_hashtags  # noqa: E402
 
 apply = "--apply" in sys.argv
+MOST = 120          # 50 quota units per change: at most 6,000 a run, the day's uploads keep their room
 youtube, _ = services()
 ch = youtube.channels().list(part="contentDetails", mine=True).execute()["items"][0]
 uploads = ch["contentDetails"]["relatedPlaylists"]["uploads"]
@@ -39,7 +40,9 @@ for k in range(0, len(ids), 50):
         meta = {"hashtags": re.findall(r"#(\w+)", sn.get("description", "")), "keywords": (sn.get("tags") or [])[:6],
                 "format": "short" if seconds(it["contentDetails"].get("duration")) <= 180 else "long"}
         new = title_with_hashtags(old, meta)
-        if new == old:
+        if new == old or not new.startswith(old.rstrip()):
+            continue            # a published title's own words are never cut to make room
+        if changed >= MOST:
             continue
         changed += 1
         print(json.dumps({"video_id": it["id"], "privacy": it["status"].get("privacyStatus"), "old": old, "new": new}))
