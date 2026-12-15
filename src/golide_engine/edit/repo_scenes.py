@@ -153,7 +153,7 @@ def blender_job(name: str, dur: float, fmt: str, frames_dir: Path) -> dict[str, 
             "commands": [{"type": "execute_code", "params": {"code": clear}},
                          {"type": "search_polyhaven_assets", "params": {"asset_type": "models", "query": name, "limit": 3}},
                          {"type": "download_polyhaven_asset",
-                          "params": {"asset_id": "$1.result.assets.@first", "asset_type": "models", "resolution": "1k"}},
+                          "params": {"asset_id": "$1.result.assets.0.id", "asset_type": "models", "resolution": "1k"}},
                          {"type": "execute_code", "params": {"code": setup}}],
             "render": {"out": str(frames_dir), "animation": True, "width": w * 2 // 3, "height": h * 2 // 3, "samples": 12,
                        "engine": "CYCLES"}}
