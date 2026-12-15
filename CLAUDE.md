@@ -129,11 +129,11 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
 ## Explainer videos with the repos (owner 2026-12-15)
 - Videos are made the way Cash Kali's "I Gave Claude 7 GitHub Repos" is: Claude writes each video as code in Remotion
   (`remotion/`), taking from the repos what each line needs; AI voice; no block library to build or store.
-- Repos pinned in `config/video-repos.json`: Remotion, Lemo Opuscar (styles), Manim (numbers), pixelfx, librosa
-  (beats), Video ShotCraft (motion graphics), Blender MCP (3D, PC only), React Three Rapier (physics).
+- Repos pinned in `config/video-repos.json`: Remotion, Manim (numbers), pixelfx, librosa
+  (beats), Video ShotCraft (motion graphics), Blender MCP (live Blender on the PC; the pipeline keeps headless Blender on Actions), React Three Rapier (physics).
   `bash tools/setup_video_repos.sh` installs them all and links their Claude skills into `.claude/skills`; CI uses
-  `.github/actions/video-repos-setup`. Lemo Opuscar's style docs are CC BY-NC (non-commercial) unless LemoLab's
-  commercial licence is taken. Remotion is free for us (individual / up to 3 employees).
+  `.github/actions/video-repos-setup`. Lemo Opuscar was dropped (owner 2026-12-15): its style docs are CC BY-NC
+  (non-commercial); our styles are written in our own words. Remotion is free for us (individual / up to 3 employees).
 - A line that names a tool shows that tool on screen: its real page, a real run, its real logo. Never a stand-in block.
 
 ## Script writer (`src/golide_engine/engine/story.py`)

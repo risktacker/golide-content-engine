@@ -1,14 +1,64 @@
 {
   "_note": "The repos the explainer videos are made with (owner 2026-12-15, after Cash Kali's 'I Gave Claude 7 GitHub Repos'). Remotion builds and renders every video; the others feed it. Pinned commits; tools/setup_video_repos.sh clones them into .cache/video-repos and links their Claude skills into .claude/skills.",
   "repos": [
-    {"name": "remotion", "url": "https://github.com/remotion-dev/remotion", "commit": "6334849095ea853a2a3b1ef50c96ec52372b801c", "role": "the video, written as code; renders everything", "licence": "Remotion licence: free for an individual or a company of up to 3 employees, commercial use included"},
-    {"name": "lemo-opuscar", "url": "https://github.com/lemomo-ai/lemo-opuscar", "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532", "role": "film style of a video (99 styles)", "licence": "code MIT; style docs and prompts CC BY-NC 4.0 (non-commercial) unless LemoLab's commercial licence is taken"},
-    {"name": "manim", "url": "https://github.com/ManimCommunity/manim", "commit": "637c86fd63af247eee6adde55fb9280a8e2ac422", "role": "numbers, graphs, equations", "licence": "MIT"},
-    {"name": "pixelfx", "url": "https://github.com/patch-gg/pixelfx", "commit": "5294518ce7c72e48b6100a744596e0acf57f2826", "role": "pixel-art effects", "licence": "MIT"},
-    {"name": "librosa", "url": "https://github.com/librosa/librosa", "commit": "052e15f59e858bc32effb31323284a73314eb0c3", "role": "beats of the music, so cuts land on them", "licence": "ISC"},
-    {"name": "video-shotcraft", "url": "https://github.com/Vincentwei1021/video-shotcraft", "commit": "16e66b021d9d33096c06a45afcfe5615e581dc72", "role": "named motion graphics with recipes", "licence": "Apache-2.0"},
-    {"name": "mcp-for-blender", "url": "https://github.com/ahujasid/mcp-for-blender", "commit": "72ead2e4e61649ca4ce8ff6f7b43bc212f3bbee1", "role": "real 3D through Blender (on the PC with Blender open)", "licence": "GPL-3.0 / MIT, see repo"},
-    {"name": "react-three-rapier", "url": "https://github.com/pmndrs/react-three-rapier", "commit": "ae5c3fede5ca489fd7eaa8271e9d9c5eabc88e98", "role": "physics in three.js scenes", "licence": "MIT"}
+    {
+      "name": "remotion",
+      "url": "https://github.com/remotion-dev/remotion",
+      "commit": "6334849095ea853a2a3b1ef50c96ec52372b801c",
+      "role": "the video, written as code; renders everything",
+      "licence": "Remotion licence: free for an individual or a company of up to 3 employees, commercial use included"
+    },
+    {
+      "name": "manim",
+      "url": "https://github.com/ManimCommunity/manim",
+      "commit": "637c86fd63af247eee6adde55fb9280a8e2ac422",
+      "role": "numbers, graphs, equations",
+      "licence": "MIT"
+    },
+    {
+      "name": "pixelfx",
+      "url": "https://github.com/patch-gg/pixelfx",
+      "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
+      "role": "pixel-art effects",
+      "licence": "MIT"
+    },
+    {
+      "name": "librosa",
+      "url": "https://github.com/librosa/librosa",
+      "commit": "052e15f59e858bc32effb31323284a73314eb0c3",
+      "role": "beats of the music, so cuts land on them",
+      "licence": "ISC"
+    },
+    {
+      "name": "video-shotcraft",
+      "url": "https://github.com/Vincentwei1021/video-shotcraft",
+      "commit": "16e66b021d9d33096c06a45afcfe5615e581dc72",
+      "role": "named motion graphics with recipes",
+      "licence": "Apache-2.0"
+    },
+    {
+      "name": "mcp-for-blender",
+      "url": "https://github.com/ahujasid/mcp-for-blender",
+      "commit": "72ead2e4e61649ca4ce8ff6f7b43bc212f3bbee1",
+      "role": "lets Claude drive an open Blender live on the PC; the pipeline itself keeps running Blender headless on GitHub Actions (goli3d)",
+      "licence": "GPL-3.0 / MIT, see repo"
+    },
+    {
+      "name": "react-three-rapier",
+      "url": "https://github.com/pmndrs/react-three-rapier",
+      "commit": "ae5c3fede5ca489fd7eaa8271e9d9c5eabc88e98",
+      "role": "physics in three.js scenes",
+      "licence": "MIT"
+    }
   ],
-  "python": ["manim==0.22.1", "librosa==1.1.0"]
+  "python": [
+    "manim==0.22.1",
+    "librosa==1.1.0"
+  ],
+  "dropped": [
+    {
+      "name": "lemo-opuscar",
+      "why": "owner 2026-12-15: its style docs and prompts are CC BY-NC (non-commercial), so they cannot be used on the monetised channel. We write our own styles in our own words; we copy none of its text."
+    }
+  ]
 }
