@@ -23,7 +23,7 @@ jobs:
       - run: pip install -e '.[production,video]' manim librosa
       - run: GOLIDE_BLENDER_PY="${{ steps.py313.outputs.python-path }}" python tools/repo_scenes_check.py out/explainer-trial/repo armchair
       - run: |
-          cd out/explainer-trial/repo && for f in number/clip.mp4 thing/clip.mp4; do ffmpeg -loglevel error -y -ss 2.5 -i $f -frames:v 1 ../$(dirname $f)-still.png; done
+          cd out/explainer-trial/repo && for f in number/clip.mp4; do ffmpeg -loglevel error -y -ss 2.5 -i $f -frames:v 1 ../$(dirname $f)-still.png; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: explainer-trial, path: out/explainer-trial }
