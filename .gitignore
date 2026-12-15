@@ -15,3 +15,9 @@ failure-events/
 
 # Local Studio build output (deploys build it themselves)
 dist/
+.cache/
+remotion/node_modules/
+remotion/out/
+.claude/skills/video-shotcraft
+.claude/skills/pixelfx
+.claude/skills/lemo-opuscar-directory

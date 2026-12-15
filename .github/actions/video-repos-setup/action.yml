@@ -1,0 +1,17 @@
+name: video-repos-setup
+description: Installs the explainer-video repos (config/video-repos.json) and the Remotion project, cached by their pins.
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: |
+          .cache/video-repos
+          remotion/node_modules
+        key: video-repos-${{ hashFiles('config/video-repos.json', 'remotion/package.json') }}
+    - uses: actions/setup-node@v4
+      with: { node-version: "22" }
+    - shell: bash
+      run: |
+        sudo apt-get install -y -qq libcairo2-dev libpango1.0-dev >/dev/null
+        bash tools/setup_video_repos.sh

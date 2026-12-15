@@ -1,0 +1,12 @@
+{
+  "name": "golide-remotion",
+  "private": true,
+  "description": "GOLIDE explainer videos written as code (owner 2026-12-15). Remotion renders; the repos in config/video-repos.json feed it.",
+  "scripts": { "studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts" },
+  "dependencies": {
+    "remotion": "4.0.550", "@remotion/cli": "4.0.550", "@remotion/three": "4.0.550", "@remotion/media-utils": "4.0.550",
+    "@react-three/fiber": "9.8.2", "@react-three/rapier": "2.2.0", "three": "0.187.0",
+    "react": "^19.0.0", "react-dom": "^19.0.0"
+  },
+  "devDependencies": { "typescript": "^5.6.0", "@types/react": "^19.0.0" }
+}
