@@ -1591,3 +1591,11 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
     el.title = u.displayName || u.email;
   }).catch(() => {});
 })();
+
+// Marks the page as scrolled so the sticky top bar turns from clear to glass, like golidee.com (owner 2026-12-15).
+(function scrollState(){
+  const root = document.documentElement; let tick = 0;
+  const set = () => { tick = 0; if (window.scrollY > 8) root.dataset.scrolled = ""; else delete root.dataset.scrolled; };
+  window.addEventListener("scroll", () => { if (!tick) tick = requestAnimationFrame(set); }, { passive: true });
+  set();
+})();

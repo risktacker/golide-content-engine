@@ -54,7 +54,7 @@ body{
   margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);
   font-family:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   font-size:1rem;line-height:1.55;font-weight:400;
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip;
 }
 h1,h2,h3,h4{font-weight:500;letter-spacing:-.015em;margin:0;line-height:1.2}
 p{margin:0}
@@ -563,10 +563,10 @@ body.sheet-open{overflow:hidden}
 .auth-nav-button:hover{color:var(--text)}
 .workspace-links{margin-top:auto}
 .site-footer{margin-top:56px;border-top:1px solid var(--line);color:var(--muted)}
-.footer-top{display:flex;justify-content:space-between;gap:40px;padding:40px 0}
+.footer-top{display:grid;grid-template-columns:minmax(200px,1fr) 2.4fr;gap:48px;padding:40px 0}
 .footer-brand strong{color:var(--text);font-weight:500;letter-spacing:.18em}
 .footer-brand p{margin:10px 0 0;max-width:280px;font-size:.875rem}
-.footer-links{display:flex;gap:64px}
+.footer-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
 .footer-links div{display:grid;gap:8px;align-content:start}
 .footer-links strong{color:var(--text);font-weight:500;font-size:.875rem}
 .footer-links a{color:var(--muted);text-decoration:none;font-size:.875rem}
@@ -604,8 +604,8 @@ body.sheet-open{overflow:hidden}
   .menu-account .account-control{padding:12px}
   main{padding:20px 16px calc(24px + env(safe-area-inset-bottom))}
   .top-actions{gap:8px}
-  .footer-top{flex-direction:column;gap:32px;padding:32px 0}
-  .footer-links{gap:40px;flex-wrap:wrap}
+  .footer-top{grid-template-columns:1fr;gap:32px;padding:32px 0}
+  .footer-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}
   .footer-bottom{flex-direction:column}
 }
 @media (prefers-reduced-motion:reduce){.sidebar{transition:none}}
@@ -631,3 +631,15 @@ body.sheet-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.gl-load circle{animation:none;opacity:.8}}
 .status-pill .gl-load{margin-right:5px}
 .status-pill{display:inline-flex;align-items:center}
+
+/* Top bar stays on screen like golidee.com's (owner 2026-12-15): clear at the top, see-through glass once the page
+   moves under it. body uses overflow-x:clip (hidden made body a scroll box, so sticky never held). */
+.topbar{position:sticky;top:0;z-index:30;margin-inline:calc(-1 * clamp(16px,3.5vw,48px));padding-inline:clamp(16px,3.5vw,48px);
+  margin-top:-28px;padding-top:14px;padding-bottom:14px;border-bottom:1px solid transparent;
+  transition:background .25s ease,border-color .25s ease}
+html[data-scrolled] .topbar{background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom-color:var(--line);
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+@media (max-width:720px){
+  .topbar{margin:-20px -16px 18px;padding:12px 16px 12px}
+}
+@media (min-width:721px) and (max-width:1100px){.footer-top{grid-template-columns:1fr}}
