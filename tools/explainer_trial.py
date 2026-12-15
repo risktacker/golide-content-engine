@@ -1,5 +1,6 @@
-"""TRIAL: an explainer Short made with the repos (owner 2026-12-15). Real pages captured on the runner, a hand-written
-storyboard (trials are free), Remotion renders stills and the silent cut. Usage: python tools/explainer_trial.py out/"""
+"""TRIAL: an explainer made the repos' way (owner 2026-12-15). Pages captured with ShotCraft's capture-template, each
+named element shown with the crash-zoom-punch demo; a hand-written storyboard (trials are free). Long (16:9), the
+format ShotCraft's demos are made for. Usage: python tools/explainer_trial.py out/ [chrome]"""
 from __future__ import annotations
 
 import json
@@ -7,58 +8,44 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from golide_engine.edit import shotcraft as sc            # noqa: E402
-from golide_engine.engine import source_capture as cap    # noqa: E402
+from golide_engine.edit import shotcraft as sc  # noqa: E402
 
-PAGES = [
-    {"url": "https://github.com/remotion-dev/remotion", "title": "Remotion", "claims": ["Make videos programmatically"]},
-    {"url": "https://github.com/Vincentwei1021/video-shotcraft", "title": "Video ShotCraft", "claims": ["shot cards"]},
-    {"url": "https://golidee.com/ai-tools", "title": "GOLIDE AI tools", "claims": ["AI tools"]},
-]
-LINES = [  # (text, seconds)
-    ("I gave Claude 7 repos and asked for a video.", 3.2),
-    ("The first one is Remotion: it makes videos programmatically.", 4.0),
-    ("Video ShotCraft brings the shot cards.", 3.4),
-    ("125 shots, ready to use.", 2.6),
-    ("And every tool it names, it shows for real.", 3.6),
-    ("Like our own page at golidee.com.", 3.4),
+ROWS = [
+    ({"kind": "title", "words": "I gave Claude *7* repos", "sub": "and asked for a video"}, 3.2),
+    ({"kind": "crashzoom", "page": "remotion", "url": "https://github.com/remotion-dev/remotion",
+      "selector": ".Layout-sidebar .BorderGrid-cell", "eyebrow": "Repo 1 · Remotion", "big": "React",
+      "line1": "videos written as code", "line2": "rendered frame by frame"}, 4.6),
+    ({"kind": "crashzoom", "page": "shotcraft", "url": "https://github.com/Vincentwei1021/video-shotcraft",
+      "selector": "article.markdown-body img", "eyebrow": "Repo 2 · Video ShotCraft", "big": "125",
+      "line1": "ready-made shots", "line2": "real pages, beat sync, sound"}, 4.6),
+    ({"kind": "title", "words": "Every tool it names, shown *for real*"}, 3.2),
+    ({"kind": "crashzoom", "page": "golide", "url": "https://golidee.com/ai-tools", "selector": "main article",
+      "eyebrow": "golidee.com", "big": "Free", "line1": "every tool we use", "line2": "logos, prices, workflows"}, 4.6),
 ]
 
 
-def main(out: Path) -> None:
-    out.mkdir(parents=True, exist_ok=True)
-    log = cap.capture({"claims": [], "title": ""}, out / "pages", leads=PAGES)
-    got = {e["url"]: e for e in log if e.get("ok")}
-    def page(url: str, focus: str, label: str) -> dict:
-        e = got.get(url)
-        if not e:
-            return {"kind": "title", "words": label}
-        return {"kind": "page", "focus": focus, "label": label,
-                "source": dict(e, file=str(out / "pages" / e["full"]), width=1440)}
-    rows = [
-        {"kind": "title", "words": "I gave Claude *7* repos", "sub": "and asked for a video"},
-        page(PAGES[0]["url"], "Make videos programmatically", "github.com/remotion-dev/remotion"),
-        page(PAGES[1]["url"], "shot cards", "github.com/Vincentwei1021/video-shotcraft"),
-        {"kind": "number", "value": "125", "label": "shots, ready to use"},
-        {"kind": "title", "words": "Every tool it names, shown *for real*"},
-        page(PAGES[2]["url"], "AI tools", "golidee.com/ai-tools"),
-    ]
+def main(out: Path, browser: str | None) -> None:
+    out = out.resolve(); out.mkdir(parents=True, exist_ok=True)
+    rows = [r for r, _ in ROWS]
+    layout = sc.capture(rows, out / "pages")
+    for row in rows:
+        if row["kind"] == "crashzoom":
+            row["data"] = sc.crashzoom_shot(row, layout, out / "pages", None)
     t, lines, words = 0.0, [], []
-    for text, secs in LINES:
+    for row, secs in ROWS:
         lines.append({"start": t, "end": t + secs})
-        ws = text.split()
+        text = row.get("words") or f"{row.get('eyebrow')}: {row.get('line1')}"
+        ws = text.replace("*", "").split()
         for i, w in enumerate(ws):
             a = t + secs * i / len(ws)
             words.append({"word": w, "start": a, "end": a + secs / len(ws) * 0.9})
         t += secs
-    goli = {"src": "assets/goli3d/full/talk/happy.png", "x": 300, "y": 1230, "h": 690}
-    props = sc.build(rows, lines, words, layout="short", goli=goli)
-    (out / "pages.json").write_text(json.dumps(log, indent=1))
-    browser = sys.argv[2] if len(sys.argv) > 2 else None
-    frames = [int((l["start"] + (l["end"] - l["start"]) * 0.6) * sc.FPS) for l in lines]
+    props = sc.build(rows, lines, words, layout="long")
+    (out / "layout.json").write_text(json.dumps(layout, indent=1))
+    frames = [int(l["start"] * sc.FPS) + o for l in lines for o in (20, 50, 100)]
     sc.render(props, out / "trial.mp4", browser=browser, stills=frames)
     sc.render(props, out / "trial.mp4", browser=browser)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else None)

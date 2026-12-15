@@ -128,6 +128,13 @@ def build(rows: list[dict[str, Any]], lines: list[dict[str, Any]], words: list[d
             shots.append({"kind": "page", "from": start, "dur": dur, "src": _asset(src["file"], public),
                           "pageW": int(src.get("width") or 1440), "pageH": int(src.get("full_height") or 2400),
                           "keys": page_keys(src, dur, view, row.get("focus", "")), "label": row.get("label")})
+        elif kind == "crashzoom":
+            data = row.get("data")
+            if not data:
+                kind = "title"
+                shots.append({"kind": "title", "from": start, "dur": dur, "words": words_of(row.get("fallback") or row.get("eyebrow") or "")})
+            else:
+                shots.append({"kind": "crashzoom", "from": start, "dur": dur, "data": data})
         elif kind == "title":
             shots.append({"kind": "title", "from": start, "dur": dur, "words": words_of(row["words"]),
                           "sub": row.get("sub"), "subDigits": row.get("digits")})
@@ -176,3 +183,43 @@ def render(props: dict[str, Any], out: Path, *, browser: str | None = None, stil
     subprocess.run(["npx", "remotion", "render", "src/index.ts", "explainer", str(out), f"--props={pfile}",
                     "--log=error", *extra], cwd=REMOTION, check=True)
     return out
+
+
+# ---- ShotCraft's own route (owner 2026-12-15: "go back to the repos and get the solution") ------------------------
+# Pages are captured with ShotCraft's capture-template (remotion/scripts/capture_pages.mjs: 1920x1080 @2x, fonts ready
+# + 600 ms settle, layout.json boxes and element cutouts by semantic selector). A storyboard row names the page and the
+# element (a CSS selector, the way the template's CONFIG does); the shot is the recipe card's own demo with that data.
+
+def capture_job(rows: list[dict[str, Any]], out_dir: Path) -> dict[str, Any]:
+    """The capture-template CONFIG for every page a storyboard row shows."""
+    pages = {}
+    for row in rows:
+        if row.get("kind") != "crashzoom":
+            continue
+        pg = pages.setdefault(row["page"], {"name": row["page"], "path": row["url"], "boxes": [], "cutouts": []})
+        pg["cutouts"].append({"name": f"{row['page']}-focus", "selector": row["selector"]})
+    return {"OUT_DIR": str(out_dir), "LAYOUT_JSON": str(out_dir / "layout.json"), "PAGES": list(pages.values())}
+
+
+def capture(rows: list[dict[str, Any]], out_dir: Path) -> dict[str, Any]:
+    out_dir = Path(out_dir).resolve(); out_dir.mkdir(parents=True, exist_ok=True)
+    job = out_dir / "capture-job.json"
+    job.write_text(json.dumps(capture_job(rows, out_dir), indent=1))
+    import os
+    subprocess.run(["node", "scripts/capture_pages.mjs"], cwd=REMOTION, check=True,
+                   env={**os.environ, "CAPTURE_JOB": str(job)})
+    return json.loads((out_dir / "layout.json").read_text())
+
+
+def crashzoom_shot(row: dict[str, Any], layout: dict[str, Any], out_dir: Path, public: Path | None) -> dict[str, Any] | None:
+    """A storyboard row + its page's layout.json -> the crash-zoom-punch demo's data. None when the element was not
+    found (the template logs a cutout miss); the row then takes another block."""
+    page = layout.get(row["page"]) or {}
+    cut = next((c for c in page.get("cutouts") or [] if c["file"].startswith(f"{row['page']}-focus")), None)
+    if not cut:
+        return None
+    return {"src": _asset(str(Path(out_dir) / f"{row['page']}-full.png"), public), "pageH": int(page["pageH"]),
+            "card": {k: cut[k] for k in ("x", "y", "w", "h")}, "hires": _asset(str(Path(out_dir) / cut["file"]), public),
+            "url": re.sub(r"^https?://(www\.)?", "", row["url"]).rstrip("/"),
+            "eyebrow": row.get("eyebrow", ""), "big": row.get("big", ""), "line1": row.get("line1", ""),
+            "line2": row.get("line2", "")}

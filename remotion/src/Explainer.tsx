@@ -1,6 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame, Easing } from 'remotion';
 import { PageCam, type CamKey } from './shotcraft/PageCam';
+import { crashZoomFor, type CrashZoomData } from './shotcraft/demos/CrashZoomReal';
 import { PaperTitleCard } from './shotcraft/PaperTitleCard';
 import { DigitRoll } from './shotcraft/DigitRoll';
 import { FlashCut } from './shotcraft/FlashCut';
@@ -14,7 +15,8 @@ export type Shot =
   | { kind: 'page'; from: number; dur: number; src: string; pageW: number; pageH: number; keys: CamKey[]; label?: string }
   | { kind: 'title'; from: number; dur: number; words: { text: string; accent?: boolean }[]; sub?: string; subDigits?: string }
   | { kind: 'number'; from: number; dur: number; value: string; label: string }
-  | { kind: 'image'; from: number; dur: number; src: string; label?: string };
+  | { kind: 'image'; from: number; dur: number; src: string; label?: string }
+  | { kind: 'crashzoom'; from: number; dur: number; data: CrashZoomData };
 
 export type ExplainerProps = {
   theme: string;
@@ -54,8 +56,21 @@ const NumberShot: React.FC<{ value: string; label: string }> = ({ value, label }
   </AbsoluteFill>;
 };
 
+// ShotCraft's crash-zoom-punch demo, played as made (1920x1080 stage, scaled to the frame's width).
+const zoomCache = new Map<string, React.FC>();
+const CrashZoomShot: React.FC<{ data: CrashZoomData; w: number; h: number }> = ({ data, w, h }) => {
+  const key = JSON.stringify(data);
+  if (!zoomCache.has(key)) zoomCache.set(key, crashZoomFor(data));
+  const Comp = zoomCache.get(key)!;
+  const k = w / 1920;
+  return <AbsoluteFill style={{ background: '#0e0603' }}>
+    <div style={{ position: 'absolute', left: 0, top: (h - 1080 * k) / 2, width: 1920, height: 1080, transform: `scale(${k})`, transformOrigin: '0 0' }}><Comp /></div>
+  </AbsoluteFill>;
+};
+
 const ShotView: React.FC<{ shot: Shot; w: number; h: number }> = ({ shot, w, h }) => {
   const theme = useVisualTheme();
+  if (shot.kind === 'crashzoom') return <CrashZoomShot data={shot.data} w={w} h={h} />;
   if (shot.kind === 'page') return <>
     <PageCam src={shot.src} pageW={shot.pageW} pageH={shot.pageH} keys={shot.keys} vw={w} vh={h} bg={theme.page} />
     {shot.label ? <Label text={shot.label} /> : null}

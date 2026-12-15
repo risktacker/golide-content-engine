@@ -20,7 +20,7 @@ jobs:
       - name: Stills and the cut to a branch (artifacts are not reachable from the review sandbox)
         if: always()
         run: |
-          mkdir -p /tmp/s && cp out/explainer-trial/*.png out/explainer-trial/trial.mp4 out/explainer-trial/pages.json /tmp/s/ 2>/dev/null || true
+          mkdir -p /tmp/s && cp out/explainer-trial/*.png out/explainer-trial/trial.mp4 out/explainer-trial/layout.json /tmp/s/ 2>/dev/null || true
           cd /tmp/s && git init -q -b explainer-trial-stills && git add -A
           git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "TRIAL: explainer with the repos (stills)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" explainer-trial-stills
