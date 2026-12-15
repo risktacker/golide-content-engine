@@ -190,15 +190,41 @@ def render(props: dict[str, Any], out: Path, *, browser: str | None = None, stil
 # + 600 ms settle, layout.json boxes and element cutouts by semantic selector). A storyboard row names the page and the
 # element (a CSS selector, the way the template's CONFIG does); the shot is the recipe card's own demo with that data.
 
+# Elements a page shot can land on; the template records their boxes (boxes, all: true) into layout.json.
+CANDIDATES = ("main article, main section, article, section, aside, [class*='card'], [class*='Card'], "
+              "[class*='Box'], [class*='sidebar'] > *, main img, article img, figure, pre, table, form, h1")
+WIN = (220, 0, 1480, 1060)       # crash-zoom-punch's window on the page (page px): the target must sit inside it
+REST = 2.34                      # the demo's resting zoom; its card says the target fills 60-75% of the frame there
+
+
 def capture_job(rows: list[dict[str, Any]], out_dir: Path) -> dict[str, Any]:
     """The capture-template CONFIG for every page a storyboard row shows."""
     pages = {}
     for row in rows:
         if row.get("kind") != "crashzoom":
             continue
-        pg = pages.setdefault(row["page"], {"name": row["page"], "path": row["url"], "boxes": [], "cutouts": []})
-        pg["cutouts"].append({"name": f"{row['page']}-focus", "selector": row["selector"]})
+        pg = pages.setdefault(row["page"], {"name": row["page"], "path": row["url"], "waitMs": int(row.get("wait_ms", 2500)),
+                                            "boxes": [{"key": "candidates", "selector": CANDIDATES, "all": True, "max": 400}],
+                                            "cutouts": []})
+        if row.get("selector"):
+            pg["cutouts"].append({"name": f"{row['page']}-focus", "selector": row["selector"]})
     return {"OUT_DIR": str(out_dir), "LAYOUT_JSON": str(out_dir / "layout.json"), "PAGES": list(pages.values())}
+
+
+def pick_target(boxes: list[dict[str, float]]) -> dict[str, float] | None:
+    """The demo card's own rule: the target lies in the window and fills 60-75% of the frame at the resting zoom."""
+    x0, y0, w0, h0 = WIN
+    fits = []
+    for b in boxes or []:
+        if not b or b["w"] < 80 or b["h"] < 60:
+            continue
+        if b["x"] < x0 or b["x"] + b["w"] > x0 + w0 or b["y"] < y0 + 60 or b["y"] + b["h"] > y0 + h0 - 40:
+            continue
+        fill = max(b["w"] * REST / 1920, b["h"] * REST / 1080)
+        if not 0.4 <= fill <= 0.95:              # too small reads as empty, past the frame it is cropped
+            continue
+        fits.append((abs(fill - 0.675), b))
+    return min(fits, key=lambda t: t[0])[1] if fits else None
 
 
 def capture(rows: list[dict[str, Any]], out_dir: Path) -> dict[str, Any]:
@@ -212,14 +238,23 @@ def capture(rows: list[dict[str, Any]], out_dir: Path) -> dict[str, Any]:
 
 
 def crashzoom_shot(row: dict[str, Any], layout: dict[str, Any], out_dir: Path, public: Path | None) -> dict[str, Any] | None:
-    """A storyboard row + its page's layout.json -> the crash-zoom-punch demo's data. None when the element was not
-    found (the template logs a cutout miss); the row then takes another block."""
+    """A storyboard row + its page's layout.json -> the crash-zoom-punch demo's data. The named element (selector) is
+    used when it fits the demo's window; else the candidate the card's rule picks. None when nothing fits: the row
+    then takes another block."""
     page = layout.get(row["page"]) or {}
     cut = next((c for c in page.get("cutouts") or [] if c["file"].startswith(f"{row['page']}-focus")), None)
-    if not cut:
+    box = pick_target([cut]) if cut else None
+    box = box or pick_target((page.get("boxes") or {}).get("candidates") or [])
+    if not box:
         return None
-    return {"src": _asset(str(Path(out_dir) / f"{row['page']}-full.png"), public), "pageH": int(page["pageH"]),
-            "card": {k: cut[k] for k in ("x", "y", "w", "h")}, "hires": _asset(str(Path(out_dir) / cut["file"]), public),
+    full = Path(out_dir) / f"{row['page']}-full.png"
+    hires = Path(out_dir) / f"{row['page']}-target.png"
+    from PIL import Image
+    with Image.open(full) as im:                   # the element's pixels from the 2x page (as its cutout would be)
+        k = im.width / 1920
+        im.crop(tuple(int(round(v * k)) for v in (box["x"], box["y"], box["x"] + box["w"], box["y"] + box["h"]))).save(hires)
+    return {"src": _asset(str(full), public), "pageH": int(page["pageH"]),
+            "card": {k: box[k] for k in ("x", "y", "w", "h")}, "hires": _asset(str(hires), public),
             "url": re.sub(r"^https?://(www\.)?", "", row["url"]).rstrip("/"),
             "eyebrow": row.get("eyebrow", ""), "big": row.get("big", ""), "line1": row.get("line1", ""),
             "line2": row.get("line2", "")}

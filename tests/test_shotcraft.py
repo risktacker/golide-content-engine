@@ -24,3 +24,11 @@ def test_build_cuts_on_the_lines(tmp_path):
     rows = [{"kind": "title", "words": "A *b*"}, {"kind": "number", "value": "7", "label": "repos"}]
     p = sc.build(rows, lines, [{"word": "A", "start": 0, "end": 1}], public=tmp_path)
     assert [s["from"] for s in p["shots"]] == [0, 60] and p["shots"][1]["value"] == "7"
+
+
+def test_target_follows_the_demo_card_rule():
+    small = {"x": 700, "y": 300, "w": 96, "h": 96}
+    below = {"x": 400, "y": 1400, "w": 700, "h": 300}
+    good = {"x": 600, "y": 200, "w": 560, "h": 300}
+    assert sc.pick_target([small, below, good]) == good
+    assert sc.pick_target([small, below]) is None

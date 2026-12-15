@@ -13,10 +13,10 @@ from golide_engine.edit import shotcraft as sc  # noqa: E402
 ROWS = [
     ({"kind": "title", "words": "I gave Claude *7* repos", "sub": "and asked for a video"}, 3.2),
     ({"kind": "crashzoom", "page": "remotion", "url": "https://github.com/remotion-dev/remotion",
-      "selector": ".Layout-sidebar .BorderGrid-cell", "eyebrow": "Repo 1 · Remotion", "big": "React",
+      "eyebrow": "Repo 1 · Remotion", "big": "React",
       "line1": "videos written as code", "line2": "rendered frame by frame"}, 4.6),
     ({"kind": "crashzoom", "page": "shotcraft", "url": "https://github.com/Vincentwei1021/video-shotcraft",
-      "selector": "article.markdown-body img", "eyebrow": "Repo 2 · Video ShotCraft", "big": "125",
+      "eyebrow": "Repo 2 · Video ShotCraft", "big": "125",
       "line1": "ready-made shots", "line2": "real pages, beat sync, sound"}, 4.6),
     ({"kind": "title", "words": "Every tool it names, shown *for real*"}, 3.2),
     ({"kind": "crashzoom", "page": "golide", "url": "https://golidee.com/ai-tools", "selector": "main article",
