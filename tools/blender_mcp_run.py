@@ -35,6 +35,25 @@ def load_addon(path: Path, settings: dict):
     return mod
 
 
+def resolve(value, log: list[dict]):
+    """A param may point at an earlier answer: "$2.result.assets.@first" = step 2's answer, its result's assets, the
+    first key (@first) or item; lets a search feed the download in one job."""
+    if isinstance(value, str) and value.startswith("$") and "." in value:
+        head, *path = value[1:].split(".")
+        cur = log[int(head)]["answer"]
+        for key in path:
+            if key == "@first":
+                cur = next(iter(cur)) if isinstance(cur, dict) else cur[0]
+            elif isinstance(cur, list):
+                cur = cur[int(key)]
+            else:
+                cur = cur[key]
+        return cur
+    if isinstance(value, dict):
+        return {k: resolve(v, log) for k, v in value.items()}
+    return value
+
+
 def render(spec: dict) -> str:
     import bpy
     scene = bpy.context.scene
@@ -47,6 +66,14 @@ def render(spec: dict) -> str:
     scene.render.film_transparent = bool(spec.get("transparent", False))
     out = Path(spec.get("out", "out/shot.png")).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
+    if spec.get("denoise", True) and scene.render.engine == "CYCLES":
+        scene.cycles.use_denoising = True
+    if spec.get("animation"):          # frames to out (a folder): out/0001.png ...
+        out.mkdir(parents=True, exist_ok=True)
+        scene.render.filepath = str(out) + "/"
+        scene.render.image_settings.file_format = "PNG"
+        bpy.ops.render.render(animation=True)
+        return str(out)
     scene.render.filepath = str(out)
     bpy.ops.render.render(write_still=True)
     return str(out)
@@ -57,7 +84,7 @@ def run(job: dict, addon: Path) -> list[dict]:
     server = mod.BlenderMCPServer()
     log = []
     for i, cmd in enumerate(job.get("commands", [])):
-        answer = server.execute_command({"type": cmd["type"], "params": cmd.get("params", {})})
+        answer = server.execute_command({"type": cmd["type"], "params": resolve(cmd.get("params", {}), log)})
         log.append({"step": i, "type": cmd["type"], "answer": answer})
         if answer.get("status") != "success" and not cmd.get("optional"):
             raise SystemExit(f"step {i} ({cmd['type']}) failed: {json.dumps(answer)[:500]}")

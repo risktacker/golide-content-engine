@@ -475,6 +475,19 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
         except Exception as error:  # noqa: BLE001 - the page cards stay as they were
             print(f"::warning title=ShotCraft pages::{str(error)[:300]}")
 
+    # owner 2026-12-15 ("finish everything"): numbers with Manim, named things with Blender (MCP for Blender, Poly
+    # Haven), in Lemo Opuscar's dark-keynote look (edit/repo_scenes.py); a scene that cannot be made keeps its block
+    if (cfg_now.get("repo_scenes") or {}).get("enabled", False):
+        def repo_scenes_stage():
+            from . import repo_scenes
+            made = repo_scenes.apply_to_edit(edit, folder, fmt, int((cfg_now.get("repo_scenes") or {}).get("most3d", 4)))
+            editor.save(edit, folder / "edit-list.json")
+            print(json.dumps({"status": "repo_scenes", **made}))
+        try:
+            production.runner.run(production_id, "repo-scenes-v1", repo_scenes_stage, attempts=1)
+        except Exception as error:  # noqa: BLE001 - the engine's own blocks stay
+            print(f"::warning title=Repo scenes::{str(error)[:300]}")
+
     production.runner.run(production_id, "render-edit-v1", render_stage, attempts=1)
 
     def doctor_stage():

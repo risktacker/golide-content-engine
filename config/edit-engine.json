@@ -46,5 +46,10 @@
   "shotcraft": {
     "enabled": true,
     "_note": "owner 2026-12-15: real pages as ShotCraft's crash-zoom-punch (edit/shotcraft.py)"
+  },
+  "repo_scenes": {
+    "enabled": true,
+    "most3d": 4,
+    "_note": "owner 2026-12-15: numbers in Manim, things in Blender (MCP, Poly Haven), Lemo dark-keynote look"
   }
 }

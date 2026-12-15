@@ -27,10 +27,15 @@ ROWS = [
 def main(out: Path, browser: str | None) -> None:
     out = out.resolve(); out.mkdir(parents=True, exist_ok=True)
     rows = [r for r, _ in ROWS]
-    layout = sc.capture(rows, out / "pages")
+    # production's route: the capture-template twice (card-rule pick, then its own element cutout)
+    found = sc.capture_targets({r["page"]: r["url"] for r in rows if r["kind"] == "crashzoom"}, out / "pages")
+    layout = found
     for row in rows:
-        if row["kind"] == "crashzoom":
-            row["data"] = sc.crashzoom_shot(row, layout, out / "pages", None)
+        if row["kind"] == "crashzoom" and row["page"] in found:
+            p = found[row["page"]]
+            row["data"] = {"src": sc._asset(p["full"], None), "pageH": p["pageH"], "card": p["card"],
+                           "hires": sc._asset(p["hires"], None), "url": row["url"].split("//")[-1],
+                           "eyebrow": row["eyebrow"], "big": row["big"], "line1": row["line1"], "line2": row["line2"]}
     t, lines, words = 0.0, [], []
     for row, secs in ROWS:
         lines.append({"start": t, "end": t + secs})
@@ -42,7 +47,7 @@ def main(out: Path, browser: str | None) -> None:
         t += secs
     props = sc.build(rows, lines, words, layout="long")
     (out / "layout.json").write_text(json.dumps(layout, indent=1))
-    frames = [int(l["start"] * sc.FPS) + o for l in lines for o in (20, 50, 100)]
+    frames = [int(l["start"] * sc.FPS) + o for l in lines for o in (100,)]
     sc.render(props, out / "trial.mp4", browser=browser, stills=frames)
     sc.render(props, out / "trial.mp4", browser=browser)
 

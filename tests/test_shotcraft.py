@@ -58,3 +58,19 @@ def test_pages_become_the_crash_zoom_clip(tmp_path, monkeypatch):
     monkeypatch.setattr(sc, "_asset", lambda p, public: p)
     assert sc.apply_to_edit(edit, tmp_path) == 1
     assert edit["scenes"][0]["type"] == "recipe_clip" and edit["scenes"][1]["type"] == "photo"
+
+
+def test_numbers_and_things_become_repo_clips(tmp_path, monkeypatch):
+    from golide_engine.edit import repo_scenes as rs
+    edit = {"scenes": [{"type": "stat_counter", "start": 0, "duration": 3, "data": {"value": 125, "label": "shots"}},
+                       {"type": "object3d", "start": 3, "duration": 3, "data": {"object": "chair"}},
+                       {"type": "object3d", "start": 6, "duration": 3, "data": {"object": "custom"}}]}
+    monkeypatch.setattr(rs, "manim_number", lambda d, dur, fmt, out: tmp_path / "n.mp4")
+    def nothing(name, dur, fmt, out):
+        raise RuntimeError("no model")
+    monkeypatch.setattr(rs, "blender_thing", nothing)
+    made = rs.apply_to_edit(edit, tmp_path, "long")
+    assert made == {"manim": 1, "blender": 0}
+    assert [s["type"] for s in edit["scenes"]] == ["recipe_clip", "object3d", "object3d"]
+    job = rs.blender_job("office chair", 2.0, "short", tmp_path)
+    assert job["commands"][1]["params"]["query"] == "office chair" and job["render"]["width"] == 720
