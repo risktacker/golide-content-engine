@@ -211,6 +211,11 @@ def capture_job(rows: list[dict[str, Any]], out_dir: Path) -> dict[str, Any]:
     return {"OUT_DIR": str(out_dir), "LAYOUT_JSON": str(out_dir / "layout.json"), "PAGES": list(pages.values())}
 
 
+def pick_index(boxes: list[dict[str, float]]) -> int | None:
+    best = pick_target(boxes)
+    return None if best is None else next(i for i, b in enumerate(boxes) if b is best)
+
+
 def pick_target(boxes: list[dict[str, float]]) -> dict[str, float] | None:
     """The demo card's own rule: the target lies in the window and fills 60-75% of the frame at the resting zoom."""
     x0, y0, w0, h0 = WIN
@@ -258,3 +263,103 @@ def crashzoom_shot(row: dict[str, Any], layout: dict[str, Any], out_dir: Path, p
             "url": re.sub(r"^https?://(www\.)?", "", row["url"]).rstrip("/"),
             "eyebrow": row.get("eyebrow", ""), "big": row.get("big", ""), "line1": row.get("line1", ""),
             "line2": row.get("line2", "")}
+
+
+# ---- production: every real-page scene of the edit engine is played by the crash-zoom demo (owner 2026-12-15) -------
+
+def _run_capture(job: dict[str, Any], out_dir: Path) -> dict[str, Any]:
+    import os
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"capture-job-{len(list(out_dir.glob('capture-job-*.json')))}.json"
+    path.write_text(json.dumps(job, indent=1))
+    subprocess.run(["node", "scripts/capture_pages.mjs"], cwd=REMOTION, check=True, timeout=900,
+                   env={**os.environ, "CAPTURE_JOB": str(path)})
+    return json.loads(Path(job["LAYOUT_JSON"]).read_text())
+
+
+def capture_targets(urls: dict[str, str], out_dir: Path) -> dict[str, dict[str, Any]]:
+    """The template twice, CONFIG only: pass 1 records the candidate boxes, the card's rule picks one; pass 2 takes that
+    element's own cutout (the template's 2x element screenshot) and the full page again, in one coordinate system."""
+    out_dir = Path(out_dir).resolve()
+    base = {"OUT_DIR": str(out_dir), "LAYOUT_JSON": str(out_dir / "layout-1.json")}
+    one = _run_capture(dict(base, PAGES=[{"name": n, "path": u, "waitMs": 2500,
+                                          "boxes": [{"key": "candidates", "selector": CANDIDATES, "all": True, "max": 400}],
+                                          "cutouts": []} for n, u in urls.items()]), out_dir)
+    picks = {n: pick_index(((one.get(n) or {}).get("boxes") or {}).get("candidates") or []) for n in urls}
+    pages = [{"name": n, "path": urls[n], "waitMs": 2500, "boxes": [],
+              "cutouts": [{"name": f"{n}-focus", "selector": CANDIDATES, "all": True, "max": i + 1}]}
+             for n, i in picks.items() if i is not None]
+    two = _run_capture(dict(base, LAYOUT_JSON=str(out_dir / "layout-2.json"), PAGES=pages), out_dir) if pages else {}
+    found = {}
+    for n, i in picks.items():
+        if i is None:
+            continue
+        page = two.get(n) or {}
+        cut = next((c for c in page.get("cutouts") or [] if c["file"] == f"{n}-focus{i + 1}.png"), None)
+        if cut and pick_target([cut]):
+            found[n] = {"full": str(out_dir / f"{n}-full.png"), "pageH": int(page["pageH"]),
+                        "card": {k: cut[k] for k in ("x", "y", "w", "h")}, "hires": str(out_dir / cut["file"]),
+                        "url": urls[n]}
+    return found
+
+
+def readout(callout: str, sub: str, url: str) -> dict[str, str]:
+    """The demo's right column: eyebrow (the site), the big number when the line has one, then the callout."""
+    import urllib.parse
+    host = urllib.parse.urlparse(url).netloc.replace("www.", "")
+    num = re.search(r"[$€£]?\d[\d.,]*\s?(%|x|k|K|M|B)?", callout or "")
+    big = num.group(0).strip() if num and len(num.group(0)) <= 6 else ""
+    rest = (callout or "").replace(num.group(0), "").strip(" -:·") if big else (callout or "")
+    return {"eyebrow": host, "big": big, "line1": rest[:40], "line2": (sub or "")[:48]}
+
+
+def render_clips(jobs: list[dict[str, Any]], out_dir: Path, browser: str | None = None) -> None:
+    """One Remotion bundle, then each clip: the CrashZoom composition with its data and length."""
+    out_dir = Path(out_dir).resolve(); out_dir.mkdir(parents=True, exist_ok=True)
+    build = REMOTION / "build"
+    extra = [f"--browser-executable={browser}"] if browser else []
+    subprocess.run(["npx", "remotion", "bundle", "src/index.ts", f"--out-dir={build}", "--log=error"], cwd=REMOTION, check=True)
+    for job in jobs:
+        props = out_dir / f"{job['name']}.props.json"
+        props.write_text(json.dumps({"data": job["data"], "frames": job["frames"]}))
+        subprocess.run(["npx", "remotion", "render", str(build), "crashzoom", job["video"], f"--props={props}",
+                        "--log=error", "--muted", *extra], cwd=REMOTION, check=True, timeout=1200)
+
+
+def apply_to_edit(edit: dict[str, Any], folder: Path, browser: str | None = None) -> int:
+    """Every browser_shot scene with a real page becomes the crash-zoom-punch clip of that page, shown where the page
+    card was (the same dark frame recipe clips use; Goli, captions, sound and the doctor unchanged). A page whose
+    target cannot be found by the card's rule keeps its scene as it was."""
+    shots = [s for s in edit["scenes"] if s["type"] == "browser_shot" and str(s["data"].get("url", "")).startswith("http")
+             and float(s["duration"]) >= 1.5]
+    if not shots:
+        return 0
+    work = Path(folder) / "shotcraft"
+    urls, names = {}, {}
+    for s in shots:
+        u = s["data"]["url"]
+        names.setdefault(u, f"p{len(names) + 1}")
+        urls[names[u]] = u
+    found = capture_targets(urls, work / "pages")
+    public = REMOTION / "public" / "shotcraft"
+    jobs = []
+    for k, s in enumerate(shots):
+        page = found.get(names[s["data"]["url"]])
+        if not page:
+            continue
+        spot = next((h for h in s["data"].get("highlights") or [] if h.get("label")), {})
+        data = {"src": _asset(page["full"], public), "pageH": page["pageH"], "card": page["card"],
+                "hires": _asset(page["hires"], public),
+                "url": re.sub(r"^https?://(www\.)?", "", page["url"]).rstrip("/")[:48],
+                **readout(str(spot.get("label") or ""), str(spot.get("sub") or ""), page["url"])}
+        jobs.append({"name": f"shot{k}", "scene": s, "data": data, "frames": max(30, int(round(float(s["duration"]) * FPS))),
+                     "video": str((work / f"shot{k}.mp4").resolve())})
+    if not jobs:
+        return 0
+    render_clips(jobs, work, browser)
+    for j in jobs:
+        if Path(j["video"]).exists():
+            j["scene"]["type"] = "recipe_clip"
+            j["scene"]["data"] = {"video": j["video"], "size": [1920, 1080], "events": [], "shotcraft": "crash-zoom-punch",
+                                  "url": j["scene"]["data"].get("url")}
+    return sum(1 for j in jobs if Path(j["video"]).exists())

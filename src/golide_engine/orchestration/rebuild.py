@@ -30,7 +30,7 @@ from ..storage.database import Database
 REDO_ALWAYS = ("render-vector-v1", "qa", "release")
 # owner 2026-11-25 ("we already have the storyboard, re-render it"): an edit-engine video keeps its paid edit plan
 # (edit-plan-raw-v2.json) and is cut again with today's code: render, doctor, mix, check and package only
-REDO_EDIT = ("render-edit-v1", "doctor-v1", "mix-edit-v3", "qa", "release")
+REDO_EDIT = ("shotcraft-pages-v1", "render-edit-v1", "doctor-v1", "mix-edit-v3", "qa", "release")
 REDO_ART = ("visual-plan-v1", "illustrations-v1")
 REDO_VOICE = ("owner-voice", "captions-authoritative-v3")
 PREVIEW_HOURS = 48

@@ -122,6 +122,9 @@ jobs:
               && unzip -qo "$R/r.zip" -d "$R" && rm "$R/r.zip" || echo "::warning title=Rhubarb::download failed, mouth follows loudness"
           fi
           npx -y hyperframes@0.9.32 --version || true
+      - name: Video repos (Remotion, ShotCraft capture) for real pages   # owner 2026-12-15
+        uses: ./.github/actions/video-repos-setup
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0   # Chrome's sandbox (capture-template)
       - name: Rebuild (${{ inputs.step }})
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

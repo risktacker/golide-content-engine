@@ -460,6 +460,21 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
                           "live_studio": edit["live_studio"]}))
         render(edit, folder, narration, video_path, outfit, track)
 
+    # owner 2026-12-15: real pages are played the repos' way: ShotCraft's capture-template + its crash-zoom-punch
+    # demo (edit/shotcraft.py), in place of the page card; Goli, voice, captions, the ReachMora mix and the doctor stay
+    cfg_now = json.loads((ROOT / "config" / "edit-engine.json").read_text(encoding="utf-8"))
+    if (cfg_now.get("shotcraft") or {}).get("enabled", False):
+        def shotcraft_stage():
+            from . import shotcraft
+            from .render import _browser
+            made = shotcraft.apply_to_edit(edit, folder, _browser())
+            editor.save(edit, folder / "edit-list.json")
+            print(json.dumps({"status": "shotcraft", "pages": made}))
+        try:
+            production.runner.run(production_id, "shotcraft-pages-v1", shotcraft_stage, attempts=1)
+        except Exception as error:  # noqa: BLE001 - the page cards stay as they were
+            print(f"::warning title=ShotCraft pages::{str(error)[:300]}")
+
     production.runner.run(production_id, "render-edit-v1", render_stage, attempts=1)
 
     def doctor_stage():

@@ -186,6 +186,11 @@ jobs:
               && unzip -qo "$R/r.zip" -d "$R" && rm "$R/r.zip" || echo "::warning title=Rhubarb::download failed, mouth follows loudness"
           fi
           npx -y hyperframes@0.9.32 --version || true
+      - name: Video repos (Remotion, ShotCraft capture) for real pages   # owner 2026-12-15
+        if: steps.automation.outputs.enabled == 'true'
+        uses: ./.github/actions/video-repos-setup
+      - if: steps.automation.outputs.enabled == 'true'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0   # Chrome's sandbox (capture-template)
       - name: Keep built 3D objects between runs (an object is paid for once)
         if: steps.automation.outputs.enabled == 'true'
         uses: actions/cache@v4

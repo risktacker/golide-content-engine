@@ -42,5 +42,9 @@
   "goclip": {
     "hook_text": true,
     "_note": "owner 2026-12-10 (approved the stills): hook headline on top of each GoClip clip (white boxes, Poppins SemiBold, written from the clip's own words, checked against them)"
+  },
+  "shotcraft": {
+    "enabled": true,
+    "_note": "owner 2026-12-15: real pages as ShotCraft's crash-zoom-punch (edit/shotcraft.py)"
   }
 }

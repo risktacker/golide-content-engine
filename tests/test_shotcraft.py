@@ -1,3 +1,4 @@
+from pathlib import Path
 from golide_engine.edit import shotcraft as sc
 
 
@@ -32,3 +33,28 @@ def test_target_follows_the_demo_card_rule():
     good = {"x": 600, "y": 200, "w": 560, "h": 300}
     assert sc.pick_target([small, below, good]) == good
     assert sc.pick_target([small, below]) is None
+
+
+def test_readout_puts_a_short_number_big():
+    r = sc.readout("79.6k stars", "on GitHub", "https://github.com/remotion-dev/remotion")
+    assert r["eyebrow"] == "github.com" and r["big"] == "79.6k" and r["line1"] == "stars"
+    assert sc.readout("Make videos with code", "", "https://x.dev")["big"] == ""
+
+
+def test_pages_become_the_crash_zoom_clip(tmp_path, monkeypatch):
+    edit = {"scenes": [{"type": "browser_shot", "start": 0, "duration": 4.0,
+                        "data": {"url": "https://a.dev", "highlights": [{"label": "125 shots", "sub": "ready"}]}},
+                       {"type": "photo", "start": 4, "duration": 2, "data": {}}]}
+    full = tmp_path / "p1-full.png"; full.write_bytes(b"x")
+    hires = tmp_path / "p1-focus3.png"; hires.write_bytes(b"x")
+    monkeypatch.setattr(sc, "capture_targets", lambda urls, out: {"p1": {
+        "full": str(full), "pageH": 3000, "card": {"x": 600, "y": 200, "w": 560, "h": 300}, "hires": str(hires),
+        "url": "https://a.dev"}})
+    def fake_render(jobs, out, browser=None):
+        for j in jobs:
+            Path(j["video"]).parent.mkdir(parents=True, exist_ok=True); open(j["video"], "wb").write(b"v")
+            assert j["data"]["big"] == "125" and j["frames"] == 120
+    monkeypatch.setattr(sc, "render_clips", fake_render)
+    monkeypatch.setattr(sc, "_asset", lambda p, public: p)
+    assert sc.apply_to_edit(edit, tmp_path) == 1
+    assert edit["scenes"][0]["type"] == "recipe_clip" and edit["scenes"][1]["type"] == "photo"
