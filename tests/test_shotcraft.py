@@ -65,7 +65,7 @@ def test_numbers_and_things_become_repo_clips(tmp_path, monkeypatch):
     edit = {"scenes": [{"type": "stat_counter", "start": 0, "duration": 3, "data": {"value": 125, "label": "shots"}},
                        {"type": "object3d", "start": 3, "duration": 3, "data": {"object": "chair"}},
                        {"type": "object3d", "start": 6, "duration": 3, "data": {"object": "custom"}}]}
-    monkeypatch.setattr(rs, "manim_number", lambda d, dur, fmt, out: tmp_path / "n.mp4")
+    monkeypatch.setattr(rs, "manim_number", lambda d, dur, fmt, out, scheme=None: tmp_path / "n.mp4")
     def nothing(name, dur, fmt, out):
         raise RuntimeError("no model")
     monkeypatch.setattr(rs, "blender_thing", nothing)

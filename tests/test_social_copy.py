@@ -129,7 +129,7 @@ class LongVideoRouteTests(unittest.TestCase):
         by = {v["platform"]: v for v in payload["variants"]}
         self.assertEqual(set(by), {"youtube", "instagram", "facebook", "linkedin"})
         self.assertLessEqual(len(by["instagram"]["body"]), 2200)
-        self.assertEqual(by["facebook"]["title"], "T")  # titled = normal video, not a Reel
+        self.assertTrue(by["facebook"]["title"].startswith("T") and "#" in by["facebook"]["title"])  # titled = normal video; hashtags (owner 2026-12-15)
         self.assertEqual(by["youtube"]["parts"], ["youtube:YT"])
 
     def test_facebook_titled_video_uses_videos_endpoint(self):

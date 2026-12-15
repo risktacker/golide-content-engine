@@ -1034,9 +1034,15 @@ class Composer:
         fw = 1500 if self.fmt == "long" else 940
         fh = fw * vh / vw
         fx, fy = (self.w - fw) / 2, self.cy - fh / 2 - (20 if self.fmt == "long" else 0)
+        fr = data.get("frame")      # owner 2026-12-15: a clip in a light look sits in a frame of its own colours
+        if fr:
+            look = (f'background:{fr["bg"]};border:2px solid {fr["accent"]}55;'
+                    f'box-shadow:0 30px 80px {fr["shadow"]}55,0 0 0 1px rgba(255,255,255,.6) inset,0 0 50px {fr["accent"]}33')
+        else:
+            look = ('background:#050607;border:2px solid rgba(232,194,104,.55);'
+                    'box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 60px rgba(232,194,104,.18)')
         inner = (f'<div class="frame" id="{sid}-f" style="left:{fx:.0f}px;top:{fy:.0f}px;width:{fw}px;height:{fh:.0f}px;'
-                 f'background:#050607;border:2px solid rgba(232,194,104,.55);'
-                 f'box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 60px rgba(232,194,104,.18)"></div>')
+                 f'{look}"></div>')
         self.scene(sid, t0, dur, inner)
         self.entrance(sid, t0, how)
         # the same place on screen as the frame, after the scene's own zone scaling (Goli's quarter on the right)

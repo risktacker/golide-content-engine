@@ -64,9 +64,12 @@ export const velocity = (f: (frame: number) => number, frame: number) => f(frame
 
 // ───────────────────────── 字体 ─────────────────────────
 
+// GOLIDE (owner 2026-12-15): the render machines are Linux; Inter / Inter Display / JetBrains Mono are installed there
+// (video-repos-setup: fonts-inter, fonts-jetbrains-mono) and named first, so nothing falls back to Arial
 export const FONT = {
-  sans: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Inter, Arial, sans-serif',
-  mono: '"SF Mono", "JetBrains Mono", Menlo, monospace',
+  sans: 'Inter, "Inter Display", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif',
+  display: '"Inter Display", Inter, -apple-system, "SF Pro Display", Arial, sans-serif',
+  mono: '"JetBrains Mono", "SF Mono", Menlo, monospace',
 };
 
 // 按字号给字距（em）：大标题收紧、正文微收、小字放开；caps=true（全大写）整体放松一档

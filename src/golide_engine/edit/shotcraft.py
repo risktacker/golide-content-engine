@@ -265,6 +265,28 @@ def crashzoom_shot(row: dict[str, Any], layout: dict[str, Any], out_dir: Path, p
             "line2": row.get("line2", "")}
 
 
+# ---- the look (owner 2026-12-15, "approved both frames"): tech videos in sky blue (A sky-tinted, B neutral white,
+# alternating per video), story and news videos in paper (cream, ink, red). Colours are the looks' own tables
+# (remotion/src/shotcraft/demos/_fixtures/Look.tsx); Manim numbers and the clip frames take the same ones.
+SCHEMES = {
+    "sky": {"bg": "#e8f3fd", "bg2": "#d9ebf9", "ink": "#0b1a2b", "ink2": "#46607a", "accent": "#0ea5e9", "number": "#0284c7", "shadow": "#0b2a45"},
+    "skywhite": {"bg": "#eef2f8", "bg2": "#e3e9f2", "ink": "#0d1324", "ink2": "#4c566e", "accent": "#0ea5e9", "number": "#0284c7", "shadow": "#0c1a3a"},
+    "paper": {"bg": "#f0ebe1", "bg2": "#e7e0d3", "ink": "#17130f", "ink2": "#5e554b", "accent": "#e5432d", "number": "#c7361f", "shadow": "#2a1d10"},
+}
+STORY = re.compile(r"\b(story|stories|news|history|how .{0,30} (made|lost|built|became)|why .{0,20} (failed|quit|left)|"
+                   r"he|she|they|his|her|man|woman|founder|ceo|billionaire|lawsuit|died|arrested|scandal)\b", re.I)
+
+
+def pick_look(edit: dict[str, Any]) -> str:
+    """Story/news -> paper; otherwise sky or skywhite, alternating by the video's id (stable for re-cuts)."""
+    title = str(edit.get("title") or "")
+    if STORY.search(title) and not re.search(r"\b(ai|claude|gpt|code|tool|app|api|agent)\b", title, re.I):
+        return "paper"
+    import hashlib
+    key = str(edit.get("production_id") or title)
+    return "sky" if int(hashlib.sha1(key.encode()).hexdigest(), 16) % 2 == 0 else "skywhite"
+
+
 # ---- production: every real-page scene of the edit engine is played by the crash-zoom demo (owner 2026-12-15) -------
 
 def _run_capture(job: dict[str, Any], out_dir: Path) -> dict[str, Any]:
@@ -332,6 +354,7 @@ def apply_to_edit(edit: dict[str, Any], folder: Path, browser: str | None = None
     target cannot be found by the card's rule keeps its scene as it was."""
     shots = [s for s in edit["scenes"] if s["type"] == "browser_shot" and str(s["data"].get("url", "")).startswith("http")
              and float(s["duration"]) >= 1.5]
+    edit.setdefault("look_scheme", pick_look(edit))
     if not shots:
         return 0
     work = Path(folder) / "shotcraft"
@@ -351,7 +374,8 @@ def apply_to_edit(edit: dict[str, Any], folder: Path, browser: str | None = None
         data = {"src": _asset(page["full"], public), "pageH": page["pageH"], "card": page["card"],
                 "hires": _asset(page["hires"], public),
                 "url": re.sub(r"^https?://(www\.)?", "", page["url"]).rstrip("/")[:48],
-                **readout(str(spot.get("label") or ""), str(spot.get("sub") or ""), page["url"])}
+                **readout(str(spot.get("label") or ""), str(spot.get("sub") or ""), page["url"]),
+                "look": edit["look_scheme"], "flat": True}
         short = str(edit.get("format")) == "short"
         jobs.append({"name": f"shot{k}", "scene": s, "data": data, "frames": max(30, int(round(float(s["duration"]) * FPS))),
                      "video": str((work / f"shot{k}.mp4").resolve()),
@@ -363,6 +387,6 @@ def apply_to_edit(edit: dict[str, Any], folder: Path, browser: str | None = None
     for j in jobs:
         if Path(j["video"]).exists():
             j["scene"]["type"] = "recipe_clip"
-            j["scene"]["data"] = {"video": j["video"], "size": j["size"], "events": [], "shotcraft": "crash-zoom-punch",
+            j["scene"]["data"] = {"video": j["video"], "size": j["size"], "events": [], "frame": SCHEMES[edit["look_scheme"]], "shotcraft": "crash-zoom-punch",
                                   "url": j["scene"]["data"].get("url")}
     return sum(1 for j in jobs if Path(j["video"]).exists())

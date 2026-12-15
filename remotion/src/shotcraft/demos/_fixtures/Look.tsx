@@ -111,7 +111,7 @@ export const SERIF = '"Iowan Old Style", "Palatino Linotype", Palatino, "Songti 
 
 // 一行写出标题样式：字号 + 字重 + 按字号的字距 + 行高
 export const type = (size: number, weight = 650, opts: { caps?: boolean; serif?: boolean; mono?: boolean } = {}): React.CSSProperties => ({
-  fontFamily: opts.mono ? FONT.mono : opts.serif ? SERIF : FONT.sans,
+  fontFamily: opts.mono ? FONT.mono : opts.serif ? SERIF : size >= 120 ? FONT.display : FONT.sans,   // GOLIDE: big numbers in Inter Display
   fontSize: size,
   fontWeight: weight,
   letterSpacing: opts.mono ? '0em' : tracking(size, opts.caps),

@@ -143,6 +143,10 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
 - Music and sound stay ours (owner 2026-12-15: the mix we have is okay): the ReachMora mix, not ShotCraft's sound design.
 - The goal (owner 2026-12-15): "we show the people what they really want... they learn, they get the value." Real pages
   (ShotCraft crash-zoom), real runs, logos, photos and real numbers (Manim, Lemo dark-keynote look) carry every video.
+- Looks (owner 2026-12-15, approved from stills): tech videos in sky blue, A sky-tinted / B on neutral white, alternating
+  per video; story and news videos in paper (cream, ink, red) (`shotcraft.pick_look`, SCHEMES). Page shots, Manim
+  numbers and the clip frames all take the video's look; page cards stay flat (no lean-back). Fonts: Inter (text),
+  Inter Display (big numbers), JetBrains Mono (labels, code), installed on the render machines.
 - 3D is premium (owner 2026-12-15): only the approved website objects (golidee.com/free: 5 glass devices, 8 hero models,
   the metaphors), at most 2 a long video and 1 a Short, where it matters most (`editor._premium_3d`). Things built from
   boxes (parts3d), free CC0 models, file windows and Blender things are out of the code; the recipe 3D styles

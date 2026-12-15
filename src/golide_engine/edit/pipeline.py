@@ -431,6 +431,7 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
     edit["notes"] = board_notes + edit["notes"]
     (folder / "edit-plan-final.json").write_text(json.dumps(raw, indent=2) + "\n", encoding="utf-8")
     edit["title"] = str(spec.get("title", ""))
+    edit["production_id"] = production_id
     # music drops for these; a Short keeps one steady bed (owner 2026-11-13: the dips sounded like the music changing)
     edit["quiet"] = [] if fmt == "short" else editor.quiet_windows(str(plan.get("voice_script") or ""), lines)
     editor.save(edit, folder / "edit-list.json")

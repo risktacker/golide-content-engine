@@ -31,7 +31,7 @@ import numpy as np
 
 W, H = {w}, {h}
 config.pixel_width, config.pixel_height, config.frame_rate = W, H, 30
-config.background_color = "{stage}"
+config.background_color = "{bg}"
 config.frame_height = 8.0
 config.frame_width = 8.0 * W / H
 PX = config.frame_height / H          # scene units per pixel
@@ -41,29 +41,29 @@ class Number(Scene):
         fw, fh = config.frame_width, config.frame_height
         # stage: radial lift at the upper centre, then the hairline grid on a 48 px module
         for i, r in enumerate(np.linspace(fw * 0.62, fw * 0.12, 14)):
-            self.add(Circle(radius=r, stroke_width=0, fill_color="#9fb4ff", fill_opacity=0.006).move_to(UP * fh * 0.22))
+            self.add(Circle(radius=r, stroke_width=0, fill_color="{lift}", fill_opacity={lift_op}).move_to(UP * fh * 0.22))
         step = 48 * PX
         n = 0
         x = -fw / 2
         while x <= fw / 2:
-            self.add(Line([x, -fh / 2, 0], [x, fh / 2, 0], stroke_width=1, color=WHITE,
-                          stroke_opacity=0.06 if n % 4 == 0 else 0.03)); x += step; n += 1
+            self.add(Line([x, -fh / 2, 0], [x, fh / 2, 0], stroke_width=1, color="{grid}",
+                          stroke_opacity={g2} if n % 4 == 0 else {g1})); x += step; n += 1
         n = 0
         y = -fh / 2
         while y <= fh / 2:
-            self.add(Line([-fw / 2, y, 0], [fw / 2, y, 0], stroke_width=1, color=WHITE,
-                          stroke_opacity=0.06 if n % 4 == 0 else 0.03)); y += step; n += 1
+            self.add(Line([-fw / 2, y, 0], [fw / 2, y, 0], stroke_width=1, color="{grid}",
+                          stroke_opacity={g2} if n % 4 == 0 else {g1})); y += step; n += 1
         v = ValueTracker(0)
         target = {value}
         def number():
             t = Text("{prefix}" + f"{{v.get_value():,.{decimals}f}}" + "{suffix}", font="{font}", weight=BOLD,
-                     color="{accent}")
+                     color="{number}")
             t.scale_to_fit_height(min(fh * 0.24, fw * 0.8 / max(1, len(t.text)) * 1.6))
             return t.move_to(UP * 0.35)
         num = always_redraw(number)
         glow = VGroup(*[Circle(radius=fh * r, stroke_width=0, fill_color="{accent}", fill_opacity=0.009).move_to(UP * 0.35)
                         for r in np.linspace(0.42, 0.06, 12)])        # a soft accent glow, no hard edge
-        label = Text({label!r}, font="{mono}", color="#9AA3B2").scale_to_fit_height(fh * 0.045)
+        label = Text({label!r}, font="{mono}", color="{ink2}").scale_to_fit_height(fh * 0.045)
         if label.width > fw * 0.8:
             label.scale_to_fit_width(fw * 0.8)
         label.next_to(num, DOWN, buff=fh * 0.07)
@@ -75,14 +75,28 @@ class Number(Scene):
 '''
 
 
-def manim_number(data: dict[str, Any], dur: float, fmt: str, out: Path) -> Path:
+DARK = {"bg": STAGE, "lift": "#9fb4ff", "lift_op": 0.006, "grid": "#FFFFFF", "g1": 0.03, "g2": 0.06,
+        "number": ACCENT, "accent": ACCENT, "ink2": "#9AA3B2"}
+
+
+def scheme_colors(scheme: str | None) -> dict[str, Any]:
+    """The video's look (edit/shotcraft.SCHEMES); the dark keynote stage when none is set."""
+    from .shotcraft import SCHEMES
+    sc = SCHEMES.get(str(scheme or ""))
+    if not sc:
+        return DARK
+    return {"bg": sc["bg"], "lift": "#ffffff", "lift_op": 0.05, "grid": sc["ink"], "g1": 0.035, "g2": 0.07,
+            "number": sc["number"], "accent": sc["accent"], "ink2": sc["ink2"]}
+
+
+def manim_number(data: dict[str, Any], dur: float, fmt: str, out: Path, scheme: str | None = None) -> Path:
     w, h = SIZES.get(fmt, SIZES["long"])
     out = Path(out).resolve(); out.mkdir(parents=True, exist_ok=True)
     src = out / "number_scene.py"
-    src.write_text(MANIM_SCENE.format(w=w, h=h, stage=STAGE, accent=ACCENT, value=float(data["value"]),
+    src.write_text(MANIM_SCENE.format(w=w, h=h, **scheme_colors(scheme), value=float(data["value"]),
                                       decimals=int(data.get("decimals", 0)), prefix=str(data.get("prefix", "")).replace('"', ""),
                                       suffix=str(data.get("suffix", "")).replace('"', ""), label=str(data.get("label", ""))[:60],
-                                      font="DejaVu Sans", mono="DejaVu Sans Mono", dur=round(float(dur), 3)))
+                                      font="Inter Display", mono="JetBrains Mono", dur=round(float(dur), 3)))
     subprocess.run(["manim", "render", "--disable_caching", "--format", "mp4", "--media_dir", str(out / "media"),
                     "-o", "number", str(src), "Number", "--progress_bar", "none"], check=True, timeout=900, cwd=out)
     found = next((out / "media").rglob("number.mp4"))
@@ -184,16 +198,20 @@ def poly_haven_has(answer_log: Path) -> bool:
 def apply_to_edit(edit: dict[str, Any], folder: Path, fmt: str, most3d: int = 4) -> dict[str, int]:
     """Numbers -> Manim, named things -> Blender; each becomes a clip in the frame recipe clips use."""
     work = Path(folder) / "repo-scenes"
+    from .shotcraft import pick_look
+    edit.setdefault("look_scheme", pick_look(edit))
     made = {"manim": 0, "blender": 0}
     size = list(SIZES.get(fmt, SIZES["long"]))
     for k, sc in enumerate(s for s in edit["scenes"] if s["type"] == "stat_counter"):
         try:
-            clip = manim_number(sc["data"], float(sc["duration"]), fmt, work / f"number{k}")
+            clip = manim_number(sc["data"], float(sc["duration"]), fmt, work / f"number{k}", edit.get("look_scheme"))
         except Exception as error:  # noqa: BLE001 - the engine's own counter stays
             print(json.dumps({"status": "manim_failed", "error": str(error)[:300]}))
             continue
         sc["type"] = "recipe_clip"
-        sc["data"] = {"video": str(clip), "size": size, "events": [{"what": "part", "t": 1.25}], "made_with": "manim"}
+        from .shotcraft import SCHEMES
+        sc["data"] = {"video": str(clip), "size": size, "events": [{"what": "part", "t": 1.25}], "made_with": "manim",
+                      **({"frame": SCHEMES[edit["look_scheme"]]} if edit.get("look_scheme") in SCHEMES else {})}
         made["manim"] += 1
     # owner 2026-12-15: only the website's 3D objects; Blender things are off (most3d 0 in the config)
     things = [s for s in edit["scenes"] if s["type"] == "object3d" and str(s["data"].get("object", "custom")) != "custom"]

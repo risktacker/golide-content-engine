@@ -174,8 +174,9 @@ def title_hashtags(metadata: dict, fmt: str | None = None) -> list[str]:
     found = [h for h in found if 3 <= len(h) <= 24 and not h[1:].isdigit()]
     if fmt == "short" and "#shorts" not in {h.casefold() for h in found}:
         found.insert(0, "#Shorts")
-    if len(found) < 2:
-        found.append("#GOLIDE")                       # never fewer than 2
+    for extra in ("#GOLIDE", "#AI"):                  # never fewer than 2
+        if len(found) < 2 and extra.casefold() not in {h.casefold() for h in found}:
+            found.append(extra)
     return found
 
 
