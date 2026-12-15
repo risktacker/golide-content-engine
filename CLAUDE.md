@@ -136,6 +136,11 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   `.github/actions/video-repos-setup`. Lemo Opuscar's style docs are CC BY-NC: they are instructions for making our own
   video and are never pasted into anything we publish (owner 2026-12-15). Remotion is free for us (individual / up to 3 employees).
 - A line that names a tool shows that tool on screen: its real page, a real run, its real logo. Never a stand-in block.
+- Problems are fixed the repos' way (owner 2026-12-15: "go back to the 7 repos and get the solution... proven
+  solutions"): never our own means that bend the repo's intent. Pages are captured with ShotCraft's capture-template
+  (`remotion/scripts/capture_pages.mjs`, only its CONFIG is ours); shots are the recipe cards' demos played as made, only
+  their data swapped (`remotion/src/shotcraft/demos/`); targets follow the card's own rules (`shotcraft.pick_target`).
+- Music and sound stay ours (owner 2026-12-15: the mix we have is okay): the ReachMora mix, not ShotCraft's sound design.
 
 ## Script writer (`src/golide_engine/engine/story.py`)
 One story call writes the whole narration the way working videos do (model scripts of the day plus
