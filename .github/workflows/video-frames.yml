@@ -24,6 +24,8 @@ jobs:
             golide-production-checkpoint-
       - name: Frames every 0.5 s
         run: |
+          # The runner's Microsoft apt source answers 403 and stops apt-get update (same fix as CI).
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f -iname '*microsoft*' -exec mv {} {}.disabled \;
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           id="${{ inputs.production_id }}"
           find productions build release-packages generated -path "*$id*" -name "*.mp4" -size +2M 2>/dev/null | xargs -r ls -la
