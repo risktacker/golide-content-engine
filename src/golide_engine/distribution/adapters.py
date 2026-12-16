@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import urllib.parse
+import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -34,8 +35,12 @@ def _req(url: str, data: dict | bytes | None = None, headers: dict | None = None
     elif isinstance(data, bytes):
         body = data
     r = urllib.request.Request(url, data=body, headers=h, method=method or ("POST" if body is not None else "GET"))
-    with urllib.request.urlopen(r, timeout=60) as resp:
-        raw = resp.read()
+    try:
+        with urllib.request.urlopen(r, timeout=60) as resp:
+            raw = resp.read()
+    except urllib.error.HTTPError as e:   # the platform's own reason, not just "400 Bad Request" (tokens never echoed)
+        detail = e.read()[:400].decode("utf-8", "replace")
+        raise RuntimeError(f"HTTP {e.code}: {detail}") from None
     return json.loads(raw or b"{}")
 
 
@@ -101,19 +106,44 @@ def _facets(text: str) -> list[dict]:
 
 # ---- Threads (Meta) -------------------------------------------------------------------------------------------------
 def threads(p: Post) -> str:
-    k = need("THREADS_ACCESS_TOKEN", "THREADS_USER_ID")
-    base = f"https://graph.threads.net/v1.0/{k['THREADS_USER_ID']}"
-    first = parent = None
+    """Threads' two steps: make a container, wait until Threads has processed it (FINISHED), then publish. Publishing
+    too early is Threads' common "400 Bad Request" (2026-12-16). Text is cut to 500 characters at a word, at most 5
+    links (Threads' limits). The first post is the result; a reply that fails does not undo it or post it twice."""
+    import re
     import time
-    for text in [p.text, *p.replies]:
-        params = {"media_type": "TEXT", "text": text[:500], "access_token": k["THREADS_ACCESS_TOKEN"]}
+    k = need("THREADS_ACCESS_TOKEN", "THREADS_USER_ID")
+    tok = k["THREADS_ACCESS_TOKEN"]
+    base = f"https://graph.threads.net/v1.0/{k['THREADS_USER_ID']}"
+
+    def fit(text: str) -> str:
+        links = re.findall(r"https?://\S+", text)
+        for extra in links[5:]:
+            text = text.replace(extra, "")
+        text = re.sub(r"[ \t]+\n", "\n", text).strip()
+        return text if len(text) <= 500 else text[:497].rsplit(" ", 1)[0] + "..."
+
+    def one(text: str, parent: str | None) -> str:
+        params = {"media_type": "TEXT", "text": fit(text), "access_token": tok}
         if parent:
             params["reply_to_id"] = parent
         c = _req(f"{base}/threads", params, form=True)
-        time.sleep(5)
-        out = _req(f"{base}/threads_publish", {"creation_id": c["id"], "access_token": k["THREADS_ACCESS_TOKEN"]}, form=True)
-        parent = out["id"]
-        first = first or out["id"]
+        for _ in range(12):                      # up to a minute for Threads to process the container
+            time.sleep(5)
+            st = _req(f"https://graph.threads.net/v1.0/{c['id']}?fields=status,error_message&access_token={tok}")
+            if st.get("status") == "FINISHED":
+                break
+            if st.get("status") in ("ERROR", "EXPIRED"):
+                raise RuntimeError(f"Threads container {st.get('status')}: {st.get('error_message', '')}")
+        return _req(f"{base}/threads_publish", {"creation_id": c["id"], "access_token": tok}, form=True)["id"]
+
+    first = one(p.text, None)
+    parent = first
+    for text in p.replies:
+        try:
+            parent = one(text, parent)
+        except Exception as e:  # noqa: BLE001 - the post is out; a missing reply is reported, never re-posted
+            print(json.dumps({"platform": "threads", "reply_failed": str(e)[:300]}))
+            break
     return first
 
 
