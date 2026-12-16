@@ -31,7 +31,7 @@ const FALLBACK_PRODUCTS = [{
   lifecycle_status:"ACTIVE",
   target_audience:"Job seekers actively applying but not converting enough applications into interviews.",
   problem_solved:"Turns scattered job applications into a clearer repeatable application-to-interview system.",
-  marketplace_url:"https://marketplace.golidee.com/jobsearch/jobsearch-toolkit",
+  marketplace_url:"https://golidee.com/marketplace/jobsearch/jobsearch-toolkit/",
   keywords:["job search","applications","interviews","resume","career"],
   creator_niches:["career coach","job search creator","resume creator","HR creator","remote work creator"],
   target_geographies:["US","India","UK","Canada","global English-speaking"],
