@@ -1348,6 +1348,11 @@ async function loadConnections() {
     return;
   }
 
+  // 2026-12-16 (owner: "multiple accounts like GoClip"): every platform card lists its accounts. The main one is where
+  // the engine's daily videos post; extra accounts (shared with GoClip) are added here with "+ Add another".
+  let extras = [];
+  try { extras = ((await api("/api/goclip/state")).accounts || []).filter((a) => String(a.id).startsWith("acct:")); } catch { extras = []; }
+  const MULTI = new Set(["youtube", "instagram", "linkedin"]);
   const byPlatform = Object.fromEntries(connections.map((item) => [item.platform, item]));
   connectedNow = new Set(connections.filter((item) => item.connected || item.status === "connected").map((item) => item.platform));
   refreshPostTo();
@@ -1372,11 +1377,26 @@ async function loadConnections() {
         "</div>"
       : "";
 
+    const mine = extras.filter((a) => a.platform === platform);
+    const more = MULTI.has(platform) && configured
+      ? '<div class="acct-list">' + (connected ? '<div class="acct-row"><span>' + esc(account || labels[platform]) + '</span><em>Main</em></div>' : "") +
+        mine.map((a) => '<div class="acct-row"><span>' + esc(a.label) + '</span><button type="button" class="acct-x" data-acct="' + esc(a.id) + '">Remove</button></div>').join("") +
+        '<a class="acct-add" href="/api/goclip/oauth/' + platform + '?from=studio">+ Add another account</a></div>'
+      : "";
     return '<div class="connection ' + stateClass + '"><strong>' +
       esc(labels[platform]) + '</strong><small>' + esc(detail) +
       '</small><small class="verified-at">' + esc(verified) +
-      '</small><div class="state">' + esc(state) + '</div>' + action + '</div>';
+      '</small><div class="state">' + esc(state) + '</div>' + action + more + '</div>';
   }).join("");
+  $$("#connection-grid .acct-x").forEach((button) => {
+    let armed = null;
+    button.onclick = async () => {
+      if (!armed) { button.textContent = "Tap again"; armed = setTimeout(() => { armed = null; button.textContent = "Remove"; }, 4000); return; }
+      clearTimeout(armed); button.disabled = true;
+      try { await api("/api/goclip/accounts/remove", { method: "POST", body: JSON.stringify({ id: button.dataset.acct }) }); }
+      finally { await loadConnections(); }
+    };
+  });
   $$("#connection-grid .disconnect").forEach((button) => {
     let armed = null;
     button.onclick = async () => {

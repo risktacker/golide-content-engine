@@ -142,7 +142,7 @@ async function createSession(env, platform, purpose = "main") {
   await env.DB.prepare("DELETE FROM social_oauth_sessions WHERE expires_at<?").bind(now).run();
   await env.DB.prepare(
     "INSERT INTO social_oauth_sessions(state,platform,expires_at,created_at,purpose) VALUES(?,?,?,?,?)"
-  ).bind(state, platform, expiresAt, now, purpose === "goclip" ? "goclip" : "main").run();
+  ).bind(state, platform, expiresAt, now, ["goclip", "extra"].includes(purpose) ? purpose : "main").run();
   return state;
 }
 
@@ -152,11 +152,13 @@ async function consumeSession(env, platform, state) {
   ).bind(state).first();
   if (!row || text(row.platform) !== platform || new Date(row.expires_at).valueOf() <= Date.now()) return "";
   await env.DB.prepare("DELETE FROM social_oauth_sessions WHERE state=?").bind(state).run();
-  return text(row.purpose) === "goclip" ? "goclip" : "main";
+  return ["goclip", "extra"].includes(text(row.purpose)) ? text(row.purpose) : "main";
 }
 
 function resultRedirect(platform, status, purpose = "main") {
   const params = new URLSearchParams({provider:platform, oauth:status});
+  // an extra account added from Studio's Connections page goes back there (owner 2026-12-16)
+  if (purpose === "extra") return Response.redirect(STUDIO_BASE + "/?" + params.toString() + "#connections", 302);
   const page = purpose === "goclip" ? "/goclip?" : "/?";
   return Response.redirect(STUDIO_BASE + page + params.toString(), 302);
 }
@@ -259,7 +261,7 @@ export async function startSocialOauth(env, platform, purpose = "main") {
   }
 
   await ensureSocialOauthSchema(env.DB);
-  if (purpose === "goclip" && platform === "facebook") throw new Error("GoClip does not post to Facebook");
+  if (purpose !== "main" && platform === "facebook") throw new Error("Extra accounts are not available for Facebook");
   const state = await createSession(env, platform, purpose);
   const redirect = REDIRECTS[platform];
 
@@ -292,7 +294,7 @@ export async function startSocialOauth(env, platform, purpose = "main") {
   const params = new URLSearchParams({
     response_type:"code", client_id:clientId(env,platform), redirect_uri:redirect,
     scope:YOUTUBE_SCOPES.join(" "), access_type:"offline", include_granted_scopes:"true",
-    prompt:purpose === "goclip" ? "select_account consent" : "consent", state,
+    prompt:purpose !== "main" ? "select_account consent" : "consent", state,
   });
   return "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
 }
@@ -463,7 +465,7 @@ async function youtubeCallback(env, code, purpose = "main") {
   const items = (await channelResponse.json())?.items || [];
   if (items.length !== 1) throw new Error("Pick one YouTube channel when Google asks");
   const channelId = text(items[0]?.id);
-  if (purpose !== "goclip" && channelId !== YOUTUBE_EXPECTED_CHANNEL_ID) {
+  if (purpose === "main" && channelId !== YOUTUBE_EXPECTED_CHANNEL_ID) {
     throw new Error("The authorized Google account does not own the GOLIDE YouTube channel");
   }
 
@@ -498,13 +500,13 @@ export async function handleSocialOauthCallback(env, platform, url) {
     else if (platform === "facebook") data = await facebookCallback(env, code);
     else if (platform === "linkedin") data = await linkedinCallback(env, code);
     else data = await youtubeCallback(env, code, purpose);
-    if (purpose === "goclip") await saveGoclipAccount(env, platform, data);
+    if (purpose !== "main") await saveGoclipAccount(env, platform, data);
     else await saveToken(env, platform, data);
     return resultRedirect(platform, "connected", purpose);
   } catch (error) {
     const message = text(error?.message || error || "OAuth connection failed").slice(0,280);
     // A failed extra GoClip account never marks Studio's own account for reconnect.
-    if (purpose !== "goclip") await markReconnect(env, platform, message);
+    if (purpose === "main") await markReconnect(env, platform, message);
     else console.log(JSON.stringify({goclip_oauth:"error", platform, message}));
     return resultRedirect(platform, "error", purpose);
   }

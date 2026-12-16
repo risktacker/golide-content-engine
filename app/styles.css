@@ -643,3 +643,13 @@ html[data-scrolled] .topbar{background:color-mix(in srgb,var(--bg) 72%,transpare
   .topbar{margin:-20px -16px 18px;padding:12px 16px 12px}
 }
 @media (min-width:721px) and (max-width:1100px){.footer-top{grid-template-columns:1fr}}
+
+/* Several accounts per platform (owner 2026-12-16, like GoClip) */
+.acct-list{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.acct-row{display:flex;align-items:center;gap:8px;min-height:30px;font-size:.8125rem}
+.acct-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-row em{font-style:normal;font-size:.75rem;color:var(--gold)}
+.acct-x{border:0;background:none;color:var(--muted);font-size:.75rem;cursor:pointer;padding:4px}
+.acct-x:hover{color:var(--text)}
+.acct-add{font-size:.8125rem;color:var(--gold);text-decoration:none;padding:4px 0}
+.acct-add:hover{text-decoration:underline}

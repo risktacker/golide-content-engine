@@ -136,7 +136,9 @@ export async function handleGoclipApi(request, env, url) {
 
   const connect = path.match(/^\/api\/goclip\/oauth\/(youtube|instagram|linkedin)$/);
   if (connect && method === "GET") {
-    try { return Response.redirect(await startSocialOauth(env, connect[1], "goclip"), 302); }
+    // ?from=studio: added from Studio's Connections page, so the sign-in returns there (owner 2026-12-16)
+    const purpose = new URL(request.url).searchParams.get("from") === "studio" ? "extra" : "goclip";
+    try { return Response.redirect(await startSocialOauth(env, connect[1], purpose), 302); }
     catch (e) { return fail(e?.message || String(e), 503); }
   }
   if (path === "/api/goclip/accounts/remove" && method === "POST") {
