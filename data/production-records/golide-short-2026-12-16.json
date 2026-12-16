@@ -1,0 +1,557 @@
+{
+  "production_id": "golide-short-2026-12-16",
+  "youtube_video_id": "VNmGSoQ0tsI",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "VNmGSoQ0tsI",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-16T12:09:32.909767+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "OpenAI just launched Skydive and broke the internet",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-16T11:00:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-shorts-mon-wed-fri\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "OpenAI launched real Jarvis from Iron Man.\nIt broke the internet with Skydive.\nIt lets ChatGPT use your computer while you talk to it in real time.\nYou say,\nfind the best 3 photos from my trip and email them to mom.\nAnd before you've finished the sentence, the mouse is already moving across your screen,\nopening Gmail, writing the mail, adding photos, and sending it.\nBut then, OpenAI dropped ChatGPT 6.3 Astra.\nIt is one of the most capable models after Opus 5.5,\nand it has native computer vision and audio listening capabilities.\nOpenAI dropped Skydive.\nInstead of photos, ChatGPT now watches a live video of your screen.\nYour voice goes straight into the model as a stream of sound,\nand it can start the first step while you're still explaining the rest.\nIt can do 1.6 hours of human work in about 2 minutes,\nand it does not press any buttons that will have real consequences.\nIt asks you because it understands this has impact.\nFollow the channel.\nSo, have we made the first Jarvis?\nOr is Skydive a friendlier name for Skynet?\nThese 3D blocks are free on golidee.com, link in the description.\n",
+  "research": {
+    "summary": "OpenAI announced Skydive on December 14, 2026, describing it as a Mac interface that converts spoken or typed instructions into real-time computer actions. It can continuously view the desktop, identify controls, click and type with its own cursor, and accept follow-up instructions while working. The launch is a gradual rollout—not universal availability—so the explainer should distinguish what OpenAI demonstrated from who can use it now. ([openai.com](https://openai.com/index/meet-skydive/))",
+    "claims": [
+      {
+        "claim": "Skydive is available through the ChatGPT desktop app for macOS and lets users speak or type requests while watching the agent work in real time. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Meet Skydive",
+        "source_url": "https://openai.com/index/meet-skydive/",
+        "published_or_updated": "December 14, 2026"
+      },
+      {
+        "claim": "The workflow begins with perception: Skydive receives a live video feed of the desktop rather than repeatedly requesting individual screenshots, allowing it to see the screen continuously while actions are running. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Meet Skydive",
+        "source_url": "https://openai.com/index/meet-skydive/",
+        "published_or_updated": "December 14, 2026"
+      },
+      {
+        "claim": "After understanding the request and the visible interface, Skydive can locate app controls and use its own cursor to click, type, and navigate. OpenAI’s help documentation gives changing a Mac dark-mode setting as an example. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Using Skydive on your Mac",
+        "source_url": "https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac",
+        "published_or_updated": "Updated December 16, 2026"
+      },
+      {
+        "claim": "Voice interaction is continuous rather than strictly turn-based: OpenAI says spoken input is streamed into the model, and Skydive can begin working before the user has finished describing the full request. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Meet Skydive",
+        "source_url": "https://openai.com/index/meet-skydive/",
+        "published_or_updated": "December 14, 2026"
+      },
+      {
+        "claim": "Skydive differs from a conventional chatbot because it can execute actions inside desktop applications and accept new instructions while a task is already in progress, rather than only returning text. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Meet Skydive",
+        "source_url": "https://openai.com/index/meet-skydive/",
+        "published_or_updated": "December 14, 2026"
+      },
+      {
+        "claim": "Mac permissions are central to the feature: Screen Recording lets Skydive see the display, while a separate Accessibility or Device Control and Data Access permission lets it click and type. Microphone permission is needed for spoken requests. ([help.openai.com](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac))",
+        "source_title": "Using Skydive on your Mac",
+        "source_url": "https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac",
+        "published_or_updated": "Updated December 16, 2026"
+      },
+      {
+        "claim": "Human confirmation remains part of the safety design. Skydive can pause for review before actions such as sending a message or permanently deleting files, and the user can stop it, move the mouse, or press Escape twice to interrupt a task. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Meet Skydive",
+        "source_url": "https://openai.com/index/meet-skydive/",
+        "published_or_updated": "December 14, 2026"
+      },
+      {
+        "claim": "OpenAI says Skydive does not retain video or audio from the app, although it may retain certain text records when safety checks flag a concern; the help documentation also says Skydive data is not used for training. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Using Skydive on your Mac",
+        "source_url": "https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac",
+        "published_or_updated": "Updated December 16, 2026"
+      },
+      {
+        "claim": "The rollout is limited rather than universal: OpenAI says Pro users outside the EEA, United Kingdom, and Switzerland, plus Business Premium users, are receiving access, while the help page says Skydive requires macOS 26 or later and is not included with ChatGPT Plus or Business Standard. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Using Skydive on your Mac",
+        "source_url": "https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac",
+        "published_or_updated": "Updated December 16, 2026"
+      }
+    ],
+    "core_fact": {
+      "fact": "On December 14, 2026, OpenAI announced Skydive, a feature in the ChatGPT desktop app for macOS that lets users speak or type instructions while the system watches the desktop and performs actions such as clicking, typing, and navigating apps. OpenAI said the feature began rolling out that day to eligible Pro users outside the EEA, United Kingdom, and Switzerland, and to Business Premium users globally. ([openai.com](https://openai.com/index/meet-skydive/))",
+      "source_url": "https://openai.com/index/meet-skydive/",
+      "published_or_updated": "December 14, 2026",
+      "verified": true
+    }
+  },
+  "metadata": {
+    "title": "OpenAI just launched Jarvis and broke the internet",
+    "description": "See how OpenAI Skydive lets ChatGPT control your computer in real time using voice, live screen vision, and AI automation. It can open apps, move your mouse, write emails, and complete tasks while you explain what you want.\n\nChatGPT on GOLIDE: https://golidee.com/ai-tools/chatgpt\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nIs this the first real Jarvis, or does ChatGPT controlling your computer feel more like Skynet?\n\n#OpenAI #ChatGPT #Skydive #AI #AIAgent #Jarvis #FutureOfAI",
+    "tags": [
+      "OpenAI Skydive",
+      "ChatGPT computer control",
+      "ChatGPT Jarvis",
+      "AI computer control",
+      "OpenAI Jarvis",
+      "ChatGPT voice control",
+      "AI agent",
+      "ChatGPT automation",
+      "AI controls computer",
+      "ChatGPT live screen",
+      "OpenAI AI agent",
+      "ChatGPT computer use",
+      "Skydive AI",
+      "GPT 6.3 Astra",
+      "AI assistant",
+      "future of AI",
+      "AI productivity",
+      "AI safety",
+      "ChatGPT news",
+      "OpenAI news",
+      "AI tech",
+      "voice controlled AI",
+      "computer using AI",
+      "ChatGPT demo",
+      "ChatGPT",
+      "OpenAI",
+      "AI",
+      "AI news"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "ChatGPT",
+      "OpenAI",
+      "AI",
+      "OpenAI Skydive",
+      "ChatGPT computer control",
+      "AI computer control",
+      "ChatGPT Jarvis",
+      "AI assistant",
+      "ChatGPT voice control",
+      "AI agent",
+      "ChatGPT automation",
+      "GPT 6.3 Astra",
+      "AI controls computer",
+      "future of AI"
+    ],
+    "hashtags": [
+      "#OpenAI",
+      "#ChatGPT",
+      "#Skydive",
+      "#AI",
+      "#AIAgent",
+      "#Jarvis",
+      "#FutureOfAI"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "See how OpenAI Skydive lets ChatGPT control your computer in real time using voice, live screen vision, and AI automation. It can open apps, move your mouse, write emails, and complete tasks while you explain what you want.\n\nIs this the first real Jarvis, or does ChatGPT controlling your computer feel more like Skynet?",
+    "link": "https://golidee.com/ai-tools/chatgpt",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "Skydive is available through the ChatGPT desktop app for macOS and lets users speak or type requests while watching the agent work in real time. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Meet Skydive",
+        "source_url": "https://openai.com/index/meet-skydive/",
+        "published_or_updated": "December 14, 2026"
+      },
+      {
+        "claim": "The workflow begins with perception: Skydive receives a live video feed of the desktop rather than repeatedly requesting individual screenshots, allowing it to see the screen continuously while actions are running. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Meet Skydive",
+        "source_url": "https://openai.com/index/meet-skydive/",
+        "published_or_updated": "December 14, 2026"
+      },
+      {
+        "claim": "After understanding the request and the visible interface, Skydive can locate app controls and use its own cursor to click, type, and navigate. OpenAI’s help documentation gives changing a Mac dark-mode setting as an example. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Using Skydive on your Mac",
+        "source_url": "https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac",
+        "published_or_updated": "Updated December 16, 2026"
+      },
+      {
+        "claim": "Voice interaction is continuous rather than strictly turn-based: OpenAI says spoken input is streamed into the model, and Skydive can begin working before the user has finished describing the full request. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Meet Skydive",
+        "source_url": "https://openai.com/index/meet-skydive/",
+        "published_or_updated": "December 14, 2026"
+      },
+      {
+        "claim": "Skydive differs from a conventional chatbot because it can execute actions inside desktop applications and accept new instructions while a task is already in progress, rather than only returning text. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Meet Skydive",
+        "source_url": "https://openai.com/index/meet-skydive/",
+        "published_or_updated": "December 14, 2026"
+      },
+      {
+        "claim": "Mac permissions are central to the feature: Screen Recording lets Skydive see the display, while a separate Accessibility or Device Control and Data Access permission lets it click and type. Microphone permission is needed for spoken requests. ([help.openai.com](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac))",
+        "source_title": "Using Skydive on your Mac",
+        "source_url": "https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac",
+        "published_or_updated": "Updated December 16, 2026"
+      },
+      {
+        "claim": "Human confirmation remains part of the safety design. Skydive can pause for review before actions such as sending a message or permanently deleting files, and the user can stop it, move the mouse, or press Escape twice to interrupt a task. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Meet Skydive",
+        "source_url": "https://openai.com/index/meet-skydive/",
+        "published_or_updated": "December 14, 2026"
+      },
+      {
+        "claim": "OpenAI says Skydive does not retain video or audio from the app, although it may retain certain text records when safety checks flag a concern; the help documentation also says Skydive data is not used for training. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Using Skydive on your Mac",
+        "source_url": "https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac",
+        "published_or_updated": "Updated December 16, 2026"
+      },
+      {
+        "claim": "The rollout is limited rather than universal: OpenAI says Pro users outside the EEA, United Kingdom, and Switzerland, plus Business Premium users, are receiving access, while the help page says Skydive requires macOS 26 or later and is not included with ChatGPT Plus or Business Standard. ([openai.com](https://openai.com/index/meet-skydive/))",
+        "source_title": "Using Skydive on your Mac",
+        "source_url": "https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac",
+        "published_or_updated": "Updated December 16, 2026"
+      }
+    ],
+    "platform_demand": {
+      "query": "OpenAI Skydive computer-use AI Mac permissions how it works",
+      "score": 49.2,
+      "verdict": "pass",
+      "recent_videos": 1,
+      "median_views_per_day": 18484.800000000003,
+      "top_views_per_day": 18484.800000000003,
+      "market_coverage": 1,
+      "title_query_overlap": 1.0,
+      "measured_at": "2026-12-16T11:04:30.955669+00:00",
+      "signal_type": "youtube-breakout-v1"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.78,
+      "true_peak_dbtp": -1.71,
+      "loudness_range": 3.2
+    },
+    "editorial": {
+      "beats": 32,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-16T12:09:28.646275+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-shorts-mon-wed-fri",
+    "look3d": "circuit",
+    "kit": "crimson"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-short-2026-12-16",
+    "created_at": "2026-12-16T12:09:29.612709+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-16T11:00:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "e7a703052ac2b7c446ec4af175185a68611de88ee033cf448f696ce9ba4fd026",
+        "bytes": 18830771
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "20be7a40df734fbb2024e39345cec8fde80060e9325777833dc3418d9fd1ed0e",
+        "bytes": 188741
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "498b1ccec2cd6c1d8597ac2c10afbe69401780587620fd822e5ef3449a06dfae",
+        "bytes": 2312
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "58e6a068bf510a7aeb9644dfc6bc95933655770de239e52c92ebd72d580f8c35",
+        "bytes": 2789
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "7deced2ce2e8035d94363148e3d6cf285cad27e618ec7d7979e5e431db1d7657",
+        "bytes": 777
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "73a496b631221e68874720ac25e9c7d0a0084e1b966e6ce3a923052161c46244",
+        "bytes": 5086
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "efaddd9c52cd05d60d868fb349b1f7f8c5aafca11e7814d5db00282a7a9e011a",
+        "bytes": 425
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "649b4ebb9582546622b9a1eaa82ddaaff8a452d7c64790157b28c5584f19d093",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "trend-candidates",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 26330.0,
+      "cached_input_units": 0.0,
+      "output_units": 2433.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.008186,
+      "created_at": "2026-12-16T11:04:30.487856+00:00"
+    },
+    {
+      "stage": "trend-candidates-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-16T11:04:30.489841+00:00"
+    },
+    {
+      "stage": "research",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 12175.0,
+      "cached_input_units": 0.0,
+      "output_units": 1880.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004691,
+      "created_at": "2026-12-16T11:04:46.769295+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-16T11:04:46.770671+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 3277.0,
+      "cached_input_units": 0.0,
+      "output_units": 9301.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.011817,
+      "created_at": "2026-12-16T11:08:21.916540+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 794.0,
+      "cached_input_units": 0.0,
+      "output_units": 534.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.0008,
+      "created_at": "2026-12-16T11:08:26.708871+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 657.0,
+      "cached_input_units": 0.0,
+      "output_units": 1019.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001354,
+      "created_at": "2026-12-16T11:08:37.676063+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 3277.0,
+      "cached_input_units": 0.0,
+      "output_units": 9301.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.011817,
+      "created_at": "2026-12-16T11:08:37.678107+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 1156,
+      "cost_usd": 0.2312,
+      "created_at": "2026-12-16T11:08:57.738811+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10230.0,
+      "cached_input_units": 0.0,
+      "output_units": 8302.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.012008,
+      "created_at": "2026-12-16T11:11:47.523395+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 13678.0,
+      "cached_input_units": 0.0,
+      "output_units": 5528.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009369,
+      "created_at": "2026-12-16T11:12:58.627303+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 13452.0,
+      "cached_input_units": 6656.0,
+      "output_units": 4746.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007188,
+      "created_at": "2026-12-16T11:13:53.250737+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 13405.0,
+      "cached_input_units": 6656.0,
+      "output_units": 4324.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006672,
+      "created_at": "2026-12-16T11:14:42.246214+00:00"
+    },
+    {
+      "stage": "shotkit-pick-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 16098.0,
+      "cached_input_units": 0.0,
+      "output_units": 1839.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005426,
+      "created_at": "2026-12-16T11:15:18.413373+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 643.0,
+      "cached_input_units": 0.0,
+      "output_units": 991.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001318,
+      "created_at": "2026-12-16T11:15:29.455532+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 325.0,
+      "cached_input_units": 0.0,
+      "output_units": 136.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000228,
+      "created_at": "2026-12-16T11:16:40.652526+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 9563.0,
+      "cached_input_units": 0.0,
+      "output_units": 760.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002825,
+      "created_at": "2026-12-16T12:09:13.212073+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 508.0,
+      "cached_input_units": 0.0,
+      "output_units": 398.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000579,
+      "created_at": "2026-12-16T12:09:18.234154+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-16T12:09:33.134048+00:00"
+}
