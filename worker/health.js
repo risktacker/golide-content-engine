@@ -6,6 +6,7 @@
 
 import { sizeLabel } from "./storage.js";
 import { brandShell, MAIL_FROM, INK, MUTED, GOLD_TEXT } from "./mail.js";
+import { refreshThreadsToken } from "./keyed.js";
 
 const LUSAKA_OFFSET_H = 2;
 const PLATFORMS = ["instagram", "facebook", "linkedin", "x", "youtube"];
@@ -144,7 +145,8 @@ export async function collectHealth(db, now = new Date(), storage = null) {
   const tokens = await all(db, `SELECT platform,expires_at,refresh_token_enc FROM social_oauth_tokens`);
   const x = await first(db, `SELECT expires_at FROM x_oauth_tokens WHERE id=1`);
   const connected = new Set(tokens.map((t) => t.platform).concat(x ? ["x"] : []));
-  for (const p of PLATFORMS) if (!connected.has(p)) issues.push(`${NAMES[p]} is not connected.`);
+  // Owner 2026-12-16: X is off ("kill the loop" for X), so it is never flagged as not connected.
+  for (const p of PLATFORMS.filter((name) => name !== "x")) if (!connected.has(p)) issues.push(`${NAMES[p]} is not connected.`);
   for (const t of tokens) {
     if (t.refresh_token_enc || !t.expires_at) continue;
     const days = Math.floor((Date.parse(t.expires_at) - now.getTime()) / 86400e3);
@@ -195,8 +197,12 @@ ${issueHtml}${sectionHtml || `<p style="color:${MUTED};font-size:14px">Nothing w
 }
 
 export async function sendHealthEmail(env, now = new Date(), storage = null) {
-  if (!env.RESEND_API_KEY || !env.OWNER_EMAIL) return { status: "skipped", reason: "email not set up" };
-  const { subject, html, text } = renderHealth(await collectHealth(env.DB, now, storage));
+  // The Threads token lives 60 days; refreshing it once a day keeps it alive with no pasting (owner 2026-12-16).
+  const threads = await refreshThreadsToken(env).catch((error) => ({ status: "failed", detail: String(error?.message || error) }));
+  if (!env.RESEND_API_KEY || !env.OWNER_EMAIL) return { status: "skipped", reason: "email not set up", threads };
+  const report = await collectHealth(env.DB, now, storage);
+  if (threads.status === "failed") report.issues.push(`Threads token could not be refreshed (${short(threads.detail, 80)}). Paste a new one in Studio, Connections.`);
+  const { subject, html, text } = renderHealth(report);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },

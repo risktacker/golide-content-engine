@@ -1342,6 +1342,8 @@ async function loadKeyed() {
   try { rows = (await api("/api/keyed")).platforms || []; }
   catch { grid.innerHTML = '<p class="micro">Couldn\'t load key platforms.</p>'; return; }
   grid.innerHTML = rows.map((p) => {
+    if (p.upcoming) return '<div class="connection upcoming" data-platform="' + esc(p.platform) + '"><strong>' + esc(p.label) +
+      '</strong><small>' + esc(p.note) + '</small><div class="state">Upcoming</div></div>';
     const state = p.saved ? "Connected" : "Not connected";
     const fields = p.fields.map((f) => '<label class="key-field"><span>' + esc(f.label) + '</span><input type="password" autocomplete="off" data-key="' + esc(f.name) + '" placeholder="' + (p.saved ? "Saved" : "Paste here") + '"></label>').join("");
     return '<div class="connection ' + (p.saved ? "connected" : "attention") + '" data-platform="' + esc(p.platform) + '"><strong>' + esc(p.label) +

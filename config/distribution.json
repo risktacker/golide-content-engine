@@ -137,7 +137,7 @@
       }
     },
     "tiktok": {
-      "loop": true,
+      "loop": false,
       "kind": "card",
       "daily_cap": 6,
       "keys": "UPLOAD_POST_API_KEY, UPLOAD_POST_USER (Upload-Post, an audited TikTok app: posts are public from day one) -- or later our own TikTok app once it passes TikTok's audit",
@@ -146,10 +146,12 @@
         "read": "Apify TikTok comments scraper (read only)",
         "reply": "no public reply API: replies stay manual",
         "dm": "none"
-      }
+      },
+      "status": "upcoming",
+      "why_off": "owner 2026-12-16: upcoming. No free route to public TikTok posts (Upload-Post's free plan has no TikTok; our own app stays private until TikTok's audit)"
     },
     "pinterest": {
-      "loop": true,
+      "loop": false,
       "kind": "card",
       "daily_cap": 10,
       "keys": "PINTEREST_ACCESS_TOKEN, PINTEREST_BOARD_ID (Pinterest app; trial access writes to a sandbox until approved)",
@@ -158,7 +160,9 @@
         "read": "none",
         "reply": "none",
         "dm": "none"
-      }
+      },
+      "status": "upcoming",
+      "why_off": "owner 2026-12-16: upcoming. Back once the guides have pin images and Pinterest approves the app (January)"
     },
     "youtube": {
       "loop": false,
