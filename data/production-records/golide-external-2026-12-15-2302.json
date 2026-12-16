@@ -1,0 +1,297 @@
+{
+  "production_id": "golide-external-2026-12-15-2302",
+  "youtube_video_id": "QRCqp0XrGJk",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "QRCqp0XrGJk",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-16T00:26:19.964955+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "Part 5: Connect Claude Code to Your Tools With MCP #mcp #claudecode",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-15T21:02:56Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "Claude Code can read and change everything in your project folder.\nBut most of your work doesn't live there.\nYour issues are on GitHub.\nYour notes are in Notion.\nYour data sits in a database.\nUntil Claude can reach those, you're the one copying things back and forth.\nThis is part 5 of the course, and the bridge is called MCP,\nthe Model Context Protocol.\nBy the end of this video you'll have one service connected,\nand you'll know how to check, use and remove any connection safely.\nWhat is MCP?\nIt's an open standard,\na common plug that lets AI tools talk to other software.\nAn MCP server is a small connector that gives\nClaude a set of tools for one service.\nRead my issues.\nCreate a page.\nRun a query.\nThink of it like apps on your phone.\nEach one adds abilities, and each one needs permission.\nStep 1, find the server for your tool.\nMost big services now publish their own.\nCheck the service's docs for its MCP page,\nor the MCP section in the Claude Code docs.\nUse the official one when there is one,\nbecause it's maintained by the people who run the service.\nStep 2, add it.\nIn your terminal, the command starts with claude mcp add,\nthen a name you choose, then the address or command the service gives you.\nCopy it from their docs rather than typing it.\nDone right, it's one line.\nSome servers are a web address, and some run on your own computer,\nand the docs tell you which.\nStep 3, check it's connected.\nStart Claude Code and type slash mcp.\nYou'll see every server, whether it's connected,\nand a way to sign in to the ones that need your account.\nIf one shows as failed,\nthe most common cause is a typo in the command or a missing sign-in,\nso sign in or add it again.\nStep 4, use it in plain words.\nList my open GitHub issues and fix the smallest one.\nThat one sentence makes Claude read the issue on GitHub,\nchange the code in your folder, and tell you what it did.\nThat's the moment it stops feeling like a\nchat and starts feeling like a teammate.\nStart small.\nAsk it to read before you ask it to change.\nSummarize my last five issues.\nThen, once you trust what it reads, let it act.\nHere's a second example, for notes.\nConnect Notion, then say:\nfind my meeting notes from last week and turn\nthe action points into a checklist in this project.\nClaude reads the notes in Notion and writes the checklist into your folder.\nTwo tools, one sentence.\nAnd if a service has no MCP server,\nClaude can often still reach it through its command line tool or its API.\nJust ask Claude what the options are for that service.\nStep 5, only keep what you use.\nEvery connected server adds its tools to every session,\nand Anthropic says plainly that tools and connectors are token heavy.\nTen servers you never use are a slow leak on your limit.\nConnect what today's work needs and remove the rest.\nYou can always add one back in a minute.\nHere's what a good first week with MCP looks like.\nDay one, connect one service you use every day.\nUse it for reading only.\nSummaries, lists, searches.\nOnce you trust what it reads, let it make one small change,\nlike closing an issue or adding a note.\nYou build trust the same way you would with a new colleague.\nStep 6, stay safe.\nA server acts with your account.\nOnly add servers from the service itself or sources you trust,\nread what it can do before you give it access,\nand never paste passwords or keys into the chat.\nPut them where the service's setup tells you to.\nTo remove one, the command is claude mcp remove, then its name.\nIt's gone from every session,\nand you can add it back later in a minute.\nSo here's your result.\nClaude Code can now reach the places your work actually lives,\nand you've got one command to check what's connected at any time.\nQuick recap.\nMCP is the plug, a server is one service.\nFind the official server, add it with claude mcp add,\ncheck it with slash mcp, read before you change, keep only what you use,\nand protect your account.\nIn part 6 we put the whole course together.\nOne session, from an empty folder to a live page on the internet.\nFollow the channel so part 6 finds you.\nAnd the 3D blocks you see in this course are free on golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "Video built from the owner's own script and recording.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ]
+  },
+  "metadata": {
+    "title": "Part 5: Connect Claude Code to Your Tools With MCP",
+    "description": "Learn how to connect Claude Code to GitHub and Notion with MCP, check your connections, use them safely, and remove them when you are done.\n\nGet the Claude Code Starter Kit (CLAUDE.md files, 5 skills and every prompt from this course): https://whop.com/easy-with-golide/claude-code-starter-kit-9d/\nClaude on GOLIDE: https://golidee.com/ai-tools/claude\nClaude Code on GOLIDE: https://golidee.com/ai-tools/claude-code\nNotion on GOLIDE: https://golidee.com/ai-tools/notion\nBuild your first app with Claude Code on GOLIDE: https://golidee.com/workflows/build-an-app-with-claude-code\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nYou’ll see how MCP servers let Claude read issues, search notes, run queries, and move information between your tools and project folder. Start with one trusted service, read before you change anything, and keep only the connections you actually use.\n\nThis is part 5 of the Claude Code course. In part 6, we put the whole workflow together and publish a live page on the internet.\n\n#ClaudeCode #MCP #ModelContextProtocol #GitHub #Notion #AITools #CodingTutorials\n\nMusic: Crimson Fly by Huma-Huma",
+    "tags": [
+      "Claude Code",
+      "MCP",
+      "Claude Code MCP",
+      "Model Context Protocol",
+      "MCP server",
+      "GitHub MCP",
+      "Notion MCP",
+      "Claude Code tutorial",
+      "connect Claude to GitHub",
+      "connect Claude to Notion",
+      "Claude MCP tutorial",
+      "claude mcp add",
+      "slash mcp",
+      "MCP servers",
+      "Claude Code integrations",
+      "AI news",
+      "tech news",
+      "artificial intelligence",
+      "AI explained",
+      "automation",
+      "technology",
+      "AI tools",
+      "AI trends",
+      "future of AI",
+      "tech explained",
+      "machine learning",
+      "AI update",
+      "AI technology"
+    ],
+    "category_id": 27,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude Code",
+      "MCP",
+      "Claude Code MCP",
+      "Model Context Protocol",
+      "MCP server",
+      "GitHub MCP",
+      "Notion MCP",
+      "Claude Code tutorial",
+      "connect Claude to GitHub",
+      "connect Claude to Notion",
+      "Claude MCP tutorial",
+      "claude mcp add",
+      "slash mcp",
+      "MCP servers",
+      "Claude Code integrations"
+    ],
+    "hashtags": [
+      "#ClaudeCode",
+      "#MCP",
+      "#ModelContextProtocol",
+      "#GitHub",
+      "#Notion",
+      "#AITools",
+      "#CodingTutorials"
+    ],
+    "format": "long",
+    "title_description_language": "en",
+    "seo_body": "Learn how to connect Claude Code to GitHub and Notion with MCP, check your connections, use them safely, and remove them when you are done.\n\nYou’ll see how MCP servers let Claude read issues, search notes, run queries, and move information between your tools and project folder. Start with one trusted service, read before you change anything, and keep only the connections you actually use.\n\nThis is part 5 of the Claude Code course. In part 6, we put the whole workflow together and publish a live page on the internet.",
+    "link": "https://golidee.com/ai-tools/claude",
+    "title_tags": [
+      "#mcp",
+      "#claudecode"
+    ]
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.8,
+      "true_peak_dbtp": -1.6,
+      "loudness_range": 2.5
+    },
+    "editorial": {
+      "beats": 110,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-16T00:26:05.005369+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "thumbnail_style": "art:Claude reaches the work that lives outside the project folde",
+    "intro": "walk_in",
+    "outro": "wave_walk",
+    "look3d": "glass",
+    "kit": "sky"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-15-2302",
+    "created_at": "2026-12-16T00:26:06.298858+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-15T21:02:56Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "2afbc50c957d83fcba7da81253fc36121209c794fbe9ce30cdc2a7476432b39d",
+        "bytes": 64767108
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "fac5f2646d82a18596546934390567469ab8a4c013eb5a9d901ab2a66ea18eff",
+        "bytes": 736221
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "8bdacc0af7153d9e13047a4783d599dc8f3955cbeb3ed54ecb9d069754e779c6",
+        "bytes": 3265
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "0b0be348e917a62ab6871fbabfef35a53a77020cd8762a37ab0237afc88133e9",
+        "bytes": 9518
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "0513d2e3c96631016bcf871e8e3f47ed2593debd97c6737c88279e5c629a3346",
+        "bytes": 2646
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "bc5481e875c6a8a7366c603e0c512baa58fed7f0d285ecdd8480b252a5ec1797",
+        "bytes": 548
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "8d622f282d2a36cf9fd2a7a16d74b7879c2f7d2c021785a25d7bb177ac39e99d",
+        "bytes": 507
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "f7518971b8a5937f8a876bd2e1a1643e949111c0d3729360c3df259a9a077d56",
+        "bytes": 276
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "demo-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 386.0,
+      "cached_input_units": 0.0,
+      "output_units": 123.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000225,
+      "created_at": "2026-12-15T22:31:55.004079+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 12604.0,
+      "cached_input_units": 0.0,
+      "output_units": 20689.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.027348,
+      "created_at": "2026-12-15T22:35:30.495110+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 22661.0,
+      "cached_input_units": 0.0,
+      "output_units": 10614.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.017269,
+      "created_at": "2026-12-15T22:37:08.151737+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 20561.0,
+      "cached_input_units": 7195.0,
+      "output_units": 5141.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.008986,
+      "created_at": "2026-12-15T22:37:55.888159+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 19925.0,
+      "cached_input_units": 7195.0,
+      "output_units": 3629.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007045,
+      "created_at": "2026-12-15T22:38:30.966045+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 14243.0,
+      "cached_input_units": 0.0,
+      "output_units": 933.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003968,
+      "created_at": "2026-12-16T00:23:22.738990+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-16T00:26:19.969719+00:00"
+}
