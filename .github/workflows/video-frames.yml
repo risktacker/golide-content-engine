@@ -24,9 +24,11 @@ jobs:
             golide-production-checkpoint-
       - name: Frames every 0.5 s
         run: |
-          sudo apt-get install -y -qq ffmpeg >/dev/null || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           id="${{ inputs.production_id }}"
-          v=$(find productions build release-packages generated -path "*$id*" -name "*.mp4" -size +5M 2>/dev/null | xargs -r ls -S | head -1)
+          find productions build release-packages generated -path "*$id*" -name "*.mp4" -size +2M 2>/dev/null | xargs -r ls -la
+          v=$(find release-packages productions build generated -path "*$id*" -name "video.mp4" 2>/dev/null | head -1)
+          [ -n "$v" ] || v=$(find productions -path "*$id*" -name "*.mp4" -size +5M | xargs -r ls -S | head -1)
           echo "video: $v"; test -n "$v"
           mkdir -p /tmp/s && cd /tmp/s
           ffprobe -v error -show_entries format=duration -of csv=p=0 "$GITHUB_WORKSPACE/$v" > duration.txt
