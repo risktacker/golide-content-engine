@@ -89,6 +89,10 @@ class ShortSocialTimingTests(unittest.TestCase):
         wrangler = (root / "wrangler.jsonc").read_text()
         worker = (root / "worker" / "index.js").read_text()
         self.assertIn('"0 4 * * TUE,THU,SAT"', wrangler)
-        self.assertIn('"0 11,12,18 * * *"', wrangler)
+        # 2026-12-16: the old 11/12/18 trigger runs every 15 minutes (posting loop) and keeps its own job on the hour
+        self.assertIn('"*/15 * * * *"', wrangler)
+        self.assertIn('cron="0 11,12,18 * * *"', worker)
         for cron in re.findall(r'"([0-9*,/ A-Z]+)"', wrangler.split('"crons"')[1].split("]")[0]):
+            if cron == "*/15 * * * *":
+                continue
             self.assertIn(f'"{cron}":', worker)   # the two lists stay identical

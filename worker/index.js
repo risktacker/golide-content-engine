@@ -1568,7 +1568,17 @@ export default {
   },
   async scheduled(controller,env,ctx){
     await ensureSchema(env.DB);
-    const workflow=CRON_WORKFLOWS[controller.cron];
+    // 2026-12-16 (owner: the loop must run on its own): GitHub's own */15 schedule on loop-posting.yml never fired, and
+    // the account is at Cloudflare's 5-cron limit, so the old "0 11,12,18" trigger became "*/15": every quarter hour it
+    // starts the posting loop, and at 11:00, 12:00 and 18:00 UTC it still does what that trigger always did.
+    let cron=controller.cron;
+    if(cron==="*/15 * * * *"){
+      ctx.waitUntil(dispatchWorkflow(env,"loop-posting.yml").catch((e)=>console.log(JSON.stringify({loop_dispatch:"error",error:String(e?.message||e)}))));
+      const at=new Date(controller.scheduledTime||Date.now());
+      if(at.getUTCMinutes()===0&&[11,12,18].includes(at.getUTCHours())) cron="0 11,12,18 * * *";
+      else return;
+    }
+    const workflow=CRON_WORKFLOWS[cron];
     if(!workflow){console.log(JSON.stringify({dispatch:"unknown_cron",cron:controller.cron}));return;}
     ctx.waitUntil(dispatchWorkflow(env,workflow).catch(async(e)=>{
       // Network failure before GitHub answered: record it so the health email reports it.
@@ -1579,7 +1589,7 @@ export default {
     // Every trigger also clears temporary media older than 72 hours; the
     // 20:00 Lusaka trigger then sends the daily health email with the result.
     const sweep=sweepMedia(env).catch((e)=>{console.log(JSON.stringify({media_sweep:"error",error:String(e?.message||e)}));return null;});
-    if(controller.cron==="0 11,12,18 * * *"&&new Date(controller.scheduledTime||Date.now()).getUTCHours()===18){
+    if(cron==="0 11,12,18 * * *"&&new Date(controller.scheduledTime||Date.now()).getUTCHours()===18){
       ctx.waitUntil(sweep.then((storage)=>sendHealthEmail(env,new Date(),storage)).catch((e)=>console.log(JSON.stringify({health_email:"error",error:String(e?.message||e)}))));
     }else ctx.waitUntil(sweep);
   },
