@@ -91,9 +91,14 @@ def test_alert_shorts_get_the_trailer_music(monkeypatch):
 
 
 def test_every_short_gets_the_signature_track_this_month():
+    """The signature track ran until 2026-12-13 (owner); after it a Short takes any track of the library."""
+    from datetime import date
     for n, story in enumerate(["Hackers breach a bank", "A new phone", "USB colours"]):
         picked = music_bed.pick("short", n, story)
-        assert picked is None or picked["title"].startswith("Discipline Finishes")
+        if date.today() <= date(2026, 12, 13):
+            assert picked is None or picked["title"].startswith("Discipline Finishes")
+        else:
+            assert picked is None or picked.get("title")
 
 
 def test_follow_button_shows_only_while_it_is_said():

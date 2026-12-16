@@ -483,21 +483,23 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
         def shotkit_stage():
             from . import shotkit
             from .render import _browser
-            plan_path = folder / "shotkit-plan.json"
+            plan_path = folder / "shotkit-plan-v2.json"
+
+            def ask(instructions, content, schema, out_tokens, stage_name):
+                usage = Usage(input_tokens=len(content) // 3 + 1500, output_tokens=out_tokens)
+                production._reserve(spec, text_model, usage)
+                output = text.generate_json(instructions, content, schema, max_output_tokens=out_tokens)
+                production._record_text(production_id, stage_name, output)
+                return output.value
             if not plan_path.exists():
-                def ask(instructions, content, schema, out_tokens, stage_name):
-                    usage = Usage(input_tokens=len(content) // 3 + 1500, output_tokens=out_tokens)
-                    production._reserve(spec, text_model, usage)
-                    output = text.generate_json(instructions, content, schema, max_output_tokens=out_tokens)
-                    production._record_text(production_id, stage_name, output)
-                    return output.value
                 chosen = shotkit.direct(edit, lines, str(spec.get("title", "")), ask)
                 plan_path.write_text(json.dumps(chosen, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            made = shotkit.apply_to_edit(edit, folder, json.loads(plan_path.read_text(encoding="utf-8")), _browser())
+            made = shotkit.apply_to_edit(edit, folder, json.loads(plan_path.read_text(encoding="utf-8")), _browser(),
+                                         ask=ask, title=str(spec.get("title", "")))
             editor.save(edit, folder / "edit-list.json")
-            print(json.dumps({"status": "shotkit", "shots": made}))
+            print(json.dumps({"status": "shotkit", "shots": made, "goli_share": round(shotkit.goli_share(edit), 3)}))
         try:
-            production.runner.run(production_id, "shotkit-v1", shotkit_stage, attempts=1)
+            production.runner.run(production_id, "shotkit-v2", shotkit_stage, attempts=1)
         except Exception as error:  # noqa: BLE001 - the scenes keep their blocks
             print(f"::warning title=ShotCraft shots::{str(error)[:300]}")
 

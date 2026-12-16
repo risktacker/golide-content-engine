@@ -149,33 +149,20 @@ def variant(shot: dict[str, Any], words: list[str], look: str, n: int) -> dict[s
 
 
 def entry(variants: list[dict[str, Any]], frames: dict[str, int]) -> Path:
-    """A Remotion entry registering each variant at the repo's canvas: 30 fps, 1920x1080."""
+    """A Remotion entry: each variant at the repo's canvas (30 fps, 1920x1080) and "reel", all of them in a Series."""
     imports = "\n".join(f"import {{ {v['component']} as {v['id'].upper()} }} from '{v['import']}';" for v in variants)
     comps = "\n".join(f"    <Composition id=\"{v['id']}\" component={{{v['id'].upper()}}} durationInFrames={{{frames[v['id']]}}} "
                       f"fps={{30}} width={{1920}} height={{1080}} />" for v in variants)
+    series = "\n".join(f"    <Series.Sequence durationInFrames={{{frames[v['id']]}}}><{v['id'].upper()} /></Series.Sequence>"
+                       for v in variants)
+    total = sum(frames[v["id"]] for v in variants)
     path = REMOTION / "src" / "shotkit-index.tsx"
-    path.write_text("import React from 'react';\nimport { registerRoot, Composition } from 'remotion';\n" + imports +
-                    "\nconst Root: React.FC = () => (\n  <>\n" + comps + "\n  </>\n);\nregisterRoot(Root);\n", encoding="utf-8")
+    path.write_text("import React from 'react';\nimport { registerRoot, Composition, Series } from 'remotion';\n" + imports +
+                    "\nconst Reel: React.FC = () => (\n  <Series>\n" + series + "\n  </Series>\n);\n"
+                    "const Root: React.FC = () => (\n  <>\n" + comps +
+                    f"\n    <Composition id=\"reel\" component={{Reel}} durationInFrames={{{total}}} fps={{30}} width={{1920}} height={{1080}} />"
+                    "\n  </>\n);\nregisterRoot(Root);\n", encoding="utf-8")
     return path
-
-
-def render(variants: list[dict[str, Any]], frames: dict[str, int], out_dir: Path, browser: str | None) -> dict[str, Path]:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    entry(variants, frames)
-    build = REMOTION / "build-shotkit"
-    subprocess.run(["npx", "remotion", "bundle", "src/shotkit-index.tsx", f"--out-dir={build}", "--log=error"],
-                   cwd=REMOTION, check=True, timeout=900)
-    extra = [f"--browser-executable={browser}"] if browser else []
-    made = {}
-    for v in variants:
-        video = (out_dir / f"{v['id']}.mp4").resolve()
-        try:
-            subprocess.run(["npx", "remotion", "render", str(build), v["id"], str(video), "--log=error", "--muted", *extra],
-                           cwd=REMOTION, check=True, timeout=900)
-            made[v["id"]] = video
-        except (subprocess.SubprocessError, OSError) as error:
-            print(json.dumps({"status": "shotkit_render_failed", "shot": v["id"], "error": str(error)[:200]}))
-    return made
 
 
 # --- the shot director ---------------------------------------------------------------------------------------------
@@ -184,15 +171,16 @@ PICK_TEXT = """You are the shot director of an explainer video. The video's scen
 Video ShotCraft's library of ready-made motion-graphics shots is listed with each shot's group, its recipe card
 ("one_line" and "use_when", in Chinese) and its length in frames (30 fps).
 
-Pick a shot for the scenes where a motion graphic shows the viewer what is said better than the scene's current block:
+EVERY scene listed gets a shot (owner: "the video is made with the repo's shots; Goli is just the explainer"): the
+scenes are where Goli would otherwise stand and talk. Give the best shot in "shot" and two other fitting shots in
+"next" (used if the first cannot be made). Match the shot to what is said:
 - an action (open, click, type, search, run, install, paste, press, sign up, connect) -> an interaction shot
 - steps, a list, features, options -> a ui-entrance or typography shot that lists them
 - a comparison, before/after, a change -> a data, transition or effects shot built for it
 - a number or a result -> a data shot
 - a big claim or a turn -> a typography shot
 Fit the card, not a word match. A shot's length should be close to the scene (at most 1.3x the scene's frames).
-No shot twice in a row, each shot at most twice in the video, and vary the groups. Leave a scene out when nothing fits
-(Goli stays there). On a long video take most scenes that can be shown; Goli with words alone is the last resort."""
+No shot twice in a row, each shot at most twice in the video, vary the groups. Never leave a scene out."""
 
 WORDS_TEXT = """For each chosen shot you get the scene's spoken words and the shot's SAMPLE texts, in the order they appear on
 screen. Write OUR texts: exactly as many, in the same order, each the same kind and about the same length as the sample
@@ -204,8 +192,9 @@ have, use a word or a real number from the line. Digits for numbers."""
 
 def _pick_schema() -> dict[str, Any]:
     return {"type": "object", "additionalProperties": False, "required": ["picks"], "properties": {"picks": {
-        "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["scene", "shot", "why"],
+        "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["scene", "shot", "next", "why"],
                                    "properties": {"scene": {"type": "integer"}, "shot": {"type": "string"},
+                                                  "next": {"type": "array", "items": {"type": "string"}},
                                                   "why": {"type": "string"}}}}}}
 
 
@@ -230,13 +219,40 @@ def spoken(scene: dict[str, Any], lines: list[Any]) -> str:
                     if float(getattr(line, "start", 0)) < b and float(getattr(line, "end", 0)) > a)
 
 
+GOLI_SHARE = 0.10            # long video: Goli on screen as the picture at most 10% of the time (owner 2026-12-16)
+
+
+def protected(edit: dict[str, Any]) -> set[int]:
+    """The Goli moments that stay (owner 2026-12-16, "Goli is just the explainer"): long video: the opening hook, the
+    first Goli beat after each chapter card, the close (the last Goli beats and the follow ask); Short: only the close."""
+    scenes = edit["scenes"]
+    keep: set[int] = set()
+    goli = [i for i, s in enumerate(scenes) if s.get("type") == "host"]
+    end = max((float(s["start"]) + float(s["duration"]) for s in scenes), default=0.0)
+    close_from = end - (6.0 if edit.get("format") == "short" else 10.0)
+    keep |= {i for i in goli if float(scenes[i]["start"]) >= close_from}
+    keep |= {i for i, s in enumerate(scenes) if s.get("type") == "follow_cta"}
+    if edit.get("format") != "short":
+        keep |= set(goli[:1]) if goli and float(scenes[goli[0]]["start"]) < 2.5 else set()   # the opening hook
+        for i, s in enumerate(scenes):
+            if s.get("type") == "chapter_card":
+                nxt = next((j for j in goli if j > i), None)
+                if nxt is not None:
+                    keep.add(nxt)
+    return keep
+
+
 def candidates(edit: dict[str, Any], lines: list[Any]) -> list[dict[str, Any]]:
+    keep = protected(edit)
     out = []
     for i, s in enumerate(edit["scenes"]):
-        if s.get("type") in REPLACEABLE and float(s.get("duration", 0)) >= 1.2:
-            said = spoken(s, lines).strip()
-            if said:
-                out.append({"scene": i, "type": s["type"], "frames": int(round(float(s["duration"]) * FPS)), "said": said})
+        if i in keep or s.get("type") not in REPLACEABLE or float(s.get("duration", 0)) < 0.8:
+            continue
+        if s.get("type") == "host" and (s.get("data") or {}).get("place") in ("corner", "side"):
+            continue               # Goli beside another block: that block is the picture
+        said = spoken(s, lines).strip()
+        if said:
+            out.append({"scene": i, "type": s["type"], "frames": int(round(float(s["duration"]) * FPS)), "said": said})
     return out
 
 
@@ -256,36 +272,51 @@ def check_picks(picks: list[dict[str, Any]], scenes: list[dict[str, Any]], shots
     return kept
 
 
+def _words(plan: list[dict[str, Any]], shots: dict[str, dict[str, Any]], title: str, ask) -> list[dict[str, Any]]:
+    """Our texts for each planned shot (one call); a plan row whose count does not match is dropped."""
+    if not plan:
+        return []
+    asked = [{"scene": p["scene"], "said": p["said"], "shot": p["shot"], "sample_texts": shots[p["shot"]]["words"]}
+             for p in plan]
+    answer = ask(WORDS_TEXT, json.dumps({"title": title, "shots": asked}, ensure_ascii=False), _words_schema(),
+                 min(32000, 2000 + 700 * len(asked)), "shotkit-words") or {}
+    texts = {int(a["scene"]): a["texts"] for a in answer.get("shots") or []}
+    out = []
+    for p in plan:
+        t = texts.get(p["scene"])
+        if t and len(t) == len(shots[p["shot"]]["words"]):
+            out.append({**p, "texts": [str(x) for x in t]})
+        else:
+            print(json.dumps({"status": "shotkit_words_mismatch", "scene": p["scene"], "shot": p["shot"]}))
+    return out
+
+
 def direct(edit: dict[str, Any], lines: list[Any], title: str,
            ask: Callable[[str, str, dict[str, Any], int, str], Any]) -> list[dict[str, Any]]:
-    """Two calls: which shot for which scene, then our words for each chosen shot. Returns [{scene, shot, texts}]."""
+    """Which shot (and two spares) for every candidate scene; then our words for the first choices. Scenes the first
+    call skipped are asked once more. Returns [{scene, shot, next, said, texts}]."""
     scenes = candidates(edit, lines)
     if not scenes:
         return []
     shots = {s["id"]: s for s in catalog()}
     library = [{"shot": s["id"], "group": s["group"], "frames": s["frames"], "one_line": s["one_line"],
                 "use_when": s["use_when"][:160], "texts": len(s["words"])} for s in shots.values()]
-    content = json.dumps({"title": title, "format": edit.get("format"), "scenes": scenes, "library": library},
-                         ensure_ascii=False)
-    picks = check_picks((ask(PICK_TEXT, content, _pick_schema(), 6000, "shotkit-pick") or {}).get("picks") or [],
-                        scenes, shots)
-    if not picks:
-        return []
     by_scene = {c["scene"]: c for c in scenes}
-    asked = [{"scene": p["scene"], "said": by_scene[p["scene"]]["said"], "shot": p["shot"],
-              "sample_texts": shots[p["shot"]]["words"]} for p in picks]
-    answer = ask(WORDS_TEXT, json.dumps({"title": title, "shots": asked}, ensure_ascii=False), _words_schema(),
-                 min(32000, 2000 + 700 * len(asked)), "shotkit-words") or {}
-    texts = {int(a["scene"]): a["texts"] for a in answer.get("shots") or []}
-    out = []
-    for p in picks:
-        t = texts.get(p["scene"])
-        if t and len(t) == len(shots[p["shot"]]["words"]):
-            out.append({"scene": p["scene"], "shot": p["shot"], "texts": [str(x) for x in t], "why": p.get("why", ""),
-                        "said": by_scene[p["scene"]]["said"]})
-        else:
-            print(json.dumps({"status": "shotkit_words_mismatch", "scene": p["scene"], "shot": p["shot"]}))
-    return out
+    picks: list[dict[str, Any]] = []
+    todo = scenes
+    for round_ in range(2):
+        content = json.dumps({"title": title, "format": edit.get("format"), "scenes": todo, "library": library,
+                              "already": [{"scene": p["scene"], "shot": p["shot"]} for p in picks]}, ensure_ascii=False)
+        got = (ask(PICK_TEXT, content, _pick_schema(), min(32000, 3000 + 120 * len(todo)),
+                   f"shotkit-pick-{round_}") or {}).get("picks") or []
+        picks = check_picks(picks + [g for g in got if g.get("scene") in {t["scene"] for t in todo}], scenes, shots)
+        done = {p["scene"] for p in picks}
+        todo = [c for c in scenes if c["scene"] not in done]
+        if not todo:
+            break
+    plan = [{"scene": p["scene"], "shot": p["shot"], "why": p.get("why", ""), "said": by_scene[p["scene"]]["said"],
+             "next": [n for n in p.get("next") or [] if n in shots and n != p["shot"]][:2]} for p in picks]
+    return _words(plan, shots, title, ask)
 
 
 def _ocr(video: Path) -> str:
@@ -328,43 +359,132 @@ def screen_problems(on_screen: str, said: str, texts: list[str], sample: list[st
     return problems
 
 
-def apply_to_edit(edit: dict[str, Any], folder: Path, plan: list[dict[str, Any]], browser: str | None = None) -> int:
-    """Each planned scene becomes its shot's clip in the video's frame; a shot that cannot be made keeps the scene."""
-    if not plan:
-        return 0
-    from .shotcraft import SCHEMES, pick_look
-    look = edit.setdefault("look_scheme", pick_look(edit))
+def _render_round(plan: list[dict[str, Any]], edit: dict[str, Any], look: str, work: Path, browser: str | None,
+                  tag: str) -> dict[int, Path]:
+    """Every planned shot in ONE Remotion render (a Series of the variants), then cut into its scene's clip."""
     shots = {s["id"]: s for s in catalog()}
-    said = [t for p in plan for t in p["texts"] if 8 <= len(t) <= 48]
-    prepare(said)
     variants, frames, scene_of = [], {}, {}
-    for n, p in enumerate(plan):
+    for p in plan:
+        n = f"{tag}{p['scene']}"
         try:
             v = variant(shots[p["shot"]], p["texts"], look, n)
         except (ValueError, KeyError, subprocess.SubprocessError) as error:
             print(json.dumps({"status": "shotkit_variant_failed", "shot": p["shot"], "error": str(error)[:200]}))
             continue
         need = int(round(float(edit["scenes"][p["scene"]]["duration"]) * FPS))
-        frames[v["id"]] = max(v["frames"], need)          # past its own length a shot holds its last state
+        frames[v["id"]] = max(need, min(v["frames"], need + 15), 12)
         variants.append(v)
         scene_of[v["id"]] = p
     if not variants:
+        return {}
+    reel = reel_render(variants, frames, work / f"reel-{tag}.mp4", browser)
+    out, at = {}, 0
+    for v in variants:
+        clip = (work / f"{v['id']}.mp4").resolve()
+        if reel:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at / FPS:.4f}", "-i", str(reel), "-t",
+                            f"{frames[v['id']] / FPS:.4f}", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                            "-pix_fmt", "yuv420p", str(clip)], check=False)
+        at += frames[v["id"]]
+        if clip.exists() and clip.stat().st_size > 1000:
+            out[scene_of[v["id"]]["scene"]] = clip
+    return out
+
+
+def reel_render(variants: list[dict[str, Any]], frames: dict[str, int], out: Path, browser: str | None) -> Path | None:
+    """Remotion joins the shots: one composition plays every variant one after another (one browser, one pass)."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    entry(variants, frames)
+    build = REMOTION / "build-shotkit"
+    subprocess.run(["npx", "remotion", "bundle", "src/shotkit-index.tsx", f"--out-dir={build}", "--log=error"],
+                   cwd=REMOTION, check=True, timeout=900)
+    extra = [f"--browser-executable={browser}"] if browser else []
+    try:
+        subprocess.run(["npx", "remotion", "render", str(build), "reel", str(out.resolve()), "--log=error", "--muted",
+                        "--crf=16", *extra], cwd=REMOTION, check=True, timeout=7200)
+        return out
+    except (subprocess.SubprocessError, OSError) as error:
+        print(json.dumps({"status": "shotkit_reel_failed", "error": str(error)[:300]}))
+        return None
+
+
+def apply_to_edit(edit: dict[str, Any], folder: Path, plan: list[dict[str, Any]], browser: str | None = None,
+                  ask: Callable | None = None, title: str = "") -> int:
+    """Each planned scene becomes its shot. A shot refused by the screen check is made again from the director's next
+    choice (its words written in one more call when `ask` is given). Then Goli is kept to his moments: on a long
+    video the shots fill the frame and Goli beside them steps out; a Goli scene before a shot shows that shot on his TV
+    and the shot comes in by diving into it."""
+    if not plan:
         return 0
-    made = render(variants, frames, Path(folder) / "shotkit", browser)
-    kept = 0
-    for vid, video in made.items():
-        p = scene_of[vid]
-        sc = edit["scenes"][p["scene"]]
-        try:
-            problems = screen_problems(_ocr(video), p.get("said", ""), p["texts"], shots[p["shot"]]["words"])
-        except Exception as error:  # noqa: BLE001 - no reader: the shot is still shown
-            problems = []
-            print(json.dumps({"status": "shotkit_ocr_failed", "error": str(error)[:200]}))
-        if problems:
-            print(json.dumps({"status": "shotkit_refused", "shot": p["shot"], "scene": p["scene"], "why": problems[:5]}))
-            continue
-        kept += 1
+    from .shotcraft import SCHEMES, pick_look
+    look = edit.setdefault("look_scheme", pick_look(edit))
+    shots = {s["id"]: s for s in catalog()}
+    work = Path(folder) / "shotkit"
+    prepare([t for p in plan for t in p["texts"] if 8 <= len(t) <= 48])
+    done: dict[int, tuple[Path, dict[str, Any]]] = {}
+    rows = plan
+    for round_ in range(3):
+        made = _render_round(rows, edit, look, work, browser, f"r{round_}x")
+        refused = []
+        for p in rows:
+            clip = made.get(p["scene"])
+            problems = ["not made"] if not clip else []
+            if clip:
+                try:
+                    problems = screen_problems(_ocr(clip), p.get("said", ""), p["texts"], shots[p["shot"]]["words"])
+                except Exception as error:  # noqa: BLE001 - no reader: the shot is still shown
+                    print(json.dumps({"status": "shotkit_ocr_failed", "error": str(error)[:200]}))
+            if problems:
+                print(json.dumps({"status": "shotkit_refused", "shot": p["shot"], "scene": p["scene"], "why": problems[:5]}))
+                if p.get("next"):
+                    refused.append({**p, "shot": p["next"][0], "next": p["next"][1:]})
+            else:
+                done[p["scene"]] = (clip, p)
+        if not refused or ask is None:
+            break
+        rows = _words(refused, shots, title, ask)
+        if not rows:
+            break
+    long = edit.get("format") != "short"
+    for i, (clip, p) in done.items():
+        sc = edit["scenes"][i]
         sc["type"] = "recipe_clip"
-        sc["data"] = {"video": str(video), "size": [1920, 1080], "events": [], "frame": SCHEMES.get(look),
-                      "shotcraft": p["shot"]}
-    return kept
+        sc["in"] = "push"
+        sc["data"] = {"video": str(clip), "size": [1920, 1080], "events": [], "frame": SCHEMES.get(look),
+                      "shotcraft": p["shot"], "full": long}
+    goli_minimal(edit, done)
+    return len(done)
+
+
+def goli_minimal(edit: dict[str, Any], done: dict[int, tuple[Path, dict[str, Any]]]) -> None:
+    """Long video: Goli beside a full-frame shot steps out; a Goli scene right before a shot has that shot on his TV
+    (a still of it, camera on the screen) and the shot dives in from the TV."""
+    scenes = edit["scenes"]
+    if edit.get("format") != "short":
+        full = [(float(s["start"]), float(s["start"]) + float(s["duration"])) for s in scenes
+                if s.get("type") == "recipe_clip" and (s.get("data") or {}).get("full")]
+        def covered(s):
+            a, b = float(s["start"]), float(s["start"]) + float(s["duration"])
+            return sum(max(0.0, min(b, y) - max(a, x)) for x, y in full) > 0.5 * (b - a)
+        edit["scenes"] = scenes = [s for s in scenes if not (s.get("type") == "host" and (s.get("data") or {}).get("place")
+                                                              in ("corner", "side") and covered(s))]
+    for k, s in enumerate(scenes[:-1]):
+        nxt = scenes[k + 1]
+        if s.get("type") != "host" or (s.get("data") or {}).get("place") != "studio" or nxt.get("type") != "recipe_clip" \
+                or not (nxt.get("data") or {}).get("shotcraft"):
+            continue
+        still = Path(str(nxt["data"]["video"])).with_suffix(".tv.png")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.8", "-i", str(nxt["data"]["video"]), "-frames:v", "1",
+                        str(still)], check=False)
+        if still.exists():
+            s["data"]["screen"] = str(still)
+            s["data"]["screen_kind"] = "page"
+            s["data"]["shot"] = "screen"
+            nxt["in"] = "dive"
+
+
+def goli_share(edit: dict[str, Any]) -> float:
+    scenes = edit["scenes"]
+    end = max((float(s["start"]) + float(s["duration"]) for s in scenes), default=0.0) or 1.0
+    return sum(float(s["duration"]) for s in scenes if s.get("type") == "host"
+               and (s.get("data") or {}).get("place") not in ("corner", "side")) / end

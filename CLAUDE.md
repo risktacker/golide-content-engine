@@ -154,6 +154,14 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   samples; only texts and the palette are swapped (dark-built shots keep a dark stage, `skynight`). Every finished shot
   is read (OCR): a number nobody said, the repo's name or an unswapped sample text and the scene keeps its block.
   Page shots stay on the crash-zoom path; shots that count up figures are out (real numbers are Manim's).
+- The video is made of the repos' shots; Goli is the explainer (owner 2026-12-16, approved, no trial): EVERY Goli/text beat
+  gets a shot (`shotkit.candidates`; the director gives a first choice and 2 spares; a refused shot is remade from the
+  next spare, its words written again). Goli stays only for his moments (`shotkit.protected`): long = the opening hook,
+  the first beat after each chapter card, the last 10 s and the follow ask; Short = the last 6 s (the standing Goli
+  under the proof stays as the Short's layout). On a long video shots fill the frame (`recipe_clip` data.full, no frame,
+  no Goli beside them; corner/side Goli over them is removed); a Goli beat before a shot shows it on his TV (camera
+  "screen") and the shot dives out of the TV (entrance "dive"). Remotion joins all shots in one pass: the "reel"
+  composition (a Series of every shot), cut per scene with ffmpeg (`shotkit.reel_render`). Log: goli_share.
 - 3D is premium (owner 2026-12-15): only the approved website objects (golidee.com/free: 5 glass devices, 8 hero models,
   the metaphors), at most 2 a long video and 1 a Short, where it matters most (`editor._premium_3d`). Things built from
   boxes (parts3d), free CC0 models, file windows and Blender things are out of the code; the recipe 3D styles

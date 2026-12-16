@@ -297,6 +297,11 @@ class Composer:
             self.tw(f'tl.fromTo("{sel}",{{clipPath:"inset(0 100% 0 0)"}},'
                     f'{{clipPath:"inset(0 0% 0 0)",duration:.45,ease:"power2.inOut"}},{t0:.3f});')
             self.cue("whoosh", t0)
+        elif how == "dive":
+            # owner 2026-12-16: a shot comes out of Goli's TV: from small at the screen's place to the full frame
+            self.tw(f'tl.fromTo("{sel}",{{scale:.32,y:{-self.h * 0.12:.0f},opacity:.7}},'
+                    f'{{scale:1,y:0,opacity:1,duration:.55,ease:"power3.inOut"}},{t0:.3f});')
+            self.cue("whoosh", t0)
         elif how == "rise":
             # owner 2026-12-08 (half-second black frames between blocks): a scene comes in already visible, from
             # 0.45 opacity, so the cut never shows an empty stage
@@ -1030,6 +1035,22 @@ class Composer:
         (edit/recipes.py), rendered before as a clip, shown in a dark frame. The video sits at the top level of the
         composition (a timed video may not sit inside a timed scene) at the frame's place on screen."""
         sid = self._id("recipe")
+        if data.get("full") and self.fmt == "long":
+            # owner 2026-12-16 ("the video is made with the repo's shots"): a ShotCraft shot IS the picture: full frame,
+            # no frame around it, no Goli beside it
+            self.scene(sid, t0, dur, "")
+            vid = f"{sid}-v"
+            name = self.asset(Path(data["video"]))
+            self.parts.append(f'<video id="{vid}" class="clip" src="{name}" muted playsinline data-start="{t0:.3f}" '
+                              f'data-duration="{dur:.3f}" data-volume="0" style="position:absolute;left:0;top:0;'
+                              f'width:{self.w}px;height:{self.h}px;object-fit:cover"></video>')
+            if how == "dive":
+                self.tw(f'tl.fromTo("#{vid}",{{scale:.32,y:{-self.h * 0.12:.0f},opacity:.7}},'
+                        f'{{scale:1,y:0,opacity:1,duration:.55,ease:"power3.inOut"}},{t0:.3f});')
+                self.cue("whoosh", t0)
+            else:
+                self.tw(f'tl.fromTo("#{vid}",{{x:{self.w * 0.08:.0f},opacity:.6}},{{x:0,opacity:1,duration:.4,ease:"power2.out"}},{t0:.3f});')
+            return
         vw, vh = data.get("size") or ((1600, 900) if self.fmt == "long" else (1000, 1000))
         fw = 1500 if self.fmt == "long" else 940
         fh = fw * vh / vw
@@ -2255,7 +2276,7 @@ class Composer:
         self.side_hosts = []
         for s in edit["scenes"]:
             s["_sid"] = f"s{self.n + 1}-"      # the layout check finds this scene's boxes by it
-            self.zone = (bool(s["data"].get("goli_zone")) or any(
+            self.zone = False if (s["type"] == "recipe_clip" and s["data"].get("full")) else (bool(s["data"].get("goli_zone")) or any(
                 h["type"] == "host" and h["data"].get("place") in ("corner", "side")
                 and min(h["start"] + h["duration"], s["start"] + s["duration"]) - max(h["start"], s["start"]) > 0.3
                 for h in edit["scenes"])) if s["type"] != "host" else False

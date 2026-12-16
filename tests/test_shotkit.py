@@ -35,3 +35,26 @@ def test_palette_keeps_dark_shots_dark():
     assert shotkit.palette("midnight", "sky") == "skynight"
     assert shotkit.palette("porcelain", "sky") == "sky"
     assert shotkit.palette("ember", "paper") == "graphite"
+
+
+def _edit(fmt="long"):
+    sc = lambda t, s, d, **data: {"type": t, "start": s, "duration": d, "data": data}
+    return {"format": fmt, "scenes": [
+        sc("host", 0.0, 2.0, place="studio"), sc("host", 2.0, 3.0, place="studio"), sc("chapter_card", 5.0, 1.5),
+        sc("host", 6.5, 3.0, place="studio"), sc("steps", 9.5, 3.0), sc("host", 12.5, 3.0, place="corner"),
+        sc("host", 15.5, 3.0, place="studio"), sc("host", 30.0, 4.0, place="studio")]}
+
+
+def test_goli_keeps_only_his_moments():
+    long = shotkit.protected(_edit())
+    assert {0, 3, 7} <= long and 1 not in long and 6 not in long          # hook, after the chapter, the close
+    short = shotkit.protected(_edit("short"))
+    assert short == {7}                                                   # a Short: only the close
+
+
+def test_goli_beside_a_full_shot_steps_out():
+    e = _edit()
+    e["scenes"][4] = {"type": "recipe_clip", "start": 12.0, "duration": 4.0, "data": {"full": True, "video": "x.mp4",
+                                                                                      "shotcraft": "a"}}
+    shotkit.goli_minimal(e, {})
+    assert not any(s["data"].get("place") == "corner" for s in e["scenes"])
