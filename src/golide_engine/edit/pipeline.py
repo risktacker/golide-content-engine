@@ -476,6 +476,31 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
         except Exception as error:  # noqa: BLE001 - the page cards stay as they were
             print(f"::warning title=ShotCraft pages::{str(error)[:300]}")
 
+    # owner 2026-12-16 ("So it has 125 we used 1?" ... "Wire."): ShotCraft's ready-made shots take the lines they fit
+    # (edit/shotkit.py): a director call picks the shot per scene, a second writes our words in place of its samples;
+    # the repo's demo is rendered as it is with only its texts and palette swapped
+    if (cfg_now.get("shotkit") or {}).get("enabled", False):
+        def shotkit_stage():
+            from . import shotkit
+            from .render import _browser
+            plan_path = folder / "shotkit-plan.json"
+            if not plan_path.exists():
+                def ask(instructions, content, schema, out_tokens, stage_name):
+                    usage = Usage(input_tokens=len(content) // 3 + 1500, output_tokens=out_tokens)
+                    production._reserve(spec, text_model, usage)
+                    output = text.generate_json(instructions, content, schema, max_output_tokens=out_tokens)
+                    production._record_text(production_id, stage_name, output)
+                    return output.value
+                chosen = shotkit.direct(edit, lines, str(spec.get("title", "")), ask)
+                plan_path.write_text(json.dumps(chosen, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            made = shotkit.apply_to_edit(edit, folder, json.loads(plan_path.read_text(encoding="utf-8")), _browser())
+            editor.save(edit, folder / "edit-list.json")
+            print(json.dumps({"status": "shotkit", "shots": made}))
+        try:
+            production.runner.run(production_id, "shotkit-v1", shotkit_stage, attempts=1)
+        except Exception as error:  # noqa: BLE001 - the scenes keep their blocks
+            print(f"::warning title=ShotCraft shots::{str(error)[:300]}")
+
     # owner 2026-12-15 ("finish everything"): numbers with Manim, named things with Blender (MCP for Blender, Poly
     # Haven), in Lemo Opuscar's dark-keynote look (edit/repo_scenes.py); a scene that cannot be made keeps its block
     if (cfg_now.get("repo_scenes") or {}).get("enabled", False):

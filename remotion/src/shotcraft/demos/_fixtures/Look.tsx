@@ -11,7 +11,7 @@ import { EASE, FONT, Grain, Vignette, tracking } from './Polish';
 // 每个 look = 一套完整的明暗、表面、文字、强调色与光色。一个镜头只用一个 look；
 // 强调色只给主角/关键信息，accent2 只做点缀（≤ 画面 5%）。
 
-export type LookName = 'midnight' | 'aurora' | 'ember' | 'graphite' | 'lime' | 'paper' | 'porcelain' | 'sand' | 'sky' | 'skywhite';
+export type LookName = 'midnight' | 'aurora' | 'ember' | 'graphite' | 'lime' | 'paper' | 'porcelain' | 'sand' | 'sky' | 'skywhite' | 'skynight';
 
 export type Look = {
   name: LookName;
@@ -78,6 +78,12 @@ export const LOOKS: Record<LookName, Look> = {
     name: 'sky', dark: false, bg: ['#f4f9ff', '#e8f3fd', '#d9ebf9'], light: '#ffffff',
     surface: '#ffffff', surface2: '#f1f7fd', line: 'rgba(12,60,100,0.10)',
     ink: '#0b1a2b', ink2: '#46607a', ink3: '#8aa0b5', accent: '#0ea5e9', accent2: '#38bdf8', onAccent: '#ffffff', shadow: '#0b2a45',
+  },
+  // GOLIDE 2026-12-16: the repo's dark-built shots keep a dark stage (their own dark parts stay readable), sky accent
+  skynight: {
+    name: 'skynight', dark: true, bg: ['#0b1726', '#08111d', '#050a12'], light: '#38bdf8',
+    surface: '#0f1d2e', surface2: '#15273c', line: 'rgba(140,200,255,0.12)',
+    ink: '#f2f8ff', ink2: '#a8bdd3', ink3: '#5c7189', accent: '#0ea5e9', accent2: '#38bdf8', onAccent: '#04101c', shadow: '#000208',
   },
   skywhite: {
     name: 'skywhite', dark: false, bg: ['#f7f9fc', '#eef2f8', '#e3e9f2'], light: '#ffffff',

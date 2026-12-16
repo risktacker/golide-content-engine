@@ -51,5 +51,9 @@
     "enabled": true,
     "most3d": 0,
     "_note": "owner 2026-12-15: numbers in Manim (Lemo dark-keynote look); Blender things OFF: only the website's 3D objects are accepted"
+  },
+  "shotkit": {
+    "enabled": true,
+    "_note": "owner 2026-12-16 ('Wire.'): ShotCraft's ready-made shots take the lines they fit (edit/shotkit.py); two cheap text calls a video"
   }
 }

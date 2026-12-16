@@ -22,3 +22,7 @@ remotion/out/
 .claude/skills/pixelfx
 .claude/skills/lemo-opuscar-directory
 remotion/public/job/
+remotion/build/
+remotion/build-shotkit/
+remotion/src/shotcraft/repo/
+remotion/src/shotkit-index.tsx

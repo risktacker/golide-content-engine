@@ -147,6 +147,13 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   per video; story and news videos in paper (cream, ink, red) (`shotcraft.pick_look`, SCHEMES). Page shots, Manim
   numbers and the clip frames all take the video's look; page cards stay flat (no lean-back). Fonts: Inter (text),
   Inter Display (big numbers), JetBrains Mono (labels, code), installed on the render machines.
+- ShotCraft's shots are used as made (owner 2026-12-16: "So it has 125 we used 1?" ... "Wire."): `edit/shotkit.py`.
+  `config/shotcraft-catalog.json` (`tools/shotcraft_catalog.py`) lists every demo, its recipe card and its on-screen texts
+  (TypeScript's parser, `remotion/scripts/shot_texts.cjs`). Per video one call picks a shot per scene (action ->
+  interaction, steps -> ui-entrance/typography, change -> transition/data), a second writes our texts in place of the
+  samples; only texts and the palette are swapped (dark-built shots keep a dark stage, `skynight`). Every finished shot
+  is read (OCR): a number nobody said, the repo's name or an unswapped sample text and the scene keeps its block.
+  Page shots stay on the crash-zoom path; shots that count up figures are out (real numbers are Manim's).
 - 3D is premium (owner 2026-12-15): only the approved website objects (golidee.com/free: 5 glass devices, 8 hero models,
   the metaphors), at most 2 a long video and 1 a Short, where it matters most (`editor._premium_3d`). Things built from
   boxes (parts3d), free CC0 models, file windows and Blender things are out of the code; the recipe 3D styles
