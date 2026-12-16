@@ -85,6 +85,12 @@ def run(store: Store, publish: Callable[[str, Post], str], drafter: Callable[[st
             lack = ready(name)          # no drafting (no model spend) for a platform that cannot post yet
             if lack:
                 raise MissingKeys(lack)
+            if not cfg.get("live", False) and len(store.get(f"loop/dry-{name}.json", [])) >= int(cfg.get("dry_samples", 3)):
+                # dry run: a few samples are enough for the owner's review; nothing more is drafted (no spend)
+                report.append({"platform": name, "status": "waiting_for_approval"})
+                st["next_at"] = (now + timedelta(hours=6)).isoformat()
+                state[name] = st
+                continue
             if not queue:
                 queue = drafter(name, p.get("kind", "short"), st.get("recent", []))
             if not queue:
@@ -151,8 +157,22 @@ def studio_publisher():
     return publish
 
 
+_studio_ok: dict[str, str | None] = {}
+
+
 def keys_ready(name: str) -> str | None:
-    """Why a platform cannot post yet (None = ready). Studio platforms are checked when they post."""
+    """Why a platform cannot post yet (None = ready). Owner 2026-12-16 ("we are not spending 0.01 uselessly"): Studio
+    platforms are asked BEFORE anything is drafted, so a platform that is not connected never costs a model call."""
+    if name in STUDIO:
+        if name not in _studio_ok:
+            import os
+            from ..studio_bridge import StudioBridge
+            try:
+                StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com")).social_credentials(name)
+                _studio_ok[name] = None
+            except Exception as e:  # noqa: BLE001
+                _studio_ok[name] = f"{name} is not connected in Studio ({str(e)[:100]})"
+        return _studio_ok[name]
     from .adapters import missing
     lack = missing(name)
     return ("missing " + ", ".join(lack)) if lack else None

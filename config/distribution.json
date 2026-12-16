@@ -13,7 +13,7 @@
   "draft_model": "claude-haiku-5-5",
   "platforms": {
     "x": {
-      "loop": true,
+      "loop": false,
       "kind": "thread",
       "daily_cap": 20,
       "keys": "Studio X connection (Connect X in Studio)",
@@ -22,7 +22,8 @@
         "read": "X API (pay-per-use, about $0.005 a read)",
         "reply": "X API",
         "dm": "off (X rules on automated DMs)"
-      }
+      },
+      "_off": "Owner 2026-12-16: X is not connected and we spend nothing on it (its API is paid)."
     },
     "threads": {
       "loop": true,
@@ -212,5 +213,6 @@
   "posts": {
     "_note": "owner 2026-12-15, approved: every post starts from something happening (last 48 h: Hacker News front page, GitHub trending, OpenAI, Google AI, Hugging Face, Product Hunt, The Verge AI) and sends people to the golidee.com page that helps them act on it; no fit = no post. Formats: just_dropped, head_to_head, use_it_today. Links carry utm_source/utm_content so visits show which platform and format pull; loop/formats.json (R2) weights the formats.",
     "news_hours": 48
-  }
+  },
+  "dry_samples": 3
 }
