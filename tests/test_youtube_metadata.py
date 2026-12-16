@@ -24,12 +24,12 @@ class YouTubeMetadataTests(unittest.TestCase):
             "chapters": ["00:00 The impossible error", "00:20 The particle", "00:50 The protection"],
         }, self.policy)
 
-    def test_rejects_hashtag_in_title(self):
-        with self.assertRaises(YouTubeMetadataError):
-            validate_upload_metadata({
-                "format": "short", "title": "Cosmic Rays #Shorts", "description": "",
-                "tags": [], "video_language": "en", "altered_content": False,
-            }, self.policy)
+    def test_keeps_hashtags_from_the_title_for_the_upload(self):   # owner 2026-12-15: hashtags in titles
+        m = {"format": "short", "title": "Cosmic Rays #Shorts", "description": "",
+             "tags": [], "video_language": "en", "altered_content": False}
+        validate_upload_metadata(m, self.policy)
+        self.assertEqual(m["title"], "Cosmic Rays")
+        self.assertEqual(m["title_tags"], ["#Shorts"])
 
     def test_chapters_require_ten_seconds(self):
         with self.assertRaises(YouTubeMetadataError):

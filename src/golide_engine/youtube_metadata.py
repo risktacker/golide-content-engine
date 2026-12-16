@@ -56,7 +56,15 @@ def validate_upload_metadata(metadata: dict[str, Any], policy: dict[str, Any]) -
     if not title or len(title) > 100:
         raise YouTubeMetadataError("title is required and cannot exceed 100 characters")
     if "#" in title:
-        raise YouTubeMetadataError("hashtags belong at the end of the description, not the title")
+        # owner 2026-12-15: hashtags in titles are wanted. The owner's own hashtags are kept for the upload title
+        # (title_with_hashtags puts them back) and taken out of the title that covers and thumbnails read.
+        import re as _re
+        own = _re.findall(r"#\w+", title)
+        metadata["title_tags"] = list(dict.fromkeys(list(metadata.get("title_tags") or []) + own))
+        title = " ".join(_re.sub(r"#\w+", " ", title).split())
+        metadata["title"] = title
+        if not title:
+            raise YouTubeMetadataError("title has no words besides hashtags")
     if len(description) > 5000:
         raise YouTubeMetadataError("description cannot exceed 5,000 characters")
     tags = [str(tag).strip() for tag in metadata.get("tags", []) if str(tag).strip()]
@@ -169,7 +177,7 @@ def fit_tags(tags: list[str], keywords: list[str], limit_chars: int = 460, minim
 def title_hashtags(metadata: dict, fmt: str | None = None) -> list[str]:
     """The hashtags a title carries: the video's own (its hashtags, then its keywords as one word each)."""
     fmt = fmt or str(metadata.get("format") or "")
-    found = _clean_hashtags(list(metadata.get("hashtags") or []) +
+    found = _clean_hashtags(list(metadata.get("title_tags") or []) + list(metadata.get("hashtags") or []) +
                             ["".join(w[:1].upper() + w[1:] for w in str(k).split()) for k in metadata.get("keywords") or []])
     found = [h for h in found if 3 <= len(h) <= 24 and not h[1:].isdigit()]
     if fmt == "short" and "#shorts" not in {h.casefold() for h in found}:

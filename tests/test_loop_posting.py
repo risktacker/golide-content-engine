@@ -91,3 +91,14 @@ def test_posts_start_from_news_and_links_are_tagged():
     assert out[0]["link"].endswith("utm_source=bluesky&utm_medium=social&utm_campaign=loop&utm_content=use_it_today")
     assert out[0]["link"] in out[0]["text"]
     assert drafts.draft(Fake(), "x", "thread", [], news=[]) == []      # nothing happening: nothing posted
+
+
+def test_owner_hashtags_in_a_title_are_kept_for_the_upload():
+    from golide_engine.youtube_metadata import title_with_hashtags, validate_upload_metadata
+    m = {"format": "long", "title": "Claude Code Skills Explained #ClaudeCode #AI", "description": "d", "tags": []}
+    try:
+        validate_upload_metadata(m, {})
+    except Exception as e:                # later checks may need a fuller record; the title part is what matters
+        assert "hashtag" not in str(e)
+    assert m["title"] == "Claude Code Skills Explained"
+    assert title_with_hashtags(m["title"], m) .startswith("Claude Code Skills Explained #ClaudeCode #AI")
