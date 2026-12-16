@@ -67,7 +67,7 @@ class AnthropicTextProvider:
     def run(self, instructions: str, content, web_search: bool = False, max_output_tokens: int = 12000) -> ProviderOutput:
         body = {"model": self.model, "max_tokens": min(MAX_TOKENS_CAP, max(1024, max_output_tokens) + THINKING["medium"]),
                 "system": instructions, "messages": [{"role": "user", "content": self._content(content)}],
-                "thinking": {"type": "enabled", "budget_tokens": THINKING["medium"]}}
+                "thinking": {"type": "adaptive"}, "output_config": {"effort": "medium"}}
         if web_search:
             body["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 8}]
         resp = _post(body)
@@ -91,7 +91,9 @@ class AnthropicTextProvider:
                 body["tools"] = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 8}, tool]
             # it thinks first; a model that thinks may not be forced to a tool, so it is asked to use it (and asked
             # again if it answers in words)
-            body["thinking"] = {"type": "enabled", "budget_tokens": think}
+            # 2026-12-16: the current models take adaptive thinking with an effort level, not a token budget
+            body["thinking"] = {"type": "adaptive"}
+            body["output_config"] = {"effort": str(reasoning_effort or "medium") if str(reasoning_effort) in THINKING else "medium"}
             body["tool_choice"] = {"type": "auto"}
             resp = _post(body)
             last_id = resp.get("id")
