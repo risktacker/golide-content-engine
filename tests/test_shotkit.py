@@ -58,3 +58,14 @@ def test_goli_beside_a_full_shot_steps_out():
                                                                                       "shotcraft": "a"}}
     shotkit.goli_minimal(e, {})
     assert not any(s["data"].get("place") == "corner" for s in e["scenes"])
+
+
+def test_old_blocks_take_shots_only_proof_and_capped_3d_stay():
+    sc = lambda t, s, d, **k: {"type": t, "start": s, "duration": d, "data": k}
+    e = {"format": "short", "scenes": [sc("metaphor", 0, 3), sc("puppet_clip", 3, 3), sc("logo_tiles", 6, 3),
+                                       sc("object3d", 9, 4), sc("browser_shot", 13, 3), sc("headline", 19, 3),
+                                       sc("host", 40, 5, place="studio")]}
+
+    class Line:
+        text, start, end, words = "word " * 50, 0, 60, []
+    assert [c["scene"] for c in shotkit.candidates(e, [Line()])] == [0, 1, 2, 5]

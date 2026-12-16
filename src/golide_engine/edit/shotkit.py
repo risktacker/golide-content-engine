@@ -27,7 +27,16 @@ CATALOG = ROOT / "config" / "shotcraft-catalog.json"
 FPS = 30
 # scenes a shot may take: Goli with words and the engine's text cards. Real commands/keys, real pages, photos, numbers
 # (Manim), premium 3D, metaphors, headlines, quotes, chapters and the bookends keep their own blocks.
-REPLACEABLE = {"host", "kinetic_title", "comparison", "steps", "checklist", "timeline", "flow"}
+REPLACEABLE = {"host", "kinetic_title", "comparison", "steps", "checklist", "timeline", "flow"}   # (kept for reference)
+# owner 2026-12-16 ("the storyboard picked the old blocks... I said we prioritise the repos"): every beat is a repo shot
+# except REAL proof (a real page, photo, real number, a typed command or keys, a prompt to copy, a real quote, a
+# page walkthrough), the repos' own clips, chapter cards, the follow ask and the premium 3D showcases (at most 2 a long
+# video, 1 a Short, the longest). Old blocks (metaphors past the cap, puppets, icon tiles, word cards, headlines,
+# Goli with words) all take shots.
+PROOF = {"browser_shot", "photo", "stat_counter", "recipe_clip", "terminal", "keys_card", "prompt_card", "walkthrough",
+         "steps_on_page", "quote_card", "chapter_card", "follow_cta", "_exit"}
+PREMIUM = {"object3d", "hero3d", "metaphor", "metaphor3d"}
+PREMIUM_MAX = {"long": 2, "short": 1}
 MOST_PER_SHOT = 2
 # shots whose texts are also lookup keys in their code: a swap breaks them (found by stilling every shot, 2026-12-16)
 SWAP_BREAKS = {"data/scroll-brake-moves/ChangelogScrollBrake", "effects/assemble-then-type-flyin/AssembleThenTypeFlyin",
@@ -242,11 +251,20 @@ def protected(edit: dict[str, Any]) -> set[int]:
     return keep
 
 
+def premium_kept(edit: dict[str, Any]) -> set[int]:
+    """The 3D showcases that stay: the longest ones, at most 2 on a long video and 1 on a Short."""
+    three = [i for i, s in enumerate(edit["scenes"]) if s.get("type") in PREMIUM]
+    n = PREMIUM_MAX["short" if edit.get("format") == "short" else "long"]
+    return set(sorted(three, key=lambda i: -float(edit["scenes"][i]["duration"]))[:n])
+
+
 def candidates(edit: dict[str, Any], lines: list[Any]) -> list[dict[str, Any]]:
-    keep = protected(edit)
+    keep = protected(edit) | premium_kept(edit)
     out = []
     for i, s in enumerate(edit["scenes"]):
-        if i in keep or s.get("type") not in REPLACEABLE or float(s.get("duration", 0)) < 0.8:
+        if i in keep or s.get("type") in PROOF or float(s.get("duration", 0)) < 0.8:
+            continue
+        if (s.get("data") or {}).get("shotcraft"):
             continue
         if s.get("type") == "host" and (s.get("data") or {}).get("place") in ("corner", "side"):
             continue               # Goli beside another block: that block is the picture

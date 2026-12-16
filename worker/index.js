@@ -2,6 +2,7 @@ import { ANALYTICS_SCHEMA, analyticsReport, storeAnalytics } from "./analytics.j
 import { keyedRows, saveKeyed, removeKeyed, keyedCredentials } from "./keyed.js";
 import { WISHES_SCHEMA, listWishes, markWishDone, storeWishes } from "./wishes.js";
 import { transcript } from "./transcript.js";
+import { restartStuckProduction } from "./watchdog.js";
 import { labelMissing } from "./triage.js";
 import { buildExternalSpec, cleanLooks } from "./external.js";
 import { handleContact } from "./contact.js";
@@ -1574,6 +1575,7 @@ export default {
     let cron=controller.cron;
     if(cron==="*/15 * * * *"){
       ctx.waitUntil(dispatchWorkflow(env,"loop-posting.yml").catch((e)=>console.log(JSON.stringify({loop_dispatch:"error",error:String(e?.message||e)}))));
+      ctx.waitUntil(restartStuckProduction(env,dispatchWorkflow).then((r)=>console.log(JSON.stringify({watchdog:r}))).catch((e)=>console.log(JSON.stringify({watchdog:"error",error:String(e?.message||e)}))));
       const at=new Date(controller.scheduledTime||Date.now());
       if(at.getUTCMinutes()===0&&[11,12,18].includes(at.getUTCHours())) cron="0 11,12,18 * * *";
       else return;
