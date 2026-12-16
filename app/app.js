@@ -1397,6 +1397,8 @@ async function loadConnections() {
   $("#connection-grid").innerHTML = ["instagram", "facebook", "linkedin", "x", "youtube"].map((platform) => {
     const item = byPlatform[platform] || {};
     const connected = Boolean(item.connected || item.status === "connected");
+    // Owner 2026-12-16: X's API costs money, so X is upcoming (greyed like TikTok and Pinterest) unless already connected.
+    if (platform === "x" && !connected) return '<div class="connection upcoming"><strong>X</strong><small>Upcoming. X\'s posting API is paid; connected later.</small><div class="state">Upcoming</div></div>';
     const configured = Boolean(item.configured);
     const stateClass = connected ? "connected" : "attention";
     const state = connected ? "Connected" : (configured ? "Ready to connect" : "App credentials needed");

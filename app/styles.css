@@ -657,5 +657,5 @@ html[data-scrolled] .topbar{background:color-mix(in srgb,var(--bg) 72%,transpare
 .key-field input{width:100%;box-sizing:border-box;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:.8125rem}
 #keyed-grid .connection-actions{margin-top:12px}
 #keyed-grid .connection small{white-space:normal;overflow:visible}
-#keyed-grid .connection.upcoming{opacity:.55}
-#keyed-grid .connection.upcoming .state{color:var(--muted,#888)}
+#keyed-grid .connection.upcoming,#connection-grid .connection.upcoming{opacity:.55}
+#keyed-grid .connection.upcoming .state,#connection-grid .connection.upcoming .state{color:var(--muted,#888)}

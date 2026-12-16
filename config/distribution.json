@@ -23,7 +23,9 @@
         "reply": "X API",
         "dm": "off (X rules on automated DMs)"
       },
-      "_off": "Owner 2026-12-16: X is not connected and we spend nothing on it (its API is paid)."
+      "_off": "Owner 2026-12-16: X is not connected and we spend nothing on it (its API is paid).",
+      "status": "upcoming",
+      "why_off": "owner 2026-12-16: upcoming. X's API is paid and we pay nothing on X now"
     },
     "threads": {
       "loop": true,
