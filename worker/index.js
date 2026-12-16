@@ -332,7 +332,7 @@ async function connectionRows(db,env){
 
 async function liveRegistry(request){
   try{
-    const response=await fetch("https://marketplace.golidee.com/api/product-registry",{headers:{accept:"application/json",cookie:request.headers.get("cookie")||"","user-agent":"GOLIDE-Content-Engine/2.0"}});
+    const response=await fetch("https://golidee.com/api/product-registry",{headers:{accept:"application/json",cookie:request.headers.get("cookie")||"","user-agent":"GOLIDE-Content-Engine/2.0"}});
     if(!response.ok) throw new Error("registry unavailable");
     const payload=await response.json();
     if(!Array.isArray(payload?.products)) throw new Error("invalid registry");
