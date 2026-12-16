@@ -74,7 +74,7 @@ async function tokenKey(env, platform) {
   return crypto.subtle.importKey("raw", digest, {name:"AES-GCM"}, false, ["encrypt","decrypt"]);
 }
 
-async function seal(env, platform, value) {
+export async function seal(env, platform, value) {
   if (!text(value)) return "";
   const iv = new Uint8Array(12);
   crypto.getRandomValues(iv);
@@ -85,7 +85,7 @@ async function seal(env, platform, value) {
   return b64(iv) + "." + b64(encrypted);
 }
 
-async function openToken(env, platform, value) {
+export async function openToken(env, platform, value) {
   if (!text(value)) return "";
   const parts = text(value).split(".");
   if (parts.length !== 2) throw new Error("invalid encrypted " + platform + " token");

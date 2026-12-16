@@ -653,3 +653,7 @@ html[data-scrolled] .topbar{background:color-mix(in srgb,var(--bg) 72%,transpare
 .acct-x:hover{color:var(--text)}
 .acct-add{font-size:.8125rem;color:var(--gold);text-decoration:none;padding:4px 0}
 .acct-add:hover{text-decoration:underline}
+.key-field{display:grid;gap:4px;margin-top:10px;font-size:.75rem;color:var(--muted)}
+.key-field input{width:100%;box-sizing:border-box;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:.8125rem}
+#keyed-grid .connection-actions{margin-top:12px}
+#keyed-grid .connection small{white-space:normal;overflow:visible}

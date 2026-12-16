@@ -176,3 +176,20 @@ def keys_ready(name: str) -> str | None:
     from .adapters import missing
     lack = missing(name)
     return ("missing " + ", ".join(lack)) if lack else None
+
+
+def load_studio_keys() -> list[str]:
+    """Owner 2026-12-16: keys are pasted once on Studio's Connections page; the loop reads them at the start of a run
+    (a GitHub secret with the same name still wins). Returns the names loaded."""
+    import os
+    from ..studio_bridge import StudioBridge
+    try:
+        values = StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com")).keyed_credentials()
+    except Exception:  # noqa: BLE001 - no keys from Studio: platforms just wait for them
+        return []
+    loaded = []
+    for name, value in values.items():
+        if not os.getenv(name, "").strip():
+            os.environ[name] = value
+            loaded.append(name)
+    return loaded

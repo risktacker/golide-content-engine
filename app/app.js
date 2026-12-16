@@ -1334,7 +1334,43 @@ document.addEventListener("submit", async (event) => {
   }
 });
 
+// 2026-12-16 (owner): TikTok, Whop forum, Telegram, Threads, Bluesky and Pinterest post with keys, pasted here once.
+async function loadKeyed() {
+  const grid = $("#keyed-grid");
+  if (!grid) return;
+  let rows = [];
+  try { rows = (await api("/api/keyed")).platforms || []; }
+  catch { grid.innerHTML = '<p class="micro">Couldn\'t load key platforms.</p>'; return; }
+  grid.innerHTML = rows.map((p) => {
+    const state = p.saved ? "Connected" : "Not connected";
+    const fields = p.fields.map((f) => '<label class="key-field"><span>' + esc(f.label) + '</span><input type="password" autocomplete="off" data-key="' + esc(f.name) + '" placeholder="' + (p.saved ? "Saved" : "Paste here") + '"></label>').join("");
+    return '<div class="connection ' + (p.saved ? "connected" : "attention") + '" data-platform="' + esc(p.platform) + '"><strong>' + esc(p.label) +
+      '</strong><small>' + esc(p.note) + '</small>' + (p.updated_at ? '<small class="verified-at">Saved ' + esc(when(p.updated_at)) + '</small>' : "") +
+      '<div class="state">' + state + '</div>' + fields +
+      '<div class="connection-actions"><button type="button" class="connection-action key-save">' + (p.saved ? "Replace keys" : "Save keys") + '</button>' +
+      (p.saved ? '<button type="button" class="connection-action disconnect key-remove">Remove</button>' : "") + '</div></div>';
+  }).join("");
+  $$("#keyed-grid .key-save").forEach((button) => {
+    button.onclick = async () => {
+      const card = button.closest(".connection"), values = {};
+      card.querySelectorAll("input[data-key]").forEach((i) => { values[i.dataset.key] = i.value.trim(); });
+      button.disabled = true; button.textContent = "Saving...";
+      try { await api("/api/keyed/" + card.dataset.platform, { method: "POST", body: JSON.stringify({ values }) }); await loadKeyed(); }
+      catch (error) { button.disabled = false; button.textContent = "Save keys"; button.insertAdjacentHTML("afterend", '<small class="micro">' + esc(error.message) + "</small>"); }
+    };
+  });
+  $$("#keyed-grid .key-remove").forEach((button) => {
+    let armed = null;
+    button.onclick = async () => {
+      if (!armed) { button.textContent = "Tap again"; armed = setTimeout(() => { armed = null; button.textContent = "Remove"; }, 4000); return; }
+      clearTimeout(armed); button.disabled = true;
+      try { await api("/api/keyed/" + button.closest(".connection").dataset.platform + "/remove", { method: "POST", body: "{}" }); } finally { await loadKeyed(); }
+    };
+  });
+}
+
 async function loadConnections() {
+  loadKeyed();
   let connections = [];
   try {
     const data = await api("/api/connections");

@@ -1,4 +1,5 @@
 import { ANALYTICS_SCHEMA, analyticsReport, storeAnalytics } from "./analytics.js";
+import { keyedRows, saveKeyed, removeKeyed, keyedCredentials } from "./keyed.js";
 import { WISHES_SCHEMA, listWishes, markWishDone, storeWishes } from "./wishes.js";
 import { transcript } from "./transcript.js";
 import { labelMissing } from "./triage.js";
@@ -1049,6 +1050,9 @@ async function handleMachineApi(request,env,url){
     }catch{}
     return json({connections:rows.map((r)=>({platform:r.platform,expires_at:r.expires_at||null,account:r.account_label||""}))});
   }
+  if(url.pathname==="/api/engine/keyed-credentials"&&request.method==="GET"){
+    try{return json({values:await keyedCredentials(env)});}catch(e){return err(e?.message||String(e),503);}
+  }
   if(url.pathname==="/api/engine/social-credentials"&&request.method==="GET"){
     const platform=safeText(url.searchParams.get("platform")).toLowerCase();
     try{
@@ -1390,6 +1394,16 @@ export async function handleApi(request,env,url){
   if(url.pathname==="/api/inbox/unread"&&request.method==="GET") return json({count:await unreadCount(env.DB)});
   if(url.pathname==="/api/inbox/status"&&request.method==="GET") return json({sending:Boolean(env.RESEND_API_KEY),address:"hello@golidee.com"});
   if(url.pathname==="/api/connections"&&request.method==="GET") return json({connections:await connectionRows(env.DB,env)});
+  // 2026-12-16 (owner): key-based platforms (TikTok, Whop forum, Telegram, Threads, Bluesky, Pinterest) on Connections
+  if(url.pathname==="/api/keyed"&&request.method==="GET") return json({platforms:await keyedRows(env)});
+  const keyedMatch=url.pathname.match(/^\/api\/keyed\/([a-z]+)(\/remove)?$/);
+  if(keyedMatch&&request.method==="POST"){
+    try{
+      if(keyedMatch[2]) return json(await removeKeyed(env,keyedMatch[1]));
+      const body=await request.json().catch(()=>({}));
+      return json(await saveKeyed(env,keyedMatch[1],body.values||{}));
+    }catch(e){return err(e?.message||String(e),400);}
+  }
   if(url.pathname==="/api/x/connect"&&request.method==="GET"){
     try{return Response.redirect(await xStartOauth(env),302);}catch(e){return err(e?.message||String(e),503);}
   }

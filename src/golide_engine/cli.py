@@ -308,6 +308,7 @@ def main() -> int:
                 heard.append(happening())
             return drafts.draft(writer, name, kind, recent, news=heard[0], weights=store.get("loop/formats.json", {}))
 
+        posting.load_studio_keys()           # keys saved on Studio's Connections page
         report = posting.run(store, posting.studio_publisher(), write, make_card, ready=posting.keys_ready)
         print(json.dumps({"status": "loop_run", "report": report}, indent=2))
         return 0

@@ -197,6 +197,14 @@ class StudioBridge:
             raise RuntimeError(f"Studio connection expiry request failed with HTTP {status}")
         return list(json.loads(body.decode("utf-8")).get("connections", []))
 
+    def keyed_credentials(self) -> dict[str, str]:
+        """Keys the owner saved on Studio's Connections page (TikTok, Whop forum, Telegram, ...), by env name."""
+        status, body = self._request("GET", "/api/engine/keyed-credentials")
+        if status != 200:
+            raise RuntimeError(f"Studio keyed credential request failed with HTTP {status}")
+        values = json.loads(body.decode("utf-8")).get("values") or {}
+        return {str(k): str(v) for k, v in values.items() if str(v).strip()}
+
     def social_credentials(self, platform: str) -> dict[str, Any]:
         platform = platform.strip().lower()
         status, body = self._request(
