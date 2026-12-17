@@ -2766,6 +2766,10 @@ class ProductionService:
                                        .get("thumb_art") or {}).get("enabled"))
                     except (OSError, ValueError):
                         art_on = False
+                if art_on and str((recent_designs(self.root) or [""])[0]).startswith("art:"):
+                    # owner 2026-12-17 ("I get the same thumbnail in a row"): after an art-director thumbnail the
+                    # next video takes the rotating designs (never the last two), then art again
+                    art_on = False
                 if art_on:
                     try:
                         from ..vector import thumb_art

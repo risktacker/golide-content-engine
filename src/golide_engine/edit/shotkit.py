@@ -33,7 +33,7 @@ REPLACEABLE = {"host", "kinetic_title", "comparison", "steps", "checklist", "tim
 # page walkthrough), the repos' own clips, chapter cards, the follow ask and the premium 3D showcases (at most 2 a long
 # video, 1 a Short, the longest). Old blocks (metaphors past the cap, puppets, icon tiles, word cards, headlines,
 # Goli with words) all take shots.
-PROOF = {"browser_shot", "photo", "stat_counter", "recipe_clip", "terminal", "keys_card", "prompt_card", "walkthrough",
+PROOF = {"browser_shot", "photo", "stat_counter", "recipe_clip", "terminal", "keys_card", "walkthrough",
          "steps_on_page", "quote_card", "chapter_card", "follow_cta", "_exit"}
 PREMIUM = {"object3d", "hero3d", "metaphor", "metaphor3d"}
 PREMIUM_MAX = {"long": 2, "short": 1}
@@ -48,8 +48,9 @@ REPO_WORDS = {"shotcraft", "video-shotcraft", "vincentwei1021", "remotion", "jia
 BRAND_TSX = """// GOLIDE in place of the repo's brand parts (the repo's own README: "swap Brand.tsx for your mark and copy").
 import React from 'react';
 
+// owner 2026-12-17 ("golidee.com was almost in every block... that's broken"): the shots carry no brand at all
 export const BRAND = {
-  name: 'golidee.com', short: 'GOLIDE', repo: 'golidee.com',
+  name: '', short: '', repo: '',
   amber: '#0ea5e9', ink: '#0b1a2b', paper: '#f4f9ff', slate: '#8aa0b5',
   font: 'Inter, "Inter Display", "Helvetica Neue", Arial, sans-serif',
 } as const;
@@ -63,6 +64,7 @@ export const ShotcraftMark: React.FC<{
   size?: number; tone?: 'dark' | 'light'; frameColor?: string; cutColor?: string;
   frameProgress?: number; cutProgress?: number; style?: React.CSSProperties;
 }> = ({ size = 96, tone = 'dark', frameColor, cutColor, frameProgress = 1, cutProgress = 1, style }) => {
+  if (size >= 0) return null;   // no mark in our videos
   const id = React.useId().replace(/[^a-zA-Z0-9]/g, '');
   const fp = Math.max(0, Math.min(1, frameProgress));
   const cp = Math.max(0, Math.min(1, cutProgress));
@@ -78,7 +80,7 @@ export const ShotcraftMark: React.FC<{
 export const ShotcraftWordmark: React.FC<{
   size?: number; tone?: 'dark' | 'light'; color?: string; mark?: boolean;
   markScale?: number; gap?: number; weight?: number; fontFamily?: string; style?: React.CSSProperties;
-}> = ({ size = 48, tone = 'dark', color, mark = true, markScale = 2.1, gap, weight, fontFamily, style }) => (
+}> = ({ size = 48, tone = 'dark', color, mark = true, markScale = 2.1, gap, weight, fontFamily, style }) => null && (
   <div style={{ display: 'inline-flex', alignItems: 'center', gap: gap ?? size * 0.5, ...style }}>
     {mark && <ShotcraftMark size={size * markScale} tone={tone} />}
     <span style={{ fontFamily: fontFamily ?? BRAND.font, fontSize: size, fontWeight: weight ?? 700, lineHeight: 1,
@@ -88,8 +90,8 @@ export const ShotcraftWordmark: React.FC<{
 
 const LINES = __LINES__;
 export const PITCH = {
-  en: { motto: LINES[0], taglines: LINES, features: LINES, praise: LINES, works: 'golidee.com' },
-  zh: { motto: LINES[0], taglines: LINES, features: LINES, praise: LINES, works: 'golidee.com' },
+  en: { motto: LINES[0], taglines: LINES, features: LINES, praise: LINES, works: '' },
+  zh: { motto: LINES[0], taglines: LINES, features: LINES, praise: LINES, works: '' },
 } as const;
 """
 
@@ -196,7 +198,8 @@ screen. Write OUR texts: exactly as many, in the same order, each the same kind 
 (a label stays a short label, a heading a heading, a number a number, a path or command a real one). Every text must
 come from what is said in the scene or from the video's facts; never keep a sample text about the shot library
 (renders, frames, shots, recipes, video-shotcraft) and never invent numbers: where a sample shows a number we do not
-have, use a word or a real number from the line. Digits for numbers."""
+have, use a word or a real number from the line. Digits for numbers. Never write golidee.com, GOLIDE or any brand or
+web address unless the scene's own words say it (owner 2026-12-17: "golidee.com was almost in every block")."""
 
 
 def _pick_schema() -> dict[str, Any]:
@@ -367,6 +370,8 @@ def screen_problems(on_screen: str, said: str, texts: list[str], sample: list[st
         core = num.strip(".,").replace(",", "")
         if len(core.replace(".", "")) >= 2 and not core.startswith("0") and core not in ours_n.replace(",", ""):
             problems.append(f"number {num} not said")
+    if "golidee" in found.replace(" ", "") and "golidee" not in ours_n.replace(" ", ""):
+        problems.append("golidee.com not said")
     for w in REPO_WORDS:
         if w in found.replace(" ", "-") or w in found:
             problems.append(f"repo name {w}")
@@ -483,9 +488,10 @@ def goli_minimal(edit: dict[str, Any], done: dict[int, tuple[Path, dict[str, Any
                 if s.get("type") == "recipe_clip" and (s.get("data") or {}).get("full")]
         def covered(s):
             a, b = float(s["start"]), float(s["start"]) + float(s["duration"])
-            return sum(max(0.0, min(b, y) - max(a, x)) for x, y in full) > 0.5 * (b - a)
+            return sum(max(0.0, min(b, y) - max(a, x)) for x, y in full) > 0.3
+        # owner 2026-12-17: no small Goli over a shot, whatever his place (corner, side, pip)
         edit["scenes"] = scenes = [s for s in scenes if not (s.get("type") == "host" and (s.get("data") or {}).get("place")
-                                                              in ("corner", "side") and covered(s))]
+                                                              != "studio" and covered(s))]
     for k, s in enumerate(scenes[:-1]):
         nxt = scenes[k + 1]
         if s.get("type") != "host" or (s.get("data") or {}).get("place") != "studio" or nxt.get("type") != "recipe_clip" \
@@ -495,9 +501,8 @@ def goli_minimal(edit: dict[str, Any], done: dict[int, tuple[Path, dict[str, Any
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.8", "-i", str(nxt["data"]["video"]), "-frames:v", "1",
                         str(still)], check=False)
         if still.exists():
-            s["data"]["screen"] = str(still)
+            s["data"]["screen"] = str(still)     # his TV shows the coming shot; his own camera (and mouth) stay
             s["data"]["screen_kind"] = "page"
-            s["data"]["shot"] = "screen"
             nxt["in"] = "dive"
 
 
