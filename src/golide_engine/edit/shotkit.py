@@ -100,7 +100,9 @@ def catalog() -> list[dict[str, Any]]:
     """The shots a line can take: words to swap, no captured page, no repo pictures."""
     shots = json.loads(CATALOG.read_text(encoding="utf-8"))["shots"]
     return [s for s in shots if s["words"] and not s["page"] and not s["static"] and not invents_numbers(s)
-            and s["id"] not in SWAP_BREAKS]
+            and s["id"] not in SWAP_BREAKS and not s.get("numbers_on_screen")]
+# numbers_on_screen (2026-12-17, from the part 6 run: 13 shots thrown for figures nobody said): set in the catalog for
+# every shot whose own still shows two or more figures (OCR of the repo's samples); those never reach the director
 
 
 def invents_numbers(shot: dict[str, Any]) -> bool:
@@ -305,10 +307,16 @@ def _words(plan: list[dict[str, Any]], shots: dict[str, dict[str, Any]], title: 
     out = []
     for p in plan:
         t = texts.get(p["scene"])
-        if t and len(t) == len(shots[p["shot"]]["words"]):
+        need = len(shots[p["shot"]]["words"])
+        if t and len(t) != need:
+            # 2026-12-17 (part 6: 16 shots lost to a count off by one or two): extra texts are cut; missing ones stay
+            # empty rather than showing the repo's sample words, and the screen check still reads the result
+            print(json.dumps({"status": "shotkit_words_fitted", "scene": p["scene"], "shot": p["shot"], "got": len(t), "need": need}))
+            t = (list(t) + [""] * need)[:need]
+        if t:
             out.append({**p, "texts": [str(x) for x in t]})
         else:
-            print(json.dumps({"status": "shotkit_words_mismatch", "scene": p["scene"], "shot": p["shot"]}))
+            print(json.dumps({"status": "shotkit_words_missing", "scene": p["scene"], "shot": p["shot"]}))
     return out
 
 

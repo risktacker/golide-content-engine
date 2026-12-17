@@ -128,7 +128,8 @@
     "Renders",
     "Releases",
     "Search shots  ⌘K"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "camera/depth-layer-moves/MultiplaneReal",
@@ -341,7 +342,8 @@
     "Apr",
     "Jun",
     "Sep"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "camera/space-camera-moves/DroneDiveLanding",
@@ -359,7 +361,8 @@
    "energy": "高",
    "words": [
     "48px 48px"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "camera/space-camera-moves/ExplodedView",
@@ -474,7 +477,8 @@
     "Sun",
     "Render farm · promo",
     "Frames rendered"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "camera/tension-camera-moves/PullBackIsolation",
@@ -563,7 +567,8 @@
    "words": [
     "Before",
     "After"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "data/chart-live-moves/AxisRescaleShockV2",
@@ -624,7 +629,8 @@
     "now",
     "Burst",
     "fps"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "data/chart-live-moves/UnitDotSwarmRegroupV2",
@@ -674,7 +680,8 @@
     "· render-node-02 · 3 sensors",
     "Ready to render",
     "Running self-test…"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "data/gauge-readout-moves/TapeScrollFixedPointer",
@@ -808,7 +815,8 @@
     "Claude Code & Codex",
     "Release history",
     "Shipping every month"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "effects/assemble-then-type-flyin/AssembleThenTypeFlyin",
@@ -930,7 +938,8 @@
     "Promo card · 468 × 600",
     "DEV MODE",
     "DESIGN"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "effects/fui-hud-moves/ReticleLockOn",
@@ -950,7 +959,8 @@
     "0 2px 6px rgba(16,18,40,0.18)",
     "Top pages",
     "LOCK 02"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "effects/glow-flyline-moves/FlylineArc",
@@ -1240,7 +1250,8 @@
     "· Storyboard v3 · 1080p · 30 fps",
     "7 SHOTS · 0:28",
     "Runtime"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "effects/scanline-annotate-focus/ScanlineAnnotateFocus",
@@ -1282,7 +1293,8 @@
     "BRAND READ",
     "READING",
     "SIGNALS"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "effects/scanline-assemble-flyin/ScanlineAssembleFlyin",
@@ -1324,7 +1336,8 @@
     "▸ BUILDING",
     "video-shotcraft / index",
     "BLOCKS"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "effects/slam-entrance-moves/ImpactBurstKit",
@@ -1364,7 +1377,8 @@
     "· formats",
     "One prompt to a finished promo.",
     "DIRECTOR'S CUT"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "effects/slam-entrance-moves/KanadaPerspectiveSnap",
@@ -1392,7 +1406,8 @@
     "Watch now",
     "Premieres Friday",
     "  ·  shot with "
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "effects/slam-entrance-moves/ScoreSlam",
@@ -1497,7 +1512,8 @@
     "Auto layout · Gap",
     "px",
     "Nav links"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "interaction/canvas-materialize-moves/DiagramCascadeBuild",
@@ -1691,7 +1707,8 @@
     "text",
     "shape",
     "pen"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "interaction/glass-pill-dictation-typing/GlassPillDictationTyping",
@@ -1829,7 +1846,8 @@
     "↑↓ Navigate",
     "↵ Run",
     "Shotcraft Commands"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "interaction/theme-switch-moves/ThemeSweepToggle",
@@ -1868,7 +1886,8 @@
     "Launch film · ships Friday",
     "PM",
     "AM"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "interaction/type-and-filter/TypeAndFilter",
@@ -2205,7 +2224,8 @@
     "fps · 1s buckets",
     "From one prompt to",
     "a finished launch film"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "outro/grain-dissolve/GrainDissolve",
@@ -2396,7 +2416,8 @@
     "CHARGING",
     "ISO 1600",
     "✓ SAVED"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "rhythm/beat-step-list-theme-cycle/BeatStepListThemeCycle",
@@ -2493,7 +2514,8 @@
     "Live ·",
     "views",
     "Review"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "rhythm/rhythm-interrupt-moves/JumpCutPunchIn",
@@ -2536,7 +2558,8 @@
     "SC 012 · CUT 04",
     "Exposure sheet",
     "1 sec · 30 frames"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "rhythm/speed-ramp-freeze/FreezeAnnotateReal",
@@ -2673,7 +2696,8 @@
     "Feature",
     "Before",
     "Three features. Three outcomes."
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "transition/card-flock-tumble/CardFlockTumble",
@@ -2788,7 +2812,8 @@
     "Almost there.",
     "7 shots left — one more render.",
     "6 shots to pass Aiko for"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "transition/gradient-transition/GradientTransition",
@@ -2894,7 +2919,8 @@
     "One prompt to a finished promo.",
     "to left",
     "to right"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "transition/print-texture-transitions/InkBleedReveal",
@@ -2916,7 +2942,8 @@
     "Frame motion.",
     "Craft the shot.",
     "Every shot, tuned in one place."
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "transition/shot-transitions/PortalWipeV2",
@@ -2968,7 +2995,8 @@
     "WORKSPACE",
     "Good morning, Mara.",
     "6 projects · 2 rendered today"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "transition/shot-transitions/WhipBrakeReal",
@@ -3027,7 +3055,8 @@
     "4.0.0 · SHA 9F3C2E1",
     "ROLLOUT COMPLETE",
     "CANARY → GLOBAL"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "transition/transition-hidden-cut/InvisibleCut",
@@ -3070,7 +3099,8 @@
     "Render",
     "SC-4821",
     "12 shots · 0:45 · 1080p"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "transition/transition-hidden-cut/LightLeakBurn",
@@ -3095,7 +3125,8 @@
     "RAW · 24",
     "02 — Golden hour",
     "01 — Night"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "transition/transition-hidden-cut/VersusSlam",
@@ -3129,7 +3160,8 @@
     "What does a promo take?",
     "VS",
     "Direct the film. Let the agent shoot it."
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "transition/transition-travel/LetterformZoom",
@@ -3168,7 +3200,8 @@
     "shots rendered",
     "Chapter 02",
     "Your product, in motion."
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "transition/white-flash-logo-simplify-cut/WhiteFlashLogoSimplifyCut",
@@ -3208,7 +3241,8 @@
     "Chapter 02",
     "Craft",
     "Direct the film.\nLet the agent shoot it."
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "typography/blur-slide/BlurSlide",
@@ -3234,7 +3268,8 @@
     "N° 07 — OCTOBER 2026",
     "PAGE 07",
     "RELEASE NOTES"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "typography/brace-expand/BraceExpand",
@@ -3359,7 +3394,8 @@
     "shotcraft/launch-film",
     "STEP",
     "Crafted with"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "typography/gradient-word-sweep/GradientWordSweep",
@@ -3644,7 +3680,8 @@
     "ARR",
     "FY2026 · Annual report",
     "Every quarter beat the last one."
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "typography/type-entrance-moves/LetterDropPhysics",
@@ -3964,7 +4001,8 @@
     "Start from a shot recipe.",
     "Nine shot recipes. Every one ready to render.",
     "Launch"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "ui-entrance/carousel-3d/Carousel3D",
@@ -4005,7 +4043,8 @@
     "FLYOVER · 2.5D",
     "1080P · 30 FPS",
     "FPS"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "ui-entrance/clipcard-looping/ClipCardLooping",
@@ -4048,7 +4087,8 @@
     "Eight shots.",
     "shot rendered",
     "shots rendered · one prompt"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "ui-entrance/deck-deal-flyin/DeckDealFlyin",
@@ -4128,7 +4168,8 @@
     "Logo Sting",
     "sting",
     "Sting ends on the brand mark"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "ui-entrance/document-typewriter-reveal/DocumentTypewriterReveal",
@@ -4206,7 +4247,8 @@
     "Lands the mark on the final downbeat.",
     "SHOT RECIPES · LAUNCH FILM",
     "Pick your shot."
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "ui-entrance/integration-hub-map/IntegrationHubMap",
@@ -4362,7 +4404,8 @@
     "Good morning, Dana",
     "Tue, Oct 14",
     "TODAY"
-   ]
+   ],
+   "numbers_on_screen": true
   },
   {
    "id": "ui-entrance/neon-frame-orbit-drop/NeonFrameForerunOrbit",
