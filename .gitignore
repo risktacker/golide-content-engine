@@ -26,3 +26,4 @@ remotion/build/
 remotion/build-shotkit/
 remotion/src/shotcraft/repo/
 remotion/src/shotkit-index.tsx
+remotion/scripts/node_modules/

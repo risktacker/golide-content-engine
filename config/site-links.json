@@ -4,163 +4,203 @@
  "tools": [
   {
    "id": "claude",
-   "name": "Claude"
+   "name": "Claude",
+   "url": "https://claude.ai"
   },
   {
    "id": "chatgpt",
-   "name": "ChatGPT"
+   "name": "ChatGPT",
+   "url": "https://chatgpt.com"
   },
   {
    "id": "gemini",
-   "name": "Gemini"
+   "name": "Gemini",
+   "url": "https://gemini.google.com"
   },
   {
    "id": "perplexity",
-   "name": "Perplexity"
+   "name": "Perplexity",
+   "url": "https://www.perplexity.ai"
   },
   {
    "id": "notebooklm",
-   "name": "NotebookLM"
+   "name": "NotebookLM",
+   "url": "https://notebooklm.google.com"
   },
   {
    "id": "grammarly",
-   "name": "Grammarly"
+   "name": "Grammarly",
+   "url": "https://www.grammarly.com"
   },
   {
    "id": "canva",
-   "name": "Canva"
+   "name": "Canva",
+   "url": "https://www.canva.com"
   },
   {
    "id": "midjourney",
-   "name": "Midjourney"
+   "name": "Midjourney",
+   "url": "https://www.midjourney.com"
   },
   {
    "id": "capcut",
-   "name": "CapCut"
+   "name": "CapCut",
+   "url": "https://www.capcut.com"
   },
   {
    "id": "descript",
-   "name": "Descript"
+   "name": "Descript",
+   "url": "https://www.descript.com"
   },
   {
    "id": "opusclip",
-   "name": "OpusClip"
+   "name": "OpusClip",
+   "url": "https://www.opus.pro"
   },
   {
    "id": "runway",
-   "name": "Runway"
+   "name": "Runway",
+   "url": "https://runwayml.com"
   },
   {
    "id": "heygen",
-   "name": "HeyGen"
+   "name": "HeyGen",
+   "url": "https://www.heygen.com"
   },
   {
    "id": "elevenlabs",
-   "name": "ElevenLabs"
+   "name": "ElevenLabs",
+   "url": "https://elevenlabs.io"
   },
   {
    "id": "suno",
-   "name": "Suno"
+   "name": "Suno",
+   "url": "https://suno.com"
   },
   {
    "id": "claude-code",
-   "name": "Claude Code"
+   "name": "Claude Code",
+   "url": "https://www.claude.com/product/claude-code"
   },
   {
    "id": "cursor",
-   "name": "Cursor (Grok Build)"
+   "name": "Cursor (Grok Build)",
+   "url": "https://grok.com"
   },
   {
    "id": "lovable",
-   "name": "Lovable"
+   "name": "Lovable",
+   "url": "https://lovable.dev"
   },
   {
    "id": "zapier",
-   "name": "Zapier"
+   "name": "Zapier",
+   "url": "https://zapier.com"
   },
   {
    "id": "make",
-   "name": "Make"
+   "name": "Make",
+   "url": "https://www.make.com"
   },
   {
    "id": "n8n",
-   "name": "n8n"
+   "name": "n8n",
+   "url": "https://n8n.io"
   },
   {
    "id": "notion",
-   "name": "Notion"
+   "name": "Notion",
+   "url": "https://www.notion.so"
   },
   {
    "id": "otter",
-   "name": "Otter.ai"
+   "name": "Otter.ai",
+   "url": "https://otter.ai"
   },
   {
    "id": "gamma",
-   "name": "Gamma"
+   "name": "Gamma",
+   "url": "https://gamma.app"
   },
   {
    "id": "ideogram",
-   "name": "Ideogram"
+   "name": "Ideogram",
+   "url": "https://ideogram.ai"
   },
   {
    "id": "firefly",
-   "name": "Adobe Firefly"
+   "name": "Adobe Firefly",
+   "url": "https://firefly.adobe.com"
   },
   {
    "id": "photoroom",
-   "name": "Photoroom"
+   "name": "Photoroom",
+   "url": "https://www.photoroom.com"
   },
   {
    "id": "synthesia",
-   "name": "Synthesia"
+   "name": "Synthesia",
+   "url": "https://www.synthesia.io"
   },
   {
    "id": "veed",
-   "name": "VEED"
+   "name": "VEED",
+   "url": "https://www.veed.io"
   },
   {
    "id": "kling",
-   "name": "Kling"
+   "name": "Kling",
+   "url": "https://klingai.com"
   },
   {
    "id": "murf",
-   "name": "Murf"
+   "name": "Murf",
+   "url": "https://murf.ai"
   },
   {
    "id": "jasper",
-   "name": "Jasper"
+   "name": "Jasper",
+   "url": "https://www.jasper.ai"
   },
   {
    "id": "copilot-gh",
-   "name": "GitHub Copilot"
+   "name": "GitHub Copilot",
+   "url": "https://github.com/features/copilot"
   },
   {
    "id": "replit",
-   "name": "Replit"
+   "name": "Replit",
+   "url": "https://replit.com"
   },
   {
    "id": "bolt",
-   "name": "Bolt"
+   "name": "Bolt",
+   "url": "https://bolt.new"
   },
   {
    "id": "v0",
-   "name": "v0"
+   "name": "v0",
+   "url": "https://v0.app"
   },
   {
    "id": "framer",
-   "name": "Framer"
+   "name": "Framer",
+   "url": "https://www.framer.com"
   },
   {
    "id": "fireflies",
-   "name": "Fireflies.ai"
+   "name": "Fireflies.ai",
+   "url": "https://fireflies.ai"
   },
   {
    "id": "motion",
-   "name": "Motion"
+   "name": "Motion",
+   "url": "https://www.usemotion.com"
   },
   {
    "id": "beautiful-ai",
-   "name": "Beautiful.ai"
+   "name": "Beautiful.ai",
+   "url": "https://www.beautiful.ai"
   }
  ],
  "workflows": [

@@ -290,13 +290,27 @@ def main() -> int:
         cfg = posting.config()
         writer = AnthropicTextProvider(cfg.get("draft_model", "claude-haiku-5-5"))
 
+        designs_used: dict[str, list] = {}
+
         def make_card(item, name):
+            # owner 2026-12-17: nine designs, never the same as the last two; Instagram gets a 7-second Reel of the
+            # design (posted as a trial reel), the others the still
+            from .distribution import designs
             if not item.get("headline"):
                 return None
-            path = Path("/tmp") / f"loop-card-{name}.png"
-            cards.make(item["headline"], list(item.get("points") or []), "golidee.com", path)
-            up = r2.upload_bytes(filename=path.name, media_kind="image", data=path.read_bytes(),
-                                 content_type="image/png", retention_hours=48)
+            if name not in designs_used:
+                designs_used[name] = store.get(f"loop/designs-{name}.json", [])
+            used = designs_used[name]
+            sources = f"{item.get('news', '')}\n{drafts.material()}"
+            design = designs.choose(item, used, sources)
+            reel = name == "instagram"
+            path = Path("/tmp") / f"loop-{name}-{len(used)}.{'mp4' if reel else 'png'}"
+            designs.render(designs.post_data(item, design, sources), path, reel=reel, seed=len(used),
+                           chrome=os.environ.get("CHROME"))
+            used.append(design)
+            store.put(f"loop/designs-{name}.json", used[-20:])
+            up = r2.upload_bytes(filename=path.name, media_kind="video" if reel else "image", data=path.read_bytes(),
+                                 content_type="video/mp4" if reel else "image/png", retention_hours=48)
             return r2.resolve(up.media_ref, expires_seconds=86400)
 
         store = posting.Store(r2)

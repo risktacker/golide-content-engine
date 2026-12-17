@@ -86,6 +86,10 @@ jobs:
         run: |
           sudo apt-get install -y -qq fonts-inter >/dev/null || true
           python -m pip install -q -e '.[production]'
+          # the post designs (owner 2026-12-17): Chrome is on the machine; puppeteer-core drives it, ffmpeg makes the Reel
+          command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
+          npm install --prefix remotion/scripts --no-save --no-audit --no-fund --no-package-lock puppeteer-core@24 >/dev/null
+          echo "CHROME=$(command -v google-chrome || command -v google-chrome-stable)" >> "$GITHUB_ENV"
       - if: inputs.news_only == 'true'
         run: golide loop-news
       - if: steps.automation.outputs.enabled == 'true' && inputs.news_only != 'true'

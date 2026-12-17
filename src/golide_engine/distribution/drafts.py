@@ -19,8 +19,13 @@ KINDS = {
               "the link goes in the LAST reply only (links in the first post cost more and reach less)",
     "short": "one post, max 280 characters, the useful point first, then the link",
     "long": "one post of 3-6 short paragraphs (max 1,200 characters): a real tip or how-to, then the link",
-    "card": "a picture card: headline (max 8 words), 3-4 points (max 9 words each), plus a caption (max 600 characters) "
-            "with the link",
+    "card": "a designed picture post (also played as a short Reel): headline (max 9 words; wrap the 1-3 words that "
+            "matter most in **double stars**), 3-4 points (max 9 words each, each a real fact or step people can use), a "
+            "short `kicker` label (1-3 words, e.g. Just dropped, Try it today, Security), the `design` that fits the "
+            "content (see DESIGNS), `tools` = the ids of the MATERIAL tools in it (logos are shown), `stat` = one number "
+            "ONLY if it is written in the HAPPENING item or the MATERIAL (else empty), a `hook` (one line that makes "
+            "people stop: a surprise, a cost, a promise; max 110 characters) and 3-5 `hashtags` (words only, no #). The "
+            "caption is assembled from those, so `text` = the hook again",
 }
 
 
@@ -55,13 +60,31 @@ def material(root: Path = ROOT, most: int = 12) -> str:
     return "\n".join(out)
 
 
+DESIGNS = {
+    "punch": "huge uppercase headline on gold, the points as tags: news that lands in one line",
+    "stat": "one big number on black with what it means: only when `stat` holds a real number",
+    "steps": "numbered app cards: 3-4 steps to try something today",
+    "versus": "two tools face to face with their logos: needs 2 tool ids",
+    "terminal": "a terminal typing the commands: points are real commands or short inputs to type",
+    "news": "a front page with the source named: reporting what happened",
+    "checklist": "a notebook with ticks: habits or checks to do",
+    "quote": "one sharp sentence with the key words marked, one line of context: an insight or warning",
+    "spotlight": "one tool's logo under a light with 3 short chips: one tool or repo: needs 1 tool id",
+}
+
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["posts"], "properties": {"posts": {
     "type": "array", "items": {"type": "object", "additionalProperties": False,
-                               "required": ["news", "format", "text", "replies", "title", "link", "headline", "points"],
+                               "required": ["news", "format", "text", "replies", "title", "link", "headline", "points",
+                                            "design", "kicker", "stat", "tools", "hook", "hashtags"],
                                "properties": {"news": {"type": "string"}, "format": {"type": "string", "enum": list(FORMATS)},
                                               "text": {"type": "string"}, "replies": {"type": "array", "items": {"type": "string"}},
                                               "title": {"type": "string"}, "link": {"type": "string"},
-                                              "headline": {"type": "string"}, "points": {"type": "array", "items": {"type": "string"}}}}}}}
+                                              "headline": {"type": "string"}, "points": {"type": "array", "items": {"type": "string"}},
+                                              "design": {"type": "string", "enum": [""] + list(DESIGNS)},
+                                              "kicker": {"type": "string"}, "stat": {"type": "string"},
+                                              "tools": {"type": "array", "items": {"type": "string"}},
+                                              "hook": {"type": "string"},
+                                              "hashtags": {"type": "array", "items": {"type": "string"}}}}}}}
 
 
 def instructions(platform: str, kind: str, recent: list[str]) -> str:
@@ -74,7 +97,9 @@ def instructions(platform: str, kind: str, recent: list[str]) -> str:
             "Rules: facts only from the MATERIAL; the link must be one of the MATERIAL's links, the one that delivers what "
             "the post promises (a tool's own page, the workflow, the video, the offer); at least 2 relevant hashtags in "
             "every post; plain words, no hype, no emojis walls, no 'game-changer'; every post different from the others and "
-            "from RECENT. For non-card kinds leave headline empty and points []. For threads put the replies in replies; "
+            "from RECENT. DESIGNS (card kind only; vary them, never the one in RECENT twice in a row): "
+            + "; ".join(f"{k}: {v}" for k, v in DESIGNS.items()) + ". For non-card kinds leave headline, design, kicker, "
+            "stat, hook empty and points, tools, hashtags []. For threads put the replies in replies; "
             "otherwise replies = []. title = a short title (used by Whop and Pinterest).\n\nRECENT (do not repeat):\n"
             + "\n".join(recent[-30:]))
 
@@ -85,6 +110,22 @@ def tagged(link: str, platform: str, fmt: str) -> str:
         return link
     sep = "&" if "?" in link else "?"
     return f"{link}{sep}utm_source={platform}&utm_medium=social&utm_campaign=loop&utm_content={fmt}"
+
+
+def caption(p: dict[str, Any], platform: str) -> str:
+    """A card's caption laid out to read (owner 2026-12-17: no links lumped in one paragraph): the hook, one line per
+    point, one line with the exact page, the hashtags on their own line. On Instagram and TikTok a caption link cannot
+    be tapped, so the page is written short and clean and the bio link is named."""
+    hook = (p.get("hook") or p.get("headline") or "").replace("**", "").strip()
+    pts = [x.strip() for x in p.get("points") or [] if x.strip()][:4]
+    mark = (lambda i: f"{i + 1}.") if p.get("design") in ("steps", "terminal", "checklist") else (lambda i: "→")
+    lines = "\n".join(f"{mark(i)} {x}" for i, x in enumerate(pts))
+    page = p.get("link", "").split("?")[0].replace("https://", "").replace("http://", "")
+    where = (f"Full steps: {page} (link in bio)" if platform in ("instagram", "tiktok") else f"Full steps: {p.get('link', '')}")
+    tags = " ".join("#" + "".join(ch for ch in t if ch.isalnum()) for t in (p.get("hashtags") or [])[:5] if t.strip())
+    if tags.count("#") < 2:
+        tags = (tags + " #AI #GOLIDE").strip()
+    return "\n\n".join(x for x in (hook, lines, where, tags) if x)
 
 
 def draft(text_provider, platform: str, kind: str, recent: list[str], n: int = 6, news: list[dict] | None = None,
@@ -108,6 +149,8 @@ def draft(text_provider, platform: str, kind: str, recent: list[str], n: int = 6
     for p in posts:
         if not (p.get("text") and p.get("news") and p.get("link") in links):
             continue
+        if kind == "card":
+            p["text"] = caption(p, platform)
         if p["text"].count("#") + sum(r.count("#") for r in p.get("replies") or []) < 2:
             continue
         tag = tagged(p["link"], platform, p.get("format", "just_dropped"))

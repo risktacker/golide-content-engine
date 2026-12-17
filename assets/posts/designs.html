@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- GOLIDE social post designs (owner 2026-12-17: "7-10 different designs... engaging in look and have life... it's
+marketing"). Nine layouts in the GOLIDE palette (ink #0b0c10, paper #f9f9fa, gold #e9c46a) plus a news paper look.
+One page draws any of them at any size (1080x1350 feed, 1080x1920 Reel); window.POST holds the content and
+window.setT(t) moves every element to time t (seconds), so the same page gives the still (end state) and the Reel
+(frames). Elements animate in by data-in="start,duration" and data-fx. -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url(fonts/Inter-Regular.otf);font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/Inter-Medium.otf);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/Inter-SemiBold.otf);font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/Inter-Bold.otf);font-weight:700}
+@font-face{font-family:Inter;src:url(fonts/Inter-ExtraBold.otf);font-weight:800}
+@font-face{font-family:Display;src:url(fonts/InterDisplay-Black.otf);font-weight:900}
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff)}
+@font-face{font-family:Serif;src:url(fonts/dm-serif-display-latin-400-italic.woff);font-style:italic}
+@font-face{font-family:Poppins;src:url(fonts/poppins-latin-800-normal.woff);font-weight:800}
+@font-face{font-family:Mono;src:url(fonts/JetBrainsMono-Regular.ttf)}
+:root{--ink:#0b0c10;--paper:#f9f9fa;--gold:#e9c46a;--gold2:#9d781f;--goldink:#1a1407;--grey:#8a8d96}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:var(--W);height:var(--H);overflow:hidden;background:#000}
+#c{position:absolute;inset:0;font-family:Inter,sans-serif;overflow:hidden}
+.u{font-size:calc(var(--W)/1080*1px)}  /* 1u = 1px at 1080 wide */
+.abs{position:absolute}
+.brand{position:absolute;left:calc(70*var(--k));bottom:calc(64*var(--k));display:flex;align-items:center;gap:calc(14*var(--k));
+  font:700 calc(30*var(--k))/1 Inter;letter-spacing:.18em}
+.brand i{display:inline-block;width:calc(30*var(--k));height:calc(30*var(--k));border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,var(--gold) 0 28%,transparent 30%),conic-gradient(from 0deg,currentColor 0 6%,transparent 6% 14%,currentColor 14% 20%,transparent 20% 28%,currentColor 28% 34%,transparent 34% 42%,currentColor 42% 48%,transparent 48% 56%,currentColor 56% 62%,transparent 62% 70%,currentColor 70% 76%,transparent 76% 84%,currentColor 84% 90%,transparent 90% 100%);
+  -webkit-mask:radial-gradient(circle,#000 0 28%,transparent 29% 60%,#000 61% 72%,transparent 73%);}
+.cta{position:absolute;right:calc(70*var(--k));bottom:calc(52*var(--k));padding:calc(18*var(--k)) calc(28*var(--k));
+  border-radius:calc(999*var(--k));font:700 calc(28*var(--k))/1 Inter;display:flex;gap:calc(10*var(--k));align-items:center}
+.chip{display:inline-block;padding:calc(12*var(--k)) calc(22*var(--k));border-radius:calc(999*var(--k));font:700 calc(24*var(--k))/1 Inter;letter-spacing:.12em;text-transform:uppercase}
+.logo{width:calc(var(--s)*var(--k));height:calc(var(--s)*var(--k));border-radius:calc(var(--s)*.26*var(--k));background:#fff;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 calc(18*var(--k)) calc(40*var(--k)) rgba(0,0,0,.25)}
+.logo img{width:66%;height:66%;object-fit:contain}
+.logo b{font:800 calc(var(--s)*.42*var(--k))/1 Inter;color:var(--ink)}
+.grain:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.06;
+  background-image:radial-gradient(#fff 1px,transparent 1px);background-size:calc(6*var(--k)) calc(6*var(--k))}
+</style></head><body><div id="c"></div><script>
+const P = window.POST || {};
+const W = +(new URLSearchParams(location.search).get("w") || 1080), H = +(new URLSearchParams(location.search).get("h") || 1350);
+document.documentElement.style.setProperty("--W", W + "px"); document.documentElement.style.setProperty("--H", H + "px");
+document.documentElement.style.setProperty("--k", (W / 1080) + "px".replace("px", ""));
+// A Reel (9:16) draws the 4:5 design in the middle of the frame, inside Instagram's safe area (its buttons cover the
+// top and the bottom), with the design's own background carried to the edges.
+const k = W / 1080, tall = false, BOX = Math.round(W * 1350 / 1080);
+const c = document.getElementById("c"); c.style.setProperty("--k", k + "px");
+if (H > BOX) { c.style.top = Math.round((H - BOX) / 2) + "px"; c.style.height = BOX + "px"; c.style.bottom = "auto"; c.style.overflow = "visible"; }
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+const px = (n) => `calc(${n}*var(--k))`;
+const logo = (t, s) => `<div class="logo" style="--s:${s}">${t && t.logo ? `<img src="${esc(t.logo)}" onerror="this.outerHTML='<b>${esc((t.name||'?')[0])}</b>'">` : `<b>${esc(((t && t.name) || "?")[0])}</b>`}</div>`;
+const brand = (col) => `<div class="brand" data-in="1.0,.6" data-fx="up" style="color:${col}"><i></i>GOLIDE</div>`;
+const cta = (bg, fg) => P.cta ? `<div class="cta" data-in="${P.end - 1.6},.6" data-fx="pop" style="background:${bg};color:${fg}">${esc(P.cta)} <span>&rarr;</span></div>` : "";
+const pts = (P.points || []).slice(0, 4);
+const T = (i, base = 1.2, gap = .45) => (base + i * gap).toFixed(2);
+// a headline with the key word lit: **word** in the text becomes the accent
+const lit = (s, col) => esc(s).replace(/\*\*([^*]+)\*\*/g, `<span style="color:${col}">$1</span>`);
+const TOP = tall ? 260 : 120;    // Reels keep the top clear of Instagram's own buttons
+
+const D = {
+  // 1. PUNCH: a huge headline on gold, one sticker, the points as tags
+  punch: () => `<div class="abs" style="inset:0;background:var(--gold)"></div>
+    <div class="abs" style="right:${px(-140)};top:${px(TOP - 80)};width:${px(620)};height:${px(620)};border-radius:50%;border:${px(3)} solid var(--goldink);opacity:.18" data-in=".2,1.2" data-fx="spin"></div>
+    <div class="abs chip" style="left:${px(70)};top:${px(TOP)};background:var(--ink);color:var(--gold)" data-in=".1,.4" data-fx="pop">${esc(P.kicker || "Just dropped")}</div>
+    <div class="abs" style="left:${px(70)};right:${px(70)};top:${px(TOP + 110)};font:400 ${px(tall ? 150 : 132)}/.95 Anton;color:var(--ink);text-transform:uppercase" data-in=".3,.7" data-fx="up">${lit(P.headline, "#fff")}</div>
+    <div class="abs" style="left:${px(70)};right:${px(70)};bottom:${px(tall ? 330 : 190)};display:flex;flex-wrap:wrap;gap:${px(16)}">
+      ${pts.map((p, i) => `<div data-in="${T(i, 1.3, .35)},.4" data-fx="pop" style="background:var(--ink);color:var(--paper);border-radius:${px(18)};padding:${px(22)} ${px(26)};font:600 ${px(32)}/1.25 Inter;max-width:${px(900)}">${esc(p)}</div>`).join("")}</div>
+    ${brand("var(--ink)")}${cta("var(--ink)", "var(--gold)")}`,
+
+  // 2. STAT: one big number in gold on ink (only a number the news or our page gives)
+  stat: () => `<div class="abs grain" style="inset:0;background:radial-gradient(120% 80% at 80% 0%,#2a2410 0,#0b0c10 60%)"></div>
+    <div class="abs chip" style="left:${px(70)};top:${px(TOP)};border:${px(2)} solid var(--gold);color:var(--gold)" data-in=".1,.4" data-fx="pop">${esc(P.kicker || "By the numbers")}</div>
+    <div class="abs" style="left:${px(60)};right:${px(60)};top:${px(TOP + 120)};font:900 ${px(String(P.stat).length > 5 ? 220 : 300)}/.9 Display;color:var(--gold);letter-spacing:-.04em" data-in=".3,.8" data-fx="count">${esc(P.stat || "")}</div>
+    <div class="abs" style="left:${px(70)};right:${px(90)};top:${px(TOP + (String(P.stat).length > 5 ? 380 : 440))};font:700 ${px(54)}/1.15 Inter;color:var(--paper)" data-in=".9,.6" data-fx="up">${lit(P.headline, "var(--gold)")}</div>
+    <div class="abs" style="left:${px(70)};right:${px(70)};bottom:${px(tall ? 330 : 190)};display:grid;gap:${px(18)}">
+      ${pts.slice(0, 3).map((p, i) => `<div data-in="${T(i, 1.5)},.5" data-fx="left" style="display:flex;gap:${px(20)};align-items:baseline;font:500 ${px(34)}/1.35 Inter;color:#c9cbd2"><span style="color:var(--gold);font:700 ${px(26)}/1 Mono">0${i + 1}</span>${esc(p)}</div>`).join("")}</div>
+    ${brand("var(--paper)")}${cta("var(--gold)", "var(--goldink)")}`,
+
+  // 3. STEPS: stacked app cards, tilted, like a phone screen
+  steps: () => `<div class="abs" style="inset:0;background:linear-gradient(160deg,#fbf6e9,#f1e3bb)"></div>
+    <div class="abs" style="left:${px(70)};right:${px(70)};top:${px(TOP)};font:800 ${px(68)}/1.08 Inter;color:var(--ink);letter-spacing:-.02em" data-in=".2,.6" data-fx="up">${lit(P.headline, "var(--gold2)")}</div>
+    <div class="abs" style="left:${px(70)};right:${px(70)};top:${px(TOP + (tall ? 330 : 270))};display:grid;gap:${px(26)}">
+      ${pts.map((p, i) => `<div data-in="${T(i, .9, .5)},.55" data-fx="card" style="--r:${[-1.6, 1.2, -0.8, 1.4][i]}deg;display:flex;gap:${px(26)};align-items:center;background:#fff;border-radius:${px(28)};padding:${px(30)} ${px(34)};box-shadow:0 ${px(20)} ${px(50)} rgba(80,60,10,.16)">
+        <div style="flex:none;width:${px(76)};height:${px(76)};border-radius:${px(22)};background:var(--ink);color:var(--gold);display:flex;align-items:center;justify-content:center;font:800 ${px(38)}/1 Inter">${i + 1}</div>
+        <div style="font:600 ${px(36)}/1.3 Inter;color:var(--ink)">${esc(p)}</div></div>`).join("")}</div>
+    ${brand("var(--ink)")}${cta("var(--ink)", "var(--gold)")}`,
+
+  // 4. VERSUS: two tools face to face, logos, the differences down the middle
+  versus: () => { const [a, b] = [(P.tools || [])[0] || { name: (P.versus || [])[0] }, (P.tools || [])[1] || { name: (P.versus || [])[1] }];
+    return `<div class="abs" style="left:0;top:0;bottom:0;width:50%;background:#14151b"></div><div class="abs" style="right:0;top:0;bottom:0;width:50%;background:#1d1a10"></div>
+    <div class="abs" style="left:50%;top:${px(TOP + 40)};transform:translateX(-50%);width:${px(150)};height:${px(150)};border-radius:50%;background:var(--gold);color:var(--goldink);display:flex;align-items:center;justify-content:center;font:400 ${px(66)}/1 Anton;z-index:2" data-in=".8,.4" data-fx="pop">VS</div>
+    <div class="abs" style="left:0;width:50%;top:${px(TOP)};display:flex;flex-direction:column;align-items:center;gap:${px(22)}" data-in=".2,.5" data-fx="left">${logo(a, 190)}<div style="font:800 ${px(48)}/1.1 Inter;color:var(--paper);text-align:center">${esc(a.name || "")}</div></div>
+    <div class="abs" style="right:0;width:50%;top:${px(TOP)};display:flex;flex-direction:column;align-items:center;gap:${px(22)}" data-in=".4,.5" data-fx="right">${logo(b, 190)}<div style="font:800 ${px(48)}/1.1 Inter;color:var(--paper);text-align:center">${esc(b.name || "")}</div></div>
+    <div class="abs" style="left:${px(60)};right:${px(60)};top:${px(TOP + 390)};font:800 ${px(56)}/1.1 Inter;color:var(--gold);text-align:center" data-in="1.1,.5" data-fx="up">${esc(P.headline)}</div>
+    <div class="abs" style="left:${px(70)};right:${px(70)};top:${px(TOP + (tall ? 600 : 560))};display:grid;gap:${px(16)}">
+      ${pts.slice(0, 3).map((p, i) => `<div data-in="${T(i, 1.5)},.45" data-fx="up" style="background:rgba(255,255,255,.07);border:${px(2)} solid rgba(233,196,106,.25);border-radius:${px(20)};padding:${px(22)} ${px(28)};font:500 ${px(32)}/1.35 Inter;color:#e6e7ea">${esc(p)}</div>`).join("")}</div>
+    ${brand("var(--paper)")}${cta("var(--gold)", "var(--goldink)")}`; },
+
+  // 5. TERMINAL: a real-looking window typing the thing to try
+  terminal: () => `<div class="abs" style="inset:0;background:radial-gradient(90% 60% at 50% 20%,#1c1d25,#0b0c10)"></div>
+    <div class="abs" style="left:${px(70)};right:${px(70)};top:${px(TOP)};font:800 ${px(62)}/1.1 Inter;color:var(--paper);letter-spacing:-.02em" data-in=".2,.5" data-fx="up">${lit(P.headline, "var(--gold)")}</div>
+    <div class="abs" data-in=".6,.5" data-fx="pop" style="left:${px(60)};right:${px(60)};top:${px(TOP + (tall ? 300 : 250))};background:#15161d;border:${px(2)} solid #2a2c36;border-radius:${px(26)};overflow:hidden;box-shadow:0 ${px(40)} ${px(90)} rgba(0,0,0,.6)">
+      <div style="display:flex;gap:${px(12)};padding:${px(22)} ${px(26)};background:#1d1f28">${["#ff5f57", "#febc2e", "#28c840"].map((col) => `<i style="width:${px(22)};height:${px(22)};border-radius:50%;background:${col}"></i>`).join("")}<span style="margin-left:auto;font:400 ${px(22)}/1 Mono;color:#6b6f7d">${esc(P.kicker || "try it")}</span></div>
+      <div style="padding:${px(34)} ${px(36)};display:grid;gap:${px(26)};font:400 ${px(31)}/1.45 Mono;color:#d7d9e0">
+      ${pts.map((p, i) => `<div data-in="${T(i, 1.1, .9)},.8" data-fx="type"><span style="color:var(--gold)">$</span> <span class="tx">${esc(p)}</span></div>`).join("")}
+      <div data-in="${T(pts.length, 1.1, .9)},.3" data-fx="fade" style="color:#28c840">&#10003; done</div></div></div>
+    ${brand("var(--paper)")}${cta("var(--gold)", "var(--goldink)")}`,
+
+  // 6. NEWS: a front page: paper, serif, red rule, the source named
+  news: () => `<div class="abs" style="inset:0;background:#f4eee1"></div>
+    <div class="abs" style="left:${px(60)};right:${px(60)};top:${px(TOP - 30)};display:flex;justify-content:space-between;border-bottom:${px(4)} solid #1b1b1b;padding-bottom:${px(14)};font:700 ${px(24)}/1 Inter;letter-spacing:.2em;color:#1b1b1b" data-in=".1,.4" data-fx="fade"><span>THE GOLIDE BRIEF</span><span>${esc(P.date || "")}</span></div>
+    <div class="abs chip" style="left:${px(60)};top:${px(TOP + 40)};background:#c0262d;color:#fff;border-radius:${px(6)}" data-in=".3,.4" data-fx="pop">${esc(P.kicker || "Breaking")}</div>
+    <div class="abs" style="left:${px(60)};right:${px(60)};top:${px(TOP + 130)};font:italic 400 ${px(tall ? 104 : 92)}/1.02 Serif;color:#141414" data-in=".5,.7" data-fx="up">${esc(P.headline)}</div>
+    <div class="abs" style="left:${px(60)};right:${px(60)};bottom:${px(tall ? 330 : 190)};columns:2;column-gap:${px(44)};column-rule:${px(2)} solid #d8cfbb">
+      ${pts.map((p, i) => `<p data-in="${T(i, 1.4, .3)},.5" data-fx="fade" style="break-inside:avoid;margin-bottom:${px(20)};font:500 ${px(30)}/1.4 Inter;color:#2b2b2b"><b style="color:#c0262d">&#9632;</b> ${esc(p)}</p>`).join("")}</div>
+    ${P.source ? `<div class="abs" style="left:${px(60)};bottom:${px(tall ? 280 : 140)};font:600 ${px(22)}/1 Inter;color:#7a705c" data-in="2.2,.4" data-fx="fade">Source: ${esc(P.source)}</div>` : ""}
+    ${brand("#141414")}${cta("#141414", "#f4eee1")}`,
+
+  // 7. CHECKLIST: notebook page, hand ticks
+  checklist: () => `<div class="abs" style="inset:0;background:#fffdf6;background-image:repeating-linear-gradient(#fffdf6 0 ${px(78)},#e7e0cf ${px(78)} ${px(80)})"></div>
+    <div class="abs" style="left:${px(130)};top:0;bottom:0;width:${px(3)};background:#e8a3a3"></div>
+    <div class="abs" style="left:${px(170)};right:${px(70)};top:${px(TOP)};font:800 ${px(64)}/1.12 Poppins;color:var(--ink)" data-in=".2,.6" data-fx="up">${lit(P.headline, "var(--gold2)")}</div>
+    <div class="abs" style="left:${px(170)};right:${px(70)};top:${px(TOP + (tall ? 330 : 280))};display:grid;gap:${px(40)}">
+      ${pts.map((p, i) => `<div style="display:flex;gap:${px(26)};align-items:flex-start">
+        <svg data-in="${T(i, 1, .6)},.4" data-fx="draw" width="${56 * k}" height="${56 * k}" viewBox="0 0 56 56" style="flex:none"><rect x="3" y="3" width="50" height="50" rx="10" fill="none" stroke="#0b0c10" stroke-width="4"/><path d="M14 29 L24 39 L44 15" fill="none" stroke="#c99a1e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" class="tick"/></svg>
+        <div data-in="${T(i, .9, .6)},.4" data-fx="fade" style="font:600 ${px(38)}/1.3 Inter;color:#22242b">${esc(p)}</div></div>`).join("")}</div>
+    ${brand("var(--ink)")}${cta("var(--ink)", "var(--gold)")}`,
+
+  // 8. QUOTE: one sharp sentence with a marker stroke, big quote marks
+  quote: () => `<div class="abs" style="inset:0;background:#0b0c10"></div>
+    <div class="abs" style="left:${px(40)};top:${px(TOP - 90)};font:400 ${px(420)}/1 Serif;color:var(--gold);opacity:.9" data-in=".1,.6" data-fx="pop">&ldquo;</div>
+    <div class="abs" style="left:${px(80)};right:${px(80)};top:${px(TOP + 250)};font:800 ${px(tall ? 78 : 70)}/1.18 Inter;color:var(--paper);letter-spacing:-.02em" data-in=".4,.7" data-fx="up">${esc(P.headline).replace(/\*\*([^*]+)\*\*/g, `<span class="mark" data-in="1.2,.6" data-fx="mark" style="background:linear-gradient(transparent 86%,var(--gold) 86% 100%) no-repeat;background-size:0% 100%;color:var(--gold)">$1</span>`)}</div>
+    <div class="abs" style="left:${px(80)};right:${px(80)};top:${px(TOP + (tall ? 760 : 640))};border-left:${px(4)} solid var(--gold);padding-left:${px(28)};font:500 ${px(36)}/1.45 Inter;color:#c9cbd2" data-in="1.8,.6" data-fx="left">${esc(pts.join(" "))}</div>
+    ${brand("var(--paper)")}${cta("var(--gold)", "var(--goldink)")}`,
+
+  // 9. SPOTLIGHT: one tool's logo under a light, three chips of what it does
+  spotlight: () => { const t = (P.tools || [])[0] || { name: P.kicker };
+    return `<div class="abs" style="inset:0;background:#0b0c10"></div>
+    <div class="abs" style="left:50%;top:${px(TOP - 160)};width:${px(1100)};height:${px(1100)};transform:translateX(-50%);background:radial-gradient(circle,rgba(233,196,106,.35),transparent 60%)" data-in=".1,1" data-fx="fade"></div>
+    <div class="abs" style="left:50%;top:${px(TOP + 40)};transform:translateX(-50%)" data-in=".3,.7" data-fx="pop">${logo(t, 250)}</div>
+    <div class="abs" style="left:${px(60)};right:${px(60)};top:${px(TOP + 340)};text-align:center;font:900 ${px(92)}/1 Display;color:var(--paper);letter-spacing:-.03em" data-in=".8,.5" data-fx="up">${esc(t.name || "")}</div>
+    <div class="abs" style="left:${px(80)};right:${px(80)};top:${px(TOP + 470)};text-align:center;font:600 ${px(44)}/1.2 Inter;color:var(--gold)" data-in="1.1,.5" data-fx="up">${esc(P.headline)}</div>
+    <div class="abs" style="left:${px(70)};right:${px(70)};top:${px(TOP + (tall ? 680 : 640))};display:flex;flex-wrap:wrap;justify-content:center;gap:${px(16)}">
+      ${pts.map((p, i) => `<div data-in="${T(i, 1.5, .3)},.4" data-fx="pop" style="border:${px(2)} solid #3a3420;background:#17150e;color:#efe3bf;border-radius:${px(999)};padding:${px(18)} ${px(28)};font:600 ${px(30)}/1.2 Inter">${esc(p)}</div>`).join("")}</div>
+    ${brand("var(--paper)")}${cta("var(--gold)", "var(--goldink)")}`; },
+};
+
+P.end = P.end || 6;
+c.innerHTML = (D[P.design] || D.punch)();
+if (H > BOX) {                    // the background layer(s) stretch to the full frame
+  for (const el of c.children) { if (el.matches(".abs") && el.offsetTop === 0 && el.offsetHeight >= BOX - 1) { el.style.top = -Math.round((H - BOX) / 2) + "px"; el.style.bottom = -Math.round((H - BOX) / 2) + "px"; } }
+}
+const els = [...c.querySelectorAll("[data-in]")].map((e) => { const [s, d] = e.dataset.in.split(",").map(Number); return { e, s, d, fx: e.dataset.fx, txt: e.querySelector(".tx") && e.querySelector(".tx").textContent }; });
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+window.setT = (t) => {
+  for (const o of els) {
+    const p = Math.max(0, Math.min(1, (t - o.s) / o.d)), q = ease(p), st = o.e.style;
+    const base = o.fx === "card" ? `rotate(${o.e.style.getPropertyValue("--r") || "0deg"}) ` : "";
+    if (o.fx === "type") { st.opacity = p > 0 ? 1 : 0; const tx = o.e.querySelector(".tx"); tx.textContent = o.txt.slice(0, Math.round(o.txt.length * p)); continue; }
+    if (o.fx === "mark") { st.backgroundSize = `${q * 100}% 100%`; continue; }
+    if (o.fx === "draw") { st.opacity = p > 0 ? 1 : 0; o.e.querySelector(".tick").style.strokeDashoffset = 1 - q; continue; }
+    if (o.fx === "count") { st.opacity = q; st.transform = `scale(${.85 + .15 * q})`; st.transformOrigin = "left center"; continue; }
+    st.opacity = o.fx === "spin" ? .18 * q : q;
+    st.transform = base + ({ up: `translateY(${(1 - q) * 50 * k}px)`, left: `translateX(${(q - 1) * 70 * k}px)`, right: `translateX(${(1 - q) * 70 * k}px)`,
+      pop: `scale(${.6 + .4 * q + Math.sin(q * Math.PI) * .08})`, card: `translateY(${(1 - q) * 80 * k}px)`, spin: `rotate(${(1 - q) * -40}deg)`, fade: "" }[o.fx] || "");
+  }
+};
+window.setT(0);
+window.READY = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+</script></body></html>
