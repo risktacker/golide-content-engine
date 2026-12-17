@@ -1,0 +1,83 @@
+{
+  "id": "golide-external-2026-12-17-0928",
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  },
+  "studio_managed": true,
+  "format": "long",
+  "video_style": "goli",
+  "purpose": "external-video",
+  "title": "Build and Publish a Website With Claude Code for Free (Part 6) #ai #claudecode",
+  "brief": "A video built from the owner's own script and recording.",
+  "external": {
+    "title": "Build and Publish a Website With Claude Code for Free (Part 6) #ai #claudecode",
+    "script": "Over five videos you've learned the pieces. Today we put them together and ship something real. One session, from an empty folder to a link you can send to anyone.\n\nThis is the last part of the course. We're building a personal link page, one page with your name, a short line about you and buttons to everything you do. And it'll be live on the internet for free. By the end, you'll have a real web address and you'll know how to update it any time.\n\nStep 1, plan it. New folder, start Claude Code, switch on plan mode with Shift and Tab. Describe it. A one page site with my name, one line about me, and buttons to my YouTube, my email and my projects. Clean, works on phones. Ask me anything before you plan. Answer its questions, read the plan, fix what's wrong, approve it. That's part 2.\n\nPlanning takes two or three minutes here, and it saves you twenty. Most of what goes wrong later, the wrong layout, the missing button, was decided in the plan.\n\nStep 2, set your rules. Type slash init, then cut the file down to what matters. Mobile first. Keep it to one page. Explain every change in one sentence. That's part 3.\n\nWhile you answer, think about who's going to open this link. A recruiter? A client? A friend? Tell Claude, and it writes the line about you for that person. Write my one line for clients who want a website built.\n\nStep 3, build and test. Let it build, then open the page on your computer and shrink the window to phone size, because most people will open your link on a phone. Click every button. Check the email button opens an email. Anything wrong, say what you saw, not what you think the fix is.\n\nStep 4, get a second pair of eyes. Ask your reviewer subagent from part 4 to check the changes before you save anything. It reports back, and Claude fixes what it found. That's part 4.\n\nIf the reviewer flags something you don't understand, ask Claude to explain it in plain words before it fixes it. That's how a one-session project turns into real skill. You don't just ship, you learn why.\n\nStep 5, save it to GitHub. Ask Claude to set up git, commit everything, and create a GitHub repository for it. If you connected GitHub in part 5, it can do this for you. If not, it walks you through making the repository on the GitHub website and linking it. You'll need a free GitHub account.\n\nBefore you push, take one more look at what's going public. Make sure there's no private email, phone number or password in the files. Ask Claude: is there anything private in this project that shouldn't be public? It checks every file for you.\n\nStep 6, put it live. Ask Claude how to switch on GitHub Pages for this repository, and follow along. It's free, and in a minute or two you get a real web address. The most common problem here is opening the link too soon. If you see a not found page, wait two minutes and refresh.\n\nThen open the link on your phone, the way most people will see it. Send it to one friend and ask them to tap every button. A real person finds problems you won't.\n\nStep 7, change something. Ask for a new button, test it, commit and push. Refresh the live page. That's how every update works from now on. Change, test, commit, push.\n\nWant to go further? Ask Claude to add a dark mode switch, a small photo of you, or a contact form. Every one of those is one sentence, one test, one commit. And if you own a domain name, Claude can walk you through pointing it at your new site.\n\nSo here's what you finished with. A live website you built by describing it, and a way to update it whenever you want.\n\nAnd here's the whole course in one breath. Part 1, install Claude Code and run your first task. Part 2, plan before you build, test like a user, save with git. Part 3, CLAUDE.md so Claude remembers your rules. Part 4, skills to repeat jobs and subagents to keep work separate. Part 5, MCP to reach the tools your work lives in. Part 6, put it all together and ship.\n\nIf you built along with me, drop your link in the comments. I'd love to see it. Follow the channel for what comes next. And the 3D blocks you saw in this course are free on golidee.com, the link is in the description.",
+    "link": "",
+    "reference_ref": "",
+    "reference_link": ""
+  },
+  "owner_voice_media_ref": "r2://temp/2026/12/17/61247ae6781e489da90f0a272ac20531-17.12.26.mp3",
+  "owner_voice_required": true,
+  "budget_class": "scheduled",
+  "generate_at": "2026-12-17T07:28:19.617Z",
+  "max_cost_usd": 6,
+  "production_authorized": true,
+  "output_destination": "render-and-upload",
+  "concept": {
+    "family": "owner-video",
+    "promise": "The owner's own script, illustrated",
+    "scores": {
+      "click_promise": 9,
+      "thumbnail_title_fit": 9,
+      "narrative_engine": 9,
+      "visual_depth": 9,
+      "evidence_strength": 8,
+      "retention_design": 9,
+      "broad_relevance": 8,
+      "novelty": 8,
+      "revenue_fit": 7
+    }
+  },
+  "platform_demand": {
+    "verdict": "pass",
+    "reason": "owner-started external video"
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video"
+  },
+  "music": {
+    "mood": "curious-tension"
+  },
+  "avatar_reference_images": [],
+  "release": {
+    "approved": true,
+    "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+    "scheduled_at": "2026-12-17T07:28:19Z"
+  },
+  "platforms": [
+    "youtube",
+    "instagram",
+    "facebook",
+    "linkedin"
+  ],
+  "_studio_job_id": "golide-external-2026-12-17-0928"
+}

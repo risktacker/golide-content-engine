@@ -1,0 +1,359 @@
+{
+  "production_id": "golide-external-2026-12-17-0928",
+  "youtube_video_id": "KjmYqATxyXo",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "KjmYqATxyXo",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-17T09:04:13.797725+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "Build and Publish a Website With Claude Code for Free (Part 6) #ai #claudecode",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-17T07:28:19Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "Over five videos you've learned the pieces.\nToday we put them together and ship something real.\nOne session, from an empty folder to a link you can send to anyone.\nThis is the last part of the course.\nWe're building a personal link page, one page with your name,\na short line about you and buttons to everything you do.\nAnd it'll be live on the internet for free.\nBy the end,\nyou'll have a real web address and you'll\nknow how to update it any time.\nStep 1, plan it.\nNew folder, start Claude Code, switch on plan mode with Shift and Tab.\nDescribe it.\nA one page site with my name, one line about me,\nand buttons to my YouTube, my email and my projects.\nClean, works on phones.\nAsk me anything before you plan.\nAnswer its questions, read the plan, fix what's wrong, approve it.\nThat's part 2.\nPlanning takes two or three minutes here, and it saves you twenty.\nMost of what goes wrong later, the wrong layout, the missing button,\nwas decided in the plan.\nStep 2, set your rules.\nType slash init, then cut the file down to what matters.\nMobile first.\nKeep it to one page.\nExplain every change in one sentence.\nThat's part 3.\nWhile you answer, think about who's going to open this link.\nA recruiter?\nA client?\nA friend?\nTell Claude, and it writes the line about you for that person.\nWrite my one line for clients who want a website built.\nStep 3, build and test.\nLet it build,\nthen open the page on your computer and shrink the window to phone size,\nbecause most people will open your link on a phone.\nClick every button.\nCheck the email button opens an email.\nAnything wrong, say what you saw, not what you think the fix is.\nStep 4, get a second pair of eyes.\nAsk your reviewer subagent from part 4 to\ncheck the changes before you save anything.\nIt reports back, and Claude fixes what it found.\nThat's part 4.\nIf the reviewer flags something you don't understand,\nask Claude to explain it in plain words before it fixes it.\nThat's how a one-session project turns into real skill.\nYou don't just ship, you learn why.\nStep 5, save it to GitHub.\nAsk Claude to set up git, commit everything,\nand create a GitHub repository for it.\nIf you connected GitHub in part 5, it can do this for you.\nIf not,\nit walks you through making the repository on the GitHub website and linking it.\nYou'll need a free GitHub account.\nBefore you push, take one more look at what's going public.\nMake sure there's no private email, phone number or password in the files.\nAsk Claude: is there anything private in this project that shouldn't be public?\nIt checks every file for you.\nStep 6, put it live.\nAsk Claude how to switch on GitHub Pages for this repository, and follow along.\nIt's free, and in a minute or two you get a real web address.\nThe most common problem here is opening the link too soon.\nIf you see a not found page, wait two minutes and refresh.\nThen open the link on your phone, the way most people will see it.\nSend it to one friend and ask them to tap every button.\nA real person finds problems you won't.\nStep 7, change something.\nAsk for a new button, test it, commit and push.\nRefresh the live page.\nThat's how every update works from now on.\nChange, test, commit, push.\nWant to go further?\nAsk Claude to add a dark mode switch, a small photo of you,\nor a contact form.\nEvery one of those is one sentence, one test, one commit.\nAnd if you own a domain name,\nClaude can walk you through pointing it at your new site.\nSo here's what you finished with.\nA live website you built by describing it,\nand a way to update it whenever you want.\nAnd here's the whole course in one breath.\nPart 1, install Claude Code and run your first task.\nPart 2, plan before you build, test like a user, save with git.\nPart 3, CLAUDE.md so Claude remembers your rules.\nPart 4, skills to repeat jobs and subagents to keep work separate.\nPart 5, MCP to reach the tools your work lives in.\nPart 6, put it all together and ship.\nIf you built along with me, drop your link in the comments.\nI'd love to see it.\nFollow the channel for what comes next.\nAnd the 3D blocks you saw in this course are free on golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "Video built from the owner's own script and recording.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ]
+  },
+  "metadata": {
+    "title": "Build and Publish a Website With Claude Code for Free (Part 6)",
+    "description": "Build and publish a free personal website with Claude Code and GitHub Pages, starting from an empty folder and ending with a link you can share.\n\nGet the Claude Code Starter Kit (CLAUDE.md files, 5 skills and every prompt from this course): https://whop.com/easy-with-golide/claude-code-starter-kit-9d/\nClaude on GOLIDE: https://golidee.com/ai-tools/claude\nClaude Code on GOLIDE: https://golidee.com/ai-tools/claude-code\nMake on GOLIDE: https://golidee.com/ai-tools/make\nMake a faceless YouTube video on GOLIDE: https://golidee.com/workflows/faceless-youtube-video\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\n#ClaudeCode #AIWebsite #PersonalWebsite #GitHubPages #WebDevelopment #NoCode #BuildInPublic #WebsiteTutorial\n\nMusic: Uplifting by Nastelbom",
+    "tags": [
+      "claude code",
+      "build a website with ai",
+      "ai website builder",
+      "personal website",
+      "free website",
+      "github pages",
+      "github pages tutorial",
+      "website without coding",
+      "build a website from scratch",
+      "claude code tutorial",
+      "claude code website",
+      "publish a website",
+      "free personal website",
+      "link in bio website",
+      "one page website",
+      "website for beginners",
+      "AI news",
+      "tech news",
+      "artificial intelligence",
+      "AI explained",
+      "automation",
+      "technology",
+      "AI tools",
+      "AI trends"
+    ],
+    "category_id": 27,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude Code tutorial",
+      "build a website with AI",
+      "personal website",
+      "free website",
+      "GitHub Pages",
+      "website without coding",
+      "AI website builder",
+      "Claude Code website",
+      "build a website from scratch",
+      "free personal website",
+      "GitHub Pages tutorial",
+      "one page website",
+      "publish a website",
+      "link in bio website",
+      "website for beginners"
+    ],
+    "hashtags": [
+      "#ClaudeCode",
+      "#AIWebsite",
+      "#PersonalWebsite",
+      "#GitHubPages",
+      "#WebDevelopment",
+      "#NoCode",
+      "#BuildInPublic",
+      "#WebsiteTutorial"
+    ],
+    "format": "long",
+    "title_description_language": "en",
+    "seo_body": "Build and publish a free personal website with Claude Code and GitHub Pages, starting from an empty folder and ending with a link you can share.",
+    "link": "https://golidee.com/ai-tools/claude",
+    "title_tags": [
+      "#ai",
+      "#claudecode"
+    ]
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -15.02,
+      "true_peak_dbtp": -1.75,
+      "loudness_range": 2.5
+    },
+    "editorial": {
+      "beats": 104,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-17T09:04:04.763099+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "thumbnail_style": "point_up",
+    "intro": "coffee",
+    "outro": "end_card",
+    "look3d": "glass",
+    "kit": "ember"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-17-0928",
+    "created_at": "2026-12-17T09:04:05.803730+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-17T07:28:19Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "f60d160dcaab56a9698e87c99d3207a3fa6d00e977596f8b58443f8ac7511ec4",
+        "bytes": 76126720
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "6d3e6367f42d13d82f74b1fccf42bcf9befe68d6849891e41e066e028733f7d1",
+        "bytes": 518324
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "10c3dc219d29339af8a906a59f76742265f1653c143e813364613a54498e4ad9",
+        "bytes": 2579
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "9ee8f045424323c431f2aa905e2a8053f9b7c74efca2faa7230eb6e8d158614f",
+        "bytes": 9426
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "954e061c731db14aee8eeeae196b4f5e470a08a50a28435c038803f26b80da2d",
+        "bytes": 2648
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "bc5481e875c6a8a7366c603e0c512baa58fed7f0d285ecdd8480b252a5ec1797",
+        "bytes": 548
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "e796628395a23012834693efb779765087e37be9013ccf50431eb153dbd99bdd",
+        "bytes": 451
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "a95113375b4a1cd40eb1755f772a71f4a010644f411afbd80795787bd6ea25ef",
+        "bytes": 278
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "demo-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 388.0,
+      "cached_input_units": 0.0,
+      "output_units": 301.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000439,
+      "created_at": "2026-12-17T07:32:25.384636+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 9574.0,
+      "cached_input_units": 0.0,
+      "output_units": 21701.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.027956,
+      "created_at": "2026-12-17T07:36:57.399349+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 20856.0,
+      "cached_input_units": 0.0,
+      "output_units": 13995.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.020965,
+      "created_at": "2026-12-17T07:39:18.256819+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 20906.0,
+      "cached_input_units": 7195.0,
+      "output_units": 9385.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.014148,
+      "created_at": "2026-12-17T07:40:42.195567+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 16606.0,
+      "cached_input_units": 7195.0,
+      "output_units": 3579.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006321,
+      "created_at": "2026-12-17T07:41:16.972213+00:00"
+    },
+    {
+      "stage": "shotkit-pick-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 12609.0,
+      "cached_input_units": 0.0,
+      "output_units": 6140.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00989,
+      "created_at": "2026-12-17T07:42:14.153238+00:00"
+    },
+    {
+      "stage": "shotkit-pick-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 12332.0,
+      "cached_input_units": 0.0,
+      "output_units": 4308.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007636,
+      "created_at": "2026-12-17T07:42:53.150528+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 7365.0,
+      "cached_input_units": 0.0,
+      "output_units": 3411.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005566,
+      "created_at": "2026-12-17T07:43:21.601611+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2128.0,
+      "cached_input_units": 0.0,
+      "output_units": 2434.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003346,
+      "created_at": "2026-12-17T07:59:23.442102+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2185.0,
+      "cached_input_units": 0.0,
+      "output_units": 2214.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003094,
+      "created_at": "2026-12-17T08:05:31.351035+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10299.0,
+      "cached_input_units": 0.0,
+      "output_units": 682.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002878,
+      "created_at": "2026-12-17T09:03:05.806304+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-17T09:04:13.802577+00:00"
+}
