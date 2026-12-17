@@ -69,3 +69,11 @@ def test_old_blocks_take_shots_only_proof_and_capped_3d_stay():
     class Line:
         text, start, end, words = "word " * 50, 0, 60, []
     assert [c["scene"] for c in shotkit.candidates(e, [Line()])] == [0, 1, 2, 5]
+
+
+def test_only_real_commands_go_into_a_terminal():
+    from golide_engine.edit.tutorial import real_command
+    for ok in ("claude --version", "git commit -m \"x\"", "/init", "npx hyperframes render", "mkdir my-site"):
+        assert real_command(ok), ok
+    for no in ("One sentence", "Test it", "MCP tools", "Point domain to site", "Change test commit push"):
+        assert not real_command(no), no

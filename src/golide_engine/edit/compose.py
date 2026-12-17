@@ -90,7 +90,8 @@ html,body{margin:0;background:#07080B}
 #caps{position:absolute;inset:0;z-index:46;pointer-events:none}
 .cap{position:absolute;left:var(--cap-l,60px);right:var(--cap-r,60px);text-align:center;opacity:0;font:800 60px/1.16 Poppins;color:#F4F1EA;
  text-shadow:0 4px 18px rgba(0,0,0,.85),0 0 2px #000}
-.cap span{display:inline-block;margin:0 .24em;opacity:.38}
+.cap span{display:inline-block;margin:0 .24em;opacity:.5}
+.capin{background:rgba(8,9,13,.58);border-radius:22px;padding:6px 22px 10px}   /* 2026-12-17: readable on light shots too */
 .cap span.key{color:#E8C268}
 #brand .logo{position:absolute;left:44px;top:34px;display:flex;align-items:center;gap:12px;font:900 30px Poppins;color:#F4F1EA;
  letter-spacing:.06em;opacity:.92}

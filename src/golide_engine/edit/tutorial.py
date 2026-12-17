@@ -56,6 +56,24 @@ def sentences(lines) -> list[list]:
     return out
 
 
+# 2026-12-17 (owner, part 6: "One sentence", "Test it", "MCP tools" typed in a terminal as if they were commands):
+# a terminal shows only what a terminal runs: a program people type, a slash command, a path or a flag
+PROGRAMS = {"claude", "npx", "npm", "pnpm", "yarn", "node", "git", "gh", "mkdir", "cd", "ls", "dir", "cat", "echo", "touch",
+            "python", "python3", "pip", "pip3", "uv", "brew", "curl", "wget", "code", "open", "cp", "mv", "rm", "chmod",
+            "docker", "wrangler", "vercel", "netlify", "firebase", "supabase", "bun", "deno", "go", "cargo", "make",
+            "winget", "choco", "sudo", "apt", "export", "set", "start", "powershell", "bash", "sh", "zsh", "ollama",
+            "hyperframes", "remotion", "vite", "next", "flutter", "dotnet", "java", "javac", "ruby", "rails", "php"}
+
+
+def real_command(text: str) -> bool:
+    t = " ".join(str(text).split())
+    if not t:
+        return False
+    first = t.split()[0].lower()
+    return (first in PROGRAMS or t.startswith(("/", "./", "~/", "$")) or bool(re.match(r"^[\w.-]+\.(sh|py|js|ts)$", first))
+            or (" --" in f" {t}" and len(t.split()) <= 6))
+
+
 def spoken_command(tokens: list[str]) -> str:
     """'claude then dash dash version' -> 'claude --version'; 'slash help' -> '/help'."""
     out, glue = "", False
@@ -111,6 +129,8 @@ def _command_after(ws: list, k: int) -> tuple[str, float] | None:
     cmd = spoken_command(toks)
     if cmd.startswith("/"):
         cmd = "/" + "-".join(cmd[1:].split())          # "/release notes" is the skill /release-notes
+    if not real_command(cmd):
+        return None                       # plain words are not typed into a terminal
     return cmd, start
 
 

@@ -16,6 +16,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from .tutorial import real_command as tutorial_real
+
 POSES = ["talk", "explain", "point", "point_up", "point_left", "shock", "think", "thumbs_up", "shrug", "wave"]
 # 2026-11-18 (owner: "draw what is being said, no text blocks except those 3"): no compare, steps, checklist,
 # timeline, flow or words scenes; text only as a quote, a prompt to copy or the key number (stat)
@@ -969,8 +971,14 @@ def build(raw: dict[str, Any], lines: list[Any], duration: float, fmt: str, sour
             shown_runs.add(s["source"])
             out.append({"type": "terminal", "start": t0, "duration": dur, "data": scene_data(demos[s["source"]],
                                                                                              s.get("phrase"))})
+        elif kind == "command" and s.get("items") and not any(tutorial_real(c) for c in s["items"]):
+            # 2026-12-17: words that are not commands ("One sentence", "Test it") are not typed into a terminal; the
+            # beat is Goli's, and the repo shots take it (edit/shotkit.py)
+            out.append({"type": "host", "start": t0, "duration": dur, "data": {
+                "place": "studio", "cues": _cues_between(cues, t0, t1), "poses": poses,
+                "words": _screen_words(words, lines, t0, t1), "punch": (s.get("punch") or "").lower().strip(".,!?")}})
         elif kind == "command" and s.get("items"):
-            cmds = [" ".join(str(c).split()) for c in s["items"] if str(c).strip()][:3]
+            cmds = [" ".join(str(c).split()) for c in s["items"] if str(c).strip() and tutorial_real(c)][:3]
             rows = []
             for c in cmds:
                 at = _phrase_time(lines, c.split()[0], t0 - 0.5, t1)
