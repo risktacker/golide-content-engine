@@ -167,7 +167,10 @@ def _new_uploads(youtube: Any, channel_id: str, known: set[str], today: date) ->
         snippet = item.get("snippet", {})
         duration = _duration_seconds(item.get("contentDetails", {}).get("duration", ""))
         out.append({"videoId": video_id, "title": str(snippet.get("title") or video_id)[:200],
-                    "format": "short" if 0 < duration <= 180 else "long", "isGolide": False,
+                    "format": "short" if 0 < duration <= 180 else "long",
+                    # a new upload on our channel is ours (2026-12-17: course part 5 stayed off the site's course list
+                    # because a fresh upload was marked not ours until its analytics day came in)
+                    "isGolide": True,
                     "publishedAt": snippet.get("publishedAt") or f"{today.isoformat()}T00:00:00Z",
                     "snapshotDate": today.isoformat(), "views": 0, "engagedViews": 0, "estimatedMinutesWatched": 0,
                     "averageViewDurationSeconds": 0, "averageViewPercentage": 0, "subscribersGained": 0,
