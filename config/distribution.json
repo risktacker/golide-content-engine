@@ -61,11 +61,12 @@
         "read": "Graph API comments (instagram_manage_comments) or Apify instagram-comment-scraper",
         "reply": "Graph API comment reply",
         "dm": "Instagram Messaging API: replies to people who wrote first, inside 24 h; comment-to-DM private reply inside 7 days; needs Meta app review"
-      }
+      },
+      "media": "reel"
     },
     "facebook": {
       "loop": true,
-      "kind": "short",
+      "kind": "card",
       "daily_cap": 8,
       "keys": "Studio Facebook connection (reconnect in Studio)",
       "cost": "free",
@@ -73,7 +74,8 @@
         "read": "Graph API page comments",
         "reply": "Graph API",
         "dm": "Messenger Platform: replies inside 24 h of the person's message"
-      }
+      },
+      "media": "reel"
     },
     "linkedin": {
       "loop": true,
@@ -150,7 +152,8 @@
         "dm": "none"
       },
       "status": "upcoming",
-      "why_off": "owner 2026-12-16: upcoming. No free route to public TikTok posts (Upload-Post's free plan has no TikTok; our own app stays private until TikTok's audit)"
+      "why_off": "owner 2026-12-16: upcoming. No free route to public TikTok posts (Upload-Post's free plan has no TikTok; our own app stays private until TikTok's audit)",
+      "media": "reel"
     },
     "pinterest": {
       "loop": false,
@@ -220,5 +223,6 @@
     "_note": "owner 2026-12-15, approved: every post starts from something happening (last 48 h: Hacker News front page, GitHub trending, OpenAI, Google AI, Hugging Face, Product Hunt, The Verge AI) and sends people to the golidee.com page that helps them act on it; no fit = no post. Formats: just_dropped, head_to_head, use_it_today. Links carry utm_source/utm_content so visits show which platform and format pull; loop/formats.json (R2) weights the formats.",
     "news_hours": 48
   },
-  "dry_samples": 3
+  "dry_samples": 3,
+  "reels_note": "owner 2026-12-17: wherever short video carries more weight than a picture (Instagram, Facebook, TikTok) the loop posts the post design as a 7-second Reel (Instagram as a trial reel); text platforms (X, Threads, Bluesky, LinkedIn, Telegram, Whop) stay text; Pinterest stays a picture pin; YouTube stays off the loop (the channel's own Shorts and videos only)"
 }

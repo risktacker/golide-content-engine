@@ -200,6 +200,11 @@ def tiktok(p: Post) -> str:
     k = need("UPLOAD_POST_API_KEY", "UPLOAD_POST_USER")
     if not p.image_url:
         raise ValueError("a TikTok post needs its card")
+    if ".mp4" in p.image_url.split("?")[0]:      # the design as a short video (owner 2026-12-17)
+        out = _req("https://api.upload-post.com/api/upload",
+                   {"user": k["UPLOAD_POST_USER"], "platform[]": ["tiktok"], "video": p.image_url,
+                    "title": p.text[:2000]}, {"Authorization": f"Apikey {k['UPLOAD_POST_API_KEY']}"}, form=True)
+        return str(out.get("request_id") or out.get("id") or "")
     out = _req("https://api.upload-post.com/api/upload_photos",
                {"user": k["UPLOAD_POST_USER"], "platform[]": ["tiktok"], "photos[]": [p.image_url],
                 "title": (p.title or p.text)[:90], "description": p.text[:2000]},

@@ -155,8 +155,10 @@ def studio_publisher():
                 # owner 2026-12-17: Instagram posts go out as trial reels, the same as GoClip's reels
                 from ..orchestration.studio_social import _instagram_trial
                 trial = _instagram_trial()
+            video = bool(post.image_url) and ".mp4" in post.image_url.split("?")[0]
             req = PublishRequest(post_id=f"loop-{name}", variant_id=f"loop-{name}-{datetime.now().timestamp():.0f}",
-                                 platform=name, body=body, title=post.title, media_ref=post.image_url, parts=parts,
+                                 platform=name, body=body, title="" if video else post.title,   # no title = a Reel on Facebook
+                                 media_ref=post.image_url, parts=parts,
                                  trial=trial)
             return cache[name].publish(req).content_id
         return KEYED[name](post)
