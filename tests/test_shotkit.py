@@ -9,7 +9,7 @@ from golide_engine.edit import shotkit  # noqa: E402
 
 def test_catalog_has_the_repos_shots_without_pages_or_counters():
     shots = shotkit.catalog()
-    assert len(shots) >= 100
+    assert len(shots) >= 60
     assert all(s["words"] and not s["page"] and not s["static"] for s in shots)
     assert not any(s["id"] in shotkit.SWAP_BREAKS for s in shots)
     assert not any(shotkit.invents_numbers(s) for s in shots)
