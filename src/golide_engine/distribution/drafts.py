@@ -98,8 +98,9 @@ def instructions(platform: str, kind: str, recent: list[str]) -> str:
             "the post promises (a tool's own page, the workflow, the video, the offer); at least 2 relevant hashtags in "
             "every post; plain words, no hype, no emojis walls, no 'game-changer'; every post different from the others and "
             "from RECENT. DESIGNS (card kind only; vary them, never the one in RECENT twice in a row): "
-            + "; ".join(f"{k}: {v}" for k, v in DESIGNS.items()) + ". For non-card kinds leave headline, design, kicker, "
-            "stat, hook empty and points, tools, hashtags []. For threads put the replies in replies; "
+            + "; ".join(f"{k}: {v}" for k, v in DESIGNS.items()) + ". EVERY post (any kind) also gets its picture (owner 2026-12-17: the designs go with text posts too): "
+            "headline (max 9 words, **double stars** around the key words), 3-4 points (max 9 words each), kicker, design, "
+            "tools, stat as for a card. hook and hashtags only for the card kind (else empty and []). For threads put the replies in replies; "
             "otherwise replies = []. title = a short title (used by Whop and Pinterest).\n\nRECENT (do not repeat):\n"
             + "\n".join(recent[-30:]))
 

@@ -7,10 +7,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from golide_engine.distribution import designs, drafts  # noqa: E402
 
 
-def test_never_the_last_two_designs():
-    item = {"design": "steps", "headline": "x", "points": ["a", "b", "c"], "news": "n"}
-    assert designs.choose(item, ["punch", "steps"]) != "steps"
-    assert designs.choose(item, ["punch", "news"]) == "steps"
+def test_all_nine_have_their_turn_before_one_comes_back():
+    item = {"design": "steps", "headline": "x", "points": ["a", "b", "c"], "news": "n", "stat": "", "tools": ["claude", "chatgpt"]}
+    used: list[str] = []
+    for _ in range(9):
+        used.append(designs.choose({**item, "stat": "5" if "stat" not in used else ""}, used, "5"))
+    assert sorted(used) == sorted(designs.ORDER)          # one full round, no repeats
+    assert designs.choose(item, used) != used[-1]
 
 
 def test_stat_only_with_a_real_number():

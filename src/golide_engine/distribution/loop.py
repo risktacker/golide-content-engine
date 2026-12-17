@@ -96,7 +96,7 @@ def run(store: Store, publish: Callable[[str, Post], str], drafter: Callable[[st
             if not queue:
                 raise RuntimeError("no post drafted")
             item = queue.pop(0)
-            image = card(item, name) if p.get("kind") == "card" else None
+            image = card(item, name) if (p.get("kind") == "card" or p.get("media") in ("image", "reel")) else None
             post = Post(platform=name, text=item["text"], replies=list(item.get("replies") or []),
                         title=item.get("title", ""), link=item.get("link", ""), image_url=image)
             if cfg.get("live", False):

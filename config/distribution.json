@@ -25,7 +25,8 @@
       },
       "_off": "Owner 2026-12-16: X is not connected and we spend nothing on it (its API is paid).",
       "status": "upcoming",
-      "why_off": "owner 2026-12-16: upcoming. X's API is paid and we pay nothing on X now"
+      "why_off": "owner 2026-12-16: upcoming. X's API is paid and we pay nothing on X now",
+      "media": "image"
     },
     "threads": {
       "loop": true,
@@ -37,7 +38,8 @@
         "read": "Threads API threads_read_replies",
         "reply": "Threads API threads_manage_replies",
         "dm": "none (Threads has no DMs)"
-      }
+      },
+      "media": "image"
     },
     "bluesky": {
       "loop": true,
@@ -49,7 +51,8 @@
         "read": "AT Protocol notifications",
         "reply": "AT Protocol",
         "dm": "off"
-      }
+      },
+      "media": "image"
     },
     "instagram": {
       "loop": true,
@@ -87,7 +90,8 @@
         "read": "LinkedIn API comments (Community Management, needs approval)",
         "reply": "same",
         "dm": "none for members"
-      }
+      },
+      "media": "image"
     },
     "telegram": {
       "loop": true,
@@ -100,7 +104,8 @@
         "reply": "Bot API",
         "dm": "Bot API: replies to people who message the bot"
       },
-      "note": "a channel, not a group: Telegram's News feed (Dec 2026, Premium first) shows channel posts to people who do not follow yet"
+      "note": "a channel, not a group: Telegram's News feed (Dec 2026, Premium first) shows channel posts to people who do not follow yet",
+      "media": "image"
     },
     "discord": {
       "loop": false,
@@ -113,7 +118,8 @@
         "reply": "bot",
         "dm": "off"
       },
-      "why_off": "owner 2026-12-15: a server needs members brought in from elsewhere; the focus is leads to golidee.com"
+      "why_off": "owner 2026-12-15: a server needs members brought in from elsewhere; the focus is leads to golidee.com",
+      "media": "image"
     },
     "mastodon": {
       "loop": false,
@@ -126,7 +132,8 @@
         "reply": "statuses API",
         "dm": "off"
       },
-      "why_off": "owner 2026-12-15: small, scattered reach; Bluesky covers the same open-network crowd"
+      "why_off": "owner 2026-12-15: small, scattered reach; Bluesky covers the same open-network crowd",
+      "media": "image"
     },
     "whop": {
       "loop": true,
@@ -138,7 +145,8 @@
         "read": "Whop forum and chat API",
         "reply": "forum comments / chat messages",
         "dm": "dms:message:manage"
-      }
+      },
+      "media": "image"
     },
     "tiktok": {
       "loop": false,
@@ -167,7 +175,8 @@
         "dm": "none"
       },
       "status": "upcoming",
-      "why_off": "owner 2026-12-16: upcoming. Back once the guides have pin images and Pinterest approves the app (January)"
+      "why_off": "owner 2026-12-16: upcoming. Back once the guides have pin images and Pinterest approves the app (January)",
+      "media": "image"
     },
     "youtube": {
       "loop": false,
@@ -224,5 +233,5 @@
     "news_hours": 48
   },
   "dry_samples": 3,
-  "reels_note": "owner 2026-12-17: wherever short video carries more weight than a picture (Instagram, Facebook, TikTok) the loop posts the post design as a 7-second Reel (Instagram as a trial reel); text platforms (X, Threads, Bluesky, LinkedIn, Telegram, Whop) stay text; Pinterest stays a picture pin; YouTube stays off the loop (the channel's own Shorts and videos only)"
+  "reels_note": "owner 2026-12-17: wherever short video carries more weight than a picture (Instagram, Facebook, TikTok) the loop posts the post design as a 7-second Reel (Instagram as a trial reel); text platforms (X, Threads, Bluesky, LinkedIn, Telegram, Whop) stay text; Pinterest stays a picture pin; YouTube stays off the loop (the channel's own Shorts and videos only); the text platforms carry the same designs as a still picture (owner 2026-12-17)"
 }

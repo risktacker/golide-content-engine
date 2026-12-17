@@ -283,7 +283,7 @@ def main() -> int:
         from .distribution import loop as posting
         from .storage.r2 import r2_store_from_environment
         from .providers.anthropic_text import AnthropicTextProvider
-        from .distribution import drafts, card as cards
+        from .distribution import drafts
         r2 = r2_store_from_environment()
         if r2 is None:
             raise RuntimeError("R2 is required for the posting loop")

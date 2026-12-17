@@ -77,7 +77,16 @@ def bluesky(p: Post) -> str:
     for text in [p.text, *p.replies]:
         record = {"$type": "app.bsky.feed.post", "text": text[:300],
                   "createdAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), "facets": _facets(text)}
-        if p.link and text is p.text and p.link in text:
+        if text is p.text and p.image_url and ".mp4" not in p.image_url.split("?")[0]:
+            # the post's design as the picture (owner 2026-12-17); the link stays a link in the text (facets)
+            with urllib.request.urlopen(p.image_url, timeout=60) as r:
+                png = r.read()
+            blob = _req("https://bsky.social/xrpc/com.atproto.repo.uploadBlob", png,
+                        {**auth, "Content-Type": "image/png"})["blob"]
+            record["embed"] = {"$type": "app.bsky.embed.images",
+                               "images": [{"image": blob, "alt": p.title or text[:100],
+                                           "aspectRatio": {"width": 1080, "height": 1350}}]}
+        elif p.link and text is p.text and p.link in text:
             record["embed"] = {"$type": "app.bsky.embed.external",
                                "external": {"uri": p.link, "title": p.title or p.link, "description": ""}}
         if parent:
@@ -122,8 +131,10 @@ def threads(p: Post) -> str:
         text = re.sub(r"[ \t]+\n", "\n", text).strip()
         return text if len(text) <= 500 else text[:497].rsplit(" ", 1)[0] + "..."
 
-    def one(text: str, parent: str | None) -> str:
-        params = {"media_type": "TEXT", "text": fit(text), "access_token": tok}
+    def one(text: str, parent: str | None, image: str | None = None) -> str:
+        params = {"media_type": "IMAGE" if image else "TEXT", "text": fit(text), "access_token": tok}
+        if image:
+            params["image_url"] = image
         if parent:
             params["reply_to_id"] = parent
         c = _req(f"{base}/threads", params, form=True)
@@ -136,7 +147,8 @@ def threads(p: Post) -> str:
                 raise RuntimeError(f"Threads container {st.get('status')}: {st.get('error_message', '')}")
         return _req(f"{base}/threads_publish", {"creation_id": c["id"], "access_token": tok}, form=True)["id"]
 
-    first = one(p.text, None)
+    pic = p.image_url if p.image_url and ".mp4" not in p.image_url.split("?")[0] else None
+    first = one(p.text, None, pic)
     parent = first
     for text in p.replies:
         try:

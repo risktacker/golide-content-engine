@@ -44,15 +44,19 @@ def fits(design: str, item: dict[str, Any], sources: str) -> bool:
 
 
 def choose(item: dict[str, Any], recent: list[str], sources: str = "") -> str:
-    """The drafter's design when it fits and was not one of the last two; else the next one in ORDER that does."""
+    """Designs rotate (owner 2026-12-17: "no same design in a row... after the normal run of all"): a design comes back
+    only after every other design has had its turn on that platform. The drafter's pick wins among the ones still due
+    this round; then the ones due this round that fit, the longest-waiting first; never the last one again."""
     want = item.get("design") or ""
-    if want in ORDER and want not in recent[-2:] and fits(want, item, sources):
+    due = [d for d in ORDER if d not in recent[-(len(ORDER) - 1):]]   # each waits for the other eight
+    if want in due and fits(want, item, sources):
         return want
-    start = (ORDER.index(want) + 1) if want in ORDER else 0
-    for d in ORDER[start:] + ORDER[:start]:
-        if d not in recent[-2:] and fits(d, item, sources):
-            return d
-    return "punch" if "punch" not in recent[-1:] else "quote"
+    waited = sorted(ORDER, key=lambda d: max((i for i, r in enumerate(recent) if r == d), default=-1))
+    for pool in (due, waited):
+        for d in (x for x in waited if x in pool):
+            if fits(d, item, sources) and recent[-1:] != [d]:
+                return d
+    return next(d for d in ("punch", "quote") if recent[-1:] != [d])
 
 
 def post_data(item: dict[str, Any], design: str, sources: str = "") -> dict[str, Any]:
