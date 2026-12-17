@@ -91,8 +91,10 @@ def run(store: Store, publish: Callable[[str, Post], str], drafter: Callable[[st
                 st["next_at"] = (now + timedelta(hours=6)).isoformat()
                 state[name] = st
                 continue
+            # posts drafted before the designs (no "design") are dropped, never posted (owner 2026-12-17)
+            queue = [q for q in queue if q.get("v") == 2]
             if not queue:
-                queue = drafter(name, p.get("kind", "short"), st.get("recent", []))
+                queue = [dict(q, v=2) for q in drafter(name, p.get("kind", "short"), st.get("recent", []))]
             if not queue:
                 raise RuntimeError("no post drafted")
             item = queue.pop(0)
