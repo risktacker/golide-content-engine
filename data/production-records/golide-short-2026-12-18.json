@@ -1,0 +1,620 @@
+{
+  "production_id": "golide-short-2026-12-18",
+  "youtube_video_id": "ztoZ1etTsl8",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "ztoZ1etTsl8",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-18T12:05:37.751706+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "Is this the end of traditional video creation?",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-18T11:00:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-shorts-mon-wed-fri\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "Mark Zuckerberg is breaking the entire content industry right now.\nIt's called Muse Video 2,\nand it's starting a whole new era of social media content.\nBut here's the real question:\nIs Muse Video 2 actually cheaper than hiring an editor,\nor is editing videos yourself still better quality?\nTo answer that,\nsomeone gave it one viral reel as a reference and\ntold it to match that edit on raw footage.\nNormally,\nediting one video costs you $300 with an editor or\n12 hours of your time if you do it yourself.\nWith Muse Video 2, that same edit costs 30 credits,\nwhich is just $1.30 on Higgsfield per 30-second video in one go.\nThat is why the creator wants to test if it's possible to\nblow up from 0 by handing all the content over to Muse\nVideo 2 and see how many followers can be gained and\nhow much money can be made from UGC in 7 days.\nIn 7 days, the creator will share the results.\nFollow the channel so you don't miss it.\nThese 3D blocks are free on golidee.com, link in the description.\n",
+  "research": {
+    "summary": "Meta’s Muse Video 2 is a meaningful shift from generating one-off AI clips toward generating and editing sequences of connected scenes. Meta says the system can create clips up to 30 seconds from prompts, images, or video references; extend existing footage while carrying forward motion, lighting, and audio; preserve characters and style through references; and assemble multiple generated scenes into a longer video. That could reduce the amount of conventional shooting and editing needed for some projects, but it does not establish that human video creators are obsolete. Meta’s descriptions are stated capabilities, not independent benchmark results. The remaining constraints include short generation windows, possible identity or scene drift across shots, and the need for a person to decide what the story should be and review the model’s choices.",
+    "claims": [
+      {
+        "claim": "Meta introduced Muse Video 2 and Muse Image 2 in a December 16–17, 2026 announcement.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "Meta says Muse Video 2 can generate individual clips up to 30 seconds long with audio synchronized to what happens on screen.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "Meta says users can provide an image or video as a reference for a new scene, helping the system retain the same characters and visual style.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "Meta says Muse Video 2 can extend an existing clip by generating new footage that carries forward motion, lighting, and audio.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "Meta says a single request can produce a longer story by generating clips for multiple scenes and putting those scenes together.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "Meta describes the user as setting the creative direction and reviewing the system’s choices, so the announced workflow still includes human direction and approval.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "In diffusion-style video generation, a model starts from noise and progressively turns it into a video while conditioning the process on information such as text; research systems commonly use a base video diffusion model followed by spatial and temporal upsampling.",
+        "source_title": "Imagen Video: High Definition Video Generation with Diffusion Models",
+        "source_url": "https://imagen.research.google/video/paper.pdf",
+        "published_or_updated": "2022"
+      },
+      {
+        "claim": "Temporal consistency means keeping visual information stable across frames. Research on video diffusion describes temporal attention and temporal convolutions as ways to model dependencies across time and maintain local consistency during video upsampling.",
+        "source_title": "Imagen Video: High Definition Video Generation with Diffusion Models",
+        "source_url": "https://imagen.research.google/video/paper.pdf",
+        "published_or_updated": "2022"
+      },
+      {
+        "claim": "Reference conditioning is the practice of constraining generation with an input such as a first frame, image, or existing video so the model has a visual anchor instead of inventing every detail independently.",
+        "source_title": "UniPi: Learning universal policies via text-guided video generation",
+        "source_url": "https://research.google/blog/unipi-learning-universal-policies-via-text-guided-video-generation/",
+        "published_or_updated": "2023"
+      },
+      {
+        "claim": "Long-form consistency remains an open problem: Google researchers writing in September 2026 describe identity drift, semantic drift, and cascading failures as challenges when short generated clips are chained into longer narratives.",
+        "source_title": "Automating coherent long-form video generation",
+        "source_url": "https://research.google/blog/coherent-long-form-video-generation/",
+        "published_or_updated": "September 24, 2026"
+      },
+      {
+        "claim": "Audio-video alignment is a distinct technical problem rather than an automatic consequence of generating video; research on text-to-audio generation synchronized with video identifies seamless synchronization as a challenge and evaluates visual and temporal alignment separately.",
+        "source_title": "Text-to-Audio Generation Synchronized with Videos",
+        "source_url": "https://arxiv.org/abs/2403.07938",
+        "published_or_updated": "March 2024"
+      }
+    ],
+    "core_fact": {
+      "fact": "On December 16–17, 2026, Meta announced Muse Video 2, saying it can generate clips up to 30 seconds with synchronized audio, use image or video references, extend footage while carrying forward motion, lighting, and audio, and assemble clips from multiple scenes into longer stories.",
+      "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+      "published_or_updated": "December 16–17, 2026",
+      "verified": true
+    }
+  },
+  "metadata": {
+    "title": "Is Muse Video 2 Cheaper Than a $300 Video Editor?",
+    "description": "See whether Meta Muse Video 2 can replace a $300 video editor using Higgsfield AI video editing.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nA viral reel is used as a reference to test whether Muse Video 2 can match a professional edit for just 30 credits. The creator then hands over seven days of content to AI to see how many followers and UGC dollars it can generate.\n\nFollow to see the results after seven days. Free 3D blocks are available on golidee.com.\n\n#MuseVideo2 #HiggsfieldAI #AIVideo #VideoEditing #AICreator #UGC #MarkZuckerberg",
+    "tags": [
+      "AI video generator",
+      "AI video editor",
+      "Muse Video 2",
+      "Meta Muse",
+      "Higgsfield AI",
+      "AI video editing",
+      "video editing AI",
+      "Mark Zuckerberg AI",
+      "AI content creation",
+      "AI reels",
+      "Instagram reels AI",
+      "UGC content",
+      "video editor cost",
+      "replace video editor",
+      "make videos with AI",
+      "AI news",
+      "tech news",
+      "artificial intelligence",
+      "AI explained",
+      "automation",
+      "technology",
+      "AI tools",
+      "AI trends",
+      "future of AI",
+      "tech explained",
+      "machine learning",
+      "AI update",
+      "AI technology"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": true,
+    "chapters": [],
+    "keywords": [
+      "ai video generator",
+      "ai video editor",
+      "Muse Video 2",
+      "Meta Muse",
+      "Higgsfield AI",
+      "AI video editing",
+      "video editing AI",
+      "Mark Zuckerberg AI",
+      "AI content creation",
+      "AI reels",
+      "Instagram reels AI",
+      "UGC content",
+      "video editor cost",
+      "replace video editor",
+      "make videos with AI"
+    ],
+    "hashtags": [
+      "#MuseVideo2",
+      "#HiggsfieldAI",
+      "#AIVideo",
+      "#VideoEditing",
+      "#AICreator",
+      "#UGC",
+      "#MarkZuckerberg"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "See whether Meta Muse Video 2 can replace a $300 video editor using Higgsfield AI video editing.\n\nA viral reel is used as a reference to test whether Muse Video 2 can match a professional edit for just 30 credits. The creator then hands over seven days of content to AI to see how many followers and UGC dollars it can generate.\n\nFollow to see the results after seven days. Free 3D blocks are available on golidee.com.",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "Meta introduced Muse Video 2 and Muse Image 2 in a December 16–17, 2026 announcement.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "Meta says Muse Video 2 can generate individual clips up to 30 seconds long with audio synchronized to what happens on screen.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "Meta says users can provide an image or video as a reference for a new scene, helping the system retain the same characters and visual style.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "Meta says Muse Video 2 can extend an existing clip by generating new footage that carries forward motion, lighting, and audio.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "Meta says a single request can produce a longer story by generating clips for multiple scenes and putting those scenes together.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "Meta describes the user as setting the creative direction and reviewing the system’s choices, so the announced workflow still includes human direction and approval.",
+        "source_title": "Tell Your Story With New Muse Image and Video Features",
+        "source_url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "published_or_updated": "December 16–17, 2026"
+      },
+      {
+        "claim": "In diffusion-style video generation, a model starts from noise and progressively turns it into a video while conditioning the process on information such as text; research systems commonly use a base video diffusion model followed by spatial and temporal upsampling.",
+        "source_title": "Imagen Video: High Definition Video Generation with Diffusion Models",
+        "source_url": "https://imagen.research.google/video/paper.pdf",
+        "published_or_updated": "2022"
+      },
+      {
+        "claim": "Temporal consistency means keeping visual information stable across frames. Research on video diffusion describes temporal attention and temporal convolutions as ways to model dependencies across time and maintain local consistency during video upsampling.",
+        "source_title": "Imagen Video: High Definition Video Generation with Diffusion Models",
+        "source_url": "https://imagen.research.google/video/paper.pdf",
+        "published_or_updated": "2022"
+      },
+      {
+        "claim": "Reference conditioning is the practice of constraining generation with an input such as a first frame, image, or existing video so the model has a visual anchor instead of inventing every detail independently.",
+        "source_title": "UniPi: Learning universal policies via text-guided video generation",
+        "source_url": "https://research.google/blog/unipi-learning-universal-policies-via-text-guided-video-generation/",
+        "published_or_updated": "2023"
+      },
+      {
+        "claim": "Long-form consistency remains an open problem: Google researchers writing in September 2026 describe identity drift, semantic drift, and cascading failures as challenges when short generated clips are chained into longer narratives.",
+        "source_title": "Automating coherent long-form video generation",
+        "source_url": "https://research.google/blog/coherent-long-form-video-generation/",
+        "published_or_updated": "September 24, 2026"
+      },
+      {
+        "claim": "Audio-video alignment is a distinct technical problem rather than an automatic consequence of generating video; research on text-to-audio generation synchronized with video identifies seamless synchronization as a challenge and evaluates visual and temporal alignment separately.",
+        "source_title": "Text-to-Audio Generation Synchronized with Videos",
+        "source_url": "https://arxiv.org/abs/2403.07938",
+        "published_or_updated": "March 2024"
+      }
+    ],
+    "platform_demand": {
+      "query": "Meta Muse Video 2 synchronized sound multi-scene video generation December 2026",
+      "score": 45.4,
+      "verdict": "pass",
+      "recent_videos": 1,
+      "median_views_per_day": 10634.400000000001,
+      "top_views_per_day": 10634.400000000001,
+      "market_coverage": 1,
+      "title_query_overlap": 1.0,
+      "measured_at": "2026-12-18T11:03:56.844296+00:00",
+      "signal_type": "youtube-breakout-v1"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.85,
+      "true_peak_dbtp": -1.61,
+      "loudness_range": 3.1
+    },
+    "editorial": {
+      "beats": 27,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-18T12:05:31.708648+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-shorts-mon-wed-fri",
+    "look3d": "glass",
+    "kit": "midnight"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-short-2026-12-18",
+    "created_at": "2026-12-18T12:05:32.700883+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-18T11:00:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "e945a712959b17a752f84698eff8999848ad4d9ed769ade3618ec9a95952821d",
+        "bytes": 17971966
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "b02365fe6f8bce4a3f28c63f3457ceff5abe2f0f0434c50e8c23f66a08c96972",
+        "bytes": 105132
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "4973f751b326e364955ee10d440012b86d0e27408118a1957c73be7895599dfb",
+        "bytes": 2499
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "5d337681d13b77833ad0d4f6bb2375b4ebf5ac40a145730cd4e178f3a585439e",
+        "bytes": 2339
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "444550f72d44ee227f0349ff02905135c6456e8030826f4e349e324be8fd3724",
+        "bytes": 674
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "01b49be79388e4b76ebeef53ae85c28a3d21c8de3b99d4a189a65c00d93179ba",
+        "bytes": 5657
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "bd2ecab5f19599eca3164231269fedba87703e28f177f8a78eebb699317452c5",
+        "bytes": 424
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "50bf9f7ebd1031d25858e39047221713ef0013048dcaa2b56982c356cb772011",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "trend-titles",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 199.0,
+      "cached_input_units": 0.0,
+      "output_units": 179.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000255,
+      "created_at": "2026-12-18T11:03:54.608675+00:00"
+    },
+    {
+      "stage": "trend-candidates",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 26664.0,
+      "cached_input_units": 0.0,
+      "output_units": 3392.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009403,
+      "created_at": "2026-12-18T11:03:56.368726+00:00"
+    },
+    {
+      "stage": "trend-candidates-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-18T11:03:56.370187+00:00"
+    },
+    {
+      "stage": "research",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 19735.0,
+      "cached_input_units": 0.0,
+      "output_units": 1885.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006209,
+      "created_at": "2026-12-18T11:04:16.505371+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-18T11:04:16.506899+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 3041.0,
+      "cached_input_units": 3038.0,
+      "output_units": 6189.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007488,
+      "created_at": "2026-12-18T11:10:25.899709+00:00"
+    },
+    {
+      "stage": "script-story-delivery",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1161.0,
+      "cached_input_units": 0.0,
+      "output_units": 2840.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00364,
+      "created_at": "2026-12-18T11:10:55.277481+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 766.0,
+      "cached_input_units": 0.0,
+      "output_units": 379.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000608,
+      "created_at": "2026-12-18T11:10:58.641786+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 634.0,
+      "cached_input_units": 0.0,
+      "output_units": 998.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001324,
+      "created_at": "2026-12-18T11:11:08.834798+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1161.0,
+      "cached_input_units": 0.0,
+      "output_units": 2840.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00364,
+      "created_at": "2026-12-18T11:11:08.836876+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 1040,
+      "cost_usd": 0.208,
+      "created_at": "2026-12-18T11:11:33.792077+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 11624.0,
+      "cached_input_units": 0.0,
+      "output_units": 7871.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01177,
+      "created_at": "2026-12-18T11:14:19.364812+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 14399.0,
+      "cached_input_units": 0.0,
+      "output_units": 5306.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009247,
+      "created_at": "2026-12-18T11:15:23.081799+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 14311.0,
+      "cached_input_units": 6656.0,
+      "output_units": 4363.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.0069,
+      "created_at": "2026-12-18T11:16:13.781584+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 14280.0,
+      "cached_input_units": 6656.0,
+      "output_units": 5228.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007932,
+      "created_at": "2026-12-18T11:17:16.515330+00:00"
+    },
+    {
+      "stage": "shotkit-pick-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10427.0,
+      "cached_input_units": 0.0,
+      "output_units": 2279.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00482,
+      "created_at": "2026-12-18T11:24:48.302852+00:00"
+    },
+    {
+      "stage": "shotkit-pick-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10324.0,
+      "cached_input_units": 0.0,
+      "output_units": 648.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002842,
+      "created_at": "2026-12-18T11:24:56.972215+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 961.0,
+      "cached_input_units": 0.0,
+      "output_units": 1514.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002009,
+      "created_at": "2026-12-18T11:25:09.751039+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 370.0,
+      "cached_input_units": 0.0,
+      "output_units": 206.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000321,
+      "created_at": "2026-12-18T11:26:34.572747+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 9473.0,
+      "cached_input_units": 0.0,
+      "output_units": 852.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002917,
+      "created_at": "2026-12-18T12:05:17.234795+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 494.0,
+      "cached_input_units": 0.0,
+      "output_units": 416.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000598,
+      "created_at": "2026-12-18T12:05:23.437322+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-18T12:05:37.756473+00:00"
+}
