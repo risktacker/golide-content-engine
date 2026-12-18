@@ -1,0 +1,313 @@
+{
+  "production_id": "golide-external-2026-12-18-0701",
+  "youtube_video_id": "lmfV1Krcpjs",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "lmfV1Krcpjs",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-18T05:42:07.364822+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "External video · 2026-12-18",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-18T05:01:15Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "What if one AI project could run your whole business?\nNate Herk barely uses Codex for coding anymore.\nHe turned one Codex project into his own AI operating system.\nIt knows his files, projects and past work, and how he likes things done,\nso he never re-explains himself in a new chat.\nThen come skills for repeatable work.\nDrop in a YouTube video, and it already knows how to write the description,\nthe timestamps, LinkedIn posts, and even an article with screenshots.\nPlugins and browser access let it work across Gmail, Google Drive, ClickUp and Canva.\nSubagents research things in parallel, workflows run on a schedule,\nand he can steer it by voice from his\nphone while it keeps working on his computer.\nThe point isn't Codex.\nIt's the setup.\nOne place that holds your context, your skills and your tools,\nso every new task starts where the last one ended instead of from zero.\nBuild your own the same way, and name it whatever you like.\nFollow for more.\nFree 3D blocks on golidee.com.\n",
+  "research": {
+    "summary": "Video built from the owner's own script and recording.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "https://youtu.be/_EChYLC3Vag",
+        "published_or_updated": ""
+      }
+    ]
+  },
+  "metadata": {
+    "title": "One Codex Project Runs Nate Herk’s Whole Business",
+    "description": "Link: https://youtu.be/_EChYLC3Vag\n\nCanva on GOLIDE: https://golidee.com/ai-tools/canva\nRun your own AI agent on a schedule on GOLIDE: https://golidee.com/workflows/self-hosted-ai-agent\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nSee how Nate Herk turns OpenAI Codex into an AI operating system for business automation.\n\nHis setup remembers files, projects, past work and preferred workflows, then connects tools like Gmail, Google Drive, ClickUp and Canva.\n\nSkills, browser access, subagents, scheduled workflows and voice control let one AI system keep working instead of starting from zero every time.\n\n#OpenAICodex #AIAutomation #AIOperatingSystem #AIAgents #BusinessAutomation #NateHerk #AIProductivity",
+    "tags": [
+      "OpenAI Codex",
+      "Codex AI",
+      "AI operating system",
+      "AI business automation",
+      "Nate Herk",
+      "AI automation",
+      "AI agents",
+      "AI workflows",
+      "AI productivity",
+      "AI for business",
+      "Codex skills",
+      "Codex plugins",
+      "Codex subagents",
+      "business automation",
+      "AI second brain",
+      "personal AI system",
+      "AI tools for business",
+      "automate your business",
+      "AI workflow automation",
+      "how to use Codex",
+      "what is Codex",
+      "Codex tutorial",
+      "OpenAI AI tools",
+      "Google Drive AI",
+      "Gmail automation"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "AI automation",
+      "OpenAI Codex",
+      "AI operating system",
+      "AI agents",
+      "business automation",
+      "Nate Herk",
+      "Codex AI",
+      "AI workflows",
+      "AI productivity",
+      "AI for business",
+      "Codex skills",
+      "AI second brain",
+      "Codex plugins",
+      "AI tools",
+      "workflow automation"
+    ],
+    "hashtags": [
+      "#OpenAICodex",
+      "#AIAutomation",
+      "#AIOperatingSystem",
+      "#AIAgents",
+      "#BusinessAutomation",
+      "#NateHerk",
+      "#AIProductivity"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "See how Nate Herk turns OpenAI Codex into an AI operating system for business automation.\n\nHis setup remembers files, projects, past work and preferred workflows, then connects tools like Gmail, Google Drive, ClickUp and Canva.\n\nSkills, browser access, subagents, scheduled workflows and voice control let one AI system keep working instead of starting from zero every time.",
+    "link": "https://youtu.be/_EChYLC3Vag"
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "https://youtu.be/_EChYLC3Vag",
+        "published_or_updated": ""
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.57,
+      "true_peak_dbtp": -1.47,
+      "loudness_range": 1.6
+    },
+    "editorial": {
+      "beats": 21,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-18T05:42:01.160962+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "look3d": "xray",
+    "kit": "emerald"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-18-0701",
+    "created_at": "2026-12-18T05:42:01.855021+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-18T05:01:15Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "fb1dc2fa9aa367ebc33334a05842696ec98b83e8deae111103eeb568565bf0c7",
+        "bytes": 9765545
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "bb4c4cf38a7dabf34c4110f7f9aa778d3458f3688325fd942651dad56170fc99",
+        "bytes": 145061
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "097e628ab2b9a0883652ee80f672b6070b90cdd40d104e470663940d36016250",
+        "bytes": 2610
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "51493a679cb64e452b24f345d4d7794f5aa4794a5b30f353dcfaf79f0a786382",
+        "bytes": 1768
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "1049546ca59ffc278068dcc23251f6efd1ed747f1d41f5ff9061aa1d7be1067b",
+        "bytes": 537
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "13385a1bdadadc1395d6e0300fa26ef3b1fc7abdf503de6d89df24eefbbe2904",
+        "bytes": 576
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "72c1252584443d8d855f53585f37713b5775a7ae4801e85d35a9aef587ca22cf",
+        "bytes": 375
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "b76b09f20c4fd983a14bb43739b5829229d496438c9016e164dada6395939060",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 8106.0,
+      "cached_input_units": 0.0,
+      "output_units": 7072.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.010108,
+      "created_at": "2026-12-18T05:07:04.014838+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10383.0,
+      "cached_input_units": 0.0,
+      "output_units": 3125.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005827,
+      "created_at": "2026-12-18T05:07:56.198909+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10091.0,
+      "cached_input_units": 6656.0,
+      "output_units": 2537.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003865,
+      "created_at": "2026-12-18T05:08:25.809146+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10056.0,
+      "cached_input_units": 6656.0,
+      "output_units": 3076.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004504,
+      "created_at": "2026-12-18T05:09:02.464166+00:00"
+    },
+    {
+      "stage": "shotkit-pick-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10524.0,
+      "cached_input_units": 0.0,
+      "output_units": 3401.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006186,
+      "created_at": "2026-12-18T05:10:59.191839+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1717.0,
+      "cached_input_units": 0.0,
+      "output_units": 2942.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003874,
+      "created_at": "2026-12-18T05:11:23.048940+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 462.0,
+      "cached_input_units": 0.0,
+      "output_units": 587.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000797,
+      "created_at": "2026-12-18T05:14:27.855667+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 9352.0,
+      "cached_input_units": 0.0,
+      "output_units": 831.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002868,
+      "created_at": "2026-12-18T05:41:48.672289+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-18T05:42:07.369078+00:00"
+}

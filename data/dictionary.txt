@@ -71,3 +71,5 @@ init  # seen in your recording
 changelog  # seen in your recording
 mcp  # seen in your recording
 chatgpt  # seen in your recording and the research sources
+canva  # seen in your recording
+timestamps  # seen in your recording
