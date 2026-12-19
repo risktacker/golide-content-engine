@@ -297,5 +297,35 @@
     "measured_at": "2026-12-19T10:02:57.464496+00:00",
     "signal_type": "youtube-breakout-v1"
   },
-  "selected_topic_source": "https://openai.com/index/meet-skydive/"
+  "selected_topic_source": "https://openai.com/index/meet-skydive/",
+  "modelled_on": {
+    "modelled": true,
+    "url": "https://www.youtube.com/watch?v=eDxivJuAP6k",
+    "title": "I Tested ChatGPT's Skydive. What You Need to Know.",
+    "channel": "Nate Herk | AI Automation",
+    "views": 285041,
+    "views_per_hour": 3164.3,
+    "hours_old": 90.1,
+    "style": "goli"
+  },
+  "script_edit": "[curious] Skydive is one of the more interesting ways to use AI on your computer. Instead of constantly taking screenshots, it can see what's happening on your screen through live video, listen to your voice, and interact with your applications in real time.\n\nOnce we got into Skydive, the first thing that stood out was how it handles conversations. It doesn't just listen to commands. It can actually talk back, even outside the ChatGPT app. And it can draw and annotate things directly on the screen.\n\nSo we started with something simple. We had it open Chrome and navigate to the Skydive release notes. That's where the technical side gets interesting. Live video replaces those repeated screenshot loops, while voice streams as tokens. It can observe and act at the same time, with reported speeds reaching 17 times the default and up to 26 times at its fastest.\n\n[skeptical] But then there's the question of cost. On a $100 monthly plan, continuous Skydive usage could give you roughly five hours per week. That's not exactly unlimited, especially when Codex or ChatGPT can handle plenty of tasks through more efficient workflows.\n\nStill, we wanted to see how far the computer-use side could go. Calendar invites, Zoom meetings, replying to emails, and even drawing in MS Paint are all within its capabilities.\n\nWe moved on to a calendar task, asking it to find a suitable time for a meeting with two other people and prepare an invitation without actually sending it. We gave the event a simple test title so it could be identified later.\n\nThen we tried something more involved: researching the five most recent videos on a YouTube channel, analyzing their performance, and organizing everything into a Google Sheet.\n\nThat meant looking at things like click-through rates, average view duration, and watch-time share. One video could have a stronger title and attract more clicks, while another keeps viewers watching longer. Putting those numbers together makes it easier to spot what could work in future videos.\n\n[thoughtful] But here's where we started questioning the speed. A command-line interface can retrieve and organize this kind of information much faster. So Skydive isn't automatically the best choice for every task.\n\n[excited] Then we moved on to something more visual: building a tiny 3D city. We started placing buildings, adding roads, collecting rent, and expanding the little simulation. It wasn't just a static model anymore. There were tenants, decisions to make, and things to manage.\n\nAnd the interesting part was being able to guide changes while the project was running. We could work on the city's development in one conversation and handle its visuals in another.\n\nWe even brought Canva into the workflow to create a billboard for the city. The first layout didn't quite fit the available space, so the design needed another adjustment. That kind of visual feedback is where computer interaction starts to make more sense.\n\nWe also explored how the same workflow could be used to study a seven-day challenge and build a new one. Breaking it into daily activities, from researching an idea and creating a quiz to turning notes into visual summaries and building repeatable routines.\n\nThe important thing was making each day produce something useful rather than simply giving people another lesson to complete.\n\n[skeptical] And that's really the distinction. We wouldn't reach for Skydive just to automate something a CLI can already do faster and cheaper. Its real strength is live video, real-time listening, and the ability to interact with something while you're guiding it.\n\nGoing back to the little city, that's where it becomes interesting for developing games, websites, and interactive experiences. Changes can be tested visually, feedback can be given immediately, and the AI can interact with the project instead of simply generating code and leaving you to test everything.\n\n[serious] So Skydive isn't necessarily the fastest way to get every job done. It's more useful when you need to steer an AI through something visual, observe what it's doing, and make decisions together as the work progresses.\n\nFollow Goli for more AI breakdowns. And the 3D blocks we've made are available for free at golidee.com. You can download the PDF guide through the link in the description.",
+  "voice_choice": "ai",
+  "platforms": [
+    "youtube",
+    "instagram",
+    "facebook",
+    "linkedin"
+  ],
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  }
 }
