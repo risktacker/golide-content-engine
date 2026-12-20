@@ -1,0 +1,356 @@
+{
+  "production_id": "golide-external-2026-12-20-0910",
+  "youtube_video_id": "sHtoy1Lrfp8",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "sHtoy1Lrfp8",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-20T08:33:41.219242+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "External video · 2026-12-20",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-20T07:10:45Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "Over the last few weeks Anthropic shipped new models, put docs,\nslides and designs inside every chat, and launched a whole new agent app.\nPeople are calling it Claude 2.0, which is just a nickname,\nnot a new model.\nIf you feel a little lost right now, that's normal.\nSo here are the Claude concepts you actually need, in plain English,\nand you don't need to know how to code for any of them.\nConcept one, the models.\nClaude isn't one AI, it's a family.\nHaiku is the small one, cheapest and fastest.\nSonnet is the everyday workhorse.\nOpus is the one you hand the big, long, messy jobs to.\nAbove them sits Fable, the top tier,\nbuilt for long demanding work and very expensive,\nand Anthropic's own notes say Opus 5.5 performs near Fable level on most work.\nThink of them like a team.\nConcept two, tokens and the context window.\nA token is a chunk of a word, and it's how everything is measured,\nboth what you pay and how fast you hit your limits.\nThe context window is how much Claude can hold in its head at once.\nIn Claude Code that's 1 million tokens, which Anthropic says is roughly 555,000 words.\nAnd most tokens go to reading, not writing,\nwhich is why what you load in matters\nmore than how long your prompt is.\nConcept three, effort.\nEffort is how hard Claude thinks before it answers: low, medium, high,\nextra high and max.\nThe default is medium, and more isn't always better.\nAnthropic's own docs say max is prone to overthinking.\nKeep medium as your everyday setting and only bump it for really hard work.\nConcept four, limits and plans.\nClaude has two limits running at the same time,\na 5 hour session limit and a weekly limit,\nand the app and Claude Code share them.\nFree is 0 dollars, Pro is 20 a month,\nMax is 100 for 5 times Pro's usage,\nand the 200 dollar plan is now called Ultra,\nwith 10 times Pro's weekly usage.\nType slash usage to see where you're at.\nConcept five, the three tabs.\nChat is the Claude most people know, and it can now make docs,\nslides and designs right inside any conversation.\nCode is Claude Code.\nIt works inside a folder on your computer, reads your files,\ncreates new ones and runs commands,\nso it's less of a chatbot and more\nof an assistant that actually does the work.\nAnd Cowork is Claude Code for the rest of your work,\nthe stuff that isn't coding.\nConcept six, artifacts.\nAn artifact is anything Claude makes that opens right beside the chat, a document,\na deck, a dashboard or a small interactive tool.\nConcept seven, memory and CLAUDE.md.\nEvery new conversation starts fresh.\nMemory is how Claude carries things from one day to the next,\nand in Claude Code,\nauto memory has Claude write its own notes from your corrections.\nCLAUDE.md is what you write down,\na text file of your rules that loads every session.\nKeep it lean, around 200 lines, because it's read every single time.\nConcept eight, skills.\nA skill is a saved set of instructions for one job,\nin a file called SKILL.md.\nClaude uses it when it's relevant,\nor you call it with a slash and its name.\nThe rule is simple.\nIf you've done something twice, turn it into a skill.\nConcept nine, connectors and plugins.\nConnectors plug Claude into the apps you already use, like Gmail, Calendar,\nDrive and Slack, and under the hood many run on MCP.\nThat's the difference between an agent and a chatbot.\nConcept ten, permission modes.\nManual asks before every edit.\nAccept edits lets it change files.\nPlan looks around and proposes a plan without changing anything.\nAuto runs without the routine prompts while a background\ncheck makes sure each action matches what you asked.\nIf you're nervous, start in plan mode.\nConcept eleven, subagents.\nA subagent is a helper Claude sends off to\ndo one job in its own separate context,\nand it only reports back a short summary,\nso the messy research doesn't clog your main conversation.\nAnd concept twelve, slash goal.\nNormally Claude does one turn and waits.\nWith slash goal you give it a finish line,\nand it keeps working until that condition is met.\nYou don't need all of this on day one.\nStart with a CLAUDE.md, one skill for the thing you do most,\nand a few slash goal prompts.\nFollow the channel for the rest.\nAnd the 3D blocks you see here are free on golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "Video built from the owner's own script and recording.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ]
+  },
+  "metadata": {
+    "title": "Claude AI Explained: 12 Things You Need to Know",
+    "description": "Learn how to use Claude AI with a plain-English guide to Claude Code, Claude models, and the features that matter most. This video explains tokens, context windows, effort settings, plans, artifacts, memory, CLAUDE.md, skills, connectors, permissions, subagents, and slash commands without requiring coding experience.\n\nClaude on GOLIDE: https://golidee.com/ai-tools/claude\nClaude Code on GOLIDE: https://golidee.com/ai-tools/claude-code\nMake on GOLIDE: https://golidee.com/ai-tools/make\nPlan a month of content in an hour on GOLIDE: https://golidee.com/workflows/content-calendar-in-an-hour\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nWhether you are new to Claude or confused by all the recent updates, this gives you the mental model you need to start using Claude more effectively for work, research, writing, and everyday tasks.\n\n#ClaudeAI #ClaudeCode #AIExplained #AITutorial #Anthropic #ArtificialIntelligence #ProductivityAI\n\nMusic: Crock Pot by Diamond Ortiz",
+    "tags": [
+      "Claude AI",
+      "Claude Code",
+      "Claude tutorial",
+      "Claude AI tutorial",
+      "Claude explained",
+      "how to use Claude",
+      "Claude beginner guide",
+      "Claude models",
+      "Claude Sonnet",
+      "Claude Opus",
+      "Claude Haiku",
+      "Claude artifacts",
+      "Claude memory",
+      "CLAUDE.md",
+      "Claude skills",
+      "Claude subagents",
+      "Claude MCP",
+      "Claude Cowork",
+      "Claude plans",
+      "Claude limits",
+      "Claude slash commands",
+      "Claude context window",
+      "AI assistant tutorial",
+      "Anthropic Claude",
+      "Claude tips",
+      "Claude for beginners"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude AI",
+      "Claude Code",
+      "Claude tutorial",
+      "Claude explained",
+      "how to use Claude",
+      "Claude AI tutorial",
+      "Claude beginner guide",
+      "Claude models",
+      "Claude Sonnet vs Opus",
+      "Claude artifacts",
+      "Claude memory",
+      "Claude skills",
+      "Claude subagents",
+      "Claude context window",
+      "Claude plans"
+    ],
+    "hashtags": [
+      "#ClaudeAI",
+      "#ClaudeCode",
+      "#AIExplained",
+      "#AITutorial",
+      "#Anthropic",
+      "#ArtificialIntelligence",
+      "#ProductivityAI"
+    ],
+    "format": "long",
+    "title_description_language": "en",
+    "seo_body": "Learn how to use Claude AI with a plain-English guide to Claude Code, Claude models, and the features that matter most. This video explains tokens, context windows, effort settings, plans, artifacts, memory, CLAUDE.md, skills, connectors, permissions, subagents, and slash commands without requiring coding experience.\n\nWhether you are new to Claude or confused by all the recent updates, this gives you the mental model you need to start using Claude more effectively for work, research, writing, and everyday tasks.",
+    "link": "https://golidee.com/ai-tools/claude"
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "",
+        "published_or_updated": ""
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.91,
+      "true_peak_dbtp": -1.65,
+      "loudness_range": 2.6
+    },
+    "editorial": {
+      "beats": 70,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-20T08:33:32.670134+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "thumbnail_style": "side_course",
+    "intro": "pop_up",
+    "outro": "wave_walk",
+    "look3d": "glass",
+    "kit": "sky"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-20-0910",
+    "created_at": "2026-12-20T08:33:33.541018+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-20T07:10:45Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "522143495d2941bcc61c63d1251669460d35dd634435f7b96c81c51d6e44698c",
+        "bytes": 90450253
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "9590e4ba108000be0f28e682216fe39d2c8250d33042d980c3d5758323791188",
+        "bytes": 653938
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "c4db1a37e31804a86d09646d465931ee9b4b09951d6bd5d80524d03508f9bf59",
+        "bytes": 3049
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "d37a25974b80be77a355f700dab4f3c97848e6460b7711b261cca503ba838dae",
+        "bytes": 9620
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "383533ac3a0aefb9979a1ec5ecc576b65439b7333d05e89511401adf06c9fcb7",
+        "bytes": 1864
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "bc5481e875c6a8a7366c603e0c512baa58fed7f0d285ecdd8480b252a5ec1797",
+        "bytes": 548
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "034a7bc7b565957a2816d0a49d654f46b233ed8d16034a7451dff617f768ba56",
+        "bytes": 453
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "f07af9a6a37fb0112fdef55c566c6ce39cae2b2330b1a719107adfde5073cc43",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "demo-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 377.0,
+      "cached_input_units": 0.0,
+      "output_units": 53.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000139,
+      "created_at": "2026-12-20T07:14:16.559705+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 11414.0,
+      "cached_input_units": 0.0,
+      "output_units": 21424.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.027992,
+      "created_at": "2026-12-20T07:18:07.124293+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 23731.0,
+      "cached_input_units": 0.0,
+      "output_units": 14307.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.021915,
+      "created_at": "2026-12-20T07:19:41.751176+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 24176.0,
+      "cached_input_units": 7195.0,
+      "output_units": 13354.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.019565,
+      "created_at": "2026-12-20T07:21:05.434363+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 23566.0,
+      "cached_input_units": 7195.0,
+      "output_units": 11806.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.017585,
+      "created_at": "2026-12-20T07:22:22.622592+00:00"
+    },
+    {
+      "stage": "shotkit-pick-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 11749.0,
+      "cached_input_units": 0.0,
+      "output_units": 5456.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.008897,
+      "created_at": "2026-12-20T07:27:50.845979+00:00"
+    },
+    {
+      "stage": "shotkit-pick-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 11115.0,
+      "cached_input_units": 0.0,
+      "output_units": 1209.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003674,
+      "created_at": "2026-12-20T07:28:07.160264+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 6383.0,
+      "cached_input_units": 0.0,
+      "output_units": 2646.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004452,
+      "created_at": "2026-12-20T07:28:30.120132+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2154.0,
+      "cached_input_units": 0.0,
+      "output_units": 1336.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002034,
+      "created_at": "2026-12-20T07:42:20.223708+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 928.0,
+      "cached_input_units": 0.0,
+      "output_units": 2326.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002977,
+      "created_at": "2026-12-20T07:51:18.872622+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 10248.0,
+      "cached_input_units": 0.0,
+      "output_units": 1061.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003323,
+      "created_at": "2026-12-20T08:32:56.970883+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-20T08:33:41.222624+00:00"
+}
