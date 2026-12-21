@@ -2,8 +2,8 @@
   "id": "golide-short-2026-12-21",
   "studio_managed": true,
   "format": "short",
-  "title": "GOLIDE Short \u00b7 2026-12-21",
-  "brief": "Choose the AI or tech story people are talking about this week (a launch, a viral demo, a big company move or what a well-known tech leader said or did) and explain what it means for ordinary people in plain words, so a curious non-technical viewer follows it and wants to comment. Evidence-backed only. Keep Shorts and long-form product-independent; never turn scheduled video into a GOLIDE product advertisement and never copy an existing video.",
+  "title": "Chatgpt is breaking the internet",
+  "brief": "Today's video retells the YouTube video \"Chatgpt is breaking the internet\" by Afterhour Theory (https://www.youtube.com/watch?v=w1KisYPS-Oo), chosen by the owner: the same story, beats and flow. Verify its names, numbers, dates and claims from other credible sources, and find the exact figures.\nWhat that video says: You scan a QR code to pay for a pizza. You type your PIN, the payment goes through, and you walk out happy. 5 minutes later, all of the money in your bank account is gone. You never clicked a strange link, and you never told anyone your PIN. So, how did someone get it? Last week, OpenAI released GPT-6.3 Astra. Within days, people started posting videos of it doing things that should not be possible. A Stanford student fed four documents into a shredder, including a social security card. He took a single photo of the pile of tiny scraps. He says Astra put all four documents back together in about 20 minutes. Then it got creepier. People uploaded videos of someone typing their phone passcode with the screen completely hidden. All the AI could see was a hand moving. In one demo, the right code was among its first 10 guesses in four out of five videos. Other clips claimed it could read lips from far away, turning silent videos of strangers into word-for-word conversations. Someone even shook a die under a cup. Before he lifted it, Astra appeared to call the number on top. But when reporters tested these claims themselves, a lot of the magic disappeared. One tester said Astra got only 8% of the words right when reading lips. And when The Verge tried the passcode trick, the guesses were basically random. So, you might think you're safe, but one test kept working. A reporter wrote short sentences with a pen. He filmed the pen moving with the paper completely out of sight. At a higher setting, Astra read back the exact words again and again. Now, think about how many cameras film you every day. There are CCTV cameras on the streets, in the shops, and right above the pizza counter. Today, most of them just record. But connect them to an AI that can recognize your face, follow your hands, and read what you write, and every camera turns into a pair of eyes that understands what it sees. And Astra isn't a secret government tool. It's available on ChatGPT Plus for $20 a month. Which brings us back to the pizza. Imagine the camera above the counter filmed your thumb typing your pin, and on your way out, someone bumped into you and took your phone. That last part already happens. In 2023, reporters documented thieves in America watching people type their passcodes in bars, then stealing their phones and draining their bank accounts. Back then, they needed their own eyes. Soon, they might only need a camera. We're entering the age of surveillance, where your face, your words, and even your fingers can give you away. So the next time you type your pin in public, cover your hand because someone or something might be watching.",
   "demand_query": "AI tech news everyone is talking about this week",
   "demand_validation_required": true,
   "budget_class": "scheduled",
@@ -52,5 +52,40 @@
     "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
     "scheduled_at": "2026-12-21T11:00:00Z"
   },
-  "_studio_job_id": "golide-short-2026-12-21"
+  "_studio_job_id": "golide-short-2026-12-21",
+  "suggested_model": {
+    "url": "https://www.youtube.com/watch?v=w1KisYPS-Oo",
+    "title": "Chatgpt is breaking the internet",
+    "channel": "Afterhour Theory",
+    "views": 129211,
+    "views_per_hour": 3707.6,
+    "breakout": 0.3,
+    "hours_old": 34.8,
+    "duration_seconds": 167,
+    "description": "You pay for a pizza. Five minutes later, your bank balance is zero. You never shared your PIN. What did the camera above the counter see?\n\nThe pizza story is fictional. This animated explainer follows the viral GPT-6.3 Astra demos, from shredded documents to hidden phone screens. Which results could",
+    "found_by": "channel @afterhourtheories",
+    "news": false,
+    "score": 61.4,
+    "style": "goli"
+  },
+  "replace_model": {
+    "url": "https://www.youtube.com/watch?v=w1KisYPS-Oo",
+    "requested_at": "2026-12-21T08:07:33.999Z"
+  },
+  "model_title": "Chatgpt is breaking the internet",
+  "source_breakout": {
+    "url": "https://www.youtube.com/watch?v=w1KisYPS-Oo",
+    "title": "Chatgpt is breaking the internet",
+    "channel": "Afterhour Theory",
+    "views": 140558,
+    "duration_seconds": 167,
+    "description": "You pay for a pizza. Five minutes later, your bank balance is zero. You never shared your PIN. What did the camera above the counter see?\n\nThe pizza story is fictional. This animated explainer follows the viral GPT-6.3 Astra demos, from shredded documents to hidden phone screens. Which results could reporters repeat, and what happened when they filmed a moving pen without showing the paper?\n\n#AI #Privacy #Shorts"
+  },
+  "model_transcript": "You scan a QR code to pay for a pizza. You type your PIN, the payment goes through, and you walk out happy. 5 minutes later, all of the money in your bank account is gone. You never clicked a strange link, and you never told anyone your PIN. So, how did someone get it? Last week, OpenAI released GPT-6.3 Astra. Within days, people started posting videos of it doing things that should not be possible. A Stanford student fed four documents into a shredder, including a social security card. He took a single photo of the pile of tiny scraps. He says Astra put all four documents back together in about 20 minutes. Then it got creepier. People uploaded videos of someone typing their phone passcode with the screen completely hidden. All the AI could see was a hand moving. In one demo, the right code was among its first 10 guesses in four out of five videos. Other clips claimed it could read lips from far away, turning silent videos of strangers into word-for-word conversations. Someone even shook a die under a cup. Before he lifted it, Astra appeared to call the number on top. But when reporters tested these claims themselves, a lot of the magic disappeared. One tester said Astra got only 8% of the words right when reading lips. And when The Verge tried the passcode trick, the guesses were basically random. So, you might think you're safe, but one test kept working. A reporter wrote short sentences with a pen. He filmed the pen moving with the paper completely out of sight. At a higher setting, Astra read back the exact words again and again. Now, think about how many cameras film you every day. There are CCTV cameras on the streets, in the shops, and right above the pizza counter. Today, most of them just record. But connect them to an AI that can recognize your face, follow your hands, and read what you write, and every camera turns into a pair of eyes that understands what it sees. And Astra isn't a secret government tool. It's available on ChatGPT Plus for $20 a month. Which brings us back to the pizza. Imagine the camera above the counter filmed your thumb typing your pin, and on your way out, someone bumped into you and took your phone. That last part already happens. In 2023, reporters documented thieves in America watching people type their passcodes in bars, then stealing their phones and draining their bank accounts. Back then, they needed their own eyes. Soon, they might only need a camera. We're entering the age of surveillance, where your face, your words, and even your fingers can give you away. So the next time you type your pin in public, cover your hand because someone or something might be watching.",
+  "platform_demand": {
+    "verdict": "pass",
+    "signal_type": "owner-replace",
+    "query": "Chatgpt is breaking the internet"
+  },
+  "selected_topic_source": "https://www.youtube.com/watch?v=w1KisYPS-Oo"
 }
