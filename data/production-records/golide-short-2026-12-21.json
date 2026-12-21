@@ -1,0 +1,520 @@
+{
+  "production_id": "golide-short-2026-12-21",
+  "youtube_video_id": "I9QbLYP6bdg",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "I9QbLYP6bdg",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-21T10:47:32.148454+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "Chatgpt is breaking the internet",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-21T11:00:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-shorts-mon-wed-fri\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "You scan a QR code to pay for a pizza.\n5 minutes later, all the money in your bank account is gone.\nSo, how did someone get it?\nOn December 11, 2026, OpenAI released GPT-6.3 Astra.\nThen a Stanford student, Thijs Simonian, fed 4 documents into a shredder,\nincluding a Social Security card.\nHe says Astra put 4 documents back together in about 20 minutes.\nAnd in one demo,\nthe right code was among its first 10\nguesses in 4 out of 5 videos.\nBut one tester said Astra got 8.2% of the words right when reading lips.\nAnd when The Verge tried the passcode trick, the guesses were random.\nEven at a higher setting, Astra read back the exact words again and again.\nSo connect cameras to AI.\nEvery camera turns into a pair of eyes that understands what it sees.\nIt's available on ChatGPT Plus for $20 a month.\nAnd in 2023, reporters documented thieves watching people type their passcodes,\nthen stealing their phones and draining their bank accounts.\nFollow us.\nCover your hand in public because someone or something might be watching.\nThese 3D blocks are free on golidee.com, link in the description.\n",
+  "research": {
+    "summary": "OpenAI released GPT-6.3 Astra on December 11, 2026, adding native audio and video understanding. Viral demonstrations have shown Astra apparently reconstructing shredded documents, ranking hidden phone PINs among its first ten guesses, inferring speech from silent video, and guessing handwriting from pen movement. However, these are mostly individual demonstrations rather than independently replicated studies. The strongest evidence supports a privacy risk from information leaked through video, sound and motion—not the claim that Astra can reliably empty bank accounts or read any person’s secrets.",
+    "claims": [
+      {
+        "claim": "OpenAI released GPT-6.3 Astra on December 11, 2026, and made it available across ChatGPT, Codex and the API. OpenAI says the model can analyze audio and video directly, including movement and sound.",
+        "source_title": "GPT-6.3 Astra | OpenAI",
+        "source_url": "https://learn.chatgpt.com/docs/whats-new/gpt-63-astra",
+        "published_or_updated": "December 11, 2026"
+      },
+      {
+        "claim": "Stanford student Thijs Simonian reported that Astra reconstructed four cross-cut-shredded documents from an overhead image in about 20 minutes. The test reportedly used a sample Social Security card, a W-9 tax form, an invoice and a dog photograph. The demonstration has not been independently replicated.",
+        "source_title": "Stanford student reconstructs shredded documents with AI – NBC Bay Area",
+        "source_url": "https://www.nbcbayarea.com/news/local/stanford-student-reconstructs-shredded-pages-ai/4192894/",
+        "published_or_updated": "Published December 17, 2026; updated December 18, 2026"
+      },
+      {
+        "claim": "A viral Intelligence demonstration reported that Astra placed the correct randomly generated four-digit phone PIN somewhere in its first ten guesses in four of five videos where the phone screen was obscured.",
+        "source_title": "GPT-6.3 Astra guesses 4 of 5 iPhone PINs from video—with limits",
+        "source_url": "https://en.softonic.com/articles/gpt-6-3-astra-guesses-4-of-5-iphone-pins-from-video-with-limits",
+        "published_or_updated": "December 17, 2026"
+      },
+      {
+        "claim": "The phone-PIN result is preliminary: the five clips came from one person, included audio, had no silent control, and did not demonstrate Astra unlocking a phone. The exact prompt and full methodology were not published.",
+        "source_title": "We got new details about GPT-6.3 Astra’s viral phone PIN-guessing trick",
+        "source_url": "https://www.androidauthority.com/gpt-6-3-astra-phone-pin-guessing-intelligence-interview-3747449/",
+        "published_or_updated": "Published December 16, 2026; updated December 17, 2026"
+      },
+      {
+        "claim": "In a reported silent-video test, Astra alone correctly identified about 8.2% of the words in a 184-word clip. When the tester allowed Astra to install specialist lip-reading software and use cloud computing, the reported accuracy rose to 71.7%. These were different test conditions, not evidence that the base model reliably reads strangers’ lips.",
+        "source_title": "Can ChatGPT read lips? GPT-6.3 viral videos and real tests",
+        "source_url": "https://pasqualepillitteri.it/en/news/43221/chatgpt-lip-reading-gpt-6-3-viral-videos-tests",
+        "published_or_updated": "Published December 16, 2026; crawled December 21, 2026"
+      },
+      {
+        "claim": "A separate demonstration reported that Astra inferred handwritten text from visible hand and pen movement while the paper and pen tip were outside the camera frame. Axios described the model as using hand movement and the sound of a pen scratching paper; this remains a user demonstration, not a controlled accuracy study.",
+        "source_title": "AI’s age of exposure",
+        "source_url": "https://www.axios.com/2026/12/17/gpt-astra-lip-reading-shredded-documents-privacy",
+        "published_or_updated": "December 17, 2026"
+      },
+      {
+        "claim": "ChatGPT Plus costs $20 per month, and OpenAI’s December 2026 release notes say GPT-6.3 Astra video analysis is rolling out to eligible Plus, Pro, Business and Enterprise users, with access depending on the selected model and account.",
+        "source_title": "What is ChatGPT Plus? | OpenAI Help Center",
+        "source_url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+        "published_or_updated": "Updated December 21, 2026"
+      },
+      {
+        "claim": "The claim that passcode theft already drains victims’ accounts has documented precedent. In a February 2023 investigation, The Wall Street Journal reported that thieves watched people enter iPhone passcodes, stole the phones and used the passcodes to access Apple accounts, financial apps and money; one victim reported losing about $10,000.",
+        "source_title": "Apple’s iPhone Passcode Problem: Thieves Can Ruin Your Entire Digital Life in Minutes | WSJ",
+        "source_url": "https://www.youtube.com/watch?v=QUYODQB_2wQ",
+        "published_or_updated": "February 24, 2023"
+      }
+    ],
+    "core_fact": {
+      "fact": "The topic video concerns the December 2026 release of OpenAI’s GPT-6.3 Astra and viral demonstrations claiming that it can infer hidden information from video, including reconstructing shredded documents and guessing phone PINs. The independently verified underlying event is that OpenAI released GPT-6.3 Astra on December 11, 2026, with native audio and video understanding.",
+      "source_url": "https://learn.chatgpt.com/docs/whats-new/gpt-63-astra",
+      "published_or_updated": "December 11, 2026",
+      "verified": true
+    }
+  },
+  "metadata": {
+    "title": "Can AI Guess Your Passcode From Video? GPT-6.3 Astra",
+    "description": "Can AI really guess your phone PIN just by watching a video of your hand? This video checks the viral GPT-6.3 Astra claims: rebuilt shredded paper, passcodes guessed from hidden-screen video, and silent lip reading.\n\nChatGPT on GOLIDE: https://golidee.com/ai-tools/chatgpt\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nSome of the demos hold up and others don't. A Stanford student says the model rebuilt four shredded documents, including a sample Social Security card, in about 20 minutes. Independent testers found the passcode guesses were close to random and the lip reading was weak, so here is what the AI can and can't do, and how to cover your hands and screen in public.\n\n#ChatGPT #AIPrivacy #GPT63Astra #PhoneSecurity #Privacy #AINews",
+    "tags": [
+      "GPT-6.3 Astra",
+      "ChatGPT",
+      "OpenAI",
+      "AI guess PIN",
+      "AI guess passcode",
+      "phone PIN privacy",
+      "can AI read lips",
+      "AI lip reading",
+      "shredded documents AI",
+      "reconstruct shredded paper",
+      "Thijs Simonian",
+      "Stanford student AI",
+      "AI shredder",
+      "ChatGPT passcode",
+      "is ChatGPT safe",
+      "AI privacy",
+      "AI privacy camera",
+      "what is GPT-6.3 Astra",
+      "how to protect phone PIN",
+      "cover phone PIN in public",
+      "AI video privacy",
+      "new ChatGPT model",
+      "AI spying on phone",
+      "AI hand movements"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "GPT-6.3 Astra",
+      "AI guess phone PIN",
+      "ChatGPT passcode video",
+      "AI reads lips",
+      "AI shredded documents",
+      "Thijs Simonian",
+      "Stanford student AI",
+      "Astra lip reading",
+      "is ChatGPT safe",
+      "phone PIN privacy",
+      "cover your PIN",
+      "what is GPT-6.3 Astra",
+      "AI privacy camera",
+      "AI reconstruct shredded paper"
+    ],
+    "hashtags": [
+      "#ChatGPT",
+      "#AIPrivacy",
+      "#GPT63Astra",
+      "#PhoneSecurity",
+      "#Privacy",
+      "#AINews"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "Can AI really guess your phone PIN just by watching a video of your hand? This video checks the viral GPT-6.3 Astra claims: rebuilt shredded paper, passcodes guessed from hidden-screen video, and silent lip reading.\n\nSome of the demos hold up and others don't. A Stanford student says the model rebuilt four shredded documents, including a sample Social Security card, in about 20 minutes. Independent testers found the passcode guesses were close to random and the lip reading was weak, so here is what the AI can and can't do, and how to cover your hands and screen in public.",
+    "link": "https://golidee.com/ai-tools/chatgpt",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "OpenAI released GPT-6.3 Astra on December 11, 2026, and made it available across ChatGPT, Codex and the API. OpenAI says the model can analyze audio and video directly, including movement and sound.",
+        "source_title": "GPT-6.3 Astra | OpenAI",
+        "source_url": "https://learn.chatgpt.com/docs/whats-new/gpt-63-astra",
+        "published_or_updated": "December 11, 2026"
+      },
+      {
+        "claim": "Stanford student Thijs Simonian reported that Astra reconstructed four cross-cut-shredded documents from an overhead image in about 20 minutes. The test reportedly used a sample Social Security card, a W-9 tax form, an invoice and a dog photograph. The demonstration has not been independently replicated.",
+        "source_title": "Stanford student reconstructs shredded documents with AI – NBC Bay Area",
+        "source_url": "https://www.nbcbayarea.com/news/local/stanford-student-reconstructs-shredded-pages-ai/4192894/",
+        "published_or_updated": "Published December 17, 2026; updated December 18, 2026"
+      },
+      {
+        "claim": "A viral Intelligence demonstration reported that Astra placed the correct randomly generated four-digit phone PIN somewhere in its first ten guesses in four of five videos where the phone screen was obscured.",
+        "source_title": "GPT-6.3 Astra guesses 4 of 5 iPhone PINs from video—with limits",
+        "source_url": "https://en.softonic.com/articles/gpt-6-3-astra-guesses-4-of-5-iphone-pins-from-video-with-limits",
+        "published_or_updated": "December 17, 2026"
+      },
+      {
+        "claim": "The phone-PIN result is preliminary: the five clips came from one person, included audio, had no silent control, and did not demonstrate Astra unlocking a phone. The exact prompt and full methodology were not published.",
+        "source_title": "We got new details about GPT-6.3 Astra’s viral phone PIN-guessing trick",
+        "source_url": "https://www.androidauthority.com/gpt-6-3-astra-phone-pin-guessing-intelligence-interview-3747449/",
+        "published_or_updated": "Published December 16, 2026; updated December 17, 2026"
+      },
+      {
+        "claim": "In a reported silent-video test, Astra alone correctly identified about 8.2% of the words in a 184-word clip. When the tester allowed Astra to install specialist lip-reading software and use cloud computing, the reported accuracy rose to 71.7%. These were different test conditions, not evidence that the base model reliably reads strangers’ lips.",
+        "source_title": "Can ChatGPT read lips? GPT-6.3 viral videos and real tests",
+        "source_url": "https://pasqualepillitteri.it/en/news/43221/chatgpt-lip-reading-gpt-6-3-viral-videos-tests",
+        "published_or_updated": "Published December 16, 2026; crawled December 21, 2026"
+      },
+      {
+        "claim": "A separate demonstration reported that Astra inferred handwritten text from visible hand and pen movement while the paper and pen tip were outside the camera frame. Axios described the model as using hand movement and the sound of a pen scratching paper; this remains a user demonstration, not a controlled accuracy study.",
+        "source_title": "AI’s age of exposure",
+        "source_url": "https://www.axios.com/2026/12/17/gpt-astra-lip-reading-shredded-documents-privacy",
+        "published_or_updated": "December 17, 2026"
+      },
+      {
+        "claim": "ChatGPT Plus costs $20 per month, and OpenAI’s December 2026 release notes say GPT-6.3 Astra video analysis is rolling out to eligible Plus, Pro, Business and Enterprise users, with access depending on the selected model and account.",
+        "source_title": "What is ChatGPT Plus? | OpenAI Help Center",
+        "source_url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+        "published_or_updated": "Updated December 21, 2026"
+      },
+      {
+        "claim": "The claim that passcode theft already drains victims’ accounts has documented precedent. In a February 2023 investigation, The Wall Street Journal reported that thieves watched people enter iPhone passcodes, stole the phones and used the passcodes to access Apple accounts, financial apps and money; one victim reported losing about $10,000.",
+        "source_title": "Apple’s iPhone Passcode Problem: Thieves Can Ruin Your Entire Digital Life in Minutes | WSJ",
+        "source_url": "https://www.youtube.com/watch?v=QUYODQB_2wQ",
+        "published_or_updated": "February 24, 2023"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "signal_type": "owner-replace",
+      "query": "Chatgpt is breaking the internet"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.81,
+      "true_peak_dbtp": -1.57,
+      "loudness_range": 2.0
+    },
+    "editorial": {
+      "beats": 35,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-21T10:47:27.171711+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-shorts-mon-wed-fri",
+    "look3d": "circuit",
+    "kit": "crimson"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-short-2026-12-21",
+    "created_at": "2026-12-21T10:47:28.467825+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-21T11:00:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "d014e9a9af89b42998ebdbb15c3cb3b44c8408199b858c760f8360ad5b84076d",
+        "bytes": 18923966
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "5fdb91c58f443dfbcbed19f2a2507bb67c174810e562967bd8122d03391bffd2",
+        "bytes": 65583
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "822ee3fa278a41ad1c37595837e49c92b95f8866fcc73cae2b254af165ad0b4d",
+        "bytes": 2874
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "26dd974bed60764fc8a5bbfcb58cd87ba3ca224810c4c39bbbfc034e8651ff16",
+        "bytes": 2681
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "d3040051fb8727ef737036e76ca43b9f5cfd0acdc450eef4cf283a2ac13c52fe",
+        "bytes": 875
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "3753afd852903d3765a288ab14466e722ed8421c9b706773a989eab59c3dc3ba",
+        "bytes": 4888
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "efaddd9c52cd05d60d868fb349b1f7f8c5aafca11e7814d5db00282a7a9e011a",
+        "bytes": 425
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "ba39989d8229206eea04c154c7c8e2918a15fc1135a06d7819bee90cb6946219",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 50893.0,
+      "cached_input_units": 0.0,
+      "output_units": 2309.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.012949,
+      "created_at": "2026-12-21T08:11:36.898336+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-21T08:11:36.900050+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 3241.0,
+      "cached_input_units": 3238.0,
+      "output_units": 13592.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.016376,
+      "created_at": "2026-12-21T08:17:50.406523+00:00"
+    },
+    {
+      "stage": "script-story-delivery",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1190.0,
+      "cached_input_units": 0.0,
+      "output_units": 11949.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.014577,
+      "created_at": "2026-12-21T08:19:58.965258+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 792.0,
+      "cached_input_units": 0.0,
+      "output_units": 510.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00077,
+      "created_at": "2026-12-21T08:20:03.665621+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 656.0,
+      "cached_input_units": 0.0,
+      "output_units": 1388.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001797,
+      "created_at": "2026-12-21T08:20:19.341413+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1190.0,
+      "cached_input_units": 0.0,
+      "output_units": 11949.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.014577,
+      "created_at": "2026-12-21T08:20:19.343102+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 1161,
+      "cost_usd": 0.2322,
+      "created_at": "2026-12-21T09:49:36.987728+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 13973.0,
+      "cached_input_units": 0.0,
+      "output_units": 8593.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.013106,
+      "created_at": "2026-12-21T09:52:59.485318+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 24490.0,
+      "cached_input_units": 0.0,
+      "output_units": 15708.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.023748,
+      "created_at": "2026-12-21T09:54:15.540030+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 24288.0,
+      "cached_input_units": 0.0,
+      "output_units": 13733.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.021337,
+      "created_at": "2026-12-21T09:55:17.709928+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 24265.0,
+      "cached_input_units": 0.0,
+      "output_units": 15372.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.023299,
+      "created_at": "2026-12-21T09:56:29.837070+00:00"
+    },
+    {
+      "stage": "shotkit-pick-0",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 14795.0,
+      "cached_input_units": 0.0,
+      "output_units": 10277.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.015291,
+      "created_at": "2026-12-21T09:57:57.355556+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 3262.0,
+      "cached_input_units": 0.0,
+      "output_units": 7452.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009595,
+      "created_at": "2026-12-21T09:58:28.166920+00:00"
+    },
+    {
+      "stage": "shotkit-words",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 978.0,
+      "cached_input_units": 0.0,
+      "output_units": 1557.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002064,
+      "created_at": "2026-12-21T10:01:49.563472+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 35388.0,
+      "cached_input_units": 0.0,
+      "output_units": 3654.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.011462,
+      "created_at": "2026-12-21T10:47:07.566154+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 1125.0,
+      "cached_input_units": 0.0,
+      "output_units": 1330.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001821,
+      "created_at": "2026-12-21T10:47:16.400705+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-21T10:47:32.155854+00:00"
+}

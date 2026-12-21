@@ -87,5 +87,25 @@
     "signal_type": "owner-replace",
     "query": "Chatgpt is breaking the internet"
   },
-  "selected_topic_source": "https://www.youtube.com/watch?v=w1KisYPS-Oo"
+  "selected_topic_source": "https://www.youtube.com/watch?v=w1KisYPS-Oo",
+  "voice_choice": "ai",
+  "platforms": [
+    "youtube",
+    "instagram",
+    "facebook",
+    "linkedin"
+  ],
+  "video_style": "goli",
+  "looks": {
+    "free": [
+      "puppets",
+      "white",
+      "layers",
+      "circuit",
+      "glass",
+      "xray",
+      "blueprint"
+    ],
+    "paid": {}
+  }
 }
