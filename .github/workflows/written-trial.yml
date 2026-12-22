@@ -2,7 +2,7 @@ name: TRIAL written scenes (first minute, never published)
 
 # 2026-12-22 (owner: "the test video should not be long"): the opening of a saved video with its pictures written from the
 # repos (tools/written_trial.py, scene-edit.yml). Reads the saved checkpoint and changes nothing in it. The clip goes to
-# storage (temp/trials/) and its stills to the branch review-written-trial; trial-upload.yml puts it on YouTube, private.
+# storage (trials/) and its stills to the branch review-written-trial; trial-upload.yml puts it on YouTube, private.
 on:
   workflow_dispatch:
     inputs:
@@ -88,7 +88,7 @@ jobs:
           python -c "
           import os
           from golide_engine.storage.r2 import r2_store_from_environment as s
-          s().put_object('temp/trials/' + os.environ['PID'] + '-written.mp4', open('trial-out/trial.mp4', 'rb').read(), 'video/mp4')"
+          s().put_object('trials/' + os.environ['PID'] + '-written.mp4', open('trial-out/trial.mp4', 'rb').read(), 'video/mp4')"
           git config user.name "golide-bot" && git config user.email "bot@golidee.com"
           git checkout -q -b review-written-trial
           mkdir -p review/written && cp trial-out/sheet.jpg trial-out/layout-report.json review/written/
