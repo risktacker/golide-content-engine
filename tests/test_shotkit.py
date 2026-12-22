@@ -9,7 +9,7 @@ from golide_engine.edit import shotkit  # noqa: E402
 
 def test_catalog_has_the_repos_shots_without_pages_or_counters():
     shots = shotkit.catalog()
-    assert len(shots) >= 60
+    assert len(shots) >= 50
     assert all(s["words"] and not s["page"] and not s["static"] for s in shots)
     assert not any(s["id"] in shotkit.SWAP_BREAKS for s in shots)
     assert not any(shotkit.invents_numbers(s) for s in shots)
@@ -109,3 +109,8 @@ def test_claude_lists_sent_as_text_are_restored():
     from golide_engine.providers.anthropic_text import fit_schema
     got = fit_schema({"picks": '[{"scene": 3, "shot": "a", "next": ["b"], "why": "x"}]'}, shotkit._pick_schema())
     assert got["picks"][0]["shot"] == "a"
+
+
+def test_shots_that_print_their_own_figures_are_not_offered():
+    ids = {s["id"] for s in shotkit.catalog()}
+    assert not ids & shotkit.OWN_FIGURES

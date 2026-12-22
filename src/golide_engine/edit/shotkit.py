@@ -43,6 +43,15 @@ SWAP_BREAKS = {"data/scroll-brake-moves/ChangelogScrollBrake", "effects/assemble
                "opening/crane-rise-reveal/CraneRiseReveal", "opening/letterspace-materialize/LetterspaceMaterialize",
                "rhythm/beat-step-list-theme-cycle/BeatStepListThemeCycle", "ui-entrance/clipcard-looping/ClipCardLooping",
                "ui-entrance/product-card-progressive-assemble/ProductCardProgressiveAssemble"}
+# 2026-12-22 (the OpenAI re-cut): these draw figures of their own that are not in their swappable texts, so the screen
+# check refused them in every scene they were tried; they never reach the director
+OWN_FIGURES = {"camera/graze-face-tour/GrazeFaceTour", "camera/steep-tilt-glide/SteepTiltGlide",
+               "camera/tension-camera-moves/PullBackIsolation", "effects/glow-flyline-moves/GlowOrbAmbient",
+               "effects/radial-ripple-phone-chips/RadialRipplePhoneChips",
+               "interaction/chip-grid-single-select-blackout/ChipGridSingleSelectBlackout",
+               "transition/bottom-push-stack-wipe/BottomPushStackWipe", "transition/gradient-transition/GradientTransition",
+               "typography/countdown-arc-scatter/CountdownArcScatter", "typography/paper-title-card/PaperTitleCard",
+               "ui-entrance/draw-svg-trace/DrawSvgTrace"}
 REPO_WORDS = {"shotcraft", "video-shotcraft", "vincentwei1021", "remotion", "jianying"}
 
 BRAND_TSX = """// GOLIDE in place of the repo's brand parts (the repo's own README: "swap Brand.tsx for your mark and copy").
@@ -100,7 +109,7 @@ def catalog() -> list[dict[str, Any]]:
     """The shots a line can take: words to swap, no captured page, no repo pictures."""
     shots = json.loads(CATALOG.read_text(encoding="utf-8"))["shots"]
     return [s for s in shots if s["words"] and not s["page"] and not s["static"] and not invents_numbers(s)
-            and s["id"] not in SWAP_BREAKS and not s.get("numbers_on_screen")]
+            and s["id"] not in SWAP_BREAKS | OWN_FIGURES and not s.get("numbers_on_screen")]
 # numbers_on_screen (2026-12-17, from the part 6 run: 13 shots thrown for figures nobody said): set in the catalog for
 # every shot whose own still shows two or more figures (OCR of the repo's samples); those never reach the director
 
@@ -345,6 +354,27 @@ def _words(plan: list[dict[str, Any]], shots: dict[str, dict[str, Any]], title: 
     return out
 
 
+def _repick(rows: list[dict[str, Any]], shots: dict[str, dict[str, Any]], title: str, ask,
+            edit: dict[str, Any]) -> list[dict[str, Any]]:
+    """New first choices and spares for scenes whose shots were all refused, from the shots still allowed."""
+    library = [{"shot": s["id"], "group": s["group"], "frames": s["frames"], "one_line": s["one_line"],
+                "use_when": s["use_when"][:160], "texts": len(s["words"])} for s in shots.values()]
+    scenes = [{"scene": r["scene"], "type": "host", "frames": int(round(float(edit["scenes"][r["scene"]]["duration"]) * FPS))
+               if r["scene"] < len(edit["scenes"]) else 90, "said": r.get("said", "")} for r in rows]
+    answer = (ask(PICK_TEXT, json.dumps({"title": title, "format": edit.get("format"), "scenes": scenes,
+                                         "library": library, "already": []}, ensure_ascii=False),
+                  _pick_schema(), 6000 + 150 * len(scenes), "shotkit-repick") or {}).get("picks") or []
+    by = {r["scene"]: r for r in rows}
+    out = []
+    for g in answer:
+        if isinstance(g, dict) and g.get("scene") in by and g.get("shot") in shots:
+            out.append({**by[g["scene"]], "shot": g["shot"],
+                        "next": [n for n in g.get("next") or [] if n in shots and n != g["shot"]][:2]})
+            by.pop(g["scene"])
+    print(json.dumps({"status": "shotkit_repick", "asked": len(rows), "given": len(out)}))
+    return out
+
+
 def direct(edit: dict[str, Any], lines: list[Any], title: str,
            ask: Callable[[str, str, dict[str, Any], int, str], Any]) -> list[dict[str, Any]]:
     """Which shot (and two spares) for every candidate scene; then our words for the first choices. Scenes the first
@@ -488,8 +518,23 @@ def apply_to_edit(edit: dict[str, Any], folder: Path, plan: list[dict[str, Any]]
     work = Path(folder) / "shotkit"
     prepare([t for p in plan for t in p["texts"] if 8 <= len(t) <= 48])
     done: dict[int, tuple[Path, dict[str, Any]]] = {}
-    rows = plan
-    for round_ in range(3):
+    # a saved plan may name shots that are no longer offered: their spares step in (new words), else the director
+    # picks again for those scenes
+    rows, moved, gone = [], [], []
+    for p in plan:
+        nxt = [n for n in p.get("next") or [] if n in shots]
+        if p.get("shot") in shots:
+            rows.append(p)
+        elif nxt:
+            moved.append({**p, "shot": nxt[0], "next": nxt[1:]})
+        else:
+            gone.append(p)
+    if moved or gone:
+        if ask is None:
+            raise RuntimeError("the saved shot plan names shots that are no longer offered")
+        rows += _words(moved + (_repick(gone, shots, title, ask, edit) if gone else []), shots, title, ask)
+    bad: set[str] = set()                   # shots refused in this video: never picked again for it
+    for round_ in range(5):
         made = _render_round(rows, edit, look, work, browser, f"r{round_}x")
         refused = []
         for p in rows:
@@ -502,13 +547,18 @@ def apply_to_edit(edit: dict[str, Any], folder: Path, plan: list[dict[str, Any]]
                     print(json.dumps({"status": "shotkit_ocr_failed", "error": str(error)[:200]}))
             if problems:
                 print(json.dumps({"status": "shotkit_refused", "shot": p["shot"], "scene": p["scene"], "why": problems[:5]}))
-                if p.get("next"):
-                    refused.append({**p, "shot": p["next"][0], "next": p["next"][1:]})
+                bad.add(p["shot"])
+                nxt = [n for n in p.get("next") or [] if n not in bad]
+                refused.append({**p, "shot": nxt[0], "next": nxt[1:]} if nxt else {**p, "shot": None})
             else:
                 done[p["scene"]] = (clip, p)
         if not refused or ask is None:
             break
-        rows = _words(refused, shots, title, ask)
+        # 2026-12-22: a scene whose spares are all used is given to the director again, with every shot refused in
+        # this video left out of the library, so each scene ends with a repo shot
+        spent = [r for r in refused if not r["shot"]]
+        again = _repick(spent, {k: v for k, v in shots.items() if k not in bad}, title, ask, edit) if spent else []
+        rows = _words([r for r in refused if r["shot"]] + again, shots, title, ask)
         if not rows:
             break
     long = edit.get("format") != "short"
