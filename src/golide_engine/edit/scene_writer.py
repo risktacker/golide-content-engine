@@ -1,0 +1,310 @@
+"""The pictures of a video, WRITTEN scene by scene from the repos' own recipes (owner 2026-12-22, approved from stills).
+
+Replaces the word swap of edit/shotkit.py when switched on. What stays: the script, the voice, the storyboard, real
+pages, the thumbnail, the sound, posting. What changes: neighbouring beats merge into whole sentences (one shot covers 1
+to 3 sentences and holds until its motion is done), and Claude Code, with the repos exactly as published, writes each
+one as a Remotion scene for that line, the way the model videos are made (config/scene-edit-brief.md).
+
+The writer opens web pages, so it runs on its own machines and holds no storage, Studio or social keys
+(.github/workflows/scene-edit.yml). The production job hands the beats over in R2 and waits:
+
+    scene-edit/<job>/job.json          the beats, their words and times      (production -> writer)
+    scene-edit/<job>/voice.mp3         the voice                             (production -> writer)
+    scene-edit/<job>/<beat>.mp4        one finished scene, no sound          (writer -> production)
+    scene-edit/<job>/part-<i>.json     that part's notes and report
+    scene-edit/<job>/failed.json       why it stopped
+
+No fallback (owner 2026-12-22: "There is no fall back, there is only one way: repos. If fail, fail."): a missing scene
+stops the video. Finished scenes are kept: a second run writes only the missing ones.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[3]
+WORKFLOW = "scene-edit.yml"
+FPS = 30
+PER_PART = 12                # beats one writer makes in one sitting
+WAIT_MINUTES = 200
+SIZE = {"long": [1920, 1080], "short": [1080, 1920]}
+# where words and graphics may be, in pixels (x0, y0, x1, y1); Goli stands and the captions run outside it
+CONTENT = {"long": [80, 70, 1300, 900], "short": [130, 230, 920, 1030]}
+# real proof keeps its own block (owner 2026-12-17: real pages, real commands, 2 premium 3D); all the rest is written
+REAL = {"browser_shot", "photo", "recipe_clip", "terminal", "keys_card", "walkthrough", "steps_on_page", "chapter_card",
+        "follow_cta", "_exit"}
+SHOWCASE = {"object3d", "hero3d"}
+PLANNED = ("text", "quote", "source", "by", "value", "prefix", "suffix", "label", "items", "left", "right", "rows",
+           "heading", "title", "prompt", "kind", "caption")
+
+
+def switched_on(fmt: str, cfg: dict[str, Any]) -> bool:
+    """config/edit-engine.json written_scenes.<format>, or GOLIDE_WRITTEN_SCENES=1 for one trial re-cut."""
+    return os.environ.get("GOLIDE_WRITTEN_SCENES") == "1" or bool((cfg.get("written_scenes") or {}).get(fmt))
+
+
+def rows(edit: dict[str, Any]) -> set[int]:
+    """Every scene the writer makes: all but real proof, Goli's own moments and the 3D showcases."""
+    from . import shotkit
+    keep = shotkit.protected(edit)
+    three = sorted((i for i, s in enumerate(edit["scenes"]) if s.get("type") in SHOWCASE),
+                   key=lambda i: -float(edit["scenes"][i]["duration"]))
+    keep |= set(three[:shotkit.PREMIUM_MAX["short" if edit.get("format") == "short" else "long"]])
+    keep |= {i for i, s in enumerate(edit["scenes"]) if s.get("_recap")}     # the offer line's own 3D blocks
+    return {i for i, s in enumerate(edit["scenes"]) if i not in keep and s.get("type") not in REAL
+            and not (s.get("type") == "host" and (s.get("data") or {}).get("place") in ("corner", "side"))}
+
+
+def beats(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Merge the scenes into whole sentences, then what the writer needs for each: length, words with times, and what
+    the storyboard planned to show there."""
+    from . import shotkit
+    todo = rows(edit)
+    planned = [(float(edit["scenes"][i]["start"]), edit["scenes"][i]["type"],
+                {k: v for k, v in (edit["scenes"][i].get("data") or {}).items() if k in PLANNED and v})
+               for i in sorted(todo) if edit["scenes"][i]["type"] != "host"]
+    left = shotkit.merge_beats(edit, lines, todo)
+    out = []
+    for s in left:
+        a, b = float(s["start"]), float(s["start"]) + float(s["duration"])
+        said = [{"w": str(w.get("word", w.get("text", ""))), "at": round(float(w["start"]) - a, 2)}
+                for w in words if a - 0.05 <= float(w["start"]) < b - 0.05]
+        s["_beat"] = f"b{int(round(a * 100)):06d}"
+        out.append({"id": s["_beat"], "start": round(a, 3), "seconds": round(b - a, 3),
+                    "frames": max(1, round((b - a) * FPS)), "said": " ".join(w["w"] for w in said), "words": said,
+                    "storyboard": [{"type": t, **d} for at, t, d in planned if a - 0.05 <= at < b - 0.05]})
+    return out
+
+
+def cards(parts: int, repo: Path) -> list[list[str]]:
+    """ShotCraft's recipe cards dealt out to the writers, group by group, so no two of them use the same one."""
+    hands: list[list[str]] = [[] for _ in range(parts)]
+    shots = repo / "references" / "shots"
+    for group in sorted(p for p in shots.iterdir() if p.is_dir()):
+        for k, card in enumerate(sorted(group.glob("*.md"))):
+            hands[k % parts].append(f"{group.name}/{card.stem}")
+    return hands
+
+
+# ---- storage and the hand-over ------------------------------------------------------------------------------------
+
+def _store():
+    from ..storage.r2 import r2_store_from_environment
+    store = r2_store_from_environment()
+    if store is None:
+        raise RuntimeError("written scenes: R2 storage is not configured")
+    return store
+
+
+def put(job: str, name: str, data: bytes, kind: str = "application/octet-stream") -> None:
+    _store().put_object(f"scene-edit/{job}/{name}", data, kind)
+
+
+def get(job: str, name: str) -> bytes | None:
+    try:
+        with urllib.request.urlopen(_store().resolve(f"r2://scene-edit/{job}/{name}", expires_seconds=900), timeout=300) as r:
+            return r.read()
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+
+
+def job_of(production_id: str, payload: dict[str, Any]) -> str:
+    raw = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()
+    return f"{production_id}-{hashlib.sha256(raw).hexdigest()[:10]}"
+
+
+def start(job: str, parts: int) -> None:
+    repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not repo or not token:
+        raise RuntimeError("written scenes: GITHUB_REPOSITORY and GITHUB_TOKEN are needed to start the writer")
+    body = json.dumps({"ref": os.environ.get("GITHUB_REF_NAME") or "main",
+                       "inputs": {"job": job, "parts": json.dumps(list(range(parts)))}}).encode()
+    request = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/workflows/{WORKFLOW}/dispatches",
+                                     data=body, method="POST", headers={"Authorization": f"Bearer {token}",
+                                                                        "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(request, timeout=30):
+        pass
+
+
+def write(production_id: str, payload: dict[str, Any], voice: Path, folder: Path, wait_minutes: int = WAIT_MINUTES,
+          poll_seconds: int = 60) -> dict[str, Path]:
+    """Hand the beats to the writer and wait for every scene. Scenes already made for these same beats are kept."""
+    job = job_of(production_id, payload)
+    folder.mkdir(parents=True, exist_ok=True)
+    clips: dict[str, Path] = {}
+
+    def collect() -> list[str]:
+        for b in payload["beats"]:
+            if b["id"] not in clips:
+                data = get(job, f"{b['id']}.mp4")
+                if data:
+                    clips[b["id"]] = folder / f"{b['id']}.mp4"
+                    clips[b["id"]].write_bytes(data)
+        return [b["id"] for b in payload["beats"] if b["id"] not in clips]
+
+    missing = collect()
+    if missing:
+        put(job, "failed.json", b"{}", "application/json")
+        put(job, "voice.mp3", voice.read_bytes(), "audio/mpeg")
+        put(job, "job.json", json.dumps({**payload, "todo": missing}, ensure_ascii=False).encode(), "application/json")
+        parts = max(1, -(-len(missing) // PER_PART))
+        start(job, parts)
+        print(json.dumps({"status": "scenes_started", "job": job, "scenes": len(payload["beats"]), "to_write": len(missing),
+                          "writers": parts}), flush=True)
+        deadline = time.time() + wait_minutes * 60
+        while missing and time.time() < deadline:
+            time.sleep(poll_seconds)
+            failed = get(job, "failed.json")
+            missing = collect()
+            if missing and failed and failed.strip() not in (b"", b"{}"):
+                raise RuntimeError(f"the scene writer stopped with {len(missing)} of {len(payload['beats'])} scenes missing: "
+                                   + failed.decode("utf-8", "replace")[:500])
+        if missing:
+            raise RuntimeError(f"written scenes missing after {wait_minutes} minutes: {missing[:12]}")
+    print(json.dumps({"status": "scenes_ready", "job": job, "scenes": len(clips)}), flush=True)
+    return clips
+
+
+def frames_of(clip: Path) -> int:
+    raw = subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries",
+                          "stream=nb_read_packets", "-of", "csv=p=0", str(clip)], capture_output=True, text=True).stdout
+    return int(raw.strip().strip(",") or 0)
+
+
+def _goli(a: float, b: float, cues: list[dict[str, Any]], stands: bool) -> dict[str, Any]:
+    """The standing Goli beside what is on screen from a to b, his mouth on the voice."""
+    step = max(8.0, (b - a) / 8)               # at most 8 pose changes a run: each one is a full set of mouth layers
+    poses = [{"pose": "explain" if k % 2 else "talk", "at": round(k * step, 2)} for k in range(1 + int(max(0.0, b - a - 2) // step))]
+    return {"type": "host", "start": round(a, 3), "duration": round(b - a, 3), "in": "cut", "data": {
+        "place": "side", "poses": poses, **({"stands": True} if stands else {}),
+        "cues": [{**c, "start": round(float(c["start"]) - a, 3)} for c in cues if a <= float(c["start"]) < b]}}
+
+
+def apply(edit: dict[str, Any], made: list[dict[str, Any]], clips: dict[str, Path], cues: list[dict[str, Any]]) -> int:
+    """Each beat becomes its scene, full frame, with one standing Goli over every run of scenes. `cues` is the mouth over
+    the whole voice."""
+    want = {b["id"]: b for b in made}
+    short = [i for i in want if i not in clips or frames_of(clips[i]) < want[i]["frames"] - 1]
+    if short:
+        raise RuntimeError(f"written scenes missing or too short: {short[:12]}: the video is not made without them")
+    spans = []
+    for s in edit["scenes"]:
+        if s.get("_beat") in want:
+            a = float(s["start"])
+            s["type"], s["in"] = "recipe_clip", "cut"
+            s["data"] = {"video": str(clips[s["_beat"]]), "size": SIZE[edit["format"]], "events": [], "shotcraft": "written",
+                         "full": True, "written": True}
+            spans.append((a, a + float(s["duration"])))
+    out, stands = [], []
+    for s in edit["scenes"]:                    # the small Golis: only what is not over a written scene stays
+        if s.get("type") != "host" or (s.get("data") or {}).get("place") not in ("corner", "side"):
+            out.append(s)
+            continue
+        left = [(float(s["start"]), float(s["start"]) + float(s["duration"]))]
+        for x, y in spans:
+            left = [q for a, b in left for q in ((a, min(b, x)), (max(a, y), b)) if q[1] - q[0] > 0.05]
+        stands += left
+    runs: list[list[float]] = []
+    for a, b in sorted(spans):                  # one standing Goli through each unbroken run, no popping in and out
+        if runs and a - runs[-1][1] < 0.1:
+            runs[-1][1] = max(runs[-1][1], b)
+        else:
+            runs.append([a, b])
+    edit["scenes"] = sorted(out + [_goli(a, b, cues, True) for a, b in runs]
+                            + [_goli(a, b, cues, False) for a, b in stands if b - a >= 2.5],
+                            key=lambda s: (float(s["start"]), s["type"] == "host"))
+    return len(spans)
+
+
+def cut_at(edit: dict[str, Any], todo: list[dict[str, Any]], seconds: float) -> tuple[list[dict[str, Any]], float]:
+    """A TRIAL of the opening only (owner 2026-12-22: "the test video should not be long"): the video up to the end of
+    the last written scene that finishes within `seconds`."""
+    kept = [b for b in todo if b["start"] + b["seconds"] <= seconds]
+    if not kept:
+        raise RuntimeError(f"no whole scene ends within {seconds} s")
+    end = round(kept[-1]["start"] + kept[-1]["seconds"], 3)
+    scenes = [s for s in edit["scenes"] if float(s["start"]) < end - 0.05]
+    for s in scenes:
+        s["duration"] = round(min(float(s["duration"]), end - float(s["start"])), 3)
+    edit["scenes"], edit["duration"] = scenes, end
+    edit["captions"] = [c for c in edit.get("captions") or [] if float(c["end"]) <= end + 0.3]
+    for c in edit["captions"]:
+        c["end"] = min(float(c["end"]), end)
+    return kept, end
+
+
+def make(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]], voice: Path, folder: Path, title: str,
+         production_id: str, cues: list[dict[str, Any]], until: float | None = None) -> int:
+    from .shotcraft import pick_look
+    fmt = edit["format"]
+    look = edit.setdefault("look_scheme", pick_look(edit))
+    todo = beats(edit, lines, words)
+    if until:
+        todo, _ = cut_at(edit, todo, until)
+    if not todo:
+        raise RuntimeError("no beats for the scene writer: the video is not made without repo scenes")
+    payload = {"title": title, "format": fmt, "size": SIZE[fmt], "content_box": CONTENT[fmt], "fps": FPS, "look": look,
+               "beats": todo}
+    (folder / "written").mkdir(parents=True, exist_ok=True)
+    (folder / "written" / "beats.json").write_text(json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")
+    mp3 = folder / "written" / "voice.mp3"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(voice), "-ac", "1", "-b:a", "96k", str(mp3)], check=True)
+    clips = write(production_id, payload, mp3, folder / "written")
+    return apply(edit, todo, clips, cues)
+
+
+# ---- used by the workflow -----------------------------------------------------------------------------------------
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("action", choices=["fetch", "split", "deliver", "failed"])
+    ap.add_argument("--job", default="")
+    ap.add_argument("--part", type=int, default=0)
+    ap.add_argument("--parts", type=int, default=1)
+    ap.add_argument("--folder", type=Path, default=Path("in"))
+    ap.add_argument("--repo", type=Path, default=ROOT / ".cache/video-repos/video-shotcraft")
+    ap.add_argument("--note", default="")
+    a = ap.parse_args(argv)
+    if a.action == "fetch":                    # storage -> the machine that hands the work to the writers
+        a.folder.mkdir(parents=True, exist_ok=True)
+        for name in ("job.json", "voice.mp3"):
+            data = get(a.job, name)
+            if not data:
+                raise SystemExit(f"{name} of {a.job} is not in storage")
+            (a.folder / name).write_bytes(data)
+    elif a.action == "split":                  # one writer's share, no storage needed
+        data = json.loads((a.folder / "job.json").read_text(encoding="utf-8"))
+        todo = data.pop("todo")
+        size = -(-len(todo) // a.parts)
+        mine = todo[a.part * size:(a.part + 1) * size]
+        everything = data.pop("beats")
+        data["beats"] = [b for b in everything if b["id"] in mine]
+        data["whole_script"] = [{"id": b["id"], "said": b["said"]} for b in everything]
+        data["your_cards"] = cards(a.parts, a.repo)[a.part]
+        (a.folder / "scenes.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(json.dumps({"part": a.part, "scenes": len(data["beats"]), "cards": len(data["your_cards"])}))
+    elif a.action == "deliver":                # finished scenes -> storage (also when the writer stopped half way)
+        made = sorted(a.folder.glob("b*.mp4"))
+        for clip in made:
+            put(a.job, clip.name, clip.read_bytes(), "video/mp4")
+        for extra in ("report.json", "sheet.jpg"):
+            if (a.folder / extra).exists():
+                put(a.job, f"part-{a.part}-{extra}", (a.folder / extra).read_bytes())
+        print(json.dumps({"delivered": len(made)}))
+    else:
+        put(a.job, "failed.json", json.dumps({"error": a.note or "the scene writer failed"}).encode(), "application/json")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

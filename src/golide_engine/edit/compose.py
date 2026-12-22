@@ -1036,7 +1036,7 @@ class Composer:
         (edit/recipes.py), rendered before as a clip, shown in a dark frame. The video sits at the top level of the
         composition (a timed video may not sit inside a timed scene) at the frame's place on screen."""
         sid = self._id("recipe")
-        if data.get("full") and self.fmt == "long":
+        if data.get("full") and (self.fmt == "long" or data.get("written")):
             # owner 2026-12-16 ("the video is made with the repo's shots"): a ShotCraft shot IS the picture: full frame,
             # no frame around it, no Goli beside it
             self.scene(sid, t0, dur, "")
@@ -1045,6 +1045,8 @@ class Composer:
             self.parts.append(f'<video id="{vid}" class="clip" src="{name}" muted playsinline data-start="{t0:.3f}" '
                               f'data-duration="{dur:.3f}" data-volume="0" style="position:absolute;left:0;top:0;'
                               f'width:{self.w}px;height:{self.h}px;object-fit:cover"></video>')
+            if data.get("written"):
+                return                      # 2026-12-22: a written scene opens itself; a fade here would flash the dark set
             if how == "dive":
                 self.tw(f'tl.fromTo("#{vid}",{{scale:.32,y:{-self.h * 0.12:.0f},opacity:.7}},'
                         f'{{scale:1,y:0,opacity:1,duration:.55,ease:"power3.inOut"}},{t0:.3f});')
@@ -2019,6 +2021,9 @@ class Composer:
         from ..goli3d import video as goli3d
 
         goli3d.require()                 # 2026-11-21 (owner): the real 3D Goli only; no flat fallback, a gap stops the run
+        stands = bool(data.get("stands")) and self.fmt == "long"
+        if stands:          # 2026-12-22 (approved from stills): beside a written scene he stands whole, feet in the frame
+            size = 600
         w = size * goli3d.aspect()
         x = {"full": self.w * 0.27 - w / 2, "left": 40, "right": self.w - w - 40, "corner": self.w - w - 50,
              "studio": studio.layout(self.fmt)["seat_x"] - w / 2, "lower": studio.layout("lower")["seat_x"] - w / 2,
@@ -2032,6 +2037,8 @@ class Composer:
             y = (max(1840, layout.SHORT_CAP_BOTTOM + 35 + size) if self.fmt == "short" else self.h + 150) - size
         if place == "beside":     # long: feet just under the frame's edge; Short: feet above YouTube's caption area
             y = (1700 if self.fmt == "short" else self.h + 30) - size
+        if stands:
+            x, y = 1640 - w / 2, self.h - 6 - size
         if place in ("studio", "lower"):      # seated: desk top at his waist
             y = studio.layout(self.fmt if place == "studio" else "lower")["desk_y"] - goli3d.waist(size)
         if place == "side" and getattr(self, "live_side", False):
@@ -2079,7 +2086,11 @@ class Composer:
                       f'{panels}{dots}'
                       f'<div class="disc" style="left:{cxp - w * .62:.0f}px;top:{y + size * .9:.0f}px;width:{w * 1.24:.0f}px;'
                       f'height:{size * .13:.0f}px"></div></div>')
-        if place in ("side", "beside"):
+        if stands:          # on the light stage his own soft shadow is his floor; it fades before the picture's edge
+            bubble = ""
+            fade = "linear-gradient(90deg,transparent 0%,#000 16%,#000 84%,transparent 100%)"
+            flip += f"-webkit-mask-image:{fade};mask-image:{fade};"
+        elif place in ("side", "beside"):
             bubble = (f'<div class="disc" style="left:{x + w * .12:.0f}px;top:{y + size * .93:.0f}px;width:{w * .76:.0f}px;'
                       f'height:{size * .09:.0f}px"></div>')
         if place == "corner":
@@ -2164,6 +2175,8 @@ class Composer:
             self.tw(f'tl.to("#brand .logo",{{opacity:0,duration:.2}},{t0:.3f});tl.to("#brand .logo",{{opacity:.92,duration:.3}},{t0 + dur:.3f});')
             if intro != "close_pull":
                 self.tw(f'tl.fromTo("#{sid} .cam",{{scale:1.06}},{{scale:1.0,duration:{min(2.0, dur):.2f},ease:"power2.out"}},{t0:.3f});')
+        elif stands:
+            pass                    # he is simply there: no pop between two scenes
         elif place in ("side", "beside"):
             self.tw(f'tl.fromTo("#{sid}-ch",{{x:{-w if self.fmt == "short" else w:.0f},opacity:0}},{{x:0,opacity:1,duration:.45,'
                     f'ease:"back.out(1.5)",immediateRender:{str(te == t0).lower()}}},{te:.3f});')
@@ -2374,6 +2387,12 @@ class Composer:
                 a, b = float(sc["start"]), float(sc["start"]) + float(sc["duration"])
                 btw.append(f'tl.set("#brand .logo",{{autoAlpha:0}},{a:.3f});tl.set("#brand .chap",{{visibility:"hidden"}},{a:.3f});'
                            f'tl.set("#brand .logo",{{autoAlpha:.92}},{b:.3f});tl.set("#brand .chap",{{visibility:"inherit"}},{b:.3f});')
+        # 2026-12-22: the film's dark edges and the white corner mark are made for the dark set; off on the light stage
+        for sc in edit["scenes"]:
+            if (sc.get("data") or {}).get("written"):
+                a, b = float(sc["start"]), float(sc["start"]) + float(sc["duration"])
+                btw.append(f'tl.set("#finish",{{opacity:0}},{a:.3f});tl.set("#finish",{{opacity:1}},{b - 0.002:.3f});'
+                           f'tl.set("#brand .logo",{{autoAlpha:0}},{a:.3f});tl.set("#brand .logo",{{autoAlpha:.92}},{b - 0.002:.3f});')
         self.tweens.extend(btw)
         page = f"""<!doctype html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width={self.w}, height={self.h}"><script src="gsap.min.js"></script>{G3D_LATER if getattr(self, "uses_three", False) else ""}{IMPORTMAP if getattr(self, "uses_three", False) else ""}
@@ -2385,7 +2404,7 @@ class Composer:
 {audio}
 {caps}
 {brand}
-<div class="finish"></div><div class="grain"></div>
+<div class="finish" id="finish"></div><div class="grain"></div>
 </div>
 <script>
 const tl=gsap.timeline({{paused:true}});

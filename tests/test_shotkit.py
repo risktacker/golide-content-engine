@@ -135,11 +135,11 @@ def _merge_case():
 
 def test_one_shot_covers_whole_sentences_and_ends_at_a_full_stop():
     e, lines = _merge_case()
-    assert shotkit.merge_beats(e, lines) == 1
+    assert len(shotkit.merge_beats(e, lines)) == 2
     spans = [(s["start"], s["duration"]) for s in e["scenes"]]
-    # the broken sentence is one beat (4.5 s, ends at its full stop); the page and Goli's opening and close are untouched
-    assert spans == [(0, 3), (3, 4.5), (7.5, 2), (9.5, 3), (12.5, 2), (40, 4)]
-    assert [c["start"] for c in e["scenes"][1]["data"]["cues"]] == [.5, 2.5]          # his mouth stays on the voice
+    # the broken sentence is one beat and the 2 s sliver after it joins it; the page and Goli's own moments are untouched
+    assert spans == [(0, 3), (3, 6.5), (9.5, 3), (12.5, 2), (40, 4)]
+    assert [c["start"] for c in e["scenes"][1]["data"]["cues"]] == [.5, 2.5, 5.0]          # his mouth stays on the voice
 
 
 def test_a_merged_3d_beat_is_not_a_showcase():

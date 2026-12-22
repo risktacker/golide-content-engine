@@ -1,0 +1,96 @@
+name: TRIAL written scenes (first minute, never published)
+
+# 2026-12-22 (owner: "the test video should not be long"): the opening of a saved video with its pictures written from the
+# repos (tools/written_trial.py, scene-edit.yml). Reads the saved checkpoint and changes nothing in it. The clip goes to
+# storage (temp/trials/) and its stills to the branch review-written-trial; trial-upload.yml puts it on YouTube, private.
+on:
+  workflow_dispatch:
+    inputs:
+      production_id: { description: "The saved video", required: true }
+      seconds: { description: "Up to about this second", default: "62" }
+
+permissions:
+  contents: write
+  id-token: write
+  actions: write
+
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      HF_DE_STALL_MS: "900000"
+      PID: ${{ inputs.production_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore saved production checkpoints
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            productions
+            build
+            release-packages
+            generated
+          key: golide-production-checkpoint-${{ github.run_id }}
+          restore-keys: |
+            golide-production-checkpoint-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: denoland/setup-deno@v2   # yt-dlp reads YouTube's player with a JS runtime (model_frames)
+        with: { deno-version: v2.x }
+      - name: Ensure FFmpeg, fonts and Cairo
+        run: |
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f -iname '*microsoft*' -exec mv {} {}.disabled \;
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core libcairo2-dev pkg-config libegl1 libgl1
+      - run: python -m pip install -e '.[production,video]'
+      # 2026-11-25: an edit-engine video is re-cut here too (HyperFrames + the browser), as in production-scheduler.yml
+      - name: Keep the browser between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-browsers-${{ runner.os }}-v1
+      - name: Browser
+        run: |
+          python -m playwright install chromium
+          if ! python -c "from playwright.sync_api import sync_playwright as p; x = p().start(); x.chromium.launch().close(); x.stop()" >/dev/null 2>&1; then
+            timeout 600 python -m playwright install-deps chromium
+          fi
+      - name: Keep the edit engine tools between runs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/golide-rhubarb
+            ~/.npm
+          key: edit-tools-v2-hyperframes-0.9.32-rhubarb-1.14.0
+      - name: Edit engine tools (Rhubarb Lip Sync, HyperFrames)
+        run: |
+          R="$HOME/.cache/golide-rhubarb"
+          if [ ! -x "$R/Rhubarb-Lip-Sync-1.14.0-Linux/rhubarb" ]; then
+            mkdir -p "$R" && curl -sSL -o "$R/r.zip" https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip \
+              && unzip -qo "$R/r.zip" -d "$R" && rm "$R/r.zip" || echo "::warning title=Rhubarb::download failed, mouth follows loudness"
+          fi
+          npx -y hyperframes@0.9.32 --version || true
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0   # Chrome's sandbox (capture-template)
+      - name: The trial
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # starts the scene writer and the render machines
+          SECONDS_IN: ${{ inputs.seconds }}
+        run: python tools/written_trial.py "$PID" "$SECONDS_IN" trial-out
+      - name: The clip to storage, its stills to a review branch
+        run: |
+          python -c "
+          import os
+          from golide_engine.storage.r2 import r2_store_from_environment as s
+          s().put_object('temp/trials/' + os.environ['PID'] + '-written.mp4', open('trial-out/trial.mp4', 'rb').read(), 'video/mp4')"
+          git config user.name "golide-bot" && git config user.email "bot@golidee.com"
+          git checkout -q -b review-written-trial
+          mkdir -p review/written && cp trial-out/sheet.jpg trial-out/layout-report.json review/written/
+          for t in 6 18 22 28 38 44 50 53 57; do ffmpeg -v error -y -ss $t -i trial-out/trial.mp4 -frames:v 1 -vf scale=1280:-2 -q:v 3 review/written/at-$t.jpg; done
+          git add -f review/written && git commit -qm "TRIAL stills: written scenes for $PID" && git push -qf origin review-written-trial

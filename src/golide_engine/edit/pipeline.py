@@ -477,7 +477,17 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
     # owner 2026-12-16 ("So it has 125 we used 1?" ... "Wire."): ShotCraft's ready-made shots take the lines they fit
     # (edit/shotkit.py): a director call picks the shot per scene, a second writes our words in place of its samples;
     # the repo's demo is rendered as it is with only its texts and palette swapped
-    if (cfg_now.get("shotkit") or {}).get("enabled", False):
+    from . import scene_writer
+    if scene_writer.switched_on(fmt, cfg_now):
+        # owner 2026-12-22 (approved from stills): the pictures are WRITTEN from the repos' recipes, one scene per whole
+        # sentence (edit/scene_writer.py). No fallback: a missing scene stops the video
+        def written_stage():
+            made = scene_writer.make(edit, lines, timed_words, narration, folder, str(spec.get("title", "")), production_id, cues)
+            editor.save(edit, folder / "edit-list.json")
+            from . import shotkit
+            print(json.dumps({"status": "written_scenes", "scenes": made, "goli_share": round(shotkit.goli_share(edit), 3)}))
+        production.runner.run(production_id, "written-scenes-v1", written_stage, attempts=1)
+    elif (cfg_now.get("shotkit") or {}).get("enabled", False):
         def shotkit_stage():
             from . import shotkit
             from .render import _browser

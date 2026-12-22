@@ -56,6 +56,11 @@
     "enabled": true,
     "_note": "owner 2026-12-16 ('Wire.'): ShotCraft's ready-made shots take the lines they fit (edit/shotkit.py); two cheap text calls a video"
   },
+  "written_scenes": {
+    "long": false,
+    "short": false,
+    "_note": "owner 2026-12-22 (approved from stills): the pictures are written scene by scene from the repos' recipes by Claude on his plan (edit/scene_writer.py, scene-edit.yml) instead of swapping words in the demos (shotkit). Off until he has seen one full unscheduled video; GOLIDE_WRITTEN_SCENES=1 switches it on for one re-cut (rebuild-video.yml written_scenes)."
+  },
   "goli_long": {
     "middle_max": 1,
     "beside_shots": true,

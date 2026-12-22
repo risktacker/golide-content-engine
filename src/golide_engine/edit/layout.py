@@ -301,7 +301,9 @@ def resolve(edit: dict[str, Any], comp_builder, comp: Path, size: tuple[int, int
     """Build, measure, fix, until nothing collides (or `rounds` runs out). comp_builder(edit) rebuilds."""
     fmt = edit["format"]
     caps = edit.get("captions") or []
-    hosts = [sc for sc in edit["scenes"] if sc["type"] == "host" and sc["data"].get("place") in ("side", "corner", "lower")]
+    # 2026-12-22: beside a written scene Goli keeps his place (the scene was made around it), never the corner card
+    hosts = [sc for sc in edit["scenes"] if sc["type"] == "host" and sc["data"].get("place") in ("side", "corner", "lower")
+             and not sc["data"].get("stands")]
     left: list[str] = []
     try:
         edit.setdefault("notes", []).extend(legibility(edit, comp_builder, comp, size))

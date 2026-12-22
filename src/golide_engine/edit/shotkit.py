@@ -310,49 +310,75 @@ def candidates(edit: dict[str, Any], lines: list[Any]) -> list[dict[str, Any]]:
 
 
 MERGE_HOLD = 4.0             # a shot that has held this long may end at the next full stop
-MERGE_LONGEST = 10.0         # ... and never holds longer than this (seconds)
+MERGE_LONGEST = 10.0         # ... and stops growing past this many seconds,
+MERGE_FINISH = 13.0          # ... unless the next beat finishes its sentence within this
+MERGE_SHORTEST = 2.5         # a shot shorter than this joins the one next to it
 MERGE_SENTENCES = 3
 
 
-def merge_beats(edit: dict[str, Any], lines: list[Any]) -> int:
+def merge_beats(edit: dict[str, Any], lines: list[Any], rows: set[int] | None = None) -> list[dict[str, Any]]:
     """Owner 2026-12-17 ("cutting the repo transitions and motion graphics before they are done"): one shot covers 1 to
-    3 whole sentences. Neighbouring beats that would each take a shot become one beat; it ends at a full stop once it
-    has held MERGE_HOLD seconds. Proof blocks, chapter cards, 3D and Goli's own moments are never merged into."""
-    rows = {c["scene"] for c in candidates(edit, lines)}
+    3 whole sentences. Neighbouring beats that would each take a shot (`rows`) become one beat; it ends at a full stop
+    once it has held MERGE_HOLD seconds. Everything else (real pages, chapter cards, 3D, Goli's own moments) is never
+    merged into. Returns the beats left, in order."""
+    if rows is None:
+        rows = {c["scene"] for c in candidates(edit, lines)}
     stops = [float(line.end) for line in lines if str(line.text).rstrip(" \"')").endswith((".", "!", "?"))]
-    scenes, out = edit["scenes"], []
-    order = sorted(range(len(scenes)), key=lambda i: float(scenes[i]["start"]))
+    scenes = edit["scenes"]
     end = lambda s: float(s["start"]) + float(s["duration"])
+    at_stop = lambda t: any(abs(x - t) <= 0.35 for x in stops)
     count = lambda a, b: sum(1 for t in stops if a + 0.15 < t <= b + 0.15)
-    open_, merged = None, 0
-    for i in order:
+
+    def join(a: dict[str, Any], b: dict[str, Any]) -> None:
+        shift = float(b["start"]) - float(a["start"])
+        data = a.setdefault("data", {})
+        data["cues"] = list(data.get("cues") or []) + [
+            {**c, "start": round(float(c["start"]) + shift, 3)} for c in (b.get("data") or {}).get("cues") or []]
+        data["_was"] = (data.get("_was") or [a["type"]]) + [b["type"]]
+        a["duration"] = round(end(b) - float(a["start"]), 3)
+        data["takes_shot"] = True               # merged for a shot: never counted as a 3D showcase or a Goli moment
+
+    out: list[dict[str, Any]] = []
+    runs: list[list[dict[str, Any]]] = []       # beats that touch each other, with nothing of another kind between
+    open_ = None
+    for i in sorted(range(len(scenes)), key=lambda i: float(scenes[i]["start"])):
         s = scenes[i]
         if i not in rows:
             if s.get("type") != "host" or (s.get("data") or {}).get("place") not in ("corner", "side"):
                 open_ = None                    # a real page, a number or Goli's moment: the next shot starts after it
             out.append(s)
             continue
-        if open_ is not None:
+        if open_ is not None and abs(float(s["start"]) - end(open_)) <= 0.1:
             a, b = float(open_["start"]), end(open_)
-            full_stop = any(abs(t - b) <= 0.35 for t in stops)
-            joins = abs(float(s["start"]) - b) <= 0.1 and end(s) - a <= MERGE_LONGEST \
-                and not (full_stop and (b - a >= MERGE_HOLD or count(a, b) >= MERGE_SENTENCES))
-            if joins:
-                shift = float(s["start"]) - a
-                data = open_.setdefault("data", {})
-                data["cues"] = list(data.get("cues") or []) + [
-                    {**c, "start": round(float(c["start"]) + shift, 3)} for c in (s.get("data") or {}).get("cues") or []]
-                open_["duration"] = round(end(s) - a, 3)
-                data["takes_shot"] = True       # merged for a shot: never counted as a 3D showcase or a Goli moment
-                merged += 1
+            whole = at_stop(b) and (b - a >= MERGE_HOLD or count(a, b) >= MERGE_SENTENCES)
+            length = end(s) - a
+            if not whole and (length <= MERGE_LONGEST or (length <= MERGE_FINISH and at_stop(end(s)))):
+                join(open_, s)
                 continue
+            runs[-1].append(s)
+        else:
+            runs.append([s])
         out.append(s)
         open_ = s
+    left = []
+    for run in runs:                            # a sliver joins its shorter neighbour of the same run
+        k = 0
+        while k < len(run):
+            if float(run[k]["duration"]) >= MERGE_SHORTEST or len(run) == 1:
+                k += 1
+                continue
+            near = [j for j in (k - 1, k + 1) if 0 <= j < len(run)]
+            j = min(near, key=lambda j: float(run[j]["duration"]))
+            first, second = run[min(j, k)], run[max(j, k)]
+            join(first, second)
+            run.remove(second)
+            out = [s for s in out if s is not second]
+            k = 0
+        left += run
     edit["scenes"] = out
-    left = [s for s in out if any(s is scenes[i] for i in rows)]
     print(json.dumps({"status": "shotkit_merged", "before": len(rows), "after": len(left),
                       "seconds": [round(float(s["duration"]), 1) for s in left]}))
-    return merged
+    return left
 
 
 def check_picks(picks: list[dict[str, Any]], scenes: list[dict[str, Any]], shots: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:

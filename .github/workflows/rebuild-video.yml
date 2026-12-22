@@ -50,6 +50,11 @@ on:
         required: false
         type: boolean
         default: false
+      written_scenes:
+        description: "TRIAL: pictures written from the repos' recipes (scene-edit.yml)"
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: golide-state-writer
@@ -148,6 +153,7 @@ jobs:
           NEW_ART: ${{ inputs.new_art }}
           NEW_TITLE: ${{ inputs.title }}
           GOLIDE_LIVE_STUDIO: ${{ inputs.live_studio && '1' || '0' }}
+          GOLIDE_WRITTEN_SCENES: ${{ inputs.written_scenes && '1' || '0' }}
           GOLIDE_EDIT_PLAN: ${{ inputs.edit_plan }}
           GOLIDE_PUBLISH_VIDEO_REF: ${{ inputs.video_ref }}
           GOLIDE_NEW_STORYBOARD: ${{ inputs.new_storyboard && '1' || '0' }}

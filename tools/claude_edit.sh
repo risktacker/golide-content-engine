@@ -4,29 +4,40 @@
 # usage: claude_edit.sh <model> <plan|api> <log.jsonl>      writes note= and limit= to $GITHUB_OUTPUT
 # limit=weekly: the plan's weekly usage is finished (the only thing that may start the API run). The 5-hour limit, a
 # timeout or a broken edit is not: those stop the job.
+# CHECK (optional): a command run after each finished edit; while it fails its words go to PROBLEMS.txt and the editor
+# is asked to fix exactly those, up to 2 times.
 set -uo pipefail
 model="$1"; payer="$2"; log="$3"; out="${GITHUB_OUTPUT:-/dev/stdout}"
-timeout "${EDIT_SECONDS:-7800}" claude -p "Read BRIEF.md and make the edit it describes, start to finish. If PLAN.md, src/ or out/ already hold work from an earlier start, carry on from it instead of doing it again." \
-  --model "$model" --output-format stream-json --verbose --permission-mode acceptEdits \
-  --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Skill,Agent" > "$log"
-code=$?
+deadline=$(( $(date +%s) + ${EDIT_SECONDS:-7800} )); minutes=0; usd=0; prompt="Read BRIEF.md and make the edit it describes, start to finish. If PLAN.md, src/ or out/ already hold work from an earlier start, carry on from it instead of doing it again."
 events() { jq -cR 'fromjson? // empty' "$log"; }        # a line cut off by the timeout never breaks the reading
-events | jq -c 'select(.type=="result") | {is_error, num_turns, duration_ms, total_cost_usd, usage, result: (.result // "" | .[0:1500])}' | tail -1
-events | jq -c 'select(.type=="rate_limit_event")' | tail -2
-ok=$(events | jq -rs 'map(select(.type=="result")) | last | if . == null then false else (.is_error | not) end')
-limit=""
-if [ "$ok" != true ] && [ "$payer" = plan ]; then
-  limit=$(events | jq -rs '
-    (map(select(.type=="rate_limit_event") | .rate_limit_info // {} | select(.status=="rejected")) | last | .rateLimitType // "") as $kind
-    | (map(select(.type=="result")) | last | .result // "") as $said
-    | if ($kind | startswith("seven_day")) or ($kind == "" and ($said | test("weekly limit"; "i"))) then "weekly" else "" end')
-fi
-note=$(events | jq -rs --arg m "$model" --arg p "$payer" 'map(select(.type=="result")) | last
-  | if . == null then "the editor ran out of time" elif .is_error then (.result // "stopped early")
-    else "Claude \($m) on \(if $p=="api" then "the API, $\(.total_cost_usd // 0 | .*100 | round / 100)" else "your plan" end), \((.duration_ms/60000)|round) min" end
-  | gsub("[\\r\\n]+";" ") | .[0:280]')
-{ echo "note=$note"; echo "limit=$limit"; } >> "$out"
-[ "$limit" = weekly ] && { echo "::notice::The plan's weekly usage is finished: the edit carries on through the API"; exit 0; }
-if [ "$code" != 0 ] || [ "$ok" != true ]; then
-  echo "::error::Claude did not finish the edit: $note"; exit 1
-fi
+finish() { { echo "note=$1"; echo "limit=$2"; } >> "$out"; }
+for round in 0 1 2; do
+  left=$(( deadline - $(date +%s) )); [ "$left" -gt 60 ] || { finish "the editor ran out of time" ""; echo "::error::out of time"; exit 1; }
+  timeout "$left" claude -p "$prompt" --model "$model" --output-format stream-json --verbose --permission-mode acceptEdits \
+    --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Skill,Agent" > "$log"
+  code=$?
+  events | jq -c 'select(.type=="result") | {is_error, num_turns, duration_ms, total_cost_usd, usage, result: (.result // "" | .[0:1500])}' | tail -1
+  events | jq -c 'select(.type=="rate_limit_event")' | tail -2
+  ok=$(events | jq -rs 'map(select(.type=="result")) | last | if . == null then false else (.is_error | not) end')
+  if [ "$ok" != true ] || [ "$code" != 0 ]; then
+    limit=""
+    [ "$payer" = plan ] && limit=$(events | jq -rs '
+      (map(select(.type=="rate_limit_event") | .rate_limit_info // {} | select(.status=="rejected")) | last | .rateLimitType // "") as $kind
+      | (map(select(.type=="result")) | last | .result // "") as $said
+      | if ($kind | startswith("seven_day")) or ($kind == "" and ($said | test("weekly limit"; "i"))) then "weekly" else "" end')
+    note=$(events | jq -rs 'map(select(.type=="result")) | last | if . == null then "the editor ran out of time" else (.result // "stopped early") end
+      | gsub("[\\r\\n]+";" ") | .[0:280]')
+    finish "$note" "$limit"
+    [ "$limit" = weekly ] && { echo "::notice::The plan's weekly usage is finished: the edit carries on through the API"; exit 0; }
+    echo "::error::Claude did not finish the edit: $note"; exit 1
+  fi
+  minutes=$(events | jq -rs --argjson m "$minutes" 'map(select(.type=="result")) | last | $m + (.duration_ms // 0) / 60000')
+  usd=$(events | jq -rs --argjson u "$usd" 'map(select(.type=="result")) | last | $u + (.total_cost_usd // 0)')
+  [ -z "${CHECK:-}" ] && break
+  if bash -c "$CHECK" > PROBLEMS.txt 2>&1; then cat PROBLEMS.txt; rm -f PROBLEMS.txt; break; fi
+  cat PROBLEMS.txt
+  [ "$round" = 2 ] && { finish "the finished edit did not pass its check" ""; echo "::error::The edit still fails its check"; exit 1; }
+  prompt="Your edit was checked and PROBLEMS.txt lists what is wrong. Read BRIEF.md and PROBLEMS.txt, fix exactly those things, render those parts again and run the check yourself until it passes. Leave what is right alone."
+done
+finish "$(jq -rn --arg m "$model" --arg p "$payer" --argjson t "$minutes" --argjson u "$usd" \
+  '"Claude \($m) on \(if $p=="api" then "the API, $\($u * 100 | round / 100)" else "your plan" end), \($t | round) min"')" ""
