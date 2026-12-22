@@ -109,6 +109,13 @@ def register_successful_upload(
     }
 
 
+def kept_on_request(root: Path) -> set[str]:
+    """Jobs the owner wants kept past the 48 hours (config/keep-media.json), e.g. a voice waiting for its re-cut. A
+    list that cannot be read stops the cleanup: nothing is deleted on a guess."""
+    path = root / "config" / "keep-media.json"
+    return set(json.loads(path.read_text(encoding="utf-8"))["keep"]) if path.exists() else set()
+
+
 def cleanup_expired_media(root: Path, database: Database, now: datetime | None = None) -> list[dict[str, Any]]:
     """Purge only uploaded terminal productions older than 48h; unfinished work is never touched."""
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
@@ -122,9 +129,12 @@ def cleanup_expired_media(root: Path, database: Database, now: datetime | None =
              AND u.media_purged_at IS NULL""",
         (cutoff,),
     )
+    keep = kept_on_request(root)
     purged: list[dict[str, Any]] = []
     for row in rows:
         production_id = str(row["production_id"])
+        if production_id in keep:
+            continue
         if row["status"] not in SAFE_TERMINAL_STATES:
             # Running, failed, QA-blocked, release-ready or correction work is retained.
             continue

@@ -61,6 +61,17 @@ class RetentionTests(unittest.TestCase):
         self.assertEqual([], cleanup_expired_media(self.root, self.database, now))
         self.assertTrue((self.root / "build/fresh-upload/keep.bin").exists())
 
+    def test_a_job_on_the_keep_list_is_never_purged(self):
+        now = datetime(2026, 12, 25, 12, tzinfo=timezone.utc)
+        uploaded = (now - timedelta(hours=72)).isoformat()
+        self._production("voice-kept", "scheduled", uploaded)
+        self._production("not-kept", "scheduled", uploaded)
+        (self.root / "config").mkdir()
+        (self.root / "config/keep-media.json").write_text(json.dumps({"keep": ["voice-kept"]}))
+        purged = cleanup_expired_media(self.root, self.database, now)
+        self.assertEqual(["not-kept"], [p["production_id"] for p in purged])
+        self.assertTrue((self.root / "productions/voice-kept/keep.bin").exists())
+
     def test_successful_terminal_upload_is_purged_after_48_hours(self):
         now = datetime(2026, 9, 3, 12, tzinfo=timezone.utc)
         uploaded = (now - timedelta(hours=48, minutes=1)).isoformat()
