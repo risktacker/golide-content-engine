@@ -1,0 +1,104 @@
+"""GoClip "Edit like a pro" (owner 2026-12-22): Claude Code edits one clip in Remotion with the repos as published.
+
+fetch   the clean clip and its words out of storage, for the edit job (which holds no storage or Studio keys)
+check   the finished edit is a real, whole video; a contact sheet of stills is made to approve
+deliver the edit and its sheet into storage beside the clip; the clip itself is never replaced here
+"""
+from __future__ import annotations
+
+import base64
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+
+def probe(path: Path) -> dict:
+    raw = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height:format=duration",
+                          "-of", "json", str(path)], capture_output=True, text=True, check=True).stdout
+    data = json.loads(raw)
+    video = next((s for s in data["streams"] if s["codec_type"] == "video"), {})
+    return {"width": video.get("width"), "height": video.get("height"), "duration": float(data["format"]["duration"]),
+            "sound": any(s["codec_type"] == "audio" for s in data["streams"])}
+
+
+def problems(edit: dict, clip: dict, blank_at: list[float]) -> list[str]:
+    out = []
+    if (edit["width"], edit["height"]) != (1080, 1920):
+        out.append(f"size is {edit['width']}x{edit['height']}, not 1080x1920")
+    if abs(edit["duration"] - clip["duration"]) > 0.5:
+        out.append(f"length is {edit['duration']:.1f} s, the clip is {clip['duration']:.1f} s")
+    if clip["sound"] and not edit["sound"]:
+        out.append("the sound is missing")
+    if blank_at:
+        out.append("empty picture at " + ", ".join(f"{t:.1f}s" for t in blank_at[:8]))
+    return out
+
+
+def read_frames(video: Path, length: float, sheet: Path, every: float = 2.0) -> list[float]:
+    """Contact sheet of a still every 2 s; returns the times where the picture is one flat tone."""
+    import cv2
+    import numpy as np
+    cap = cv2.VideoCapture(str(video))
+    tiles, blank, t = [], [], 0.5
+    while t < length - 0.1:
+        cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
+        ok, frame = cap.read()
+        if not ok:
+            break
+        if float(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).std()) < 6:
+            blank.append(t)
+        tile = cv2.resize(frame, (270, 480), interpolation=cv2.INTER_AREA)
+        cv2.putText(tile, f"{t:.1f}s", (8, 470), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 4)
+        cv2.putText(tile, f"{t:.1f}s", (8, 470), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1)
+        tiles.append(tile)
+        t += every
+    cap.release()
+    if not tiles:
+        raise RuntimeError("the edit has no readable frames")
+    tiles += [np.zeros_like(tiles[0])] * (-len(tiles) % 6)
+    cv2.imwrite(str(sheet), np.vstack([np.hstack(tiles[i:i + 6]) for i in range(0, len(tiles), 6)]),
+                [cv2.IMWRITE_JPEG_QUALITY, 82])
+    return blank
+
+
+def _store():
+    from ..storage.r2 import r2_store_from_environment
+    store = r2_store_from_environment()
+    if store is None:
+        raise SystemExit("R2 is not configured")
+    return store
+
+
+def main() -> None:
+    mode, job, n, folder = sys.argv[1], sys.argv[2], int(sys.argv[3]), Path(sys.argv[4])
+    base = f"temp/goclip/{job}/goclip-{n:02d}"
+    if mode == "fetch":
+        folder.mkdir(parents=True, exist_ok=True)
+        store = _store()
+        for key, name in ((base + "-src.mp4", "clip.mp4"), (base + "-edit.json", "clip.json")):
+            got = subprocess.run(["curl", "-sSfL", "-o", str(folder / name), store._presign("GET", key, 900)])
+            if got.returncode:
+                raise SystemExit(f"clip {n} of job {job} has no clean copy; it was cut before 22 December 2026 or its "
+                                 "72 hours are over: run the link again in GoClip")
+        return
+    edit, sheet = folder / "final.mp4", folder / "sheet.jpg"
+    if mode == "check":
+        info = probe(edit)
+        found = problems(info, probe(folder / "clip.mp4"), read_frames(edit, info["duration"], sheet))
+        print(json.dumps({"goclip_edit": f"{job}/{n}", **info, "problems": found}), flush=True)
+        data = base64.b64encode(sheet.read_bytes()).decode()   # the sheet in the log, like the hook stills
+        for i in range(0, len(data), 4000):
+            print("EDITSHEET:" + data[i:i + 4000], flush=True)
+        if found:
+            raise SystemExit("the edit is not good enough to keep: " + "; ".join(found))
+    elif mode == "deliver":
+        store = _store()
+        for path, key, kind in ((edit, base + "-pro.mp4", "video/mp4"), (sheet, base + "-pro.jpg", "image/jpeg")):
+            subprocess.run(["curl", "-sSf", "--retry", "3", "-X", "PUT", "-H", f"Content-Type: {kind}",
+                            "--data-binary", f"@{path}", store._presign("PUT", key, 900)], check=True)
+        print(json.dumps({"goclip_edit": f"{job}/{n}", "saved": base + "-pro.mp4"}), flush=True)
+
+
+if __name__ == "__main__":
+    main()

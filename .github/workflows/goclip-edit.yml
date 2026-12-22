@@ -1,0 +1,157 @@
+name: GoClip - edit like a pro
+
+# 2026-12-22 (owner): Claude Code edits one clip in Remotion with the repos exactly as published. It runs on the owner's
+# Claude plan (CLAUDE_CODE_OAUTH_TOKEN). The API key is used only when payer=api is chosen by hand: a finished weekly
+# limit stops the job, it never moves to the API by itself.
+# Three jobs on purpose: the one that runs Claude (and opens web pages) holds no storage keys and no Studio identity.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check (is the plan token working) | edit"
+        required: true
+        default: "check"
+      job_id:
+        description: "GoClip job id"
+        default: ""
+      n:
+        description: "Clip number"
+        default: "1"
+      model:
+        description: "Claude model"
+        default: "sonnet"
+      payer:
+        description: "plan | api (billed)"
+        default: "plan"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: goclip-edit
+  cancel-in-progress: false
+
+jobs:
+  token:
+    if: inputs.mode == 'check'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install -g @anthropic-ai/claude-code >/dev/null && claude --version
+      - name: Ask one word on the plan
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then echo "::error::CLAUDE_CODE_OAUTH_TOKEN is not saved in the repository secrets"; exit 1; fi
+          claude -p "Reply with the single word: ready" --model haiku --output-format json > out.json || true
+          jq -c '{is_error, result}' out.json
+          jq -e '.is_error == false' out.json >/dev/null
+
+  fetch:
+    if: inputs.mode == 'edit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q -e .
+      - env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          JOB: ${{ inputs.job_id }}
+          N: ${{ inputs.n }}
+        run: python -m golide_engine.goclip.pro_edit fetch "$JOB" "$N" in
+      - uses: actions/upload-artifact@v4
+        with: { name: clip, path: in, retention-days: 3 }
+
+  edit:
+    needs: fetch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      VIDEO_REPOS_SKIP: "mcp-for-blender lemo-opuscar"   # dropped by the owner 2026-12-22
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - uses: ./.github/actions/video-repos-setup
+      - uses: actions/download-artifact@v4
+        with: { name: clip, path: in }
+      - name: The editor's project
+        run: |
+          npm install -g @anthropic-ai/claude-code >/dev/null
+          WS="$RUNNER_TEMP/ws"; mkdir -p "$WS"/{public,out,src,repos,.claude/skills}
+          cp remotion/package.json remotion/package-lock.json remotion/tsconfig.json "$WS/"
+          cp -r remotion/node_modules "$WS/node_modules"
+          cp in/clip.mp4 "$WS/public/clip.mp4"; cp in/clip.json "$WS/clip.json"
+          cp config/goclip-edit-brief.md "$WS/BRIEF.md"
+          for r in remotion video-shotcraft librosa manim pixelfx react-three-rapier; do cp -r ".cache/video-repos/$r" "$WS/repos/$r"; done
+          ln -s "$WS/repos/video-shotcraft" "$WS/.claude/skills/video-shotcraft"
+          ln -s "$WS/repos/pixelfx/skills/pixelfx" "$WS/.claude/skills/pixelfx"
+          (cd "$WS" && npx remotion browser ensure >/dev/null)
+          echo "WS=$WS" >> "$GITHUB_ENV"
+      - name: Claude edits the clip
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.payer != 'api' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
+          ANTHROPIC_API_KEY: ${{ inputs.payer == 'api' && secrets.ANTHROPIC_API_KEY || '' }}
+          BASH_DEFAULT_TIMEOUT_MS: "1200000"
+          BASH_MAX_TIMEOUT_MS: "2400000"
+          MODEL: ${{ inputs.model }}
+        run: |
+          # the API key wins over the plan token when both are set, so the one not chosen is taken away
+          [ -n "$ANTHROPIC_API_KEY" ] || unset ANTHROPIC_API_KEY
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || unset CLAUDE_CODE_OAUTH_TOKEN
+          cd "$WS"
+          set +e
+          timeout 7800 claude -p "Read BRIEF.md and make the edit it describes, start to finish." --model "$MODEL" \
+            --output-format stream-json --verbose --permission-mode acceptEdits \
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Skill,Agent" > "$RUNNER_TEMP/run.jsonl"
+          code=$?
+          set -e
+          jq -c 'select(.type=="result") | {is_error, num_turns, duration_ms, total_cost_usd, usage, result: (.result // "" | .[0:1500])}' "$RUNNER_TEMP/run.jsonl" | tail -1
+          jq -c 'select(.type=="rate_limit_event")' "$RUNNER_TEMP/run.jsonl" | tail -2
+          for r in repos/*/; do [ -z "$(git -C "$r" status --porcelain 2>/dev/null)" ] || echo "::warning::$r was changed by the editor"; done
+          if [ "$code" != 0 ] || ! jq -es 'map(select(.type=="result")) | last | .is_error == false' "$RUNNER_TEMP/run.jsonl" >/dev/null; then
+            echo "::error::Claude did not finish the edit (see the line above; a finished plan limit shows there)"; exit 1; fi
+          test -s out/final.mp4
+          mkdir -p "$GITHUB_WORKSPACE/done" && cp out/final.mp4 public/clip.mp4 "$GITHUB_WORKSPACE/done/"
+          cp out/report.json PLAN.md "$GITHUB_WORKSPACE/done/" 2>/dev/null || true
+          cp -r src "$GITHUB_WORKSPACE/done/src"
+      - uses: actions/upload-artifact@v4
+        with: { name: edit, path: done, retention-days: 7 }
+
+  deliver:
+    needs: edit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: python -m pip install -q -e . 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3'
+      - uses: actions/download-artifact@v4
+        with: { name: edit, path: done }
+      - env:
+          JOB: ${{ inputs.job_id }}
+          N: ${{ inputs.n }}
+        run: |
+          cat done/report.json 2>/dev/null | head -c 6000 || true; echo
+          python -m golide_engine.goclip.pro_edit check "$JOB" "$N" done
+      - env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          JOB: ${{ inputs.job_id }}
+          N: ${{ inputs.n }}
+        run: python -m golide_engine.goclip.pro_edit deliver "$JOB" "$N" done

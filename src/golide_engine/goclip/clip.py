@@ -686,6 +686,24 @@ def _paste(frame, art, cx: int, cy: int, scale: float) -> None:
     frame[y0:y1, x0:x1] = (frame[y0:y1, x0:x1] * (1 - alpha) + a[:, :, :3] * alpha).astype(frame.dtype)
 
 
+def clean_path(video: Path) -> Path:
+    return video.with_name(video.stem + "-src.mp4")
+
+
+def edit_sheet(words: list[Word], m: Moment, meta: dict[str, Any], job: dict[str, Any], origin: dict[str, Any]) -> dict[str, Any]:
+    """What the pro editor is told about a clip: its words timed from the clip's own 0, the hook and the campaign rules."""
+    try:
+        rules = json.loads(job.get("rules") or "{}")
+    except (TypeError, ValueError):
+        rules = {}
+    return {"duration": round(m.end - m.start, 3), "creator": job.get("creator") or origin.get("creator", ""),
+            "source_title": origin.get("title", ""), "source_url": job.get("source_url", ""),
+            "hook_text": meta.get("hook_text", ""), "title": meta.get("title", ""), "keywords": meta.get("keywords") or [],
+            "rules": rules,
+            "words": [{"start": round(max(0.0, w.start - m.start), 3), "end": round(min(m.end, w.end) - m.start, 3),
+                       "text": clean_word(w.text)} for w in words if m.start <= w.start < m.end]}
+
+
 def render_clip(source: Path, info: dict[str, float], moment: Moment, words: list[Word], folder: Path,
                 index: int, keywords: list[str] | None = None, emojis: list[dict] | None = None,
                 hook: str = "") -> tuple[Path, Path]:
@@ -739,6 +757,12 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OUT_W}x{OUT_H}",
          "-r", f"{fps:.3f}", "-i", "-", "-i", str(segment), "-map", "0:v", "-map", "1:a?", "-vf", sub,
          "-shortest", *encode], stdin=subprocess.PIPE)
+    # the same picture without captions, emoji or hook: what "Edit like a pro" works from (owner 2026-12-22)
+    clean = subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OUT_W}x{OUT_H}",
+         "-r", f"{fps:.3f}", "-i", "-", "-i", str(segment), "-map", "0:v", "-map", "1:a?", "-shortest",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+         "-movflags", "+faststart", "-map_metadata", "-1", str(clean_path(out))], stdin=subprocess.PIPE)
     cap = cv2.VideoCapture(str(segment))
     n = 0
     while True:
@@ -767,6 +791,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
                 px = (OUT_W - pw) // 2
                 canvas[SPEAKER_TOP:SPEAKER_TOP + SPEAKER_H, px:px + pw] = cv2.resize(
                     frame[sy:sy + sh, sx:sx + sw], (pw, SPEAKER_H), interpolation=cv2.INTER_CUBIC)
+        clean.stdin.write(canvas.tobytes())
         for a, b, art in cues:  # the emoji pops in just above the captions
             if a <= t < b:
                 age = t - a
@@ -778,6 +803,9 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
         n += 1
     cap.release()
     proc.stdin.close()
+    clean.stdin.close()
+    if clean.wait() != 0:
+        raise RuntimeError(f"clip {index} (clean copy) failed to encode")
     if proc.wait() != 0:
         raise RuntimeError(f"clip {index} failed to encode")
     thumb = folder / f"goclip-{index:02d}.jpg"
@@ -894,10 +922,15 @@ def run(job_id: str, work: Path) -> None:
                                                             "creator": origin.get("creator", "")})
             video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"),
                                        meta.get("hook_text", "") if hook_text_on() else "")
-            size = video.stat().st_size + thumb.stat().st_size
+            clean = clean_path(video)
+            sheet = clips_dir / f"goclip-{i:02d}-edit.json"
+            sheet.write_text(json.dumps(edit_sheet(words, m, meta, job, origin), ensure_ascii=False), encoding="utf-8")
+            size = video.stat().st_size + thumb.stat().st_size + clean.stat().st_size
             key = f"temp/goclip/{job_id}/goclip-{i:02d}.mp4"
             tkey = f"temp/goclip/{job_id}/goclip-{i:02d}.jpg"
-            for path, k, kind in ((video, key, "video/mp4"), (thumb, tkey, "image/jpeg")):
+            for path, k, kind in ((video, key, "video/mp4"), (thumb, tkey, "image/jpeg"),
+                                  (clean, f"temp/goclip/{job_id}/{clean.name}", "video/mp4"),
+                                  (sheet, f"temp/goclip/{job_id}/{sheet.name}", "application/json")):
                 subprocess.run(["curl", "-sSf", "--retry", "3", "-X", "PUT", "-H", f"Content-Type: {kind}",
                                 "--data-binary", f"@{path}", store._presign("PUT", k, 900)], check=True)
             call("POST", "/api/engine/goclip/clips", {"job_id": job_id, "clips": [{
@@ -906,6 +939,7 @@ def run(job_id: str, work: Path) -> None:
                 "meta": meta, "transcript": clip_text, "bytes": size, "video_key": key, "thumb_key": tkey}]})
             made += 1
             video.unlink(missing_ok=True)
+            clean.unlink(missing_ok=True)
             say("cutting", f"{i} of {len(chosen)} clips ready")
         # an uploaded long video is not kept once its clips are cut (a YouTube link never reaches storage)
         if job.get("upload_key"):
