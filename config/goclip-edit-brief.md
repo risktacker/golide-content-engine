@@ -21,7 +21,9 @@ The edit
 1. Watch first: pull stills from the clip every 2 seconds and read them with the words. Write the plan to `PLAN.md`: for
    each sentence, what the viewer sees and why.
 2. The speaker's face is not on screen the whole time. Change the picture every 2 to 4 seconds: a punch-in on a stressed
-   word, a cutaway to the thing being named, a motion graphic for a number, a list or a comparison.
+   word, a cutaway to the thing being named, a motion graphic for a number, a list or a comparison. But he carries the clip:
+   wherever `clip.mp4` shows his face, it comes back at least every 6 seconds. Where the clip itself shows other footage, no
+   two pictures in a row share a layout, and at least one of them is large real footage or a real photo.
 3. Show what is said. A named product, app or company gets its real page, real photo or real logo, found on its official
    site first. A photo is a framed card with its source named small on it, never a full-screen background. Never a
    made-up look-alike, never a fake quote.
@@ -29,6 +31,9 @@ The edit
 5. Captions for every word, timed from `clip.json`: big, bold, 1 to 3 words at a time, the spoken word highlighted.
    They stay readable over every shot.
 6. The hook text is on screen for the first 3 seconds, then fades out in 0.4 s. It never covers the face.
+   Graphics are BIG: the picture fills the space from 230 px down to just above the captions and the full safe width, at
+   least two thirds of that height. A small card floating at the top over an empty half is wrong: make it larger, or put
+   what it belongs to under it. Every shape is recognisable as what is said, never blank tiles standing for something.
 7. Phone-safe area: words and graphics stay 230 px from the top, 130 px from the left, 160 px from the right and above
    y=1500. Nothing overlaps: captions, hook, cards and the face each keep their own space.
 8. No gambling words or gambling graphics on screen. Follow the campaign rules in `clip.json` where they touch the video.
@@ -38,5 +43,6 @@ The edit
 Finish
 - Render `out/final.mp4`: 1080x1920, H.264, 30 fps, the clip's full length, with its sound.
 - Check your own render: pull a still every 2 seconds, look at every one, and fix anything cropped, empty, overlapping,
-  unreadable or off its words. Render again until it is clean.
+  unreadable, small in an empty frame, or off its words, and any stretch over 6 seconds that hides a face the clip has.
+  Render again until it is clean.
 - Write `out/report.json`: {"shots": [{"at": seconds, "what": "...", "from": "repo or source URL"}], "problems": []}.
