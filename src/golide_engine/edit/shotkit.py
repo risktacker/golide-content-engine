@@ -352,7 +352,11 @@ def direct(edit: dict[str, Any], lines: list[Any], title: str,
                               "already": [{"scene": p["scene"], "shot": p["shot"]} for p in picks]}, ensure_ascii=False)
         got = (ask(PICK_TEXT, content, _pick_schema(), min(32000, 3000 + 120 * len(todo)),
                    f"shotkit-pick-{round_}") or {}).get("picks") or []
-        picks = check_picks(picks + [g for g in got if g.get("scene") in {t["scene"] for t in todo}], scenes, shots)
+        before = picks + [g for g in got if g.get("scene") in {t["scene"] for t in todo}]
+        picks = check_picks(before, scenes, shots)
+        print(json.dumps({"status": "shotkit_picks", "round": round_, "asked": len(todo), "answered": len(got),
+                          "kept": len(picks), "unknown_shots": sorted({str(g.get("shot")) for g in got
+                                                                         if g.get("shot") not in shots})[:8]}))
         done = {p["scene"] for p in picks}
         todo = [c for c in scenes if c["scene"] not in done]
         if not todo:
@@ -460,7 +464,7 @@ def apply_to_edit(edit: dict[str, Any], folder: Path, plan: list[dict[str, Any]]
     video the shots fill the frame and Goli beside them steps out; a Goli scene before a shot shows that shot on his TV
     and the shot comes in by diving into it."""
     if not plan:
-        return 0
+        raise RuntimeError("the shot director gave no repo shots: the video is not made without them")
     from .shotcraft import SCHEMES, pick_look
     look = edit.setdefault("look_scheme", pick_look(edit))
     shots = {s["id"]: s for s in catalog()}
@@ -503,6 +507,13 @@ def apply_to_edit(edit: dict[str, Any], folder: Path, plan: list[dict[str, Any]]
         sc["in"] = "push"
         sc["data"] = {"video": str(clip), "size": [1920, 1080], "events": [], "frame": SCHEMES.get(look),
                       "shotcraft": p["shot"], "full": long and not beside, "big": beside}
+    # owner 2026-12-22: "There is no fall back, there is only one way: repos. If it fails, it fails." A scene that should
+    # be a repo shot and is not stops the video; Goli never fills in for a missing shot.
+    wanted = {p["scene"] for p in plan}
+    missing = sorted(wanted - set(done))
+    if not plan or missing:
+        raise RuntimeError(f"repo shots missing for {len(missing) if plan else 'all'} scenes"
+                           f"{(' ' + str(missing[:12])) if missing else ''}: the video is not made without them")
     goli_minimal(edit, done)
     return len(done)
 

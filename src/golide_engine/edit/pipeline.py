@@ -496,10 +496,8 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
                                          ask=ask, title=str(spec.get("title", "")))
             editor.save(edit, folder / "edit-list.json")
             print(json.dumps({"status": "shotkit", "shots": made, "goli_share": round(shotkit.goli_share(edit), 3)}))
-        try:
-            production.runner.run(production_id, "shotkit-v2", shotkit_stage, attempts=1)
-        except Exception as error:  # noqa: BLE001 - the scenes keep their blocks
-            print(f"::warning title=ShotCraft shots::{str(error)[:300]}")
+        # owner 2026-12-22: no fallback to Goli; when the repo shots fail, the video fails (it is not published)
+        production.runner.run(production_id, "shotkit-v2", shotkit_stage, attempts=1)
 
     # owner 2026-12-15 ("finish everything"): numbers with Manim, named things with Blender (MCP for Blender, Poly
     # Haven), in Lemo Opuscar's dark-keynote look (edit/repo_scenes.py); a scene that cannot be made keeps its block

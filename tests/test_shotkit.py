@@ -97,3 +97,9 @@ def test_long_shots_big_with_goli_standing_beside():
     side = [s for s in e["scenes"] if s["type"] == "host" and s["data"].get("place") == "side"]
     assert len(side) == 1 and side[0]["start"] == 9.5 and side[0]["duration"] == 6.0     # one Goli for the run
     assert [c["value"] for c in side[0]["data"]["cues"]] == ["A", "B"]
+
+
+def test_no_goli_fallback_missing_shots_stop_the_video(tmp_path):
+    import pytest
+    with pytest.raises(RuntimeError):
+        shotkit.apply_to_edit(_edit(), tmp_path, [])
