@@ -134,6 +134,23 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
 - Don't poll or babysit long runs; it burns the owner's usage.
 - Never start with limits. Build the general capability the owner asks for, not a fixed short list.
 
+## Written scenes (owner 2026-12-22, "never thought it could get this good"): how every long video and Short is drawn now
+This wins over every older picture rule in this file (word-swapped shots, Goli's share, metaphors, stand-ins).
+- `edit/scene_writer.py` (switch: `edit-engine.json` written_scenes). The storyboard stays; its beats merge into whole
+  sentences (`shotkit.merge_beats`, 4-13 s, a shot never ends before its motion), and Claude Code WRITES each one as a
+  Remotion scene from the repos' own recipes (`scene-edit.yml`, brief `config/scene-edit-brief.md`, example
+  `remotion/trials/full-duplex`). The repos are never edited and no demo is played with its words swapped.
+- It draws what is said: a horse is drawn when he says horse. Kept as they are: real pages, photos, typed commands,
+  chapter cards, 2 premium 3D, the closing offer.
+- Goli: his studio at the opening and the close, else standing whole at the right of the scene (Short: under the captions).
+  No fallback: a missing scene stops the video; the doctor never swaps a page for Goli.
+- One light stage: scenes, real pages (framed card, address bar names the source) and chapter cards (`compose.LIGHT_BLOCKS`).
+- Every scene passes `tools/check_scenes.py`: there, whole, never empty or frozen, words inside the box, no figure nobody said.
+- Who pays: his Claude plan; the API only when the WEEKLY usage is finished; at the 5-hour limit the writer waits for the reset
+  (`tools/claude_edit.sh`, GoClip's editor too). The machine that runs Claude holds no other key.
+- Finished scenes are kept in storage: a re-run writes only what is missing. Trials: `written-trial.yml` (never published).
+- `config/keep-media.json`: jobs the 48 h cleanup never deletes.
+
 ## Explainer videos with the repos (owner 2026-12-15)
 - Videos are made the way Cash Kali's "I Gave Claude 7 GitHub Repos" is: Claude writes each video as code in Remotion
   (`remotion/`), taking from the repos what each line needs; AI voice; no block library to build or store.
