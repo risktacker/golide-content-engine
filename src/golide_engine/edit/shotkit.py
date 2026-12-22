@@ -258,7 +258,7 @@ def protected(edit: dict[str, Any]) -> set[int]:
     first Goli beat after each chapter card, the close (the last Goli beats and the follow ask); Short: only the close."""
     scenes = edit["scenes"]
     keep: set[int] = set()
-    goli = [i for i, s in enumerate(scenes) if s.get("type") == "host"]
+    goli = [i for i, s in enumerate(scenes) if s.get("type") == "host" and not (s.get("data") or {}).get("takes_shot")]
     end = max((float(s["start"]) + float(s["duration"]) for s in scenes), default=0.0)
     close_from = end - (6.0 if edit.get("format") == "short" else 10.0)
     keep |= {i for i in goli if float(scenes[i]["start"]) >= close_from}
@@ -281,7 +281,8 @@ def protected(edit: dict[str, Any]) -> set[int]:
 
 def premium_kept(edit: dict[str, Any]) -> set[int]:
     """The 3D showcases that stay: the longest ones, at most 2 on a long video and 1 on a Short."""
-    three = [i for i, s in enumerate(edit["scenes"]) if s.get("type") in PREMIUM]
+    three = [i for i, s in enumerate(edit["scenes"]) if s.get("type") in PREMIUM
+             and not (s.get("data") or {}).get("takes_shot")]
     n = PREMIUM_MAX["short" if edit.get("format") == "short" else "long"]
     return set(sorted(three, key=lambda i: -float(edit["scenes"][i]["duration"]))[:n])
 
@@ -306,6 +307,52 @@ def candidates(edit: dict[str, Any], lines: list[Any]) -> list[dict[str, Any]]:
     print(json.dumps({"status": "shotkit_candidates", "scenes": len(edit["scenes"]), "candidates": len(out),
                       "skipped": why}))
     return out
+
+
+MERGE_HOLD = 4.0             # a shot that has held this long may end at the next full stop
+MERGE_LONGEST = 10.0         # ... and never holds longer than this (seconds)
+MERGE_SENTENCES = 3
+
+
+def merge_beats(edit: dict[str, Any], lines: list[Any]) -> int:
+    """Owner 2026-12-17 ("cutting the repo transitions and motion graphics before they are done"): one shot covers 1 to
+    3 whole sentences. Neighbouring beats that would each take a shot become one beat; it ends at a full stop once it
+    has held MERGE_HOLD seconds. Proof blocks, chapter cards, 3D and Goli's own moments are never merged into."""
+    rows = {c["scene"] for c in candidates(edit, lines)}
+    stops = [float(line.end) for line in lines if str(line.text).rstrip(" \"')").endswith((".", "!", "?"))]
+    scenes, out = edit["scenes"], []
+    order = sorted(range(len(scenes)), key=lambda i: float(scenes[i]["start"]))
+    end = lambda s: float(s["start"]) + float(s["duration"])
+    count = lambda a, b: sum(1 for t in stops if a + 0.15 < t <= b + 0.15)
+    open_, merged = None, 0
+    for i in order:
+        s = scenes[i]
+        if i not in rows:
+            if s.get("type") != "host" or (s.get("data") or {}).get("place") not in ("corner", "side"):
+                open_ = None                    # a real page, a number or Goli's moment: the next shot starts after it
+            out.append(s)
+            continue
+        if open_ is not None:
+            a, b = float(open_["start"]), end(open_)
+            full_stop = any(abs(t - b) <= 0.35 for t in stops)
+            joins = abs(float(s["start"]) - b) <= 0.1 and end(s) - a <= MERGE_LONGEST \
+                and not (full_stop and (b - a >= MERGE_HOLD or count(a, b) >= MERGE_SENTENCES))
+            if joins:
+                shift = float(s["start"]) - a
+                data = open_.setdefault("data", {})
+                data["cues"] = list(data.get("cues") or []) + [
+                    {**c, "start": round(float(c["start"]) + shift, 3)} for c in (s.get("data") or {}).get("cues") or []]
+                open_["duration"] = round(end(s) - a, 3)
+                data["takes_shot"] = True       # merged for a shot: never counted as a 3D showcase or a Goli moment
+                merged += 1
+                continue
+        out.append(s)
+        open_ = s
+    edit["scenes"] = out
+    left = [s for s in out if any(s is scenes[i] for i in rows)]
+    print(json.dumps({"status": "shotkit_merged", "before": len(rows), "after": len(left),
+                      "seconds": [round(float(s["duration"]), 1) for s in left]}))
+    return merged
 
 
 def check_picks(picks: list[dict[str, Any]], scenes: list[dict[str, Any]], shots: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:

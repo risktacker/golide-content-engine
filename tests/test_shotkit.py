@@ -114,3 +114,35 @@ def test_claude_lists_sent_as_text_are_restored():
 def test_shots_that_print_their_own_figures_are_not_offered():
     ids = {s["id"] for s in shotkit.catalog()}
     assert not ids & shotkit.OWN_FIGURES
+
+
+class _Line:
+    def __init__(self, text, start, end):
+        self.text, self.start, self.end, self.words = text, start, end, []
+
+
+def _merge_case():
+    host = lambda s, d, at: {"type": "host", "start": s, "duration": d,
+                             "data": {"place": "studio", "cues": [{"start": at, "value": "A"}]}}
+    lines = [_Line("The opening.", 0, 3), _Line("It is more like a phone call because", 3, 5),
+             _Line("it can listen and talk.", 5, 7.5), _Line("It also sees.", 7.5, 9.5), _Line("Here is the page.", 9.5, 12.5),
+             _Line("Now you try it.", 12.5, 14.5), _Line("The close.", 40, 44)]
+    e = {"format": "long", "scenes": [host(0, 3, 0), host(3, 2, .5), host(5, 2.5, .5), host(7.5, 2, .5),
+                                      {"type": "browser_shot", "start": 9.5, "duration": 3, "data": {}}, host(12.5, 2, .5),
+                                      host(40, 4, 0)]}
+    return e, lines
+
+
+def test_one_shot_covers_whole_sentences_and_ends_at_a_full_stop():
+    e, lines = _merge_case()
+    assert shotkit.merge_beats(e, lines) == 1
+    spans = [(s["start"], s["duration"]) for s in e["scenes"]]
+    # the broken sentence is one beat (4.5 s, ends at its full stop); the page and Goli's opening and close are untouched
+    assert spans == [(0, 3), (3, 4.5), (7.5, 2), (9.5, 3), (12.5, 2), (40, 4)]
+    assert [c["start"] for c in e["scenes"][1]["data"]["cues"]] == [.5, 2.5]          # his mouth stays on the voice
+
+
+def test_a_merged_3d_beat_is_not_a_showcase():
+    e = {"format": "long", "scenes": [{"type": "object3d", "start": 0, "duration": 9, "data": {"takes_shot": True}},
+                                      {"type": "object3d", "start": 9, "duration": 3, "data": {}}]}
+    assert shotkit.premium_kept(e) == {1}
