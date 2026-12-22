@@ -28,7 +28,7 @@ def main(pid: str, seconds: float, out: Path) -> None:
         raise SystemExit("the saved storyboard already holds written scenes")
     # a video finished the old way holds word-swapped shots: those beats are written too
     for s in edit["scenes"]:
-        if s["type"] == "recipe_clip" and (s.get("data") or {}).get("shotcraft") not in (None, "crash-zoom-punch"):
+        if s["type"] == "recipe_clip" and (s.get("data") or {}).get("shotcraft") not in (None, "crash-zoom-punch") and not s.get("_recap"):
             s["type"], s["data"] = "steps", {}
     folder = out / "edit"
     folder.mkdir(parents=True, exist_ok=True)
