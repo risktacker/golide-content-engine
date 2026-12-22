@@ -5,6 +5,11 @@ on:
     branches: ["main"]
     paths:
       - ".github/delete-obsolete-video-kick"
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "YouTube video id to delete"
+        required: true
 
 permissions:
   contents: read
@@ -22,11 +27,13 @@ jobs:
       - name: Delete and verify exact obsolete ID
         env:
           YOUTUBE_OAUTH_TOKEN_B64: ${{ secrets.YOUTUBE_OAUTH_TOKEN_B64 }}
+          VID: ${{ inputs.video_id || 'P7on5HfmI4Q' }}
         run: |
           python - <<'PY'
+          import os
           from golide_engine.operations.retry import with_retry
           from golide_engine.youtube.auth import assert_channel, credentials, services
-          video_id = "P7on5HfmI4Q"
+          video_id = os.environ["VID"]
           youtube, _ = services(credentials())
           assert_channel(youtube, "UCqaXVBSBz7iQsRHOupKt-3w")
           found = with_retry(
