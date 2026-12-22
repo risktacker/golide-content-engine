@@ -1,0 +1,19 @@
+{
+  "production_id": "golide-long-2026-12-22",
+  "previous": null,
+  "status": "awaiting_approval",
+  "media_ref": "r2://temp/2026/12/22/72b8c3c6cba54d8b87e4e5e8f5a2e1a1-golide-long-2026-12-22-rebuild.mp4",
+  "built_at": "2026-12-22T21:35:06.779287+00:00",
+  "preview_expires_at": "2026-12-24T21:35:06.779299+00:00",
+  "redone_stages": [
+    "shotcraft-pages-v1",
+    "shotkit-v2",
+    "written-scenes-v1",
+    "repo-scenes-v1",
+    "render-edit-v1",
+    "doctor-v1",
+    "mix-edit-v3",
+    "qa",
+    "release"
+  ]
+}
