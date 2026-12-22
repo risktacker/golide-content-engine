@@ -114,9 +114,9 @@ test("A Studio account removed from GoClip stays connected in Studio and can be 
   assert.equal(DB.raw.prepare("SELECT 1 FROM goclip_hidden WHERE platform='youtube'").get(), undefined);
 });
 
-test("Post text: SEO title without hashtags, few hashtags with #shorts, clean tags, keywords from the clip only", async () => {
+test("Post text: short searchable title with its own hashtags (2-3), few hashtags with #shorts, clean tags, keywords from the clip only", async () => {
   const r = await call(handleGoclipMachine, "POST", "/api/engine/goclip/meta", { transcript: "most traders lose money every day", source_title: "TJR" });
-  assert.equal(r.body.title, "Why Traders Lose Money");
+  assert.equal(r.body.title, "Why Traders Lose Money #fyp");
   assert.deepEqual(r.body.hashtags, ["#trading", "#ForexTips", "#shorts"]);
   assert.deepEqual(r.body.tags, ["trading psychology", "forextips"]);
   assert.deepEqual(r.body.keywords, ["money"]);
@@ -224,7 +224,7 @@ test("Campaign link: rules read from the page (no invented hashtag); titles carr
   assert.match(aiSeen.at(-1), /ten thousand dollars from expedia/, "the rewrite reads the clip's own words");
   const clip = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body.clips.find((c) => c.job_id === job.body.id);
   const m = JSON.parse(clip.meta);
-  assert.match(m.title, /^Expedia: .* #IShowSpeed$/);
+  assert.match(m.title, /^Expedia: .* #IShowSpeed( #\w+){0,2}$/);
   assert.ok(m.title.length <= 100);
   assert.match(m.description.split("\n")[0], /Expedia x IShowSpeed/);
   assert.match(m.description, /Credit: IShowSpeed \| https:\/\/www\.youtube\.com\/live\/Kyv61l2vF6M/);
@@ -279,4 +279,11 @@ test("post text never carries gambling or get-rich words (2026-12-12 TikTok ban)
   const all = [r.title, r.description, r.hook_text, ...r.hashtags, ...r.tags].join(" ");
   assert.doesNotMatch(all, /gambl|casino|blackjack|poker|betting|guaranteed|easymoney/i);
   assert.deepEqual(r.hashtags, ["#TJR"]);
+});
+
+
+test("Titles: no '<Name> on ...' template, short words, at most 3 hashtags", async () => {
+  const { shapeTitle } = await import("../../worker/goclip.js");
+  assert.equal(shapeTitle("Marques Brownlee on the iPhone 17 Pro camera #iphone17 #tech", "Marques Brownlee"), "The iPhone 17 Pro camera #iphone17 #tech");
+  assert.equal(shapeTitle("Is the Pixel 10 worth it? #pixel10 #tech #android #google"), "Is the Pixel 10 worth it? #pixel10 #tech #android");
 });

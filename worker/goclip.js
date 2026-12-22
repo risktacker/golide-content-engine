@@ -471,7 +471,13 @@ export function credited(meta, job) {
   const missing = rules.must.filter((w) => !has(w));
   if (missing.length) title = `${missing.join(" x ")}: ${title}`;
   const tag = rules.hashtags[0];
-  if (tag && !has(tag)) title = `${title.slice(0, 99 - tag.length).trim()} ${tag}`;
+  if (tag && !has(tag)) {
+    // the campaign's hashtag joins the title's own; the title keeps 3 at most (owner 2026-12-22: 2 or 3 hashtags)
+    const own = title.match(/#[\p{L}\p{N}_]+/gu) || [];
+    const kept = own.filter((h) => h.toLowerCase() !== tag.toLowerCase()).slice(0, 2);
+    const words = title.replace(/#[\p{L}\p{N}_]+/gu, "").replace(/\s+/g, " ").trim();
+    title = [words.slice(0, 99 - tag.length - kept.join(" ").length - 2).trim(), tag, ...kept].join(" ");
+  }
   out.title = title.slice(0, 100);
   // the credit line: the campaign's @ tags when it asks for them, else the creator's name; then the original link
   const who = rules.mentions.length ? rules.mentions.join(" ") : name;
@@ -543,8 +549,12 @@ function postText(clip) {
 
 const META_PROMPT = `You write the post text for one short vertical clip (YouTube Shorts, TikTok, Instagram Reels) cut from
 a longer video. Make it SEO-first and viral: words people actually type into search about this exact moment.
-- title: 40-70 characters, built around the main searchable keyword of the clip (name the creator when it is known
-  and fits, e.g. "<Creator> on ..." or "... | <Creator>"), a curiosity or payoff angle, no hashtags, no clickbait that the clip does not deliver, no emoji
+- title: the words a person actually types into YouTube or TikTok search to find THIS moment (the product, the
+  question, the claim), short: at most 50 characters, then 2-3 of the highest-search hashtags for it (e.g.
+  "Is the iPhone 17 Pro worth it? #iphone17 #tech"). Never the pattern "<Name> on <topic>" and never a template:
+  every clip of a video gets a different shape (a question, a claim, a "why", a "how", a comparison, a number), and
+  its opening words must differ from the titles already used for this video. The creator's name only when people
+  search for it with this topic. No clickbait the clip does not deliver, no emoji
 - description: 1-2 short lines saying what the viewer gets, with the main keyword in the first line
 - hashtags: 3-5, the most searched ones for this topic first, include #shorts
 - tags: 5-8 search phrases (2-4 words each) a viewer would type
@@ -561,12 +571,22 @@ wager): TikTok removes those clips. Say challenge, win, money, risk instead.
 Never misquote or put the speaker in a bad light. Return JSON only:
 {"title":"","description":"","hashtags":["#a"],"tags":["a b"],"keywords":["a"],"emojis":[{"word":"a","emoji":"🔥"}],"hook_text":""}`;
 
-async function writeMeta(env, job, transcript, sourceTitle = "", creatorHint = "") {
+async function writeMeta(env, job, transcript, sourceTitle = "", creatorHint = "", skipClip = "") {
   const rules = jobRules(job);
   const note = campaignNote(rules, job);
+  // owner 2026-12-22: every title was "Marques Brownlee on ..." (spam to the platforms). The titles already given to
+  // this video's other clips go to the writer, so each new one takes another shape and opening.
+  let used = [];
+  if (job?.id) {
+    const rows = (await env.DB.prepare("SELECT id, title, meta FROM goclip_clips WHERE job_id=? ORDER BY n").bind(job.id).all()).results || [];
+    used = rows.filter((r) => r.id !== skipClip).map((r) => text(clipMeta(r).title || r.title)).filter(Boolean).slice(0, 30);
+  }
   const user = `Source video: ${sourceTitle || job?.title || "unknown"}\nCreator: ${rules.creator || text(job?.creator) || creatorHint || "unknown"}` +
-    `${note ? `\n\n${note}` : ""}\n\nClip transcript:\n${text(transcript).slice(0, 6000)}`;
+    `${note ? `\n\n${note}` : ""}` +
+    `${used.length ? `\n\nTitles already used for this video (take another shape and opening):\n- ${used.join("\n- ")}` : ""}` +
+    `\n\nClip transcript:\n${text(transcript).slice(0, 6000)}`;
   const meta = cleanMeta(await aiJson(env, META_PROMPT, user, 700, META_SCHEMA), transcript);
+  meta.title = shapeTitle(meta.title, rules.creator || text(job?.creator));
   meta.hook_raw = meta.hook_text;
   meta.hook_text = safeHook(meta.hook_text, transcript, [rules.creator, text(job?.creator), ...rules.must, rules.campaign]);
   // cleaned at write too: the hook is burned into the video, so a word that slips here can't be fixed later
@@ -622,6 +642,22 @@ export function safeHook(hook, transcript, known = []) {
   return hs.slice(0, 80);
 }
 
+// The title the writer gave, held to the owner's shape: no "<Name> on ..." opening, short words, 2-3 hashtags at the end
+export function shapeTitle(title, creator = "") {
+  let t = text(title).replace(/\s+/g, " ").trim();
+  const tags = [...new Set((t.match(/#[\p{L}\p{N}_]+/gu) || []).map((h) => h))];
+  let words = t.replace(/#[\p{L}\p{N}_]+/gu, "").replace(/\s+/g, " ").trim().replace(/[|:–-]\s*$/, "").trim();
+  const name = text(creator).trim();
+  if (name) {
+    const on = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+(on|talks|says|explains|reacts to)\\s+`, "i");
+    if (on.test(words)) words = words.replace(on, "");
+  }
+  words = words.replace(/^\S+\s+\S+\s+on\s+(?=\S)/i, (m) => (/^[A-Z][a-z]+ [A-Z][a-z]+ on /.test(m) ? "" : m));
+  if (words) words = words[0].toUpperCase() + words.slice(1);
+  if (words.length > 60) words = words.slice(0, 60).replace(/\s+\S*$/, "");
+  return [words, ...tags.slice(0, 3)].filter(Boolean).join(" ").slice(0, 100);
+}
+
 function cleanMeta(raw, transcript) {
   const words = new Set(text(transcript).toLowerCase().match(/[\w']+/g) || []);
   const hashtags = [];
@@ -636,7 +672,7 @@ function cleanMeta(raw, transcript) {
     if (v.length > 1 && !tags.some((x) => x.toLowerCase() === v.toLowerCase())) tags.push(v);
   }
   return {
-    title:text(raw.title).replace(/#\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 100),
+    title:text(raw.title).replace(/\s+/g, " ").trim().slice(0, 100),   // its 2-3 hashtags stay (owner 2026-12-22)
     description:text(raw.description).replace(/#\S+/g, "").trim().slice(0, 400),
     hashtags:hashtags.slice(0, 5),
     tags:tags.slice(0, 8),
