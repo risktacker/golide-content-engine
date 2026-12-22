@@ -61,3 +61,19 @@ def test_each_run_holds_only_its_own_key():
     plan = next(s for s in steps if s.startswith("Claude edits the clip on the plan"))
     api = next(s for s in steps if s.startswith("Weekly usage finished"))
     assert "secrets.ANTHROPIC_API_KEY" not in plan and "secrets.CLAUDE_CODE_OAUTH_TOKEN" not in api
+
+
+def test_the_five_hour_limit_waits_for_the_reset_and_carries_on(tmp_path):
+    import time
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    info = {"status": "rejected", "rateLimitType": "five_hour", "resetsAt": int(time.time()) - 200}
+    (tmp_path / "1").write_text(json.dumps({"type": "rate_limit_event", "rate_limit_info": info}) + "\n"
+                                + json.dumps({"type": "result", "is_error": True, "result": "limit"}) + "\n")
+    (tmp_path / "2").write_text(json.dumps(GOOD) + "\n")
+    (bin_ / "claude").write_text(f"#!/bin/sh\nif [ -e {tmp_path}/seen ]; then cat {tmp_path}/2; else touch {tmp_path}/seen; cat {tmp_path}/1; exit 1; fi\n")
+    (bin_ / "claude").chmod(0o755)
+    out = tmp_path / "out"
+    done = subprocess.run(["bash", str(ROOT / "tools/claude_edit.sh"), "sonnet", "plan", str(tmp_path / "log")], text=True,
+                          capture_output=True, env={**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "GITHUB_OUTPUT": str(out)})
+    assert done.returncode == 0 and "on your plan" in out.read_text()

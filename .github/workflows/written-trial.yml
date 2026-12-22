@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       production_id: { description: "The saved video", required: true }
-      seconds: { description: "Up to about this second", default: "62" }
+      seconds: { description: "Up to about this second (0 = the whole video)", default: "62" }
 
 permissions:
   contents: write

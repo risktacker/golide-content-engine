@@ -1,5 +1,5 @@
 """TRIAL: the first minute of a saved video with its pictures written from the repos (owner 2026-12-22). Uses the saved
-voice, storyboard and mouth; nothing is published and the saved video is not changed. usage: written_trial.py <id> <seconds> <out folder>"""
+voice, storyboard and mouth; nothing is published and the saved video is not changed. usage: written_trial.py <id> <seconds, 0 = the whole video> <out folder>"""
 from __future__ import annotations
 
 import json
@@ -26,10 +26,14 @@ def main(pid: str, seconds: float, out: Path) -> None:
     edit = read("edit/edit-list.json")
     if any((s.get("data") or {}).get("written") for s in edit["scenes"]):
         raise SystemExit("the saved storyboard already holds written scenes")
+    # a video finished the old way holds word-swapped shots: those beats are written too
+    for s in edit["scenes"]:
+        if s["type"] == "recipe_clip" and (s.get("data") or {}).get("shotcraft") not in (None, "crash-zoom-punch"):
+            s["type"], s["data"] = "steps", {}
     folder = out / "edit"
     folder.mkdir(parents=True, exist_ok=True)
     title = str(edit.get("title") or pid)
-    made = scene_writer.make(edit, align_lines(read("scene-plan.json"), words, length), words, voice, folder, title, pid, cues, until=seconds)
+    made = scene_writer.make(edit, align_lines(read("scene-plan.json"), words, length), words, voice, folder, title, pid, cues, until=seconds or None)
     end = float(edit["duration"])
     cut = folder / "voice.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(voice), "-t", f"{end:.3f}", str(cut)], check=True)

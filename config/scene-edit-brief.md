@@ -33,7 +33,8 @@ Every scene
    claim that is not said in the scene or given in its `storyboard`. Digits for numbers. A named product or company gets its real
    logo or real page, from its official site; never a made-up look-alike, never an invented quote.
 4. Keeps everything that must be seen inside `content_box` [x0, y0, x1, y1]. The mascot (added later, never drawn by you) stands
-   to the side of it and the captions run under it: there only the empty stage may show. The stage itself fills the whole frame.
+   to the side of it (in a 9:16 Short: below it) and the captions run under it: there only the empty stage may show.
+   A Short's box is nearly square: stack things, one big picture at a time, words 80 px or more, never a wide row made small. The stage itself fills the whole frame.
 5. Uses the video's look (`look`): `sky` and `skywhite` are the light porcelain stage of the example with the accent #0ea5e9 or
    the example's blue; `paper` is the repo's `paper` look. Same stage and same type in all your scenes, a different movement and
    layout in each. A label never sits on the thing it names. Fonts: Inter.
