@@ -358,6 +358,7 @@ def direct(edit: dict[str, Any], lines: list[Any], title: str,
                               "already": [{"scene": p["scene"], "shot": p["shot"]} for p in picks]}, ensure_ascii=False)
         got = (ask(PICK_TEXT, content, _pick_schema(), min(32000, 3000 + 120 * len(todo)),
                    f"shotkit-pick-{round_}") or {}).get("picks") or []
+        got = [g for g in got if isinstance(g, dict)]
         before = picks + [g for g in got if g.get("scene") in {t["scene"] for t in todo}]
         picks = check_picks(before, scenes, shots)
         print(json.dumps({"status": "shotkit_picks", "round": round_, "asked": len(todo), "answered": len(got),

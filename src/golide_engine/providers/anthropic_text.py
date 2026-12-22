@@ -48,6 +48,24 @@ def _usage(resp: dict) -> tuple[int, int, int]:
     return int(u.get("input_tokens", 0)), int(u.get("cache_read_input_tokens", 0) or 0), int(u.get("output_tokens", 0))
 
 
+def fit_schema(value, schema):
+    """Claude sometimes sends a list or object inside its tool answer as JSON text ("picks": "[{...}]"); the shape the
+    schema asks for is restored (2026-12-22: the shot director's picks came back as text and the video lost its shots)."""
+    if not isinstance(schema, dict):
+        return value
+    kind = schema.get("type")
+    if isinstance(value, str) and kind in ("array", "object"):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            return value
+    if isinstance(value, dict) and isinstance(schema.get("properties"), dict):
+        return {k: fit_schema(v, schema["properties"].get(k, {})) for k, v in value.items()}
+    if isinstance(value, list) and isinstance(schema.get("items"), dict):
+        return [fit_schema(v, schema["items"]) for v in value]
+    return value
+
+
 class AnthropicTextProvider:
     def __init__(self, model: str = DEFAULT_MODEL):
         self.model = model or DEFAULT_MODEL
@@ -101,7 +119,7 @@ class AnthropicTextProvider:
                 total[k] += v
             for b in resp.get("content", []):
                 if b.get("type") == "tool_use" and b.get("name") == "golide_output":
-                    return ProviderOutput(b.get("input"), last_id, *total, {"provider": "anthropic", "model": self.model})
+                    return ProviderOutput(fit_schema(b.get("input"), schema), last_id, *total, {"provider": "anthropic", "model": self.model})
             if resp.get("stop_reason") == "max_tokens":
                 mx = min(MAX_TOKENS_CAP, mx * 2)
             # keep what it found (search results stay in the conversation) and ask for the answer itself

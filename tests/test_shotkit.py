@@ -103,3 +103,9 @@ def test_no_goli_fallback_missing_shots_stop_the_video(tmp_path):
     import pytest
     with pytest.raises(RuntimeError):
         shotkit.apply_to_edit(_edit(), tmp_path, [])
+
+
+def test_claude_lists_sent_as_text_are_restored():
+    from golide_engine.providers.anthropic_text import fit_schema
+    got = fit_schema({"picks": '[{"scene": 3, "shot": "a", "next": ["b"], "why": "x"}]'}, shotkit._pick_schema())
+    assert got["picks"][0]["shot"] == "a"
