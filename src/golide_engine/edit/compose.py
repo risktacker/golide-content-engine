@@ -386,7 +386,8 @@ class Composer:
         n = self.n_shot
         self.n_shot += 1
         entry, camera, mark, pointer = n % 5, (n * 2 + 1) % 4, (n * 3 + 2) % 4, (n + 1) % 3
-        edge = data.get("edge", "glass")
+        # on the light stage a page is a clean framed card with a soft shadow (melting edges and black glow are for the dark set)
+        edge = "glass" if getattr(self, "light", False) else data.get("edge", "glass")
         spots = [dict(sp) for sp in (data.get("highlights") or [])[:2]]
         if not spots and data.get("headline"):
             # 2026-11-11 (owner): no screenshot without a zoom and a mark: the headline is the fact
@@ -469,7 +470,13 @@ class Composer:
                 "0 0 60px rgba(232,194,104,.18)" if edge == "glass" else
                 "border-radius:28px;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 58%,transparent 100%);"
                 "mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 58%,transparent 100%);box-shadow:none")
+        tag = ""
+        if getattr(self, "light", False):
+            look = "border:1.5px solid rgba(13,19,36,.12);box-shadow:0 34px 80px -20px rgba(12,26,58,.42),0 10px 26px -10px rgba(12,26,58,.22)"
+            tag = "in the bar"
         domain = re.sub(r"^https?://(www\.)?", "", str(data.get("url", ""))).split("/")[0]
+        if tag:
+            domain = ""             # its address bar already names the source; the tag under it touched the captions
         inner = (f'<div class="frame" id="{sid}-f" style="left:{fx}px;top:{fy:.0f}px;width:{fw}px;height:{fh:.0f}px;{look}">'
                  f'{chrome}<div class="page" style="top:{bar}px"><div id="{sid}-pg" style="position:absolute;left:0;top:0;'
                  f'width:{fw}px;height:{img_h:.0f}px"><img src="{img}">{marks}</div></div></div>')

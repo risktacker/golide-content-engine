@@ -41,6 +41,22 @@ DISMISS = r"""
 }
 """
 
+# 2026-12-22: a pop-up that opens later (on the scroll, after a few seconds) greyed a whole page in a Short: hidden again
+# right before each picture. Nothing is clicked here, so the page cannot move on.
+HIDE = r"""
+() => {
+  for (const el of document.querySelectorAll('body *')) {
+    const s = getComputedStyle(el);
+    if (!el.offsetHeight || s.display === 'none' || !/fixed|sticky|absolute/.test(s.position)) continue;
+    const r = el.getBoundingClientRect();
+    const covers = r.width * r.height > 0.25 * innerWidth * innerHeight;
+    const named = /cookie|consent|gdpr|subscribe|newsletter|modal|popup|pop-up|overlay|backdrop|lightbox|interstitial/i.test(el.className + ' ' + el.id);
+    const fixed = s.position !== 'absolute';
+    if ((fixed && (covers || named)) || (!fixed && named && (parseInt(s.zIndex) || 0) >= 100)) el.style.setProperty('display', 'none', 'important');
+  }
+}
+"""
+
 FIND = r"""
 (groups) => {
   // groups: one list per claim, longest phrase first. The first visible match inside the page's
@@ -426,11 +442,13 @@ def capture(research: dict[str, Any], folder: Path, script: str = "", leads: lis
                 why = broken_page(page.evaluate(HEALTH))
                 if why:                                    # never shown; the editor uses another block
                     raise RuntimeError(f"broken screen: {why}")
+                page.evaluate(HIDE)
                 top = folder / f"{i:02d}-top.png"
                 page.screenshot(path=str(top))
                 height = min(MAX_FULL_HEIGHT, page.evaluate("document.documentElement.scrollHeight"))
                 page.set_viewport_size({"width": VIEW["width"], "height": int(height)})
                 full = folder / f"{i:02d}-full.png"
+                page.evaluate(HIDE)
                 page.screenshot(path=str(full))
                 page.set_viewport_size(VIEW)
                 spots = page.evaluate(FIND, phrases(page_info["claims"]))
