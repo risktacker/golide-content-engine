@@ -248,6 +248,9 @@ async function ensureSchema(db){
   try{await db.prepare(`ALTER TABLE production_jobs ADD COLUMN archived_at TEXT`).run();}catch{}
   // 2026-11-21 (owner): the voice is counted in characters of the monthly plan, never in made-up dollars
   try{await db.prepare(`ALTER TABLE production_jobs ADD COLUMN voice_characters INTEGER NOT NULL DEFAULT 0`).run();}catch{}
+  // 2026-12-22 (owner): Claude answers since OpenAI's credit ran out; its cost and the models used are kept per job
+  try{await db.prepare(`ALTER TABLE production_jobs ADD COLUMN anthropic_cost_usd REAL NOT NULL DEFAULT 0`).run();}catch{}
+  try{await db.prepare(`ALTER TABLE production_jobs ADD COLUMN models_json TEXT NOT NULL DEFAULT '[]'`).run();}catch{}
   await ensureSocialOauthSchema(db);
   await db.prepare(`INSERT OR IGNORE INTO automation_control(id,enabled,updated_at,updated_by) VALUES(1,0,?,'deployment-default')`)
     .bind(nowIso()).run();
@@ -264,7 +267,8 @@ async function count(db,sql,...args){
 
 async function overview(env){
   const db=env.DB;
-  const videoSpend=await db.prepare(`SELECT COALESCE(SUM(openai_cost_usd),0) total FROM production_jobs WHERE substr(created_at,1,7)=substr(datetime('now'),1,7)`).first();
+  const videoSpend=await db.prepare(`SELECT COALESCE(SUM(openai_cost_usd),0) total, COALESCE(SUM(anthropic_cost_usd),0) claude FROM production_jobs WHERE substr(created_at,1,7)=substr(datetime('now'),1,7)`).first();
+  const lastModels=await db.prepare(`SELECT models_json FROM production_jobs WHERE models_json<>'[]' ORDER BY updated_at DESC LIMIT 1`).first();
   const staticMonth=await db.prepare(`SELECT COUNT(*) count FROM content_posts WHERE id LIKE ?`).bind(`golide-post-${new Date().toISOString().slice(0,7)}-%`).first();
   return {
     posts_today:await count(db,`SELECT COUNT(*) count FROM content_posts WHERE content_class='post' AND date(created_at)=date('now')`),
@@ -280,6 +284,8 @@ async function overview(env){
     waiting_voice:await count(db,`SELECT COUNT(*) count FROM production_jobs WHERE status='waiting_owner_voice'`),
     production_running:await count(db,`SELECT COUNT(*) count FROM production_jobs WHERE status IN ('claimed','running')`),
     video_openai_spend_usd:Number(videoSpend?.total||0),
+    video_claude_spend_usd:Number(videoSpend?.claude||0),
+    last_models:(()=>{try{return JSON.parse(lastModels?.models_json||"[]");}catch{return [];}})(),
     voice_month_characters:Number((await db.prepare(`SELECT COALESCE(SUM(voice_characters),0) total FROM production_jobs WHERE substr(updated_at,1,7)=substr(datetime('now'),1,7)`).first())?.total||0),
     voice_month_limit:115000,
     static_openai_estimate_usd:Number(staticMonth?.count||0)*0.049,
@@ -503,7 +509,7 @@ async function listProductionJobs(db){
     json_extract(spec_json,'$.platforms') AS platforms,
     json_extract(spec_json,'$.looks') AS looks,
     json_extract(spec_json,'$.made_with') AS made_with,
-    generate_at,scheduled_at,actual_cost_usd,openai_cost_usd,voice_characters,run_url,release_url,error,claimed_at,created_at,updated_at
+    generate_at,scheduled_at,actual_cost_usd,openai_cost_usd,anthropic_cost_usd,models_json,voice_characters,run_url,release_url,error,claimed_at,created_at,updated_at
     FROM production_jobs
     WHERE archived_at IS NULL
       -- finished videos leave the list on their own three days after release
@@ -579,13 +585,15 @@ async function updateProductionStatus(db,jobId,payload){
     title=CASE WHEN ?<>'' THEN ? ELSE title END,
     selected_topic=CASE WHEN ?<>'' THEN ? ELSE selected_topic END,
     script=CASE WHEN ?<>'' THEN ? ELSE script END,
-    actual_cost_usd=?,openai_cost_usd=?,voice_characters=MAX(voice_characters,?),
+    actual_cost_usd=?,openai_cost_usd=?,anthropic_cost_usd=?,models_json=?,voice_characters=MAX(voice_characters,?),
     run_url=?,release_url=?,error=?,updated_at=?
     WHERE job_id=?`)
     .bind(
       JSON.stringify(spec),status,stage,clearVoice?1:0,
       title,title,topic,topic,script,script,
       Number(payload.actualCostUsd||0),Number(payload.providerUsage?.openAiCostUsd||0),
+      Number(payload.providerUsage?.anthropicCostUsd||0),
+      JSON.stringify(Array.isArray(payload.providerUsage?.models)?payload.providerUsage.models.slice(0,12):[]),
       Math.max(0,Math.round(Number(payload.providerUsage?.elevenLabsCharacters||0))),
       safeText(payload.runUrl)||null,safeText(payload.releaseUrl)||null,safeText(payload.error)||null,
       nowIso(),jobId

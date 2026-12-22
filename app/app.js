@@ -416,6 +416,19 @@ async function loadOverview() {
   renderBudget();
 }
 
+// "claude-sonnet-5-5" -> "Claude Sonnet 5.5"; the models a job used, most spent first
+function modelLabel(id) {
+  const m = String(id || "").match(/^claude-(\w+)-(\d+)-(\d+)/);
+  if (m) return "Claude " + m[1][0].toUpperCase() + m[1].slice(1) + " " + m[2] + "." + m[3];
+  return String(id || "").replace(/^gpt/, "GPT");
+}
+function modelNames(raw) {
+  let list = raw;
+  if (typeof raw === "string") { try { list = JSON.parse(raw || "[]"); } catch (e) { list = []; } }
+  if (!Array.isArray(list) || !list.length) return "";
+  return [...new Set(list.map((m) => modelLabel(m.model)))].join(" + ");
+}
+
 function renderBudget() {
   if (!overview) return;
   const budget = policy?.budget || {
@@ -428,9 +441,13 @@ function renderBudget() {
   const staticEstimate = Number(overview.static_openai_estimate_usd || 0);
   // 2026-11-21 (owner): the voice is shown as characters of the plan, not dollars (a flat monthly plan)
   const voiceUsed = Number(overview.voice_month_characters || 0), voiceCap = Number(overview.voice_month_limit || 115000);
+  // 2026-12-22 (owner): OpenAI's credit is finished and Claude answers; the dashboard says which and what it cost
+  const claude = Number(overview.video_claude_spend_usd || 0);
+  const answering = modelNames(overview.last_models) || "Claude Sonnet 5.5 + Haiku 5.5";
   const cards = [
-    [money(budget.openai_deposit_target_usd), "OpenAI API opening balance", "One prepaid API balance"],
-    [money(video), "OpenAI on videos this month", "Guard: " + money(budget.scheduled_video_guard_usd)],
+    [answering, "Writing the videos now", "Claude first, OpenAI only behind it"],
+    [money(claude), "Claude API on videos this month", "Billed by Anthropic per video"],
+    [money(video), "OpenAI on videos this month", "Credit finished; fallback only"],
     [voiceUsed.toLocaleString("en-US"), "Voice characters this month", "of " + voiceCap.toLocaleString("en-US") + " in the ElevenLabs plan"],
     [money(staticEstimate), "Static estimate this month", "Guard: " + money(budget.static_post_guard_usd)],
     [money(budget.x_opening_credit_usd), "X opening credits", "Separate pay-per-use balance"],
@@ -622,7 +639,11 @@ function renderJobList() {
       : "";
     // 2026-11-21 (owner): real spend only: OpenAI in dollars, the voice in characters of the monthly plan
     const spent = [];
+    // 2026-12-22 (owner): which model answered is shown, and Claude's cost next to OpenAI's
+    if (Number(job.anthropic_cost_usd) > 0) spent.push("Claude " + money(Number(job.anthropic_cost_usd)));
     if (Number(job.openai_cost_usd) > 0) spent.push("OpenAI " + money(Number(job.openai_cost_usd)));
+    const usedModels = modelNames(job.models_json);
+    if (usedModels) spent.unshift(usedModels);
     if (Number(job.voice_characters) > 0) spent.push("Voice " + Number(job.voice_characters).toLocaleString("en-US") + " characters");
     return '<div class="job-card"><div class="job-title"><strong>' +
       esc(job.title || "Engine planning job") + '</strong><small>' +

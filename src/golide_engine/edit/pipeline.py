@@ -166,10 +166,8 @@ def _recipes(production, spec: dict[str, Any], folder: Path, production_id: str,
                 result = recipes.make(writer, sc["data"]["recipe"], sc["data"]["brief"], sc["data"]["words"],
                                       float(sc["duration"]), str(spec["format"]), folder / "recipes" / key,
                                       samples=int(conf.get("samples", 5)), workers=int(conf.get("workers", 3)),
-                                      record=lambda name, out: production.costs.record(
-                                          production_id, name, "openai", writer.model, Usage(
-                                              input_tokens=out.input_tokens, cached_input_tokens=out.cached_input_tokens,
-                                              output_tokens=out.output_tokens), out.request_id))
+                                      record=lambda name, out: production.costs.record_text(
+                                          production_id, name, writer.model, out))
                 made[key] = result or {"failed": "the written scene did not pass its check"}
                 made_path.write_text(json.dumps(made, indent=2) + "\n", encoding="utf-8")
             try:

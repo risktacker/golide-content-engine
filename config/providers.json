@@ -7,7 +7,7 @@
     "reasoning_effort": "medium",
     "research_web_search": true,
     "max_output_tokens": 6000,
-    "prefer": "openai",
+    "prefer": "anthropic",
     "fallback_provider": "anthropic",
     "fallback_model": "claude-sonnet-5-5",
     "_fallback_about": "Owner 2026-12-01: when OpenAI cannot answer (credit, key, outage) every text call goes to Anthropic, thinking on: Sonnet 5.5 writes the script (the high-effort calls), Haiku 5.5 does every other call (~$11 a month at one Short and one long a day). From 12 December set prefer to \"anthropic\".",
@@ -15,7 +15,8 @@
       "high": "claude-sonnet-5-5",
       "medium": "claude-haiku-5-5",
       "low": "claude-haiku-5-5"
-    }
+    },
+    "_prefer_about": "Owner 2026-12-22: OpenAI credit is finished; Claude answers first (Sonnet 5.5 high, Haiku 5.5 the rest), OpenAI only behind it."
   },
   "assets": {
     "provider": "openai",

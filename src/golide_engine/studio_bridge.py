@@ -148,6 +148,8 @@ class StudioBridge:
         stage: str,
         actual_cost_usd: float = 0,
         openai_cost_usd: float = 0,
+        anthropic_cost_usd: float = 0,
+        models: list[dict[str, Any]] | None = None,
         elevenlabs_cost_usd: float = 0,
         elevenlabs_characters: int = 0,
         run_url: str | None = None,
@@ -165,6 +167,8 @@ class StudioBridge:
             "actualCostUsd": actual_cost_usd,
             "providerUsage": {
                 "openAiCostUsd": openai_cost_usd,
+                "anthropicCostUsd": anthropic_cost_usd,
+                "models": models or [],
                 "elevenLabsCostUsd": elevenlabs_cost_usd,
                 "elevenLabsCharacters": elevenlabs_characters,
             },

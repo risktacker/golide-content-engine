@@ -428,10 +428,7 @@ class ProductionService:
                 self._reserve(spec, writer.model, Usage(input_tokens=30000, output_tokens=30000))
                 left = longform.storyboard(
                     writer, project, str(spec.get("title") or "GOLIDE"), doc, research,
-                    record=lambda name, out: self.costs.record(
-                        production_id, name, "openai", writer.model,
-                        Usage(input_tokens=out.input_tokens, cached_input_tokens=out.cached_input_tokens,
-                              output_tokens=out.output_tokens), out.request_id))
+                    record=lambda name, out: self.costs.record_text(production_id, name, writer.model, out))
                 if left:
                     print(json.dumps({"status": "stickman_plan_warnings_left", "warnings": left[:10]}))
                 (project / "checked").write_text("ok\n")
@@ -574,11 +571,7 @@ class ProductionService:
         return True
 
     def _record_text(self, production_id: str, stage: str, output: ProviderOutput) -> None:
-        model = self.providers.config["text"]["model"]
-        self.costs.record(production_id, stage, "openai", model, Usage(
-            input_tokens=output.input_tokens, cached_input_tokens=output.cached_input_tokens,
-            output_tokens=output.output_tokens,
-        ), output.request_id)
+        self.costs.record_text(production_id, stage, self.providers.config["text"]["model"], output)
 
     def _record_image(self, production_id: str, stage: str, fallback_model: str, output: ProviderOutput) -> None:
         # Published per-image output prices are the predictable reservation unit.

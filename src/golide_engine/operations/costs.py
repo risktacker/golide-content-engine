@@ -90,6 +90,24 @@ class CostTracker:
         )
         return cost
 
+    def record_text(self, production_id: str, stage: str, default_model: str, output) -> float:
+        """A text call is billed to the provider that actually answered (owner 2026-12-22: Claude has been answering
+        since OpenAI's credit ran out, but every call was booked as OpenAI): the output's details name it."""
+        details = getattr(output, "details", None) or {}
+        provider = str(details.get("provider") or "openai")
+        model = str(details.get("model") or default_model)
+        return self.record(production_id, stage, provider, model, Usage(
+            input_tokens=output.input_tokens, cached_input_tokens=output.cached_input_tokens,
+            output_tokens=output.output_tokens), getattr(output, "request_id", None))
+
+    def models_used(self, production_id: str) -> list[dict]:
+        rows = self.database.rows(
+            """SELECT provider, model, ROUND(SUM(cost_usd), 4) cost, COUNT(*) calls FROM cost_events
+               WHERE production_id=? AND (input_units > 0 OR output_units > 0) GROUP BY provider, model
+               ORDER BY SUM(cost_usd) DESC""", (production_id,))
+        return [{"provider": r["provider"], "model": r["model"], "cost_usd": float(r["cost"]), "calls": int(r["calls"])}
+                for r in rows]
+
     def provider_total(self, production_id: str, provider: str) -> float:
         rows = self.database.rows(
             "SELECT COALESCE(SUM(cost_usd), 0) total FROM cost_events WHERE production_id=? AND provider=?",

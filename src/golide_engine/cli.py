@@ -679,6 +679,8 @@ def main() -> int:
                     stage=stage,
                     actual_cost_usd=service.costs.total(spec["id"]),
                     openai_cost_usd=service.costs.provider_total(spec["id"], "openai"),
+                    anthropic_cost_usd=service.costs.provider_total(spec["id"], "anthropic"),
+                    models=service.costs.models_used(spec["id"]),
                     elevenlabs_cost_usd=service.costs.provider_total(spec["id"], "elevenlabs"),
                     elevenlabs_characters=int(voice_rows[0]["characters"]),
                     run_url=run_url,
