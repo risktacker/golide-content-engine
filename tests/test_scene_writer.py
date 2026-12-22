@@ -47,9 +47,9 @@ def test_scenes_go_in_full_frame_with_one_goli_beside(monkeypatch, tmp_path):
     written = [s for s in e["scenes"] if s["data"].get("written")]
     assert len(written) == 2 and all(s["data"]["full"] and s["in"] == "cut" for s in written)
     side = [s for s in e["scenes"] if s["type"] == "host" and s["data"]["place"] == "side"]
-    # he stands beside each run of scenes; beside the real page he is the engine's own Goli as before
-    assert [(s["start"], s["duration"], bool(s["data"].get("stands"))) for s in side] == [(3.0, 5.0, True), (8.0, 3.0, False), (11.0, 5.0, True)]
-    assert side[1]["data"]["cues"] == [{"start": 1.0, "value": "B"}]
+    # one Goli stands from 3 to 16, through the real page too: it is on the same light stage
+    assert [(s["start"], s["duration"], bool(s["data"].get("stands"))) for s in side] == [(3.0, 13.0, True)]
+    assert side[0]["data"]["cues"] == [{"start": 6.0, "value": "B"}]
     from golide_engine.edit.shotkit import goli_share
     assert goli_share(e) < 0.2
 

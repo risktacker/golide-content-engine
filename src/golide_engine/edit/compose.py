@@ -30,6 +30,8 @@ SIZES = {"long": (1920, 1080), "short": (1080, 1920)}
 
 GOLD, TEXT, CYAN, RED, HL = "#E8C268", "#F4F1EA", "#38BDF8", "#EF4444", "rgba(250,204,21,.38)"
 
+LIGHT_BLOCKS = {"browser_shot", "photo", "chapter_card", "recipe_clip"}     # drawn on cards of their own: they read on light
+
 CSS = """
 @font-face{font-family:Poppins;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff)}
 @font-face{font-family:Poppins;font-weight:900;src:url(fonts/poppins-latin-900-normal.woff)}
@@ -46,6 +48,8 @@ html,body{margin:0;background:#07080B}
 .grain{position:absolute;inset:0;z-index:51;opacity:.05;pointer-events:none;
  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 .scene{position:absolute;inset:0}
+#light{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 58% 62% at 40% 0%,#ffffff 0%,rgba(255,255,255,0) 70%),
+ linear-gradient(180deg,#f7f9fc 0%,#eef2f8 52%,#e3e9f2 100%)}
 .stage,.cam{position:absolute;inset:0;transform-origin:50% 50%}
 .card{box-sizing:border-box;background:rgba(17,20,26,.92);border:1px solid rgba(255,255,255,.08);border-radius:18px;
  box-shadow:0 40px 120px rgba(0,0,0,.6)}
@@ -694,11 +698,12 @@ class Composer:
 
     def chapter_card(self, t0, dur, data, how="whip"):
         sid = self._id("chapter")
+        ink = "color:#0d1324;" if getattr(self, "light", False) else ""      # on the light stage of the written scenes
         m = 140 if self.fmt == "long" else 80
         inner = (f'<div style="position:absolute;left:{m}px;right:{m}px;top:{self.cy}px;transform:translateY(-50%)">'
-                 f'<div class="chip" id="{sid}-c">{_e(data.get("number", ""))}</div>'
-                 f'<div class="title" id="{sid}-t" style="margin-top:26px;font-size:{128 if self.fmt == "long" else 104}px">{_e(data["title"])}</div>'
-                 f'<div id="{sid}-u" style="height:10px;width:0;background:#E8C268;margin-top:26px;border-radius:5px"></div></div>')
+                 f'<div class="chip" id="{sid}-c"{"" if data.get("number") else ' style="visibility:hidden"'}>{_e(data.get("number", ""))}</div>'
+                 f'<div class="title" id="{sid}-t" style="{ink}margin-top:26px;font-size:{128 if self.fmt == "long" else 104}px">{_e(data["title"])}</div>'
+                 f'<div id="{sid}-u" style="height:10px;width:0;background:{"#2f5bff" if ink else "#E8C268"};margin-top:26px;border-radius:5px"></div></div>')
         self.scene(sid, t0, dur, inner)
         self.entrance(sid, t0, how)
         self.cue("riser", t0 - 1.2)
@@ -2176,7 +2181,8 @@ class Composer:
             if intro != "close_pull":
                 self.tw(f'tl.fromTo("#{sid} .cam",{{scale:1.06}},{{scale:1.0,duration:{min(2.0, dur):.2f},ease:"power2.out"}},{t0:.3f});')
         elif stands:
-            pass                    # he is simply there: no pop between two scenes
+            if te > t0:             # he is simply there; only back from a page that needed his space
+                self.tw(f'tl.to("#{sid}-ch",{{opacity:1,duration:.35,ease:"power2.out"}},{te:.3f});')
         elif place in ("side", "beside"):
             self.tw(f'tl.fromTo("#{sid}-ch",{{x:{-w if self.fmt == "short" else w:.0f},opacity:0}},{{x:0,opacity:1,duration:.45,'
                     f'ease:"back.out(1.5)",immediateRender:{str(te == t0).lower()}}},{te:.3f});')
@@ -2290,6 +2296,7 @@ class Composer:
         self.spoken = [(float(w["at"]), str(w.get("text", ""))) for c in (edit.get("captions") or []) for w in c.get("words", [])]
         self.live_layers = {}
         self.side_hosts = []
+        self.light = any((s.get("data") or {}).get("written") for s in edit["scenes"])
         for s in edit["scenes"]:
             s["_sid"] = f"s{self.n + 1}-"      # the layout check finds this scene's boxes by it
             self.zone = False if (s["type"] == "recipe_clip" and s["data"].get("full")) else (bool(s["data"].get("goli_zone")) or any(
@@ -2388,17 +2395,19 @@ class Composer:
                 btw.append(f'tl.set("#brand .logo",{{autoAlpha:0}},{a:.3f});tl.set("#brand .chap",{{visibility:"hidden"}},{a:.3f});'
                            f'tl.set("#brand .logo",{{autoAlpha:.92}},{b:.3f});tl.set("#brand .chap",{{visibility:"inherit"}},{b:.3f});')
         # 2026-12-22: the film's dark edges and the white corner mark are made for the dark set; off on the light stage
+        # and the real pages, photos and chapter cards between written scenes stand on the same light stage
         for sc in edit["scenes"]:
-            if (sc.get("data") or {}).get("written"):
+            if (sc.get("data") or {}).get("written") or (self.light and sc["type"] in LIGHT_BLOCKS):
                 a, b = float(sc["start"]), float(sc["start"]) + float(sc["duration"])
-                btw.append(f'tl.set("#finish",{{opacity:0}},{a:.3f});tl.set("#finish",{{opacity:1}},{b - 0.002:.3f});'
+                btw.append(f'tl.set("#light",{{opacity:1}},{a:.3f});tl.set("#light",{{opacity:0}},{b - 0.002:.3f});'
+                           f'tl.set("#finish",{{opacity:0}},{a:.3f});tl.set("#finish",{{opacity:1}},{b - 0.002:.3f});'
                            f'tl.set("#brand .logo",{{autoAlpha:0}},{a:.3f});tl.set("#brand .logo",{{autoAlpha:.92}},{b - 0.002:.3f});')
         self.tweens.extend(btw)
         page = f"""<!doctype html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width={self.w}, height={self.h}"><script src="gsap.min.js"></script>{G3D_LATER if getattr(self, "uses_three", False) else ""}{IMPORTMAP if getattr(self, "uses_three", False) else ""}
 <style>{CSS}{":root{--cap-l:130px;--cap-r:160px}" if self.fmt == "short" else ""}</style></head><body>
 <div id="root" data-composition-id="main" data-start="0" data-width="{self.w}" data-height="{self.h}" data-duration="{duration:.3f}">
-<div class="bg" id="bg"></div><div class="glow" id="glow"></div>
+<div class="bg" id="bg"></div><div class="glow" id="glow"></div>{'<div id="light"></div>' if self.light else ""}
 {''.join(self.parts)}
 {self.live_layers_html(duration) if getattr(self, "uses_live", False) else ""}
 {audio}

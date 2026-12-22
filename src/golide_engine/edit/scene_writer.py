@@ -215,13 +215,23 @@ def apply(edit: dict[str, Any], made: list[dict[str, Any]], clips: dict[str, Pat
             left = [q for a, b in left for q in ((a, min(b, x)), (max(a, y), b)) if q[1] - q[0] > 0.05]
         stands += left
     runs: list[list[float]] = []
-    for a, b in sorted(spans):                  # one standing Goli through each unbroken run, no popping in and out
+    # real pages and photos stand on the same light stage: where he stood beside one he goes on standing as he is (never
+    # over a chapter card, its words need the width); beside anything drawn for the dark set he is the engine's own Goli
+    from .compose import LIGHT_BLOCKS
+    beside, dark = [], []
+    pages = sorted((float(s["start"]), float(s["start"]) + float(s["duration"])) for s in out
+                   if s["type"] in LIGHT_BLOCKS - {"chapter_card"} and not s["data"].get("written"))
+    other = [(float(s["start"]), float(s["start"]) + float(s["duration"])) for s in out
+             if s["type"] not in LIGHT_BLOCKS and s["type"] != "host"]
+    for a, b in stands:
+        beside += [q for x, y in pages if (q := (max(a, x), min(b, y)))[1] - q[0] > 0.05]
+        dark += [q for x, y in other if (q := (max(a, x), min(b, y)))[1] - q[0] >= 2.4]
+    for a, b in sorted(spans + beside):         # one standing Goli through each unbroken run, no popping in and out
         if runs and a - runs[-1][1] < 0.1:
             runs[-1][1] = max(runs[-1][1], b)
         else:
             runs.append([a, b])
-    edit["scenes"] = sorted(out + [_goli(a, b, cues, True) for a, b in runs]
-                            + [_goli(a, b, cues, False) for a, b in stands if b - a >= 2.5],
+    edit["scenes"] = sorted(out + [_goli(a, b, cues, True) for a, b in runs] + [_goli(a, b, cues, False) for a, b in dark],
                             key=lambda s: (float(s["start"]), s["type"] == "host"))
     return len(spans)
 
