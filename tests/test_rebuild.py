@@ -99,7 +99,7 @@ class RebuildTests(unittest.TestCase):
             self.db.execute("INSERT INTO stage_runs(production_id, stage, attempt, status, started_at) "
                             "VALUES (?, ?, 1, 'completed', '2026-11-25')", (ID, stage))
         redo = Rebuild(self.root, self.db, ID).prepare()
-        self.assertEqual(redo, ["shotcraft-pages-v1", "repo-scenes-v1", "render-edit-v1", "doctor-v1", "mix-edit-v3", "qa", "release"])
+        self.assertEqual(redo, ["shotcraft-pages-v1", "shotkit-v2", "repo-scenes-v1", "render-edit-v1", "doctor-v1", "mix-edit-v3", "qa", "release"])
         self.assertIn("edit-plan-v2", self.stages())            # the storyboard is not paid for again
         self.assertNotIn("render-edit-v1", self.stages())
         self.assertFalse((work / "edit" / "doctor.json").exists())

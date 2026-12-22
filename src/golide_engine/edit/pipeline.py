@@ -489,6 +489,9 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
                 output = text.generate_json(instructions, content, schema, max_output_tokens=out_tokens)
                 production._record_text(production_id, stage_name, output)
                 return output.value
+            if plan_path.exists() and not json.loads(plan_path.read_text(encoding="utf-8") or "[]"):
+                plan_path.unlink()          # an empty saved plan is never reused: the director is asked again
+            print(json.dumps({"status": "shotkit_plan", "reused": plan_path.exists()}))
             if not plan_path.exists():
                 chosen = shotkit.direct(edit, lines, str(spec.get("title", "")), ask)
                 plan_path.write_text(json.dumps(chosen, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

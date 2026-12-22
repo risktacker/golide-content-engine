@@ -280,16 +280,22 @@ def premium_kept(edit: dict[str, Any]) -> set[int]:
 def candidates(edit: dict[str, Any], lines: list[Any]) -> list[dict[str, Any]]:
     keep = protected(edit) | premium_kept(edit)
     out = []
+    why: dict[str, int] = {}
     for i, s in enumerate(edit["scenes"]):
-        if i in keep or s.get("type") in PROOF or float(s.get("duration", 0)) < 0.8:
+        reason = ("kept for Goli or 3D" if i in keep else "proof block" if s.get("type") in PROOF
+                  else "under 0.8 s" if float(s.get("duration", 0)) < 0.8
+                  else "already a shot" if (s.get("data") or {}).get("shotcraft")
+                  else "Goli beside a block" if s.get("type") == "host"
+                  and (s.get("data") or {}).get("place") in ("corner", "side") else "")
+        said = "" if reason else spoken(s, lines).strip()
+        if not reason and not said:
+            reason = "nothing said"
+        if reason:
+            why[f"{s.get('type')}: {reason}"] = why.get(f"{s.get('type')}: {reason}", 0) + 1
             continue
-        if (s.get("data") or {}).get("shotcraft"):
-            continue
-        if s.get("type") == "host" and (s.get("data") or {}).get("place") in ("corner", "side"):
-            continue               # Goli beside another block: that block is the picture
-        said = spoken(s, lines).strip()
-        if said:
-            out.append({"scene": i, "type": s["type"], "frames": int(round(float(s["duration"]) * FPS)), "said": said})
+        out.append({"scene": i, "type": s["type"], "frames": int(round(float(s["duration"]) * FPS)), "said": said})
+    print(json.dumps({"status": "shotkit_candidates", "scenes": len(edit["scenes"]), "candidates": len(out),
+                      "skipped": why}))
     return out
 
 
