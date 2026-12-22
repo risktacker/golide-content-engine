@@ -13,7 +13,7 @@ test("a disconnected platform is dropped from the chosen list", async () => {
 });
 
 test("no choice means every connected platform, not every platform", async () => {
-  assert.deepEqual(await onlyConnected(db(["youtube", "linkedin"]), null), ["youtube", "linkedin"]);
+  assert.deepEqual(await onlyConnected(db(["youtube", "instagram", "linkedin"]), null), ["youtube", "instagram"]);
 });
 
 test("nothing connected that he picked means nowhere, and 'none' stays none", async () => {

@@ -123,3 +123,8 @@ def test_an_empty_draft_waits_hours_not_minutes():
     loop.run(store, lambda n, p: "id", lambda *a: [], lambda i, n: None, now=NOON, cfg=CFG)
     at = datetime.fromisoformat(store.d["loop/state.json"]["bluesky"]["next_at"])
     assert at - NOON >= timedelta(hours=3)
+
+
+def test_linkedin_is_never_on_the_loop():
+    """Owner 2026-12-22: he chooses what goes to LinkedIn."""
+    assert loop.config()["platforms"]["linkedin"]["loop"] is False

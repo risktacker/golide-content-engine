@@ -92,6 +92,8 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
 - Off for good (owner 2026-12-22): the emailed reel cover is deleted (code, tools, workflows, switch). The daily static
   post with slides is parked: no schedule, no switch in Studio (PARKED_SECTIONS); its code stays for "maybe later" and
   comes back only on his word. Both had come back because their Studio switches were turned on (16 and 17 Dec).
+- LinkedIn is his professional page (owner 2026-12-22: "I choose content which goes to LinkedIn"): never on the posting
+  loop, never by default; a video goes there only when he ticks LinkedIn on it in Studio (`reels.ONLY_WHEN_TICKED`).
 - Pausing a platform: `config/edit-engine.json` paused_platforms (empty = normal production on every connected platform,
   `reels.paused_platforms`). Only on the owner's word; "off that video" means that one video, not all of them.
 - Short models (owner 2026-11-25): channels like Outskill, AI how-to and the tech industry told as tech (the GTA 6 Short,

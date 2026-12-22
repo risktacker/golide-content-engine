@@ -48,9 +48,11 @@ def pick_cover(video: Path, output: Path, *, search_fraction: float = 0.4) -> Pa
 
 
 # 2026-11-04 (owner): every video, engine or his own, can go to only some platforms. He picks
-# them in Studio when he uploads the recording; no choice means everywhere. ["none"] means
-# nowhere: the video is emailed to him to post himself.
+# them in Studio when he uploads the recording; no choice means everywhere except
+# LinkedIn. ["none"] means nowhere: the video is emailed to him to post himself.
 PLATFORMS = ("youtube", "instagram", "facebook", "linkedin")
+# 2026-12-22 (owner: "I choose content which goes to LinkedIn... LinkedIn is special"): only when he ticks it.
+ONLY_WHEN_TICKED = {"linkedin"}
 
 
 def paused_platforms() -> set[str]:
@@ -75,7 +77,7 @@ def _tagged(title: Any, metadata: dict[str, Any]) -> str:
 
 def chosen_platforms(spec: dict[str, Any]) -> set[str]:
     chosen = spec.get("platforms")
-    base = set(PLATFORMS) if not isinstance(chosen, list) else {str(p).strip().lower() for p in chosen} & set(PLATFORMS)
+    base = set(PLATFORMS) - ONLY_WHEN_TICKED if not isinstance(chosen, list) else {str(p).strip().lower() for p in chosen} & set(PLATFORMS)
     return base - paused_platforms()
 
 

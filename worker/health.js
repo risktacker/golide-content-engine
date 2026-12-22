@@ -206,7 +206,7 @@ ${issueHtml}${sectionHtml || `<p style="color:${MUTED};font-size:14px">Nothing w
 }
 
 // The loop writes loop/log-<day>.json to the media bucket (src/golide_engine/distribution/loop.py).
-const LOOP_PLATFORMS = ["instagram", "facebook", "linkedin", "threads", "bluesky", "telegram", "whop"];
+const LOOP_PLATFORMS = ["instagram", "facebook", "threads", "bluesky", "telegram", "whop"];
 export async function readLoop(env, now = new Date()) {
   if (!env.MEDIA) return null;
   const file = await env.MEDIA.get(`loop/log-${lusakaDay(now).date}.json`);

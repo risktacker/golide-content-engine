@@ -81,7 +81,8 @@
       "media": "reel"
     },
     "linkedin": {
-      "loop": true,
+      "loop": false,
+      "why_off": "owner 2026-12-22: LinkedIn is his professional page; he chooses what goes there, video by video in Studio. Never on the loop",
       "kind": "long",
       "daily_cap": 3,
       "keys": "Studio LinkedIn connection (login expired: reconnect in Studio)",
@@ -233,5 +234,5 @@
     "news_hours": 48
   },
   "dry_samples": 3,
-  "reels_note": "owner 2026-12-17: wherever short video carries more weight than a picture (Instagram, Facebook, TikTok) the loop posts the post design as a 7-second Reel (Instagram as a trial reel); text platforms (X, Threads, Bluesky, LinkedIn, Telegram, Whop) stay text; Pinterest stays a picture pin; YouTube stays off the loop (the channel's own Shorts and videos only); the text platforms carry the same designs as a still picture (owner 2026-12-17)"
+  "reels_note": "owner 2026-12-17: wherever short video carries more weight than a picture (Instagram, Facebook, TikTok) the loop posts the post design as a 7-second Reel (Instagram as a trial reel); text platforms (X, Threads, Bluesky, Telegram, Whop) stay text; Pinterest stays a picture pin; YouTube stays off the loop (the channel's own Shorts and videos only); the text platforms carry the same designs as a still picture (owner 2026-12-17)"
 }

@@ -606,7 +606,8 @@ export function normalizePlatforms(value){
 export async function onlyConnected(db,platforms){
   const {results}=await db.prepare(`SELECT platform FROM engine_connections WHERE connected=1`).all();
   const on=new Set((results||[]).map((r)=>String(r.platform).toLowerCase()));
-  const list=platforms===null?VIDEO_PLATFORMS:platforms;
+  // 2026-12-22 (owner): LinkedIn is his professional page; it is never on a list he did not tick himself
+  const list=platforms===null?VIDEO_PLATFORMS.filter((p)=>p!=="linkedin"):platforms;
   if(list.length===1&&list[0]==="none") return list;
   const kept=list.filter((p)=>on.has(p));
   return kept.length?kept:["none"];

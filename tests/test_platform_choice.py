@@ -7,7 +7,7 @@ META = {"title": "T", "description": "d"}
 
 
 def test_no_choice_means_everywhere():
-    assert chosen_platforms({}) == {"youtube", "instagram", "facebook", "linkedin"}
+    assert chosen_platforms({}) == {"youtube", "instagram", "facebook"}   # LinkedIn only when he ticks it (2026-12-22)
     assert chosen_platforms({"platforms": ["none"]}) == set()
     assert chosen_platforms({"platforms": ["linkedin", "x"]}) == {"linkedin"}
 
