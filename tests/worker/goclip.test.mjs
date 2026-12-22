@@ -297,3 +297,31 @@ test("Titles carry the main character: the creator's searched name (handle) when
     "MKBHD tests the brightest phone screen #motorola #tech");
   assert.equal(shapeTitle("Is the Pixel 10 worth it? #pixel10 #tech"), "Is the Pixel 10 worth it? #pixel10 #tech");
 });
+
+test("Edit like a pro: the best clip of a link is edited by itself, takes the clip's place, and the plain cut comes back", async () => {
+  const { id } = (await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/pro" })).body;
+  const k = (n) => `temp/goclip/${id}/goclip-0${n}`;
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [
+    { n: 1, start: 0, end: 31, duration: 31, score: 70, clean: 1, video_key: k(1) + ".mp4", thumb_key: k(1) + ".jpg" },
+    { n: 2, start: 40, end: 75, duration: 35, score: 91, clean: 1, video_key: k(2) + ".mp4", thumb_key: k(2) + ".jpg" },
+    { n: 3, start: 80, end: 99, duration: 19, score: 99, video_key: k(3) + ".mp4", thumb_key: k(3) + ".jpg" }] });
+  const before = dispatched.length;
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/status", { id, status: "done" });
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/status", { id, status: "done" });
+  const sent = dispatched.slice(before);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].url, /goclip-edit\.yml\/dispatches$/);
+  assert.deepEqual(JSON.parse(sent[0].body).inputs, { mode: "edit", job_id: id, n: "2" });
+  const row = (n) => DB.raw.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").get(id, n);
+  assert.equal((await call(handleGoclipApi, "POST", `/api/goclip/clips/${row(2).id}/pro`, {})).status >= 400, true);
+  assert.equal((await call(handleGoclipApi, "POST", `/api/goclip/clips/${row(3).id}/pro`, {})).status >= 400, true);
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: id, n: 2, status: "done", note: "Claude sonnet", bytes: 5 });
+  assert.equal(row(2).video_key, k(2) + "-pro.mp4");
+  assert.equal((await call(handleGoclipApi, "POST", `/api/goclip/clips/${row(2).id}/swap`, {})).body.showing, "cut");
+  assert.equal(row(2).video_key, k(2) + ".mp4");
+  assert.equal((await call(handleGoclipApi, "POST", `/api/goclip/clips/${row(2).id}/swap`, {})).body.showing, "edit");
+  assert.equal((await call(handleGoclipApi, "POST", `/api/goclip/clips/${row(1).id}/pro`, {})).body.pro, "queued");
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: id, n: 1, status: "failed", note: "limit" });
+  assert.equal(row(1).pro, "failed");
+  assert.equal(row(1).video_key, k(1) + ".mp4");
+});

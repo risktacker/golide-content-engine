@@ -70,7 +70,20 @@ def _store():
     return store
 
 
+def report(job: str, n: int, status: str, note: str = "", size: int = 0) -> None:
+    import os
+    from ..studio_bridge import StudioBridge
+    bridge = StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com"))
+    code, body = bridge._request("POST", "/api/engine/goclip/pro",
+                                 {"job_id": job, "n": n, "status": status, "note": note[:300], "bytes": size})
+    if code >= 400:
+        raise RuntimeError(f"Studio did not take the edit's status ({code}): {body[:200]!r}")
+
+
 def main() -> None:
+    if sys.argv[1] == "report":            # report <job> <n> <status> <note>
+        report(sys.argv[2], int(sys.argv[3]), sys.argv[4], sys.argv[5] if len(sys.argv) > 5 else "")
+        return
     mode, job, n, folder = sys.argv[1], sys.argv[2], int(sys.argv[3]), Path(sys.argv[4])
     base = f"temp/goclip/{job}/goclip-{n:02d}"
     if mode == "fetch":
@@ -97,6 +110,7 @@ def main() -> None:
         for path, key, kind in ((edit, base + "-pro.mp4", "video/mp4"), (sheet, base + "-pro.jpg", "image/jpeg")):
             subprocess.run(["curl", "-sSf", "--retry", "3", "-X", "PUT", "-H", f"Content-Type: {kind}",
                             "--data-binary", f"@{path}", store._presign("PUT", key, 900)], check=True)
+        report(job, n, "done", sys.argv[5] if len(sys.argv) > 5 else "", edit.stat().st_size + sheet.stat().st_size)
         print(json.dumps({"goclip_edit": f"{job}/{n}", "saved": base + "-pro.mp4"}), flush=True)
 
 

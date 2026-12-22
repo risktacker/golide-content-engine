@@ -27,8 +27,8 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: goclip-edit
+concurrency:      # one edit of a clip at a time; other clips run beside it (one shared group would drop waiting ones)
+  group: goclip-edit-${{ inputs.job_id }}-${{ inputs.n }}
   cancel-in-progress: false
 
 jobs:
@@ -53,6 +53,7 @@ jobs:
     if: inputs.mode == 'edit'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions: { contents: read, id-token: write }
     steps:
       - uses: actions/checkout@v4
         with: { lfs: false }
@@ -66,7 +67,9 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           JOB: ${{ inputs.job_id }}
           N: ${{ inputs.n }}
-        run: python -m golide_engine.goclip.pro_edit fetch "$JOB" "$N" in
+        run: |
+          python -m golide_engine.goclip.pro_edit report "$JOB" "$N" editing
+          python -m golide_engine.goclip.pro_edit fetch "$JOB" "$N" in
       - uses: actions/upload-artifact@v4
         with: { name: clip, path: in, retention-days: 3 }
 
@@ -76,6 +79,8 @@ jobs:
     timeout-minutes: 150
     env:
       VIDEO_REPOS_SKIP: "mcp-for-blender lemo-opuscar"   # dropped by the owner 2026-12-22
+    outputs:
+      note: ${{ steps.claude.outputs.note }}
     steps:
       - uses: actions/checkout@v4
         with: { lfs: false, persist-credentials: false }
@@ -99,6 +104,7 @@ jobs:
           (cd "$WS" && npx remotion browser ensure >/dev/null)
           echo "WS=$WS" >> "$GITHUB_ENV"
       - name: Claude edits the clip
+        id: claude
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.payer != 'api' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
           ANTHROPIC_API_KEY: ${{ inputs.payer == 'api' && secrets.ANTHROPIC_API_KEY || '' }}
@@ -119,6 +125,11 @@ jobs:
           jq -c 'select(.type=="result") | {is_error, num_turns, duration_ms, total_cost_usd, usage, result: (.result // "" | .[0:1500])}' "$RUNNER_TEMP/run.jsonl" | tail -1
           jq -c 'select(.type=="rate_limit_event")' "$RUNNER_TEMP/run.jsonl" | tail -2
           for r in repos/*/; do [ -z "$(git -C "$r" status --porcelain 2>/dev/null)" ] || echo "::warning::$r was changed by the editor"; done
+          note=$(jq -rs --arg m "$MODEL" --arg p "${ANTHROPIC_API_KEY:+API}" 'map(select(.type=="result")) | last
+            | if . == null then "the editor ran out of time" elif .is_error then (.result // "stopped early")
+              else "Claude \($m) on \(if $p=="API" then "the API" else "your plan" end), \((.duration_ms/60000)|round) min" end
+            | gsub("[\\r\\n]+";" ") | .[0:280]' "$RUNNER_TEMP/run.jsonl")
+          echo "note=$note" >> "$GITHUB_OUTPUT"
           if [ "$code" != 0 ] || ! jq -es 'map(select(.type=="result")) | last | .is_error == false' "$RUNNER_TEMP/run.jsonl" >/dev/null; then
             echo "::error::Claude did not finish the edit (see the line above; a finished plan limit shows there)"; exit 1; fi
           test -s out/final.mp4
@@ -132,6 +143,7 @@ jobs:
     needs: edit
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions: { contents: read, id-token: write }
     steps:
       - uses: actions/checkout@v4
         with: { lfs: false }
@@ -154,4 +166,23 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           JOB: ${{ inputs.job_id }}
           N: ${{ inputs.n }}
-        run: python -m golide_engine.goclip.pro_edit deliver "$JOB" "$N" done
+          NOTE: ${{ needs.edit.outputs.note }}
+        run: python -m golide_engine.goclip.pro_edit deliver "$JOB" "$N" done "$NOTE"
+
+  failed:
+    needs: [fetch, edit, deliver]
+    if: always() && inputs.mode == 'edit' && needs.deliver.result != 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q -e .
+      - env:
+          JOB: ${{ inputs.job_id }}
+          N: ${{ inputs.n }}
+          NOTE: ${{ needs.edit.result == 'success' && 'the finished edit did not pass the checks' || needs.edit.outputs.note || 'the edit could not start' }}
+        run: python -m golide_engine.goclip.pro_edit report "$JOB" "$N" failed "$NOTE"

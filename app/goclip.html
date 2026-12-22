@@ -296,6 +296,16 @@ function renderPostbar(){
   box.innerHTML=`${live?LOADER:""}<b style="font-weight:500">${live?"Posting":"Posts"}</b>
     <span class="n">uploading <b>${cnt.posting}</b></span><span class="n">waiting <b>${cnt.queued}</b></span>
     <span class="n" style="color:var(--ok)">published <b>${cnt.posted}</b></span><span class="n" style="color:var(--danger)">failed <b>${cnt.failed}</b></span>`;}
+// Edit like a pro: the engine edits the link's best clip by itself; any other clip can be sent with the button
+function proLine(c){
+  if(!c.pro)return "";
+  const plain=c.pro==="done"&&c.video_key===c.cut_key;
+  const say={ready:"",queued:"Pro edit: waiting to start",editing:"Pro edit: Claude is editing this clip",
+    done:plain?"Showing the plain cut":"Edited like a pro",failed:"Pro edit failed: "+(c.pro_note||"see GitHub")}[c.pro]||"";
+  return `<div class="why">${say?esc(say)+(c.pro==="done"&&c.pro_note?" · "+esc(c.pro_note):"")+" ":""}
+    ${c.pro==="ready"||c.pro==="failed"?`<button class="ghost" data-pro="${esc(c.id)}">${c.pro==="failed"?"Try the edit again":"Edit like a pro"}</button>`:""}
+    ${c.pro==="done"?`<button class="ghost" data-swap="${esc(c.id)}">${plain?"Use the edit":"Use the plain cut"}</button>`:""}</div>`;
+}
 function card(c){
   const posts=data.posts.filter((p)=>p.clip_id===c.id);
 
@@ -308,6 +318,7 @@ function card(c){
       ${postBox(c)}
       ${c.reason?`<div class="why">${esc(c.reason)}</div>`:""}
       ${grades(c)}
+      ${proLine(c)}
       <div class="acts"><a class="ghost" href="${file(c.video_key,1,c)}">Download</a>
         <button class="ghost" data-drop="${esc(c.id)}">Delete</button>
 </div>
@@ -328,7 +339,7 @@ function render(){renderAccounts();renderJobs();renderDock();renderUsage();rende
 
 async function load(){
   try{data=await api("/api/goclip/state");render();}catch(e){toast(e.message);}
-  const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting");
+  const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting")||data.clips.some((c)=>c.pro==="queued"||c.pro==="editing");
   clearTimeout(timer);timer=setTimeout(load,busy?8000:30000);
 }
 
@@ -388,6 +399,8 @@ document.addEventListener("click",async(ev)=>{
   if(t.dataset.t){t.checked?targets.add(t.dataset.t):targets.delete(t.dataset.t);return;}
   try{
     if(t.dataset.mark){const c=data.clips.find((x)=>x.id===t.dataset.id);const m=c.mark===t.dataset.mark?"new":t.dataset.mark;await api(`/api/goclip/clips/${c.id}/mark`,{method:"POST",body:JSON.stringify({mark:m})});c.mark=m;renderJobs();}
+    else if(t.dataset.pro){await api(`/api/goclip/clips/${t.dataset.pro}/pro`,{method:"POST",body:"{}"});toast("Sent to the editor");load();}
+    else if(t.dataset.swap){await api(`/api/goclip/clips/${t.dataset.swap}/swap`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.restore){await api("/api/goclip/accounts/restore",{method:"POST",body:JSON.stringify({id:t.dataset.restore})});load();}
     else if(t.dataset.rm){if(!confirm(t.dataset.rm.startsWith("main:")?"Remove this account from GoClip? It stays connected in Studio.":"Remove this account from GoClip?"))return;await api("/api/goclip/accounts/remove",{method:"POST",body:JSON.stringify({id:t.dataset.rm})});load();}
     else if(t.dataset.del){if(!confirm("Delete this job and its clips?"))return;await api(`/api/goclip/jobs/${t.dataset.del}/delete`,{method:"POST",body:"{}"});load();}
