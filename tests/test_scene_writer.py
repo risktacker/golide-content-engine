@@ -136,3 +136,13 @@ def test_a_trial_stops_at_the_end_of_a_whole_scene():
     todo, end = sw.cut_at(e, sw.beats(e, lines, WORDS), 12)
     assert end == 8.0 == e["duration"] and len(todo) == 1 and len(e["captions"]) == 1
     assert max(s["start"] + s["duration"] for s in e["scenes"]) == 8.0
+
+
+def test_the_doctor_never_swaps_a_real_page_for_goli_in_a_written_video():
+    from golide_engine.edit import doctor
+    page = lambda a: {"type": "browser_shot", "start": a, "duration": 4, "data": {"image": "/x/01-full.png"}}
+    e = {"format": "long", "duration": 12, "scenes": [page(0), page(4), {"type": "recipe_clip", "start": 8, "duration": 4, "data": {}}]}
+    sources = [{"full": "/x/01-full.png", "title": "Something entirely different", "subject": "Zebra"}]
+    assert [f["kind"] for f in doctor.examine(e, None, [], sources)]            # the old set: it still reads them
+    e["scenes"][2]["data"]["written"] = True
+    assert doctor.examine(e, None, [], sources) == []

@@ -124,6 +124,7 @@ def examine(edit: dict[str, Any], video: Path | None, lines, sources: list[dict]
     fmt = edit["format"]
     scenes = edit["scenes"]
     found: list[dict[str, Any]] = []
+    written = any((s.get("data") or {}).get("written") for s in scenes)
     shots = frames(video, fmt) if video and Path(video).exists() else None
     seen: dict[int, int] = {}
     shown: Counter = Counter()
@@ -139,6 +140,10 @@ def examine(edit: dict[str, Any], video: Path | None, lines, sources: list[dict]
             continue
         said = _said(lines, sc)
         pic = _picture_of(sc)
+        # owner 2026-12-22 ("Goli never fills in"): in a video of written scenes a real page stays where the storyboard put
+        # it; the cure for "off its words" or "seen before" was Goli in the studio, which took the opening pages away
+        if written and sc["type"] != "host":
+            pic = ""
         if pic and sc["type"] != "steps":
             keys, subject = _page_words(pic, sources)
             words = _words(said)
@@ -168,7 +173,7 @@ def examine(edit: dict[str, Any], video: Path | None, lines, sources: list[dict]
             # the offer line's showreel replays this video's 3D blocks on purpose (owner 2026-12-04)
             h = dhash(shots[idx[len(idx) // 2]], box)
             twin = next((j for j, hj in seen.items() if bin(h ^ hj).count("1") <= 4 and j != i - 1), None)
-            if twin is not None and not any(f["scene"] == i for f in found):
+            if twin is not None and not written and not any(f["scene"] == i for f in found):
                 keys, subject = _page_words(pic, sources)
                 if not (subject and subject <= _words(said)):
                     found.append({"scene": i, "kind": "repeat", "why": f"looks the same as scene {twin}"})
