@@ -14,3 +14,13 @@ def test_a_broken_edit_is_refused():
     assert pro_edit.problems(dict(clip_info), clip_info, []) == []
     bad = pro_edit.problems({"width": 1920, "height": 1080, "duration": 20.0, "sound": False}, clip_info, [4.5])
     assert len(bad) == 4
+
+
+def test_the_cover_is_one_real_frame_never_the_check_grid(tmp_path):
+    import pytest
+    cv2 = pytest.importorskip("cv2")
+    import subprocess
+    clip = tmp_path / "final.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=s=1080x1920:r=30:d=4", "-pix_fmt", "yuv420p", str(clip)], check=True)
+    got = cv2.imread(str(pro_edit.cover(clip, tmp_path / "c.jpg")))
+    assert got.shape[:2] == (960, 540)
