@@ -13,7 +13,7 @@
     // Theme before first paint: dark by default, the owner's choice remembered per device.
     try { var t = localStorage.getItem("golide-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/styles.css?v=20261222a">
+  <link rel="stylesheet" href="/styles.css?v=20261222b">
 </head>
 <body>
   <div class="splash" id="splash" role="status" aria-live="polite">
@@ -199,7 +199,7 @@
             <div class="post-to choice-row" id="ext-format"><span class="post-to-label">Format <em class="opt">(choose one)</em></span><label class="post-chip"><input type="radio" name="ext-format" value="short"><span>Short</span></label><label class="post-chip"><input type="radio" name="ext-format" value="long"><span>Long video</span></label></div>
             <div class="post-to choice-row" id="ext-style"><span class="post-to-label">Visual</span><label class="post-chip"><input type="radio" name="ext-style" value="goli" checked><span>Goli</span></label><label class="post-chip"><input type="radio" name="ext-style" value="illustration"><span>Inkee</span></label><label class="post-chip"><input type="radio" name="ext-style" value="stickman"><span>Stickman</span></label><label class="post-chip"><input type="radio" name="ext-style" value="stickman_goli"><span>Stickman + Goli</span></label></div>
             <div class="style-ask ext-looks" id="ext-looks"></div>
-            <div class="post-to" id="ext-post-to"><span class="post-to-label">Post to</span><label class="post-chip"><input type="checkbox" value="youtube" checked><span>YouTube</span></label><label class="post-chip"><input type="checkbox" value="instagram" checked><span>Instagram</span></label><label class="post-chip"><input type="checkbox" value="facebook" checked><span>Facebook</span></label><label class="post-chip"><input type="checkbox" value="linkedin" checked><span>LinkedIn</span></label></div>
+            <div class="post-to" id="ext-post-to"><span class="post-to-label">Post to</span><label class="post-chip"><input type="checkbox" value="youtube" checked><span>YouTube</span></label><label class="post-chip"><input type="checkbox" value="instagram" checked><span>Instagram</span></label><label class="post-chip"><input type="checkbox" value="facebook" checked><span>Facebook</span></label><label class="post-chip"><input type="checkbox" value="linkedin"><span>LinkedIn</span></label></div>
             <div class="sales-foot">
               <p class="micro">Publishes as soon as it is built, about 30 minutes. Nothing ticked: it is emailed to you instead.</p>
               <button class="btn btn-gold" id="ext-submit" type="submit">Make the video</button>
@@ -287,6 +287,6 @@
     </form>
   </div>
   <script src="/loader.js?v=20261201a"></script>
-  <script src="/app.js?v=20261222a"></script>
+  <script src="/app.js?v=20261222b"></script>
 </body>
 </html>

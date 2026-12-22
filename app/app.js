@@ -693,7 +693,8 @@ function recordingLengthProblem(format, seconds) {
   return "";
 }
 
-// 2026-11-04 (owner): pick where the video goes in the same step as the upload. All on by default.
+// 2026-11-04 (owner): pick where the video goes in the same step as the upload. On by default, except LinkedIn:
+// his professional page starts empty and only he ticks it (owner 2026-12-22).
 const POST_TO = [["youtube", "YouTube"], ["instagram", "Instagram"], ["facebook", "Facebook"], ["linkedin", "LinkedIn"]];
 
 // 2026-11-21 (owner): a platform he disconnected is shown as "Off" and is never ticked or sent
@@ -704,7 +705,7 @@ function postToHtml(chosen) {
   const on = Array.isArray(chosen) ? new Set(chosen) : null;
   return '<div class="post-to" data-chosen="' + escAttr(on ? [...on].join(",") : "") + '"><span class="post-to-label">Post to</span>' + POST_TO.map(([key, name]) => {
     if (!connectedNow || !connectedNow.has(key)) return "";
-    return '<label class="post-chip"><input type="checkbox" value="' + key + '"' + (!on || on.has(key) ? " checked" : "") + '><span>' + name + '</span></label>';
+    return '<label class="post-chip"><input type="checkbox" value="' + key + '"' + ((on ? on.has(key) : key !== "linkedin") ? " checked" : "") + '><span>' + name + '</span></label>';
   }).join("") + '</div>';
 }
 
@@ -715,11 +716,18 @@ function jobPlatforms(job) {
   } catch (e) { return null; }
 }
 
+document.addEventListener("change", (event) => {
+  const box = event.target.closest?.(".post-to:not(.choice-row)");
+  if (box) box.dataset.touched = "1";
+});
+
 function refreshPostTo() {
   // 2026-12-05 (owner: "Post to shows 3 times, no format choice"): only the real platform lists are refreshed, never
   // the format and visual choices that share the chip look
   $$(".post-to:not(.choice-row)").forEach((box) => {
-    const chosen = box.dataset.chosen ? box.dataset.chosen.split(",") : null;
+    // what he has ticked or unticked on screen is kept when the list is drawn again
+    const seen = box.dataset.touched ? pickedPlatforms(box) : null;
+    const chosen = seen || (box.dataset.chosen ? box.dataset.chosen.split(",") : null);
     const fresh = document.createElement("div");
     fresh.innerHTML = postToHtml(chosen);
     box.innerHTML = fresh.firstChild.innerHTML;    // keeps the box itself (and its id, e.g. #ext-post-to)
@@ -1510,6 +1518,8 @@ $("#external-form").onsubmit = async (event) => {
     });
     say("Building now. It publishes when it is ready; follow it under Production below.");
     $("#external-form").reset();
+    delete $("#ext-post-to").dataset.touched;   // the next video starts fresh: LinkedIn empty again
+    refreshPostTo();
     showPicked($("#ext-voice"), "#ext-voice-name");
     showPicked($("#ext-ref"), "#ext-ref-name");
     await loadProductionJobs();
