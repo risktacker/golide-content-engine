@@ -284,6 +284,16 @@ test("post text never carries gambling or get-rich words (2026-12-12 TikTok ban)
 
 test("Titles: no '<Name> on ...' template, short words, at most 3 hashtags", async () => {
   const { shapeTitle } = await import("../../worker/goclip.js");
-  assert.equal(shapeTitle("Marques Brownlee on the iPhone 17 Pro camera #iphone17 #tech", "Marques Brownlee"), "The iPhone 17 Pro camera #iphone17 #tech");
+  assert.equal(shapeTitle("Marques Brownlee on the iPhone 17 Pro camera #iphone17 #tech", "Marques Brownlee"), "The iPhone 17 Pro camera #MarquesBrownlee #iphone17 #tech");
   assert.equal(shapeTitle("Is the Pixel 10 worth it? #pixel10 #tech #android #google"), "Is the Pixel 10 worth it? #pixel10 #tech #android");
+});
+
+
+test("Titles carry the main character: the creator's searched name (handle) when the title lacks it", async () => {
+  const { shapeTitle } = await import("../../worker/goclip.js");
+  assert.equal(shapeTitle("Is a $1,600 Motorola worth it? #motorola #smartphone", "Marques Brownlee", "mkbhd"),
+    "Is a $1,600 Motorola worth it? #mkbhd #motorola #smartphone");
+  assert.equal(shapeTitle("MKBHD tests the brightest phone screen #motorola #tech", "Marques Brownlee", "mkbhd"),
+    "MKBHD tests the brightest phone screen #motorola #tech");
+  assert.equal(shapeTitle("Is the Pixel 10 worth it? #pixel10 #tech"), "Is the Pixel 10 worth it? #pixel10 #tech");
 });

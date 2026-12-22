@@ -553,8 +553,11 @@ a longer video. Make it SEO-first and viral: words people actually type into sea
   question, the claim), short: at most 50 characters, then 2-3 of the highest-search hashtags for it (e.g.
   "Is the iPhone 17 Pro worth it? #iphone17 #tech"). Never the pattern "<Name> on <topic>" and never a template:
   every clip of a video gets a different shape (a question, a claim, a "why", a "how", a comparison, a number), and
-  its opening words must differ from the titles already used for this video. The creator's name only when people
-  search for it with this topic. No clickbait the clip does not deliver, no emoji
+  its opening words must differ from the titles already used for this video. The MAIN CHARACTER is always in the title
+  words or one of its hashtags: on a creator's clip that is the creator by the name people search most (their known
+  handle or nickname, e.g. MKBHD before Marques Brownlee) together with what they talk about (the product, brand or
+  topic); on a video with no known creator it is the brand, product or topic itself. No clickbait the clip does not
+  deliver, no emoji
 - description: 1-2 short lines saying what the viewer gets, with the main keyword in the first line
 - hashtags: 3-5, the most searched ones for this topic first, include #shorts
 - tags: 5-8 search phrases (2-4 words each) a viewer would type
@@ -586,7 +589,7 @@ async function writeMeta(env, job, transcript, sourceTitle = "", creatorHint = "
     `${used.length ? `\n\nTitles already used for this video (take another shape and opening):\n- ${used.join("\n- ")}` : ""}` +
     `\n\nClip transcript:\n${text(transcript).slice(0, 6000)}`;
   const meta = cleanMeta(await aiJson(env, META_PROMPT, user, 700, META_SCHEMA), transcript);
-  meta.title = shapeTitle(meta.title, rules.creator || text(job?.creator));
+  meta.title = shapeTitle(meta.title, rules.creator || text(job?.creator), handleOf(job));
   meta.hook_raw = meta.hook_text;
   meta.hook_text = safeHook(meta.hook_text, transcript, [rules.creator, text(job?.creator), ...rules.must, rules.campaign]);
   // cleaned at write too: the hook is burned into the video, so a word that slips here can't be fixed later
@@ -643,7 +646,13 @@ export function safeHook(hook, transcript, known = []) {
 }
 
 // The title the writer gave, held to the owner's shape: no "<Name> on ..." opening, short words, 2-3 hashtags at the end
-export function shapeTitle(title, creator = "") {
+// the creator's @handle from their channel link (youtube.com/@mkbhd -> mkbhd): often the name people search most
+export function handleOf(job) {
+  const m = text(job?.creator_url).match(/\/@([\w.-]+)/);
+  return m ? m[1] : "";
+}
+
+export function shapeTitle(title, creator = "", handle = "") {
   let t = text(title).replace(/\s+/g, " ").trim();
   const tags = [...new Set((t.match(/#[\p{L}\p{N}_]+/gu) || []).map((h) => h))];
   let words = t.replace(/#[\p{L}\p{N}_]+/gu, "").replace(/\s+/g, " ").trim().replace(/[|:–-]\s*$/, "").trim();
@@ -655,7 +664,16 @@ export function shapeTitle(title, creator = "") {
   words = words.replace(/^\S+\s+\S+\s+on\s+(?=\S)/i, (m) => (/^[A-Z][a-z]+ [A-Z][a-z]+ on /.test(m) ? "" : m));
   if (words) words = words[0].toUpperCase() + words.slice(1);
   if (words.length > 60) words = words.slice(0, 60).replace(/\s+\S*$/, "");
-  return [words, ...tags.slice(0, 3)].filter(Boolean).join(" ").slice(0, 100);
+  // owner 2026-12-22: the main character (the creator) is in the title words or a hashtag; else his hashtag goes first
+  let kept = tags.slice(0, 3);
+  const squash = (x) => text(x).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const names = [creator, handle].map(squash).filter(Boolean);
+  const present = names.some((n) => squash(words).includes(n) || kept.some((h) => squash(h) === n));
+  if (names.length && !present) {
+    const tag = "#" + (handle ? handle.replace(/[^\w]/g, "") : creator.replace(/[^\p{L}\p{N}]/gu, ""));
+    kept = [tag, ...kept].slice(0, 3);
+  }
+  return [words, ...kept].filter(Boolean).join(" ").slice(0, 100);
 }
 
 function cleanMeta(raw, transcript) {
