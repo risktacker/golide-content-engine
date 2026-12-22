@@ -117,11 +117,16 @@ class AnthropicTextProvider:
             last_id = resp.get("id")
             for k, v in enumerate(_usage(resp)):
                 total[k] += v
+            cut = resp.get("stop_reason") == "max_tokens"
             for b in resp.get("content", []):
-                if b.get("type") == "tool_use" and b.get("name") == "golide_output":
+                if b.get("type") == "tool_use" and b.get("name") == "golide_output" and not cut:
                     return ProviderOutput(fit_schema(b.get("input"), schema), last_id, *total, {"provider": "anthropic", "model": self.model})
-            if resp.get("stop_reason") == "max_tokens":
+            if cut:
+                # 2026-12-22: an answer cut off at the token limit came back as an empty tool call (the shot director's
+                # 78 picks): it is asked again with twice the room, never accepted half-written
+                print(json.dumps({"status": "anthropic_answer_cut", "max_tokens": mx, "attempt": attempt}))
                 mx = min(MAX_TOKENS_CAP, mx * 2)
+                continue
             # keep what it found (search results stay in the conversation) and ask for the answer itself
             msgs = msgs + [{"role": "assistant", "content": resp.get("content") or [{"type": "text", "text": "..."}]},
                            {"role": "user", "content": [{"type": "text", "text": "Now give the final answer with the golide_output tool."}]}]

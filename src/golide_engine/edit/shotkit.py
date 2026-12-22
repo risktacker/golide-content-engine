@@ -321,9 +321,14 @@ def _words(plan: list[dict[str, Any]], shots: dict[str, dict[str, Any]], title: 
         return []
     asked = [{"scene": p["scene"], "said": p["said"], "shot": p["shot"], "sample_texts": shots[p["shot"]]["words"]}
              for p in plan]
-    answer = ask(WORDS_TEXT, json.dumps({"title": title, "shots": asked}, ensure_ascii=False), _words_schema(),
-                 min(32000, 2000 + 700 * len(asked)), "shotkit-words") or {}
-    texts = {int(a["scene"]): a["texts"] for a in answer.get("shots") or []}
+    texts: dict[int, list] = {}
+    for k in range(0, len(asked), 20):        # in parts of 20 shots, like the picks (2026-12-22)
+        part = asked[k:k + 20]
+        answer = ask(WORDS_TEXT, json.dumps({"title": title, "shots": part}, ensure_ascii=False), _words_schema(),
+                     min(32000, 2000 + 700 * len(part)), f"shotkit-words-{k // 20}") or {}
+        for a in answer.get("shots") or []:
+            if isinstance(a, dict) and isinstance(a.get("texts"), list):
+                texts[int(a["scene"])] = a["texts"]
     out = []
     for p in plan:
         t = texts.get(p["scene"])
@@ -354,11 +359,16 @@ def direct(edit: dict[str, Any], lines: list[Any], title: str,
     picks: list[dict[str, Any]] = []
     todo = scenes
     for round_ in range(2):
-        content = json.dumps({"title": title, "format": edit.get("format"), "scenes": todo, "library": library,
-                              "already": [{"scene": p["scene"], "shot": p["shot"]} for p in picks]}, ensure_ascii=False)
-        got = (ask(PICK_TEXT, content, _pick_schema(), min(32000, 3000 + 120 * len(todo)),
-                   f"shotkit-pick-{round_}") or {}).get("picks") or []
-        got = [g for g in got if isinstance(g, dict)]
+        got = []
+        # 2026-12-22: asked in parts of 20 scenes (78 in one answer ran past the token limit and came back empty)
+        for k in range(0, len(todo), 20):
+            part = todo[k:k + 20]
+            content = json.dumps({"title": title, "format": edit.get("format"), "scenes": part, "library": library,
+                                  "already": [{"scene": p["scene"], "shot": p["shot"]} for p in picks + got]},
+                                 ensure_ascii=False)
+            answer = (ask(PICK_TEXT, content, _pick_schema(), 6000 + 150 * len(part),
+                          f"shotkit-pick-{round_}-{k // 20}") or {}).get("picks") or []
+            got += [g for g in answer if isinstance(g, dict)]
         before = picks + [g for g in got if g.get("scene") in {t["scene"] for t in todo}]
         picks = check_picks(before, scenes, shots)
         print(json.dumps({"status": "shotkit_picks", "round": round_, "asked": len(todo), "answered": len(got),
