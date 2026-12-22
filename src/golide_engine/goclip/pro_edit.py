@@ -67,7 +67,8 @@ def cover(video: Path, out: Path) -> Path:
     """The clip's cover: ONE real frame from its opening (the hook on, the face in it, the sharpest), like every other
     clip's (owner 2026-12-22: the cover was the grid of check stills)."""
     import cv2
-    faces = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    from .clip import FACE_MODEL
+    finder = cv2.FaceDetectorYN.create(str(FACE_MODEL), "", (540, 960), 0.6, 0.3, 50)
     cap = cv2.VideoCapture(str(video))
     best, score = None, -1.0
     for k in range(10):
@@ -75,9 +76,9 @@ def cover(video: Path, out: Path) -> Path:
         ok, frame = cap.read()
         if not ok:
             break
-        grey = cv2.cvtColor(cv2.resize(frame, (540, 960), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
-        sharp = float(cv2.Laplacian(grey, cv2.CV_64F).var())
-        now = sharp + (1e6 if len(faces.detectMultiScale(grey, 1.1, 5, minSize=(110, 110))) else 0.0)
+        small = cv2.resize(frame, (540, 960), interpolation=cv2.INTER_AREA)
+        sharp = float(cv2.Laplacian(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY), cv2.CV_64F).var())
+        now = sharp + (1e6 if finder.detect(small)[1] is not None else 0.0)
         if now > score:
             best, score = frame, now
     cap.release()
