@@ -1,0 +1,92 @@
+{
+  "found": {
+    "10": [
+      "your picture plan says this sentence shows \"where it struggles\", but its scene does not show it: build the scene from the plan row"
+    ],
+    "25": [
+      "your picture plan says this sentence shows \"no need to say anything else\", but its scene does not show it: build the scene from the plan row"
+    ]
+  },
+  "answer": {
+    "rows": [
+      {
+        "row": 10,
+        "scene": {
+          "type": "source",
+          "first_line": 10,
+          "last_line": 10,
+          "goli_corner": false,
+          "poses": [],
+          "screen_words": null,
+          "punch": null,
+          "source": 2,
+          "phrase": 27,
+          "callout": "Misses quick moves",
+          "callout_sub": "OpenAI's own limit warning",
+          "edge": "fade",
+          "value": null,
+          "prefix": null,
+          "suffix": null,
+          "label": null,
+          "quote": null,
+          "quote_by": null,
+          "left": null,
+          "right": null,
+          "rows": [],
+          "items": [],
+          "shots": [],
+          "points": [],
+          "brands": [],
+          "metaphor": null,
+          "object3d": null,
+          "move3d": null,
+          "parts3d": [],
+          "recipe": null,
+          "recipe_brief": null,
+          "fill": null,
+          "puppet": null,
+          "colors": []
+        }
+      },
+      {
+        "row": 25,
+        "scene": {
+          "type": "quote",
+          "first_line": 25,
+          "last_line": 25,
+          "goli_corner": false,
+          "poses": [],
+          "screen_words": null,
+          "punch": null,
+          "source": 0,
+          "phrase": 11,
+          "callout": null,
+          "callout_sub": null,
+          "edge": null,
+          "value": null,
+          "prefix": null,
+          "suffix": null,
+          "label": null,
+          "quote": "GPT\u20111.2 is much better at reasoning through what you\u2019ve said and following your instructions",
+          "quote_by": "OpenAI",
+          "left": null,
+          "right": null,
+          "rows": [],
+          "items": [],
+          "shots": [],
+          "points": [],
+          "brands": [],
+          "metaphor": null,
+          "object3d": null,
+          "move3d": null,
+          "parts3d": [],
+          "recipe": null,
+          "recipe_brief": null,
+          "fill": null,
+          "puppet": null,
+          "colors": []
+        }
+      }
+    ]
+  }
+}

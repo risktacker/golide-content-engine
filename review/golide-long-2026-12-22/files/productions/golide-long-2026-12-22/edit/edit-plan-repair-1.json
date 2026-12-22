@@ -1,0 +1,179 @@
+{
+  "found": {
+    "44": [
+      "gauge is already used in row 30: never the same metaphor twice in a video; pick another that fits the meaning, or another block"
+    ],
+    "10": [
+      "your picture plan says this sentence shows \"where it struggles\", but its scene does not show it: build the scene from the plan row"
+    ],
+    "25": [
+      "your picture plan says this sentence shows \"no need to say anything else\", but its scene does not show it: build the scene from the plan row"
+    ],
+    "69": [
+      "your picture plan says this sentence shows \"neckline too high, feedback in real time\", but its scene does not show it: build the scene from the plan row"
+    ]
+  },
+  "answer": {
+    "rows": [
+      {
+        "row": 10,
+        "scene": {
+          "type": "source",
+          "first_line": 10,
+          "last_line": 10,
+          "goli_corner": false,
+          "poses": [],
+          "screen_words": null,
+          "punch": null,
+          "source": 2,
+          "phrase": 27,
+          "callout": "Misses fast moves",
+          "callout_sub": "OpenAI's own limit warning",
+          "edge": "fade",
+          "value": null,
+          "prefix": null,
+          "suffix": null,
+          "label": null,
+          "quote": null,
+          "quote_by": null,
+          "left": null,
+          "right": null,
+          "rows": [],
+          "items": [],
+          "shots": [],
+          "points": [],
+          "brands": [],
+          "metaphor": null,
+          "object3d": null,
+          "move3d": null,
+          "parts3d": [],
+          "recipe": null,
+          "recipe_brief": null,
+          "fill": null,
+          "puppet": null,
+          "colors": []
+        }
+      },
+      {
+        "row": 25,
+        "scene": {
+          "type": "quote",
+          "first_line": 25,
+          "last_line": 25,
+          "goli_corner": false,
+          "poses": [],
+          "screen_words": null,
+          "punch": null,
+          "source": null,
+          "phrase": null,
+          "callout": null,
+          "callout_sub": null,
+          "edge": null,
+          "value": null,
+          "prefix": null,
+          "suffix": null,
+          "label": null,
+          "quote": "ChatGPT can listen, speak, and see all at once",
+          "quote_by": "OpenAI",
+          "left": null,
+          "right": null,
+          "rows": [],
+          "items": [],
+          "shots": [],
+          "points": [],
+          "brands": [],
+          "metaphor": null,
+          "object3d": null,
+          "move3d": null,
+          "parts3d": [],
+          "recipe": null,
+          "recipe_brief": null,
+          "fill": null,
+          "puppet": null,
+          "colors": []
+        }
+      },
+      {
+        "row": 44,
+        "scene": {
+          "type": "metaphor",
+          "first_line": 44,
+          "last_line": 44,
+          "goli_corner": false,
+          "poses": [],
+          "screen_words": null,
+          "punch": "16",
+          "source": null,
+          "phrase": null,
+          "callout": null,
+          "callout_sub": null,
+          "edge": null,
+          "value": null,
+          "prefix": null,
+          "suffix": null,
+          "label": "16 of 17 right",
+          "quote": null,
+          "quote_by": null,
+          "left": "17 fingers shown",
+          "right": "16 counted right",
+          "rows": [],
+          "items": [],
+          "shots": [],
+          "points": [],
+          "brands": [],
+          "metaphor": "transform",
+          "object3d": null,
+          "move3d": null,
+          "parts3d": [],
+          "recipe": null,
+          "recipe_brief": null,
+          "fill": null,
+          "puppet": null,
+          "colors": [
+            "#9AA4B2",
+            "#3DDC84"
+          ]
+        }
+      },
+      {
+        "row": 69,
+        "scene": {
+          "type": "source",
+          "first_line": 69,
+          "last_line": 69,
+          "goli_corner": false,
+          "poses": [],
+          "screen_words": null,
+          "punch": null,
+          "source": 4,
+          "phrase": 9,
+          "callout": "Real time",
+          "callout_sub": "frames as it sees them",
+          "edge": "fade",
+          "value": null,
+          "prefix": null,
+          "suffix": null,
+          "label": null,
+          "quote": null,
+          "quote_by": null,
+          "left": null,
+          "right": null,
+          "rows": [],
+          "items": [],
+          "shots": [],
+          "points": [],
+          "brands": [],
+          "metaphor": null,
+          "object3d": null,
+          "move3d": null,
+          "parts3d": [],
+          "recipe": null,
+          "recipe_brief": null,
+          "fill": null,
+          "puppet": null,
+          "colors": []
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+So OpenAI just dropped GPT-Live-1.2,
+and it's actually a huge deal because it can watch you through your camera,
+it can listen to you,
+and it can talk to you all at the same time.
+And you would probably think that this is really expensive,
+but it only costs 7 cents a minute.
+So I ran a bunch of experiments.
+I had it be my personal trainer, teach me how to play guitar,
+teach me how to draw a horse, commentate a Bears game.
+I'm going to show you guys all these tests pretty much uncut.
+And I'm also going to talk about where it struggles.
+So let's get into it.
+The first test was the trainer.
+I told it, I'm going to do air squats.
+If my form is ever off or if I'm doing the wrong exercise,
+then let me know immediately and stop me immediately and count my
+reps out loud as soon as I'm doing full complete reps, okay?
+Start when ready.
+I'll count completed reps and stop you if form slips.
+One.
+2.
+3.
+Stop.
+That one was too shallow.
+So you can see that after I gave it the instructions,
+I didn't have to say anything else.
+I just kept doing different random movements and squats and things,
+and it was calling me out.
+At that price, it would come out to about $4.20 on the hour.
+If you did this for an hour with a personal trainer,
+and it was a human, this would be at least probably 50 bucks,
+probably way more.
+And this is so cool because of something called full duplex.
+Normally with voice AI, you're taking turns.
+It's more like a phone call because it can
+listen and it can talk at the same time,
+but it's also seeing everything and using vision at the same time, too.
+Now, OpenAI already had that for audio.
+What they added in this one was the video.
+So it can now correct you while you're still
+moving and it can cut off whatever you want.
+In one test I held up my fingers
+and it had to tell me how many, as fast as it could.
+I went back through this frame by frame,
+and it got 16 out of 17.
+The only one it messed up was the very last one
+because I was holding up a 2 and it said 3.
+And it was also about a second behind my hand.
+And then with the thing where I was like, hey,
+let me know when I hold up the eye drops,
+I flashed them for a split second right before my water bottle,
+and it still caught that.
+So, then I started to see if it could actually teach me things,
+and I started out with my guitar.
+I asked it to pick a chord and coach me through it.
+Let me check your finger placement.
+Not quite.
+It looks like you're laying a finger across several strings.
+Use 3 separate fingertips.
+But it also had the audio of, you know,
+I was strumming the chord and it could hear that things were
+muted and it was telling me to try to fix my fingers.
+Then I switched over to my phone and I wanted
+it to teach me how to draw a horse.
+Now you can see right at the beginning,
+it asked me for an oval and I gave it a rectangle on purpose.
+I want this horse to look realistic.
+Erase it first, and we'll rebuild it with softer proportions.
+After that,
+it was pretty good because it could see that my neckline stopped too high,
+and it was giving me feedback in real
+time based on what it was actually seeing.
+So if you're going to use this to learn something,
+then be very clear about what you want and you're able
+to basically set the personality and how tough this thing is.
+So I wanted to try something that moved a lot quicker.
+So I pulled up some Bears highlights, a Chicago Bears football game,
+and I pointed my phone at the monitor and
+I told it to be a sports commentator.
+Chicago grabs the early 3 nothing lead.
+One of the things that I thought was cool was when it knew
+that it was showing a replay rather than a different play altogether.
+But you'll notice there's obviously a big delay here, probably one to 2 seconds.
+Up until now, if you needed AI to help you with something physical,
+you had to stop what you were doing;
+you had to type out a problem or take a picture,
+and then you had to go back and forth.
+But now you can just start one of these live
+chats and it can help you through the entire process,
+and you can just point your phone at it and keep working.
+Now, I do think it's too slow for live sports,
+but full duplex is really, really cool.
+It just feels a lot more natural.
+So if you guys want to try it,
+then pick one thing around your house that you've been putting off,
+just turn the camera on, point it at it and say, hey,
+walk me through this.
+If you want more like this, follow the channel.
+And the 3D blocks you just saw are free on our website, golidee.com,
+the link is in the description.

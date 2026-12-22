@@ -1,0 +1,406 @@
+[
+ {
+  "concept": "Goli astonished beside the real OpenAI GPT-Live-1.2 headline, with AI COACH in big words. This is the model's trick of the host next to the product name.",
+  "why_click": "A real OpenAI announcement next to a wowed host and the words AI COACH makes you wonder what it coached him on.",
+  "collisions": [
+   "title #4 under goli"
+  ],
+  "design": {
+   "concept": "Goli astonished beside the real OpenAI GPT-Live-1.2 headline, with AI COACH in big words. This is the model's trick of the host next to the product name.",
+   "why_click": "A real OpenAI announcement next to a wowed host and the words AI COACH makes you wonder what it coached him on.",
+   "feeling": "amazed that the AI really noticed his mistakes",
+   "layout": "goli_left_big",
+   "background": {
+    "style": "linear",
+    "colors": [
+     "#0b1030",
+     "#3a1670"
+    ],
+    "page": 0,
+    "blur": 0,
+    "darken": 0,
+    "angle": 120
+   },
+   "goli": {
+    "pose": "explain",
+    "expression": "astonished",
+    "height": 820,
+    "x": 290,
+    "bottom": 790,
+    "flip": false,
+    "rim": "#ff9a1f",
+    "upper": 0.8
+   },
+   "goli_layer": 1,
+   "items": [
+    {
+     "kind": "glow",
+     "x": 300,
+     "y": 380,
+     "w": 0,
+     "h": 0,
+     "rotate": 0,
+     "color": "#ff7a00",
+     "text": "",
+     "name": "",
+     "index": 0,
+     "style": "",
+     "blur": 0,
+     "tilt": 0,
+     "size": 430,
+     "x2": 0,
+     "y2": 0,
+     "sub": "",
+     "old": ""
+    },
+    {
+     "kind": "zoom",
+     "x": 570,
+     "y": 110,
+     "w": 690,
+     "h": 700,
+     "rotate": 3,
+     "color": "#000000",
+     "text": "",
+     "name": "",
+     "index": 2,
+     "style": "card",
+     "blur": 0,
+     "tilt": 0,
+     "size": 0,
+     "x2": 300,
+     "y2": 420,
+     "sub": "",
+     "old": ""
+    },
+    {
+     "kind": "text",
+     "x": 580,
+     "y": 520,
+     "w": 680,
+     "h": 0,
+     "rotate": -3,
+     "color": "#ffe600",
+     "text": "AI COACH",
+     "name": "heavy",
+     "index": 0,
+     "style": "outline",
+     "blur": 0,
+     "tilt": 0,
+     "size": 170,
+     "x2": 0,
+     "y2": 0,
+     "sub": "",
+     "old": ""
+    }
+   ],
+   "grade": {
+    "saturation": 1.2,
+    "contrast": 1.1,
+    "vignette": 0.35
+   }
+  }
+ },
+ {
+  "concept": "A giant $0.07 with Goli wowed at it. Everyone expects this tech to be expensive, so the tiny price is the shock.",
+  "why_click": "A huge price that looks too cheap for something that watches you work out makes you want to know what you get for it.",
+  "collisions": [
+   "title #4 under goli"
+  ],
+  "design": {
+   "concept": "A giant $0.07 with Goli wowed at it. Everyone expects this tech to be expensive, so the tiny price is the shock.",
+   "why_click": "A huge price that looks too cheap for something that watches you work out makes you want to know what you get for it.",
+   "feeling": "stunned that something this good costs so little",
+   "layout": "giant_number",
+   "background": {
+    "style": "radial",
+    "colors": [
+     "#7a0f1a",
+     "#12040a"
+    ],
+    "page": 0,
+    "blur": 0,
+    "darken": 0,
+    "angle": 0
+   },
+   "goli": {
+    "pose": "point_left",
+    "expression": "astonished",
+    "height": 800,
+    "x": 990,
+    "bottom": 800,
+    "flip": false,
+    "rim": "#ffd500",
+    "upper": 0.8
+   },
+   "goli_layer": 1,
+   "items": [
+    {
+     "kind": "glow",
+     "x": 380,
+     "y": 300,
+     "w": 0,
+     "h": 0,
+     "rotate": 0,
+     "color": "#ffb800",
+     "text": "",
+     "name": "",
+     "index": 0,
+     "style": "",
+     "blur": 0,
+     "tilt": 0,
+     "size": 420,
+     "x2": 0,
+     "y2": 0,
+     "sub": "",
+     "old": ""
+    },
+    {
+     "kind": "text",
+     "x": 30,
+     "y": 120,
+     "w": 700,
+     "h": 0,
+     "rotate": -5,
+     "color": "#ffe600",
+     "text": "$0.07",
+     "name": "heavy",
+     "index": 0,
+     "style": "outline",
+     "blur": 0,
+     "tilt": 0,
+     "size": 230,
+     "x2": 0,
+     "y2": 0,
+     "sub": "",
+     "old": ""
+    },
+    {
+     "kind": "text",
+     "x": 50,
+     "y": 420,
+     "w": 640,
+     "h": 0,
+     "rotate": -5,
+     "color": "#e5182b",
+     "text": "A MINUTE",
+     "name": "heavy",
+     "index": 0,
+     "style": "pill",
+     "blur": 0,
+     "tilt": 0,
+     "size": 130,
+     "x2": 0,
+     "y2": 0,
+     "sub": "",
+     "old": ""
+    }
+   ],
+   "grade": {
+    "saturation": 1.25,
+    "contrast": 1.15,
+    "vignette": 0.4
+   }
+  }
+ },
+ {
+  "concept": "A readable zoom of the real line saying the AI can watch live video while it listens and speaks. Goli looks unnerved and the words say SEES YOU.",
+  "why_click": "The creepy idea that the AI is watching you, backed by a real page, makes you ask what it does with that.",
+  "collisions": [],
+  "design": {
+   "concept": "A readable zoom of the real line saying the AI can watch live video while it listens and speaks. Goli looks unnerved and the words say SEES YOU.",
+   "why_click": "The creepy idea that the AI is watching you, backed by a real page, makes you ask what it does with that.",
+   "feeling": "unnerved, because the AI is watching him",
+   "layout": "zoom_proof",
+   "background": {
+    "style": "linear",
+    "colors": [
+     "#04222b",
+     "#050912"
+    ],
+    "page": 0,
+    "blur": 0,
+    "darken": 0,
+    "angle": 90
+   },
+   "goli": {
+    "pose": "shock",
+    "expression": "surprised",
+    "height": 760,
+    "x": 1030,
+    "bottom": 790,
+    "flip": false,
+    "rim": "#2fe0c8",
+    "upper": 0.8
+   },
+   "goli_layer": 3,
+   "items": [
+    {
+     "kind": "glow",
+     "x": 420,
+     "y": 240,
+     "w": 0,
+     "h": 0,
+     "rotate": 0,
+     "color": "#13b5a0",
+     "text": "",
+     "name": "",
+     "index": 0,
+     "style": "",
+     "blur": 0,
+     "tilt": 0,
+     "size": 420,
+     "x2": 0,
+     "y2": 0,
+     "sub": "",
+     "old": ""
+    },
+    {
+     "kind": "zoom",
+     "x": 30,
+     "y": 50,
+     "w": 740,
+     "h": 800,
+     "rotate": -3,
+     "color": "#000000",
+     "text": "",
+     "name": "",
+     "index": 4,
+     "style": "card",
+     "blur": 0,
+     "tilt": 0,
+     "size": 0,
+     "x2": 90,
+     "y2": 280,
+     "sub": "",
+     "old": ""
+    },
+    {
+     "kind": "text",
+     "x": 40,
+     "y": 490,
+     "w": 730,
+     "h": 0,
+     "rotate": -3,
+     "color": "#ff3b3b",
+     "text": "SEES YOU",
+     "name": "heavy",
+     "index": 0,
+     "style": "outline",
+     "blur": 0,
+     "tilt": 0,
+     "size": 190,
+     "x2": 0,
+     "y2": 0,
+     "sub": "",
+     "old": ""
+    }
+   ],
+   "grade": {
+    "saturation": 1.2,
+    "contrast": 1.12,
+    "vignette": 0.45
+   }
+  }
+ },
+ {
+  "concept": "A readable zoom of the real line 'can watch live video while it listens and speaks', with a scared Goli reacting and the words SEES YOU. The picture shows the creepy tension and the title explains the workout.",
+  "why_click": "An AI that watches you through your camera, shown by a real page, plus a scared host, makes you ask what it saw and what it corrected.",
+  "collisions": [],
+  "design": {
+   "concept": "A readable zoom of the real line 'can watch live video while it listens and speaks', with a scared Goli reacting and the words SEES YOU. The picture shows the creepy tension and the title explains the workout.",
+   "why_click": "An AI that watches you through your camera, shown by a real page, plus a scared host, makes you ask what it saw and what it corrected.",
+   "feeling": "scared and unnerved, because the AI is watching him",
+   "layout": "zoom_proof",
+   "background": {
+    "style": "linear",
+    "colors": [
+     "#04222b",
+     "#050912"
+    ],
+    "page": 0,
+    "blur": 0,
+    "darken": 0,
+    "angle": 90
+   },
+   "goli": {
+    "pose": "shock",
+    "expression": "scared",
+    "height": 780,
+    "x": 1040,
+    "bottom": 790,
+    "flip": false,
+    "rim": "#2fe0c8",
+    "upper": 0.8
+   },
+   "goli_layer": 2,
+   "items": [
+    {
+     "kind": "glow",
+     "x": 420,
+     "y": 240,
+     "w": 0,
+     "h": 0,
+     "rotate": 0,
+     "color": "#13b5a0",
+     "text": "",
+     "name": "",
+     "index": 0,
+     "style": "",
+     "blur": 0,
+     "tilt": 0,
+     "size": 420,
+     "x2": 0,
+     "y2": 0,
+     "sub": "",
+     "old": ""
+    },
+    {
+     "kind": "zoom",
+     "x": 30,
+     "y": 40,
+     "w": 730,
+     "h": 520,
+     "rotate": -3,
+     "color": "#000000",
+     "text": "",
+     "name": "",
+     "index": 4,
+     "style": "card",
+     "blur": 0,
+     "tilt": 0,
+     "size": 0,
+     "x2": 90,
+     "y2": 280,
+     "sub": "",
+     "old": ""
+    },
+    {
+     "kind": "text",
+     "x": 40,
+     "y": 500,
+     "w": 690,
+     "h": 0,
+     "rotate": -3,
+     "color": "#ff3b3b",
+     "text": "SEES YOU",
+     "name": "heavy",
+     "index": 0,
+     "style": "outline",
+     "blur": 0,
+     "tilt": 0,
+     "size": 190,
+     "x2": 0,
+     "y2": 0,
+     "sub": "",
+     "old": ""
+    }
+   ],
+   "grade": {
+    "saturation": 1.25,
+    "contrast": 1.12,
+    "vignette": 0.45
+   }
+  }
+ }
+]

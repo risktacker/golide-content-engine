@@ -1,0 +1,375 @@
+{
+  "url": "https://www.youtube.com/watch?v=cBf_vImVP10",
+  "screens": [
+    {
+      "t": 0.0,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 11.0,
+      "text": "AIS | LIVEVIDEO/API | $0.07 per minute | AIS"
+    },
+    {
+      "t": 20.0,
+      "text": "AIS | \u53e3 | AIS | S"
+    },
+    {
+      "t": 30.5,
+      "text": "AIS | AIS | S"
+    },
+    {
+      "t": 45.0,
+      "text": "GPT-Live1.2 | Lv00:15 | 2IA | Stop"
+    },
+    {
+      "t": 55.5,
+      "text": "GPT-Live1.2 | Lve-00:25 | 2IA | Stop"
+    },
+    {
+      "t": 69.5,
+      "text": "GPT-Live1.2 | 600 | 2A | Stop"
+    },
+    {
+      "t": 78.0,
+      "text": "GPT-Live1.2 | Lve-00:48 | 2IA | Stop"
+    },
+    {
+      "t": 86.5,
+      "text": "GPT-Live1.2 | Lve-00:56 | 2VA | Stop"
+    },
+    {
+      "t": 96.0,
+      "text": "GPT-Live1.2 | Lve-01:06 | 2IA | 2LA | Stop"
+    },
+    {
+      "t": 105.5,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 115.0,
+      "text": "AIS | 60MINUTES | $4.20 / hour | AIS"
+    },
+    {
+      "t": 124.5,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 135.5,
+      "text": "AIS | TAKING TURNS | You speak. It replies. | AIS"
+    },
+    {
+      "t": 144.0,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 153.0,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 162.5,
+      "text": "21A | 21A | Stop"
+    },
+    {
+      "t": 172.0,
+      "text": "AIS | INYOURAPP | Live troubleshooting | AIS"
+    },
+    {
+      "t": 181.0,
+      "text": "GPT-Live1.2 | Lwe-00:03 | 2IA | 21A | 2 | Stop | 02/05 | Speed test"
+    },
+    {
+      "t": 193.0,
+      "text": "GPT-Live1.2 | 5100 | 21A | 2IA | Stop"
+    },
+    {
+      "t": 207.0,
+      "text": "GPT-Live1.2 | Le.00:29 | 21A | 21A | stop"
+    },
+    {
+      "t": 222.0,
+      "text": "GPT-Live1.2 | Le-00:44 | 2A | 21A | Stop"
+    },
+    {
+      "t": 230.5,
+      "text": "GPT-Live1.2 | Lve.00:53 | 2VA | 21A | stop"
+    },
+    {
+      "t": 239.0,
+      "text": "GPT-Live1.2 | Uvo.01:01 | 21A | 2 | Stop"
+    },
+    {
+      "t": 248.0,
+      "text": "GPT-Live1.2 | 010 | 21A | 21A | Stop"
+    },
+    {
+      "t": 259.0,
+      "text": "GPT-Live1.2 | Lve01:21 | 2 | ZIA | stop"
+    },
+    {
+      "t": 270.0,
+      "text": "GPT-Live1.2 | Lve-01:32 | 2VA | 2 | 2IA | Stop"
+    },
+    {
+      "t": 279.5,
+      "text": "GPT-Live1.2 | Lwe-01:42 | Stop"
+    },
+    {
+      "t": 289.5,
+      "text": "GPT-Live1.2 | Lve.01:52 | 2IA | Z1A | Stop"
+    },
+    {
+      "t": 305.5,
+      "text": "GPT-Live1.2 | Lve02:08 | MAHINUI | JTAMOTUA | Stop"
+    },
+    {
+      "t": 314.0,
+      "text": "AIS | \u53e3 | S | AIS"
+    },
+    {
+      "t": 325.0,
+      "text": "AIS | FINGER TEST | About 1 second behind | AIS"
+    },
+    {
+      "t": 334.0,
+      "text": "AIS | \u53e3 | S | AIS"
+    },
+    {
+      "t": 343.0,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 351.5,
+      "text": "BTAMIMIJT | 3TAMOTUA | 3TA03J30 | Stop"
+    },
+    {
+      "t": 363.5,
+      "text": "AIS | HANDS-FREE | Read a recipe or label | AIS"
+    },
+    {
+      "t": 372.0,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 380.5,
+      "text": "AIS | \u53e3 | AIS"
+    },
+    {
+      "t": 389.5,
+      "text": "AIS | OPENAIAPI/VIDEO | $0.07 per minute | AIS"
+    },
+    {
+      "t": 400.0,
+      "text": "AIS"
+    },
+    {
+      "t": 408.5,
+      "text": "AIS | CHATGPT / MOBILE | Voice + camera | AIS"
+    },
+    {
+      "t": 418.5,
+      "text": "GPT-Live1.2 | Uve-02:17 | 2IA | 21A | Stop | 03/05 | Guitar lesson"
+    },
+    {
+      "t": 427.0,
+      "text": "GPT-Live1.2 | Live-02:26 | 2IA | Stop"
+    },
+    {
+      "t": 440.5,
+      "text": "GPT-Live1.2 | v.03:12 | 21A | Stop"
+    },
+    {
+      "t": 455.0,
+      "text": "GPT-Live1.2 | Lve-03:27 | 21A | 2 | Stop"
+    },
+    {
+      "t": 468.0,
+      "text": "GPT-Live1.2 | Lve-03:40 | 21A | 21A | Stop"
+    },
+    {
+      "t": 478.0,
+      "text": "GPT-Live1.2 | tve.03:52 | 2VA | Stop"
+    },
+    {
+      "t": 486.5,
+      "text": "GPT-Live1.2 | Lve-04:01 | 21A | 21A | Stop"
+    },
+    {
+      "t": 495.0,
+      "text": "21A | Stop"
+    },
+    {
+      "t": 503.5,
+      "text": "21A | Stop"
+    },
+    {
+      "t": 514.0,
+      "text": "AIS | \u53e3 | AIS | S"
+    },
+    {
+      "t": 523.5,
+      "text": "AIS | AIS"
+    },
+    {
+      "t": 533.0,
+      "text": "AIS | ONMYPHONE | Paid ChatGPT plan | AIS"
+    },
+    {
+      "t": 542.5,
+      "text": "GPT-LIVE1.2/MOBILE | Drawing lesson | REPLAY | Oval or rectangle? | 04/05"
+    },
+    {
+      "t": 553.0,
+      "text": "GPT-LIVE1.2:/MOBILE | Drawing lesson | GPT-LIVE1.2 | draw a big | sideways oval, | 04/05"
+    },
+    {
+      "t": 565.0,
+      "text": "GPT-LIVE1.2/MOBILE | Drawing lesson | NATE | Iwant this horse to | look realistic, | 04/05"
+    },
+    {
+      "t": 576.0,
+      "text": "GPT-LIVE1.2/MOBILE | Drawing lesson | GPT-LIVE1.2 | Erase it first, and | we'llrebuild itwith | softer proportions. | 04/05"
+    },
+    {
+      "t": 587.0,
+      "text": "GPT-LIVE1.2/MOBILE | Drawing lesson | GPT-LIVE1.2 | about twice as long as | it is tall, | 04/05"
+    },
+    {
+      "t": 597.0,
+      "text": "GPT-LIVE1.2/MOBILE | Drawing lesson | GPT-LIVE1.2 | Much better. Now, above | and to the right of | the body, | 04/05"
+    },
+    {
+      "t": 609.0,
+      "text": "GPT-LIVE1.2/MOBILE | Drawing lesson | NATE | Like, like this? | 04/05"
+    },
+    {
+      "t": 620.5,
+      "text": "GPT-LIVE1.2/MOBILE | Drawing lesson | GPT-LIVE1.2 | Nowredrawitabouta | thumbwidthaboveand | to the right of | the body | 04/05"
+    },
+    {
+      "t": 637.5,
+      "text": "GPT-LIVE1.27MOBILE | Drawing lesson | GPT-LIVE1.2 | right side up to the | upper left edge of | the head. | 04/05"
+    },
+    {
+      "t": 651.0,
+      "text": "GPT-LIVE1.2./MOBILE | Drawing lesson | GPT-LIVE1.2 | One curve from the | lower left edge of the | head down to the body's | 04/05"
+    },
+    {
+      "t": 666.0,
+      "text": "GPT-LIVE1.2/MOBILE | Drawing lesson | GPT-LIVE1.2 | Better. Yes, that gives | the neck a | stronger shape. | 04/05"
+    },
+    {
+      "t": 676.0,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 689.5,
+      "text": "2A | Stop"
+    },
+    {
+      "t": 703.5,
+      "text": "AIS | COACHING TIP | Tell it when to correct you | AIS"
+    },
+    {
+      "t": 714.0,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 723.0,
+      "text": "12:20L | GPT-LIVE1.2/MOBILE | Sports commentary | NATE | I'm gonna play a video | of my favorite | sports team, | 05/05"
+    },
+    {
+      "t": 735.0,
+      "text": "12:21C | GPT-LIVE1.2/MOBILE | Sports commentary | GPT-LIVE1.2 | Bears and Dolphins | scoreless. | 05/05"
+    },
+    {
+      "t": 743.5,
+      "text": "2.216 | GPT-LIVE1.2/MOBILE | Sports commentary | GPT-LIVE1.2 | Chicago grabs the early | 3-nothing lead. | 3 | 05/05"
+    },
+    {
+      "t": 755.5,
+      "text": "12:21C | GPT-LIVE1.2/MOBILE | Sports commentary | GPT-LIVE1.2 | Third down.Now tied | at three, | 3 | 05/05"
+    },
+    {
+      "t": 767.0,
+      "text": "12.216 | GPT-LIVE1.2/MOBILE | Sports commentary | GPT-LIVE1.2 | RIGUE | First down Chicago. | 05/05"
+    },
+    {
+      "t": 777.0,
+      "text": "12216 | GPT-LIVE1.2/MOBILE | Sports commentary | NATE | Okay, now I'm gonna | switch over toa | different sports team. | 05/05"
+    },
+    {
+      "t": 787.0,
+      "text": "12:22L | GPT-LIVE1.2/MOBILE | Sports commentary | GPT-LIVE1.2 | Ball handler uses | the screen, | 05/05"
+    },
+    {
+      "t": 797.0,
+      "text": "12.22 | GPT-LIVE1.2/MOBILE | Sports commentary | GPT-LIVE1.2 | and it drops. | 05/05"
+    },
+    {
+      "t": 808.0,
+      "text": "GPT-LIVE1.2/MOBILE | Sports commentary | GPT-LIVE1.2 | Mid-range jumper | rattles out. | 05/05"
+    },
+    {
+      "t": 818.5,
+      "text": "GPT-LIVE1.2/MOBILE | Sports commentary | NATE | You were honestly | quite slow, | 05/05"
+    },
+    {
+      "t": 829.5,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 840.5,
+      "text": "AIS | \u53e3 | S | AIS"
+    },
+    {
+      "t": 850.5,
+      "text": "AIS | SPORTSCOMMENTARY | 1 to 2 seconds behind | AIS"
+    },
+    {
+      "t": 860.0,
+      "text": "AIS | OPENAI/LIMITATIONS | It can miss quick movements | AIS"
+    },
+    {
+      "t": 870.5,
+      "text": "AIS | \u53e3 | S | AIS"
+    },
+    {
+      "t": 881.0,
+      "text": "AIS | \u54c1 | \u53e3 | AIS"
+    },
+    {
+      "t": 889.5,
+      "text": "AIS | \u53e3 | AIS"
+    },
+    {
+      "t": 898.0,
+      "text": "AIS | CONSULTANT TRAINING | Mock discovery calls | AIS"
+    },
+    {
+      "t": 907.5,
+      "text": "AIS | \u53e3 | AIS"
+    },
+    {
+      "t": 916.5,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 926.5,
+      "text": "AIS | S | AIS"
+    },
+    {
+      "t": 935.5,
+      "text": "AIS | HOLIDAY TEST | Wrap a present | AIS"
+    }
+  ],
+  "leads": {
+    "urls": [],
+    "handles": [],
+    "numbers": [
+      "$0.07  (at 11.0 s)",
+      "$4.20 (at 115.0 s)",
+      "$0.07  (at 389.5 s)"
+    ]
+  },
+  "frames_read": 90
+}

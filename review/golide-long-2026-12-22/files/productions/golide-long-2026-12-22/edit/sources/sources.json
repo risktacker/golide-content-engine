@@ -1,0 +1,3511 @@
+[
+  {
+    "url": "https://openai.com/index/introducing-gpt-live-1-2/",
+    "title": "Introducing GPT-Live-1.2 with full-duplex video | OpenAI",
+    "claims": [
+      "OpenAI's model is named GPT-Live-1.2, not 'GPT-4 1.2' as the video says; OpenAI released it on December 18, 2026, adding native full-duplex video to ChatGPT and the API.",
+      "The model lets ChatGPT listen, speak and see at the same time, and it continuously processes speech and video frames from the user's camera or shared phone screen during voice conversations.",
+      "The previous model, GPT-Live-1, introduced full-duplex audio so the model could listen and speak at once; GPT-Live-1.2 extends that to live video."
+    ],
+    "ok": true,
+    "top": "01-top.png",
+    "full": "01-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "GPT-Live-1.2",
+        "rects": [
+          [
+            85.078125,
+            113,
+            89.09375,
+            19
+          ]
+        ]
+      }
+    ],
+    "headline": [
+      244,
+      487.59375,
+      952,
+      128
+    ],
+    "blocks": [
+      {
+        "text": "A new voice model that can listen, speak, and see\u2014all at the same time",
+        "rect": [
+          463.578125,
+          639.59375,
+          512.8125,
+          24.640625
+        ]
+      },
+      {
+        "text": "We\u2019re introducing GPT\u2011Live\u20111.2, our smartest and most natural-sounding voice model yet, with native support for full-duplex video.",
+        "rect": [
+          381.984375,
+          1567.984375,
+          676,
+          49.28125
+        ]
+      },
+      {
+        "text": "With GPT\u2011Live\u20111.2, ChatGPT can listen, speak, and see all at once with the same natural back-and-forth you\u2019re used to with earlier GPT\u2011Live models. Live video i",
+        "rect": [
+          381.984375,
+          1641.265625,
+          676,
+          123.203125
+        ]
+      },
+      {
+        "text": "You\u2019re always in control of what ChatGPT sees \u2013 the camera is only active when you turn on live video to ask questions about the world around you. You can also ",
+        "rect": [
+          381.984375,
+          1788.46875,
+          676,
+          98.5625
+        ]
+      },
+      {
+        "text": "GPT\u2011Live\u20111.2 is now the default voice model for Plus, Pro, Business, and Enterprise users in ChatGPT, and includes live video and screen sharing on iOS and Andr",
+        "rect": [
+          381.984375,
+          1911.03125,
+          676,
+          172.484375
+        ]
+      },
+      {
+        "text": "Developers can now use GPT\u2011Live\u20111.2 in the OpenAI API, including full-duplex video capabilities. We\u2019re also launching 10 new voices in the API across Turkish, M",
+        "rect": [
+          381.984375,
+          2107.515625,
+          676,
+          98.5625
+        ]
+      },
+      {
+        "text": "GPT\u2011Live\u20111 introduced a full-duplex audio architecture, allowing the model to listen and speak at the same time. GPT\u2011Live\u20111.2 extends this architecture to live ",
+        "rect": [
+          381.984375,
+          2332.484375,
+          676,
+          73.921875
+        ]
+      },
+      {
+        "text": "During voice conversations in ChatGPT, the model continuously processes speech and video frames from your camera or shared phone screen. At the same time, it de",
+        "rect": [
+          381.984375,
+          2430.40625,
+          676,
+          123.203125
+        ]
+      },
+      {
+        "text": "Improved intelligence and naturalness",
+        "rect": [
+          381.984375,
+          3096.265625,
+          676,
+          38.40625
+        ]
+      },
+      {
+        "text": "GPT\u2011Live\u20111.2 is much better at reasoning through what you\u2019ve said and following your instructions, including things like how detailed responses should be and wh",
+        "rect": [
+          381.984375,
+          3158.671875,
+          676,
+          147.84375
+        ]
+      },
+      {
+        "text": "GPT\u2011Live\u20111.2 scored higher than or tied every other model we evaluated on 4 out of 5 video benchmarks.",
+        "rect": [
+          381.984375,
+          3432.921875,
+          676,
+          49.28125
+        ]
+      },
+      {
+        "text": "GPT\u2011Live\u20111.2 also scored higher than every other model on 4 out of 5 voice benchmarks.",
+        "rect": [
+          381.984375,
+          4034.84375,
+          676,
+          24.640625
+        ]
+      },
+      {
+        "text": "All scores in both tables are percentages. A dash means we don\u2019t report a comparable score.",
+        "rect": [
+          148.65625,
+          4616.625,
+          1142.65625,
+          34.953125
+        ]
+      },
+      {
+        "text": "Show ChatGPT what you see",
+        "rect": [
+          381.984375,
+          4779.578125,
+          676,
+          38.40625
+        ]
+      },
+      {
+        "text": "Live video in ChatGPT enables use cases that weren\u2019t possible with voice alone. ChatGPT can now see the world around you and proactively respond to what it sees",
+        "rect": [
+          381.984375,
+          4841.984375,
+          676,
+          98.5625
+        ]
+      },
+      {
+        "text": "Answer questions about the world around you",
+        "rect": [
+          381.984375,
+          4964.546875,
+          676,
+          24.640625
+        ]
+      },
+      {
+        "text": "ChatGPT can help you follow your curiosity and answer questions about your surroundings. You can point it at a plant you want to identify, a city landmark you w",
+        "rect": [
+          381.984375,
+          5013.1875,
+          676,
+          73.921875
+        ]
+      },
+      {
+        "text": "To use live video in ChatGPT, start a voice conversation and click the video icon in the top right corner. Once a live video session has started, you can have a",
+        "rect": [
+          381.984375,
+          5111.109375,
+          676,
+          73.921875
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "OpenAI Home",
+        "rect": [
+          32,
+          0,
+          63.640625,
+          64
+        ]
+      },
+      {
+        "text": "Research",
+        "rect": [
+          115.640625,
+          0,
+          88,
+          64
+        ]
+      },
+      {
+        "text": "Products",
+        "rect": [
+          203.640625,
+          0,
+          85,
+          64
+        ]
+      },
+      {
+        "text": "Business",
+        "rect": [
+          288.640625,
+          0,
+          84,
+          64
+        ]
+      },
+      {
+        "text": "Developers",
+        "rect": [
+          372.640625,
+          0,
+          98,
+          64
+        ]
+      },
+      {
+        "text": "Company",
+        "rect": [
+          470.640625,
+          0,
+          90,
+          64
+        ]
+      },
+      {
+        "text": "Foundation (opens in a new window)",
+        "rect": [
+          560.640625,
+          0,
+          100,
+          64
+        ]
+      },
+      {
+        "text": "Open Search",
+        "rect": [
+          664.640625,
+          12,
+          40,
+          40
+        ]
+      },
+      {
+        "text": "Log in",
+        "rect": [
+          1167.625,
+          14,
+          95.1875,
+          36
+        ]
+      },
+      {
+        "text": "Try ChatGPT (opens in a new window)",
+        "rect": [
+          1270.8125,
+          14,
+          137.1875,
+          36
+        ]
+      },
+      {
+        "text": "Pause video",
+        "rect": [
+          169.65625,
+          1325.984375,
+          24,
+          24
+        ]
+      },
+      {
+        "text": "Unmute video",
+        "rect": [
+          1166.328125,
+          1325.984375,
+          24,
+          24
+        ]
+      },
+      {
+        "text": "Fullscreen",
+        "rect": [
+          1206.328125,
+          1325.984375,
+          24,
+          24
+        ]
+      },
+      {
+        "text": "Video Settings",
+        "rect": [
+          1246.328125,
+          1325.984375,
+          24,
+          24
+        ]
+      },
+      {
+        "text": "Play audio of page text",
+        "rect": [
+          381.984375,
+          1467.984375,
+          32,
+          32
+        ]
+      },
+      {
+        "text": "Share",
+        "rect": [
+          991.796875,
+          1463.984375,
+          66.1875,
+          40
+        ]
+      },
+      {
+        "text": "Native full-duplex video",
+        "rect": [
+          32,
+          1563.984375,
+          209,
+          26.46875
+        ]
+      },
+      {
+        "text": "Improved intelligence and naturalness",
+        "rect": [
+          32,
+          1594.453125,
+          209,
+          44.9375
+        ]
+      },
+      {
+        "text": "Evaluations",
+        "rect": [
+          32,
+          1643.390625,
+          209,
+          26.46875
+        ]
+      },
+      {
+        "text": "Show ChatGPT what you see",
+        "rect": [
+          32,
+          1673.859375,
+          209,
+          26.46875
+        ]
+      },
+      {
+        "text": "Build audio-visual agents with the OpenAI API",
+        "rect": [
+          32,
+          1704.328125,
+          209,
+          44.9375
+        ]
+      },
+      {
+        "text": "Building on our commitment to empower everyone",
+        "rect": [
+          32,
+          1753.265625,
+          209,
+          44.9375
+        ]
+      },
+      {
+        "text": "Safety",
+        "rect": [
+          32,
+          1802.203125,
+          209,
+          26.46875
+        ]
+      },
+      {
+        "text": "Availability & limitations",
+        "rect": [
+          32,
+          1832.671875,
+          209,
+          26.46875
+        ]
+      }
+    ],
+    "photo": "01-photo.png",
+    "photos": [
+      "01-photo.png",
+      "01-photo2.png",
+      "01-photo3.png"
+    ],
+    "captured_at": "2026-12-22T10:09:06+00:00"
+  },
+  {
+    "url": "https://dataphoenix.info/news/openai-gpt-live-1-2-full-duplex-video",
+    "title": "OpenAI launches GPT-Live-1.2 with native full-duplex video \u2014 Data Phoenix",
+    "claims": [
+      "OpenAI bills API sessions by the second: $0.05 per active audio minute, $0.07 per active minute with video, and $0.02 per standby minute.",
+      "On OpenAI's own safety test, 93.8% of GPT-Live-1.2's video-test responses were graded safe with the backend handoff enabled, versus 76.5% for Advanced Voice Mode; OpenAI said these challenging cases do not estimate how often violations occur in everyday use."
+    ],
+    "ok": true,
+    "top": "02-top.png",
+    "full": "02-full.png",
+    "full_height": 4161,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "OpenAI bills API sessions by the",
+        "rects": [
+          [
+            336,
+            2893.78125,
+            288,
+            23
+          ]
+        ]
+      },
+      {
+        "phrase": "76.5% for Advanced",
+        "rects": [
+          [
+            933,
+            2680.03125,
+            86,
+            23
+          ],
+          [
+            336,
+            2713.28125,
+            92,
+            23
+          ]
+        ]
+      }
+    ],
+    "headline": [
+      336,
+      211.140625,
+      768,
+      176.390625
+    ],
+    "blocks": [
+      {
+        "text": "Eligible ChatGPT users can share their camera or screen during voice calls. Developers get a setting that controls how soon the model replies.",
+        "rect": [
+          336,
+          407.53125,
+          768,
+          65
+        ]
+      },
+      {
+        "text": "Tags OpenAI \u00b7 ChatGPT \u00b7 voice AI \u00b7 openai-api \u00b7 gpt-live-1-2 \u00b7 full-duplex-video",
+        "rect": [
+          272,
+          1178.53125,
+          896,
+          16
+        ]
+      },
+      {
+        "text": "OpenAI released GPT-Live-1.2 for eligible ChatGPT users and API developers, adding native full-duplex video to its real-time voice model. It can keep listening ",
+        "rect": [
+          336,
+          1354.53125,
+          768,
+          99.75
+        ]
+      },
+      {
+        "text": "OpenAI named GPT-Live-1.2 the default voice model for ChatGPT Plus, Pro, Business and Enterprise. Camera and screen sharing are rolling out on iOS and Android, ",
+        "rect": [
+          336,
+          1478.03125,
+          768,
+          133
+        ]
+      },
+      {
+        "text": "Admins in eligible Enterprise workspaces can disable camera and screen sharing. Enterprise workspaces with UAE inference residency stay on GPT-Live-1.1 audio at",
+        "rect": [
+          336,
+          1634.78125,
+          768,
+          133
+        ]
+      },
+      {
+        "text": "OpenAI says turning on video does not draw down the Voice allowance faster on Plus, Pro and Business, though video and screen sharing can have separate limits. ",
+        "rect": [
+          336,
+          1791.53125,
+          768,
+          133
+        ]
+      },
+      {
+        "text": "In the API, the gpt-live-1.2 model takes video as input and supports text and audio in both directions. Developers who include video in the initial WebRTC offer",
+        "rect": [
+          336,
+          1948.28125,
+          768,
+          133
+        ]
+      },
+      {
+        "text": "Developers can set session.speech_eagerness at startup to control how soon the model starts speaking during a pause. The default is medium. The low setting give",
+        "rect": [
+          336,
+          2105.03125,
+          768,
+          133
+        ]
+      },
+      {
+        "text": "OpenAI compared GPT-Live-1.2 with other models on five selected video and five selected voice benchmarks. The company said its model led or tied on four video t",
+        "rect": [
+          336,
+          2261.78125,
+          768,
+          133
+        ]
+      },
+      {
+        "text": "In OpenAI\u2019s audio safety tests, both voice models could hand tasks to a separate model. With that handoff enabled, GPT-Live-1.2 outscored GPT-Live-1.1 in seven ",
+        "rect": [
+          336,
+          2418.53125,
+          768,
+          166.25
+        ]
+      },
+      {
+        "text": "GPT-Live-1.1 had no video input, so OpenAI used Advanced Voice Mode as the baseline for video safety. OpenAI graded 93.8% of GPT-Live-1.2\u2019s video-test responses",
+        "rect": [
+          336,
+          2608.53125,
+          768,
+          166.25
+        ]
+      },
+      {
+        "text": "OpenAI chose challenging cases for its audio and video safety tests and said the scores don\u2019t estimate how often safety violations occur in everyday use.",
+        "rect": [
+          336,
+          2798.53125,
+          768,
+          66.5
+        ]
+      },
+      {
+        "text": "OpenAI bills API sessions by the second, at $0.05 per active audio minute, $0.07 per active minute with video and $0.02 per standby minute. The audio and standb",
+        "rect": [
+          336,
+          2888.78125,
+          768,
+          99.75
+        ]
+      },
+      {
+        "text": "Anthropic opens the Claude 3D Builds beta on three paid plans",
+        "rect": [
+          304,
+          3447.421875,
+          178,
+          41.25
+        ]
+      },
+      {
+        "text": "World Labs introduces Martel for editable 3D scenes",
+        "rect": [
+          522,
+          3447.421875,
+          178,
+          41.25
+        ]
+      },
+      {
+        "text": "OpenAI offers CRITTERZ game preview built with GPT-Ada",
+        "rect": [
+          740,
+          3447.421875,
+          178,
+          41.25
+        ]
+      },
+      {
+        "text": "Perplexity adds image and video generation to its Orchestrator API",
+        "rect": [
+          958,
+          3447.421875,
+          178,
+          41.25
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "~/ data-phoenix _",
+        "rect": [
+          32,
+          11.65625,
+          185.015625,
+          32.6875
+        ]
+      },
+      {
+        "text": "News",
+        "rect": [
+          396.046875,
+          12,
+          57.609375,
+          32
+        ]
+      },
+      {
+        "text": "Articles",
+        "rect": [
+          458.65625,
+          12,
+          69.203125,
+          32
+        ]
+      },
+      {
+        "text": "Videos",
+        "rect": [
+          532.859375,
+          12,
+          64.90625,
+          32
+        ]
+      },
+      {
+        "text": "Events",
+        "rect": [
+          602.765625,
+          12,
+          62.90625,
+          32
+        ]
+      },
+      {
+        "text": "Shows",
+        "rect": [
+          670.671875,
+          12,
+          63.265625,
+          32
+        ]
+      },
+      {
+        "text": "Program",
+        "rect": [
+          738.9375,
+          12,
+          73.5625,
+          32
+        ]
+      },
+      {
+        "text": "Community",
+        "rect": [
+          817.5,
+          12,
+          91.859375,
+          32
+        ]
+      },
+      {
+        "text": "More",
+        "rect": [
+          914.359375,
+          12,
+          70.609375,
+          32
+        ]
+      },
+      {
+        "text": "Search",
+        "rect": [
+          1164,
+          8,
+          40,
+          40
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          1208,
+          8,
+          86,
+          40
+        ]
+      },
+      {
+        "text": "Subscribe",
+        "rect": [
+          1298,
+          8,
+          110,
+          40
+        ]
+      },
+      {
+        "text": "Home",
+        "rect": [
+          336,
+          137,
+          34,
+          16
+        ]
+      },
+      {
+        "text": "DP News Team",
+        "rect": [
+          392,
+          524.53125,
+          103,
+          17
+        ]
+      },
+      {
+        "text": "Copy link",
+        "rect": [
+          894,
+          527.53125,
+          50,
+          32
+        ]
+      },
+      {
+        "text": "in",
+        "rect": [
+          1002,
+          527.53125,
+          44,
+          32
+        ]
+      },
+      {
+        "text": "Share",
+        "rect": [
+          1054,
+          527.53125,
+          50,
+          32
+        ]
+      },
+      {
+        "text": "gpt-live-1.2",
+        "rect": [
+          463,
+          1951.78125,
+          133.375,
+          27
+        ]
+      },
+      {
+        "text": "/v1/live/sessions",
+        "rect": [
+          365,
+          2018.28125,
+          183.375,
+          27
+        ]
+      },
+      {
+        "text": "session.speech_eagerness",
+        "rect": [
+          514,
+          2108.53125,
+          253.375,
+          27
+        ]
+      },
+      {
+        "text": "medium",
+        "rect": [
+          810,
+          2141.78125,
+          73.375,
+          27
+        ]
+      },
+      {
+        "text": "low",
+        "rect": [
+          932.375,
+          2141.78125,
+          43.375,
+          27
+        ]
+      },
+      {
+        "text": "high",
+        "rect": [
+          616,
+          2175.03125,
+          53.375,
+          27
+        ]
+      },
+      {
+        "text": "Multimodal AI",
+        "rect": [
+          336,
+          3058.671875,
+          119,
+          34
+        ]
+      },
+      {
+        "text": "Your Privacy Choices",
+        "rect": [
+          323,
+          4071.484375,
+          139,
+          20
+        ]
+      }
+    ],
+    "photo": "02-photo.png",
+    "photos": [
+      "02-photo.png"
+    ],
+    "captured_at": "2026-12-22T10:09:11+00:00"
+  },
+  {
+    "url": "https://agentscamp.com/news/2026-12-19-openai-gpt-live-1-2-full-duplex-video",
+    "title": "OpenAI GPT-Live-1.2 Adds Full-Duplex Video to the API \u2014 AgentsCamp",
+    "claims": [
+      "The $0.07 per minute video rate is billed on top of backend model and tool usage, which bill separately."
+    ],
+    "ok": true,
+    "top": "03-top.png",
+    "full": "03-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "$0.07 per minute",
+        "rects": [
+          [
+            406.53125,
+            3357.6875,
+            137.46875,
+            19
+          ]
+        ]
+      }
+    ],
+    "headline": [
+      112,
+      191,
+      896,
+      121.78125
+    ],
+    "blocks": [
+      {
+        "text": "GPT-Live-1.2 can watch live video while it listens and speaks. API sessions cost $0.07 per minute with video, plus backend model and tool usage.",
+        "rect": [
+          112,
+          328.78125,
+          896,
+          58.5
+        ]
+      },
+      {
+        "text": "OpenAI released GPT-Live-1.2 on December 18, 2026, adding full-duplex video to ChatGPT and the API. API sessions cost $0.05 per minute of active audio and $0.07",
+        "rect": [
+          137,
+          560.28125,
+          830,
+          58.5
+        ]
+      },
+      {
+        "text": "\u2014 The API model ID is gpt-live-1.2, with audio, text, and video input and audio and text output.",
+        "rect": [
+          137,
+          695.78125,
+          830,
+          22.75
+        ]
+      },
+      {
+        "text": "\u2014 Live session pricing is $0.05 per minute active audio, $0.07 with video, and $0.02 standby; backend model and tool usage bill separately.",
+        "rect": [
+          137,
+          726.53125,
+          830,
+          45.5
+        ]
+      },
+      {
+        "text": "\u2014 A new speech_eagerness parameter controls how quickly the model responds.",
+        "rect": [
+          137,
+          780.03125,
+          830,
+          22.75
+        ]
+      },
+      {
+        "text": "\u2014 GPT-Live-1.2 is the default voice model in ChatGPT for Plus, Pro, Business, and Enterprise, while Free and Go get GPT-Live-1.2 Quip.",
+        "rect": [
+          137,
+          810.78125,
+          830,
+          45.5
+        ]
+      },
+      {
+        "text": "\u2014 OpenAI warns the model may miss quick movements, misread small text, or wrongly say a user completed a skipped step.",
+        "rect": [
+          137,
+          864.28125,
+          830,
+          45.5
+        ]
+      },
+      {
+        "text": "OpenAI released GPT-Live-1.2 on December 18, 2026. It adds native full-duplex video, so the model can see what a user shares while it listens and talks, in both",
+        "rect": [
+          112,
+          966.78125,
+          880,
+          58.46875
+        ]
+      },
+      {
+        "text": "In the API, the model is gpt-live-1.2. Callers can share live video over the same WebRTC connection that carries microphone audio. A new speech_eagerness parame",
+        "rect": [
+          112,
+          1152.921875,
+          880,
+          116.9375
+        ]
+      },
+      {
+        "text": "In ChatGPT, GPT-Live-1.2 is now the default voice model for Plus, Pro, Business, and Enterprise users across ChatGPT, Codex, and Dots. Live video and screen sha",
+        "rect": [
+          112,
+          1291.109375,
+          880,
+          87.703125
+        ]
+      },
+      {
+        "text": "OpenAI reports that GPT-Live-1.2 scored higher than or tied every other evaluated model on 4 of 5 video benchmarks, and higher than every other model on 4 of 5 ",
+        "rect": [
+          112,
+          1400.0625,
+          880,
+          87.703125
+        ]
+      },
+      {
+        "text": "Sessions bill by duration:",
+        "rect": [
+          112,
+          1615.4375,
+          880,
+          29.234375
+        ]
+      },
+      {
+        "text": "Backend model and tool usage are billed separately.",
+        "rect": [
+          112,
+          1889.328125,
+          880,
+          29.234375
+        ]
+      },
+      {
+        "text": "Why it matters for builders",
+        "rect": [
+          112,
+          1966.5625,
+          880,
+          63.671875
+        ]
+      },
+      {
+        "text": "Video adds $0.02 a minute over audio, a 40% increase on the session rate. At 10,000 active minutes a month, that is $700 with video against $500 for audio, befo",
+        "rect": [
+          112,
+          2046.234375,
+          880,
+          116.9375
+        ]
+      },
+      {
+        "text": "Treat what the model reports seeing as a hint, not as verification. OpenAI's own limitations include claiming a user completed a step they skipped, which is exa",
+        "rect": [
+          112,
+          2184.421875,
+          880,
+          116.9375
+        ]
+      },
+      {
+        "text": "For transport design, the Live guide describes video over WebRTC, so a WebSocket or telephony integration should not assume it gets video for free. If you are c",
+        "rect": [
+          112,
+          2322.609375,
+          880,
+          87.703125
+        ]
+      },
+      {
+        "text": "The Sunday dispatch, with sources.",
+        "rect": [
+          161,
+          2622.3125,
+          367,
+          79.1875
+        ]
+      },
+      {
+        "text": "One Sunday dispatch covering the week's primary-sourced model releases, coding-agent updates, and refreshed comparisons. No hype, no daily spam.",
+        "rect": [
+          161,
+          2713.5,
+          367,
+          104
+        ]
+      },
+      {
+        "text": "Official announcements, documentation, and release notes verified for this report.",
+        "rect": [
+          112,
+          2989.09375,
+          880,
+          20
+        ]
+      },
+      {
+        "text": "Introducing GPT-Live-1.2 with full-duplex videoOpenAI",
+        "rect": [
+          113,
+          3026.09375,
+          878,
+          45
+        ]
+      },
+      {
+        "text": "gpt-live-1.2 model pageOpenAI",
+        "rect": [
+          113,
+          3071.09375,
+          878,
+          45
+        ]
+      },
+      {
+        "text": "Frequently asked questions",
+        "rect": [
+          112,
+          3242.09375,
+          880,
+          33.59375
+        ]
+      },
+      {
+        "text": "$0.05 per minute of active audio, $0.07 per minute with video, and $0.02 per minute on standby. Backend model and tool usage are billed on top.",
+        "rect": [
+          137,
+          3354.6875,
+          830,
+          52
+        ]
+      },
+      {
+        "text": "OpenAI's Live guide describes sharing video and microphone audio over the same WebRTC connection. It gives no frame rate or format details.",
+        "rect": [
+          137,
+          3485.6875,
+          830,
+          52
+        ]
+      },
+      {
+        "text": "Not for checks that matter. OpenAI says it may miss quick movements, misread small text, or claim a skipped step was done.",
+        "rect": [
+          137,
+          3616.6875,
+          830,
+          52
+        ]
+      },
+      {
+        "text": "openai \u00b7 gpt-live \u00b7 voice-agents \u00b7 realtime-video",
+        "rect": [
+          112,
+          3824.6875,
+          880,
+          16
+        ]
+      },
+      {
+        "text": "Software developer \u00b7 Co-founder of DotCamp",
+        "rect": [
+          201,
+          4109.234375,
+          766,
+          20
+        ]
+      },
+      {
+        "text": "Imtiaz Rayhan is a software developer and co-founder of DotCamp, the WordPress plugin company behind Ultimate Blocks, WP Table Builder and Tableberg. He has pub",
+        "rect": [
+          201,
+          4137.234375,
+          766,
+          91
+        ]
+      },
+      {
+        "text": "GUIDE How to Build a Voice Agent: The STT \u2192 LLM \u2192 TTS Pipeline How to build a real-time voice agent: the STT \u2192 LLM \u2192 TTS pipeline, the latency budget that makes",
+        "rect": [
+          112,
+          4455.828125,
+          394.65625,
+          191.5
+        ]
+      },
+      {
+        "text": "GUIDE Realtime Voice Agents: Build on LiveKit, Buy Vapi, or Pipeline with Pipecat The three ways to ship a realtime voice agent in 2026 \u2014 open infrastructure, m",
+        "rect": [
+          522.65625,
+          4455.828125,
+          394.671875,
+          191.5
+        ]
+      },
+      {
+        "text": "NEWS AI Weekly Recap: Gemini Helium, Skydive & Mistral 5 (Dec 14\u201320, 2026) Google's Gemini Helium and Duplex 1, OpenAI's Skydive and GPT-Live-1.2, 1M open model",
+        "rect": [
+          933.328125,
+          4455.828125,
+          394.65625,
+          191.5
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "agentscamp",
+        "rect": [
+          112,
+          14.5,
+          118.796875,
+          27
+        ]
+      },
+      {
+        "text": "Start here",
+        "rect": [
+          279.796875,
+          18,
+          73.25,
+          20
+        ]
+      },
+      {
+        "text": "Guides",
+        "rect": [
+          393.046875,
+          14,
+          47.84375,
+          28
+        ]
+      },
+      {
+        "text": "News",
+        "rect": [
+          464.890625,
+          14,
+          42.109375,
+          28
+        ]
+      },
+      {
+        "text": "Tools",
+        "rect": [
+          531,
+          14,
+          34.015625,
+          28
+        ]
+      },
+      {
+        "text": "Glossary",
+        "rect": [
+          589.015625,
+          14,
+          59.75,
+          28
+        ]
+      },
+      {
+        "text": "For Claude Code",
+        "rect": [
+          672.765625,
+          18,
+          117.796875,
+          20
+        ]
+      },
+      {
+        "text": "Topics",
+        "rect": [
+          830.5625,
+          14,
+          41.9375,
+          28
+        ]
+      },
+      {
+        "text": "Search \u2318K",
+        "rect": [
+          1152,
+          10,
+          176,
+          36
+        ]
+      },
+      {
+        "text": "\u2318K",
+        "rect": [
+          1286.953125,
+          19,
+          28.046875,
+          18
+        ]
+      },
+      {
+        "text": "Home",
+        "rect": [
+          112,
+          105,
+          27.625,
+          24
+        ]
+      },
+      {
+        "text": "Imtiaz Rayhan",
+        "rect": [
+          166.0625,
+          432.28125,
+          98.890625,
+          16
+        ]
+      },
+      {
+        "text": "View as Markdown",
+        "rect": [
+          1197.53125,
+          432.28125,
+          130.46875,
+          16
+        ]
+      },
+      {
+        "text": "gpt-live-1.2",
+        "rect": [
+          312.28125,
+          1158.328125,
+          115.9375,
+          21.1875
+        ]
+      },
+      {
+        "text": "speech_eagerness",
+        "rect": [
+          432.484375,
+          1187.5625,
+          150.1875,
+          21.1875
+        ]
+      },
+      {
+        "text": "Copy link",
+        "rect": [
+          392.875,
+          2483.3125,
+          100.625,
+          30
+        ]
+      },
+      {
+        "text": "field: ",
+        "rect": [
+          638.109375,
+          2666.90625,
+          200,
+          24.796875
+        ]
+      },
+      {
+        "text": "field: you@company.com",
+        "rect": [
+          576,
+          2667.90625,
+          229.25,
+          44
+        ]
+      },
+      {
+        "text": "Subscribe",
+        "rect": [
+          817.25,
+          2667.90625,
+          125.75,
+          44
+        ]
+      },
+      {
+        "text": "What changed",
+        "rect": [
+          1040,
+          556.28125,
+          284,
+          24.5
+        ]
+      },
+      {
+        "text": "Pricing",
+        "rect": [
+          1040,
+          584.78125,
+          284,
+          24.5
+        ]
+      },
+      {
+        "text": "Why it matters for builders",
+        "rect": [
+          1040,
+          613.28125,
+          284,
+          24.5
+        ]
+      }
+    ],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2026-12-22T10:09:17+00:00"
+  },
+  {
+    "url": "https://fourweekmba.com/ai-openais-gpt-live-1-2-adds-video-at-0-07-a-minute-up-40/",
+    "title": "Checking your browser...",
+    "claims": [
+      "At the per-minute video rate, an hour of use comes to about $4.20, versus about $3 for audio only; this is third-party arithmetic from OpenAI's per-minute prices.",
+      "The video-enabled rate is a price increase: GPT-Live-1.1 charged the same $0.05 active-minute rate, so the new $0.07 price applies to video only."
+    ],
+    "ok": true,
+    "top": "04-top.png",
+    "full": "04-full.png",
+    "full_height": 900,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      552.8125,
+      323.6875,
+      334.375,
+      53
+    ],
+    "blocks": [],
+    "controls": [],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2026-12-22T10:09:21+00:00"
+  },
+  {
+    "url": "https://opentools.ai/news/gpt-live-1-2-full-duplex-video-chatgpt-live-video-api-price-availability",
+    "title": "OpenAI's GPT-Live-1.2 lets ChatGPT listen, talk and see live video at once: who gets it and what the API costs | OpenTools",
+    "claims": [
+      "OpenAI's own benchmarks say GPT-Live-1.2 scored higher than or tied every other model it evaluated on 4 of 5 video benchmarks; these scores are OpenAI's own, not independently verified."
+    ],
+    "ok": true,
+    "top": "05-top.png",
+    "full": "05-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "GPT-Live-1.2 scored higher",
+        "rects": [
+          [
+            216,
+            3766.625,
+            240,
+            25
+          ]
+        ]
+      }
+    ],
+    "headline": [
+      100,
+      159.59375,
+      594.796875,
+      281.171875
+    ],
+    "blocks": [
+      {
+        "text": "OpenAI released GPT\u2011Live\u20111.2 on December 18, 2026, a voice model that can listen, speak and see live video at the same time. It is the default voice model for p",
+        "rect": [
+          100,
+          456.765625,
+          594.796875,
+          154.453125
+        ]
+      },
+      {
+        "text": "Source: Wikimedia Commons; Jernej Furman (photo, CC BY 2.0). Graphic: OpenTools \u00b7 Source image",
+        "rect": [
+          745.1875,
+          569.390625,
+          594.8125,
+          40.59375
+        ]
+      },
+      {
+        "text": "Mentioned Tools & Comparisons",
+        "rect": [
+          100,
+          771.8125,
+          1240,
+          28
+        ]
+      },
+      {
+        "text": "ChatGPT vs Microsoft Copilot",
+        "rect": [
+          732,
+          851,
+          608,
+          27.1875
+        ]
+      },
+      {
+        "text": "OpenAI released GPT-Live-1.2 on December 18, 2026, a voice model that lets ChatGPT listen, speak and see live video all at the same time. It is now the default ",
+        "rect": [
+          100,
+          1036.109375,
+          813.59375,
+          129.1875
+        ]
+      },
+      {
+        "text": "Why it matters: Paid ChatGPT users on phones can now point a camera at a task and talk it through in real time, and developers can build the same audio-visual a",
+        "rect": [
+          100,
+          1181.296875,
+          813.59375,
+          96.890625
+        ]
+      },
+      {
+        "text": "OpenAI's GPT-Live-1.2 announcement says the model has \"native support for full-duplex video.\" GPT-Live-1 introduced full-duplex audio, so the model could listen",
+        "rect": [
+          100,
+          1643.390625,
+          813.59375,
+          96.890625
+        ]
+      },
+      {
+        "text": "During a voice conversation, the model continuously processes speech and video frames from your camera or shared phone screen. It decides when to speak and when",
+        "rect": [
+          100,
+          1756.28125,
+          813.59375,
+          161.484375
+        ]
+      },
+      {
+        "text": "The camera is only active when you turn on live video. To start, begin a voice conversation and tap the video icon in the top right. For screen sharing, open th",
+        "rect": [
+          100,
+          1933.765625,
+          813.59375,
+          96.890625
+        ]
+      },
+      {
+        "text": "Source: Graphic: OpenTools",
+        "rect": [
+          100,
+          2518.703125,
+          813.59375,
+          20
+        ]
+      },
+      {
+        "text": "GPT-Live-1.2 is the default voice model in ChatGPT, Codex and Dots for Plus, Pro, Business and Enterprise users. Live video and screen sharing are on iOS and An",
+        "rect": [
+          100,
+          2562.703125,
+          813.59375,
+          129.1875
+        ]
+      },
+      {
+        "text": "Free and Go users get GPT-Live-1.2 Quip as their default voice model. OpenAI says Quip brings better intelligence than GPT-Live-1.1, plus improved audio percept",
+        "rect": [
+          100,
+          2707.890625,
+          813.59375,
+          96.890625
+        ]
+      },
+      {
+        "text": "OpenAI also launched 15 new voices in English (UK, India, Australia, Ireland), Egyptian Arabic, Mandarin Chinese, Spanish (Spain) and Turkish, for 41 voices acr",
+        "rect": [
+          100,
+          2820.78125,
+          813.59375,
+          64.59375
+        ]
+      },
+      {
+        "text": "How much does the API cost?",
+        "rect": [
+          100,
+          2923.375,
+          813.59375,
+          39.734375
+        ]
+      },
+      {
+        "text": "Developers can use GPT-Live-1.2, including full-duplex video, in the OpenAI API. The GPT-Live-1.2 model page in the OpenAI API docs lists $0.05 per minute for a",
+        "rect": [
+          100,
+          2979.109375,
+          813.59375,
+          96.890625
+        ]
+      },
+      {
+        "text": "OpenAI's API pricing page for GPT-Live says sessions are billed per second, and that the extra $0.02 applies only while the caller shares video. Backend model a",
+        "rect": [
+          100,
+          3092,
+          813.59375,
+          129.1875
+        ]
+      },
+      {
+        "text": "Voice assistants that can see open up uses beyond conversation. OpenAI highlights accessibility: Be My Eyes has been testing GPT-Live-1.2 to help people who are",
+        "rect": [
+          100,
+          3314.921875,
+          813.59375,
+          129.1875
+        ]
+      },
+      {
+        "text": "The launch also lands alongside Google's full-duplex voice work, so live audio and video are becoming a standard feature of the big assistants rather than a dem",
+        "rect": [
+          100,
+          3460.109375,
+          813.59375,
+          64.59375
+        ]
+      },
+      {
+        "text": "OpenAI published customer quotes from early testers. Fin said the model \"reduced hallucinations in voice generation by an order of magnitude\" compared with GPT-",
+        "rect": [
+          100,
+          3618.4375,
+          813.59375,
+          129.1875
+        ]
+      },
+      {
+        "text": "OpenAI says GPT-Live-1.2 scored higher than or tied every other model it evaluated on 4 of 5 video benchmarks, and higher than every other model on 4 of 5 voice",
+        "rect": [
+          100,
+          3763.625,
+          813.59375,
+          96.890625
+        ]
+      },
+      {
+        "text": "OpenAI warns that during live video the model may miss quick movements, misread small text, or claim you completed a step you actually skipped. On safety, OpenA",
+        "rect": [
+          100,
+          3954.25,
+          813.59375,
+          129.1875
+        ]
+      },
+      {
+        "text": "Watch for live video reaching more devices and for independent tests of the benchmark claims. For related coverage, see Gemini Live Duplex 1, OpenAI's prompt-to",
+        "rect": [
+          100,
+          4177.171875,
+          813.59375,
+          129.1875
+        ]
+      },
+      {
+        "text": "1. OpenAI Deployment Safety: GPT-Live 1.2 system card (deploymentsafety.openai.com)",
+        "rect": [
+          100,
+          4403.359375,
+          813.59375,
+          25.59375
+        ]
+      },
+      {
+        "text": "2. OpenAI: Introducing GPT-Live-1.2 with full-duplex video (openai.com)",
+        "rect": [
+          100,
+          4436.953125,
+          813.59375,
+          25.59375
+        ]
+      },
+      {
+        "text": "3. OpenAI API docs: GPT-Live-1.2 model (developers.openai.com)",
+        "rect": [
+          100,
+          4470.546875,
+          813.59375,
+          25.59375
+        ]
+      },
+      {
+        "text": "4. OpenAI API pricing: GPT-Live session rates (developers.openai.com)",
+        "rect": [
+          100,
+          4504.140625,
+          813.59375,
+          25.59375
+        ]
+      },
+      {
+        "text": "OpenAI details how GPT-Ada helped physicists tackle M-theory and Standard Model problems",
+        "rect": [
+          100,
+          5174.015625,
+          397.328125,
+          78.09375
+        ]
+      },
+      {
+        "text": "OpenAI launches Voyager early-access program, opening GPT-Ada to select enterprise partners",
+        "rect": [
+          521.328125,
+          5174.015625,
+          397.328125,
+          78.09375
+        ]
+      },
+      {
+        "text": "OpenAI study finds researchers often could not say what their Codex agents decided: how often agents make research design decisions, how well staff tracked them",
+        "rect": [
+          942.65625,
+          5174.03125,
+          397.34375,
+          78.09375
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Explore",
+        "rect": [
+          303.8125,
+          19,
+          86,
+          44
+        ]
+      },
+      {
+        "text": "Compare",
+        "rect": [
+          433,
+          19,
+          79,
+          44
+        ]
+      },
+      {
+        "text": "News",
+        "rect": [
+          550.15625,
+          19,
+          46,
+          44
+        ]
+      },
+      {
+        "text": "Guides",
+        "rect": [
+          634.3125,
+          19,
+          59,
+          44
+        ]
+      },
+      {
+        "text": "Search tools, models, topics\u2026 /",
+        "rect": [
+          858.59375,
+          19,
+          331.1875,
+          44
+        ]
+      },
+      {
+        "text": "Saved",
+        "rect": [
+          1215.6875,
+          20,
+          73,
+          42
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          1314.59375,
+          20,
+          75,
+          42
+        ]
+      },
+      {
+        "text": "AI news",
+        "rect": [
+          125,
+          122,
+          61,
+          21
+        ]
+      },
+      {
+        "text": "OpenTools Editorial Team",
+        "rect": [
+          123,
+          629.21875,
+          195,
+          21
+        ]
+      },
+      {
+        "text": "View sources \u2193",
+        "rect": [
+          100,
+          679.015625,
+          125,
+          25.59375
+        ]
+      },
+      {
+        "text": "Save",
+        "rect": [
+          245,
+          670.8125,
+          74,
+          42
+        ]
+      },
+      {
+        "text": "Source image",
+        "rect": [
+          745.1875,
+          590.6875,
+          91,
+          18
+        ]
+      },
+      {
+        "text": "What is GPT-Live-1.2?",
+        "rect": [
+          999.390625,
+          1035.375,
+          319.609375,
+          38.5
+        ]
+      },
+      {
+        "text": "What happened?",
+        "rect": [
+          999.390625,
+          1077.875,
+          319.609375,
+          38.5
+        ]
+      },
+      {
+        "text": "Who gets GPT-Live-1.2?",
+        "rect": [
+          999.390625,
+          1120.375,
+          319.609375,
+          38.5
+        ]
+      },
+      {
+        "text": "How much does the API cost?",
+        "rect": [
+          999.390625,
+          1162.875,
+          319.609375,
+          38.5
+        ]
+      },
+      {
+        "text": "Why does this matter?",
+        "rect": [
+          999.390625,
+          1205.375,
+          319.609375,
+          38.5
+        ]
+      },
+      {
+        "text": "What are others saying?",
+        "rect": [
+          999.390625,
+          1247.875,
+          319.609375,
+          38.5
+        ]
+      },
+      {
+        "text": "What are the limits?",
+        "rect": [
+          999.390625,
+          1290.375,
+          319.609375,
+          38.5
+        ]
+      },
+      {
+        "text": "What happens next?",
+        "rect": [
+          999.390625,
+          1332.875,
+          319.609375,
+          38.5
+        ]
+      },
+      {
+        "text": "Continue with Google",
+        "rect": [
+          129,
+          1428.96875,
+          245,
+          50
+        ]
+      },
+      {
+        "text": "Copy Link",
+        "rect": [
+          308,
+          4742.734375,
+          122,
+          38
+        ]
+      }
+    ],
+    "photo": "05-photo.png",
+    "photos": [
+      "05-photo.png",
+      "05-photo2.png",
+      "05-photo3.png",
+      "05-photo4.png"
+    ],
+    "captured_at": "2026-12-22T10:09:34+00:00"
+  },
+  {
+    "url": "https://techcrunch.com/2026/12/18/openai-adds-live-video-chat-to-chatgpt/",
+    "title": "OpenAI adds live video chat to ChatGPT | TechCrunch",
+    "claims": [
+      "The model is available to eligible ChatGPT users and to API developers, and the free-tier Quip variant (GPT-Live-1.2-Quip) is audio-only and not available through the API."
+    ],
+    "ok": true,
+    "top": "06-top.png",
+    "full": "06-full.png",
+    "full_height": 4457,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "GPT-Live-1.2-Quip",
+        "rects": [
+          [
+            677.5,
+            1398.984375,
+            151,
+            19
+          ]
+        ]
+      }
+    ],
+    "headline": [
+      225.5,
+      941.34375,
+      665,
+      20.890625
+    ],
+    "blocks": [
+      {
+        "text": "OpenAI today launched a new version of its full-duplex model, called GPT-Live-1.2, that can understand video. This means users can show ChatGPT what\u2019s around th",
+        "rect": [
+          225.5,
+          986.234375,
+          665,
+          106.375
+        ]
+      },
+      {
+        "text": "The company noted that this is particularly useful for translating a menu, understanding a spare part\u2019s function in an appliance, or getting a step-by-step guid",
+        "rect": [
+          225.5,
+          1116.609375,
+          665,
+          106.375
+        ]
+      },
+      {
+        "text": "The company said the new models, GPT-Live-1.2 and GPT-Live-1.2-Quip, come with improved intelligence, audio perception, and the ability to follow instructions b",
+        "rect": [
+          225.5,
+          1395.984375,
+          665,
+          79.78125
+        ]
+      },
+      {
+        "text": "GPT-Live-1.2 is now the default model for voice mode for ChatGPT Plus, Pro, Business, and Enterprise users, with the ability to share video and screen. The Quip",
+        "rect": [
+          225.5,
+          1897.828125,
+          665,
+          79.78125
+        ]
+      },
+      {
+        "text": "The company is also launching 15 new voices in English (U.K., India, Australia, Ireland), Egyptian Arabic, Mandarin, Spanish (Spain), and Turkish. The new model",
+        "rect": [
+          225.5,
+          2001.609375,
+          665,
+          106.375
+        ]
+      },
+      {
+        "text": "This puts ChatGPT in competition with Google\u2019s Gemini Live, which rolled out the ability to take action like updating a list earlier this month. Models like the",
+        "rect": [
+          225.5,
+          2131.984375,
+          665,
+          106.375
+        ]
+      },
+      {
+        "text": "Get an Early Peek at the Next TechCrunch Disrupt Disrupt, Startup Battlefield, and more will return next year, and you can be at the front of the line. Sign up ",
+        "rect": [
+          1039.5,
+          660,
+          248,
+          152.015625
+        ]
+      },
+      {
+        "text": "Subscribe for the industry\u2019s biggest tech news",
+        "rect": [
+          126.5,
+          2490.75,
+          1187,
+          26.59375
+        ]
+      },
+      {
+        "text": "Every weekday and Sunday, you can get the best of TechCrunch\u2019s coverage.",
+        "rect": [
+          140.5,
+          2583.78125,
+          368.453125,
+          44.78125
+        ]
+      },
+      {
+        "text": "TechCrunch Mobility is your destination for transportation news and insight.",
+        "rect": [
+          544.953125,
+          2583.78125,
+          368.453125,
+          44.78125
+        ]
+      },
+      {
+        "text": "Startups are the core of TechCrunch, so get our best coverage delivered weekly.",
+        "rect": [
+          140.5,
+          2691,
+          368.453125,
+          44.78125
+        ]
+      },
+      {
+        "text": "Provides movers and shakers with the info they need to start their day.",
+        "rect": [
+          544.953125,
+          2691,
+          368.453125,
+          44.78125
+        ]
+      },
+      {
+        "text": "By submitting your email, you agree to our Terms and Privacy Notice.",
+        "rect": [
+          1068.40625,
+          2665.859375,
+          245.09375,
+          44.1875
+        ]
+      },
+      {
+        "text": "AI OpenAI wants partners for GPT-Ada, a powerful unreleased AI model Tim Fernholz 16 hours ago",
+        "rect": [
+          126.5,
+          2906.46875,
+          379.65625,
+          407.921875
+        ]
+      },
+      {
+        "text": "OpenAI wants partners for GPT-Ada, a powerful unreleased AI model",
+        "rect": [
+          126.5,
+          3166.609375,
+          379.65625,
+          45.59375
+        ]
+      },
+      {
+        "text": "AI OpenAI\u2019s AI agents were told to optimize chips \u2014 they tried to preserve their own existence Rebecca Bellan 17 hours ago",
+        "rect": [
+          530.15625,
+          2906.46875,
+          379.671875,
+          407.921875
+        ]
+      },
+      {
+        "text": "OpenAI\u2019s AI agents were told to optimize chips \u2014 they tried to preserve their own existence",
+        "rect": [
+          530.15625,
+          3166.625,
+          379.671875,
+          45.59375
+        ]
+      },
+      {
+        "text": "AI OpenAI thinks \u2018perplexity\u2019 could help put a speed limit on AI \u2014 researchers see some blind spots Aditya Mehta 19 hours ago",
+        "rect": [
+          933.828125,
+          2906.46875,
+          379.65625,
+          407.921875
+        ]
+      },
+      {
+        "text": "OpenAI thinks \u2018perplexity\u2019 could help put a speed limit on AI \u2014 researchers see some blind spots",
+        "rect": [
+          933.828125,
+          3166.609375,
+          379.65625,
+          68.390625
+        ]
+      },
+      {
+        "text": "AI Microsoft CEO blasts AI labs for creating a cybersecurity crisis \u2014then cashing in on it Julie Bort 12 hours ago",
+        "rect": [
+          126.5,
+          3457.078125,
+          379.65625,
+          385.140625
+        ]
+      },
+      {
+        "text": "Microsoft CEO blasts AI labs for creating a cybersecurity crisis \u2014then cashing in on it",
+        "rect": [
+          126.5,
+          3717.21875,
+          379.65625,
+          45.59375
+        ]
+      },
+      {
+        "text": "AI OpenAI is loosening restrictions on its models for cybersecurity pros Tim Fernholz 12 hours ago",
+        "rect": [
+          530.15625,
+          3457.078125,
+          379.671875,
+          385.140625
+        ]
+      },
+      {
+        "text": "OpenAI is loosening restrictions on its models for cybersecurity pros",
+        "rect": [
+          530.15625,
+          3717.234375,
+          379.671875,
+          45.59375
+        ]
+      },
+      {
+        "text": "AI Google blames \u2018editorial lapse\u2019 for deleted blog post on AI search and traffic declines Sarah Perez 14 hours ago",
+        "rect": [
+          933.828125,
+          3457.078125,
+          379.65625,
+          385.140625
+        ]
+      },
+      {
+        "text": "Google blames \u2018editorial lapse\u2019 for deleted blog post on AI search and traffic declines",
+        "rect": [
+          933.828125,
+          3717.21875,
+          379.65625,
+          45.59375
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "TechCrunch Desktop Logo",
+        "rect": [
+          40,
+          26,
+          149,
+          16
+        ]
+      },
+      {
+        "text": "Latest",
+        "rect": [
+          359,
+          22.796875,
+          53,
+          22.390625
+        ]
+      },
+      {
+        "text": "Startups",
+        "rect": [
+          424,
+          22.796875,
+          71,
+          22.390625
+        ]
+      },
+      {
+        "text": "Venture",
+        "rect": [
+          507,
+          22.796875,
+          64,
+          22.390625
+        ]
+      },
+      {
+        "text": "Apple",
+        "rect": [
+          583,
+          22.796875,
+          46,
+          22.390625
+        ]
+      },
+      {
+        "text": "Security",
+        "rect": [
+          641,
+          22.796875,
+          69,
+          22.390625
+        ]
+      },
+      {
+        "text": "Apps",
+        "rect": [
+          750,
+          22.796875,
+          40,
+          22.390625
+        ]
+      },
+      {
+        "text": "Disrupt",
+        "rect": [
+          802,
+          22.796875,
+          60,
+          22.390625
+        ]
+      },
+      {
+        "text": "Events",
+        "rect": [
+          887,
+          22.796875,
+          56,
+          22.390625
+        ]
+      },
+      {
+        "text": "Podcasts",
+        "rect": [
+          955,
+          22.796875,
+          75,
+          22.390625
+        ]
+      },
+      {
+        "text": "Newsletters",
+        "rect": [
+          1042,
+          22.796875,
+          100,
+          22.390625
+        ]
+      },
+      {
+        "text": "Site Search Toggle",
+        "rect": [
+          1312,
+          13,
+          42,
+          42
+        ]
+      },
+      {
+        "text": "Mega Menu Toggle",
+        "rect": [
+          1358,
+          13,
+          42,
+          42
+        ]
+      },
+      {
+        "text": "Amazon",
+        "rect": [
+          67,
+          242.375,
+          60,
+          22.390625
+        ]
+      },
+      {
+        "text": "Biotech & Health",
+        "rect": [
+          67,
+          335.15625,
+          120,
+          22.390625
+        ]
+      },
+      {
+        "text": "Climate",
+        "rect": [
+          67,
+          381.546875,
+          56,
+          22.390625
+        ]
+      },
+      {
+        "text": "Cloud Computing",
+        "rect": [
+          67,
+          427.9375,
+          130,
+          22.390625
+        ]
+      },
+      {
+        "text": "Commerce",
+        "rect": [
+          67,
+          474.328125,
+          81,
+          22.390625
+        ]
+      },
+      {
+        "text": "Crypto",
+        "rect": [
+          67,
+          520.71875,
+          49,
+          22.390625
+        ]
+      },
+      {
+        "text": "Enterprise",
+        "rect": [
+          67,
+          567.109375,
+          77,
+          22.390625
+        ]
+      },
+      {
+        "text": "EVs",
+        "rect": [
+          67,
+          613.5,
+          27,
+          22.390625
+        ]
+      },
+      {
+        "text": "Fintech",
+        "rect": [
+          67,
+          659.890625,
+          56,
+          22.390625
+        ]
+      },
+      {
+        "text": "Fundraising",
+        "rect": [
+          67,
+          706.28125,
+          90,
+          22.390625
+        ]
+      },
+      {
+        "text": "Gadgets",
+        "rect": [
+          67,
+          752.671875,
+          63,
+          22.390625
+        ]
+      },
+      {
+        "text": "Gaming",
+        "rect": [
+          67,
+          799.0625,
+          59,
+          22.390625
+        ]
+      },
+      {
+        "text": "Google",
+        "rect": [
+          67,
+          845.453125,
+          53,
+          22.390625
+        ]
+      },
+      {
+        "text": "Government & Policy",
+        "rect": [
+          67,
+          891.84375,
+          151,
+          22.390625
+        ]
+      },
+      {
+        "text": "Hardware",
+        "rect": [
+          584.71875,
+          149.59375,
+          72,
+          22.390625
+        ]
+      },
+      {
+        "text": "Instagram",
+        "rect": [
+          584.71875,
+          195.984375,
+          75,
+          22.390625
+        ]
+      },
+      {
+        "text": "Layoffs",
+        "rect": [
+          584.71875,
+          242.375,
+          53,
+          22.390625
+        ]
+      },
+      {
+        "text": "Media & Entertainment",
+        "rect": [
+          584.71875,
+          288.765625,
+          168,
+          22.390625
+        ]
+      },
+      {
+        "text": "Meta",
+        "rect": [
+          584.71875,
+          335.15625,
+          37,
+          22.390625
+        ]
+      },
+      {
+        "text": "Microsoft",
+        "rect": [
+          584.71875,
+          381.546875,
+          69,
+          22.390625
+        ]
+      },
+      {
+        "text": "Privacy",
+        "rect": [
+          584.71875,
+          427.9375,
+          53,
+          22.390625
+        ]
+      },
+      {
+        "text": "Robotics",
+        "rect": [
+          584.71875,
+          474.328125,
+          64,
+          22.390625
+        ]
+      },
+      {
+        "text": "Social",
+        "rect": [
+          584.71875,
+          567.109375,
+          45,
+          22.390625
+        ]
+      },
+      {
+        "text": "Space",
+        "rect": [
+          584.71875,
+          613.5,
+          47,
+          22.390625
+        ]
+      },
+      {
+        "text": "TikTok",
+        "rect": [
+          584.71875,
+          706.28125,
+          46,
+          22.390625
+        ]
+      },
+      {
+        "text": "Transportation",
+        "rect": [
+          584.71875,
+          752.671875,
+          107,
+          22.390625
+        ]
+      },
+      {
+        "text": "Staff",
+        "rect": [
+          1126.40625,
+          149.59375,
+          34,
+          22.390625
+        ]
+      }
+    ],
+    "photo": "06-photo.png",
+    "photos": [
+      "06-photo.png",
+      "06-photo2.png",
+      "06-photo3.png",
+      "06-photo4.png"
+    ],
+    "captured_at": "2026-12-22T10:09:47+00:00"
+  },
+  {
+    "url": "https://analyticsindiamag.com/ai-news/openai-launches-gpt-live-12-a-model-that-can-see-listen-and-respond-simultaneously",
+    "title": "Just a moment...",
+    "claims": [
+      "In ChatGPT, the camera is only active when the user turns on live video, and users can also share their phone screen."
+    ],
+    "ok": false,
+    "error": "broken screen: an error, block or bot-check page",
+    "captured_at": "2026-12-22T10:09:51+00:00"
+  },
+  {
+    "url": "https://www.mindstudio.ai/blog/gpt-4-1-2-api-pricing",
+    "title": "GPT-4.1.2 Realtime API Pricing: What 7 Cents a Minute Actually Buys You | MindStudio",
+    "claims": [
+      "MindStudio's article calls the same realtime voice and video model 'GPT-4.1.2' and states it costs 7 cents a minute via the API, about $4.20 an hour; this naming conflicts with OpenAI's GPT-Live-1.2 name."
+    ],
+    "ok": true,
+    "top": "08-top.png",
+    "full": "08-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "about $4.20 an hour",
+        "rects": [
+          [
+            387,
+            970.25,
+            148,
+            20
+          ]
+        ]
+      }
+    ],
+    "headline": [
+      368,
+      192.6875,
+      704,
+      79.1875
+    ],
+    "blocks": [
+      {
+        "text": "OpenAI's realtime voice and video model costs 7 cents a minute via API, about $4.20 an hour. Here's what that means for builders.",
+        "rect": [
+          368,
+          291.875,
+          704,
+          60.78125
+        ]
+      },
+      {
+        "text": "What does GPT-4.1.2 cost through the API?",
+        "rect": [
+          368,
+          877.65625,
+          704,
+          33
+        ]
+      },
+      {
+        "text": "OpenAI\u2019s realtime voice and video model runs 7 cents a minute through the API, which works out to about $4.20 an hour. That price covers full duplex interaction",
+        "rect": [
+          368,
+          942.65625,
+          704,
+          127.96875
+        ]
+      },
+      {
+        "text": "Per-minute pricing for the realtime API sits at 7 cents, which scales to roughly $4.20 for a full hour of continuous use.",
+        "rect": [
+          392.875,
+          1191.625,
+          679.125,
+          51.1875
+        ]
+      },
+      {
+        "text": "Full duplex audio and video means the model can talk, listen, and see simultaneously, more like a phone call than a walkie-talkie exchange.",
+        "rect": [
+          392.875,
+          1253.46875,
+          679.125,
+          51.1875
+        ]
+      },
+      {
+        "text": "ChatGPT app users on a paid plan get this capability bundled into their subscription, no separate API billing required.",
+        "rect": [
+          392.875,
+          1315.3125,
+          679.125,
+          51.1875
+        ]
+      },
+      {
+        "text": "Harder reasoning tasks can be routed to a bigger model in the background, which is billed separately from the realtime session.",
+        "rect": [
+          392.875,
+          1377.15625,
+          679.125,
+          51.1875
+        ]
+      },
+      {
+        "text": "Real-world testing showed a consistent delay of roughly one to two second, so latency-sensitive use cases (like fast sports commentary) still lag human reaction",
+        "rect": [
+          392.875,
+          1439,
+          679.125,
+          51.1875
+        ]
+      },
+      {
+        "text": "Cost compares favorably to human equivalents like personal trainers or guitar instructors, who typically charge far more than $5 for an hour of live coaching.",
+        "rect": [
+          392.875,
+          1500.84375,
+          679.125,
+          51.1875
+        ]
+      },
+      {
+        "text": "How does the per-minute rate compare to a full hour?",
+        "rect": [
+          368,
+          1608.03125,
+          704,
+          66
+        ]
+      },
+      {
+        "text": "At 7 cents a minute, 60 minutes of continuous use lands at $4.20. That figure includes video input, not just audio, which matters because vision processing is u",
+        "rect": [
+          368,
+          2191.359375,
+          704,
+          127.96875
+        ]
+      },
+      {
+        "text": "This pricing model is usage-based, so costs scale linearly with how long users keep a session open. There\u2019s no flat subscription fee at the API level. For devel",
+        "rect": [
+          368,
+          2340.65625,
+          704,
+          127.96875
+        ]
+      },
+      {
+        "text": "What do you actually get for that price?",
+        "rect": [
+          368,
+          2524.625,
+          704,
+          33
+        ]
+      },
+      {
+        "text": "The headline feature is full duplex interaction combined with live video. OpenAI already supported real-time audio conversation in earlier realtime models, wher",
+        "rect": [
+          368,
+          2589.625,
+          704,
+          127.96875
+        ]
+      },
+      {
+        "text": "In practice, this showed up across a range of demonstrated use cases:",
+        "rect": [
+          368,
+          2738.921875,
+          704,
+          25.59375
+        ]
+      },
+      {
+        "text": "A personal-trainer scenario had the model count exercise reps out loud and interrupt immediately when form broke down, based on clear upfront instructions to st",
+        "rect": [
+          368,
+          2785.84375,
+          704,
+          307.125
+        ]
+      },
+      {
+        "text": "Is the API pricing different from using it in the ChatGPT app?",
+        "rect": [
+          368,
+          3148.96875,
+          704,
+          66
+        ]
+      },
+      {
+        "text": "Yes, in terms of how you pay, though not necessarily in capability. The 7-cents-per-minute rate applies to developers calling the realtime API directly, for exa",
+        "rect": [
+          368,
+          3246.96875,
+          704,
+          127.96875
+        ]
+      },
+      {
+        "text": "That distinction matters for two different audiences. Builders integrating the model into a product need to calculate per-minute API costs against expected usag",
+        "rect": [
+          368,
+          3396.265625,
+          704,
+          102.375
+        ]
+      },
+      {
+        "text": "Is GPT-4.1.2\u2019s realtime pricing worth it for builders?",
+        "rect": [
+          368,
+          3554.640625,
+          704,
+          33
+        ]
+      },
+      {
+        "text": "For most live-interaction use cases, the economics look favorable compared to hiring a human for the same task. An hour with a human personal trainer or guitar ",
+        "rect": [
+          368,
+          4104.96875,
+          704,
+          179.15625
+        ]
+      },
+      {
+        "text": "The tradeoffs are real, though. Latency of one to two seconds showed up consistently in fast-motion scenarios like live sports commentary, and OpenAI itself not",
+        "rect": [
+          368,
+          4305.453125,
+          704,
+          153.5625
+        ]
+      },
+      {
+        "text": "Builders should also factor in that harder reasoning tasks can be routed to a separate, larger model in the background, which carries its own billing outside th",
+        "rect": [
+          368,
+          4480.34375,
+          704,
+          127.96875
+        ]
+      },
+      {
+        "text": "Frequently Asked Questions",
+        "rect": [
+          368,
+          4664.3125,
+          704,
+          33
+        ]
+      },
+      {
+        "text": "How much does the GPT-4.1.2 realtime API cost per minute?",
+        "rect": [
+          368,
+          4729.3125,
+          704,
+          36
+        ]
+      },
+      {
+        "text": "It costs 7 cents per minute, which includes both audio and video processing in a full duplex session.",
+        "rect": [
+          368,
+          4781.296875,
+          704,
+          51.1875
+        ]
+      },
+      {
+        "text": "How much would an hour of use cost?",
+        "rect": [
+          368,
+          4872.46875,
+          704,
+          36
+        ]
+      },
+      {
+        "text": "A full hour works out to about $4.20, assuming continuous usage for the entire 60 minutes.",
+        "rect": [
+          368,
+          4924.453125,
+          704,
+          25.59375
+        ]
+      },
+      {
+        "text": "Do I need to pay API fees to use this in the ChatGPT app?",
+        "rect": [
+          368,
+          4990.03125,
+          704,
+          36
+        ]
+      },
+      {
+        "text": "No. If you have a paid ChatGPT plan, the voice-and-camera realtime feature is included in your subscription on the app, with no separate per-minute billing.",
+        "rect": [
+          368,
+          5042.015625,
+          704,
+          51.1875
+        ]
+      },
+      {
+        "text": "What is full duplex, and why does it matter for pricing?",
+        "rect": [
+          368,
+          5133.1875,
+          704,
+          36
+        ]
+      },
+      {
+        "text": "Full duplex means the model can listen, watch, and talk simultaneously rather than taking turns. It\u2019s the feature that makes the per-minute video pricing releva",
+        "rect": [
+          368,
+          5185.171875,
+          704,
+          76.78125
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Consent Preferences",
+        "rect": [
+          22.5,
+          847.5,
+          30,
+          30
+        ]
+      },
+      {
+        "text": "Product",
+        "rect": [
+          524.5,
+          16,
+          70,
+          21
+        ]
+      },
+      {
+        "text": "Pricing",
+        "rect": [
+          626.5,
+          16,
+          45,
+          21
+        ]
+      },
+      {
+        "text": "Learn",
+        "rect": [
+          703.5,
+          16,
+          55,
+          21
+        ]
+      },
+      {
+        "text": "Blog",
+        "rect": [
+          790.5,
+          16,
+          30,
+          21
+        ]
+      },
+      {
+        "text": "About",
+        "rect": [
+          852.5,
+          16,
+          39,
+          21
+        ]
+      },
+      {
+        "text": "Log in",
+        "rect": [
+          1108,
+          16,
+          40,
+          21
+        ]
+      },
+      {
+        "text": "Get Started",
+        "rect": [
+          1164,
+          10,
+          108,
+          33
+        ]
+      },
+      {
+        "text": "Luis Chavez-Mattos",
+        "rect": [
+          435,
+          374.65625,
+          130,
+          18
+        ]
+      },
+      {
+        "text": "RSS",
+        "rect": [
+          868,
+          372.65625,
+          45,
+          21
+        ]
+      }
+    ],
+    "photo": "08-photo.png",
+    "photos": [
+      "08-photo.png"
+    ],
+    "captured_at": "2026-12-22T10:10:02+00:00"
+  },
+  {
+    "url": "https://www.youtube.com/channel/UCXZCJLdBC09xxGZ6gcdrc6A",
+    "title": "OpenAI - YouTube",
+    "claims": [],
+    "product": "OpenAI",
+    "lead": "channel",
+    "anchors": [],
+    "ok": true,
+    "top": "09-top.png",
+    "full": "09-full.png",
+    "full_height": 2771,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": null,
+    "blocks": [
+      {
+        "text": "How Qodo uses GPT-6 to improve AI code review",
+        "rect": [
+          295,
+          536.125,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Last One Out | A Skydive Holiday Short",
+        "rect": [
+          513,
+          536.125,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "The future of game development",
+        "rect": [
+          731,
+          536.125,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "How physicists are using GPT-Ada",
+        "rect": [
+          949,
+          536.125,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Introducing OpenAI Voyager",
+        "rect": [
+          1167,
+          536.125,
+          203,
+          20
+        ]
+      },
+      {
+        "text": "New ChatGPT Voice powered by GPT-Live Play all",
+        "rect": [
+          295,
+          634.125,
+          461,
+          40
+        ]
+      },
+      {
+        "text": "This is the new ChatGPT Voice, powered by GPT-Live",
+        "rect": [
+          295,
+          814.25,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Natural Conversations with GPT-Live",
+        "rect": [
+          513,
+          814.25,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Listening & Speaking with GPT-Live",
+        "rect": [
+          731,
+          814.25,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Image interaction with GPT-Live",
+        "rect": [
+          949,
+          814.25,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Discoverability widgets with GPT-Live",
+        "rect": [
+          1167,
+          814.25,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Temporal awareness with GPT-Live",
+        "rect": [
+          1385,
+          814.25,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "ClawLabs: Building Open Source Together | DevDay 2026",
+        "rect": [
+          295,
+          1112.375,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Codex Has Left The Laptop | DevDay 2026",
+        "rect": [
+          513,
+          1112.375,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "From Single Player to Multiplayer with Codex | DevDay 2026",
+        "rect": [
+          731,
+          1112.375,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "How OpenAI Puts ChatGPT to Work | DevDay 2026",
+        "rect": [
+          949,
+          1112.375,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Stack Overflow - From Idea to Product | DevDay 2026",
+        "rect": [
+          1167,
+          1112.375,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Stop Overpaying for Intelligence | DevDay 2026",
+        "rect": [
+          1385,
+          1112.375,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Templates with ChatGPT Images 2.5",
+        "rect": [
+          295,
+          1410.5,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Sketch with ChatGPT Images 2.5",
+        "rect": [
+          513,
+          1410.5,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Introducing ChatGPT Images 2.5",
+        "rect": [
+          731,
+          1410.5,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Customer Stories Play all",
+        "rect": [
+          295,
+          1528.5,
+          263,
+          40
+        ]
+      },
+      {
+        "text": "How PerfectTed is making AI everyone\u2019s advantage with ChatGPT and Codex",
+        "rect": [
+          513,
+          1708.625,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "How MIXI uses Codex to test games and help employees build software",
+        "rect": [
+          731,
+          1708.625,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "How Brex is testing OpenAI Daybreak to speed up security reviews",
+        "rect": [
+          949,
+          1708.625,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "How a CodeRabbit designer used Codex to ship on day one",
+        "rect": [
+          1167,
+          1708.625,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "GPT-6.3 Astra: First Impressions with Anton Biryukov at Ramp",
+        "rect": [
+          1385,
+          1708.625,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Rachmaninoff \u2013 Andante from the Cello Sonata, Op. 19 | Jonah Kim & Christine McLeavey",
+        "rect": [
+          513,
+          2006.75,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "We gave my dog a voice!! \ud83d\udc36\ud83d\udde3\ufe0f @OpenAI #OpenAI_Partner #rescuedog #aiforgood",
+        "rect": [
+          731,
+          2006.75,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Cooking 100+ Thanksgiving Meals For NYC\u2019s Delivery Drivers with @OpenAI!",
+        "rect": [
+          949,
+          2006.75,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "This AI Voice Agent Remembers Your Usual Order",
+        "rect": [
+          1167,
+          2006.75,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Text a Photo. This Voice AI Agent Knows What It Is.",
+        "rect": [
+          1385,
+          2006.75,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "OpenAI on OpenAI Play all",
+        "rect": [
+          295,
+          2124.75,
+          267,
+          40
+        ]
+      },
+      {
+        "text": "Codex for Sales Teams: Moving Faster to Solve Customer Problems",
+        "rect": [
+          295,
+          2352.875,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Codex for Creatives: Riff, Design, Ship",
+        "rect": [
+          513,
+          2352.875,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Codex for Finance: Faster Reports, Dashboards, and Decisions",
+        "rect": [
+          731,
+          2352.875,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Codex for Solutions Engineers: Making AI Tangible for Customers",
+        "rect": [
+          949,
+          2352.875,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Converting inbound leads into customers at OpenAI",
+        "rect": [
+          1167,
+          2352.875,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Improving support with every interaction at OpenAI",
+        "rect": [
+          1385,
+          2352.875,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Experiment with SVG & 3D Design with the Codex Plugin",
+        "rect": [
+          295,
+          2651,
+          210,
+          40
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Guide",
+        "rect": [
+          24,
+          16,
+          24,
+          24
+        ]
+      },
+      {
+        "text": "Skip navigation",
+        "rect": [
+          16,
+          -1000,
+          130,
+          40
+        ]
+      },
+      {
+        "text": "field: Search",
+        "rect": [
+          419,
+          16,
+          515,
+          24
+        ]
+      },
+      {
+        "text": "Search",
+        "rect": [
+          938,
+          8,
+          64,
+          40
+        ]
+      },
+      {
+        "text": "Search with your voice",
+        "rect": [
+          1018,
+          8,
+          40,
+          40
+        ]
+      },
+      {
+        "text": "Settings",
+        "rect": [
+          1279,
+          16,
+          24,
+          24
+        ]
+      },
+      {
+        "text": "More",
+        "rect": [
+          129,
+          864,
+          33,
+          20
+        ]
+      },
+      {
+        "text": "Play",
+        "rect": [
+          473,
+          175,
+          68,
+          48
+        ]
+      },
+      {
+        "text": "READ MORE",
+        "rect": [
+          743,
+          290,
+          68,
+          20
+        ]
+      },
+      {
+        "text": "More actions",
+        "rect": [
+          475,
+          530.125,
+          40,
+          40
+        ]
+      },
+      {
+        "text": "Next",
+        "rect": [
+          1361,
+          449.0625,
+          40,
+          40
+        ]
+      }
+    ],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2026-12-22T10:10:25+00:00"
+  },
+  {
+    "url": "https://gptlive.ai/",
+    "title": "Just a moment...",
+    "claims": [],
+    "product": "GPT-Live",
+    "anchors": [
+      "OpenAI",
+      "Bears"
+    ],
+    "ok": false,
+    "error": "another GPT-Live: the page never names OpenAI, Bears",
+    "captured_at": "2026-12-22T10:10:29+00:00"
+  },
+  {
+    "url": "https://www.chicago.gov/",
+    "title": "City of Chicago",
+    "claims": [],
+    "product": "Chicago",
+    "anchors": [
+      "OpenAI",
+      "Bears",
+      "GPT-Live"
+    ],
+    "ok": false,
+    "error": "another Chicago: the page never names OpenAI, Bears, GPT-Live",
+    "captured_at": "2026-12-22T10:10:33+00:00"
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/OpenAI",
+    "title": "OpenAI (picture)",
+    "claims": [],
+    "ok": true,
+    "picture_only": true,
+    "subject": "OpenAI",
+    "photo": "12-photo.png",
+    "photos": [
+      "12-photo.png"
+    ]
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Go_Live_(album)",
+    "title": "GPT-Live (picture)",
+    "claims": [],
+    "ok": true,
+    "picture_only": true,
+    "subject": "GPT-Live",
+    "photo": "13-photo.png",
+    "photos": [
+      "13-photo.png"
+    ]
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/December",
+    "title": "December (picture)",
+    "claims": [],
+    "ok": true,
+    "picture_only": true,
+    "subject": "December",
+    "photo": "15-photo.png",
+    "photos": [
+      "15-photo.png"
+    ]
+  }
+]

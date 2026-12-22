@@ -1,0 +1,1322 @@
+{
+  "title": "GPT-Live-1.2 Can Watch, Listen and Talk at Once for 7 Cents a Minute",
+  "chapters": [
+    {
+      "number": "",
+      "title": "Intro"
+    },
+    {
+      "number": "01",
+      "title": "Personal trainer test"
+    },
+    {
+      "number": "02",
+      "title": "Full duplex and fingers"
+    },
+    {
+      "number": "03",
+      "title": "Guitar and horse"
+    },
+    {
+      "number": "04",
+      "title": "Sports and delay"
+    },
+    {
+      "number": "",
+      "title": "Close"
+    }
+  ],
+  "lines": [
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So OpenAI just dropped GPT-Live-1.2,",
+      "emphasis": "GPT-Live-1.2",
+      "visual": "icon_hero",
+      "subjects": [
+        "AI product launch",
+        "laptop"
+      ],
+      "label": "GPT-Live-1.2",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and it's actually a huge deal because it can watch you through your camera,",
+      "emphasis": "watch you",
+      "visual": "icon_pair",
+      "subjects": [
+        "phone camera",
+        "person"
+      ],
+      "label": "Watches Via Camera",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "it can listen to you,",
+      "emphasis": "listen",
+      "visual": "icon_pair",
+      "subjects": [
+        "microphone",
+        "speech bubble"
+      ],
+      "label": "Listens",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and it can talk to you all at the same time.",
+      "emphasis": "same time",
+      "visual": "icon_orbit",
+      "subjects": [
+        "speaker",
+        "two-way chat"
+      ],
+      "label": "Simultaneous",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And you would probably think that this is really expensive,",
+      "emphasis": "really expensive",
+      "visual": "icon_hero",
+      "subjects": [
+        "price tag",
+        "money"
+      ],
+      "label": "Expensive?",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "but it only costs 7 cents a minute.",
+      "emphasis": "7 cents",
+      "visual": "bar_chart",
+      "subjects": [
+        "coin",
+        "clock"
+      ],
+      "label": "7\u00a2 per minute",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So I ran a bunch of experiments.",
+      "emphasis": "experiments",
+      "visual": "icon_grid",
+      "subjects": [
+        "lab flask",
+        "notebook"
+      ],
+      "label": "Experiments",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "I had it be my personal trainer, teach me how to play guitar,",
+      "emphasis": "personal trainer",
+      "visual": "icon_grid",
+      "subjects": [
+        "dumbbell",
+        "acoustic guitar"
+      ],
+      "label": "Trainer & Guitar",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "teach me how to draw a horse, commentate a Bears game.",
+      "emphasis": "Bears game",
+      "visual": "icon_grid",
+      "subjects": [
+        "horse sketch",
+        "football"
+      ],
+      "label": "Three Tests",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "I'm going to show you guys all these tests pretty much uncut.",
+      "emphasis": "uncut",
+      "visual": "icon_hero",
+      "subjects": [
+        "video camera",
+        "film strip"
+      ],
+      "label": "Uncut",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And I'm also going to talk about where it struggles.",
+      "emphasis": "struggles",
+      "visual": "cross_out",
+      "subjects": [
+        "warning sign",
+        "stumbling figure"
+      ],
+      "label": "Where It Struggles",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So let's get into it.",
+      "emphasis": "get into",
+      "visual": "icon_hero",
+      "subjects": [
+        "door opening"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "The first test was the trainer.",
+      "emphasis": "first test",
+      "visual": "icon_flow",
+      "subjects": [
+        "stopwatch",
+        "weight plate"
+      ],
+      "label": "Test One: Trainer",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "I told it, I'm going to do air squats.",
+      "emphasis": "air squats",
+      "visual": "icon_hero",
+      "subjects": [
+        "person squatting",
+        "phone"
+      ],
+      "label": "Air Squats",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "If my form is ever off or if I'm doing the wrong exercise,",
+      "emphasis": "wrong exercise",
+      "visual": "cross_out",
+      "subjects": [
+        "squat form check",
+        "red x"
+      ],
+      "label": "Wrong Form",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "then let me know immediately and stop me immediately and count my",
+      "emphasis": "immediately",
+      "visual": "icon_pair",
+      "subjects": [
+        "stop sign",
+        "speech bubble"
+      ],
+      "label": "Stops You",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "reps out loud as soon as I'm doing full complete reps, okay?",
+      "emphasis": "complete reps",
+      "visual": "checklist",
+      "subjects": [
+        "rep counter",
+        "person squatting"
+      ],
+      "label": "Counts Reps",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "Start when ready.",
+      "emphasis": "Start",
+      "visual": "icon_flow",
+      "subjects": [
+        "start button",
+        "stopwatch"
+      ],
+      "label": "Ready?",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "I'll count completed reps and stop you if form slips.",
+      "emphasis": "stop you",
+      "visual": "cross_out",
+      "subjects": [
+        "stop sign",
+        "squat"
+      ],
+      "label": "Form Slips",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "One.",
+      "emphasis": "One",
+      "visual": "checklist",
+      "subjects": [
+        "number one",
+        "counting fingers"
+      ],
+      "label": "Rep 1",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "2.",
+      "emphasis": "2",
+      "visual": "checklist",
+      "subjects": [
+        "number two"
+      ],
+      "label": "Rep 2",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "3.",
+      "emphasis": "3",
+      "visual": "checklist",
+      "subjects": [
+        "number three"
+      ],
+      "label": "Rep 3",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "Stop.",
+      "emphasis": "Stop",
+      "visual": "cross_out",
+      "subjects": [
+        "stop sign"
+      ],
+      "label": "Stop!",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "That one was too shallow.",
+      "emphasis": "too shallow",
+      "visual": "split_compare",
+      "subjects": [
+        "squat depth",
+        "ruler"
+      ],
+      "label": "Too Shallow",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "So you can see that after I gave it the instructions,",
+      "emphasis": "instructions",
+      "visual": "icon_flow",
+      "subjects": [
+        "instruction card",
+        "phone"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "I didn't have to say anything else.",
+      "emphasis": "anything else",
+      "visual": "icon_hero",
+      "subjects": [
+        "silent mouth"
+      ],
+      "label": "Hands-Free",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "I just kept doing different random movements and squats and things,",
+      "emphasis": "random movements",
+      "visual": "icon_grid",
+      "subjects": [
+        "jumping jack",
+        "squat"
+      ],
+      "label": "Random Moves",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "and it was calling me out.",
+      "emphasis": "calling me out",
+      "visual": "icon_pair",
+      "subjects": [
+        "megaphone",
+        "person"
+      ],
+      "label": "Calls It Out",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "At that price, it would come out to about $4.20 on the hour.",
+      "emphasis": "$4.20",
+      "visual": "bar_chart",
+      "subjects": [
+        "dollar bills",
+        "clock"
+      ],
+      "label": "$4.20 per hour",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "If you did this for an hour with a personal trainer,",
+      "emphasis": "personal trainer",
+      "visual": "icon_pair",
+      "subjects": [
+        "personal trainer",
+        "clock"
+      ],
+      "label": "Human Trainer",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "and it was a human, this would be at least probably 50 bucks,",
+      "emphasis": "50 bucks",
+      "visual": "bar_chart",
+      "subjects": [
+        "cash stack",
+        "human trainer"
+      ],
+      "label": "$50+ human",
+      "follow": false
+    },
+    {
+      "chapter": 1,
+      "section": "proof",
+      "text": "probably way more.",
+      "emphasis": "way more",
+      "visual": "gauge",
+      "subjects": [
+        "price tag rising"
+      ],
+      "label": "Much Higher",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "And this is so cool because of something called full duplex.",
+      "emphasis": "full duplex",
+      "visual": "icon_orbit",
+      "subjects": [
+        "two-way arrows",
+        "phones talking"
+      ],
+      "label": "Full Duplex",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "Normally with voice AI, you're taking turns.",
+      "emphasis": "taking turns",
+      "visual": "icon_flow",
+      "subjects": [
+        "turn-taking arrows",
+        "two speech bubbles"
+      ],
+      "label": "Taking Turns",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "It's more like a phone call because it can",
+      "emphasis": "phone call",
+      "visual": "icon_pair",
+      "subjects": [
+        "phone",
+        "two people"
+      ],
+      "label": "Phone Call",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "listen and it can talk at the same time,",
+      "emphasis": "same time",
+      "visual": "icon_orbit",
+      "subjects": [
+        "ear",
+        "mouth"
+      ],
+      "label": "Both at Once",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "but it's also seeing everything and using vision at the same time, too.",
+      "emphasis": "seeing everything",
+      "visual": "icon_pair",
+      "subjects": [
+        "eye",
+        "camera lens"
+      ],
+      "label": "Vision Too",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "Now, OpenAI already had that for audio.",
+      "emphasis": "audio",
+      "visual": "icon_hero",
+      "subjects": [
+        "headphones",
+        "sound wave"
+      ],
+      "label": "Audio First",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "What they added in this one was the video.",
+      "emphasis": "video",
+      "visual": "icon_hero",
+      "subjects": [
+        "video camera",
+        "film reel"
+      ],
+      "label": "Video Added",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "So it can now correct you while you're still",
+      "emphasis": "correct you",
+      "visual": "icon_pair",
+      "subjects": [
+        "checkmark",
+        "person moving"
+      ],
+      "label": "Corrects Live",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "moving and it can cut off whatever you want.",
+      "emphasis": "cut off",
+      "visual": "cross_out",
+      "subjects": [
+        "scissors",
+        "interrupting speech bubble"
+      ],
+      "label": "Interrupts",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "In one test I held up my fingers",
+      "emphasis": "fingers",
+      "visual": "icon_hero",
+      "subjects": [
+        "hand",
+        "raised fingers"
+      ],
+      "label": "Finger Count",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "and it had to tell me how many, as fast as it could.",
+      "emphasis": "fast",
+      "visual": "clock",
+      "subjects": [
+        "stopwatch",
+        "speech bubble"
+      ],
+      "label": "Speed Test",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "I went back through this frame by frame,",
+      "emphasis": "frame by frame",
+      "visual": "icon_flow",
+      "subjects": [
+        "film frames",
+        "magnifier"
+      ],
+      "label": "Frame by Frame",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "and it got 16 out of 17.",
+      "emphasis": "16 out of 17",
+      "visual": "bar_chart",
+      "subjects": [
+        "scorecard",
+        "checkmark"
+      ],
+      "label": "16 of 17",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "The only one it messed up was the very last one",
+      "emphasis": "messed up",
+      "visual": "cross_out",
+      "subjects": [
+        "red x",
+        "last finger"
+      ],
+      "label": "Missed One",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "because I was holding up a 2 and it said 3.",
+      "emphasis": "said 3",
+      "visual": "split_compare",
+      "subjects": [
+        "number two",
+        "number three"
+      ],
+      "label": "Two vs Three",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "And it was also about a second behind my hand.",
+      "emphasis": "second behind",
+      "visual": "clock",
+      "subjects": [
+        "stopwatch",
+        "hand"
+      ],
+      "label": "One Second Lag",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "And then with the thing where I was like, hey,",
+      "emphasis": "hey",
+      "visual": "icon_pair",
+      "subjects": [
+        "raised hand",
+        "speech bubble"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "let me know when I hold up the eye drops,",
+      "emphasis": "eye drops",
+      "visual": "icon_hero",
+      "subjects": [
+        "eye drops bottle",
+        "hand"
+      ],
+      "label": "Eye Drops",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "I flashed them for a split second right before my water bottle,",
+      "emphasis": "split second",
+      "visual": "icon_pair",
+      "subjects": [
+        "water bottle",
+        "eye drops"
+      ],
+      "label": "Split Second",
+      "follow": false
+    },
+    {
+      "chapter": 2,
+      "section": "proof",
+      "text": "and it still caught that.",
+      "emphasis": "still caught",
+      "visual": "icon_hero",
+      "subjects": [
+        "net catching",
+        "bottle"
+      ],
+      "label": "Caught It",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "So, then I started to see if it could actually teach me things,",
+      "emphasis": "teach me",
+      "visual": "icon_flow",
+      "subjects": [
+        "teacher",
+        "notebook"
+      ],
+      "label": "Teaching",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "and I started out with my guitar.",
+      "emphasis": "my guitar",
+      "visual": "icon_hero",
+      "subjects": [
+        "acoustic guitar"
+      ],
+      "label": "Guitar",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "I asked it to pick a chord and coach me through it.",
+      "emphasis": "chord",
+      "visual": "icon_grid",
+      "subjects": [
+        "guitar chord",
+        "fretboard"
+      ],
+      "label": "Pick a Chord",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "Let me check your finger placement.",
+      "emphasis": "finger placement",
+      "visual": "icon_hero",
+      "subjects": [
+        "guitar fretboard",
+        "finger"
+      ],
+      "label": "Finger Check",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "Not quite.",
+      "emphasis": "Not quite",
+      "visual": "cross_out",
+      "subjects": [
+        "red x"
+      ],
+      "label": "Not Quite",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "It looks like you're laying a finger across several strings.",
+      "emphasis": "several strings",
+      "visual": "cross_out",
+      "subjects": [
+        "guitar strings",
+        "finger across"
+      ],
+      "label": "Across Strings",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "Use 3 separate fingertips.",
+      "emphasis": "separate fingertips",
+      "visual": "checklist",
+      "subjects": [
+        "fingertips",
+        "guitar neck"
+      ],
+      "label": "Fingertips",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "But it also had the audio of, you know,",
+      "emphasis": "audio",
+      "visual": "icon_pair",
+      "subjects": [
+        "headphones",
+        "guitar"
+      ],
+      "label": "Hears You",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "I was strumming the chord and it could hear that things were",
+      "emphasis": "could hear",
+      "visual": "icon_pair",
+      "subjects": [
+        "strumming hand",
+        "ear"
+      ],
+      "label": "Hears Muting",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "muted and it was telling me to try to fix my fingers.",
+      "emphasis": "fix my fingers",
+      "visual": "icon_flow",
+      "subjects": [
+        "muted guitar",
+        "wrench"
+      ],
+      "label": "Fix Fingers",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "Then I switched over to my phone and I wanted",
+      "emphasis": "my phone",
+      "visual": "icon_flow",
+      "subjects": [
+        "phone",
+        "horse sketch"
+      ],
+      "label": "Switch Device",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "it to teach me how to draw a horse.",
+      "emphasis": "draw a horse",
+      "visual": "icon_hero",
+      "subjects": [
+        "horse drawing",
+        "pencil"
+      ],
+      "label": "Draw a Horse",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "Now you can see right at the beginning,",
+      "emphasis": "beginning",
+      "visual": "icon_flow",
+      "subjects": [
+        "phone screen",
+        "start"
+      ],
+      "label": "Beginning",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "it asked me for an oval and I gave it a rectangle on purpose.",
+      "emphasis": "rectangle",
+      "visual": "split_compare",
+      "subjects": [
+        "oval shape",
+        "rectangle shape"
+      ],
+      "label": "Oval vs Rectangle",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "I want this horse to look realistic.",
+      "emphasis": "realistic",
+      "visual": "icon_hero",
+      "subjects": [
+        "realistic horse",
+        "sketch"
+      ],
+      "label": "Realistic",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "Erase it first, and we'll rebuild it with softer proportions.",
+      "emphasis": "softer proportions",
+      "visual": "icon_flow",
+      "subjects": [
+        "eraser",
+        "horse outline"
+      ],
+      "label": "Rebuild",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "After that,",
+      "emphasis": "After",
+      "visual": "icon_flow",
+      "subjects": [
+        "sketch",
+        "feedback arrow"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "it was pretty good because it could see that my neckline stopped too high,",
+      "emphasis": "neckline",
+      "visual": "split_compare",
+      "subjects": [
+        "horse neck",
+        "arrow up"
+      ],
+      "label": "Neckline Too High",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "and it was giving me feedback in real",
+      "emphasis": "feedback",
+      "visual": "icon_pair",
+      "subjects": [
+        "speech bubble",
+        "pencil"
+      ],
+      "label": "Live Feedback",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "time based on what it was actually seeing.",
+      "emphasis": "actually seeing",
+      "visual": "icon_pair",
+      "subjects": [
+        "camera eye",
+        "sketch"
+      ],
+      "label": "Real-Time",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "So if you're going to use this to learn something,",
+      "emphasis": "learn something",
+      "visual": "icon_hero",
+      "subjects": [
+        "student",
+        "book"
+      ],
+      "label": "Learning",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "then be very clear about what you want and you're able",
+      "emphasis": "very clear",
+      "visual": "checklist",
+      "subjects": [
+        "checklist",
+        "target"
+      ],
+      "label": "Be Clear",
+      "follow": false
+    },
+    {
+      "chapter": 3,
+      "section": "proof",
+      "text": "to basically set the personality and how tough this thing is.",
+      "emphasis": "how tough",
+      "visual": "gauge",
+      "subjects": [
+        "personality dial",
+        "dumbbell"
+      ],
+      "label": "Set Toughness",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "So I wanted to try something that moved a lot quicker.",
+      "emphasis": "quicker",
+      "visual": "icon_flow",
+      "subjects": [
+        "fast arrow",
+        "speedometer"
+      ],
+      "label": "Faster Pace",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "So I pulled up some Bears highlights, a Chicago Bears football game,",
+      "emphasis": "Bears highlights",
+      "visual": "icon_pair",
+      "subjects": [
+        "laptop",
+        "football"
+      ],
+      "label": "Bears Highlights",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "and I pointed my phone at the monitor and",
+      "emphasis": "monitor",
+      "visual": "icon_pair",
+      "subjects": [
+        "phone",
+        "monitor"
+      ],
+      "label": "Phone on Screen",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "I told it to be a sports commentator.",
+      "emphasis": "sports commentator",
+      "visual": "icon_hero",
+      "subjects": [
+        "microphone",
+        "football"
+      ],
+      "label": "Commentator",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "Chicago grabs the early 3 nothing lead.",
+      "emphasis": "3 nothing",
+      "visual": "bar_chart",
+      "subjects": [
+        "football",
+        "scoreboard"
+      ],
+      "label": "3-0 Lead",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "One of the things that I thought was cool was when it knew",
+      "emphasis": "when it knew",
+      "visual": "icon_hero",
+      "subjects": [
+        "lightbulb",
+        "monitor"
+      ],
+      "label": "Knew It",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "that it was showing a replay rather than a different play altogether.",
+      "emphasis": "replay",
+      "visual": "split_compare",
+      "subjects": [
+        "replay arrow",
+        "football play"
+      ],
+      "label": "Replay vs Play",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "But you'll notice there's obviously a big delay here, probably one to 2 seconds.",
+      "emphasis": "big delay",
+      "visual": "clock",
+      "subjects": [
+        "stopwatch",
+        "lagging video"
+      ],
+      "label": "1-2 Second Delay",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "Up until now, if you needed AI to help you with something physical,",
+      "emphasis": "physical",
+      "visual": "icon_hero",
+      "subjects": [
+        "hands",
+        "tool"
+      ],
+      "label": "Physical Tasks",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "you had to stop what you were doing;",
+      "emphasis": "stop what",
+      "visual": "cross_out",
+      "subjects": [
+        "paused hands",
+        "stop sign"
+      ],
+      "label": "Stop Working",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "you had to type out a problem or take a picture,",
+      "emphasis": "type out",
+      "visual": "icon_pair",
+      "subjects": [
+        "keyboard",
+        "camera"
+      ],
+      "label": "Type or Snap",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "and then you had to go back and forth.",
+      "emphasis": "back and forth",
+      "visual": "icon_flow",
+      "subjects": [
+        "back-forth arrows"
+      ],
+      "label": "Back and Forth",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "But now you can just start one of these live",
+      "emphasis": "live",
+      "visual": "icon_pair",
+      "subjects": [
+        "phone",
+        "live chat bubble"
+      ],
+      "label": "Live Chat",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "chats and it can help you through the entire process,",
+      "emphasis": "entire process",
+      "visual": "icon_flow",
+      "subjects": [
+        "process flow",
+        "helper"
+      ],
+      "label": "Whole Process",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "and you can just point your phone at it and keep working.",
+      "emphasis": "keep working",
+      "visual": "icon_hero",
+      "subjects": [
+        "phone pointing",
+        "workbench"
+      ],
+      "label": "Keep Working",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "Now, I do think it's too slow for live sports,",
+      "emphasis": "too slow",
+      "visual": "cross_out",
+      "subjects": [
+        "sports ball",
+        "turtle"
+      ],
+      "label": "Too Slow",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "but full duplex is really, really cool.",
+      "emphasis": "full duplex",
+      "visual": "icon_orbit",
+      "subjects": [
+        "two-way arrows"
+      ],
+      "label": "Full Duplex",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "It just feels a lot more natural.",
+      "emphasis": "more natural",
+      "visual": "icon_hero",
+      "subjects": [
+        "smiling face",
+        "speech bubble"
+      ],
+      "label": "Natural Feel",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "So if you guys want to try it,",
+      "emphasis": "try it",
+      "visual": "icon_hero",
+      "subjects": [
+        "hand trying",
+        "phone"
+      ],
+      "label": "Try It",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "then pick one thing around your house that you've been putting off,",
+      "emphasis": "one thing",
+      "visual": "checklist",
+      "subjects": [
+        "household item",
+        "to-do list"
+      ],
+      "label": "Pick One",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "just turn the camera on, point it at it and say, hey,",
+      "emphasis": "camera on",
+      "visual": "icon_pair",
+      "subjects": [
+        "phone camera",
+        "object"
+      ],
+      "label": "Camera On",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "walk me through this.",
+      "emphasis": "walk me through",
+      "visual": "icon_flow",
+      "subjects": [
+        "guide arrow",
+        "workbench"
+      ],
+      "label": "Walk Me Through",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "cta",
+      "text": "If you want more like this, follow the channel.",
+      "emphasis": "follow",
+      "visual": "icon_hero",
+      "subjects": [
+        "subscribe bell",
+        "channel logo"
+      ],
+      "label": "Follow Channel",
+      "follow": true
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "And the 3D blocks you just saw are free on our website, golidee.com,",
+      "emphasis": "free",
+      "visual": "icon_pair",
+      "subjects": [
+        "3D blocks",
+        "website browser"
+      ],
+      "label": "Free Download",
+      "follow": false
+    },
+    {
+      "chapter": 4,
+      "section": "proof",
+      "text": "the link is in the description.",
+      "emphasis": "link",
+      "visual": "logo_end",
+      "subjects": [
+        "link chain",
+        "description box"
+      ],
+      "label": "",
+      "follow": false
+    }
+  ],
+  "voice_script": "[excited] So OpenAI just dropped GPT-Live-1.2, and it's actually a huge deal because it can watch you through your camera, it can listen to you, and it can talk to you all at the same time.\n\nAnd you would probably think that this is really expensive, but it only costs 7 cents a minute.\n\nSo I ran a bunch of experiments. I had it be my personal trainer, teach me how to play guitar, teach me how to draw a horse, commentate a Bears game.\n\nI'm going to show you guys all these tests pretty much uncut. And I'm also going to talk about where it struggles.\n\nSo let's get into it.\n\nThe first test was the trainer. I told it, I'm going to do air squats. If my form is ever off or if I'm doing the wrong exercise, then let me know immediately and stop me immediately and count my reps out loud as soon as I'm doing full complete reps, okay?\n\nStart when ready. I'll count completed reps and stop you if form slips. One. Two. Three. Stop. That one was too shallow.\n\nSo you can see that after I gave it the instructions, I didn't have to say anything else. I just kept doing different random movements and squats and things, and it was calling me out.\n\n[confidently] At that price, it would come out to about $4.20 on the hour.\n\nIf you did this for an hour with a personal trainer, and it was a human, this would be at least probably 50 bucks, probably way more.\n\nAnd this is so cool because of something called full duplex. Normally with voice AI, you're taking turns. It's more like a phone call because it can listen and it can talk at the same time, but it's also seeing everything and using vision at the same time, too.\n\nNow, OpenAI already had that for audio. What they added in this one was the video. So it can now correct you while you're still moving and it can cut off whatever you want.\n\nIn one test I held up my fingers and it had to tell me how many, as fast as it could.\n\nI went back through this frame by frame, and it got 16 out of 17. The only one it messed up was the very last one because I was holding up a two and it said three. And it was also about a second behind my hand.\n\nAnd then with the thing where I was like, hey, let me know when I hold up the eye drops, I flashed them for a split second right before my water bottle, and it still caught that.\n\nSo, then I started to see if it could actually teach me things, and I started out with my guitar. I asked it to pick a chord and coach me through it.\n\nLet me check your finger placement. Not quite. It looks like you're laying a finger across several strings. Use three separate fingertips.\n\nBut it also had the audio of, you know, I was strumming the chord and it could hear that things were muted and it was telling me to try to fix my fingers.\n\nThen I switched over to my phone and I wanted it to teach me how to draw a horse. [amused] Now you can see right at the beginning, it asked me for an oval and I gave it a rectangle on purpose.\n\nI want this horse to look realistic. Erase it first, and we'll rebuild it with softer proportions.\n\nAfter that, it was pretty good because it could see that my neckline stopped too high, and it was giving me feedback in real time based on what it was actually seeing.\n\nSo if you're going to use this to learn something, then be very clear about what you want and you're able to basically set the personality and how tough this thing is.\n\nSo I wanted to try something that moved a lot quicker. So I pulled up some Bears highlights, a Chicago Bears football game, and I pointed my phone at the monitor and I told it to be a sports commentator.\n\nChicago grabs the early three nothing lead.\n\nOne of the things that I thought was cool was when it knew that it was showing a replay rather than a different play altogether.\n\n[skeptical] But you'll notice there's obviously a big delay here, probably one to two seconds.\n\nUp until now, if you needed AI to help you with something physical, you had to stop what you were doing; you had to type out a problem or take a picture, and then you had to go back and forth.\n\nBut now you can just start one of these live chats and it can help you through the entire process, and you can just point your phone at it and keep working.\n\nNow, I do think it's too slow for live sports, but full duplex is really, really cool. It just feels a lot more natural.\n\n[warmly] So if you guys want to try it, then pick one thing around your house that you've been putting off, just turn the camera on, point it at it and say, hey, walk me through this.\n\nIf you want more like this, follow the channel. And the 3D blocks you just saw are free on our website, golidee.com, the link is in the description."
+}

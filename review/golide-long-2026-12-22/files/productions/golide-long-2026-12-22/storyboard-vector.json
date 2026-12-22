@@ -1,0 +1,901 @@
+{
+  "renderer": "edit",
+  "scenes": [
+    {
+      "id": "scene-000",
+      "start": 0.0,
+      "end": 3.6,
+      "duration": 3.6,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-001",
+      "start": 3.6,
+      "end": 8.52,
+      "duration": 4.92,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-002",
+      "start": 8.52,
+      "end": 14.172999999999998,
+      "duration": 5.653,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-003",
+      "start": 14.173,
+      "end": 16.68,
+      "duration": 2.507,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-004",
+      "start": 16.68,
+      "end": 18.759999999999998,
+      "duration": 2.08,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-005",
+      "start": 18.76,
+      "end": 21.76,
+      "duration": 3.0,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-006",
+      "start": 21.76,
+      "end": 24.76,
+      "duration": 3.0,
+      "visual": "metaphor",
+      "visual_caption": "metaphor"
+    },
+    {
+      "id": "scene-007",
+      "start": 21.76,
+      "end": 24.76,
+      "duration": 3.0,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-008",
+      "start": 24.76,
+      "end": 28.12,
+      "duration": 3.36,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-009",
+      "start": 28.12,
+      "end": 30.52,
+      "duration": 2.4,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-010",
+      "start": 30.52,
+      "end": 32.307,
+      "duration": 1.787,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-011",
+      "start": 32.307,
+      "end": 34.120000000000005,
+      "duration": 1.813,
+      "visual": "chapter_card",
+      "visual_caption": "chapter_card"
+    },
+    {
+      "id": "scene-012",
+      "start": 32.307,
+      "end": 34.120000000000005,
+      "duration": 1.813,
+      "visual": "host",
+      "visual_caption": "corner"
+    },
+    {
+      "id": "scene-013",
+      "start": 34.12,
+      "end": 36.28,
+      "duration": 2.16,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-014",
+      "start": 36.28,
+      "end": 39.56,
+      "duration": 3.28,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-015",
+      "start": 39.56,
+      "end": 43.120000000000005,
+      "duration": 3.56,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-016",
+      "start": 43.12,
+      "end": 46.919999999999995,
+      "duration": 3.8,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-017",
+      "start": 46.92,
+      "end": 48.04,
+      "duration": 1.12,
+      "visual": "prompt_card",
+      "visual_caption": "prompt_card"
+    },
+    {
+      "id": "scene-018",
+      "start": 46.92,
+      "end": 48.04,
+      "duration": 1.12,
+      "visual": "host",
+      "visual_caption": "corner"
+    },
+    {
+      "id": "scene-019",
+      "start": 48.04,
+      "end": 51.32,
+      "duration": 3.28,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-020",
+      "start": 51.32,
+      "end": 52.28,
+      "duration": 0.96,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-021",
+      "start": 51.32,
+      "end": 52.28,
+      "duration": 0.96,
+      "visual": "host",
+      "visual_caption": "corner"
+    },
+    {
+      "id": "scene-022",
+      "start": 52.28,
+      "end": 53.18,
+      "duration": 0.9,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-023",
+      "start": 53.18,
+      "end": 54.12,
+      "duration": 0.94,
+      "visual": "quote_card",
+      "visual_caption": "quote_card"
+    },
+    {
+      "id": "scene-024",
+      "start": 53.18,
+      "end": 54.12,
+      "duration": 0.94,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-025",
+      "start": 54.12,
+      "end": 54.839999999999996,
+      "duration": 0.72,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-026",
+      "start": 54.84,
+      "end": 56.440000000000005,
+      "duration": 1.6,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-027",
+      "start": 56.44,
+      "end": 59.0,
+      "duration": 2.56,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-028",
+      "start": 59.0,
+      "end": 60.84,
+      "duration": 1.84,
+      "visual": "quote_card",
+      "visual_caption": "quote_card"
+    },
+    {
+      "id": "scene-029",
+      "start": 59.0,
+      "end": 60.84,
+      "duration": 1.84,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-030",
+      "start": 60.84,
+      "end": 64.013,
+      "duration": 3.173,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-031",
+      "start": 64.013,
+      "end": 65.4,
+      "duration": 1.387,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-032",
+      "start": 65.4,
+      "end": 69.747,
+      "duration": 4.347,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-033",
+      "start": 69.747,
+      "end": 72.013,
+      "duration": 2.266,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-034",
+      "start": 69.747,
+      "end": 75.72,
+      "duration": 5.973,
+      "visual": "host",
+      "visual_caption": "corner"
+    },
+    {
+      "id": "scene-035",
+      "start": 72.013,
+      "end": 75.72,
+      "duration": 3.707,
+      "visual": "metaphor",
+      "visual_caption": "metaphor"
+    },
+    {
+      "id": "scene-036",
+      "start": 75.72,
+      "end": 76.893,
+      "duration": 1.173,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-037",
+      "start": 76.893,
+      "end": 78.893,
+      "duration": 2.0,
+      "visual": "chapter_card",
+      "visual_caption": "chapter_card"
+    },
+    {
+      "id": "scene-038",
+      "start": 76.893,
+      "end": 78.893,
+      "duration": 2.0,
+      "visual": "host",
+      "visual_caption": "corner"
+    },
+    {
+      "id": "scene-039",
+      "start": 78.893,
+      "end": 80.36,
+      "duration": 1.467,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-040",
+      "start": 80.36,
+      "end": 82.84,
+      "duration": 2.48,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-041",
+      "start": 82.84,
+      "end": 84.8,
+      "duration": 1.96,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-042",
+      "start": 84.8,
+      "end": 86.973,
+      "duration": 2.173,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-043",
+      "start": 86.973,
+      "end": 90.84,
+      "duration": 3.867,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-044",
+      "start": 90.84,
+      "end": 93.507,
+      "duration": 2.667,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-045",
+      "start": 93.507,
+      "end": 95.88000000000001,
+      "duration": 2.373,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-046",
+      "start": 95.88,
+      "end": 98.03999999999999,
+      "duration": 2.16,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-047",
+      "start": 98.04,
+      "end": 100.70700000000001,
+      "duration": 2.667,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-048",
+      "start": 100.707,
+      "end": 102.47999999999999,
+      "duration": 1.773,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-049",
+      "start": 102.48,
+      "end": 105.48,
+      "duration": 3.0,
+      "visual": "quote_card",
+      "visual_caption": "quote_card"
+    },
+    {
+      "id": "scene-050",
+      "start": 102.48,
+      "end": 105.48,
+      "duration": 3.0,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-051",
+      "start": 105.48,
+      "end": 109.747,
+      "duration": 4.267,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-052",
+      "start": 109.747,
+      "end": 112.2,
+      "duration": 2.453,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-053",
+      "start": 112.2,
+      "end": 114.733,
+      "duration": 2.533,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-054",
+      "start": 114.733,
+      "end": 117.26700000000001,
+      "duration": 2.534,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-055",
+      "start": 117.267,
+      "end": 119.267,
+      "duration": 2.0,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-056",
+      "start": 119.267,
+      "end": 121.24,
+      "duration": 1.973,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-057",
+      "start": 121.24,
+      "end": 124.333,
+      "duration": 3.093,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-058",
+      "start": 124.333,
+      "end": 125.96,
+      "duration": 1.627,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-059",
+      "start": 125.96,
+      "end": 127.55999999999999,
+      "duration": 1.6,
+      "visual": "chapter_card",
+      "visual_caption": "chapter_card"
+    },
+    {
+      "id": "scene-060",
+      "start": 125.96,
+      "end": 127.55999999999999,
+      "duration": 1.6,
+      "visual": "host",
+      "visual_caption": "corner"
+    },
+    {
+      "id": "scene-061",
+      "start": 127.56,
+      "end": 127.96000000000001,
+      "duration": 0.4,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-062",
+      "start": 127.96,
+      "end": 129.16,
+      "duration": 1.2,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-063",
+      "start": 129.16,
+      "end": 131.07999999999998,
+      "duration": 1.92,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-064",
+      "start": 131.08,
+      "end": 133.56,
+      "duration": 2.48,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-065",
+      "start": 133.56,
+      "end": 135.16,
+      "duration": 1.6,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-066",
+      "start": 135.16,
+      "end": 136.35999999999999,
+      "duration": 1.2,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-067",
+      "start": 136.36,
+      "end": 139.56,
+      "duration": 3.2,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-068",
+      "start": 139.56,
+      "end": 141.88,
+      "duration": 2.32,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-069",
+      "start": 141.88,
+      "end": 144.32,
+      "duration": 2.44,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-070",
+      "start": 144.32,
+      "end": 146.893,
+      "duration": 2.573,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-071",
+      "start": 146.893,
+      "end": 152.52,
+      "duration": 5.627,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-072",
+      "start": 152.52,
+      "end": 154.68,
+      "duration": 2.16,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-073",
+      "start": 154.68,
+      "end": 156.68,
+      "duration": 2.0,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-074",
+      "start": 156.68,
+      "end": 160.68,
+      "duration": 4.0,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-075",
+      "start": 160.68,
+      "end": 162.68,
+      "duration": 2.0,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-076",
+      "start": 162.68,
+      "end": 166.6,
+      "duration": 3.92,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-077",
+      "start": 166.6,
+      "end": 167.213,
+      "duration": 0.613,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-078",
+      "start": 167.213,
+      "end": 171.213,
+      "duration": 4.0,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-079",
+      "start": 171.213,
+      "end": 173.12,
+      "duration": 1.907,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-080",
+      "start": 173.12,
+      "end": 175.72,
+      "duration": 2.6,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-081",
+      "start": 175.72,
+      "end": 177.96,
+      "duration": 2.24,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-082",
+      "start": 177.96,
+      "end": 180.84,
+      "duration": 2.88,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-083",
+      "start": 180.84,
+      "end": 184.733,
+      "duration": 3.893,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-084",
+      "start": 184.733,
+      "end": 186.733,
+      "duration": 2.0,
+      "visual": "chapter_card",
+      "visual_caption": "chapter_card"
+    },
+    {
+      "id": "scene-085",
+      "start": 184.733,
+      "end": 186.733,
+      "duration": 2.0,
+      "visual": "host",
+      "visual_caption": "corner"
+    },
+    {
+      "id": "scene-086",
+      "start": 186.733,
+      "end": 187.64000000000001,
+      "duration": 0.907,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-087",
+      "start": 187.64,
+      "end": 193.07999999999998,
+      "duration": 5.44,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-088",
+      "start": 193.08,
+      "end": 195.44000000000003,
+      "duration": 2.36,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-089",
+      "start": 195.44,
+      "end": 198.12,
+      "duration": 2.68,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-090",
+      "start": 195.44,
+      "end": 198.12,
+      "duration": 2.68,
+      "visual": "host",
+      "visual_caption": "corner"
+    },
+    {
+      "id": "scene-091",
+      "start": 198.12,
+      "end": 200.52,
+      "duration": 2.4,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-092",
+      "start": 200.52,
+      "end": 204.20000000000002,
+      "duration": 3.68,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-093",
+      "start": 204.2,
+      "end": 209.23999999999998,
+      "duration": 5.04,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-094",
+      "start": 209.24,
+      "end": 212.76000000000002,
+      "duration": 3.52,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-095",
+      "start": 212.76,
+      "end": 214.44,
+      "duration": 1.68,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-096",
+      "start": 214.44,
+      "end": 217.053,
+      "duration": 2.613,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-097",
+      "start": 217.053,
+      "end": 219.107,
+      "duration": 2.054,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-098",
+      "start": 219.107,
+      "end": 221.24,
+      "duration": 2.133,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-099",
+      "start": 221.24,
+      "end": 224.04000000000002,
+      "duration": 2.8,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-100",
+      "start": 224.04,
+      "end": 227.0,
+      "duration": 2.96,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-101",
+      "start": 227.0,
+      "end": 229.96,
+      "duration": 2.96,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-102",
+      "start": 229.96,
+      "end": 232.76000000000002,
+      "duration": 2.8,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-103",
+      "start": 232.76,
+      "end": 236.35999999999999,
+      "duration": 3.6,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-104",
+      "start": 236.36,
+      "end": 239.32000000000002,
+      "duration": 2.96,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-105",
+      "start": 239.32,
+      "end": 242.35999999999999,
+      "duration": 3.04,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-106",
+      "start": 242.36,
+      "end": 243.72000000000003,
+      "duration": 1.36,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-107",
+      "start": 243.72,
+      "end": 246.04,
+      "duration": 2.32,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-108",
+      "start": 246.04,
+      "end": 246.16,
+      "duration": 0.12,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-109",
+      "start": 246.16,
+      "end": 248.18699999999998,
+      "duration": 2.027,
+      "visual": "object3d",
+      "visual_caption": "object3d"
+    },
+    {
+      "id": "scene-110",
+      "start": 248.187,
+      "end": 250.214,
+      "duration": 2.027,
+      "visual": "object3d",
+      "visual_caption": "object3d"
+    },
+    {
+      "id": "scene-111",
+      "start": 250.213,
+      "end": 252.23999999999998,
+      "duration": 2.027,
+      "visual": "object3d",
+      "visual_caption": "object3d"
+    }
+  ]
+}

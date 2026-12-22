@@ -1,0 +1,1524 @@
+[
+  {
+    "scene": 5,
+    "shot": "typography/paper-title-card/PaperTitleCard",
+    "why": "Short 62-frame intro line that works as a value-proposition card. The shot is 55 frames, so it fits within the 1.3x limit. Used a second time at scene 11.",
+    "said": "So I ran a bunch of experiments.",
+    "next": [
+      "typography/marker-underline-title/MarkerUnderlineTitle",
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble"
+    ],
+    "texts": [
+      "ui-serif, Georgia, \"Times New Roman\", serif",
+      "ui-monospace, SFMono-Regular, Menlo, monospace",
+      "So I ran",
+      "a",
+      "bunch",
+      "of",
+      "experiments.",
+      "So I",
+      "ran",
+      "a bunch",
+      "of experiments."
+    ]
+  },
+  {
+    "scene": 6,
+    "shot": "interaction/picker-carousel-feature-cycle/PickerCarouselFeatureCycle",
+    "why": "Three uses listed one by one (trainer, guitar, and so on). The picker reads each item in turn. 108 frames against a 90-frame scene, within 1.3x.",
+    "said": "I had it be my personal trainer, teach me how to play guitar,",
+    "next": [
+      "ui-entrance/list-reveal/ListReveal",
+      "typography/outline-word-fill/OutlineWordFill"
+    ],
+    "texts": [
+      "Personal trainer",
+      "Guitar teacher",
+      "Air squats",
+      "Full reps",
+      "Form check",
+      "Daily workouts",
+      "Play guitar"
+    ]
+  },
+  {
+    "scene": 9,
+    "shot": "typography/outline-word-fill/OutlineWordFill",
+    "why": "\"Uncut\" is a single punchy claim. The outlined word lands as a hammer beat. 90 frames against 101.",
+    "said": "I'm going to show you guys all these tests pretty much uncut.",
+    "next": [
+      "typography/marker-underline-title/MarkerUnderlineTitle",
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble"
+    ],
+    "texts": [
+      "Tests",
+      "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "BEFORE",
+      "Show you",
+      "AFTER",
+      "Uncut",
+      "Show you guys all these tests pretty much uncut."
+    ]
+  },
+  {
+    "scene": 10,
+    "shot": "typography/marker-underline-title/MarkerUnderlineTitle",
+    "why": "A turn toward the downside. The marker underline stresses \"struggles\". 75 frames against 72.",
+    "said": "And I'm also going to talk about where it struggles.",
+    "next": [
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble",
+      "typography/paper-title-card/PaperTitleCard"
+    ],
+    "texts": [
+      "Talk about",
+      "where it struggles."
+    ]
+  },
+  {
+    "scene": 11,
+    "shot": "typography/paper-title-card/PaperTitleCard",
+    "why": "A transition line, \"let's get into it\". The shortest card available. 55 frames against 54. Second use of this shot.",
+    "said": "So let's get into it.",
+    "next": [
+      "typography/marker-underline-title/MarkerUnderlineTitle",
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble"
+    ],
+    "texts": [
+      "ui-serif, Georgia, \"Times New Roman\", serif",
+      "ui-monospace, SFMono-Regular, Menlo, monospace",
+      "So",
+      "let's",
+      "get",
+      "into",
+      "it.",
+      "Let's",
+      "get",
+      "into",
+      "it."
+    ]
+  },
+  {
+    "scene": 14,
+    "shot": "interaction/glass-pill-dictation-typing/GlassPillDictationTyping",
+    "why": "\"I told it\" is a voice or prompt input action. The glass pill types the spoken instruction. 100 frames against 65, so the shot runs over the 1.3x limit and will need trimming.",
+    "said": "I told it, I'm going to do air squats.",
+    "next": [
+      "interaction/voice-waveform-live/VoiceWaveformLive",
+      "interaction/segmented-thumb-hero/SegmentedThumbHero"
+    ],
+    "texts": [
+      "I'm going to do air squats",
+      "· speak or type"
+    ]
+  },
+  {
+    "scene": 15,
+    "shot": "typography/gradient-word-sweep/GradientWordSweep",
+    "why": "Charges the rule-setting clause \"if my form is ever off\" with a colour sweep on the key word. 105 frames against 98.",
+    "said": "If my form is ever off or if I'm doing the wrong exercise,",
+    "next": [
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble",
+      "typography/outline-word-fill/OutlineWordFill"
+    ],
+    "texts": [
+      "\"Avenir Next\", Futura, \"Helvetica Neue\", sans-serif",
+      "my form",
+      "is off",
+      "Wrong",
+      "Wrong",
+      "exercise",
+      "exercise",
+      "If my form",
+      "ever off",
+      "doing the",
+      "wrong exercise",
+      "or if I'm"
+    ]
+  },
+  {
+    "scene": 16,
+    "shot": "effects/riso-print-hits/RisoMisregistrationHit",
+    "why": "\"Stop me immediately\" is a hit moment. The single riso misregistration impact fits. 120 frames against 107.",
+    "said": "then let me know immediately and stop me immediately and count my",
+    "next": [
+      "typography/brace-expand/BraceExpand",
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble"
+    ],
+    "texts": [
+      "LET ME",
+      "KNOW",
+      "STOP ME",
+      "ON REGISTER ✶ COUNT MY ✶",
+      "IMMEDIATELY — REPS",
+      "STOP ME · IMMEDIATELY",
+      "COUNT MY REPS",
+      "Count my reps out loud",
+      "STOP ME",
+      "immediately and",
+      "LET ME KNOW",
+      "immediately"
+    ]
+  },
+  {
+    "scene": 17,
+    "shot": "typography/countdown-arc-scatter/CountdownArcScatter",
+    "why": "Counting reps out loud matches the countdown dial's numeric language. 100 frames against 114.",
+    "said": "reps out loud as soon as I'm doing full complete reps, okay?",
+    "next": [
+      "ui-entrance/value-stagger-gradient/ValueStaggerGradient",
+      "ui-entrance/list-reveal/ListReveal"
+    ],
+    "texts": [
+      "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "reps",
+      "out loud",
+      "as soon as",
+      "COUNTING",
+      "full complete reps, okay?"
+    ]
+  },
+  {
+    "scene": 18,
+    "shot": "interaction/glass-pill-dictation-typing/GlassPillDictationTyping",
+    "why": "\"Start when ready\" is a prompt sent into an input box, so the glass pill typing shot fits. Both the shot and the 34-frame scene are short, but no library shot is shorter than 55 frames, so this is a loose fit. Second use of this shot.",
+    "said": "Start when ready.",
+    "next": [
+      "typography/marker-underline-title/MarkerUnderlineTitle",
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble"
+    ],
+    "texts": [
+      "Start when ready.",
+      "· speak or type"
+    ]
+  },
+  {
+    "scene": 20,
+    "shot": "typography/lead-word-zoom-assemble/LeadWordZoomAssemble",
+    "why": "\"I'll count completed reps and stop you\" is a claim, so one word is pushed to fill the frame. 84 frames against 98.",
+    "said": "I'll count completed reps and stop you if form slips.",
+    "next": [
+      "typography/outline-word-fill/OutlineWordFill",
+      "typography/gradient-word-sweep/GradientWordSweep"
+    ],
+    "texts": [
+      "I'll count",
+      "completed reps",
+      "and stop you",
+      "if form slips.",
+      "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"Helvetica Neue\", \"PingFang SC\", Inter, Arial, sans-serif"
+    ]
+  },
+  {
+    "scene": 23,
+    "shot": "typography/countdown-arc-scatter/CountdownArcScatter",
+    "why": "The on-screen \"2\" is a rep-count number reveal, which the countdown dial suits. The shot is 100 frames against a 27-frame scene, so it will be cut to a single beat. Second use of this shot.",
+    "said": "2",
+    "next": [
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble",
+      "typography/outline-word-fill/OutlineWordFill"
+    ],
+    "texts": [
+      "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "2",
+      "more",
+      "to go",
+      "COUNTDOWN",
+      "2"
+    ]
+  },
+  {
+    "scene": 27,
+    "shot": "typography/marker-underline-title/MarkerUnderlineTitle",
+    "why": "\"That one was too shallow\" is a verdict; the marker underline stresses \"too shallow\". 75 frames against 48, so it will be trimmed. Second use of this shot.",
+    "said": "That one was too shallow.",
+    "next": [
+      "typography/paper-title-card/PaperTitleCard",
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble"
+    ],
+    "texts": [
+      "That one was",
+      "too shallow."
+    ]
+  },
+  {
+    "scene": 28,
+    "shot": "ui-entrance/list-reveal/ListReveal",
+    "why": "The instructions given to the AI are a list of UI items that build up one by one. 120 frames against 77, so it will be trimmed.",
+    "said": "So you can see that after I gave it the instructions,",
+    "next": [
+      "ui-entrance/value-stagger-gradient/ValueStaggerGradient",
+      "interaction/picker-carousel-feature-cycle/PickerCarouselFeatureCycle"
+    ],
+    "texts": [
+      "Home",
+      "Instructions",
+      "Results",
+      "Reviews",
+      "Settings",
+      "Sign out",
+      "After I gave it",
+      "Every instruction,\nwithin reach.",
+      "So you can see that after I gave it the instructions,"
+    ]
+  },
+  {
+    "scene": 31,
+    "shot": "interaction/picker-carousel-feature-cycle/PickerCarouselFeatureCycle",
+    "why": "A list of random movements and things, read item by item through the picker. Second use of this shot. 108 frames against 95.",
+    "said": "I just kept doing different random movements and squats and things,",
+    "next": [
+      "ui-entrance/list-reveal/ListReveal",
+      "typography/outline-word-fill/OutlineWordFill"
+    ],
+    "texts": [
+      "Random movements",
+      "Squats",
+      "Different movements",
+      "Things",
+      "Keep doing",
+      "Squats and things",
+      "Random"
+    ]
+  },
+  {
+    "scene": 32,
+    "shot": "effects/riso-print-hits/RisoMisregistrationHit",
+    "why": "\"It was calling me out\" is a callout moment. The riso impact fits the callout. 120 frames against 42, so it will be cut hard. Second use of this shot.",
+    "said": "and it was calling me out.",
+    "next": [
+      "typography/brace-expand/BraceExpand",
+      "typography/outline-word-fill/OutlineWordFill"
+    ],
+    "texts": [
+      "AND IT",
+      "WAS CALLING",
+      "ME OUT.",
+      "ON REGISTER ✶ CALLING ✶",
+      "CALLING ME OUT",
+      "and it was calling me out.",
+      "CALLING",
+      "ME OUT.",
+      "",
+      "",
+      "",
+      ""
+    ]
+  },
+  {
+    "scene": 33,
+    "shot": "interaction/chip-grid-single-select-blackout/ChipGridSingleSelectBlackout",
+    "why": "A price settled on the hour: the chosen tier turns black and a price rises below it. 165 frames against 130, within 1.3x.",
+    "said": "At that price, it would come out to about $4.20 on the hour.",
+    "next": [
+      "ui-entrance/value-stagger-gradient/ValueStaggerGradient",
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble"
+    ],
+    "texts": [
+      "Annual billing",
+      "Monthly billing",
+      "Two-year commitment",
+      "Student",
+      "Nonprofit rate",
+      "· Billing cycle",
+      "What would it cost?",
+      "/hr",
+      "About $4.20 on the hour."
+    ]
+  },
+  {
+    "scene": 37,
+    "shot": "typography/outline-word-fill/OutlineWordFill",
+    "why": "\"Probably way more\" is a one-word emphasis beat, the outline word works as a hammer. 90 frames against 35, so it will be cut to a single beat. Second use of this shot.",
+    "said": "probably way more.",
+    "next": [
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble",
+      "typography/gradient-word-sweep/GradientWordSweep"
+    ],
+    "texts": [
+      "Probably",
+      "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "BEFORE",
+      "Way",
+      "AFTER",
+      "More",
+      "probably way more."
+    ]
+  },
+  {
+    "scene": 40,
+    "shot": "typography/brace-expand/BraceExpand",
+    "why": "\"Full duplex\" is a technical term that needs a title card. The bracket reveal is built for developer terms. 120 frames against 44, so it will be cut hard.",
+    "said": "called full duplex.",
+    "next": [
+      "typography/paper-title-card/PaperTitleCard",
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble"
+    ],
+    "texts": [
+      "// called full duplex."
+    ]
+  },
+  {
+    "scene": 41,
+    "shot": "interaction/voice-waveform-live/VoiceWaveformLive",
+    "why": "\"Normally with voice AI, you're taking turns.\" The live voice waveform (speak, stop, speak) shows the turn-taking. 172 frames against 74, so it will be trimmed.",
+    "said": "Normally with voice AI, you're taking turns.",
+    "next": [
+      "interaction/segmented-thumb-hero/SegmentedThumbHero",
+      "interaction/hashtag-to-pill-materialize/HashtagToPillMaterialize"
+    ],
+    "texts": [
+      "Normally",
+      "with",
+      "voice",
+      "AI,",
+      "you're",
+      "taking",
+      "turns.",
+      "Normally",
+      "with",
+      "voice AI,",
+      "Taking turns…",
+      "&nbsp; Sent to",
+      "is listening",
+      "turns."
+    ]
+  },
+  {
+    "scene": 42,
+    "shot": "effects/radial-ripple-phone-chips/RadialRipplePhoneChips",
+    "why": "\"It's more like a phone call\" is a mobile-product claim; the phone mockup hero shot fits. Length is about 168f against 59f, over the 1.3x cap, because the short shots left (PaperTitleCard, MarkerUnderlineTitle) are already used twice.",
+    "said": "It's more like a phone call because it can",
+    "next": [
+      "interaction/voice-waveform-live/VoiceWaveformLive",
+      "ui-entrance/list-reveal/ListReveal"
+    ],
+    "texts": [
+      "Phone call",
+      "Voice",
+      "Real time",
+      "Talk",
+      "Like a call",
+      "Intro",
+      "Voice first",
+      "Audio",
+      "Live audio",
+      "Outro",
+      "Phone",
+      "Voice",
+      "Speaking",
+      "Outro",
+      "Real time",
+      "Voice",
+      "Today · live now",
+      "Voice model",
+      "NEW MODEL",
+      "Talk and listen",
+      "Phone call · real time",
+      "Voice modes",
+      "right center",
+      "left center",
+      "14px 34px 14px 14px",
+      "Voice mode · preview",
+      "Voice and vision",
+      "Realtime model",
+      "Talk, listen, and see."
+    ]
+  },
+  {
+    "scene": 43,
+    "shot": "effects/glow-flyline-moves/OrbFlylineRelay",
+    "why": "\"Listen and talk at the same time\" is simultaneous action; the orb relay resonates two elements on the same frame. Length is 165f against 65f (over cap, no shorter unused shot fits).",
+    "said": "listen and it can talk at the same time,",
+    "next": [
+      "effects/glow-flyline-moves/GlowOrbAmbient",
+      "transition/line-carry-transition/LineCarryTransition"
+    ],
+    "texts": [
+      "Listen",
+      "Talk and listen",
+      "Same time",
+      "Both at once, live",
+      "Done"
+    ]
+  },
+  {
+    "scene": 44,
+    "shot": "ui-entrance/research-card-stack-scroll/ResearchCardStackScroll",
+    "why": "\"Seeing everything\" conveys a volume of input, which the stacked research cards show. Length 144f against 116f, within cap.",
+    "said": "but it's also seeing everything and using vision at the same time, too.",
+    "next": [
+      "camera/graze-face-tour/GrazeFaceTour",
+      "camera/steep-tilt-glide/SteepTiltGlide"
+    ],
+    "texts": [
+      "-apple-system,system-ui,\"SF Pro Text\",\"PingFang SC\",sans-serif",
+      "Seeing everything at once",
+      "Using vision at the same time",
+      "It can see what you show it",
+      "Watching the screen as you talk",
+      "Vision and voice, together",
+      "Reading the room in real time",
+      "Seeing your hand, live",
+      "Talking while it looks",
+      "Eyes and ears on one model",
+      "Live video, live answers",
+      "Look, listen, then reply",
+      "Seeing more than you say",
+      "Faster replies with sight"
+    ]
+  },
+  {
+    "scene": 45,
+    "shot": "typography/typewriter-moves/TypewriterErrorRetype",
+    "why": "\"OpenAI already had that for audio\" sets up a correction; the typed-then-retyped line sets up the pivot to video in scene 46. Length 160f against 80f (over cap).",
+    "said": "Now, OpenAI already had that for audio.",
+    "next": [
+      "typography/word-relay-filmstrip/WordRelayFilmstrip",
+      "typography/vertical-word-roll-blur-cycle/VerticalWordRollBlurCycle"
+    ],
+    "texts": [
+      "already had audio",
+      "OpenAI already had that",
+      "Introducing"
+    ]
+  },
+  {
+    "scene": 46,
+    "shot": "effects/aurora-bloom-bg-flip/AuroraBloomBgFlip",
+    "why": "\"What they added was the video\" is the narrative turn; the background flip is built for a turn point. Length 156f against 71f (over cap).",
+    "said": "What they added in this one was the video.",
+    "next": [
+      "typography/gradient-word-sweep/GradientWordSweep",
+      "typography/title-demote-to-label/TitleDemoteToLabel"
+    ],
+    "texts": [
+      "Video is new",
+      "Meet video"
+    ]
+  },
+  {
+    "scene": 47,
+    "shot": "camera/graze-face-tour/GrazeFaceTour",
+    "why": "Describes the live app correcting you while in motion; the low-flying pass over the interface reads as a live feature tour. Length 150f against 65f (over cap).",
+    "said": "So it can now correct you while you're still",
+    "next": [
+      "interaction/segmented-thumb-hero/SegmentedThumbHero",
+      "effects/spotlight-sweep-moves/CornerSpotlightReveal"
+    ],
+    "texts": [
+      "List",
+      "Gallery",
+      "Voice modes",
+      "doc",
+      "Conversations",
+      "doc",
+      "Replies",
+      "doc",
+      "More",
+      "Opening",
+      "Live moves",
+      "Turn taking",
+      "Voice handbook",
+      "doc",
+      "Quick pauses",
+      "folder",
+      "Cut ins",
+      "folder",
+      "Cut ins",
+      "doc",
+      "Takes",
+      "Demos",
+      "Pictures",
+      "SPACES",
+      "Recent",
+      "Favorites",
+      "Launch call",
+      "Plan v3",
+      "Edited 2h ago",
+      "Add interrupt · correct",
+      "Live moves",
+      "Yesterday",
+      "Todo",
+      "Comments",
+      "Done",
+      "inbox",
+      "Inbox",
+      "building",
+      "Company",
+      "users",
+      "People & Teams",
+      "target",
+      "Goals",
+      "doc",
+      "Docs",
+      "Voice cards",
+      "Launch call",
+      "Turn-taking",
+      "Reply queue",
+      "Home",
+      "Home",
+      "Home",
+      "Search replies, voices…",
+      "Send reply now",
+      "Today",
+      "Add: interrupt",
+      "Today",
+      "Sync the replies",
+      "Tomorrow",
+      "Export transcript",
+      "Fri",
+      "Todo",
+      "Comments",
+      "Done",
+      "Delegated",
+      "Filter",
+      "Group",
+      "Sort",
+      "TODAY",
+      "TASK NAME",
+      "PROGRESS",
+      "DUE"
+    ]
+  },
+  {
+    "scene": 48,
+    "shot": "typography/lead-word-zoom-assemble/LeadWordZoomAssemble",
+    "why": "\"Cut off whatever you want\" is a single emphasized claim; one word filling the frame matches. Length 84f against 80f, within cap.",
+    "said": "moving and it can cut off whatever you want.",
+    "next": [
+      "typography/vertical-word-roll-blur-cycle/VerticalWordRollBlurCycle",
+      "typography/gradient-word-sweep/GradientWordSweep"
+    ],
+    "texts": [
+      "Introducing live voice",
+      "Cut off anytime",
+      "One voice, one reply — stop it anytime, just speak.",
+      "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"Helvetica Neue\", \"PingFang SC\", Inter, Arial, sans-serif",
+      "interrupt-handler: stop speech"
+    ]
+  },
+  {
+    "scene": 49,
+    "shot": "effects/icon-performance-moves/AttentionBounce",
+    "why": "\"I held up my fingers\" is an attention-grabbing demo beat; the attention-bounce icon fits. Length 156f against 53f (over cap).",
+    "said": "In one test I held up my fingers",
+    "next": [
+      "ui-entrance/draw-svg-trace/DrawSvgTrace",
+      "interaction/hashtag-to-pill-materialize/HashtagToPillMaterialize"
+    ],
+    "texts": [
+      "Hero moment",
+      "Fingers up",
+      "Two fingers",
+      "Fingers held",
+      "+ sound",
+      "New in",
+      "Every finger, counted."
+    ]
+  },
+  {
+    "scene": 52,
+    "shot": "ui-entrance/value-stagger-gradient/ValueStaggerGradient",
+    "why": "\"16 out of 17\" is a result number; the staggered bars act as a data readout. Length 150f against 128f, within cap.",
+    "said": "I went back through this frame by frame, and it got 16 out of 17.",
+    "next": [
+      "camera/tension-camera-moves/PullBackIsolation",
+      "ui-entrance/list-reveal/ListReveal"
+    ],
+    "texts": [
+      "frame",
+      "   count",
+      "score",
+      "from",
+      "'16 of 17'"
+    ]
+  },
+  {
+    "scene": 53,
+    "shot": "typography/word-relay-geometry/WordRelayGeometry",
+    "why": "\"The only one it messed up was the very last one\" is a single-word turn; the geometry relay gives each word its own beat. Length 180f against 74f (over cap).",
+    "said": "The only one it messed up was the very last one",
+    "next": [
+      "typography/title-demote-to-label/TitleDemoteToLabel",
+      "transition/card-flock-tumble/CardFlockTumble"
+    ],
+    "texts": [
+      "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "Last one",
+      "The only miss was last",
+      "Messed up",
+      "Very last one missed.",
+      "Only one",
+      "It got the very last one wrong.",
+      "0.08em 0.1em 0.28em"
+    ]
+  },
+  {
+    "scene": 54,
+    "shot": "typography/vertical-word-roll-blur-cycle/VerticalWordRollBlurCycle",
+    "why": "\"Holding up a 2 and it said 3\" is a digit swap; the vertical roll shows the word changing in place. Length 150f against 76f (over cap).",
+    "said": "because I was holding up a 2 and it said 3",
+    "next": [
+      "typography/word-relay-geometry/WordRelayGeometry",
+      "typography/type-rhythm-sync/FontWeightPump"
+    ],
+    "texts": [
+      "Holding up 2",
+      "It said 3",
+      "Two fingers",
+      "Said three",
+      "Holding up a 2"
+    ]
+  },
+  {
+    "scene": 55,
+    "shot": "ui-entrance/list-reveal/ListReveal",
+    "why": "\"About a second behind my hand\" is a lag; the list reveal has item-level and container-level motion running on separate timing, which shows the delay. Length 120f against 76f (over cap).",
+    "said": "And it was also about a second behind my hand.",
+    "next": [
+      "effects/glow-flyline-moves/GlowOrbAmbient",
+      "ui-entrance/value-stagger-gradient/ValueStaggerGradient"
+    ],
+    "texts": [
+      "Home",
+      "Hands",
+      "Lag",
+      "Reviews",
+      "Settings",
+      "Sign out",
+      "live voice · demo",
+      "A second\nbehind my hand.",
+      "Every word a second late,\nright behind your hand."
+    ]
+  },
+  {
+    "scene": 56,
+    "shot": "interaction/voice-waveform-live/VoiceWaveformLive",
+    "why": "\"Hey, let me know...\" is a spoken request to the assistant; the live voice waveform shows it is listening. Length 172f against 60f (over cap).",
+    "said": "And then with the thing where I was like, hey,",
+    "next": [
+      "interaction/hashtag-to-pill-materialize/HashtagToPillMaterialize",
+      "interaction/segmented-thumb-hero/SegmentedThumbHero"
+    ],
+    "texts": [
+      "Hey,",
+      "I",
+      "was",
+      "like,",
+      "hold",
+      "on,",
+      "wait",
+      "for",
+      "me",
+      "to",
+      "finish.",
+      "Describe what you want to say…",
+      "&nbsp; Sent to",
+      "is listening"
+    ]
+  },
+  {
+    "scene": 57,
+    "shot": "ui-entrance/draw-svg-trace/DrawSvgTrace",
+    "why": "\"Let me know when I hold up the eye drops\" names a specific object; drawing its outline calls it out. Length 132f against 59f (over cap).",
+    "said": "let me know when I hold up the eye drops,",
+    "next": [
+      "ui-entrance/neon-frame-orbit-drop/NeonFrameForerunOrbit",
+      "interaction/hashtag-to-pill-materialize/HashtagToPillMaterialize"
+    ],
+    "texts": [
+      "TELL ME · WHEN",
+      "Hold up the eye drops",
+      "Tell me when I hold up the eye drops.",
+      "EYE DROPS · HELD UP",
+      "model · answered just now"
+    ]
+  },
+  {
+    "scene": 58,
+    "shot": "effects/light-play-moves/SheenSweepRetry",
+    "why": "\"Flashed them for a split second\" is a flash; a single sheen sweep matches. Length 150f against 93f (over cap).",
+    "said": "I flashed them for a split second right before my water bottle,",
+    "next": [
+      "effects/spotlight-sweep-moves/CornerSpotlightReveal",
+      "camera/tension-camera-moves/PullBackIsolation"
+    ],
+    "texts": [
+      "0 1px 0 rgba(255,255,255,0.10), 0 -1px 0 rgba(0,0,0,0.6)",
+      "Flashed",
+      "WATER BOTTLE",
+      "Split second",
+      "Right before\nmy water bottle.",
+      "Flashed them for a split second.",
+      "Right before my water bottle.",
+      "Hold them up again"
+    ]
+  },
+  {
+    "scene": 59,
+    "shot": "typography/brace-expand/BraceExpand",
+    "why": "\"And it still caught that\" is a punchline beat; a single-symbol title reveal lands it. Length 120f against 49f (over cap).",
+    "said": "and it still caught that.",
+    "next": [
+      "typography/word-relay-geometry/WordRelayGeometry",
+      "typography/gradient-word-sweep/GradientWordSweep"
+    ],
+    "texts": [
+      "// still caught that"
+    ]
+  },
+  {
+    "scene": 63,
+    "shot": "typography/type-entrance-moves/LetterDropPhysics",
+    "why": "\"Teach me things,\" is a short title line. The shortest unused shot is 150f against 36f, so the 1.3x cap cannot be met for this scene.",
+    "said": "teach me things,",
+    "next": [
+      "typography/type-assembly-moves/SplitTextStagger",
+      "typography/type-rhythm-sync/FontWeightPump"
+    ],
+    "texts": [
+      "Teach me things."
+    ]
+  },
+  {
+    "scene": 64,
+    "shot": "typography/type-rhythm-sync/KaraokeFillSync",
+    "why": "\"I started out with my guitar\" is a spoken line; word-by-word karaoke fill tracks the narration. Length 150f against 58f (over cap).",
+    "said": "and I started out with my guitar.",
+    "next": [
+      "typography/type-entrance-moves/LetterDropPhysics",
+      "typography/word-relay-geometry/WordRelayGeometry"
+    ],
+    "texts": [
+      "GUITAR",
+      "STARTED",
+      "OUT",
+      "MY"
+    ]
+  },
+  {
+    "scene": 65,
+    "shot": "interaction/chip-grid-single-select-blackout/ChipGridSingleSelectBlackout",
+    "why": "\"Pick a chord\" is a selection action; chip-grid single select shows choosing one option and its consequence. Length 165f against 74f (over cap).",
+    "said": "I asked it to pick a chord and coach me through it.",
+    "next": [
+      "ui-entrance/avatar-bracket-carousel/AvatarBracketCarousel",
+      "typography/word-relay-filmstrip/WordRelayFilmstrip"
+    ],
+    "texts": [
+      "Pick a chord",
+      "Coach me",
+      "Through it",
+      "Guitar",
+      "Chord",
+      "· Chord practice",
+      "How would you like to learn?",
+      "/chord",
+      "Coach me through it"
+    ]
+  },
+  {
+    "scene": 66,
+    "shot": "interaction/segmented-thumb-hero/SegmentedThumbHero",
+    "why": "\"Let me check your finger placement\" is an action; the segmented thumb micro-interaction reads as a mode switch into checking. Length 110f against 48f (over cap).",
+    "said": "Let me check your finger placement.",
+    "next": [
+      "interaction/hashtag-to-pill-materialize/HashtagToPillMaterialize",
+      "ui-entrance/draw-svg-trace/DrawSvgTrace"
+    ],
+    "texts": [
+      "Check",
+      "Fingers"
+    ]
+  },
+  {
+    "scene": 67,
+    "shot": "typography/typewriter-moves/TypewriterErrorRetype",
+    "why": "\"Not quite.\" is a negation and a turn. The error-retype typewriter shot is built for negative copy. Its length (160f) is far over the 36f scene, and no shot under about 55f was left unused, so the timing will need trimming.",
+    "said": "Not quite.",
+    "next": [
+      "typography/gradient-word-sweep/GradientWordSweep",
+      "typography/title-demote-to-label/TitleDemoteToLabel"
+    ],
+    "texts": [
+      "Not quite.",
+      "your cinematic crew",
+      "Introducing"
+    ]
+  },
+  {
+    "scene": 68,
+    "shot": "effects/spotlight-sweep-moves/CornerSpotlightReveal",
+    "why": "The AI is pointing at what it sees on the fretboard. A spotlight that reveals a UI panel in the dark fits \"it looks like it sees...\".",
+    "said": "It looks like you're laying a finger across several strings.",
+    "next": [
+      "ui-entrance/neon-frame-orbit-drop/NeonFrameForerunOrbit",
+      "camera/graze-face-tour/GrazeFaceTour"
+    ],
+    "texts": [
+      "\"Avenir Next\", \"Helvetica Neue\", Helvetica, sans-serif",
+      "Strings",
+      "All",
+      "Camera",
+      "Effects",
+      "Data",
+      "Outro"
+    ]
+  },
+  {
+    "scene": 69,
+    "shot": "typography/word-relay-geometry/WordRelayGeometry",
+    "why": "\"Use 3 separate fingertips\" is a three-point instruction, which is the card's use case. Its length (180f) is much longer than the 70f scene.",
+    "said": "Use 3 separate fingertips.",
+    "next": [
+      "typography/flying-words/FlyingWords",
+      "typography/text-column-converge/TextColumnConverge"
+    ],
+    "texts": [
+      "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+      "Use",
+      "3 separate fingertips.",
+      "Tighter",
+      "Separate fingertips.",
+      "Stronger",
+      "Use 3 fingertips.",
+      "3 fingertips."
+    ]
+  },
+  {
+    "scene": 70,
+    "shot": "ui-entrance/value-stagger-gradient/ValueStaggerGradient",
+    "why": "\"It had the audio\" calls for an audio visual. The staggered bar stack works like an equalizer or spectrum display.",
+    "said": "But it also had the audio of, you know,",
+    "next": [
+      "typography/type-rhythm-sync/FontWeightPump",
+      "effects/radial-ripple-phone-chips/RadialRipplePhoneChips"
+    ],
+    "texts": [
+      "audio",
+      "   also",
+      "know",
+      "from",
+      "'center'"
+    ]
+  },
+  {
+    "scene": 71,
+    "shot": "typography/type-rhythm-sync/FontWeightPump",
+    "why": "\"Strumming the chord\" is a beat. The weight pump syncs text to rhythm, and it is unused so far.",
+    "said": "I was strumming the chord and it could hear that things were",
+    "next": [
+      "effects/icon-performance-moves/AttentionBounce",
+      "typography/type-entrance-moves/LetterDropPhysics"
+    ],
+    "texts": [
+      "STRUMMING",
+      "128 BPM",
+      "I was strumming the chord.",
+      "Chord"
+    ]
+  },
+  {
+    "scene": 72,
+    "shot": "effects/radial-ripple-phone-chips/RadialRipplePhoneChips",
+    "why": "\"Then I switched over to my phone\" is a mobile product moment. The 168f length matches the 169f scene almost exactly.",
+    "said": "muted and it was telling me to try to fix my fingers. Then I switched over to my phone and I wanted",
+    "next": [
+      "effects/aurora-bloom-bg-flip/AuroraBloomBgFlip",
+      "interaction/glass-pill-dictation-typing/GlassPillDictationTyping"
+    ],
+    "texts": [
+      "Muted",
+      "Camera",
+      "Fingers",
+      "Effects",
+      "Phone",
+      "Wanted",
+      "Telling",
+      "Data",
+      "Fix",
+      "Outro",
+      "Switched",
+      "Camera",
+      "Phone",
+      "Outro",
+      "Wanted",
+      "Camera",
+      "Today · 3 strings",
+      "Switched over",
+      "NEW PHONE",
+      "Fix my fingers",
+      "Camera · telling me to try",
+      "Telling",
+      "right center",
+      "left center",
+      "14px 34px 14px 14px",
+      "Phone · muted",
+      "Fix my fingers",
+      "Switched to phone",
+      "I wanted to try."
+    ]
+  },
+  {
+    "scene": 73,
+    "shot": "ui-entrance/draw-svg-trace/DrawSvgTrace",
+    "why": "\"Teach me how to draw a horse\" is a drawing action. The stroke trace draws an element into existence.",
+    "said": "it to teach me how to draw a horse.",
+    "next": [
+      "interaction/hashtag-to-pill-materialize/HashtagToPillMaterialize",
+      "typography/brace-expand/BraceExpand"
+    ],
+    "texts": [
+      "TEACH ME · HORSE",
+      "Draw a horse",
+      "How to draw a horse.",
+      "HOW TO · DRAW",
+      "agent · teach me"
+    ]
+  },
+  {
+    "scene": 74,
+    "shot": "camera/steep-tilt-glide/SteepTiltGlide",
+    "why": "\"Now you can see\" is a UI showcase. The side-slide sweep moves content past the lens, which reads as seeing the work.",
+    "said": "Now you can see right at the beginning,",
+    "next": [
+      "camera/graze-face-tour/GrazeFaceTour",
+      "ui-entrance/neon-frame-orbit-drop/NeonFrameForerunOrbit"
+    ],
+    "texts": [
+      "Now you can see",
+      "right at",
+      "the beginning,",
+      "See",
+      "Mon",
+      "Sound",
+      "Wed",
+      "Beginning",
+      "Fri",
+      "Right now",
+      "At the beginning",
+      "Camera",
+      "Now",
+      "Home",
+      "Inbox",
+      "Docs",
+      "Dashboards",
+      "You can see",
+      "List",
+      "Board",
+      "IN PROGRESS",
+      "NAME",
+      "Right at",
+      "beginning",
+      "Beat-synced cuts",
+      "See"
+    ]
+  },
+  {
+    "scene": 75,
+    "shot": "interaction/segmented-thumb-hero/SegmentedThumbHero",
+    "why": "\"Oval or rectangle\" is a two-way choice. The segmented thumb slide is built for two-way options.",
+    "said": "it asked me for an oval and I gave it a rectangle on purpose.",
+    "next": [
+      "interaction/picker-carousel-feature-cycle/PickerCarouselFeatureCycle",
+      "interaction/chip-grid-single-select-blackout/ChipGridSingleSelectBlackout"
+    ],
+    "texts": [
+      "Oval",
+      "Rectangle"
+    ]
+  },
+  {
+    "scene": 76,
+    "shot": "typography/gradient-word-sweep/GradientWordSweep",
+    "why": "\"I want this horse to look realistic\" is a short claim. Charging the single key word \"realistic\" gives it emphasis.",
+    "said": "I want this horse to look realistic.",
+    "next": [
+      "typography/lead-word-zoom-assemble/LeadWordZoomAssemble",
+      "typography/marker-underline-title/MarkerUnderlineTitle"
+    ],
+    "texts": [
+      "\"Avenir Next\", Futura, \"Helvetica Neue\", sans-serif",
+      "I",
+      "want",
+      "this",
+      "horse",
+      "to",
+      "look",
+      "realistic.",
+      "I",
+      "want",
+      "this horse",
+      "look realistic."
+    ]
+  },
+  {
+    "scene": 77,
+    "shot": "interaction/canvas-materialize-moves/PanelToCanvasMaterialize",
+    "why": "\"Erase it, and we'll rebuild it\" is an action on the canvas. Content rebuilding on the canvas matches it.",
+    "said": "Erase it first, and we'll rebuild it with softer proportions.",
+    "next": [
+      "interaction/canvas-materialize-moves/DiagramCascadeBuild",
+      "interaction/glass-pill-dictation-typing/GlassPillDictationTyping"
+    ],
+    "texts": [
+      "Erase it first",
+      "Camera",
+      "WE",
+      "We'll rebuild",
+      "Softer proportions.",
+      "Rebuild it",
+      "Erase it first",
+      "Opening",
+      "IT",
+      "Rebuild it",
+      "with softer",
+      "Interaction",
+      "SO",
+      "proportions",
+      "Erase it first, and we'll.",
+      "Softer proportions",
+      "Rebuild it with softer",
+      "Data",
+      "WE",
+      "Proportions.",
+      "Erase it first, and we'll rebuild it.",
+      "with softer",
+      "rebuild it",
+      "Outro",
+      "WE",
+      "we'll rebuild",
+      "· Erase",
+      "Erase it",
+      "first",
+      "rebuild",
+      "Softer",
+      "Proportions",
+      "Rebuild it with softer proportions.",
+      "Erase it",
+      "Softer"
+    ]
+  },
+  {
+    "scene": 79,
+    "shot": "camera/tension-camera-moves/PullBackIsolation",
+    "why": "\"It could see my neckline\" is a moment of reaction. The pull-back isolation frames the AI's vision as a kind of feeling.",
+    "said": "it was pretty good because it could see that my neckline stopped too high,",
+    "next": [
+      "camera/overhead-camera-moves/OverheadTabletopDrop",
+      "camera/space-camera-moves/ExplodedView"
+    ],
+    "texts": [
+      "Pretty good",
+      "too high",
+      "my neckline",
+      "could see"
+    ]
+  },
+  {
+    "scene": 80,
+    "shot": "effects/icon-performance-moves/AttentionBounce",
+    "why": "\"Giving me feedback in real time\" is a live response. The attention bounce is used as a moment of calling attention.",
+    "said": "and it was giving me feedback in real",
+    "next": [
+      "typography/typewriter-moves/TypewriterErrorRetype",
+      "ui-entrance/research-card-stack-scroll/ResearchCardStackScroll"
+    ],
+    "texts": [
+      "Giving me",
+      "Feedback",
+      "in real",
+      "Real time",
+      "+ giving",
+      "New in",
+      "Feedback in real time."
+    ]
+  },
+  {
+    "scene": 81,
+    "shot": "typography/type-assembly-moves/SplitTextStagger",
+    "why": "\"Based on what it was actually seeing\" is a statement that lands as a title. Staggered text entrance fits it.",
+    "said": "time based on what it was actually seeing.",
+    "next": [
+      "typography/type-entrance-moves/LetterDropPhysics",
+      "typography/title-demote-to-label/TitleDemoteToLabel"
+    ],
+    "texts": [
+      "ACTUALLY SEEING."
+    ]
+  },
+  {
+    "scene": 82,
+    "shot": "transition/bottom-push-stack-wipe/BottomPushStackWipe",
+    "why": "\"So if you're going to use this to learn something\" marks a chapter change. The bottom-push wipe handles it.",
+    "said": "So if you're going to use this to learn something,",
+    "next": [
+      "transition/card-flock-tumble/CardFlockTumble",
+      "transition/line-carry-transition/LineCarryTransition"
+    ],
+    "texts": [
+      "Learn something",
+      "So if you're",
+      "going to use",
+      "to learn",
+      "So if",
+      "something,",
+      "going to",
+      "Learn",
+      "to use this,",
+      "to learn something.",
+      "IF",
+      "YOU",
+      "So if you're going to use this to learn something.",
+      "Use this",
+      "Learn something,",
+      "3 separate",
+      "SO",
+      "IF",
+      "Learn it ↗",
+      "So",
+      "Use",
+      "To",
+      "Learn",
+      "Going to use",
+      "Learn",
+      "Use",
+      "Going to learn",
+      "Use this",
+      "Learn something",
+      "Going",
+      "to learn something."
+    ]
+  },
+  {
+    "scene": 83,
+    "shot": "interaction/hashtag-to-pill-materialize/HashtagToPillMaterialize",
+    "why": "\"Be very clear about what you want\" is a keyword instruction. Turning a typed word into a pill fits a clear, labelled ask.",
+    "said": "then be very clear about what you want and you're able",
+    "next": [
+      "typography/vertical-word-roll-blur-cycle/VerticalWordRollBlurCycle",
+      "typography/pill-chip-slot-cycle-handled/PillChipSlotCycleHandled"
+    ],
+    "texts": [
+      "\"Futura, 'Century Gothic', 'Avenir Next', 'Trebuchet MS', sans-serif",
+      "clear",
+      "Notes",
+      "Want",
+      "be very clear",
+      "about what you want",
+      "and you're able",
+      "to basically set",
+      "the personality"
+    ]
+  },
+  {
+    "scene": 84,
+    "shot": "ui-entrance/avatar-bracket-carousel/AvatarBracketCarousel",
+    "why": "\"Set the personality and how tough it is\" is a set of personas in one slot. The avatar carousel cycles roles at a fixed spot.",
+    "said": "to basically set the personality and how tough this thing is.",
+    "next": [
+      "typography/pill-chip-slot-cycle-handled/PillChipSlotCycleHandled",
+      "typography/vertical-word-roll-blur-cycle/VerticalWordRollBlurCycle"
+    ],
+    "texts": [
+      "Personality",
+      "Tough",
+      "Basically",
+      "Set",
+      "Your",
+      "thing"
+    ]
+  },
+  {
+    "scene": 87,
+    "shot": "effects/light-play-moves/SpotlightSweepReveal",
+    "why": "\"A lot quicker\" is a short speed beat. A single light sweep gives the quick reveal its pace.",
+    "said": "lot quicker.",
+    "next": [
+      "effects/light-play-moves/SheenSweepRetry",
+      "typography/outline-word-fill/OutlineWordFill"
+    ],
+    "texts": [
+      "A lot",
+      "quicker.",
+      "A lot quicker.",
+      "Quicker."
+    ]
+  },
+  {
+    "scene": 88,
+    "shot": "ui-entrance/neon-frame-orbit-drop/NeonFrameForerunOrbit",
+    "why": "\"I pulled up some highlights and pointed my phone at the monitor\" is a setup action. The single-page entrance frames the screen as the hero.",
+    "said": "So I pulled up some Bears highlights, a Chicago Bears football game, and I pointed my phone at the monitor and",
+    "next": [
+      "interaction/canvas-materialize-moves/DiagramCascadeBuild",
+      "ui-entrance/integration-hub-map/IntegrationHubMap"
+    ],
+    "texts": [
+      "Home",
+      "Inbox",
+      "My Phone",
+      "Pulled up",
+      "Bears",
+      "Highlights",
+      "Chicago Bears",
+      "football game",
+      "pointed my phone",
+      "at the monitor",
+      "and I",
+      "pulled up",
+      "Some Bears",
+      "highlights",
+      "List · a Chicago",
+      "Football game",
+      "Dashboard · I pointed",
+      "my phone",
+      "Doc · at the",
+      "monitor and",
+      "Board · Mon",
+      "Pulled up",
+      "Whiteboard · Mon",
+      "So I",
+      "Goal · Bears",
+      "Add: highlights from the game",
+      "In review",
+      "Today",
+      "I pointed my phone at the monitor",
+      "In progress",
+      "Tomorrow",
+      "Chicago Bears football game",
+      "Blocked",
+      "Today",
+      "So I pulled up some",
+      "In progress",
+      "Fri",
+      "highlights, a Chicago",
+      "To do",
+      "Mon",
+      "Bears football game",
+      "To do",
+      "Next week",
+      "SPACES",
+      "Pointed my phone",
+      "Tuesday",
+      "Search Bears highlights…",
+      "My Work",
+      "Assigned",
+      "Comments",
+      "Done",
+      "SI",
+      "PM",
+      "AT",
+      "MO"
+    ]
+  },
+  {
+    "scene": 89,
+    "shot": "ui-entrance/avatar-bracket-carousel/AvatarBracketCarousel",
+    "why": "\"I told it to be a sports commentator\" is a role assignment. The avatar carousel fits choosing one role among many.",
+    "said": "I told it to be a sports commentator.",
+    "next": [
+      "typography/type-rhythm-sync/KaraokeFillSync",
+      "typography/pill-chip-slot-cycle-handled/PillChipSlotCycleHandled"
+    ],
+    "texts": [
+      "Sports",
+      "Commentator",
+      "Told",
+      "Be",
+      "Your",
+      "agent"
+    ]
+  },
+  {
+    "scene": 92,
+    "shot": "effects/light-play-moves/SpotlightSweepReveal",
+    "why": "'when it knew' is a realization beat; a spotlight sweep lights up the moment. Shot is 170f against a 72f scene, so it runs long; no shorter shot with uses left fits.",
+    "said": "One of the things that I thought was cool was when it knew",
+    "next": [
+      "effects/spotlight-sweep-moves/CornerSpotlightReveal",
+      "typography/word-relay-filmstrip/WordRelayFilmstrip"
+    ],
+    "texts": [
+      "One of the",
+      "things",
+      "I thought was cool",
+      "when it knew"
+    ]
+  },
+  {
+    "scene": 94,
+    "shot": "effects/glow-flyline-moves/OrbFlylineRelay",
+    "why": "The 1-2 second delay is a data point about latency; the flyline shows data flowing with a lag. 165f is within 1.3x of the 151f scene.",
+    "said": "But you'll notice there's obviously a big delay here, probably one to 2 seconds.",
+    "next": [
+      "effects/glow-flyline-moves/GlowOrbAmbient",
+      "ui-entrance/research-card-stack-scroll/ResearchCardStackScroll"
+    ],
+    "texts": [
+      "Notice",
+      "there's obviously",
+      "a big delay",
+      "one to 2 seconds",
+      "Probably"
+    ]
+  },
+  {
+    "scene": 95,
+    "shot": "typography/type-assembly-moves/SplitTextStagger",
+    "why": "'Up until now...' is a turn that needs a big title entrance; the assembly move is a title beat. 130f is within 1.3x of the 106f scene.",
+    "said": "Up until now, if you needed AI to help you with something physical,",
+    "next": [
+      "typography/type-entrance-moves/LetterDropPhysics",
+      "typography/flying-words/FlyingWords"
+    ],
+    "texts": [
+      "UP UNTIL NOW"
+    ]
+  },
+  {
+    "scene": 96,
+    "shot": "camera/tension-camera-moves/PullBackIsolation",
+    "why": "'You had to stop what you were doing' carries an emotional weight of being pulled out of flow; the pull-back isolates the moment. Shot is 150f against a 50f scene, so it runs long; no shorter shot with uses left fits.",
+    "said": "you had to stop what you were doing;",
+    "next": [
+      "camera/steep-tilt-glide/SteepTiltGlide",
+      "typography/pill-chip-slot-cycle-handled/PillChipSlotCycleHandled"
+    ],
+    "texts": [
+      "Stop",
+      "What you were doing",
+      "Until now",
+      "Now"
+    ]
+  },
+  {
+    "scene": 99,
+    "shot": "opening/magician-card-flourish/MagicianCardFlourish",
+    "why": "Starting a live chat is a launch moment; a card flourish reveals the feature like a start. Shot is 156f against a 64f scene, so it runs long.",
+    "said": "But now you can just start one of these live",
+    "next": [
+      "opening/fracture/Fracture",
+      "camera/space-camera-moves/ExplodedView"
+    ],
+    "texts": [
+      "BUT NOW · LIVE",
+      "START ONE",
+      "Live",
+      "Start",
+      "JUST START",
+      "ONE OF THESE",
+      "NOW LIVE",
+      "But now\nyou can",
+      "Just start one\nof these live."
+    ]
+  },
+  {
+    "scene": 102,
+    "shot": "typography/type-rhythm-sync/FontWeightPump",
+    "why": "'Really, really cool' is an emphasis beat; the weight pump beats on the emphasized words. Shot is 165f against an 89f scene, so it runs long.",
+    "said": "Now, I do think it's too slow for live sports,",
+    "next": [
+      "effects/light-play-moves/SheenSweepRetry",
+      "typography/gradient-word-sweep/GradientWordSweep"
+    ],
+    "texts": [
+      "TOO SLOW",
+      "LIVE SPORTS",
+      "I do think it's too slow for live sports",
+      "Slow"
+    ]
+  },
+  {
+    "scene": 103,
+    "shot": "effects/glow-flyline-moves/GlowOrbAmbient",
+    "why": "'Feels a lot more natural' is a soft, ambient beat with no UI to show; a glow-orb background keeps the frame alive under talk. Shot is 170f against an 84f scene.",
+    "said": "but full duplex is really, really cool.",
+    "next": [
+      "transition/gradient-transition/GradientTransition",
+      "effects/aurora-bloom-bg-flip/AuroraBloomBgFlip"
+    ],
+    "texts": [
+      "Now playing",
+      "Full duplex",
+      "Really, really cool",
+      "Remaining"
+    ]
+  },
+  {
+    "scene": 104,
+    "shot": "typography/pill-chip-slot-cycle-handled/PillChipSlotCycleHandled",
+    "why": "'Pick one thing around your house' maps to a 'We handle ___' sentence; the pill cycles through household tasks. Shot is 150f against a 108f scene.",
+    "said": "It just feels a lot more natural. So if you guys want to try it,",
+    "next": [
+      "typography/vertical-word-roll-blur-cycle/VerticalWordRollBlurCycle",
+      "interaction/hashtag-to-pill-materialize/HashtagToPillMaterialize"
+    ],
+    "texts": [
+      "Feels",
+      "A lot more",
+      "Natural",
+      "If you guys",
+      "Want to try it",
+      "So",
+      "Just feels"
+    ]
+  },
+  {
+    "scene": 105,
+    "shot": "typography/vertical-word-roll-blur-cycle/VerticalWordRollBlurCycle",
+    "why": "'Something you've been putting off' is a 'Built for ___' style sentence; the rolling word lists the kinds of tasks. Shot is 150f against an 89f scene.",
+    "said": "then pick one thing around your house that you've been putting off,",
+    "next": [
+      "typography/pill-chip-slot-cycle-handled/PillChipSlotCycleHandled",
+      "effects/spotlight-sweep-moves/CornerSpotlightReveal"
+    ],
+    "texts": [
+      "Pick one",
+      "Thing",
+      "Around your house",
+      "Been putting off",
+      "Pick it up"
+    ]
+  },
+  {
+    "scene": 106,
+    "shot": "interaction/hashtag-to-pill-materialize/HashtagToPillMaterialize",
+    "why": "'Turn the camera on, point it, say hey' is an action; the spoken phrase materializes as a UI element. 120f is within 1.3x of the 91f scene.",
+    "said": "just turn the camera on, point it at it and say, hey,",
+    "next": [
+      "interaction/canvas-materialize-moves/PanelToCanvasMaterialize",
+      "interaction/canvas-materialize-moves/DiagramCascadeBuild"
+    ],
+    "texts": [
+      "\"Futura\", \"Avenir Next\", sans-serif",
+      "turn",
+      "Notes",
+      "Camera",
+      "Just now",
+      "Point it at it",
+      "Turn the camera on",
+      "And say, hey,",
+      "Say, hey,"
+    ]
+  },
+  {
+    "scene": 111,
+    "shot": "outro/ui-to-brand-morph/InputMorphsIntoLogo",
+    "why": "'Free on our website, golide.com' is a brand-URL beat, so a UI-to-brand morph lands the site name. No short shot with uses left fits the 61f scene; this runs long at 168f.",
+    "said": "free on our website, golidee.com,",
+    "next": [
+      "outro/neon-triple-marquee/NeonTripleMarquee",
+      "typography/text-column-converge/TextColumnConverge"
+    ],
+    "texts": [
+      "Maya",
+      "Free on our website,",
+      "Theo",
+      "golidee.com",
+      "Free",
+      "Our website",
+      "Free on our website, golidee.com."
+    ]
+  }
+]
