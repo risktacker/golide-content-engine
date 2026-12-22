@@ -52,22 +52,12 @@ export async function collectHealth(db, now = new Date(), storage = null, loop =
   const enabled = Number(automation?.enabled || 0) === 1;
   if (!enabled) issues.push("Automation is switched OFF in Studio, so nothing is posting on its own.");
 
-  // 1. Static post: one a day at 08:30 (owner direction 2026-10-31).
-  for (const [slot, label, hour] of [["a", "08:30 post", 8.5]]) {
-    const id = `golide-post-${day.date}-post-${slot}`;
-    const post = await first(db, `SELECT id,title,status FROM content_posts WHERE id=?`, id);
-    const due = now.getTime() >= day.start.getTime() + (hour + 0.75) * 3600e3;
-    if (!post) {
-      if (enabled && due) {
-        issues.push(`The ${label} was never created.`);
-        sections.push({ title: label, subtitle: "Never created", lines: [{ mark: "bad", text: "No post was made for this slot. Check the content scheduler run." }] });
-      }
-      continue;
-    }
-    const variants = await all(db, `SELECT platform,status,last_error FROM social_variants WHERE post_id=? ORDER BY platform`, id);
-    const lines = variants.map(variantLine);
-    for (const l of lines) if (l.mark !== "ok") issues.push(`${label}, ${l.text}`);
-    sections.push({ title: label, subtitle: post.title, lines });
+  // 1. The daily static post is parked (owner 2026-12-22): only one that exists is listed, a missing one is normal.
+  const parked = await first(db, `SELECT id,title FROM content_posts WHERE id=?`, `golide-post-${day.date}-post-a`);
+  if (parked) {
+    const lines = (await all(db, `SELECT platform,status,last_error FROM social_variants WHERE post_id=? ORDER BY platform`, parked.id)).map(variantLine);
+    for (const l of lines) if (l.mark !== "ok") issues.push(`08:30 post, ${l.text}`);
+    sections.push({ title: "08:30 post", subtitle: parked.title, lines });
   }
 
   // 2. Videos made today and their social copies.

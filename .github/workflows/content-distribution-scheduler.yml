@@ -1,10 +1,8 @@
 name: Content distribution scheduler
 
 on:
-  schedule:
-    # 08:30 Africa/Lusaka (UTC+2): the one daily static post
-    # (owner direction 2026-10-31). Do not poll every 15 minutes.
-    - cron: "30 6 * * *"
+  # PARKED (owner 2026-12-22: "off it permanently now. We don't need it maybe later"). The daily static post with
+  # slides has no schedule, and Studio always answers "static: off" (PARKED_SECTIONS).
   workflow_dispatch:
 
 concurrency:

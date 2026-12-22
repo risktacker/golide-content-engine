@@ -52,10 +52,7 @@ const POLICY = {
   },
   calendar:{
     version:1,locked:true,timezone:"Africa/Lusaka",
-    daily_posts:[
-      {slot:"post-a",time:"08:30",days:["monday","tuesday","thursday","friday","saturday","sunday"],platforms:ROUTES.post},
-      {slot:"post-a",time:"08:30",days:["wednesday"],theme:"professional",platforms:ROUTES.post},
-    ],
+    daily_posts:[],   // parked (owner 2026-12-22)
     shorts:[
       {day:"monday",time:"13:00",platforms:ROUTES.short},
       {day:"wednesday",time:"13:00",platforms:ROUTES.short},
@@ -254,7 +251,7 @@ async function ensureSchema(db){
   await ensureSocialOauthSchema(db);
   await db.prepare(`INSERT OR IGNORE INTO automation_control(id,enabled,updated_at,updated_by) VALUES(1,0,?,'deployment-default')`)
     .bind(nowIso()).run();
-  // first defaults (owner 2026-11-17): static posts and the emailed cover off; Shorts and long videos on
+  // first defaults (owner 2026-11-17): Shorts and long videos on
   for(const [name,on] of Object.entries(SECTION_DEFAULTS))
     await db.prepare(`INSERT OR IGNORE INTO automation_sections(name,enabled,updated_at) VALUES(?,?,?)`).bind(name,on?1:0,nowIso()).run();
   schemaReady=true;
@@ -794,9 +791,12 @@ async function markMediaDeleted(db,payload){
   return {deleted:refs.length};
 }
 
-// 2026-11-17 (owner): static = the daily static post, shorts / long = the scheduled video slots, cover = the cover
-// image emailed after each upload (made with the paid image model)
-const SECTION_DEFAULTS={static:false,shorts:true,long:true,cover:false};
+// 2026-11-17 (owner): shorts / long = the scheduled video slots, each with its own switch.
+// 2026-12-22 (owner): the emailed cover is deleted, and the daily static post with slides is parked ("off it
+// permanently now, maybe later"). Both had been switched back on in Studio (16 and 17 Dec), so neither has a switch
+// any more: the engine is always told static is off, whatever an old row in the table says.
+const SECTION_DEFAULTS={shorts:true,long:true};
+const PARKED_SECTIONS={static:false};
 
 async function automationState(db){
   const row=await db.prepare(`SELECT enabled,updated_at,updated_by FROM automation_control WHERE id=1`).first();
@@ -810,7 +810,7 @@ async function automationState(db){
     state:Number(row?.enabled||0)===1?"running":"paused",
     updated_at:row?.updated_at||null,
     updated_by:row?.updated_by||"system",
-    sections,
+    sections:{...sections,...PARKED_SECTIONS},
   };
 }
 
@@ -1505,7 +1505,6 @@ export async function handleApi(request,env,url){
 // ---------------------------------------------------------------------------
 const ENGINE_REPO="risktacker/golide-content-engine";
 const CRON_WORKFLOWS={
-  "30 6 * * *":"content-distribution-scheduler.yml",      // 08:30 Post A
   "0 4 * * TUE,THU,SAT":"production-scheduler.yml",       // 06:00 long script
   "0 7 * * MON,WED,FRI":"production-scheduler.yml",       // 09:00 short script
   // 13:00 releases the short's social copies on time; 14:00/20:00 build from voice.

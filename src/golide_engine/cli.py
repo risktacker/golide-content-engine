@@ -498,9 +498,9 @@ def main() -> int:
             bridge = StudioBridge(studio_url)
 
         # 2026-11-17 (owner): each automation section has its own switch in Studio (static posts, Shorts, long
-        # videos, the emailed cover). A scheduled slot whose format is off is not opened, and one already open is
+        # videos). A scheduled slot whose format is off is not opened, and one already open is
         # set aside; videos he starts by hand still run.
-        sections = {"static": True, "shorts": True, "long": True, "cover": True}
+        sections = {"shorts": True, "long": True}
         if bridge:
             try:
                 sections = bridge.automation_sections()
@@ -904,27 +904,6 @@ def main() -> int:
             except Exception as exc:
                 long_social = {"status": "failed", "error": str(exc)[:500]}
                 print(f"::warning title=Long video not queued for Facebook/LinkedIn::{str(exc)[:300]}")
-        reel_cover = None
-        if spec.get("format") in ("long", "short") and not sections["cover"]:
-            reel_cover = {"status": "off", "reason": "switched off in Studio (2026-11-17)"}
-        elif spec.get("format") in ("long", "short"):
-            # Owner direction 2026-10-31 (Shorts too, 2026-11-01): after every upload, email a 1080x1920 cover
-            # for the reel or Short cut from it, in the Shorts-cover style. Best effort.
-            try:
-                from .operations.reel_cover import make_reel_cover
-                from .providers.registry import ProviderRegistry
-
-                reel_cover = make_reel_cover(
-                    production_id=spec["id"], title=str(metadata.get("title") or spec.get("title", "")),
-                    story=str(spec.get("brief") or metadata.get("description", "")),
-                    youtube_video_id=video_id,
-                    source_url=str((spec.get("source_breakout") or {}).get("url", "")),
-                    providers=ProviderRegistry(Path("config") / "providers.json"),
-                    out_dir=Path("build") / "reel-covers",
-                )
-            except Exception as exc:
-                reel_cover = {"status": "failed", "error": str(exc)[:500]}
-                print(f"::warning title=Reel cover not sent::{str(exc)[:300]}")
         done = spec_path.with_suffix(".completed.json")
         spec_path.rename(done)
         qa_warnings = []
@@ -939,7 +918,7 @@ def main() -> int:
                       made_with=made_with(spec, Path("productions") / spec["id"], platforms, reels, long_social))
         print(json.dumps({"status": "scheduled", "production_id": spec["id"], "youtube_video_id": video_id,
                           "retention": retention, "reels": reels, "long_social": long_social,
-                          "reel_cover": reel_cover, "platforms": sorted(platforms), "emailed": delivered}))
+                          "platforms": sorted(platforms), "emailed": delivered}))
         return 0
 
     if args.command == "animatic":

@@ -119,7 +119,7 @@ class StudioBridge:
         if status != 200:
             raise RuntimeError(f"Studio automation status failed with HTTP {status}")
         sections = json.loads(body.decode("utf-8")).get("sections") or {}
-        return {key: bool(sections.get(key, True)) for key in ("static", "shorts", "long", "cover")}
+        return {key: bool(sections.get(key, True)) for key in ("shorts", "long")}
 
     def register(self, spec: dict[str, Any]) -> None:
         job_id = str(spec["id"])

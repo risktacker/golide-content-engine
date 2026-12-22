@@ -146,3 +146,16 @@ test("The living studio tick reaches the video's spec, and stays off when not ti
   assert.equal(spec(env, "jL1").looks.live, true);
   assert.equal(spec(env, "jL2").looks.live, undefined);
 });
+
+test("static posts and cover emails cannot be switched back on", async () => {
+  const env = await studio();
+  env.DB.raw.exec("INSERT OR REPLACE INTO automation_sections(name,enabled,updated_at) VALUES('static',1,'x'),('cover',1,'x')");
+  const url = new URL("https://studio.golidee.com/api/automation-control");
+  const state = await (await handleApi(new Request(url), env, url)).json();
+  assert.equal(state.sections.static, false);
+  assert.equal(state.sections.cover, undefined);
+  for (const section of ["static", "cover"]) {
+    const res = await handleApi(new Request(url, { method: "POST", body: JSON.stringify({ section, enabled: true }) }), env, url);
+    assert.equal(res.status, 400);
+  }
+});

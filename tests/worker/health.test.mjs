@@ -62,11 +62,11 @@ test("missing post, failure, fallback, waiting voice and failed dispatch are all
   assert.match(renderHealth(r).subject, /4 things need you/);
 });
 
-test("a missing 08:30 post is reported and there is no 17:30 check", async () => {
+test("the static post is parked: a missing one is never reported", async () => {
   const db = seed();
   const r = await collectHealth(d1(db), new Date("2026-10-07T18:00:00Z"));
   const all = r.issues.join("\n");
-  assert.match(all, /08:30 post was never created/);
+  assert.doesNotMatch(all, /08:30/);
   assert.doesNotMatch(all, /17:30/);
 });
 
