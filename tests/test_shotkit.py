@@ -77,3 +77,23 @@ def test_only_real_commands_go_into_a_terminal():
         assert real_command(ok), ok
     for no in ("One sentence", "Test it", "MCP tools", "Point domain to site", "Change test commit push"):
         assert not real_command(no), no
+
+
+def test_long_goli_capped_between_opening_and_close():
+    sc = lambda t, s, d, **data: {"type": t, "start": s, "duration": d, "data": data}
+    e = {"format": "long", "scenes": [sc("host", 0.0, 2.0, place="studio"), sc("chapter_card", 2.0, 1.5),
+                                      sc("host", 3.5, 3.0, place="studio"), sc("chapter_card", 6.5, 1.5),
+                                      sc("host", 8.0, 3.0, place="studio"), sc("host", 30.0, 4.0, place="studio")]}
+    keep = shotkit.protected(e)
+    assert keep == {0, 2, 5}           # the opening, ONE beat in the middle (middle_max 1), the close
+
+
+def test_long_shots_big_with_goli_standing_beside():
+    e = _edit()
+    e["_voice_cues"] = [{"start": 12.5, "value": "A"}, {"start": 13.0, "value": "B"}]
+    e["scenes"][4] = {"type": "recipe_clip", "start": 9.5, "duration": 3.0, "data": {"big": True, "video": "x.mp4", "shotcraft": "a"}}
+    e["scenes"][5] = {"type": "recipe_clip", "start": 12.5, "duration": 3.0, "data": {"big": True, "video": "y.mp4", "shotcraft": "b"}}
+    shotkit.goli_minimal(e, {})
+    side = [s for s in e["scenes"] if s["type"] == "host" and s["data"].get("place") == "side"]
+    assert len(side) == 1 and side[0]["start"] == 9.5 and side[0]["duration"] == 6.0     # one Goli for the run
+    assert [c["value"] for c in side[0]["data"]["cues"]] == ["A", "B"]

@@ -1053,7 +1053,9 @@ class Composer:
                 self.tw(f'tl.fromTo("#{vid}",{{x:{self.w * 0.08:.0f},opacity:.6}},{{x:0,opacity:1,duration:.4,ease:"power2.out"}},{t0:.3f});')
             return
         vw, vh = data.get("size") or ((1600, 900) if self.fmt == "long" else (1000, 1000))
-        fw = 1500 if self.fmt == "long" else 940
+        # owner 2026-12-22: a repo shot beside the standing Goli is a large frame (1344 px wide on screen after
+        # Goli's zone), not the small card of a style scene
+        fw = (1600 if data.get("big") else 1500) if self.fmt == "long" else 940
         fh = fw * vh / vw
         fx, fy = (self.w - fw) / 2, self.cy - fh / 2 - (20 if self.fmt == "long" else 0)
         fr = data.get("frame")      # owner 2026-12-15: a clip in a light look sits in a frame of its own colours

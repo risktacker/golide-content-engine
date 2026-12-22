@@ -236,6 +236,14 @@ def spoken(scene: dict[str, Any], lines: list[Any]) -> str:
 GOLI_SHARE = 0.10            # long video: Goli on screen as the picture at most 10% of the time (owner 2026-12-16)
 
 
+def _goli_long() -> dict[str, Any]:
+    try:
+        cfg = json.loads((Path(__file__).resolve().parents[3] / "config" / "edit-engine.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cfg = {}
+    return {"middle_max": 1, "beside_shots": True, **(cfg.get("goli_long") or {})}
+
+
 def protected(edit: dict[str, Any]) -> set[int]:
     """The Goli moments that stay (owner 2026-12-16, "Goli is just the explainer"): long video: the opening hook, the
     first Goli beat after each chapter card, the close (the last Goli beats and the follow ask); Short: only the close."""
@@ -248,11 +256,17 @@ def protected(edit: dict[str, Any]) -> set[int]:
     keep |= {i for i, s in enumerate(scenes) if s.get("type") == "follow_cta"}
     if edit.get("format") != "short":
         keep |= set(goli[:1]) if goli and float(scenes[goli[0]]["start"]) < 2.5 else set()   # the opening hook
+        # owner 2026-12-22 ("limit Goli clips"): between the opening and the close, at most middle_max studio beats:
+        # the first beats after chapter cards, in order
+        middle = int(_goli_long()["middle_max"])
         for i, s in enumerate(scenes):
+            if middle <= 0:
+                break
             if s.get("type") == "chapter_card":
                 nxt = next((j for j in goli if j > i), None)
-                if nxt is not None:
+                if nxt is not None and nxt not in keep and float(scenes[nxt]["start"]) < close_from:
                     keep.add(nxt)
+                    middle -= 1
     return keep
 
 
@@ -477,12 +491,18 @@ def apply_to_edit(edit: dict[str, Any], folder: Path, plan: list[dict[str, Any]]
         if not rows:
             break
     long = edit.get("format") != "short"
+    beside = long and bool(_goli_long()["beside_shots"])
+    # Goli's mouth over the whole video, taken from his beats before they turn into shots (he stands beside them)
+    edit["_voice_cues"] = sorted(
+        ({"start": float(s["start"]) + float(c["start"]), "value": c["value"]}
+         for s in edit["scenes"] if s.get("type") == "host" for c in ((s.get("data") or {}).get("cues") or [])),
+        key=lambda c: c["start"])
     for i, (clip, p) in done.items():
         sc = edit["scenes"][i]
         sc["type"] = "recipe_clip"
         sc["in"] = "push"
         sc["data"] = {"video": str(clip), "size": [1920, 1080], "events": [], "frame": SCHEMES.get(look),
-                      "shotcraft": p["shot"], "full": long}
+                      "shotcraft": p["shot"], "full": long and not beside, "big": beside}
     goli_minimal(edit, done)
     return len(done)
 
@@ -500,6 +520,25 @@ def goli_minimal(edit: dict[str, Any], done: dict[int, tuple[Path, dict[str, Any
         # owner 2026-12-17: no small Goli over a shot, whatever his place (corner, side, pip)
         edit["scenes"] = scenes = [s for s in scenes if not (s.get("type") == "host" and (s.get("data") or {}).get("place")
                                                               != "studio" and covered(s))]
+        # owner 2026-12-22 ("like the Shorts"): the shots play in a large frame and Goli stands beside them, one
+        # standing Goli per run of shots (no popping in and out between them), his mouth on the voice
+        big = sorted(((float(s["start"]), float(s["start"]) + float(s["duration"])) for s in scenes
+                      if s.get("type") == "recipe_clip" and (s.get("data") or {}).get("big")))
+        runs: list[list[float]] = []
+        for a, b in big:
+            if runs and a - runs[-1][1] < 0.35:
+                runs[-1][1] = max(runs[-1][1], b)
+            else:
+                runs.append([a, b])
+        cues = edit.pop("_voice_cues", [])
+        for a, b in runs:
+            if b - a < 1.0:
+                continue
+            scenes.append({"type": "host", "start": round(a, 3), "duration": round(b - a, 3), "data": {
+                "place": "side", "cues": [{"start": round(c["start"] - a, 3), "value": c["value"]} for c in cues
+                                          if a <= c["start"] < b],
+                "poses": [{"pose": "talk", "at": 0}, {"pose": "point_left", "at": 0.5}]}})
+        scenes.sort(key=lambda s: float(s["start"]))
     for k, s in enumerate(scenes[:-1]):
         nxt = scenes[k + 1]
         if s.get("type") != "host" or (s.get("data") or {}).get("place") != "studio" or nxt.get("type") != "recipe_clip" \
