@@ -1,8 +1,8 @@
 name: GoClip - edit like a pro
 
 # 2026-12-22 (owner): Claude Code edits one clip in Remotion with the repos exactly as published. It runs on the owner's
-# Claude plan (CLAUDE_CODE_OAUTH_TOKEN). The API key is used only when payer=api is chosen by hand: a finished weekly
-# limit stops the job, it never moves to the API by itself.
+# Claude plan (CLAUDE_CODE_OAUTH_TOKEN) and, only when the plan's WEEKLY usage is finished, carries on through the API
+# (owner 2026-12-22: "use claude plan then fall back on api if weekly usage is done"). tools/claude_edit.sh decides.
 # Three jobs on purpose: the one that runs Claude (and opens web pages) holds no storage keys and no Studio identity.
 on:
   workflow_dispatch:
@@ -21,7 +21,7 @@ on:
         description: "Claude model"
         default: "sonnet"
       payer:
-        description: "plan | api (billed)"
+        description: "plan (the API only once the weekly usage is done) | api (billed from the start)"
         default: "plan"
 
 permissions:
@@ -76,11 +76,11 @@ jobs:
   edit:
     needs: fetch
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 290      # a plan run that stops late still leaves the API run its full time
     env:
       VIDEO_REPOS_SKIP: "mcp-for-blender lemo-opuscar"   # dropped by the owner 2026-12-22
     outputs:
-      note: ${{ steps.claude.outputs.note }}
+      note: ${{ steps.api.outputs.note || steps.plan.outputs.note }}
     steps:
       - uses: actions/checkout@v4
         with: { lfs: false, persist-credentials: false }
@@ -103,35 +103,28 @@ jobs:
           ln -s "$WS/repos/pixelfx/skills/pixelfx" "$WS/.claude/skills/pixelfx"
           (cd "$WS" && npx remotion browser ensure >/dev/null)
           echo "WS=$WS" >> "$GITHUB_ENV"
-      - name: Claude edits the clip
-        id: claude
+      - name: Claude edits the clip on the plan
+        id: plan
+        if: inputs.payer != 'api'
         env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.payer != 'api' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
-          ANTHROPIC_API_KEY: ${{ inputs.payer == 'api' && secrets.ANTHROPIC_API_KEY || '' }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           BASH_DEFAULT_TIMEOUT_MS: "1200000"
           BASH_MAX_TIMEOUT_MS: "2400000"
           MODEL: ${{ inputs.model }}
+        run: cd "$WS" && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" "$MODEL" plan "$RUNNER_TEMP/run-plan.jsonl"
+      - name: Weekly usage finished, carry on through the API
+        id: api
+        if: inputs.payer == 'api' || steps.plan.outputs.limit == 'weekly'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BASH_DEFAULT_TIMEOUT_MS: "1200000"
+          BASH_MAX_TIMEOUT_MS: "2400000"
+          MODEL: ${{ inputs.model }}
+        run: cd "$WS" && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" "$MODEL" api "$RUNNER_TEMP/run-api.jsonl"
+      - name: Collect the edit
         run: |
-          # the API key wins over the plan token when both are set, so the one not chosen is taken away
-          [ -n "$ANTHROPIC_API_KEY" ] || unset ANTHROPIC_API_KEY
-          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || unset CLAUDE_CODE_OAUTH_TOKEN
           cd "$WS"
-          set +e
-          timeout 7800 claude -p "Read BRIEF.md and make the edit it describes, start to finish." --model "$MODEL" \
-            --output-format stream-json --verbose --permission-mode acceptEdits \
-            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Skill,Agent" > "$RUNNER_TEMP/run.jsonl"
-          code=$?
-          set -e
-          jq -c 'select(.type=="result") | {is_error, num_turns, duration_ms, total_cost_usd, usage, result: (.result // "" | .[0:1500])}' "$RUNNER_TEMP/run.jsonl" | tail -1
-          jq -c 'select(.type=="rate_limit_event")' "$RUNNER_TEMP/run.jsonl" | tail -2
           for r in repos/*/; do [ -z "$(git -C "$r" status --porcelain 2>/dev/null)" ] || echo "::warning::$r was changed by the editor"; done
-          note=$(jq -rs --arg m "$MODEL" --arg p "${ANTHROPIC_API_KEY:+API}" 'map(select(.type=="result")) | last
-            | if . == null then "the editor ran out of time" elif .is_error then (.result // "stopped early")
-              else "Claude \($m) on \(if $p=="API" then "the API" else "your plan" end), \((.duration_ms/60000)|round) min" end
-            | gsub("[\\r\\n]+";" ") | .[0:280]' "$RUNNER_TEMP/run.jsonl")
-          echo "note=$note" >> "$GITHUB_OUTPUT"
-          if [ "$code" != 0 ] || ! jq -es 'map(select(.type=="result")) | last | .is_error == false' "$RUNNER_TEMP/run.jsonl" >/dev/null; then
-            echo "::error::Claude did not finish the edit (see the line above; a finished plan limit shows there)"; exit 1; fi
           test -s out/final.mp4
           mkdir -p "$GITHUB_WORKSPACE/done" && cp out/final.mp4 public/clip.mp4 "$GITHUB_WORKSPACE/done/"
           cp out/report.json PLAN.md "$GITHUB_WORKSPACE/done/" 2>/dev/null || true
