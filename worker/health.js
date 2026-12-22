@@ -44,7 +44,7 @@ function variantLine(v) {
 }
 
 // Gather everything for the report. Pure data, no formatting.
-export async function collectHealth(db, now = new Date(), storage = null) {
+export async function collectHealth(db, now = new Date(), storage = null, loop = null) {
   const day = lusakaDay(now);
   const issues = [];
   const sections = [];
@@ -154,6 +154,25 @@ export async function collectHealth(db, now = new Date(), storage = null) {
     else if (days <= 7) issues.push(`${NAMES[t.platform] || t.platform} login expires in ${days} day${days === 1 ? "" : "s"}. Reconnect it in Studio.`);
   }
 
+  // 7. The posting loop (2026-12-22): it said "all good" while LinkedIn, Telegram and Whop were silent for days. The
+  // loop's own log for the day is counted, platform by platform; one that posted nothing is named with its reason.
+  if (loop) {
+    const lines = [];
+    for (const name of loop.platforms) {
+      const mine = loop.log.filter((r) => r.platform === name);
+      const posted = mine.filter((r) => r.status === "posted").length;
+      const bad = mine.filter((r) => r.status !== "posted");
+      const label = NAMES[name] || name[0].toUpperCase() + name.slice(1);
+      if (posted) lines.push({ mark: "ok", text: `${label}: ${posted} post${posted === 1 ? "" : "s"}${bad.length ? `, ${bad.length} failed` : ""}` });
+      else {
+        const why = short(bad.at(-1)?.why || "no reason in the log", 90);
+        lines.push({ mark: "bad", text: `${label}: nothing posted (${why})` });
+        issues.push(`Posting loop, ${label}: nothing went out today (${why}).`);
+      }
+    }
+    if (lines.length) sections.push({ title: "Posting loop", subtitle: `${loop.log.filter((r) => r.status === "posted").length} posts today`, lines });
+  }
+
   if (storage && storage.status === "ok") {
     sections.push({ title: "Storage", subtitle: `${storage.files} temporary file${storage.files === 1 ? "" : "s"}, ${sizeLabel(storage.bytes)}`, lines: [
       { mark: "ok", text: storage.deleted ? `Cleaned ${storage.deleted} file${storage.deleted === 1 ? "" : "s"} older than 72 hours (${sizeLabel(storage.freed_bytes)} freed)` : "Nothing older than 72 hours" },
@@ -196,11 +215,20 @@ ${issueHtml}${sectionHtml || `<p style="color:${MUTED};font-size:14px">Nothing w
   return { subject, html: brandShell({ subject, preheader: n ? report.issues[0] : "Everything went out today.", inner }), text };
 }
 
+// The loop writes loop/log-<day>.json to the media bucket (src/golide_engine/distribution/loop.py).
+const LOOP_PLATFORMS = ["instagram", "facebook", "linkedin", "threads", "bluesky", "telegram", "whop"];
+export async function readLoop(env, now = new Date()) {
+  if (!env.MEDIA) return null;
+  const file = await env.MEDIA.get(`loop/log-${lusakaDay(now).date}.json`);
+  return { platforms: LOOP_PLATFORMS, log: file ? await file.json() : [] };
+}
+
 export async function sendHealthEmail(env, now = new Date(), storage = null) {
   // The Threads token lives 60 days; refreshing it once a day keeps it alive with no pasting (owner 2026-12-16).
   const threads = await refreshThreadsToken(env).catch((error) => ({ status: "failed", detail: String(error?.message || error) }));
   if (!env.RESEND_API_KEY || !env.OWNER_EMAIL) return { status: "skipped", reason: "email not set up", threads };
-  const report = await collectHealth(env.DB, now, storage);
+  const loop = await readLoop(env, now).catch(() => null);
+  const report = await collectHealth(env.DB, now, storage, loop);
   if (threads.status === "failed") report.issues.push(`Threads token could not be refreshed (${short(threads.detail, 80)}). Paste a new one in Studio, Connections.`);
   const { subject, html, text } = renderHealth(report);
   const response = await fetch("https://api.resend.com/emails", {

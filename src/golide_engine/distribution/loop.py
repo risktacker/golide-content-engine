@@ -123,6 +123,10 @@ def run(store: Store, publish: Callable[[str, Post], str], drafter: Callable[[st
         except Exception as e:  # noqa: BLE001 - one platform never stops the others
             st["last_error"] = str(e)[:300]
             report.append({"platform": name, "status": "failed", "why": str(e)[:300]})
+            if str(e) == "no post drafted":     # drafting costs money: wait for fresh news, not 30 minutes
+                st["next_at"] = (now + timedelta(hours=3)).isoformat()
+                state[name] = st
+                continue
         st["next_at"] = next_time(now, cfg.get("gap_minutes", [30, 40]), rng).isoformat()
         state[name] = st
     store.put("loop/state.json", state)

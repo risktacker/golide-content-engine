@@ -3,6 +3,8 @@ one platform; nothing is invented: links only from the list given, facts only fr
 from __future__ import annotations
 
 import json
+import sys
+import re
 from pathlib import Path
 from typing import Any
 
@@ -100,7 +102,7 @@ def instructions(platform: str, kind: str, recent: list[str]) -> str:
             "from RECENT. DESIGNS (card kind only; vary them, never the one in RECENT twice in a row): "
             + "; ".join(f"{k}: {v}" for k, v in DESIGNS.items()) + ". EVERY post (any kind) also gets its picture (owner 2026-12-17: the designs go with text posts too): "
             "headline (max 9 words, **double stars** around the key words), 3-4 points (max 9 words each), kicker, design, "
-            "tools, stat as for a card. hook and hashtags only for the card kind (else empty and []). For threads put the replies in replies; "
+            "tools, stat as for a card, and `hashtags` with 3 relevant words (no #). hook only for the card kind (else empty). For threads put the replies in replies; "
             "otherwise replies = []. title = a short title (used by Whop and Pinterest).\n\nRECENT (do not repeat):\n"
             + "\n".join(recent[-30:]))
 
@@ -111,6 +113,31 @@ def tagged(link: str, platform: str, fmt: str) -> str:
         return link
     sep = "&" if "?" in link else "?"
     return f"{link}{sep}utm_source={platform}&utm_medium=social&utm_campaign=loop&utm_content={fmt}"
+
+
+def our_link(link: str, links: set[str]) -> str:
+    """The MATERIAL link the post meant: the same page with a slash, a query or http is still our page. '' = not ours."""
+    clean = lambda u: u.strip().split("#")[0].replace("http://", "https://").rstrip("/")
+    if link in links:
+        return link
+    want = clean(link)
+    plain = want if "youtube.com" in want or "youtu.be" in want else want.split("?")[0].rstrip("/")
+    return next((k for k in links if plain and clean(k) == plain), "")
+
+
+def with_link_and_tags(p: dict[str, Any], given: str) -> str:
+    """A text post always ends up with its link and 2+ hashtags. A missing hashtag is added, never a reason to throw a
+    paid draft away (2026-12-22: that rule kept LinkedIn, Telegram and Whop silent for days)."""
+    text = p["text"].replace(given, p["link"]) if given else p["text"]
+    whole = "\n".join([text, *(p.get("replies") or [])])
+    if p["link"] not in whole:
+        text = f"{text}\n\n{p['link']}"
+    have = {t.lower() for t in re.findall(r"#(\w+)", whole)}
+    if len(have) < 2:
+        words = ["".join(ch for ch in t if ch.isalnum()) for t in (p.get("hashtags") or [])] + ["AI", "GOLIDE"]
+        add = [w for w in dict.fromkeys(words) if w and w.lower() not in have][: max(2 - len(have), 0) + 1]
+        text = f"{text}\n\n" + " ".join("#" + w for w in add)
+    return text
 
 
 def caption(p: dict[str, Any], platform: str) -> str:
@@ -146,17 +173,21 @@ def draft(text_provider, platform: str, kind: str, recent: list[str], n: int = 6
                                       SCHEMA, max_output_tokens=6000, reasoning_effort="low")
     posts = out.value.get("posts") or []
     links = set(l.split(" | ")[1] for l in material().splitlines() if " | " in l)
-    keep = []
+    keep, dropped = [], []
     for p in posts:
-        if not (p.get("text") and p.get("news") and p.get("link") in links):
+        given = p.get("link") or ""
+        p["link"] = our_link(given, links)
+        if not (p.get("text") and p.get("news") and p["link"]):
+            dropped.append(f"no text, news or link of ours ({given[:80]})")
             continue
         if kind == "card":
             p["text"] = caption(p, platform)
-        if p["text"].count("#") + sum(r.count("#") for r in p.get("replies") or []) < 2:
-            continue
+        else:
+            p["text"] = with_link_and_tags(p, given)
         tag = tagged(p["link"], platform, p.get("format", "just_dropped"))
         p["text"] = p["text"].replace(p["link"], tag)
         p["replies"] = [r.replace(p["link"], tag) for r in p.get("replies") or []]
         p["link"] = tag
         keep.append(p)
+    print(json.dumps({"drafted": platform, "written": len(posts), "kept": len(keep), "dropped": dropped}), file=sys.stderr)
     return keep

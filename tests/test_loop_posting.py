@@ -102,3 +102,24 @@ def test_owner_hashtags_in_a_title_are_kept_for_the_upload():
         assert "hashtag" not in str(e)
     assert m["title"] == "Claude Code Skills Explained"
     assert title_with_hashtags(m["title"], m) .startswith("Claude Code Skills Explained #ClaudeCode #AI")
+
+
+def test_a_missing_hashtag_or_a_loose_link_never_loses_a_draft():
+    """2026-12-22: LinkedIn, Telegram and Whop were silent for days because drafts without hashtags were thrown away."""
+    from types import SimpleNamespace
+    from golide_engine.distribution import drafts
+
+    class Fake:
+        def generate_json(self, *a, **kw):
+            return SimpleNamespace(value={"posts": [{"news": "n", "format": "just_dropped", "text": "A real tip.", "replies": [],
+                    "title": "t", "link": "https://golidee.com/ai-tools/claude/?ref=1", "headline": "h", "points": [], "hashtags": []}]})
+    out = drafts.draft(Fake(), "whop", "long", [], news=[{"title": "n", "source": "HN", "url": "u"}])
+    assert len(out) == 1 and out[0]["text"].count("#") >= 2
+    assert "https://golidee.com/ai-tools/claude?utm_source=whop" in out[0]["text"]
+
+
+def test_an_empty_draft_waits_hours_not_minutes():
+    store = Mem()
+    loop.run(store, lambda n, p: "id", lambda *a: [], lambda i, n: None, now=NOON, cfg=CFG)
+    at = datetime.fromisoformat(store.d["loop/state.json"]["bluesky"]["next_at"])
+    assert at - NOON >= timedelta(hours=3)

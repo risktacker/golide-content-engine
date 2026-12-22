@@ -112,3 +112,10 @@ test("platforms the owner turned off show as skipped by you, not as problems", a
   assert.ok(texts.includes("Facebook: skipped by you"));
   assert.ok(!texts.includes("LinkedIn: skipped by you"));
 });
+
+test("the posting loop is counted, and a silent platform is named", async () => {
+  const log = [{ platform: "bluesky", status: "posted" }, { platform: "whop", status: "failed", why: "no post drafted" }];
+  const r = await collectHealth(d1(seed()), new Date("2026-10-07T18:00:00Z"), null, { platforms: ["bluesky", "whop"], log });
+  assert.ok(r.issues.some((i) => /Whop: nothing went out today \(no post drafted\)/.test(i)));
+  assert.ok(!r.issues.some((i) => /Bluesky/.test(i)));
+});
