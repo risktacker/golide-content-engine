@@ -14,6 +14,43 @@ from golide_engine.edit.render import render
 from golide_engine.vector.align import align_lines
 
 
+def recapture(edit: dict, folder: Path) -> None:
+    """The saved page pictures taken again with today's capture (pop-ups hidden); one that cannot open stays as it was."""
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+
+    from golide_engine.engine import source_capture as capture
+    pages = {s["data"]["image"]: s["data"].get("url") for s in edit["scenes"] if s["type"] == "browser_shot" and s["data"].get("url")}
+    fresh = {}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for k, (image, url) in enumerate(pages.items()):
+            try:
+                page = browser.new_page(viewport=dict(capture.VIEW))
+                page.goto(url, wait_until="domcontentloaded", timeout=45000)
+                page.wait_for_timeout(2500)
+                page.evaluate(capture.DISMISS)
+                page.wait_for_timeout(600)
+                page.evaluate(capture.SETTLE)
+                page.evaluate("window.scrollTo(0, 0)")
+                if capture.broken_page(page.evaluate(capture.HEALTH)):
+                    raise RuntimeError("broken page")
+                with Image.open(image) as old:
+                    size = old.size
+                page.set_viewport_size({"width": capture.VIEW["width"], "height": size[1]})
+                page.wait_for_timeout(800)
+                page.evaluate(capture.HIDE)
+                out = folder / f"page-{k}.png"
+                page.screenshot(path=str(out))
+                fresh[image] = str(out)
+            except Exception as error:  # noqa: BLE001 - a trial: the old picture stays
+                print(json.dumps({"status": "page_kept", "url": url, "why": str(error)[:160]}))
+    print(json.dumps({"status": "pages_again", "pages": len(fresh), "of": len(pages)}))
+    for s in edit["scenes"]:
+        if s["type"] == "browser_shot" and s["data"].get("image") in fresh:
+            s["data"]["image"] = fresh[s["data"]["image"]]
+
+
 def main(pid: str, seconds: float, out: Path) -> None:
     work = Path("productions") / pid
     read = lambda name: json.loads((work / name).read_text(encoding="utf-8"))
@@ -34,6 +71,7 @@ def main(pid: str, seconds: float, out: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     title = str(edit.get("title") or pid)
     made = scene_writer.make(edit, align_lines(read("scene-plan.json"), words, length), words, voice, folder, title, pid, cues, until=seconds or None)
+    recapture(edit, folder)
     end = float(edit["duration"])
     cut = folder / "voice.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(voice), "-t", f"{end:.3f}", str(cut)], check=True)
