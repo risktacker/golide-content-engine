@@ -87,5 +87,12 @@
     "signal_type": "owner-replace",
     "query": "OpenAI Just Changed How We Use AI Forever"
   },
-  "selected_topic_source": "https://www.youtube.com/watch?v=cBf_vImVP10"
+  "selected_topic_source": "https://www.youtube.com/watch?v=cBf_vImVP10",
+  "voice_choice": "ai",
+  "platforms": [
+    "youtube",
+    "instagram",
+    "facebook"
+  ],
+  "video_style": "goli"
 }

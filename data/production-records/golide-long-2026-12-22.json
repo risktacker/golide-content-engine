@@ -1,0 +1,588 @@
+{
+  "production_id": "golide-long-2026-12-22",
+  "youtube_video_id": "VgXOSbEEA_I",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "VgXOSbEEA_I",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-22T11:59:41.233305+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "OpenAI Just Changed How We Use AI Forever",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-22T17:30:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-long-tue-thu-sat\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "So OpenAI just dropped GPT-Live-1.2,\nand it's actually a huge deal because it can watch you through your camera,\nit can listen to you,\nand it can talk to you all at the same time.\nAnd you would probably think that this is really expensive,\nbut it only costs 7 cents a minute.\nSo I ran a bunch of experiments.\nI had it be my personal trainer, teach me how to play guitar,\nteach me how to draw a horse, commentate a Bears game.\nI'm going to show you guys all these tests pretty much uncut.\nAnd I'm also going to talk about where it struggles.\nSo let's get into it.\nThe first test was the trainer.\nI told it, I'm going to do air squats.\nIf my form is ever off or if I'm doing the wrong exercise,\nthen let me know immediately and stop me immediately and count my\nreps out loud as soon as I'm doing full complete reps, okay?\nStart when ready.\nI'll count completed reps and stop you if form slips.\nOne.\n2.\n3.\nStop.\nThat one was too shallow.\nSo you can see that after I gave it the instructions,\nI didn't have to say anything else.\nI just kept doing different random movements and squats and things,\nand it was calling me out.\nAt that price, it would come out to about $4.20 on the hour.\nIf you did this for an hour with a personal trainer,\nand it was a human, this would be at least probably 50 bucks,\nprobably way more.\nAnd this is so cool because of something called full duplex.\nNormally with voice AI, you're taking turns.\nIt's more like a phone call because it can\nlisten and it can talk at the same time,\nbut it's also seeing everything and using vision at the same time, too.\nNow, OpenAI already had that for audio.\nWhat they added in this one was the video.\nSo it can now correct you while you're still\nmoving and it can cut off whatever you want.\nIn one test I held up my fingers\nand it had to tell me how many, as fast as it could.\nI went back through this frame by frame,\nand it got 16 out of 17.\nThe only one it messed up was the very last one\nbecause I was holding up a 2 and it said 3.\nAnd it was also about a second behind my hand.\nAnd then with the thing where I was like, hey,\nlet me know when I hold up the eye drops,\nI flashed them for a split second right before my water bottle,\nand it still caught that.\nSo, then I started to see if it could actually teach me things,\nand I started out with my guitar.\nI asked it to pick a chord and coach me through it.\nLet me check your finger placement.\nNot quite.\nIt looks like you're laying a finger across several strings.\nUse 3 separate fingertips.\nBut it also had the audio of, you know,\nI was strumming the chord and it could hear that things were\nmuted and it was telling me to try to fix my fingers.\nThen I switched over to my phone and I wanted\nit to teach me how to draw a horse.\nNow you can see right at the beginning,\nit asked me for an oval and I gave it a rectangle on purpose.\nI want this horse to look realistic.\nErase it first, and we'll rebuild it with softer proportions.\nAfter that,\nit was pretty good because it could see that my neckline stopped too high,\nand it was giving me feedback in real\ntime based on what it was actually seeing.\nSo if you're going to use this to learn something,\nthen be very clear about what you want and you're able\nto basically set the personality and how tough this thing is.\nSo I wanted to try something that moved a lot quicker.\nSo I pulled up some Bears highlights, a Chicago Bears football game,\nand I pointed my phone at the monitor and\nI told it to be a sports commentator.\nChicago grabs the early 3 nothing lead.\nOne of the things that I thought was cool was when it knew\nthat it was showing a replay rather than a different play altogether.\nBut you'll notice there's obviously a big delay here, probably one to 2 seconds.\nUp until now, if you needed AI to help you with something physical,\nyou had to stop what you were doing;\nyou had to type out a problem or take a picture,\nand then you had to go back and forth.\nBut now you can just start one of these live\nchats and it can help you through the entire process,\nand you can just point your phone at it and keep working.\nNow, I do think it's too slow for live sports,\nbut full duplex is really, really cool.\nIt just feels a lot more natural.\nSo if you guys want to try it,\nthen pick one thing around your house that you've been putting off,\njust turn the camera on, point it at it and say, hey,\nwalk me through this.\nIf you want more like this, follow the channel.\nAnd the 3D blocks you just saw are free on our website, golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "The video's core story is real, but its model name is wrong. OpenAI's model is GPT-Live-1.2, not \"GPT-4 1.2\". OpenAI released it on December 18, 2026, adding full-duplex video (listening, speaking and seeing at once) to ChatGPT and the API. The 7-cents-a-minute figure matches OpenAI's per-minute rate for sessions with video, but that rate excludes backend model and tool usage, which bill separately. The video's personal-trainer, book-reading, guitar and drawing demos are its own footage; I could not verify their results from independent sources. Note that one secondary source (MindStudio) also calls the model \"GPT-4.1.2\", which conflicts with OpenAI's own naming. Some figures come from third-party sites and are flagged below.",
+    "claims": [
+      {
+        "claim": "OpenAI's model is named GPT-Live-1.2, not 'GPT-4 1.2' as the video says; OpenAI released it on December 18, 2026, adding native full-duplex video to ChatGPT and the API.",
+        "source_title": "Introducing GPT-Live-1.2 with full-duplex video",
+        "source_url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "The model lets ChatGPT listen, speak and see at the same time, and it continuously processes speech and video frames from the user's camera or shared phone screen during voice conversations.",
+        "source_title": "Introducing GPT-Live-1.2 with full-duplex video",
+        "source_url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "The previous model, GPT-Live-1, introduced full-duplex audio so the model could listen and speak at once; GPT-Live-1.2 extends that to live video.",
+        "source_title": "Introducing GPT-Live-1.2 with full-duplex video",
+        "source_url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "OpenAI bills API sessions by the second: $0.05 per active audio minute, $0.07 per active minute with video, and $0.02 per standby minute.",
+        "source_title": "OpenAI launches GPT-Live-1.2 with native full-duplex video — Data Phoenix",
+        "source_url": "https://dataphoenix.info/news/openai-gpt-live-1-2-full-duplex-video",
+        "published_or_updated": "2025-12-19 (article listed as 2 days old at retrieval, 2026-12-20 approx.)"
+      },
+      {
+        "claim": "The $0.07 per minute video rate is billed on top of backend model and tool usage, which bill separately.",
+        "source_title": "OpenAI GPT-Live-1.2 Adds Full-Duplex Video to the API — AgentsCamp",
+        "source_url": "https://agentscamp.com/news/2026-12-19-openai-gpt-live-1-2-full-duplex-video",
+        "published_or_updated": "2026-12-19"
+      },
+      {
+        "claim": "At the per-minute video rate, an hour of use comes to about $4.20, versus about $3 for audio only; this is third-party arithmetic from OpenAI's per-minute prices.",
+        "source_title": "OpenAI's GPT-Live-1.2 Adds Video at $0.07 a Minute, Up 40% — FourWeekMBA",
+        "source_url": "https://fourweekmba.com/ai-openais-gpt-live-1-2-adds-video-at-0-07-a-minute-up-40/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "The video-enabled rate is a price increase: GPT-Live-1.1 charged the same $0.05 active-minute rate, so the new $0.07 price applies to video only.",
+        "source_title": "OpenAI's GPT-Live-1.2 Adds Video at $0.07 a Minute, Up 40% — FourWeekMBA",
+        "source_url": "https://fourweekmba.com/ai-openais-gpt-live-1-2-adds-video-at-0-07-a-minute-up-40/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "OpenAI's own benchmarks say GPT-Live-1.2 scored higher than or tied every other model it evaluated on 4 of 5 video benchmarks; these scores are OpenAI's own, not independently verified.",
+        "source_title": "OpenAI's GPT-Live-1.2 lets ChatGPT listen, talk and see live video at once: who gets it and what the API costs",
+        "source_url": "https://opentools.ai/news/gpt-live-1-2-full-duplex-video-chatgpt-live-video-api-price-availability",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "On OpenAI's own safety test, 93.8% of GPT-Live-1.2's video-test responses were graded safe with the backend handoff enabled, versus 76.5% for Advanced Voice Mode; OpenAI said these challenging cases do not estimate how often violations occur in everyday use.",
+        "source_title": "OpenAI launches GPT-Live-1.2 with native full-duplex video — Data Phoenix",
+        "source_url": "https://dataphoenix.info/news/openai-gpt-live-1-2-full-duplex-video",
+        "published_or_updated": "2026-12-19"
+      },
+      {
+        "claim": "The model is available to eligible ChatGPT users and to API developers, and the free-tier Quip variant (GPT-Live-1.2-Quip) is audio-only and not available through the API.",
+        "source_title": "OpenAI adds live video chat to ChatGPT",
+        "source_url": "https://techcrunch.com/2026/12/18/openai-adds-live-video-chat-to-chatgpt/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "In ChatGPT, the camera is only active when the user turns on live video, and users can also share their phone screen.",
+        "source_title": "OpenAI's GPT-Live-1.2 lets ChatGPT listen, talk and see live video at once: who gets it and what the API costs",
+        "source_url": "https://analyticsindiamag.com/ai-news/openai-launches-gpt-live-12-a-model-that-can-see-listen-and-respond-simultaneously",
+        "published_or_updated": "2026-12-19"
+      },
+      {
+        "claim": "MindStudio's article calls the same realtime voice and video model 'GPT-4.1.2' and states it costs 7 cents a minute via the API, about $4.20 an hour; this naming conflicts with OpenAI's GPT-Live-1.2 name.",
+        "source_title": "GPT-4.1.2 Realtime API Pricing: What 7 Cents a Minute Actually Buys You",
+        "source_url": "https://www.mindstudio.ai/blog/gpt-4-1-2-api-pricing",
+        "published_or_updated": "2026-12-19"
+      },
+      {
+        "claim": "The video's personal-trainer, book-reading, finger-counting and object-recognition demos are the video's own footage; no independent source I found reports their results, so they are unverified.",
+        "source_title": "Nate Herk source video (not independently verified)",
+        "source_url": "https://www.youtube.com/watch?v=cBf_vImVP10",
+        "published_or_updated": "unknown"
+      }
+    ],
+    "core_fact": "OpenAI released GPT-Live-1.2 on December 18, 2026, adding native full-duplex video, so the model can listen, speak and see at the same time, in ChatGPT and the OpenAI API.",
+    "core_fact_source": "https://openai.com/index/introducing-gpt-live-1-2/",
+    "core_fact_date": "2026-12-18",
+    "core_fact_verified": true
+  },
+  "metadata": {
+    "title": "OpenAI's New AI Watched Me Work Out and Corrected My Form",
+    "description": "See how ChatGPT's live video mode uses your phone camera to coach you through squats, guitar chords and drawing in real time.\n\nChatGPT on GOLIDE: https://golidee.com/ai-tools/chatgpt\nAutomate lead follow-up on GOLIDE: https://golidee.com/workflows/automate-lead-follow-up\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nI tested the new ChatGPT live video feature as a personal trainer counting squats, a guitar teacher checking my chords, a drawing coach for a horse, and a sports commentator for Bears highlights. It caught bad squats, spotted a muted string, and flagged a drawing mistake, but it also lagged a second or two behind and missed a few things.\n\nThe feature runs on OpenAI's GPT-Live-1.2 voice model. Paid ChatGPT plans get live video, and developers pay about 7 cents a minute for video in the API. Here is where it struggles, too.\n\nChapters\n0:00 Intro\n0:32 Personal trainer test\n1:17 Full duplex and fingers\n2:06 Guitar and horse\n3:04 Sports and delay\n\n#ChatGPT #OpenAI #AI #AIFitness #LearnGuitar #DrawingTips #TechTest\n\nMusic: Uplifting by Nastelbom",
+    "tags": [
+      "ChatGPT live video",
+      "ChatGPT camera",
+      "ChatGPT voice mode",
+      "GPT-Live",
+      "GPT-Live-1.2",
+      "OpenAI",
+      "OpenAI new update",
+      "AI personal trainer",
+      "AI workout coach",
+      "AI squat form check",
+      "AI form check",
+      "count reps with AI",
+      "ChatGPT workout",
+      "learn guitar with AI",
+      "AI guitar teacher",
+      "how to draw a horse",
+      "AI drawing lesson",
+      "AI sports commentator",
+      "full duplex AI",
+      "AI that can see",
+      "what is GPT-Live",
+      "how much does ChatGPT cost",
+      "ChatGPT Plus price",
+      "ChatGPT vision"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [
+      "0:00 Intro",
+      "0:32 Personal trainer test",
+      "1:17 Full duplex and fingers",
+      "2:06 Guitar and horse",
+      "3:04 Sports and delay"
+    ],
+    "keywords": [
+      "ChatGPT live video",
+      "ChatGPT camera",
+      "AI personal trainer",
+      "AI form check",
+      "ChatGPT voice mode",
+      "AI that can see",
+      "learn guitar with AI",
+      "how to draw a horse",
+      "ChatGPT new update",
+      "GPT-Live",
+      "OpenAI voice model",
+      "AI workout coach",
+      "AI sports commentator",
+      "ChatGPT Plus worth it"
+    ],
+    "hashtags": [
+      "#ChatGPT",
+      "#OpenAI",
+      "#AI",
+      "#AIFitness",
+      "#LearnGuitar",
+      "#DrawingTips",
+      "#TechTest"
+    ],
+    "format": "long",
+    "title_description_language": "en",
+    "seo_body": "See how ChatGPT's live video mode uses your phone camera to coach you through squats, guitar chords and drawing in real time.\n\nI tested the new ChatGPT live video feature as a personal trainer counting squats, a guitar teacher checking my chords, a drawing coach for a horse, and a sports commentator for Bears highlights. It caught bad squats, spotted a muted string, and flagged a drawing mistake, but it also lagged a second or two behind and missed a few things.\n\nThe feature runs on OpenAI's GPT-Live-1.2 voice model. Paid ChatGPT plans get live video, and developers pay about 7 cents a minute for video in the API. Here is where it struggles, too.",
+    "link": "https://golidee.com/ai-tools/chatgpt",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "OpenAI's model is named GPT-Live-1.2, not 'GPT-4 1.2' as the video says; OpenAI released it on December 18, 2026, adding native full-duplex video to ChatGPT and the API.",
+        "source_title": "Introducing GPT-Live-1.2 with full-duplex video",
+        "source_url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "The model lets ChatGPT listen, speak and see at the same time, and it continuously processes speech and video frames from the user's camera or shared phone screen during voice conversations.",
+        "source_title": "Introducing GPT-Live-1.2 with full-duplex video",
+        "source_url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "The previous model, GPT-Live-1, introduced full-duplex audio so the model could listen and speak at once; GPT-Live-1.2 extends that to live video.",
+        "source_title": "Introducing GPT-Live-1.2 with full-duplex video",
+        "source_url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "OpenAI bills API sessions by the second: $0.05 per active audio minute, $0.07 per active minute with video, and $0.02 per standby minute.",
+        "source_title": "OpenAI launches GPT-Live-1.2 with native full-duplex video — Data Phoenix",
+        "source_url": "https://dataphoenix.info/news/openai-gpt-live-1-2-full-duplex-video",
+        "published_or_updated": "2025-12-19 (article listed as 2 days old at retrieval, 2026-12-20 approx.)"
+      },
+      {
+        "claim": "The $0.07 per minute video rate is billed on top of backend model and tool usage, which bill separately.",
+        "source_title": "OpenAI GPT-Live-1.2 Adds Full-Duplex Video to the API — AgentsCamp",
+        "source_url": "https://agentscamp.com/news/2026-12-19-openai-gpt-live-1-2-full-duplex-video",
+        "published_or_updated": "2026-12-19"
+      },
+      {
+        "claim": "At the per-minute video rate, an hour of use comes to about $4.20, versus about $3 for audio only; this is third-party arithmetic from OpenAI's per-minute prices.",
+        "source_title": "OpenAI's GPT-Live-1.2 Adds Video at $0.07 a Minute, Up 40% — FourWeekMBA",
+        "source_url": "https://fourweekmba.com/ai-openais-gpt-live-1-2-adds-video-at-0-07-a-minute-up-40/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "The video-enabled rate is a price increase: GPT-Live-1.1 charged the same $0.05 active-minute rate, so the new $0.07 price applies to video only.",
+        "source_title": "OpenAI's GPT-Live-1.2 Adds Video at $0.07 a Minute, Up 40% — FourWeekMBA",
+        "source_url": "https://fourweekmba.com/ai-openais-gpt-live-1-2-adds-video-at-0-07-a-minute-up-40/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "OpenAI's own benchmarks say GPT-Live-1.2 scored higher than or tied every other model it evaluated on 4 of 5 video benchmarks; these scores are OpenAI's own, not independently verified.",
+        "source_title": "OpenAI's GPT-Live-1.2 lets ChatGPT listen, talk and see live video at once: who gets it and what the API costs",
+        "source_url": "https://opentools.ai/news/gpt-live-1-2-full-duplex-video-chatgpt-live-video-api-price-availability",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "On OpenAI's own safety test, 93.8% of GPT-Live-1.2's video-test responses were graded safe with the backend handoff enabled, versus 76.5% for Advanced Voice Mode; OpenAI said these challenging cases do not estimate how often violations occur in everyday use.",
+        "source_title": "OpenAI launches GPT-Live-1.2 with native full-duplex video — Data Phoenix",
+        "source_url": "https://dataphoenix.info/news/openai-gpt-live-1-2-full-duplex-video",
+        "published_or_updated": "2026-12-19"
+      },
+      {
+        "claim": "The model is available to eligible ChatGPT users and to API developers, and the free-tier Quip variant (GPT-Live-1.2-Quip) is audio-only and not available through the API.",
+        "source_title": "OpenAI adds live video chat to ChatGPT",
+        "source_url": "https://techcrunch.com/2026/12/18/openai-adds-live-video-chat-to-chatgpt/",
+        "published_or_updated": "2026-12-18"
+      },
+      {
+        "claim": "In ChatGPT, the camera is only active when the user turns on live video, and users can also share their phone screen.",
+        "source_title": "OpenAI's GPT-Live-1.2 lets ChatGPT listen, talk and see live video at once: who gets it and what the API costs",
+        "source_url": "https://analyticsindiamag.com/ai-news/openai-launches-gpt-live-12-a-model-that-can-see-listen-and-respond-simultaneously",
+        "published_or_updated": "2026-12-19"
+      },
+      {
+        "claim": "MindStudio's article calls the same realtime voice and video model 'GPT-4.1.2' and states it costs 7 cents a minute via the API, about $4.20 an hour; this naming conflicts with OpenAI's GPT-Live-1.2 name.",
+        "source_title": "GPT-4.1.2 Realtime API Pricing: What 7 Cents a Minute Actually Buys You",
+        "source_url": "https://www.mindstudio.ai/blog/gpt-4-1-2-api-pricing",
+        "published_or_updated": "2026-12-19"
+      },
+      {
+        "claim": "The video's personal-trainer, book-reading, finger-counting and object-recognition demos are the video's own footage; no independent source I found reports their results, so they are unverified.",
+        "source_title": "Nate Herk source video (not independently verified)",
+        "source_url": "https://www.youtube.com/watch?v=cBf_vImVP10",
+        "published_or_updated": "unknown"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "signal_type": "owner-replace",
+      "query": "OpenAI Just Changed How We Use AI Forever"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.96,
+      "true_peak_dbtp": -1.7,
+      "loudness_range": 2.7
+    },
+    "editorial": {
+      "beats": 112,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-22T11:59:28.858445+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-long-tue-thu-sat",
+    "thumbnail_style": "art:A readable zoom of the real line saying the AI can watch liv",
+    "intro": "walk_in",
+    "outro": "lights_off",
+    "look3d": "glass",
+    "kit": "royal"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-long-2026-12-22",
+    "created_at": "2026-12-22T11:59:29.647841+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-22T17:30:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "f550443a10dcba2f167c306729a585d89be96dfb48d54941c4d43f8bfa47191c",
+        "bytes": 54532996
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "93e6ac4df98c2f736463b2a9119047cb343068c8c861259ab5a9f0453d9569a6",
+        "bytes": 688235
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "b8297c2142bcb95739fece8930730fdc9b949fb272ecb09aa589a54809662103",
+        "bytes": 3437
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "cf6a56836dfd441633ffda82b508dcedb558714baa349a3fe56ffc75c4ba4803",
+        "bytes": 11696
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "c299e57c9f314a3071c58c126140a0009a61fbe9e0ea2d4abd8b8171c125ec11",
+        "bytes": 2484
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "657205c76c7140fea2eb5cfa97db9da2801ea56288ea5e292274e17834aa35bb",
+        "bytes": 6133
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "50c619f515bb66b9d8911cb28a1b17949d402aba33712f30b72690e958063556",
+        "bytes": 555
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "01aaf1c4c49d7097f01ebd0b07f7d549767f713350fe6d53b7e4acbc594da9d4",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 27849.0,
+      "cached_input_units": 0.0,
+      "output_units": 3601.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009891,
+      "created_at": "2026-12-22T08:25:19.024179+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-22T08:25:19.033568+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 11576.0,
+      "cached_input_units": 0.0,
+      "output_units": 11705.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.016361,
+      "created_at": "2026-12-22T08:28:22.033860+00:00"
+    },
+    {
+      "stage": "script-story-delivery",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 3601.0,
+      "cached_input_units": 0.0,
+      "output_units": 2267.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003441,
+      "created_at": "2026-12-22T08:28:37.166225+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2575.0,
+      "cached_input_units": 0.0,
+      "output_units": 5070.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006599,
+      "created_at": "2026-12-22T08:28:58.815486+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 2665.0,
+      "cached_input_units": 0.0,
+      "output_units": 11917.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.014833,
+      "created_at": "2026-12-22T08:29:38.811294+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "input_units": 3601.0,
+      "cached_input_units": 0.0,
+      "output_units": 2267.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003441,
+      "created_at": "2026-12-22T08:29:38.865828+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 4640,
+      "cost_usd": 0.928,
+      "created_at": "2026-12-22T10:08:39.422535+00:00"
+    },
+    {
+      "stage": "demo-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 3689.0,
+      "cached_input_units": 0.0,
+      "output_units": 857.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000797,
+      "created_at": "2026-12-22T10:10:40.755772+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 95837.0,
+      "cached_input_units": 0.0,
+      "output_units": 79107.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.049137,
+      "created_at": "2026-12-22T10:17:49.578054+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 32602.0,
+      "cached_input_units": 0.0,
+      "output_units": 15032.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.010776,
+      "created_at": "2026-12-22T10:19:37.462379+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 32265.0,
+      "cached_input_units": 0.0,
+      "output_units": 5162.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005808,
+      "created_at": "2026-12-22T10:20:22.539520+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 32163.0,
+      "cached_input_units": 0.0,
+      "output_units": 3164.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004798,
+      "created_at": "2026-12-22T10:21:00.760470+00:00"
+    },
+    {
+      "stage": "shotkit-pick-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 17534.0,
+      "cached_input_units": 0.0,
+      "output_units": 20360.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.011933,
+      "created_at": "2026-12-22T10:24:10.121484+00:00"
+    },
+    {
+      "stage": "shotkit-pick-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 17534.0,
+      "cached_input_units": 0.0,
+      "output_units": 20360.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.011933,
+      "created_at": "2026-12-22T10:25:36.104232+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 79479.0,
+      "cached_input_units": 0.0,
+      "output_units": 4199.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.010047,
+      "created_at": "2026-12-22T11:57:28.285324+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2221.0,
+      "cached_input_units": 0.0,
+      "output_units": 1194.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000819,
+      "created_at": "2026-12-22T11:57:34.280437+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-22T11:59:41.240201+00:00"
+}
