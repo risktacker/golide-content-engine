@@ -92,6 +92,9 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
 - Off for good (owner 2026-12-22): the emailed reel cover is deleted (code, tools, workflows, switch). The daily static
   post with slides is parked: no schedule, no switch in Studio (PARKED_SECTIONS); its code stays for "maybe later" and
   comes back only on his word. Both had come back because their Studio switches were turned on (16 and 17 Dec).
+- No style list in Studio (owner 2026-12-22, "we are not going back"): the ticks for Puppets, White Model, Layer Stack,
+  Circuit City, Glass and Light, X-Ray, Blueprint and the living-studio trial are gone; the form only names the 7
+  repositories (`app/app.js` REPOS). Goli starts on one tap.
 - LinkedIn is his professional page (owner 2026-12-22: "I choose content which goes to LinkedIn"): never on the posting
   loop, never by default; a video goes there only when he ticks LinkedIn on it in Studio (`reels.ONLY_WHEN_TICKED`).
 - Pausing a platform: `config/edit-engine.json` paused_platforms (empty = normal production on every connected platform,
