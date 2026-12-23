@@ -1,0 +1,65 @@
+name: Send a finished video to more platforms
+
+# Owner 2026-12-23: a video public on YouTube goes to the platforms it missed (tools/post_more.py). Never posts twice.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "YouTube video id"
+        required: true
+      kind:
+        description: "short or long"
+        required: true
+        type: choice
+        options: [short, long]
+      platforms:
+        description: "comma separated: instagram,facebook,tiktok,linkedin"
+        required: true
+      source:
+        description: "r2://temp/... of the file, or checkpoint:<production id>"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: post-more
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          python -m pip install -q -e '.[production]'
+      - if: startsWith(inputs.source, 'checkpoint:')
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            productions
+            build
+            release-packages
+            generated
+          key: golide-production-checkpoint-${{ github.run_id }}
+          restore-keys: |
+            golide-production-checkpoint-
+      - name: Post
+        env:
+          GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+          GOLIDE_ENABLE_SOCIAL_PUBLISH: "1"
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          VID: ${{ inputs.video_id }}
+          KIND: ${{ inputs.kind }}
+          PLATFORMS: ${{ inputs.platforms }}
+          SOURCE: ${{ inputs.source }}
+        run: python tools/post_more.py -- "$VID" "$KIND" "$PLATFORMS" "$SOURCE"
