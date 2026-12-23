@@ -1,0 +1,21 @@
+{
+ "flagship": "Pin a comment on the running website, mention @Claude in its thread, approve the fix, see it land on that page and resolve the comment.",
+ "story": [
+  "0.0-4.3 s: a team chat piles up around a website and nobody knows which button is meant; a share link ends it",
+  "4.3-6.4 s: Tonen's bar rises on the site; the reviewer confirms an email",
+  "6.4-9.6 s: press C, click the button, comment; a pin drops on it",
+  "9.6-14.1 s: a member mentions @Claude; Claude proposes the fix and asks first; the member says go ahead",
+  "14.1-17.1 s: the thread is dragged aside, the button grows on the live page, it is tried and the comment marked resolved",
+  "17.1-20.0 s: Tonen wordmark, 'Comments right on your running project.', tonen.app"
+ ],
+ "cards": [
+  "cursor-flyover",
+  "list-stack-press",
+  "collab-cursor-moves",
+  "logo-shrink-wordmark-lockup"
+ ],
+ "problems": [
+  "The 'Sign in to comment' card is rebuilt from Tonen's own wording and styles; the reviewer's real email screen was not seen, and the code-entry step is skipped.",
+  "Claude's and Alex's replies are example dialogue on an invented site (Morrow)."
+ ]
+}
