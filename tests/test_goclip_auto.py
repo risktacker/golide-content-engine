@@ -1,0 +1,39 @@
+"""The ready edit only shows what is said, when it is said, and never on top of something else."""
+from golide_engine.goclip import auto_edit as A
+
+def said(text):
+    t, out = 0.2, []
+    for w in text.split():
+        out.append({"start": round(t, 3), "end": round(t + .3, 3), "text": w}); t += .35
+    return out
+
+W = said("So today we look at the new Home View from Apple . It costs $349 and it does video calls, home controls, and music. "
+         "That is 50 percent more than the old one and I honestly would not buy it at 1,299 dollars. In 2026 there are two of them.")
+
+def test_figures_are_shown_as_said():
+    n = lambda t: next(A.number_said(W, i) for i, w in enumerate(W) if w["text"].startswith(t))
+    assert (n("$349")["prefix"], n("$349")["value"]) == ("$", 349)
+    assert (n("50")["value"], n("50")["suffix"]) == (50, "%")
+    assert (n("1,299")["prefix"], n("1,299")["group"]) == ("$", True)
+    assert n("2026")["group"] is False
+    assert n("two") is None
+
+def test_nothing_unsaid_reaches_the_screen(tmp_path):
+    no = [{"type": "number", "quote": "It costs $500"}, {"type": "list", "quote": "it does video calls,", "items": ["video calls", "gaming"]},
+          {"type": "trend", "quote": "more than the old one", "label": "profits", "direction": "up"}, {"type": "picture", "quote": "from Apple", "name": "Samsung"},
+          {"type": "phrase", "quote": "I love it so much"}, {"type": "dance", "quote": "from Apple"}]
+    assert [A.block_from(p, W, tmp_path, 0) for p in no] == [None] * 6
+    ok = A.block_from({"type": "list", "quote": "it does video calls,", "items": ["video calls", "home controls", "music"]}, W, tmp_path, 0)
+    assert [i["at"] for i in ok["items"]] == sorted(i["at"] for i in ok["items"]) and len(ok["items"]) == 3
+    label = A.block_from({"type": "number", "quote": "It costs $349", "label": "stock price"}, W, tmp_path, 0)["label"]
+    assert "stock" not in label
+
+def test_the_clip_is_covered_once_from_start_to_end(tmp_path):
+    length = W[-1]["end"] + .5
+    for face in (True, False):
+        blocks = A.schedule([b for b in (A.block_from(p, W, tmp_path, 0) for p in A.own_numbers(W)) if b], W, length, face)
+        rows = A.scenes(blocks, W, [1.0] * len(W), length, face)
+        assert blocks and rows[0]["from"] == 0 and abs(rows[-1]["to"] - length) < .01
+        assert all(abs(a["to"] - b["from"]) < .002 for a, b in zip(rows, rows[1:]))
+        assert all(b["from"] >= A.HOOK_FREE and b["to"] - b["from"] >= 1.8 for b in blocks)
+        assert face or all(b["view"] == "full" for b in blocks)

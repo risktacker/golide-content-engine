@@ -1,0 +1,400 @@
+"""GoClip's ready edit (owner 2026-12-23: "we can't be doing 5 edits... this is users"). Every clip gets one.
+
+The motion graphics are made once (remotion/auto/Auto.tsx). For a clip, one small model call proposes which graphic belongs to
+which words; this file keeps only what the speaker really says, puts every part on the moment it is said, and Remotion renders
+it. No model writes code, so an edit costs cents. The owner's own "Edit like a pro" (Claude writes the scenes) is another thing.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+LOOKS = ("sky", "paper", "night")
+HOOK_FREE = 3.2                      # the hook owns the first seconds
+SHOW = {"number": 3.2, "trend": 3.0, "picture": 3.0, "phrase": 2.6, "versus": 4.2, "change": 4.0, "list": 3.5}
+BIG = {"phrase", "trend"}            # these fill the frame; the others share it with the speaker
+GAP = 1.4                            # seconds of the speaker alone between two graphics
+SMALL = set("a an the of in on at to for and or but is are was were be it its this that i you we they he she my your so very just like with".split())
+NUMBERS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+                                      "seventeen eighteen nineteen twenty".split())}
+TENS = {w: 10 * (i + 2) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())}
+
+
+def bare(text: str) -> str:
+    return re.sub(r"[^\w%$]", "", str(text).replace("'s", "").replace("’s", "")).casefold()
+
+
+def tokens(text: str) -> list[str]:
+    return [b for b in (bare(t) for t in re.split(r"[\s/\-]+", str(text))) if b]
+
+
+def find(words: list[dict], phrase: str, after: int = 0) -> tuple[int, int] | None:
+    """Where the phrase is said, as (first word, last word). Every word of it must be there, in order, next to each other."""
+    want = tokens(phrase)
+    said = [(i, t) for i, w in enumerate(words) for t in tokens(w["text"])]
+    for k in range(len(said) - len(want) + 1):
+        if want and said[k][0] >= after and [t for _, t in said[k:k + len(want)]] == want:
+            return said[k][0], said[k + len(want) - 1][0]
+    return None
+
+
+def spoken(words: list[dict], text: str) -> bool:
+    """Every word that means something was said in the clip."""
+    said = {t for w in words for t in tokens(w["text"])}
+    ok = lambda t: t in SMALL or t in said or (len(t) > 3 and any(s.startswith(t[:-1]) or t.startswith(s) for s in said if len(s) > 3))
+    return bool(tokens(text)) and all(ok(t) for t in tokens(text))
+
+
+def short(text: str, most: int) -> str:
+    t = " ".join(str(text or "").split()).strip(" .,;:")
+    return t if len(t) <= most else ""
+
+
+def number_said(words: list[dict], at: int) -> dict | None:
+    """The figure said at this word, exactly as said: 349 with its $, 50 with its %, 1.2 with its million."""
+    raw = words[at]["text"].strip(".,!?;:\"'()")
+    m = re.fullmatch(r"([$€£]?)(\d[\d,]*)(\.\d+)?(%|x|k|K|m|M|b|B|bn|gb|GB|tb|TB|mm|p|hz|Hz)?", raw)
+    following = bare(words[at + 1]["text"]) if at + 1 < len(words) else ""
+    if m:
+        value, prefix, suffix = float(m[2].replace(",", "") + (m[3] or "")), m[1], m[4] or ""
+        decimals = len(m[3]) - 1 if m[3] else 0
+    elif bare(raw) in NUMBERS or bare(raw) in TENS:
+        value, prefix, suffix, decimals = float(NUMBERS.get(bare(raw), TENS.get(bare(raw), 0))), "", "", 0
+        if value < 2 or (value < 20 and following not in {"percent", "million", "billion", "thousand", "hundred", "dollars", "times"}):
+            return None                              # "one of them", "two things": not a figure worth a picture
+    else:
+        return None
+    last = at
+    for word, sign in (("percent", "%"), ("million", "M"), ("billion", "B"), ("trillion", "T"), ("thousand", "K"), ("times", "x")):
+        if following == word and not suffix:
+            suffix, last = sign, at + 1
+    after = bare(words[last + 1]["text"]) if last + 1 < len(words) else ""
+    if after in {"dollars", "bucks"} and not prefix:
+        prefix, last = "$", last + 1
+    year = not prefix and not suffix and 1900 <= value <= 2100 and "," not in raw
+    return {"value": value, "prefix": prefix, "suffix": suffix, "decimals": decimals, "group": not year and value >= 1000, "last": last}
+
+
+# ------------------------------------------------------------------------------------------------ real logos and photos
+
+def brand_mark(name: str) -> dict | None:
+    """The brand's own mark from Simple Icons (CC0), only on an exact name."""
+    base = ROOT / "remotion/node_modules/simple-icons"
+    try:
+        listed = json.loads((base / "data/simple-icons.json").read_text(encoding="utf-8"))
+    except OSError:
+        return None
+    listed = listed if isinstance(listed, list) else listed.get("icons", [])
+    want = bare(re.sub(r"(?i)[ ,.]+(inc|corp|ltd|llc)\.?$", "", name))
+    for icon in listed:
+        if bare(icon["title"]) == want:
+            slug = icon.get("slug") or re.sub(r"[^a-z0-9]", "", icon["title"].lower().replace("+", "plus").replace(".", "dot").replace("&", "and"))
+            svg = base / "icons" / f"{slug}.svg"
+            path = re.search(r'<path d="([^"]+)"', svg.read_text(encoding="utf-8")) if svg.exists() else None
+            if path:
+                dark = sum(int(icon["hex"][i:i + 2], 16) * k for i, k in ((0, .3), (2, .59), (4, .11))) < 185
+                return {"mark": path[1], "ink": "#" + icon["hex"] if dark else "#15171c"}
+    return None
+
+
+def wiki(url: str, **params) -> dict:
+    ask = urllib.request.Request(url + "?" + urllib.parse.urlencode({**params, "format": "json", "formatversion": 2}),
+                                 headers={"User-Agent": "GoClip/1.0 (https://golidee.com; hello@golidee.com)"})
+    with urllib.request.urlopen(ask, timeout=20) as answer:
+        return json.loads(answer.read())
+
+
+def free_photo(title: str, said_as: str, folder: Path, k: int) -> dict | None:
+    """The lead photo of the Wikipedia page of exactly this thing, only when its licence is free, with its author named."""
+    try:
+        page = wiki("https://en.wikipedia.org/w/api.php", action="query", titles=title, redirects=1, prop="pageimages|pageprops",
+                    piprop="name", pilicense="free")["query"]["pages"][0]
+        if page.get("missing") or "disambiguation" in page.get("pageprops", {}) or not page.get("pageimage"):
+            return None
+        if not set(tokens(said_as)) & set(tokens(page["title"])):
+            return None                                  # a page about something else
+        info = wiki("https://commons.wikimedia.org/w/api.php", action="query", titles="File:" + page["pageimage"], prop="imageinfo",
+                    iiprop="url|extmetadata|size|mime", iiurlwidth=1000)["query"]["pages"][0]["imageinfo"][0]
+        if info["mime"] not in ("image/jpeg", "image/png", "image/webp") or min(info["width"], info["height"]) < 420 or info["width"] > 2.4 * info["height"]:
+            return None                                  # a drawing of a logo or a banner is not a photo
+        meta = info["extmetadata"]
+        licence = meta.get("LicenseShortName", {}).get("value", "")
+        author = " ".join(re.sub(r"<[^>]+>", " ", meta.get("Artist", {}).get("value", "")).split())[:34]
+        got = folder / f"photo{k}.jpg"
+        ask = urllib.request.Request(info["thumburl"], headers={"User-Agent": "GoClip/1.0 (https://golidee.com; hello@golidee.com)"})
+        with urllib.request.urlopen(ask, timeout=30) as answer:
+            got.write_bytes(answer.read())
+        return {"src": got.name, "credit": " / ".join(x for x in ("Photo: " + (author or "Wikimedia Commons"), licence) if x)}
+    except Exception as error:  # noqa: BLE001 - no photo, no picture block; the clip goes on
+        print(json.dumps({"photo": title, "error": str(error)[:120]}), flush=True)
+        return None
+
+
+# ------------------------------------------------------------------------------------------------ from proposals to blocks
+
+def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
+    """One proposal as a block with times, or None when it says something the speaker does not."""
+    kind, where = p.get("type"), find(words, p.get("quote", ""))
+    if kind not in SHOW or where is None:
+        return None
+    a, z = where
+    at = lambda i: round(words[i]["start"], 3)
+    label = short(p.get("label", ""), 38)
+    label = label if label and spoken(words, label) else ""
+    parts = [short(t, 30) for t in (p.get("items") or [])]
+
+    def placed(least: int, most: int) -> list[dict] | None:
+        out, seek = [], a
+        for t in parts[:most]:
+            if not t or not spoken(words, t):
+                return None
+            hit = find(words, t, seek) or next(((i, i) for i in range(seek, min(len(words), z + 25)) if set(tokens(words[i]["text"])) & (set(tokens(t)) - SMALL)), None)
+            if hit is None and not out and kind in ("versus", "change") and find(words[:a], t):
+                hit = (a, a - 1)                         # the first side was named before: it stands there from the start
+            if hit is None:
+                return None
+            out.append({"text": t[0].upper() + t[1:], "at": at(hit[0])})
+            seek = hit[1] + 1
+        return out if len(out) >= least and len({i["text"].casefold() for i in out}) == len(out) else None
+
+    if kind == "number":
+        for i in range(a, z + 1):
+            n = number_said(words, i)
+            if n:
+                last = n.pop("last")
+                if not label or bare(label) in {bare(words[i]["text"]), ""} or any(ch.isdigit() for ch in label):
+                    after = [w["text"] for w in words[last + 1:last + 4]]
+                    label = short(" ".join(after), 38) if after and bare(after[0]) not in SMALL else ""
+                return {"type": kind, "items": [{"text": "", "at": at(i)}], "label": label, **n}
+        return None
+    if kind == "list":
+        items = placed(2, 4)
+        return {"type": kind, "items": items, "label": label} if items else None
+    if kind in ("versus", "change"):
+        items = placed(2, 2)
+        return {"type": kind, "items": items} if items and len(parts) == 2 else None
+    if kind == "trend":
+        up = str(p.get("direction", "")).lower()
+        return {"type": kind, "items": [{"text": "", "at": at(z)}], "label": label, "up": up == "up"} if label and up in ("up", "down") else None
+    if kind == "picture":
+        name = short(p.get("name", ""), 26)
+        hit = find(words, name) if name else None
+        if not hit:
+            return None
+        found = brand_mark(name) or free_photo(p.get("wikipedia") or name, name, folder, k)
+        return {"type": kind, "items": [{"text": name, "at": at(hit[0])}], **found} if found else None
+    if not 3 <= z - a + 1 <= 8:
+        return None
+    from .clip import clean_word
+    said = [{"text": clean_word(w["text"].strip(",.;:\"")), "at": round(w["start"], 3)} for w in words[a:z + 1]]
+    key = max(range(len(said)), key=lambda i: (tokens(said[i]["text"]) and tokens(said[i]["text"])[0] not in SMALL, len(said[i]["text"])))
+    return {"type": kind, "items": said, "key": key}
+
+
+def own_numbers(words: list[dict]) -> list[dict]:
+    """Figures the model missed: money, percent, millions. They always earn a picture."""
+    out = []
+    for i in range(len(words)):
+        n = number_said(words, i)
+        if n and (n["prefix"] or n["suffix"]):
+            out.append({"type": "number", "quote": words[i]["text"]})
+    return out
+
+
+def schedule(blocks: list[dict], words: list[dict], length: float, face: bool) -> list[dict]:
+    """Blocks in time order, never on the hook, never on each other, each long enough to read; the speaker returns between."""
+    worth = {"list": 5, "versus": 5, "change": 5, "number": 4, "picture": 4, "trend": 2, "phrase": 1}
+    timed = []
+    for b in blocks:
+        start = max(0.0, b["items"][0]["at"] - (0.15 if b["type"] != "number" else 0.35))
+        end = max(start + SHOW[b["type"]], b["items"][-1]["at"] + 1.6)
+        ends = [w["end"] for w in words if start + 1.8 <= w["end"] <= end + 0.5]
+        end = min(max([e for e in ends if e >= end - 1.0], default=end), length - 0.6)
+        if start >= HOOK_FREE and 1.8 <= end - start <= 9:
+            timed.append({**b, "from": round(start, 3), "to": round(end, 3)})
+    kept: list[dict] = []
+    for b in sorted(timed, key=lambda b: -worth[b["type"]]):
+        if all(b["from"] >= o["to"] + GAP or b["to"] + GAP <= o["from"] for o in kept):
+            kept.append(b)
+    kept.sort(key=lambda b: b["from"])
+    out = []
+    for i, b in enumerate(kept):
+        if b["type"] in BIG or not face:                 # full frame: short, the speaker is away
+            b["view"] = "full"
+        else:
+            b["view"] = "full" if i % 3 == 2 and b["to"] - b["from"] <= 3.6 and b["type"] in ("number", "picture") else "split"
+        out.append(b)
+    return out
+
+
+def loud_words(clip: Path, words: list[dict]) -> list[float]:
+    """How hard each word is said, against the speaker's own middle."""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(clip), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    sound = np.frombuffer(raw, dtype=np.int16).astype(np.float32)
+    level = [float(np.sqrt(np.mean(sound[int(w["start"] * 8000):max(int(w["start"] * 8000) + 400, int(w["end"] * 8000))] ** 2))) if len(sound) > w["start"] * 8000 + 400 else 0.0 for w in words]
+    middle = sorted(level)[len(level) // 2] or 1.0
+    return [v / middle for v in level]
+
+
+def scenes(blocks: list[dict], words: list[dict], loud: list[float], length: float, face: bool) -> list[dict]:
+    """The whole clip as scenes: the graphics, and between them the speaker with a new framing about every 3 seconds, cut
+    where a sentence starts or a word is hit hard."""
+    out, t = [], 0.0
+    frames = ((1.0, .05), (1.16, .04), (1.06, .05), (1.26, .03))
+    turn = 0
+
+    def alone(a: float, b: float) -> None:
+        nonlocal turn
+        while b - a > 0.02:
+            stop = b
+            if b - a > 4.4:
+                spots = [(loud[i] + (0.7 if i and re.search(r"[.!?]$", words[i - 1]["text"]) else 0), w["start"]) for i, w in enumerate(words)
+                         if a + 2.0 <= w["start"] <= min(a + 4.2, b - 1.4)]
+                if spots:
+                    stop = max(spots)[1]
+            zoom, push = frames[turn % 4] if face else (1.0, 0.0)
+            out.append({"from": round(a, 3), "to": round(stop, 3), "view": "speaker", "zoom": zoom, "push": push})
+            a, turn = stop, turn + 1
+
+    for b in blocks:
+        alone(t, b["from"])
+        out.append({"from": b["from"], "to": b["to"], "view": b["view"], "block": {k: v for k, v in b.items() if k not in ("from", "to", "view")}})
+        t = b["to"]
+    alone(t, length)
+    return out
+
+
+def captions(words: list[dict], length: float) -> list[dict]:
+    from .clip import _caption_size, clean_word
+    groups: list[list[dict]] = []
+    for w in words:
+        g = groups[-1] if groups else None
+        if g and len(g) < 3 and w["start"] - g[-1]["end"] < 0.5 and not re.search(r"[.!?,]$", g[-1]["text"]) and sum(len(x["text"]) for x in g) + len(w["text"]) <= 12:
+            g.append(w)
+        else:
+            groups.append([w])
+    out = []
+    for i, g in enumerate(groups):
+        end = min(groups[i + 1][0]["start"] if i + 1 < len(groups) else length, g[-1]["end"] + 0.6)
+        text = [clean_word(x["text"]).upper() for x in g]
+        out.append({"from": g[0]["start"], "to": round(max(end, g[0]["start"] + 0.05), 3), "size": _caption_size(" ".join(text)),
+                    "words": [{"text": t, "at": x["start"]} for t, x in zip(text, g)]})
+    return out
+
+
+def face_of(clip: Path) -> dict | None:
+    """The speaker's face in the finished 9:16 picture; None when he is not the picture (a screen recording, a split)."""
+    from .clip import face_samples, probe
+    raw = face_samples(clip, probe(clip), 0.5)
+    seen = sorted((f for f in raw if f), key=lambda f: f[2])
+    if len(seen) < max(3, 0.45 * len(raw)):
+        return None
+    mid = lambda k: sorted(f[k] for f in seen)[len(seen) // 2]
+    face = {"x": round(mid(0)), "y": round(mid(1)), "h": round(mid(2))}
+    return face if face["h"] >= 150 else None
+
+
+def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int = 0) -> dict:
+    words, length = [w for w in sheet["words"] if w["end"] > w["start"]], float(sheet["duration"])
+    face = face_of(clip)
+    made, why = [], []
+    for k, p in enumerate((proposals + own_numbers(words))[:24]):
+        b = block_from(p, words, folder, k)
+        (made if b else why).append(b or {"type": p.get("type"), "quote": str(p.get("quote"))[:60], "items": p.get("items"), "name": p.get("name")})
+    seen, single = set(), []
+    for b in made:                                       # the same figure, logo or list once
+        mark = (b["type"], b.get("value"), b["items"][0]["text"], b["items"][0]["at"] if b["type"] != "picture" else 0)
+        if mark not in seen:
+            seen.add(mark); single.append(b)
+    blocks = schedule(single, words, length, bool(face))
+    style = sheet.get("style") or {}
+    print(json.dumps({"auto_edit": {"proposed": len(proposals), "valid": len(single), "shown": [[b["type"], b["view"], b["from"], b["to"]] for b in blocks],
+                                    "refused": why, "face": face}}, ensure_ascii=False), flush=True)
+    return {"duration": length, "look": LOOKS[look % 3], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "",
+            "hook": sheet.get("hook_text") or "", "face": face, "scenes": scenes(blocks, words, loud_words(clip, words), length, bool(face)),
+            "captions": captions(words, length)}
+
+
+def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
+    """Remotion draws the picture; the clip's own sound goes back under it untouched. Returns the seconds it took."""
+    shutil.copy(ROOT / "assets/fonts/captions/Poppins-ExtraBold.ttf", folder / "Cap.ttf")
+    if clip.resolve() != (folder / "clip.mp4").resolve():
+        shutil.copy(clip, folder / "clip.mp4")
+    (folder.parent / "plan.json").write_text(json.dumps(the_plan, ensure_ascii=False), encoding="utf-8")
+    began, silent = time.time(), folder.parent / "silent.mp4"
+    browser = os.getenv("REMOTION_BROWSER")
+    subprocess.run(["npx", "remotion", "render", "auto/index.ts", "auto", str(silent.resolve()), f"--props={(folder.parent / 'plan.json').resolve()}",
+                    f"--public-dir={folder.resolve()}", "--muted", "--codec=h264", "--crf=19", "--x264-preset=veryfast", "--jpeg-quality=88", "--log=error",
+                    f"--concurrency={os.cpu_count() or 2}", *([f"--browser-executable={browser}"] if browser else [])], cwd=ROOT / "remotion", check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(silent), "-i", str(clip), "-map", "0:v", "-map", "1:a?", "-c", "copy", "-movflags", "+faststart",
+                    "-map_metadata", "-1", str(out)], check=True)
+    return {"render_s": round(time.time() - began, 1)}
+
+
+def lines_for_model(words: list[dict]) -> str:
+    out, line = [], []
+    for w in words:
+        line.append(w["text"])
+        if re.search(r"[.!?]$", w["text"]) or len(line) >= 26:
+            out.append(" ".join(line)); line = []
+    return "\n".join(out + ([" ".join(line)] if line else []))
+
+
+def auto(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0) -> dict:
+    """The whole ready edit of one clip. ask(text) -> the model's proposals."""
+    folder = work / "public"
+    shutil.rmtree(work, ignore_errors=True); folder.mkdir(parents=True)
+    began = time.time()
+    the_plan = plan(clip, sheet, ask(lines_for_model(sheet["words"])), folder, look)
+    planned = round(time.time() - began, 1)
+    took = {**render(clip, the_plan, folder, out), "plan_s": planned, "blocks": [s["block"]["type"] for s in the_plan["scenes"] if s.get("block")]}
+    from .pro_edit import probe, problems, read_frames
+    info = probe(out)
+    found = problems(info, probe(clip), read_frames(out, info["duration"], work / "sheet.jpg"))
+    if found:
+        raise RuntimeError("the ready edit is not good enough to keep: " + "; ".join(found))
+    return took
+
+
+def trial(job: str, numbers: list[int], work: Path) -> None:
+    """Ready edits of clips already in storage, kept beside them as -auto.mp4, their stills printed (nothing is replaced)."""
+    import base64
+    from .pro_edit import _bridge, _put, _store, brand_kit
+    store, bridge, r2 = _store(), _bridge(), []
+    for k, n in enumerate(numbers):
+        base, src = f"temp/goclip/{job}/goclip-{n:02d}", work / f"in{n}"
+        src.mkdir(parents=True, exist_ok=True)
+        for key, name in ((base + "-src.mp4", "clip.mp4"), (base + "-edit.json", "clip.json")):
+            subprocess.run(["curl", "-sSfL", "-o", str(src / name), store._presign("GET", key, 900)], check=True)
+        sheet, (kit, _) = json.loads((src / "clip.json").read_text(encoding="utf-8")), brand_kit(src, job)
+        sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
+
+        def ask(text: str) -> list[dict]:
+            code, body = bridge._request("POST", "/api/engine/goclip/plan", {"id": job, "transcript": text})
+            if code >= 400:
+                raise RuntimeError(f"Studio did not give a plan ({code}): {body[:200]!r}")
+            got = json.loads(body)
+            print(json.dumps({"proposals": got}, ensure_ascii=False), flush=True)
+            return got.get("blocks") or []
+
+        out = src / "auto.mp4"
+        took = auto(src / "clip.mp4", sheet, ask, work / f"w{n}", out, k)
+        _put(store, out, base + "-auto.mp4", "video/mp4")
+        print(json.dumps({"goclip_auto": f"{job}/{n}", "seconds": sheet["duration"], "cpus": os.cpu_count(), **took}), flush=True)
+        data = base64.b64encode((work / f"w{n}" / "sheet.jpg").read_bytes()).decode()
+        for i in range(0, len(data), 4000):
+            print(f"AUTOSHEET{n}:" + data[i:i + 4000], flush=True)
+
+
+if __name__ == "__main__":
+    trial(sys.argv[1], [int(n) for n in sys.argv[2].split(",")], Path(sys.argv[3]))
