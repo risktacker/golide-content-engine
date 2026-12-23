@@ -389,7 +389,7 @@ test("Change this edit: hook and a block together, the edit stays when a change 
   assert.equal((await c.act("fix", { hook: true, block: "1" })).body.fix, "queued");
   const sent = JSON.parse(dispatched.at(-1).body).inputs;
   assert.equal(sent.mode, "fix");
-  assert.match(sent.change, /Shorten the hook/); assert.match(sent.change, /7\.6 s \("Google Home page card"\)/);
+  assert.match(sent.change, /no hook text\. Add one/); assert.match(sent.change, /7\.6 s \("Google Home page card"\)/);
   assert.equal((await c.act("fix", { hook: true })).status >= 400, true);                 // one change at a time
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: c.id, n: 1, status: "failed", note: "ran out", fix: 1 });
   assert.equal(c.row().pro, "done"); assert.equal(c.row().fix, "failed"); assert.equal(c.row().video_key, c.k + "-pro.mp4");
@@ -496,4 +496,10 @@ test("What edits used: real minutes and real API amounts, failed ones listed and
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: c.id, n: 1, status: "failed", note: "ran out (the API, $0.4)", fix: 1 });
   const used = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body.used;
   assert.equal(used.done, 1); assert.equal(used.failed, 1); assert.equal(used.minutes, 17); assert.equal(used.on_plan, 1); assert.equal(used.usd, 0.4);
+});
+
+test("Shorten the hook shortens the one there; without one it adds a short one", async () => {
+  const { fixOrder } = await import("../../worker/goclip-plus.js");
+  assert.match(fixOrder({ meta: JSON.stringify({ hook_text: "A long hook line" }) }, { hook: true }).order, /^Shorten the hook/);
+  assert.match(fixOrder({ meta: "{}" }, { hook: true }).label, /added/);
 });

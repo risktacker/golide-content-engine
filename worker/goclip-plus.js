@@ -176,7 +176,10 @@ export function cleanShots(raw) {
 }
 export function fixOrder(clip, body = {}) {
   const parts = [], label = [];
-  if (body.hook) {
+  if (body.hook && !text(metaOf(clip).hook_text)) {
+    parts.push("The clip has no hook text. Add one: at most 5 words that make a scroller stop, on screen for the first 2 seconds and then faded out in 0.3 s, never over the face. Every name and number in it is said in this clip.");
+    label.push("short hook added");
+  } else if (body.hook) {
     parts.push("Shorten the hook: at most 5 words, said more sharply, on screen for 2 seconds and then faded out in 0.3 s. Every name and number in it is said in this clip.");
     label.push("shorter hook");
   }

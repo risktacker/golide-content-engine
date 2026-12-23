@@ -366,7 +366,7 @@ function fixBox(c){
   const id=esc(c.id);
   return `${c.fix==="failed"?`<div class="warn">The change failed, your edit is untouched: ${esc(c.fix_note)}</div>`:""}
   <details class="plus" data-plus="fx:${id}" ${openPlus.has("fx:"+c.id)?"open":""}><summary>Change this edit${c.fix==="done"?" · changed: "+esc(c.fix_note):""}</summary>
-    <label class="rowx"><input type="checkbox" data-keep="h:${id}" ${typed["h:"+c.id]?"checked":""}> Shorten the hook</label>
+    <label class="rowx"><input type="checkbox" data-keep="h:${id}" ${typed["h:"+c.id]?"checked":""}> ${meta(c).hook_text?"Shorten the hook":"Add a short hook"}</label>
     <div class="rowx"><select data-keep="b:${id}"><option value="">Keep every block</option>${(c.shots||[]).map((s,i)=>`<option value="${i}" ${String(typed["b:"+c.id])===String(i)?"selected":""}>Remove ${mmss(s.at)} ${esc(s.what)}</option>`).join("")}</select></div>
     <div class="rowx"><input type="text" maxlength="400" data-keep="t:${id}" value="${kept("t:"+c.id)}" placeholder="Or say it: make the logos bigger"></div>
     <div class="rowx"><button class="primary" data-fix="${id}">Change it</button>${c.undo?`<button class="ghost" data-undo="${id}">Undo the last change</button>`:""}</div></details>`;}

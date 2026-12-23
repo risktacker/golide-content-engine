@@ -912,6 +912,8 @@ A good moment:
 - opens with a strong hook in its first sentence (a bold claim, a question, a surprising number, a funny line)
 - is one complete thought a stranger understands with no context from the rest of the video
 - has a payoff: a lesson, a punchline, a strong opinion, a memorable quote, a story with an ending
+- is never the creator selling something of their own (merch, a course, a link below), a sponsor's message, or the
+  goodbye at the end of the video: viewers skip those and they get no score above 40
 - never mocks, misquotes or shows the speaker in a bad light, and is not cut to change what they meant
 
 Each transcript line is "[start-end] words" in seconds. Use only those times: a moment starts on a line's start and
