@@ -195,14 +195,19 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
     parts = [t for t in (short(t, 30) for t in (p.get("items") or [])) if bare(t) not in {"etcetera", "etc", "more", "thingslikethat"}]
 
     def placed(least: int, most: int) -> list[dict] | None:
-        out, seek = [], a
+        out, seek = [], sentence(words, a)[0] if kind == "list" else a
+        loose = kind == "list"                           # one item that cannot be placed costs that item, not the list
         for t in parts[:most]:
             if not t or not spoken(words, t):
+                if loose:
+                    continue
                 return None
             hit = find(words, t, seek) or next(((i, i) for i in range(seek, min(len(words), z + 25)) if set(tokens(words[i]["text"])) & (set(tokens(t)) - SMALL)), None)
             if hit is None and not out and kind in ("versus", "change") and find(words[:a], t):
                 hit = (a, a - 1)                         # the first side was named before: it stands there from the start
             if hit is None:
+                if loose:
+                    continue
                 return None
             out.append({"text": t[0].upper() + t[1:], "at": at(hit[0])})
             seek = hit[1] + 1

@@ -19,7 +19,7 @@ def test_figures_are_shown_as_said():
     assert n("two") is None
 
 def test_nothing_unsaid_reaches_the_screen(tmp_path):
-    no = [{"type": "number", "quote": "It costs $500"}, {"type": "list", "quote": "it does video calls,", "items": ["video calls", "gaming"]},
+    no = [{"type": "number", "quote": "It costs $500"}, {"type": "list", "quote": "it does video calls,", "items": ["gaming", "video calls"]},
           {"type": "trend", "quote": "more than the old one", "label": "profits", "direction": "up"}, {"type": "picture", "quote": "from Apple", "name": "Samsung"},
           {"type": "phrase", "quote": "I love it so much"}, {"type": "dance", "quote": "from Apple"}]
     assert [A.block_from(p, W, tmp_path, 0) for p in no] == [None] * 6
@@ -56,3 +56,9 @@ def test_a_line_on_screen_never_says_the_opposite_of_the_speaker(tmp_path):
     assert b(type="trend", quote="this first offering is very convincing", label="offering", direction="up") is None
     assert b(type="versus", quote="like the Nest Hub or the Echo Hub", items=["Nest Hub", "Echo Hub"]) is None
     assert b(type="versus", quote="cheaper than the Echo Show", items=["Nest Hub", "Echo Show"])
+
+
+def test_a_list_keeps_what_was_said_and_drops_the_rest(tmp_path):
+    words = said("He has a bunch of smart lights and wants a smart doorbell and a smart thermostat.")
+    got = A.block_from({"type": "list", "quote": "a smart doorbell", "items": ["smart lights", "smart doorbell", "robot vacuum", "smart thermostat"]}, words, tmp_path, 0)
+    assert [i["text"] for i in got["items"]] == ["Smart lights", "Smart doorbell", "Smart thermostat"]
