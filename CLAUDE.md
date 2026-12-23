@@ -201,10 +201,15 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   `worker/goclip-saas.js` (accounts, plans, credits, queue, runner door, cockpit), `runner/`, `goclip-runner.yml`,
   `src/golide_engine/goclip/{runner,task_store}.py`, `tools/goclip_agent.py`. Sales page and sign-in on golidee.com/goclip,
   the app at /goclip/app (the same `app/goclip.html`, `window.GOCLIP`), his cockpit at studio.golidee.com/goclip-saas.
-- A customer's work NEVER runs on his Claude plan nor on GitHub Actions: Agent SDK with its own API key, in our container on Cloudflare.
+- Customers pay for minutes IN, never for clips out (owner 2026-12-23: "we can't be doing 5 edits... this is users"): EVERY clip gets the ready
+  edit (`goclip/auto_edit.py`, `remotion/auto/Auto.tsx`): graphics made once, one small Workers AI call says which goes on which words, the code
+  keeps only what was said. No Claude, no API key; about 2 cents a clip. The Claude-written edit is his own only.
+- On-screen words never change the speaker's meaning (`auto_edit.turned`: "don't think ... is convincing" never shows as "is convincing"); "vs" only
+  where he compares; a picture only for a proper name; a photo only with a free licence, its author named. Try changes with `goclip-auto.yml`.
+- A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).
   His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
 - Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).
-- Only he turns on: mode open, Workers Paid, the API key, link downloads. Design and go-live: project doc claude/goclip-saas-2026-12-23.md.
+- Only he turns on: mode open, Workers Paid, link downloads. Design and go-live: project doc claude/goclip-saas-2026-12-23.md.
 
 ## Explainer videos with the repos (owner 2026-12-15)
 - Videos are made the way Cash Kali's "I Gave Claude 7 GitHub Repos" is: Claude writes each video as code in Remotion

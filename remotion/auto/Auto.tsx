@@ -72,7 +72,7 @@ const Side: React.FC<{ it: Item; start: number; from: number; strong?: boolean; 
   const l = useLook(), p = useLand(it.at, start);
   return <div style={{ width: w, height: h, borderRadius: 38, background: strong ? l.accent : l.card, display: 'grid', placeItems: 'center', padding: 30, boxShadow: '0 18px 44px rgba(0,0,0,.16)',
     transform: `translateX(${(1 - p) * from}px)`, opacity: Math.min(1, p * 2) }}>
-    <div style={{ fontSize: fit([...it.text.split(' ')].sort((a, b) => b.length - a.length)[0], w - 60, 86, 40, .62), fontWeight: 800, textAlign: 'center', lineHeight: 1.06, color: strong ? l.card : dim ? l.soft : l.ink }}>{it.text}</div></div>;
+    <div style={{ fontSize: fit([...it.text.split(' ')].sort((a, b) => b.length - a.length)[0], w - 60, 86, 36, .7), fontWeight: 800, textAlign: 'center', lineHeight: 1.06, color: strong ? l.card : dim ? l.soft : l.ink }}>{it.text}</div></div>;
 };
 const Versus: React.FC<{ b: Block; start: number; w: number; h: number }> = ({ b, start, w, h }) => {
   const l = useLook(), [a, z] = b.items!, p = useLand(z.at, start), cw = (w - 26) / 2, ch = Math.min(h * .82, 560);

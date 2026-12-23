@@ -42,7 +42,17 @@ def test_the_clip_is_covered_once_from_start_to_end(tmp_path):
 def test_half_a_sentence_and_ordinary_words_get_no_picture(tmp_path):
     words = said("I checked my calendar and I cannot figure any group that this is for. It has a seven inch screen.")
     assert A.block_from({"type": "phrase", "quote": "cannot figure any group"}, words, tmp_path, 0) is None
-    assert A.block_from({"type": "phrase", "quote": "any group that this is for"}, words, tmp_path, 0)
+    assert A.block_from({"type": "phrase", "quote": "I cannot figure any group that this is for"}, words, tmp_path, 0)
     assert A.block_from({"type": "picture", "quote": "checked my calendar", "name": "calendar", "wikipedia": "Calendar"}, words, tmp_path, 0) is None
     n = A.block_from({"type": "number", "quote": "a seven inch screen"}, words, tmp_path, 0)
     assert (n["value"], n["label"]) == (7, "inch screen")
+
+
+def test_a_line_on_screen_never_says_the_opposite_of_the_speaker(tmp_path):
+    words = said("I actually don't think this first offering is very convincing. It is like the Nest Hub or the Echo Hub. It is cheaper than the Echo Show though.")
+    b = lambda **p: A.block_from(p, words, tmp_path, 0)
+    assert b(type="phrase", quote="first offering is very convincing") is None
+    assert b(type="phrase", quote="don't think this first offering is very convincing")
+    assert b(type="trend", quote="this first offering is very convincing", label="offering", direction="up") is None
+    assert b(type="versus", quote="like the Nest Hub or the Echo Hub", items=["Nest Hub", "Echo Hub"]) is None
+    assert b(type="versus", quote="cheaper than the Echo Show", items=["Nest Hub", "Echo Show"])

@@ -66,6 +66,24 @@ def short(text: str, most: int) -> str:
     return t if len(t) <= most else ""
 
 
+NOT = re.compile(r"(?i)^(not|no|never|none|nobody|nothing|neither|nor|without|hardly|barely|cannot|\w+n['’]?t|if|unless|wish|wouldve)$")
+COMPARED = set("than versus vs against unlike compared better worse faster slower cheaper bigger smaller beats beat instead difference".split())
+
+
+def sentence(words: list[dict], i: int) -> tuple[int, int]:
+    """The first and last word of the sentence this word stands in."""
+    ends = lambda k: re.search(r"[.!?]$", words[k]["text"])
+    a = next((k + 1 for k in range(i - 1, -1, -1) if ends(k)), 0)
+    return a, next((k for k in range(i, len(words)) if ends(k)), len(words) - 1)
+
+
+def turned(words: list[dict], a: int, z: int) -> bool:
+    """The words leave out the "don't" or "if" said before them: alone on screen they would say what the speaker did not
+    ("I don't think this first offering is very convincing" became "first offering is very convincing")."""
+    start = sentence(words, a)[0]
+    return any(NOT.match(words[k]["text"].strip(".,!?;:\"")) for k in range(start, a))
+
+
 def number_said(words: list[dict], at: int) -> dict | None:
     """The figure said at this word, exactly as said: 349 with its $, 50 with its %, 1.2 with its million."""
     raw = words[at]["text"].strip(".,!?;:\"'()")
@@ -165,6 +183,12 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
     if kind not in SHOW or where is None:
         return None
     a, z = where
+    if kind in ("phrase", "trend", "change") and turned(words, a, z):
+        return None
+    if kind == "versus":                                 # "vs" only where the speaker compares; naming two things is not a contest
+        first, last = sentence(words, a)[0], sentence(words, z)[1]
+        if not COMPARED & {t for w in words[first:last + 1] for t in tokens(w["text"])}:
+            return None
     at = lambda i: round(words[i]["start"], 3)
     label = short(p.get("label", ""), 38)
     label = label if label and spoken(words, label) else ""
@@ -246,7 +270,7 @@ def schedule(blocks: list[dict], words: list[dict], length: float, wide: bool = 
         end = max(start + SHOW[b["type"]], b["items"][-1]["at"] + 1.6)
         ends = [w["end"] for w in words if start + 1.8 <= w["end"] <= end + 0.5]
         end = min(max([e for e in ends if e >= end - 1.0], default=end), length - 0.6)
-        if start >= HOOK_FREE and 1.8 <= end - start <= 9:
+        if start >= HOOK_FREE and 1.8 <= end - start <= 9 and b["items"][-1]["at"] <= end - 0.8:      # its last part is seen too
             timed.append({**b, "from": round(start, 3), "to": round(end, 3)})
     kept: list[dict] = []
     for b in sorted(timed, key=lambda b: -value(b)):
@@ -413,7 +437,7 @@ def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
     began, silent = time.time(), folder.parent / "silent.mp4"
     browser = os.getenv("REMOTION_BROWSER")
     subprocess.run(["npx", "remotion", "render", "auto/index.ts", "auto", str(silent.resolve()), f"--props={(folder.parent / 'plan.json').resolve()}",
-                    f"--public-dir={folder.resolve()}", "--muted", "--codec=h264", "--crf=19", "--x264-preset=veryfast", "--jpeg-quality=88", "--log=error",
+                    f"--public-dir={folder.resolve()}", "--muted", "--codec=h264", "--crf=19", "--x264-preset=veryfast", "--jpeg-quality=88", "--bundle-cache=false", "--log=error",
                     f"--concurrency={os.cpu_count() or 2}", *([f"--browser-executable={browser}"] if browser else [])], cwd=ROOT / "remotion", check=True)
     from .pro_edit import probe
     swish = swishes([s["from"] for s in the_plan["scenes"] if s.get("block")], the_plan["duration"], folder.parent / "swish.wav")
