@@ -127,7 +127,7 @@ class LongVideoRouteTests(unittest.TestCase):
         self.assertEqual(payload["content_class"], "long")
         self.assertEqual(payload["scheduled_at"], "2026-10-10T17:30:00Z")
         by = {v["platform"]: v for v in payload["variants"]}
-        self.assertEqual(set(by), {"youtube", "instagram", "facebook", "linkedin"})
+        self.assertEqual(set(by), {"youtube", "instagram", "facebook", "linkedin", "tiktok"})
         self.assertLessEqual(len(by["instagram"]["body"]), 2200)
         self.assertTrue(by["facebook"]["title"].startswith("T") and "#" in by["facebook"]["title"])  # titled = normal video; hashtags (owner 2026-12-15)
         self.assertEqual(by["youtube"]["parts"], ["youtube:YT"])

@@ -522,9 +522,15 @@ export async function handleGoclipApi(request, env, url, who = "") {
         const already = await env.DB.prepare("SELECT 1 FROM goclip_posts WHERE clip_id=? AND account_id=? AND status<>'failed'")
           .bind(clipId, accountId).first();
         if (already) { skipped += 1; continue; }
+        // TikTok removes gambling clips and gives the account a violation: such a clip never goes there
+        if (account.platform === "tiktok" && clipMeta(clip).tiktok_risk === "gambling") {
+          blocked.push({id:clipId, title:text(clipMeta(clip).title || clip.title), why:["TikTok: this clip is about gambling"]}); continue;
+        }
         // YouTube carries the title on its own; Instagram and LinkedIn get it as the first line
-        const caption = (account.platform === "youtube" ? postText(clip)
+        let caption = (account.platform === "youtube" ? postText(clip)
           : [text(clipMeta(clip).title || clip.title), postText(clip)].filter(Boolean).join("\n\n")).slice(0, 2200);
+        // no links on TikTok (they are not tappable and read as spam); the creator's name stays
+        if (account.platform === "tiktok") caption = caption.replace(/\s*\|\s*https?:\/\/\S+/g, "").replace(/https?:\/\/\S+/g, "").trim().slice(0, 2000);
         // Instagram goes out as a trial reel unless he switches it off (owner 2026-12-09: trials reach new viewers;
         // he shares the good ones to his profile himself)
         const trial = account.platform === "instagram" && body.ig_trial !== false ? 1 : 0;

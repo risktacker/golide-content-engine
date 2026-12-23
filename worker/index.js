@@ -17,13 +17,14 @@ import {
   startSocialOauth,
   studioSocialConnectionRows,
   studioSocialCredential,
+  tiktokSaved,
 } from "./social-oauth.js";
 
 const ADMIN_EMAILS = new Set(["esiahkapinga@gmail.com", "esiahsbusiness@gmail.com"]);
 const ROUTES = {
   post: ["instagram", "facebook", "linkedin", "x"],
-  short: ["instagram", "facebook", "linkedin", "youtube"],
-  long: ["youtube", "instagram", "facebook", "linkedin"],
+  short: ["instagram", "facebook", "linkedin", "youtube", "tiktok"],
+  long: ["youtube", "instagram", "facebook", "linkedin", "tiktok"],
 };
 const LANES = new Set(["awareness","authority","proof","story","conversion","education","flexible"]);
 const LIFECYCLE_WEIGHT = { IDEA:20, PRE_LAUNCH:75, NEW:100, ACTIVE:55, MATURE:20, PAUSED:0 };
@@ -603,7 +604,7 @@ async function updateProductionStatus(db,jobId,payload){
 }
 
 // 2026-11-04 (owner): where a video goes, chosen with the recording. null = not given (everywhere).
-const VIDEO_PLATFORMS=["youtube","instagram","facebook","linkedin"];
+const VIDEO_PLATFORMS=["youtube","instagram","facebook","linkedin","tiktok"];
 export function normalizePlatforms(value){
   if(!Array.isArray(value)) return null;
   const picked=VIDEO_PLATFORMS.filter((p)=>value.map((v)=>String(v).toLowerCase()).includes(p));
@@ -615,8 +616,10 @@ export function normalizePlatforms(value){
 export async function onlyConnected(db,platforms){
   const {results}=await db.prepare(`SELECT platform FROM engine_connections WHERE connected=1`).all();
   const on=new Set((results||[]).map((r)=>String(r.platform).toLowerCase()));
-  // 2026-12-22 (owner): LinkedIn is his professional page; it is never on a list he did not tick himself
-  const list=platforms===null?VIDEO_PLATFORMS.filter((p)=>p!=="linkedin"):platforms;
+  if(await tiktokSaved(db)) on.add("tiktok");      // connected by its Buffer key (owner 2026-12-23)
+  // 2026-12-22 (owner): LinkedIn is his professional page; it is never on a list he did not tick himself.
+  // 2026-12-23: TikTok too, "it depends on me when I'm choosing which social to go to"
+  const list=platforms===null?VIDEO_PLATFORMS.filter((p)=>p!=="linkedin"&&p!=="tiktok"):platforms;
   if(list.length===1&&list[0]==="none") return list;
   const kept=list.filter((p)=>on.has(p));
   return kept.length?kept:["none"];

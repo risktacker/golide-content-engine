@@ -10,6 +10,7 @@ from .meta import (
     InstagramProvider,
     discover_instagram_identity,
 )
+from .tiktok import TikTokProvider
 from .x import XProvider
 
 
@@ -120,4 +121,6 @@ def provider_from_studio_credentials(platform: str, payload: dict) -> SocialProv
         )
     if platform == "x":
         return XProvider(user_access_token=str(payload["access_token"]))
+    if platform == "tiktok":
+        return TikTokProvider(api_key=str(payload["api_key"]))
     raise ValueError(f"Studio does not expose a static publisher for {platform}")

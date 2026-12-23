@@ -562,10 +562,20 @@ async function goclipHidden(env) {
   return new Set(((await env.DB.prepare("SELECT platform FROM goclip_hidden").all()).results || []).map((r) => text(r.platform)));
 }
 
+// TikTok posts through Buffer with a key saved on Connections (worker/keyed.js), not an OAuth sign-in (owner 2026-12-23)
+export async function tiktokSaved(db) {
+  try {
+    const rows = (await db.prepare("SELECT platform FROM keyed_platforms WHERE platform='tiktok'").all()).results || [];
+    return rows.some((row) => text(row.platform) === "tiktok");
+  } catch { return false; }      // no key was ever saved: the table is not there yet
+}
+
 export async function goclipStudioAccounts(env) {
   await ensureSocialOauthSchema(env.DB);
   const hidden = await goclipHidden(env);
-  return (await studioSocialConnectionRows(env.DB, env))
+  const rows = await studioSocialConnectionRows(env.DB, env);
+  if (await tiktokSaved(env.DB)) rows.push({platform:"tiktok", connected:true, account_label:"TikTok"});
+  return rows
     .filter((row) => row.connected && row.platform !== "facebook")
     .map((row) => ({id:"main:" + row.platform, platform:row.platform, label:row.account_label || row.platform,
       studio:true, expires_at:null, hidden:hidden.has(row.platform)}));
@@ -731,6 +741,11 @@ async function refreshLinkedIn(env, row, store = mainStore("linkedin"), goclip =
 }
 
 export async function studioSocialCredential(env, platform) {
+  if (platform === "tiktok") {
+    const saved = await env.DB.prepare("SELECT values_enc FROM keyed_platforms WHERE platform='tiktok'").first().catch(() => null);
+    if (!saved) throw new Error("TikTok is not connected: save the Buffer API key in Studio, Connections");
+    return {platform, api_key:text(JSON.parse(await openToken(env, "youtube", saved.values_enc)).BUFFER_API_KEY)};
+  }
   if (!["instagram","facebook","linkedin","youtube"].includes(platform)) {
     throw new Error("unsupported social credential");
   }

@@ -24,3 +24,12 @@ def test_long_everywhere_unchanged():
                             owner_voice_ref="", publish_at="2026-11-05T17:30:00Z")
     kept = keep_variants(p, None, "abc")
     assert {v["platform"] for v in kept["variants"]} == {"youtube", "facebook", "linkedin", "instagram"}
+
+
+def test_tiktok_goes_only_where_he_ticks_it_and_carries_no_link():
+    assert "tiktok" not in chosen_platforms({}) and chosen_platforms({"platforms": ["tiktok"]}) == {"tiktok"}
+    for make, k in ((reels_payload, {"cover_ref": None}), (long_social_payload, {"publish_at": "2026-12-24T17:30:00Z"})):
+        p = make(content_id="c", metadata={**META, "link": "https://x.y", "keywords": ["a"], "hashtags": ["#b"]}, video_ref="r2://v",
+                 youtube_video_id="", owner_voice_ref="", **k)
+        kept = keep_variants(p, {"tiktok"}, "")["variants"]
+        assert [v["platform"] for v in kept] == ["tiktok"] and "http" not in kept[0]["body"]

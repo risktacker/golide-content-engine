@@ -598,7 +598,7 @@ function jobSecondary(job) {
 
 // 2026-11-25 (owner: "these buttons have to correspond with the backend"): a finished video says what the engine
 // REALLY used, next to what he chose, so a button that did nothing shows the same day
-const PLATFORM_NAMES = { youtube: "YouTube", instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn" };
+const PLATFORM_NAMES = { youtube: "YouTube", instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", tiktok: "TikTok" };
 const STYLE_NAMES = { goli: "Goli", illustration: "Illustration", stickman: "Stickman", stickman_goli: "Stickman + Goli" };
 function madeWithLine(job) {
   let m = job.made_with;
@@ -716,7 +716,7 @@ function recordingLengthProblem(format, seconds) {
 
 // 2026-11-04 (owner): pick where the video goes in the same step as the upload. On by default, except LinkedIn:
 // his professional page starts empty and only he ticks it (owner 2026-12-22).
-const POST_TO = [["youtube", "YouTube"], ["instagram", "Instagram"], ["facebook", "Facebook"], ["linkedin", "LinkedIn"]];
+const POST_TO = [["youtube", "YouTube"], ["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"], ["linkedin", "LinkedIn"]];
 
 // 2026-11-21 (owner): a platform he disconnected is shown as "Off" and is never ticked or sent
 let connectedNow = null;     // set by loadConnections(); null = not known yet (then nothing is hidden)
@@ -1349,7 +1349,7 @@ async function loadKeyed() {
       const card = button.closest(".connection"), values = {};
       card.querySelectorAll("input[data-key]").forEach((i) => { values[i.dataset.key] = i.value.trim(); });
       button.disabled = true; button.textContent = "Saving...";
-      try { await api("/api/keyed/" + card.dataset.platform, { method: "POST", body: JSON.stringify({ values }) }); await loadKeyed(); }
+      try { await api("/api/keyed/" + card.dataset.platform, { method: "POST", body: JSON.stringify({ values }) }); await loadConnections(); }
       catch (error) { button.disabled = false; button.textContent = "Save keys"; button.insertAdjacentHTML("afterend", '<small class="micro">' + esc(error.message) + "</small>"); }
     };
   });
@@ -1385,6 +1385,8 @@ async function loadConnections() {
   const MULTI = new Set(["youtube", "instagram", "linkedin"]);
   const byPlatform = Object.fromEntries(connections.map((item) => [item.platform, item]));
   connectedNow = new Set(connections.filter((item) => item.connected || item.status === "connected").map((item) => item.platform));
+  // TikTok is connected by its Buffer key (owner 2026-12-23): once saved, it is a choice on every video
+  try { if (((await api("/api/keyed")).platforms || []).some((p) => p.platform === "tiktok" && p.saved)) connectedNow.add("tiktok"); } catch { /* the other platforms still show */ }
   refreshPostTo();
   $("#connection-grid").innerHTML = ["instagram", "facebook", "linkedin", "x", "youtube"].map((platform) => {
     const item = byPlatform[platform] || {};

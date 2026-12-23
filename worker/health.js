@@ -10,7 +10,7 @@ import { refreshThreadsToken } from "./keyed.js";
 
 const LUSAKA_OFFSET_H = 2;
 const PLATFORMS = ["instagram", "facebook", "linkedin", "x", "youtube"];
-const NAMES = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", x: "X", youtube: "YouTube" };
+const NAMES = { instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", x: "X", youtube: "YouTube", tiktok: "TikTok" };
 const SHORT_DAYS = [1, 3, 5];      // Mon, Wed, Fri (Lusaka); Sunday has no video
 const LONG_DAYS = [2, 4, 6];       // Tue, Thu, Sat
 const GREEN = "#2e7d4f", RED = "#b4413b", AMBER = "#b07a12";

@@ -268,7 +268,7 @@ const $=(s)=>document.querySelector(s);
 const esc=(v)=>String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LOADER=`<svg class="gl-load" viewBox="0 0 64 64" aria-hidden="true"><circle cx="48.85" cy="17.86" r="2.2" style="animation-delay:0.52s"/><circle cx="53.6" cy="27.8" r="2.42" style="animation-delay:0.68s"/><circle cx="52.92" cy="38.8" r="2.64" style="animation-delay:0.8s"/><circle cx="47.0" cy="48.09" r="2.86" style="animation-delay:0.83s"/><circle cx="37.32" cy="53.35" r="3.08" style="animation-delay:0.79s"/><circle cx="26.31" cy="53.25" r="3.3000000000000003" style="animation-delay:0.66s"/><circle cx="16.72" cy="47.83" r="3.52" style="animation-delay:0.49s"/><circle cx="10.96" cy="38.43" r="3.74" style="animation-delay:0.33s"/><circle cx="10.48" cy="27.43" r="3.96" style="animation-delay:0.2s"/><circle cx="15.4" cy="17.57" r="4.18" style="animation-delay:0.14s"/><circle cx="24.48" cy="11.33" r="4.3999999999999995" style="animation-delay:0.18s"/><circle cx="36" cy="32" r="2.6" style="animation-delay:0.53s"/><circle class="gl-gold" cx="44" cy="32" r="4" style="animation-delay:0.62s"/></svg>`;
 const LIVE=new Set(["queued","downloading","transcribing","finding moments","cutting"]);
-const NAMES={youtube:"YouTube",instagram:"Instagram",linkedin:"LinkedIn"};
+const NAMES={youtube:"YouTube",instagram:"Instagram",linkedin:"LinkedIn",tiktok:"TikTok"};
 let data={accounts:[],jobs:[],clips:[],posts:[]};
 const picked=new Set(), targets=new Set(), captions={};
 let timer=null;
@@ -297,12 +297,12 @@ function version(c){let h="";try{h=(JSON.parse(c.meta||"{}").hook_burned)?"h1":"
 const mmss=(s)=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 
 function renderAccounts(){
-  const order={youtube:0,instagram:1,linkedin:2};
+  const order={youtube:0,instagram:1,tiktok:2,linkedin:3};
   const list=[...data.accounts].sort((a,b)=>(order[a.platform]??9)-(order[b.platform]??9)||String(a.label).localeCompare(String(b.label)));
   $("#accounts").innerHTML=list.length?`<div class="acc-list">${list.map((a)=>`<div class="acc-row"><span class="acc-plat">${esc(NAMES[a.platform]||a.platform)}</span><span class="acc-name">${esc(a.label)}</span>${a.studio?'<span class="acc-tag">Studio</span>':"<span></span>"}<button class="acc-x" title="Remove from GoClip" data-rm="${esc(a.id)}">Remove</button></div>`).join("")}</div>`:'<span class="empty">No accounts yet.</span>';
   $("#studio-back").innerHTML=(data.studio_hidden||[]).length?'<div class="acc-sub" style="flex-basis:100%">Studio accounts removed from GoClip</div>':"";
   $("#studio-back").innerHTML+=(data.studio_hidden||[]).map((a)=>`<button class="ghost" data-restore="${esc(a.id)}">+ ${esc(NAMES[a.platform]||a.platform)} from Studio (${esc(a.label)})</button>`).join("");
-  $("#targets").innerHTML=data.accounts.map((a)=>`<label class="chip"><input type="checkbox" data-t="${esc(a.id)}" ${targets.has(a.id)?"checked":""}> ${esc(NAMES[a.platform]||a.platform)} · ${esc(a.label)}</label>`).join("")||'<span class="empty">Link an account first.</span>';
+  $("#targets").innerHTML=data.accounts.map((a)=>`<label class="chip"><input type="checkbox" data-t="${esc(a.id)}" ${targets.has(a.id)?"checked":""}> ${esc(NAMES[a.platform]||a.platform)}${a.label===NAMES[a.platform]?"":" · "+esc(a.label)}</label>`).join("")||'<span class="empty">Link an account first.</span>';
 }
 
 function rulesOf(j){try{return JSON.parse(j.rules||"{}")||{};}catch(e){return {};}}

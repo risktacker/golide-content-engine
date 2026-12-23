@@ -50,9 +50,10 @@ def pick_cover(video: Path, output: Path, *, search_fraction: float = 0.4) -> Pa
 # 2026-11-04 (owner): every video, engine or his own, can go to only some platforms. He picks
 # them in Studio when he uploads the recording; no choice means everywhere except
 # LinkedIn. ["none"] means nowhere: the video is emailed to him to post himself.
-PLATFORMS = ("youtube", "instagram", "facebook", "linkedin")
+PLATFORMS = ("youtube", "instagram", "facebook", "linkedin", "tiktok")
 # 2026-12-22 (owner: "I choose content which goes to LinkedIn... LinkedIn is special"): only when he ticks it.
-ONLY_WHEN_TICKED = {"linkedin"}
+# TikTok too (2026-12-23): "it depends on me when I'm choosing which social to go to".
+ONLY_WHEN_TICKED = {"linkedin", "tiktok"}
 
 
 def paused_platforms() -> set[str]:
@@ -86,7 +87,7 @@ def keep_variants(payload: dict[str, Any], platforms: set[str] | None, youtube_v
     paused = paused_platforms()          # owner 2026-11-25: switched-off platforms never get a post, on any path
     payload["variants"] = [
         v for v in payload["variants"]
-        if (platforms is None or v["platform"] in platforms)
+        if (v["platform"] != "tiktok" if platforms is None else v["platform"] in platforms)   # TikTok only when ticked
         and v["platform"] not in paused
         and (v["platform"] != "youtube" or youtube_video_id)
     ]
@@ -137,6 +138,7 @@ def reels_payload(*, content_id: str, metadata: dict[str, Any], video_ref: str, 
             {"platform": "instagram", "title": "", "body": instagram_caption, "media_ref": video_ref, "parts": cover},
             {"platform": "facebook", "title": "", "body": caption, "media_ref": video_ref, "parts": cover},
             {"platform": "linkedin", "title": "", "body": caption, "media_ref": video_ref, "parts": cover},
+            {"platform": "tiktok", "title": "", "body": instagram_caption[:2000], "media_ref": video_ref, "parts": []},
             {"platform": "youtube", "title": _tagged(metadata.get("title", ""), metadata), "body": "",
              "media_ref": video_ref, "parts": [f"youtube:{youtube_video_id}"]},
         ],
@@ -203,6 +205,8 @@ def long_social_payload(*, content_id: str, metadata: dict[str, Any], video_ref:
             # Instagram captions stop at 2,200 characters.
             {"platform": "instagram", "title": "", "body": social_caption(title, metadata, 2200), "media_ref": video_ref,
              "parts": [f"cover:{cover_ref}"] if cover_ref else []},
+            {"platform": "tiktok", "title": "", "body": social_caption(title, metadata, 2000, include_link=False),
+             "media_ref": video_ref, "parts": []},
         ],
     }
 

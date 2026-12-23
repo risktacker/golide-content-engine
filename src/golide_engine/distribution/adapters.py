@@ -228,40 +228,69 @@ def _buffer_tiktok(auth: dict) -> tuple[str, str]:
     raise MissingKeys("no TikTok channel is connected in Buffer")
 
 
-def tiktok(p: Post, draft: bool = False) -> str:
-    """One picture post. The picture is uploaded to Buffer first (it no longer takes outside links). draft=True leaves it
-    in Buffer's drafts, unpublished. Buffer answers before TikTok does, so the post is asked about for up to a minute."""
+def _buffer_asset(url: str, video: bool, org: str, auth: dict) -> str:
+    """The file on Buffer's own storage (posts take no outside links). A picture is sent as bytes; a video is fetched by
+    Buffer from our signed address (up to 1 GB) and waited for."""
     import base64
     import time
-    k = need("BUFFER_API_KEY")
-    if not p.image_url:
-        raise ValueError("a TikTok post needs its picture")
-    auth = {"Authorization": f"Bearer {k['BUFFER_API_KEY']}"}
+    head = {**auth, "User-Agent": "golide-content-engine"}
+    if not video:
+        data = _picture(url)
+        b64 = lambda t: base64.b64encode(t.encode()).decode()  # noqa: E731
+        got = _req("https://uploads.buffer.com/uploads", data,
+                   {**head, "Tus-Resumable": "1.0.0", "Content-Type": "application/offset+octet-stream",
+                    "Upload-Length": str(len(data)), "Upload-Metadata": f"filename {b64('golide.jpg')},organizationId {b64(org)}"})
+    else:
+        got = _req("https://uploads.buffer.com/uploads/url", {"url": url, "metadata": {"filename": "golide.mp4", "organizationId": org}},
+                   {**head, "Prefer": "wait=45"})
+    for wait in (5, 10, 20, 40, 60, 60, 60, 60):
+        if got.get("status", "ready") != "processing":
+            break
+        time.sleep(wait)
+        edges = _buffer("query A($i: AssetsInput!) { assets(input: $i) { edges { node { id status } } } }",
+                        {"i": {"organizationId": org, "ids": [got["id"]]}}, auth)["assets"]["edges"]
+        got = edges[0]["node"] if edges else got
+    if got.get("status", "ready") != "ready":
+        raise RuntimeError(f"Buffer could not take the file ({got.get('status')})")
+    return got["id"]
+
+
+def tiktok_post(key: str, text: str, title: str, media_url: str, *, video: bool, draft: bool = False) -> tuple[str, str]:
+    """One TikTok post through Buffer: (Buffer's post id, the TikTok link or ""). draft=True leaves it in Buffer's drafts,
+    unpublished. Buffer answers before TikTok does, so the post is asked about for up to 3 minutes; TikTok's own reason
+    comes back when it refuses."""
+    import time
+    auth = {"Authorization": f"Bearer {key}"}
     org, channel = _buffer_tiktok(auth)
-    data = _picture(p.image_url)
-    b64 = lambda t: base64.b64encode(t.encode()).decode()  # noqa: E731
-    asset = _req("https://uploads.buffer.com/uploads", data,
-                 {**auth, "User-Agent": "golide-content-engine", "Tus-Resumable": "1.0.0", "Content-Type": "application/offset+octet-stream",
-                  "Upload-Length": str(len(data)), "Upload-Metadata": f"filename {b64('golide.jpg')},organizationId {b64(org)}"})
+    asset = _buffer_asset(media_url, video, org, auth)
+    want = {"channelId": channel, "text": text[:2000], "schedulingType": "automatic", "mode": "shareNow", "saveToDraft": draft,
+            "assets": [{"video" if video else "image": {"id": asset}}]}
+    if not video:
+        want["metadata"] = {"tiktok": {"title": (title or text)[:90]}}      # TikTok titles photo posts only
     done = _buffer("mutation P($i: CreatePostInput!) { createPost(input: $i) { __typename ... on PostActionSuccess { post { id } } "
-                   "... on MutationError { message } } }",
-                   {"i": {"channelId": channel, "text": p.text[:2000], "schedulingType": "automatic", "mode": "shareNow",
-                          "saveToDraft": draft, "assets": [{"image": {"id": asset["id"]}}],
-                          "metadata": {"tiktok": {"title": (p.title or p.text)[:90]}}}}, auth)["createPost"]
+                   "... on MutationError { message } } }", {"i": want}, auth)["createPost"]
     if not done.get("post"):
         raise RuntimeError("Buffer: " + str(done.get("message") or done.get("__typename")))
-    ref = done["post"]["id"]
-    for _ in range(0 if draft else 6):
-        time.sleep(10)
+    ref, link = done["post"]["id"], ""
+    for _ in range(0 if draft else 12):
+        time.sleep(15)
         try:
-            row = _buffer("query S($i: PostInput!) { post(input: $i) { status error { message } } }", {"i": {"id": ref}}, auth)["post"]
+            row = _buffer("query S($i: PostInput!) { post(input: $i) { status externalLink error { message } } }", {"i": {"id": ref}}, auth)["post"]
         except Exception:  # noqa: BLE001 - the post is made; a failed look must never post it twice
             break
         if row["status"] == "error":
             raise RuntimeError("TikTok refused it: " + str((row.get("error") or {}).get("message", ""))[:250])
         if row["status"] == "sent":
+            link = row.get("externalLink") or ""
             break
-    return ref
+    return ref, link
+
+
+def tiktok(p: Post, draft: bool = False) -> str:
+    k = need("BUFFER_API_KEY")
+    if not p.image_url:
+        raise ValueError("a TikTok post needs its picture")
+    return tiktok_post(k["BUFFER_API_KEY"], p.text, p.title, p.image_url, video=".mp4" in p.image_url.split("?")[0], draft=draft)[0]
 
 
 # ---- Pinterest -------------------------------------------------------------------------------------------------------

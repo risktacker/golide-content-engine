@@ -18,9 +18,10 @@ class StudioSocialPublisher:
         )
         self.providers = {}
         self.provider_errors: dict[str, str] = {}
-        for platform in ("instagram", "facebook", "linkedin", "x"):
+        for platform in ("instagram", "facebook", "linkedin", "x", "tiktok"):
             try:
-                credential = self.bridge.social_credentials(platform)
+                credential = ({"api_key": self.bridge.keyed_credentials().get("BUFFER_API_KEY", "")} if platform == "tiktok"
+                              else self.bridge.social_credentials(platform))
                 provider = provider_from_studio_credentials(platform, credential)
             except Exception as exc:
                 # A disconnected provider must not block the other routes, but the real

@@ -501,3 +501,20 @@ test("Shorten the hook shortens the one there; without one it adds a short one",
   assert.match(fixOrder({ meta: JSON.stringify({ hook_text: "A long hook line" }) }, { hook: true }).order, /^Shorten the hook/);
   assert.match(fixOrder({ meta: "{}" }, { hook: true }).label, /added/);
 });
+
+test("TikTok is an account in GoClip once its key is saved: no link in the caption, never a gambling clip (owner 2026-12-23)", async () => {
+  DB.raw.exec("CREATE TABLE IF NOT EXISTS keyed_platforms (platform TEXT PRIMARY KEY, values_enc TEXT NOT NULL, updated_at TEXT NOT NULL)");
+  const has = async () => (await call(handleGoclipApi, "GET", "/api/goclip/state")).body.accounts.some((a) => a.id === "main:tiktok");
+  assert.equal(await has(), false);
+  DB.raw.exec("INSERT INTO keyed_platforms VALUES ('tiktok','x','now')");
+  assert.equal(await has(), true);
+  const c = await editedClip("https://youtu.be/tiktok-a"), body = { clip_ids: [c.row().id], account_ids: ["main:tiktok"] };
+  assert.equal((await call(handleGoclipApi, "POST", "/api/goclip/post", body)).body.queued, 1);
+  const post = DB.raw.prepare("SELECT * FROM goclip_posts WHERE clip_id=?").get(c.row().id);
+  assert.equal(post.platform, "tiktok"); assert.ok(!/https?:/.test(post.caption));
+  DB.raw.prepare("DELETE FROM goclip_posts WHERE clip_id=?").run(c.row().id);
+  DB.raw.prepare("UPDATE goclip_clips SET meta=? WHERE id=?").run(JSON.stringify({ title: "T", tiktok_risk: "gambling" }), c.row().id);
+  const stopped = await call(handleGoclipApi, "POST", "/api/goclip/post", { ...body, force: true });
+  assert.equal(stopped.body.queued, 0); assert.match(stopped.body.blocked[0].why[0], /gambling/);
+  DB.raw.exec("DELETE FROM keyed_platforms");
+});

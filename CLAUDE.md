@@ -98,6 +98,8 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   the loop follows Studio's master switch only.
 - A new long video is announced (owner 2026-12-23, `distribution/announce.py`): once per platform, thumbnail, what it is about, link.
   On top of the video itself. LinkedIn only when he ticks it.
+- TikTok (owner 2026-12-23): through Buffer's free plan (`providers/tiktok.py`, key on Connections). A choice on every Short, long video
+  and GoClip clip once the key is saved; a video goes there only when it is ticked. Not on the 7-second loop.
 - No style list in Studio (owner 2026-12-22, "we are not going back"): the ticks for Puppets, White Model, Layer Stack,
   Circuit City, Glass and Light, X-Ray, Blueprint and the living-studio trial are gone; the form only names the 7
   repositories (`app/app.js` REPOS). Goli starts on one tap.

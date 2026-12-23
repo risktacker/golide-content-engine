@@ -28,7 +28,7 @@ import { normalizePlatforms } from "../../worker/index.js";
 test("platform choice: missing means everywhere, nothing ticked means none", () => {
   assert.equal(normalizePlatforms(undefined), null);
   assert.deepEqual(normalizePlatforms([]), ["none"]);
-  assert.deepEqual(normalizePlatforms(["LinkedIn", "youtube", "tiktok"]), ["youtube", "linkedin"]);
+  assert.deepEqual(normalizePlatforms(["LinkedIn", "youtube", "tiktok", "x"]), ["youtube", "linkedin", "tiktok"]);
 });
 
 test("2026-11-17: his own video can be a long video and in Inkee", () => {

@@ -159,3 +159,16 @@ test("static posts and cover emails cannot be switched back on", async () => {
     assert.equal(res.status, 400);
   }
 });
+
+test("TikTok is a choice on a video once its Buffer key is saved (owner 2026-12-23), and off without it", async () => {
+  const env = await studio(["youtube"]);
+  job(env, "t0", "waiting_owner_voice");
+  await press(env, "/api/production-jobs/t0/ai-voice", { style: "goli", platforms: ["youtube", "tiktok"] });
+  assert.deepEqual(spec(env, "t0").platforms, ["youtube"]);
+  env.DB.raw.exec("CREATE TABLE IF NOT EXISTS keyed_platforms (platform TEXT PRIMARY KEY, values_enc TEXT NOT NULL, updated_at TEXT NOT NULL)");
+  env.DB.raw.exec("INSERT INTO keyed_platforms VALUES ('tiktok','x','now')");
+  job(env, "t1", "waiting_owner_voice");
+  await press(env, "/api/production-jobs/t1/ai-voice", { style: "goli", platforms: ["youtube", "tiktok"] });
+  assert.deepEqual(spec(env, "t1").platforms, ["youtube", "tiktok"]);
+  env.DB.raw.exec("DELETE FROM keyed_platforms");
+});

@@ -126,6 +126,9 @@ def test_tiktok_goes_through_buffer_and_a_draft_stays_unpublished(monkeypatch):
     asked = []
 
     def req(url, data=None, headers=None, **k):
+        if url.endswith("/uploads/url"):
+            assert data["url"].startswith("https://r2/v.mp4")
+            return {"id": "vid1", "status": "processing"}
         if "uploads" in url:
             assert data == b"jpg" and headers["Upload-Length"] == "3"
             return {"id": "asset1", "status": "ready"}
@@ -133,11 +136,14 @@ def test_tiktok_goes_through_buffer_and_a_draft_stays_unpublished(monkeypatch):
         if "createPost" in q:
             asked.append(data["variables"]["i"])
             return {"data": {"createPost": {"post": {"id": "post1"}}}}
+        if "assets(input" in q:
+            return {"data": {"assets": {"edges": [{"node": {"id": "vid1", "status": "ready"}}]}}}
         if "channels" in q:
             return {"data": {"channels": [{"id": "x", "service": "youtube"}, {"id": "tt", "service": "tiktok"}]}}
         if "organizations" in q:
             return {"data": {"account": {"organizations": [{"id": "org"}]}}}
-        return {"data": {"post": {"status": "error", "error": {"message": "expired"}}}}
+        return {"data": {"post": state}}
+    state = {"status": "error", "error": {"message": "expired"}}
     monkeypatch.setenv("BUFFER_API_KEY", "k")
     monkeypatch.setattr(D, "_req", req)
     monkeypatch.setattr(D, "_picture", lambda u: b"jpg")
@@ -148,3 +154,11 @@ def test_tiktok_goes_through_buffer_and_a_draft_stays_unpublished(monkeypatch):
     import pytest
     with pytest.raises(RuntimeError, match="expired"):
         D.tiktok(p)
+    # a Short or a clip is a video post: Buffer fetches it, TikTok's link comes back
+    from golide_engine.providers.base import PublishRequest
+    from golide_engine.providers.social_factory import provider_from_studio_credentials
+    state.update(status="sent", error=None, externalLink="https://www.tiktok.com/@g/video/1")
+    monkeypatch.setenv("GOLIDE_ENABLE_SOCIAL_PUBLISH", "1")
+    done = provider_from_studio_credentials("tiktok", {"api_key": "k"}).publish(
+        PublishRequest(post_id="p", variant_id="v", platform="tiktok", body="b", media_ref="https://r2/v.mp4?sig=1"))
+    assert done.url.endswith("/video/1") and asked[-1]["assets"] == [{"video": {"id": "vid1"}}] and not asked[-1]["saveToDraft"]

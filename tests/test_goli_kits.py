@@ -35,5 +35,5 @@ def test_paused_platforms_get_nothing():
     paused = reels.paused_platforms()
     assert not ({"instagram", "linkedin"} & reels.chosen_platforms({}))
     payload = reels.keep_variants({"variants": [{"platform": p} for p in reels.PLATFORMS]}, None, "abc")
-    assert {v["platform"] for v in payload["variants"]} == set(reels.PLATFORMS) - paused
+    assert {v["platform"] for v in payload["variants"]} == set(reels.PLATFORMS) - paused - {"tiktok"}   # TikTok only when ticked
     os.environ["GOLIDE_PAUSED_PLATFORMS"] = ""        # the other tests check the mechanism with nothing paused
