@@ -291,7 +291,7 @@ class FacebookPageProvider(SocialProvider):
         body = request.body.strip() or "\n\n".join(request.parts)
         warning = None
         if not request.media_ref:
-            result = self.graph.post(f"{self.page_id}/feed", message=body)
+            result = self.graph.post(f"{self.page_id}/feed", message=body, **({"link": request.link} if request.link else {}))
         else:
             media_url = _require_https_media(request.media_ref)
             if _looks_like_video(media_url):

@@ -130,31 +130,21 @@ def drop_checker_notes(script: str) -> tuple[str, list[str]]:
 
 
 CLOSE_MODEL = (
-    "YOUR ONE JOB (owner 2026-11-22): CONDENSE the MODEL SCRIPT below to the LENGTH, without changing its context. "
-    "It is a video that works; this is the same transcript, shorter.\n"
+    'YOUR ONE JOB (owner 2026-11-22): CONDENSE the MODEL SCRIPT below to the LENGTH, without changing its context. It is a video that works; this is the same transcript, shorter.\n'
     "- Keep the model's own sentences, word for word. Do not reword, paraphrase or swap synonyms.\n"
-    "- Cut, in this order, until it fits: repeats of a point already made, side stories that do not move the story, "
-    "long intros and recaps, filler (\"so\", \"basically\", \"you know\"), then the weakest whole beats.\n"
+    '- Cut, in this order, until it fits: repeats of a point already made, side stories that do not move the story, long intros and recaps, filler ("so", "basically", "you know"), then the weakest whole beats.\n'
     "- Keep the hook, every key point, the numbers, names and examples, the turns and the ending, in the model's order.\n"
-    "- Where a cut leaves a gap, add at most a few joining words so it reads as one piece; nothing else is added.\n"
-    "- Leave out the model creator's own channel (their name, sponsor reads, other videos, calls to action). Ours is "
-    "one follow sentence near the end.\n"
-    "- A plain error of name, number or date is corrected from the FACT CHECK list; nothing else changes.\n"
-    "- WHAT IS THEIRS STAYS THEIRS (owner 2026-11-25, the law): the steps, tools, prompts, numbers and results are "
-    "doable by anyone, so they may be told as ours (\"we did\", \"I typed\"). What is personal to the model's creator "
-    "is never claimed: a name they gave their product, app, model or project; their own story, family, job, money, "
-    "clients or opinions about themselves. Tell those as theirs (\"someone named theirs ...\", \"the creator called "
-    "it ...\") or turn them to the viewer (\"name yours whatever you like\"). If we name our own build, it is a GOLIDE "
-    "name marked as a trial (for example \"we called ours GOLIDE Trial 1\"), never their name. Their product name "
-    "never appears as our product.\n"
-    "- The FACT CHECK only corrects a wrong name, number or date in a sentence that is kept. A check is never read "
-    "aloud and never becomes a sentence of its own: no disclaimers, no \"this does not prove\", no \"as of\" dates, "
-    "no figures \"establish\" anything (owner 2026-12-01).\n"
-    "- A number about someone else's channel, product or account is theirs: name its owner when the FACT CHECK or ON THE "
-    "MODEL VIDEO'S SCREEN names it (\"Alan Becker's channel ...\"), so its real page can be shown; otherwise tell it as "
-    "the creator's (\"he shows a channel that made ...\"). Never as our own finding.\n"
-    "- Short paragraphs: one thought per paragraph.\n"
-    "- Chapters: put the markers where the model's story turns.\n\n")
+    '- Where a cut leaves a gap, add at most a few joining words so it reads as one piece; nothing else is added.\n'
+    "- Leave out the model creator's own channel (their name, sponsor reads, other videos, calls to action). Ours is one follow sentence near the end.\n"
+    '- A plain error of name, number or date is corrected from the FACT CHECK list; nothing else changes.\n'
+    '- WHAT IS THEIRS STAYS THEIRS (owner 2026-11-25, the law): the steps, tools, prompts, numbers and results are doable by anyone, so they may be told as ours ("we did", "I typed"). What is personal to the model\'s creator is never claimed: a name they gave their product, app, model or project; their own story, family, job, money, clients or opinions about themselves. Leave those out, or turn them to the viewer ("name yours whatever you like"). If we name our own build, it is a GOLIDE name marked as a trial (for example "we called ours GOLIDE Trial 1"), never their name. Their product name never appears as our product.\n'
+    '- The FACT CHECK only corrects a wrong name, number or date in a sentence that is kept. A check is never read aloud and never becomes a sentence of its own: no disclaimers, no "this does not prove", no "as of" dates, no figures "establish" anything (owner 2026-12-01).\n'
+    '- A number about someone else\'s channel, product or account is theirs: name its owner when the FACT CHECK or ON THE MODEL VIDEO\'S SCREEN names it ("Alan Becker\'s channel ..."), so its real page can be shown; otherwise say it plainly ("one channel made ..."). Never as our own finding.\n'
+    '- Short paragraphs: one thought per paragraph.\n'
+    "- Chapters: put the markers where the model's story turns.\n"
+    '- WE ARE THE ONES IN THE VIDEO (owner 2026-12-23: "we are not creating a video to say the user said this"): never talk about the model video, its creator or an unnamed user. No "the user said", "the creator says", "he asked it", "he shows", "in his video". What is done on screen, we do ("we asked it", "I typed"), or the viewer does ("you point your phone at it"). Only a real, named person of the story is quoted by name ("Jensen Huang said ...").\n'
+    '\n'
+)
 
 
 def story_instructions(format_name: str, model_seconds: float | None = None, close_model: bool = False) -> str:
@@ -498,6 +488,13 @@ CONNECTIVES = ("so ", "then ", "but ", "and ", "now ", "first", "still ", "becau
                "instead", "plus ", "meanwhile", "suddenly", "and ")
 
 
+# owner 2026-12-23: "the user said this, the user said this ... has to be removed": our video never narrates the video it is modelled on
+NARRATOR = re.compile(
+    r"\b(?:the|this|that|one|an?other|a|our) (?:user|creator|youtuber|presenter|narrator|host|speaker|guy in the video)s? "
+    r"(?:said|says|asks?|asked|tells?|told|tests?|tested|shows?|showed|tries|tried|types?|typed|explains?|explained|claims?|claimed|called|calls|thinks?|thought|wants?|wanted|notes?|noted)\b|"
+    r"\bin (?:his|her|their|the original|the creator's) video\b", re.I)
+
+
 def delivery_problems(script: str, fmt: str = "long") -> list[str]:
     """What would make the script sound wrong when read. 2026-11-13 (owner, after his Eleven v4 test: "break every
     rule you had set in recording"): no more quotas of questions, exclamations, capitals or tags; those made the
@@ -535,4 +532,7 @@ def delivery_problems(script: str, fmt: str = "long") -> list[str]:
                 default=0)
     if longs >= 3:
         out.append(f"{longs} long sentences in a row")
+    told = [m.group(0) for m in NARRATOR.finditer(body)]
+    if told:
+        out.append(f"narrates someone else's video ({', '.join(dict.fromkeys(told))}): say it as ours (\"we asked it\") or to the viewer (\"you ask it\")")
     return out

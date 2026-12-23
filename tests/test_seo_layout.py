@@ -48,14 +48,6 @@ class SocialCaptionTests(unittest.TestCase):
         self.assertLessEqual(len(cap), 2200)
         self.assertTrue(cap.endswith("#AI #Tech"))
 
-    def test_static_posts_get_hashtags(self):
-        from golide_engine.orchestration.static_automation import add_seo
-        copies = {"instagram": "Hook.\n\nBody.", "facebook": "Hook.", "linkedin": "Hook.", "x": "Short post."}
-        out = add_seo(copies, KEYS, ["CanvaAI", "AI", "TechNews", "Design", "Automation"])
-        for p in ("instagram", "facebook", "linkedin"):
-            self.assertTrue(out[p].endswith("#CanvaAI #AI #TechNews #Design #Automation"))
-        self.assertTrue(out["x"].endswith("#CanvaAI #AI"))
-
 
 if __name__ == "__main__":
     unittest.main()

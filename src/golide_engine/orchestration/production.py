@@ -137,6 +137,20 @@ def model_video_metadata(youtube: Any, spec: dict[str, Any]) -> str:
             f"description (start): {str(sn.get('description', ''))[:900]}\n\n")
 
 
+def model_credit(youtube: Any, spec: dict[str, Any]) -> str:
+    """The creator we modelled, credited by name with a link at the end of the description (owner 2026-12-23: "include
+    them, as credit"). Never in the title, tags or hashtags: they are not in our video. Empty when the API can't say."""
+    url = str((spec.get("replace_model") or {}).get("url") or (spec.get("source_breakout") or {}).get("url") or "")
+    m = re.search(r"(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})", url)
+    if not m or youtube is None:
+        return ""
+    try:
+        name = youtube.videos().list(part="snippet", id=m.group(1)).execute()["items"][0]["snippet"]["channelTitle"].strip()
+    except Exception:  # noqa: BLE001 - no name, no credit line; the video still goes out
+        return ""
+    return f"Inspired by {name}: https://youtu.be/{m.group(1)}" if name else ""
+
+
 def apply_locked_upload_defaults(metadata: dict[str, Any], policy: dict[str, Any]) -> dict[str, Any]:
     """Apply deterministic channel defaults after creative metadata generation."""
     normalized = dict(metadata)
@@ -2506,7 +2520,7 @@ class ProductionService:
                 "name or jargon a viewer would not type (no 'SC26', no benchmark names, no 'Breakdown' on its own). "
                 "title: under 65 characters, the promise or the surprise first, a real name in it when the story "
                 "has one; no hashtags. When a MODEL VIDEO is given, model its title closely (same shape and hook "
-                "words) for our topic. "
+                "words) for our topic, but never word for word: with the same title we sit under their video in search. "
                 "description: the FIRST sentence says plainly what the viewer gets, with the 2-3 main search words "
                 "in it (it is what search and the feed show); then one or two short plain paragraphs (no hashtags, "
                 "no keyword list, no timestamps, no links, no source citations). "
@@ -2609,6 +2623,9 @@ class ProductionService:
                     metadata["description"] = metadata["description"].rstrip() + f"\n\nMusic: {line}"
             except (OSError, ValueError):
                 pass
+            thanks = "" if external else model_credit(self.youtube, spec)
+            if thanks and len(str(metadata["description"])) + len(thanks) + 2 <= 5000:
+                metadata["description"] = metadata["description"].rstrip() + f"\n\n{thanks}"
             validate_upload_metadata(metadata, policy)
             metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
             self._record_text(production_id, "metadata", output)

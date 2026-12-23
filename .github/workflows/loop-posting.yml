@@ -20,6 +20,8 @@ jobs:
   loop:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      enabled: ${{ steps.automation.outputs.enabled }}
     env:
       GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
       GOLIDE_ENABLE_SOCIAL_PUBLISH: "1"
@@ -66,9 +68,9 @@ jobs:
             head -c 300 gate.json 2>/dev/null || true
             exit 0
           fi
-          # 2026-11-17 (owner): static posts have their own switch in Studio (sections.static)
-          # 2026-11-18: jq's // also replaces false, so "off" read as on; only a missing switch counts as on
-          ENABLED="$(jq -r '(.enabled == true) and (.sections.static != false)' gate.json)"
+          # 2026-12-23: the loop hung on the daily static post's switch, so parking that post (22 Dec) silenced the whole
+          # loop. It follows Studio's master switch, and config/distribution.json "live".
+          ENABLED="$(jq -r '.enabled == true' gate.json)"
           if [ "$ENABLED" = "true" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             echo "Studio automation is RUNNING."
@@ -97,3 +99,41 @@ jobs:
         run: golide loop-news
       - if: steps.automation.outputs.enabled == 'true' && inputs.news_only != 'true'
         run: golide loop-run
+
+  announce:
+    # Owner 2026-12-23: a new public long video is announced on every platform with its thumbnail and link
+    needs: loop
+    if: always() && needs.loop.outputs.enabled == 'true' && inputs.news_only != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+      GOLIDE_ENABLE_SOCIAL_PUBLISH: "1"
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+      BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      MASTODON_BASE_URL: ${{ secrets.MASTODON_BASE_URL }}
+      MASTODON_ACCESS_TOKEN: ${{ secrets.MASTODON_ACCESS_TOKEN }}
+      WHOP_API_KEY: ${{ secrets.WHOP_API_KEY }}
+      WHOP_FORUM_EXPERIENCE_ID: ${{ secrets.WHOP_FORUM_EXPERIENCE_ID }}
+      UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+      UPLOAD_POST_USER: ${{ secrets.UPLOAD_POST_USER }}
+      PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+      PINTEREST_BOARD_ID: ${{ secrets.PINTEREST_BOARD_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -q -e '.[production]'
+      - run: golide announce-run

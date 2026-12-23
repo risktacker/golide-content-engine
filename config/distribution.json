@@ -225,6 +225,12 @@
       "why_off": "no API; answers by hand"
     }
   },
+  "announce": {
+    "_note": "Owner 2026-12-23: every new public long video is announced everywhere with its thumbnail, what it is about and the link (distribution/announce.py, loop-posting.yml job announce, every 15 minutes). On top of the video itself. LinkedIn stays his own choice; X is paid; TikTok joins when it is connected.",
+    "platforms": ["instagram", "facebook", "bluesky", "threads", "telegram", "whop"],
+    "since": "2026-12-22T12:00:00+00:00",
+    "within_hours": 72
+  },
   "replies": {
     "_note": "Part 2 (next): read comments and messages, answer real questions with the right golidee.com link; never the same text twice, never to spam or bots; DMs only where the platform allows (the person wrote first, inside its window). Apify reads what an API does not give (Instagram, TikTok comments); replies always go through the platform's official API.",
     "apify": "APIFY_TOKEN (already in GitHub secrets)"

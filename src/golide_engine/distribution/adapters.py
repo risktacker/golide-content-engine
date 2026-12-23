@@ -238,3 +238,70 @@ def pinterest(p: Post) -> str:
 
 KEYED = {"bluesky": bluesky, "threads": threads, "telegram": telegram, "discord": discord, "mastodon": mastodon,
          "whop": whop, "tiktok": tiktok, "pinterest": pinterest}
+
+
+# ---- a new video, announced (owner 2026-12-23, distribution/announce.py) ----------------------------------------------
+def _picture(url: str) -> bytes:
+    with urllib.request.urlopen(url, timeout=60) as r:
+        return r.read()
+
+
+def bluesky_card(p: Post) -> str:
+    """The link card: the thumbnail, the title, and one tap opens the video."""
+    k = need("BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD")
+    s = _req("https://bsky.social/xrpc/com.atproto.server.createSession",
+             {"identifier": k["BLUESKY_HANDLE"], "password": k["BLUESKY_APP_PASSWORD"]})
+    auth = {"Authorization": f"Bearer {s['accessJwt']}"}
+    blob = _req("https://bsky.social/xrpc/com.atproto.repo.uploadBlob", _picture(p.image_url), {**auth, "Content-Type": "image/jpeg"})["blob"]
+    text = p.text[:300]
+    record = {"$type": "app.bsky.feed.post", "text": text, "facets": _facets(text),
+              "createdAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+              "embed": {"$type": "app.bsky.embed.external",
+                        "external": {"uri": p.link, "title": p.title, "description": "New video on YouTube", "thumb": blob}}}
+    return _req("https://bsky.social/xrpc/com.atproto.repo.createRecord",
+                {"repo": s["did"], "collection": "app.bsky.feed.post", "record": record}, auth)["uri"]
+
+
+def threads_card(p: Post) -> str:
+    """A text post with the video as its link attachment: Threads shows the thumbnail card itself."""
+    import time
+    k = need("THREADS_ACCESS_TOKEN", "THREADS_USER_ID")
+    base, tok = f"https://graph.threads.net/v1.0/{k['THREADS_USER_ID']}", k["THREADS_ACCESS_TOKEN"]
+    c = _req(f"{base}/threads", {"media_type": "TEXT", "text": p.text[:500], "link_attachment": p.link, "access_token": tok}, form=True)
+    for _ in range(12):
+        time.sleep(5)
+        st = _req(f"https://graph.threads.net/v1.0/{c['id']}?fields=status,error_message&access_token={tok}")
+        if st.get("status") == "FINISHED":
+            break
+        if st.get("status") in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Threads container {st.get('status')}: {st.get('error_message', '')}")
+    return _req(f"{base}/threads_publish", {"creation_id": c["id"], "access_token": tok}, form=True)["id"]
+
+
+def telegram_button(p: Post) -> str:
+    k = need("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
+    out = _req(f"https://api.telegram.org/bot{k['TELEGRAM_BOT_TOKEN']}/sendPhoto",
+               {"chat_id": k["TELEGRAM_CHAT_ID"], "photo": p.image_url, "caption": p.text[:1024],
+                "reply_markup": {"inline_keyboard": [[{"text": "Watch the video", "url": p.link}]]}})
+    return str(out.get("result", {}).get("message_id", ""))
+
+
+def whop_picture(p: Post) -> str:
+    """The forum post with the thumbnail as its picture: the file first (Whop's files API), then the post that carries it."""
+    import time
+    k = need("WHOP_API_KEY", "WHOP_FORUM_EXPERIENCE_ID")
+    auth = {"Authorization": f"Bearer {k['WHOP_API_KEY']}"}
+    f = _req("https://api.whop.com/api/v1/files", {"filename": "thumbnail.jpg", "visibility": "public"}, auth)
+    put = urllib.request.Request(f["upload_url"], data=_picture(p.image_url), method="PUT", headers=f.get("upload_headers") or {})
+    with urllib.request.urlopen(put, timeout=120):
+        pass
+    for _ in range(20):
+        status = _req(f"https://api.whop.com/api/v1/files/{f['id']}", headers=auth).get("upload_status")
+        if status == "ready":
+            break
+        if status == "failed":
+            raise RuntimeError("Whop could not take the thumbnail")
+        time.sleep(3)
+    out = _req("https://api.whop.com/api/v1/forum_posts",
+               {"experience_id": k["WHOP_FORUM_EXPERIENCE_ID"], "title": p.title, "content": p.text, "attachments": [{"id": f["id"]}]}, auth)
+    return str(out.get("id", ""))

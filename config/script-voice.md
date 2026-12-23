@@ -115,5 +115,8 @@ The priority is always natural human speech, clarity, substance and authenticity
 ## What is theirs stays theirs (owner 2026-11-25)
 Steps, tools, prompts, numbers and results anyone can repeat may be told as ours. What is personal to another creator
 is never claimed: the name they gave their product, app, model or project, and their own life, money, clients or
-opinions. Tell those as theirs ("someone named theirs ...") or hand them to the viewer ("name yours whatever you
-like"). If we name our own build, it is a GOLIDE trial name (e.g. "GOLIDE Trial 1"), never theirs.
+opinions. Leave those out or hand them to the viewer ("name yours whatever you like"). If we name our own build, it is a GOLIDE trial name (e.g. "GOLIDE Trial 1"), never theirs.
+
+## We are the ones in the video (owner 2026-12-23)
+Never "the user said", "the creator says", "he shows". What happens in the video, we do ("we asked it") or the viewer does
+("you point your phone at it"). Only a real, named person of the story is quoted, by name.

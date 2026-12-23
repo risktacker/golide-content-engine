@@ -102,10 +102,10 @@ def main() -> int:
     rebuild_parser.add_argument("--title", default="", help="replace the YouTube title")
     rebuild_parser.add_argument("--database", default="data/golide.sqlite3")
     rebuild_parser.add_argument("--token", default=".secrets/youtube-token.json")
-    sub.add_parser("static-automation-run")
     sub.add_parser("connection-reminders")
     sub.add_parser("studio-social-publish")
     sub.add_parser("loop-run")             # owner 2026-12-15: the posting loop (config/distribution.json)
+    sub.add_parser("announce-run")         # owner 2026-12-23: a new long video, announced on every platform
     sub.add_parser("loop-news")            # what the loop would post about right now (free check)
     studio_parser = sub.add_parser("studio-serve")
     studio_parser.add_argument("--database", default="data/golide.sqlite3")
@@ -268,15 +268,34 @@ def main() -> int:
         print(json.dumps({"status": "rebuild_published", **state}, indent=2))
         return 0 if state.get("status") == "published" else 1
 
-    if args.command == "static-automation-run":
-        from .orchestration.static_automation import StaticAutomation
-        results = StaticAutomation().run_due()
-        print(json.dumps({"status": "static_automation", "results": results}, indent=2))
-        return 0
-
     if args.command == "loop-news":
         from .distribution.news import happening
         print(json.dumps({"status": "loop_news", "items": happening()}, indent=2))
+        return 0
+
+    if args.command == "announce-run":
+        from .distribution import announce, loop as posting
+        from .providers.anthropic_text import AnthropicTextProvider
+        from .storage.r2 import r2_store_from_environment
+        from .youtube.auth import services
+        r2 = r2_store_from_environment()
+        if r2 is None:
+            raise RuntimeError("R2 is required for the announcements")
+        full = posting.config()
+        cfg = full["announce"]
+        posting.load_studio_keys()
+
+        def picture(video):
+            up = r2.upload_bytes(filename=f"{video['id']}.jpg", media_kind="image", data=announce.thumbnail(video["id"]),
+                                 content_type="image/jpeg", retention_hours=48)
+            return r2.resolve(up.media_ref, expires_seconds=86400)
+
+        report = announce.run(posting.Store(r2), services()[0], AnthropicTextProvider(full.get("draft_model", "claude-haiku-5-5")),
+                              picture, announce.senders(), cfg, ready=posting.keys_ready)
+        print(json.dumps({"status": "announce_run", "report": report}, indent=2, ensure_ascii=False))
+        for row in report:
+            if row["status"] == "failed":
+                print(f"::warning title=Not announced on {row['platform']}::{row['why']}")
         return 0
 
     if args.command == "loop-run":

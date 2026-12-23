@@ -39,9 +39,13 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   processed after ElevenLabs (no EQ/compressor chain), only levelled.
 - Trials are labelled as trials. Don't paste API tokens. Digits for numbers.
 - What is theirs stays theirs (owner 2026-11-25, the law): steps, tools, prompts and results anyone can repeat may be
-  told as ours; what is personal to another creator (the name of their product, their life) is never claimed. Theirs
-  is told as theirs or handed to the viewer ("name yours whatever you like"); our build gets a GOLIDE trial name
+  told as ours; what is personal to another creator (the name of their product, their life) is never claimed: it is left
+  out or handed to the viewer ("name yours whatever you like"); our build gets a GOLIDE trial name
   (`story.CLOSE_MODEL`, `config/script-voice.md`).
+- We are the ones in the video (owner 2026-12-23): no "the user said", "the creator says" (`story.NARRATOR` sends it back). The
+  condensing method itself (their 15 minutes to our 4-5) stays as it is: "I can't change it".
+- SEO names (owner 2026-12-23): the famous person or product a video is about goes in the title; the creator we modelled is
+  credited with a link at the end of the description (`production.model_credit`), never in title or hashtags; never their title word for word.
 - Tutorial blocks (owner 2026-12-05, course part 1: "commands should be written down... people need to learn"):
   a sentence that says what to type, run, paste or press shows exactly that, first in line (`edit/tutorial.py`, after
   the room and before the showreel): a typed terminal (`claude --version`, `mkdir my-first-project`, `/help`, typed as
@@ -89,9 +93,11 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   sitting/standing, the chair rolling, camera shots (main = the plates' shot, wide, close, screen). Switch:
   `edit-engine.json` live_studio (off until the owner approves a TRIAL video) or spec.live_studio per video; long studio
   scenes and the standing Goli on Shorts. About 1 s a frame at 1080p on 2 CPUs.
-- Off for good (owner 2026-12-22): the emailed reel cover is deleted (code, tools, workflows, switch). The daily static
-  post with slides is parked: no schedule, no switch in Studio (PARKED_SECTIONS); its code stays for "maybe later" and
-  comes back only on his word. Both had come back because their Studio switches were turned on (16 and 17 Dec).
+- Off for good (owner 2026-12-22 and 23): the emailed reel cover, and the old daily static post (GPT picture and 7 slides): code,
+  tests, command and workflow deleted. The posting loop's 7-second design Reels are another thing and stay on (approved);
+  the loop follows Studio's master switch only.
+- A new long video is announced (owner 2026-12-23, `distribution/announce.py`): once per platform, thumbnail, what it is about, link.
+  On top of the video itself. LinkedIn only when he ticks it.
 - No style list in Studio (owner 2026-12-22, "we are not going back"): the ticks for Puppets, White Model, Layer Stack,
   Circuit City, Glass and Light, X-Ray, Blueprint and the living-studio trial are gone; the form only names the 7
   repositories (`app/app.js` REPOS). Goli starts on one tap.

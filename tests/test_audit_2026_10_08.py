@@ -4,7 +4,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from golide_engine.engine.carousel import _split_pull
 from golide_engine.orchestration.queue import pick_due_spec, record_failure
 from golide_engine.vector.cover import clean_cover_text
 from golide_engine.vector.illustrate import validate_scenes
@@ -64,9 +63,3 @@ class SceneAndCoverTests(unittest.TestCase):
         self.assertEqual(gold, "Amazon said no")
 
 
-class CuriosityLineTests(unittest.TestCase):
-    def test_only_real_sentence_ends_split(self):
-        self.assertEqual(_split_pull("Apple Inc. launched it.", False)[1], "")
-        self.assertEqual(_split_pull("One thing. But wait? and then more", False)[1], "")
-        self.assertEqual(_split_pull("GPT-5.5 is out. But there's a catch.", False),
-                         ("GPT-5.5 is out.", "But there's a catch."))

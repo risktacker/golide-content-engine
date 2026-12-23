@@ -1,6 +1,6 @@
 import unittest
 
-from golide_engine.engine.content_rules import closing_question_problems, static_post_instructions
+from golide_engine.engine.content_rules import closing_question_problems
 
 from golide_engine.engine.content_rules import SCRIPT_SCHEMA, follow_problems, script_instructions
 
