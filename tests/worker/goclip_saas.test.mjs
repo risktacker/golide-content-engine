@@ -1,0 +1,223 @@
+// GoClip as a service (owner 2026-12-23): two strangers on one database, the money, the queue and the runner's door.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { ensureGoclipSchema, handleGoclipApi, handleGoclipMachine, removeJob } from "../../worker/goclip.js";
+import * as saas from "../../worker/goclip-saas.js";
+
+const raw = new DatabaseSync(":memory:");
+const clean = (a) => a.map((v) => (v === undefined ? null : typeof v === "boolean" ? (v ? 1 : 0) : v));
+const stmt = (sql, args = []) => ({ bind: (...a) => stmt(sql, a), first: async () => raw.prepare(sql).get(...clean(args)) ?? null,
+  all: async () => ({ results: raw.prepare(sql).all(...clean(args)) }), run: async () => ({ meta: { changes: Number(raw.prepare(sql).run(...clean(args)).changes) } }) });
+raw.exec("CREATE TABLE engine_connections (platform TEXT PRIMARY KEY, connected INTEGER, account_label TEXT, external_account_id TEXT, synced_at TEXT, verification_status TEXT, verification_note TEXT)");
+const files = new Map();
+const MEDIA = { put: async (k, v) => files.set(k, v), get: async (k) => (files.has(k) ? { body: files.get(k), size: 3, httpMetadata: { contentType: "video/mp4" } } : null),
+  delete: async (k) => [].concat(k).forEach((x) => files.delete(x)), createMultipartUpload: async () => ({ uploadId: "u1" }),
+  resumeMultipartUpload: () => ({ uploadPart: async (n) => ({ partNumber: n, etag: "e" }), complete: async () => {} }) };
+const env = { DB: { prepare: (s) => stmt(s) }, MEDIA, GITHUB_DISPATCH_TOKEN: "t", GOCLIP_RUNNER_KEY: "runner-key", ASSETS: { fetch: async () => new Response("<html><head></head></html>") },
+  AI: { run: async () => ({ response: { moments: [], title: "T", description: "", hashtags: [], tags: [], keywords: [], emojis: [], hook_text: "", items: [] } }) } };
+const PEOPLE = { ann: { user: { id: "ann-1", email: "ann@x.com", displayName: "Ann" }, plans: [], payments: [] }, bob: { user: { id: "bob-1", email: "bob@x.com", displayName: "Bob" }, plans: [], payments: [] } };
+const github = [];
+globalThis.fetch = async (url, init) => {
+  if (String(url).includes("goclip-account")) { const who = PEOPLE[(init.headers.cookie.match(/golide-session-v1=(\w+)/) || [])[1]?.replace(/\d+$/, "")]; return who ? Response.json(who) : Response.json({ user: null }); }
+  if (String(url).includes("api.github.com")) github.push(String(url));
+  return new Response(null, { status: 204 });
+};
+let visit = 0;
+const as = async (who, method, path, body, headers = {}) => {
+  const url = new URL("https://studio.golidee.com/saas" + path);
+  const res = await saas.handleSaas(new Request(url, { method, headers: { cookie: who ? `golide-session-v1=${who}${++visit}` : "", "content-type": "application/json", ...headers }, body: body === undefined ? undefined : JSON.stringify(body) }), env, url,
+    { api: handleGoclipApi, remove: removeJob, ensure: ensureGoclipSchema });
+  return { status: res.status, headers: res.headers, body: await res.clone().json().catch(() => null), text: await res.text() };
+};
+const runner = async (method, path, body, key = "runner-key") => {
+  const url = new URL("https://studio.golidee.com" + path);
+  const res = await saas.handleRunner(new Request(url, { method, headers: { authorization: `Bearer ${key}` }, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) }), env, url);
+  return { status: res.status, body: await res.json().catch(() => null) };
+};
+// the way index.js lets a task's call through
+const machine = async (token, method, path, body) => {
+  const url = new URL("https://studio.golidee.com" + path);
+  const request = new Request(url, { method, headers: { authorization: `Bearer ${token}` }, body: body ? JSON.stringify(body) : undefined });
+  const task = await saas.taskFromToken(request, env, url);
+  if (!task || !(await saas.taskMay(request, task, url))) return { status: 401 };
+  const res = await handleGoclipMachine(request, env, url, task);
+  return { status: res.status, body: await res.json() };
+};
+const q = (sql, ...a) => raw.prepare(sql).get(...a);
+const CLAIM = "/api/runner/claim?edit=1&links=1";
+await ensureGoclipSchema(env.DB);
+await saas.saveSwitches(env, { mode: "open" });
+const upload = (who) => `temp/goclip/source/u-${PEOPLE[who].user.id}/a.mp4`;
+const newJob = async (who, extra = {}) => { await as(who, "POST", "/api/goclip/account/terms", {}); return as(who, "POST", "/api/goclip/jobs", { upload_key: upload(who), title: "v", ...extra }); };
+const cutDone = async (id, token, seconds = 600) => {
+  assert.equal((await machine(token, "POST", "/api/engine/goclip/charge", { id, seconds })).body.ok, true);
+  await machine(token, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [1, 2].map((n) => ({ n, start: 0, end: 40, duration: 40, score: 80 + n, clean: 1, title: "c" + n, video_key: `temp/goclip/${id}/goclip-0${n}.mp4`, thumb_key: `temp/goclip/${id}/goclip-0${n}.jpg` })) });
+  await machine(token, "POST", "/api/engine/goclip/status", { id, status: "done" });
+  await runner("POST", "/api/runner/done", { ok: true }, token);
+};
+
+test("The door: no account goes to sign-in, a closed GoClip lets nobody in, an invited email enters, a foreign site cannot post", async () => {
+  assert.match((await as("", "GET", "/goclip")).headers.get("location"), /login\?returnTo=%2Fgoclip%2Fapp/);
+  assert.equal((await as("", "GET", "/api/goclip/state")).status, 401);
+  await saas.saveSwitches(env, { mode: "invite", invites: "Ann@x.com, nonsense" });
+  assert.equal((await as("ann", "GET", "/api/goclip/state")).status, 200);
+  assert.equal((await as("bob", "GET", "/api/goclip/state")).status, 403);
+  assert.match((await as("bob", "GET", "/goclip")).headers.get("location"), /soon=1/);
+  await saas.saveSwitches(env, { mode: "off" });
+  assert.equal((await as("ann", "GET", "/api/goclip/state")).status, 403);
+  await saas.saveSwitches(env, { mode: "open" });
+  assert.match((await as("ann", "GET", "/goclip")).text, /window\.GOCLIP=/);
+  assert.equal((await as("ann", "POST", "/api/goclip/branding", { on: false }, { origin: "https://evil.com" })).status, 403);
+});
+
+test("Nothing of the owner's shows, and the owner's routes stay shut", async () => {
+  raw.prepare("INSERT INTO goclip_jobs (id,status,created_at,updated_at) VALUES ('ownerjob','done','2026-12-23','2026-12-23')").run();
+  const state = (await as("ann", "GET", "/api/goclip/state")).body;
+  assert.deepEqual([state.jobs, state.accounts, state.used, state.usage], [[], [], null, null]);
+  for (const [m, p] of [["POST", "/api/goclip/post"], ["GET", "/api/goclip/oauth/youtube"], ["POST", "/api/goclip/accounts/remove"], ["POST", "/api/goclip/jobs/ownerjob/delete"], ["GET", "/api/goclip-saas"], ["GET", "/api/goclip/file?key=temp/goclip/ownerjob/goclip-01.mp4"], ["GET", "/api/goclip/file?key=temp/goclip/source/u-bob-1/a.mp4"]])
+    assert.equal((await as("ann", m, p, m === "POST" ? {} : undefined)).status, 404, p);
+  assert.ok(q("SELECT 1 x FROM goclip_jobs WHERE id='ownerjob'"));
+});
+
+test("A free account: 30 minutes, terms first, uploads only, one video at a time, never on GitHub", async () => {
+  assert.equal((await as("ann", "GET", "/api/goclip/account")).body.left.minutes, 30);
+  await as("ann", "GET", "/api/goclip/account");
+  assert.equal((await as("ann", "GET", "/api/goclip/account")).body.left.minutes, 30, "a page load never pays out twice");
+  assert.equal((await as("ann", "POST", "/api/goclip/jobs", { upload_key: upload("ann") })).status, 428);
+  await as("ann", "POST", "/api/goclip/account/terms", {});
+  assert.match((await as("ann", "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/x" })).body.error, /Links open soon/);
+  assert.equal((await as("ann", "POST", "/api/goclip/jobs", { upload_key: upload("bob") })).status, 400);
+  const before = github.length, made = await newJob("ann");
+  assert.equal(made.status, 200);
+  assert.equal(github.length, before);
+  assert.equal((await newJob("ann")).status, 429);
+  assert.equal(q("SELECT owner_id o FROM goclip_jobs WHERE id=?", made.body.id).o, "ann-1");
+  // the container takes it; the video turns out longer than what is left: stopped, nothing taken
+  const { task } = (await runner("POST", CLAIM, {})).body;
+  assert.equal(task.job_id, made.body.id);
+  assert.match((await machine(task.token, "POST", "/api/engine/goclip/charge", { id: task.job_id, seconds: 45 * 60 })).body.error, /45 minutes long/);
+  await machine(task.token, "POST", "/api/engine/goclip/status", { id: task.job_id, status: "failed", note: "This video is 45 minutes long" });
+  await runner("POST", "/api/runner/done", { ok: false, note: "x" }, task.token);
+  assert.equal((await saas.balance(env, "ann-1")).minutes, 30);
+  assert.match(q("SELECT note n FROM goclip_jobs WHERE id=?", task.job_id).n, /45 minutes/);
+  assert.equal(raw.prepare("SELECT COUNT(*) n FROM goclip_jobs WHERE id=?").get(task.job_id).n, 1);
+});
+
+test("The runner's door: one key takes a job, the job's token opens that job only and dies with it", async () => {
+  assert.equal((await runner("POST", CLAIM, {}, "wrong")).status, 401);
+  const ann = await newJob("ann"), bob = await newJob("bob");
+  const a = (await runner("POST", CLAIM, {})).body.task, b = (await runner("POST", CLAIM, {})).body.task;
+  assert.deepEqual(new Set([a.job_id, b.job_id]), new Set([ann.body.id, bob.body.id]));
+  assert.equal((await runner("POST", CLAIM, {})).body.task, null);
+  files.set(`temp/goclip/${b.job_id}/x.mp4`, "bob");
+  assert.equal((await runner("GET", `/api/runner/file?key=temp/goclip/${b.job_id}/x.mp4&t=${a.token}`)).status, 403);
+  assert.equal((await runner("GET", "/api/runner/file?key=temp/goclip/ownerjob/x.mp4&t=" + a.token)).status, 403);
+  assert.equal((await machine(a.token, "GET", `/api/engine/goclip/job?id=${b.job_id}`)).status, 401);
+  assert.equal((await machine(a.token, "POST", "/api/engine/goclip/status", { id: b.job_id, status: "failed" })).status, 401);
+  for (const p of ["credentials?account=main:youtube", "publish/next", "results", "credit/list"]) assert.equal((await machine(a.token, "GET", "/api/engine/goclip/" + p)).status, 401, p);
+  assert.equal((await machine(a.token, "POST", "/api/engine/goclip/clips", { job_id: a.job_id, clips: [{ n: 1, video_key: "temp/goclip/ownerjob/x.mp4" }] })).status, 401);
+  await cutDone(a.job_id, a.token); await cutDone(b.job_id, b.token);
+  assert.equal((await machine(a.token, "GET", `/api/engine/goclip/job?id=${a.job_id}`)).status, 401, "a finished job's token is dead");
+  assert.equal((await saas.balance(env, "ann-1")).minutes, 20);
+  // each sees their own, and cannot touch the other's
+  const clip = q("SELECT id FROM goclip_clips WHERE job_id=? AND n=1", bob.body.id).id;
+  for (const act of ["pro", "delete", "swap", "fix", "undo", "brand", "check", "link"]) assert.equal((await as("ann", "POST", `/api/goclip/clips/${clip}/${act}`, {})).status, 404, act);
+  assert.equal((await as("ann", "GET", `/api/goclip/file?key=temp/goclip/${bob.body.id}/goclip-01.mp4`)).status, 404);
+  assert.ok((await as("bob", "GET", "/api/goclip/state")).body.clips.every((c) => c.job_id === bob.body.id));
+  assert.equal(q("SELECT COUNT(*) n FROM goclip_clips WHERE pro='queued'").n, 0, "no edit credits, no edits started");
+});
+
+test("A payment gives its credits once, edits take them, a failed edit gives them back, costs stay ours", async () => {
+  PEOPLE.bob.plans = [{ entitlement: "goclip-starter", status: "active", expires_at: Date.now() + 20 * 86400e3 }];
+  PEOPLE.bob.payments = [{ ref: "pay_1", offer: "goclip-starter", at: Date.now() }];
+  let me = (await as("bob", "GET", "/api/goclip/account")).body;
+  assert.equal(me.plan, "starter"); assert.equal(me.left.edits, 5); assert.equal(me.left.minutes, 20 + 150);
+  PEOPLE.bob.payments.push({ ref: "pay_2", offer: "goclip-edits-5", at: Date.now() });
+  await as("bob", "GET", "/api/goclip/account");
+  assert.equal((await as("bob", "GET", "/api/goclip/account")).body.left.edits, 10);
+  const made = await newJob("bob", { auto_edits: 1 });
+  const cut = (await runner("POST", CLAIM, {})).body.task; await cutDone(made.body.id, cut.token);
+  assert.equal((await saas.balance(env, "bob-1")).edits, 9, "one automatic edit, as he asked");
+  await saas.saveSwitches(env, { day_usd: "0" });
+  assert.equal((await runner("POST", CLAIM, {})).body.task, null, "over the day's limit no edit starts");
+  await saas.saveSwitches(env, { day_usd: "20" });
+  const edit = (await runner("POST", CLAIM, {})).body.task;
+  assert.equal(edit.kind, "edit"); assert.equal(edit.n, 2, "the best scored clip");
+  await machine(edit.token, "POST", "/api/engine/goclip/pro", { job_id: edit.job_id, n: 2, status: "failed", note: "it stopped (the API, $0.4)" });
+  await runner("POST", "/api/runner/done", { ok: false, note: "it stopped" }, edit.token);
+  assert.equal((await saas.balance(env, "bob-1")).edits, 10, "given back once, though two steps reported it");
+  const card = (await as("bob", "GET", "/api/goclip/state")).body.clips.find((c) => c.n === 2 && c.job_id === made.body.id);
+  assert.equal(card.pro, "failed"); assert.doesNotMatch(card.pro_note, /\$|API/);
+  assert.equal(Math.round((await saas.customerUsdToday(env)) * 100), 40);
+  // done, changed twice, the third change is refused
+  await as("bob", "POST", `/api/goclip/clips/${card.id}/pro`, {});
+  const again = (await runner("POST", CLAIM, {})).body.task;
+  await machine(again.token, "POST", "/api/engine/goclip/pro", { job_id: again.job_id, n: 2, status: "done", project: true, note: "Claude on the API, $1.1, 17 min" });
+  await runner("POST", "/api/runner/done", { ok: true }, again.token);
+  assert.equal((await as("bob", "GET", "/api/goclip/state")).body.clips.find((c) => c.id === card.id).pro_note, "17 min");
+  for (let i = 0; i < 2; i++) {
+    assert.equal((await as("bob", "POST", `/api/goclip/clips/${card.id}/fix`, { hook: true })).status, 200);
+    const fix = (await runner("POST", CLAIM, {})).body.task; assert.equal(fix.kind, "fix"); assert.match(fix.change, /hook/);
+    await machine(fix.token, "POST", "/api/engine/goclip/pro", { job_id: fix.job_id, n: 2, status: "done", fix: 1, project: true, note: "Claude on the API, $0.3, 6 min" });
+    await runner("POST", "/api/runner/done", { ok: true }, fix.token);
+  }
+  assert.match((await as("bob", "POST", `/api/goclip/clips/${card.id}/fix`, { hook: true })).body.error, /both are used/);
+  assert.equal((await saas.balance(env, "bob-1")).edits, 9);
+});
+
+test("A machine that dies: the job is tried again once, then given up with the credits back", async () => {
+  await as("bob", "POST", `/api/goclip/clips/${q("SELECT c.id FROM goclip_clips c JOIN goclip_jobs j ON j.id=c.job_id WHERE j.owner_id='bob-1' AND c.pro='ready'").id}/pro`, {});
+  const had = (await saas.balance(env, "bob-1")).edits;
+  for (let i = 0; i < 2; i++) {
+    const t = (await runner("POST", CLAIM, {})).body.task; assert.ok(t);
+    raw.exec("UPDATE goclip_tasks SET lease_until='2020' WHERE status='running'");
+    assert.equal(await saas.sweepTasks(env), 1);
+    assert.equal((await machine(t.token, "GET", `/api/engine/goclip/job?id=${t.job_id}`)).status, 401);
+  }
+  assert.equal((await runner("POST", CLAIM, {})).body.task, null);
+  assert.equal((await saas.balance(env, "bob-1")).edits, had + 1);
+});
+
+test("Settings are each customer's own; branding asks for a name first", async () => {
+  assert.match((await as("ann", "POST", "/api/goclip/branding", { on: true })).body.error, /name/);
+  assert.equal((await as("ann", "POST", "/api/goclip/kit", { name: "Ann Clips" })).body.kit.name, "Ann Clips");
+  assert.equal((await as("ann", "POST", "/api/goclip/branding", { on: true })).body.brand, true);
+  const bob = (await as("bob", "GET", "/api/goclip/state")).body;
+  assert.equal(bob.kit.name, ""); assert.equal(bob.brand, false);
+});
+
+test("Credits: the ones that end first go first, two jobs cannot spend the same credit, an ended month still gives back", async () => {
+  await saas.grant(env, "cat", "g-late", { edits: 2, source: "a", expires: "2999" });
+  await saas.grant(env, "cat", "g-soon", { edits: 1, source: "b", expires: "2998" });
+  const s = await saas.spend(env, "cat", "edits", 1, "x");
+  assert.equal(q("SELECT edits_left n FROM goclip_grants WHERE id='g-soon'").n, 0);
+  const got = await Promise.all([1, 2, 3].map(() => saas.spend(env, "cat", "edits", 1, "y")));
+  assert.equal(got.filter(Boolean).length, 2); assert.equal((await saas.balance(env, "cat")).edits, 0);
+  raw.exec("UPDATE goclip_grants SET expires_at='2020' WHERE id='g-soon'");
+  assert.equal(await saas.refund(env, s), true); assert.equal(await saas.refund(env, s), false);
+  assert.equal((await saas.balance(env, "cat")).edits, 1);
+  assert.equal(await saas.spend(env, "cat", "minutes", 1, "z"), "");
+});
+
+test("Delete my data removes the work and files, and keeps what was paid", async () => {
+  const had = (await saas.balance(env, "bob-1")).edits, job = q("SELECT id FROM goclip_jobs WHERE owner_id='bob-1'").id;
+  files.set(`temp/goclip/${job}/goclip-01.mp4`, "x");
+  await as("bob", "POST", "/api/goclip/account/delete", {});
+  assert.equal(q("SELECT COUNT(*) n FROM goclip_jobs WHERE owner_id='bob-1'").n, 0);
+  assert.equal(files.has(`temp/goclip/${job}/goclip-01.mp4`), false);
+  assert.equal((await saas.balance(env, "bob-1")).edits, had);
+  assert.ok(q("SELECT 1 x FROM goclip_jobs WHERE owner_id='ann-1'"));
+});
+
+test("Your cockpit: what is missing, switches, credits as a gift, block", async () => {
+  const call = async (m, p, b) => { const url = new URL("https://studio.golidee.com" + p); const r = await saas.handleCockpit(new Request(url, { method: m, body: b && JSON.stringify(b) }), env, url); return r.json(); };
+  const c = await call("GET", "/api/goclip-saas");
+  assert.equal(c.need.length, 5); assert.ok(c.users.some((u) => u.email === "bob@x.com")); assert.equal(c.plans.starter.price, 15);
+  assert.equal((await call("POST", "/api/goclip-saas/switches", { mode: "everyone", links: "on" })).switches.links, "on");
+  const had = (await saas.balance(env, "ann-1")).edits;
+  await call("POST", "/api/goclip-saas/users/ann-1/credit", { edits: 2 });
+  assert.equal((await saas.balance(env, "ann-1")).edits, had + 2);
+  await call("POST", "/api/goclip-saas/users/ann-1/block", { on: true });
+  assert.equal((await as("ann", "GET", "/api/goclip/state")).status, 403);
+});

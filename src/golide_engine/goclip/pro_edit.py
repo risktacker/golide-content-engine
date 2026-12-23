@@ -104,6 +104,8 @@ def brand_tag(out: Path, kit: dict | None = None, logo: Path | None = None) -> P
     twice and gone, never a logo sitting on the picture for the whole clip."""
     from PIL import Image, ImageDraw, ImageFont
     kit = {**KIT, **(kit or {})}
+    if not kit["name"].strip():
+        raise ValueError("no name in the brand kit yet")       # a customer who set none: the edit goes out without a tag
     gold = tuple(int(kit["color"][i:i + 2], 16) for i in (1, 3, 5))
     own = logo is None and kit["name"].strip().upper() == "GOLIDE"
     mark = Image.open(logo if logo else ROOT / "assets/brand/golide-symbol.png").convert("RGBA") if logo or own else None
@@ -130,6 +132,9 @@ def brand_tag(out: Path, kit: dict | None = None, logo: Path | None = None) -> P
     d.text((left + side + light.getlength(a), h // 2), b, font=bold, fill=(*gold, 255), anchor="lm")
     tag.save(out)
     return out
+
+
+FREE_TAG = {"name": "GoClip", "lead": "Made with", "color": "#E8BC54"}      # on the free plan's clips
 
 
 def brand(video: Path, out: Path, kit: dict | None = None, logo: Path | None = None) -> Path:
@@ -176,9 +181,9 @@ def is_fix() -> bool:
     return os.getenv("MODE") == "fix"
 
 
-def brand_kit(folder: Path) -> tuple[dict, Path | None]:
-    """The owner's brand kit from Studio, with its logo when he uploaded one."""
-    code, body = _bridge()._request("GET", "/api/engine/goclip/kit")
+def brand_kit(folder: Path, job: str = "") -> tuple[dict, Path | None]:
+    """The brand kit of whoever owns this job, with its logo when one was uploaded."""
+    code, body = _bridge()._request("GET", f"/api/engine/goclip/kit?id={job}")
     if code >= 400:
         raise RuntimeError(f"Studio did not give the brand kit ({code})")
     data = json.loads(body)
@@ -225,7 +230,7 @@ def main() -> None:
             got = subprocess.run(["curl", "-sSfL", "-o", str(folder / "project.tgz"), store._presign("GET", base + "-project.tgz", 900)])
             if got.returncode:
                 raise SystemExit(f"the project of clip {n}'s edit is not in storage any more: edit the clip again")
-        kit, _ = brand_kit(folder)          # the caption colour and look of the brand kit go to the editor
+        kit, _ = brand_kit(folder, job)          # the caption colour and look of the brand kit go to the editor
         sheet = json.loads((folder / "clip.json").read_text(encoding="utf-8"))
         sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
         (folder / "clip.json").write_text(json.dumps(sheet, ensure_ascii=False), encoding="utf-8")
@@ -243,8 +248,9 @@ def main() -> None:
         folder.mkdir(parents=True, exist_ok=True)
         store = _store()
         subprocess.run(["curl", "-sSfL", "-o", str(folder / "final.mp4"), store._presign("GET", base + "-pro.mp4", 900)], check=True)
-        out = brand(folder / "final.mp4", folder / "brand.mp4", *brand_kit(folder))
-        for at in (4.8, 5.8, probe(out)["duration"] - 1.0):      # three real frames in the log, to look at
+        out = brand(folder / "final.mp4", folder / "brand.mp4", *brand_kit(folder, job))
+        import os
+        for at in () if os.getenv("GOCLIP_TASK_TOKEN") else (4.8, 5.8, probe(out)["duration"] - 1.0):   # three real frames in the log
             still = folder / "still.jpg"
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", str(out), "-frames:v", "1",
                             "-vf", "scale=720:-2", "-q:v", "4", str(still)], check=True)
@@ -259,7 +265,9 @@ def main() -> None:
         info = probe(edit)
         found = problems(info, probe(folder / "clip.mp4"), read_frames(edit, info["duration"], sheet))
         print(json.dumps({"goclip_edit": f"{job}/{n}", **info, "problems": found}), flush=True)
-        data = base64.b64encode(sheet.read_bytes()).decode()   # the sheet in the log, like the hook stills
+        import os
+        # a customer's pictures never go into our logs
+        data = "" if os.getenv("GOCLIP_TASK_TOKEN") else base64.b64encode(sheet.read_bytes()).decode()   # the sheet in the log, like the hook stills
         for i in range(0, len(data), 4000):
             print("EDITSHEET:" + data[i:i + 4000], flush=True)
         if found:
@@ -272,7 +280,7 @@ def main() -> None:
         if project.exists():
             files.append((project, base + "-project.tgz", "application/gzip"))
         try:                                 # the tag never costs a finished edit: without it the edit is still delivered
-            files.append((brand(edit, folder / "brand.mp4", *brand_kit(folder)), base + "-pro-brand.mp4", "video/mp4"))
+            files.append((brand(edit, folder / "brand.mp4", *brand_kit(folder, job)), base + "-pro-brand.mp4", "video/mp4"))
             branded = True
         except Exception as error:
             print(f"::warning::the branded copy could not be made: {error}", flush=True)

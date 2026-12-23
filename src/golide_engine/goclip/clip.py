@@ -868,7 +868,7 @@ def run(job_id: str, work: Path) -> None:
             raise RuntimeError("Daily storage limit reached. You're done clipping for today.")
         # a job's long video and words are kept (temp/goclip/cache/, the 72-hour sweep) so Run again never asks
         # YouTube for the same video twice: repeated downloads are what gets a link refused
-        cache = f"temp/goclip/cache/{job_id}"
+        cache = f"temp/goclip/{job_id}/cache" if os.getenv("GOCLIP_TASK_TOKEN") else f"temp/goclip/cache/{job_id}"
         work.mkdir(parents=True, exist_ok=True)
         cached_src, cached_meta = work / "source.mp4", work / "cache.json"
         def _get(key: str, path: Path) -> bool:
@@ -887,12 +887,16 @@ def run(job_id: str, work: Path) -> None:
             source, origin = fetch_source(job, work, lambda key: store._presign("GET", key, 6 * 3600))
             words = []
             # saved the moment it lands, before anything else can fail
-            _put(source, f"{cache}/source.mp4", "video/mp4")
+            if not os.getenv("GOCLIP_TASK_TOKEN"):      # in the container the upload itself is still in storage
+                _put(source, f"{cache}/source.mp4", "video/mp4")
             cached_meta.write_text(json.dumps({"origin": origin, "words": []}), encoding="utf-8")
             _put(cached_meta, f"{cache}/cache.json", "application/json")
         info = probe(source)
         if info["duration"] > 4 * 3600:
             raise RuntimeError("the video is longer than 4 hours")
+        paid = call("POST", "/api/engine/goclip/charge", {"id": job_id, "seconds": info["duration"]})
+        if not paid.get("ok"):
+            raise RuntimeError(paid.get("error") or "not enough minutes left")
         if not words:
             say("transcribing", f"{int(info['duration'] // 60)} min of video")
             words = transcribe(source, work)
@@ -934,6 +938,10 @@ def run(job_id: str, work: Path) -> None:
             video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"),
                                        meta.get("hook_text", "") if hook_text_on() else "")
             clean = clean_path(video)
+            if job.get("tag"):                  # the free plan's small "Made with GoClip"
+                from .pro_edit import FREE_TAG, brand
+                tagged = brand(video, video.with_name(video.stem + "-tag.mp4"), FREE_TAG)
+                tagged.replace(video)
             sheet = clips_dir / f"goclip-{i:02d}-edit.json"
             sheet.write_text(json.dumps(edit_sheet(words, m, meta, job, origin), ensure_ascii=False), encoding="utf-8")
             size = video.stat().st_size + thumb.stat().st_size + clean.stat().st_size

@@ -1,0 +1,51 @@
+name: GoClip runner
+
+# 2026-12-23 (owner): the container that does GoClip customers' jobs. GitHub only builds and tests our software here and puts it
+# live on Cloudflare; customers' jobs never run on GitHub.
+#   test    builds the image and does one whole job in it with a stand-in Studio and no AI (free)
+#   deploy  puts it on Cloudflare. Needs Workers Paid, and the secrets below in this repository
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: "test | deploy", default: "test" }
+  push:
+    branches: [main]
+    paths: ["runner/**", "tools/goclip_*", "src/golide_engine/goclip/runner.py", "src/golide_engine/goclip/task_store.py", ".github/workflows/goclip-runner.yml"]
+
+permissions: { contents: read }
+concurrency: { group: goclip-runner, cancel-in-progress: true }
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - name: Room for the image
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - name: Build
+        run: docker build -f runner/Dockerfile -t goclip-runner . && docker image inspect goclip-runner --format '{{.Size}}' | awk '{printf "image %.1f GB\n", $1/1e9}'
+      - name: One whole job inside it
+        run: docker run --rm --network host -v "$PWD/tests:/app/tests:ro" --cpus 4 --memory 12g goclip-runner python tests/goclip_runner_e2e.py
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: The Cloudflare side is valid
+        run: cd runner/cloudflare && npm install --no-audit --no-fund --loglevel=error && node -e "import('./index.js').catch(()=>{})" && npx wrangler deploy --dry-run --outdir /tmp/out
+      - name: Put it live
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GOCLIP_RUNNER_KEY: ${{ secrets.GOCLIP_RUNNER_KEY }}
+          GOCLIP_ANTHROPIC_API_KEY: ${{ secrets.GOCLIP_ANTHROPIC_API_KEY }}
+          APIFY_TOKEN: ${{ secrets.GOCLIP_APIFY_TOKEN }}
+        run: |
+          # the key Studio and the machines share: made here when none is saved, a new one at every deploy
+          [ -n "$GOCLIP_RUNNER_KEY" ] || GOCLIP_RUNNER_KEY=$(openssl rand -hex 32)
+          echo "::add-mask::$GOCLIP_RUNNER_KEY"
+          cd runner/cloudflare && npx wrangler deploy
+          printf '%s' "$GOCLIP_RUNNER_KEY" | npx wrangler secret put GOCLIP_RUNNER_KEY
+          if [ -n "$GOCLIP_ANTHROPIC_API_KEY" ]; then printf '%s' "$GOCLIP_ANTHROPIC_API_KEY" | npx wrangler secret put ANTHROPIC_API_KEY; else echo "::warning::No GOCLIP_ANTHROPIC_API_KEY: customers get plain clips, pro edits wait"; fi
+          if [ -n "$APIFY_TOKEN" ]; then printf '%s' "$APIFY_TOKEN" | npx wrangler secret put APIFY_TOKEN; fi
+          printf '%s' "$GOCLIP_RUNNER_KEY" | npx wrangler secret put GOCLIP_RUNNER_KEY --config ../../wrangler.jsonc

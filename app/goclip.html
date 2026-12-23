@@ -146,18 +146,35 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .camp{display:flex;gap:8px;margin-top:8px}
 .camp input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:14px;color:var(--text)}
 [data-briefnote]:empty{display:none}
+/* the same page serves the owner in Studio and GoClip's customers on golidee.com/goclip/app */
+body.saas .own{display:none!important}
+body:not(.saas) .cust{display:none!important}
+.acct{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.acct div b{display:block;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.2}
+.acct div span{font-size:12px;color:var(--muted)}
+.acct .low b{color:var(--danger)}
 </style>
 </head>
 <body>
+<script>if(window.GOCLIP)document.body.classList.add("saas");</script>
 <div class="wrap">
   <header>
     <a href="https://golidee.com" aria-label="golidee.com home" style="display:flex"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="48.85" cy="17.86" r="1.6" fill="currentColor"/><circle cx="53.6" cy="27.8" r="1.82" fill="currentColor"/><circle cx="52.92" cy="38.8" r="2.04" fill="currentColor"/><circle cx="47" cy="48.09" r="2.26" fill="currentColor"/><circle cx="37.32" cy="53.35" r="2.48" fill="currentColor"/><circle cx="26.31" cy="53.25" r="2.7" fill="currentColor"/><circle cx="16.72" cy="47.83" r="2.92" fill="currentColor"/><circle cx="10.96" cy="38.43" r="3.14" fill="currentColor"/><circle cx="10.48" cy="27.43" r="3.36" fill="currentColor"/><circle cx="15.4" cy="17.57" r="3.58" fill="currentColor"/><circle cx="24.48" cy="11.33" r="3.8" fill="currentColor"/><circle cx="36" cy="32" r="2.2" fill="currentColor" opacity=".55"/><circle cx="44" cy="32" r="3.6" style="fill:var(--gold)"/></svg></a>
     <div class="word">Go<span>Clip</span></div>
     <div class="grow"></div>
     <button class="ghost" id="theme" type="button">Theme</button>
-    <a class="ghost" href="/">Studio</a>
+    <a class="ghost own" href="/goclip-saas">SaaS</a>
+    <a class="ghost own" href="/">Studio</a>
+    <a class="ghost cust" href="/goclip">Plans</a>
+    <a class="ghost cust" href="/account">Account</a>
     <a class="ghost" href="https://golidee.com">golidee.com</a>
   </header>
+
+  <section class="panel cust">
+    <div class="acct" id="acct"></div>
+    <details class="plus" style="margin-top:12px"><summary>What your credits were used for</summary><div id="spends"></div>
+      <div class="rowx"><div class="grow" style="flex:1"></div><button class="ghost" id="wipe" type="button">Delete all my videos and data</button></div></details>
+  </section>
 
   <section class="panel">
     <h2>New clips</h2>
@@ -184,8 +201,11 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
     <div class="row">
       <span class="note">Clips are 30-60 s. How many you get follows the video's length, like Opus Clip.</span>
       <div class="grow"></div>
+      <label class="cust">Edit the best ones for me<select id="autoedits" class="field" style="padding:8px"><option value="3">Best 3</option><option value="2">Best 2</option><option value="1">Best 1</option><option value="0">None, I will choose</option></select></label>
       <button class="primary" id="go" type="button">Find clips</button>
     </div>
+    <label class="note cust" id="termsrow" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="terms" style="width:auto;margin-top:3px">
+      <span>I have the right to use the videos I clip here, and I accept <a href="/goclip/terms" target="_blank">GoClip's terms</a>.</span></label>
     <label class="note" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="brand" style="width:auto">
       <span>Branding: your small tag on new edits. Campaign clips stay without it.</span></label>
     <details class="plus" style="margin-top:8px" id="kitbox"><summary>Brand kit <span style="color:var(--faint)">(tag, logo, colours, captions)</span></summary>
@@ -204,7 +224,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
     <div class="warn" id="setup"></div>
   </section>
 
-  <section class="panel">
+  <section class="panel own">
     <h2>Accounts <span style="color:var(--faint);font-size:13px;font-weight:400">optional, for posting from here</span></h2>
     <div id="accounts"></div>
     <div class="acc-sub">Link another account</div>
@@ -227,7 +247,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
     <div id="learned"></div>
     <div id="results"></div>
   </section>
-  <section class="panel">
+  <section class="panel own">
     <h2>What your edits used <span style="color:var(--faint);font-size:13px;font-weight:400">last 30 days</span></h2>
     <div id="used"></div>
   </section>
@@ -242,6 +262,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 <div class="toast" id="toast"></div>
 
 <script>
+const BASE=(window.GOCLIP||{}).base||"", SAAS=Boolean(window.GOCLIP);
 const $=(s)=>document.querySelector(s);
 const esc=(v)=>String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LOADER=`<svg class="gl-load" viewBox="0 0 64 64" aria-hidden="true"><circle cx="48.85" cy="17.86" r="2.2" style="animation-delay:0.52s"/><circle cx="53.6" cy="27.8" r="2.42" style="animation-delay:0.68s"/><circle cx="52.92" cy="38.8" r="2.64" style="animation-delay:0.8s"/><circle cx="47.0" cy="48.09" r="2.86" style="animation-delay:0.83s"/><circle cx="37.32" cy="53.35" r="3.08" style="animation-delay:0.79s"/><circle cx="26.31" cy="53.25" r="3.3000000000000003" style="animation-delay:0.66s"/><circle cx="16.72" cy="47.83" r="3.52" style="animation-delay:0.49s"/><circle cx="10.96" cy="38.43" r="3.74" style="animation-delay:0.33s"/><circle cx="10.48" cy="27.43" r="3.96" style="animation-delay:0.2s"/><circle cx="15.4" cy="17.57" r="4.18" style="animation-delay:0.14s"/><circle cx="24.48" cy="11.33" r="4.3999999999999995" style="animation-delay:0.18s"/><circle cx="36" cy="32" r="2.6" style="animation-delay:0.53s"/><circle class="gl-gold" cx="44" cy="32" r="4" style="animation-delay:0.62s"/></svg>`;
@@ -264,13 +285,13 @@ function copyText(val){
 }
 function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4200);}
 async function api(path,opt={}){
-  const res=await fetch(path,{credentials:"same-origin",...opt,headers:{"content-type":"application/json",...(opt.headers||{})}});
+  const res=await fetch(BASE+path,{credentials:"same-origin",...opt,headers:{"content-type":"application/json",...(opt.headers||{})}});
   const body=await res.json().catch(()=>({}));
   if(!res.ok) throw new Error(body.error||("HTTP "+res.status));
   return body;
 }
 // a clip edited after it was cut (its hook burned on) gets a new address, so the phone never shows its cached old copy
-const file=(k,dl,c)=>"/api/goclip/file?key="+encodeURIComponent(k)+(dl?"&download=1":"")+(c&&version(c)?"&v="+version(c):"");
+const file=(k,dl,c)=>BASE+"/api/goclip/file?key="+encodeURIComponent(k)+(dl?"&download=1":"")+(c&&version(c)?"&v="+version(c):"");
 function version(c){let h="";try{h=(JSON.parse(c.meta||"{}").hook_burned)?"h1":"";}catch(e){}return h+(c.pro_at?"p"+Date.parse(c.pro_at):"");}
 const mmss=(s)=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 
@@ -391,18 +412,18 @@ function readKitForm(){const k={};document.querySelectorAll("[data-k]").forEach(
 function renderKit(){const k=data.kit;if(!k)return;
   if(!kitTouched)document.querySelectorAll("[data-k]").forEach((i)=>{const v=k[i.dataset.k];i.value=i.type==="color"?(v||"#FFE600"):(v||"");if(i.dataset.k==="caption_color")i.dataset.set=v?"1":"";});
   const f=readKitForm(), p=$("#tagp");p.style.borderColor=f.color;
-  p.innerHTML=(k.logo?`<img src="/api/goclip/kit/logo?v=${Date.now()}" alt="">`:"")+`<span>${esc(f.lead)} <b style="color:${esc(f.color)}">${esc(f.name)}</b></span>`;
+  p.innerHTML=(k.logo?`<img src="${BASE}/api/goclip/kit/logo?v=${Date.now()}" alt="">`:"")+`<span>${esc(f.lead)} <b style="color:${esc(f.color)}">${esc(f.name)}</b></span>`;
   $("#kitnologo").hidden=!k.logo;}
 $("#kitbox").addEventListener("input",(e)=>{if(!e.target.dataset.k)return;kitTouched=true;if(e.target.dataset.k==="caption_color")e.target.dataset.set="1";renderKit();});
-async function putLogo(body){const res=await fetch("/api/goclip/kit/logo",{method:"PUT",body,credentials:"same-origin"});const got=await res.json().catch(()=>({}));if(!res.ok)throw new Error(got.error||"The logo was not saved");data.kit=got.kit;renderKit();}
+async function putLogo(body){const res=await fetch(BASE+"/api/goclip/kit/logo",{method:"PUT",body,credentials:"same-origin"});const got=await res.json().catch(()=>({}));if(!res.ok)throw new Error(got.error||"The logo was not saved");data.kit=got.kit;renderKit();}
 $("#kitlogo").onchange=async(e)=>{const f=e.target.files[0];if(!f)return;try{await putLogo(f);toast("Logo saved");}catch(err){toast(err.message);}e.target.value="";};
 $("#kitnologo").onclick=async()=>{try{await putLogo(new Blob([]));toast("Logo removed");}catch(err){toast(err.message);}};
 $("#kitsave").onclick=async()=>{try{const r=await api("/api/goclip/kit",{method:"POST",body:JSON.stringify(readKitForm())});kitTouched=false;data.kit=r.kit;renderKit();toast("Brand kit saved");}catch(err){toast(err.message);}};
 function proLine(c){
   if(!c.pro)return "";
   const plain=c.pro==="done"&&c.video_key===c.cut_key;
-  const say={ready:"",queued:"Pro edit: waiting to start",editing:"Pro edit: Claude is editing this clip",
-    done:plain?"Showing the plain cut":"Edited like a pro",failed:"Pro edit failed: "+(c.pro_note||"see GitHub")}[c.pro]||"";
+  const say={ready:"",queued:"Pro edit: waiting to start",editing:SAAS?"Pro edit: being edited now":"Pro edit: Claude is editing this clip",
+    done:plain?"Showing the plain cut":"Edited like a pro",failed:"Pro edit failed: "+(c.pro_note||"try again")}[c.pro]||"";
   return `<div class="why">${say?esc(say)+(c.pro==="done"&&c.pro_note?" · "+esc(c.pro_note):"")+" ":""}
     ${c.pro==="ready"||c.pro==="failed"?`<button class="ghost" data-pro="${esc(c.id)}">${c.pro==="failed"?"Try the edit again":"Edit like a pro"}</button>`:""}
     ${c.pro==="done"?`<button class="ghost" data-swap="${esc(c.id)}">${plain?"Use the edit":"Use the plain cut"}</button>`:""}
@@ -414,7 +435,7 @@ function card(c){
   return `<div class="clip ${picked.has(c.id)?"sel":""} " data-clip="${esc(c.id)}">
     <div class="vid"><img src="${file(c.thumb_key,0,c)}" alt="" loading="lazy" data-play="${esc(c.id)}">
       <span class="score ${c.score>=85?"hi":""}">${c.score}</span>
-      <input class="pick" type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select clip">
+      <input class="pick own" type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select clip">
       ${c.pro==="done"&&c.video_key!==c.cut_key?'<span class="edited">Edited</span>':""}
       <span class="len">${mmss(c.duration)}</span></div>
     <div class="body">
@@ -425,7 +446,7 @@ function card(c){
       ${proLine(c)}
       ${fixBox(c)}
       ${linkBox(c)}
-      <div class="acts"><a class="ghost" href="${file(c.video_key,1,c)}">Download</a>
+      <div class="acts"><a class="ghost" href="${file(c.video_key,1,c)}" download>Download</a>
         <button class="ghost" data-drop="${esc(c.id)}">Delete</button>
 </div>
       ${posts.length?`<div class="posts">${posts.map(postRow).join("")}</div>`:""}
@@ -442,10 +463,20 @@ function renderUsage(){const u=data.usage;if(!u)return;const gb=(b)=>(b/10737418
   $("#usage").style.color=u.full?"var(--danger)":"";$("#go").disabled=Boolean(u.full);}
 $("#brand").onchange=async(e)=>{const on=e.target.checked;try{await api("/api/goclip/branding",{method:"POST",body:JSON.stringify({on})});data.brand=on;toast(on?"New edits carry the tag":"New edits come without the tag");}catch(err){e.target.checked=!on;toast(err.message);}};
 function render(){$("#brand").checked=Boolean(data.brand);renderAccounts();renderJobs();renderResults();renderUsed();renderKit();renderDock();renderUsage();renderPostbar();
+  if(SAAS)return;
   const w=[];if(!data.ai)w.push("Workers AI is not bound yet.");if(!data.dispatch)w.push("GITHUB_DISPATCH_TOKEN is missing.");$("#setup").textContent=w.join(" ");}
 
+let acct=null;
+function renderAccount(){if(!acct)return;const l=acct.left;
+  $("#acct").innerHTML=`<div><b>${esc(acct.plan_name)}</b><span>plan</span></div><div class="${l.minutes<10?"low":""}"><b>${num(l.minutes)}</b><span>minutes of video left</span></div><div class="${l.edits<1?"low":""}"><b>${num(l.edits)}</b><span>pro edits left</span></div><div class="grow"></div><a class="ghost" href="/goclip#plans">Get more</a>`;
+  $("#spends").innerHTML=acct.spends.length?`<table class="res">${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount} ${x.kind==="edits"?"edit":"min"}</td><td class="num">${x.refunded?"given back":esc(x.created_at.slice(0,10))}</td></tr>`).join("")}</table>`:'<div class="note">Nothing yet. A job that fails gives its credits back by itself.</div>';
+  $("#termsrow").style.display=acct.terms?"none":"flex";
+  const tab=document.querySelector('[data-tab="link"]');if(!acct.links_on&&!tab.hidden){tab.hidden=true;document.querySelector('[data-tab="file"]').click();}
+  if(!acct.edits_on)$("#autoedits").disabled=true;}
+$("#wipe").onclick=async()=>{if(!confirm("Delete every video, clip and setting you have in GoClip? Paid credits stay on your account."))return;
+  try{await api("/api/goclip/account/delete",{method:"POST",body:"{}"});toast("Deleted");load();}catch(e){toast(e.message);}};
 async function load(){
-  try{data=await api("/api/goclip/state");render();}catch(e){toast(e.message);}
+  try{data=await api("/api/goclip/state");if(SAAS){acct=await api("/api/goclip/account");renderAccount();}render();}catch(e){toast(e.message);}
   const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting")||data.clips.some((c)=>c.pro==="queued"||c.pro==="editing"||c.branded==="making"||c.fix==="queued"||c.fix==="editing");
   clearTimeout(timer);timer=setTimeout(load,busy?8000:30000);
 }
@@ -468,7 +499,7 @@ async function upload(f){
     let b=null,last="upload failed";
     for(let tries=0;tries<4&&!b;tries++){
       if(tries)await new Promise((r)=>setTimeout(r,3000*tries));
-      try{const res=await fetch(`/api/goclip/upload/part?key=${encodeURIComponent(start.key)}&upload_id=${encodeURIComponent(start.upload_id)}&part=${i+1}`,{method:"PUT",body:blob,credentials:"same-origin"});
+      try{const res=await fetch(`${BASE}/api/goclip/upload/part?key=${encodeURIComponent(start.key)}&upload_id=${encodeURIComponent(start.upload_id)}&part=${i+1}`,{method:"PUT",body:blob,credentials:"same-origin"});
         const got=await res.json().catch(()=>({}));if(res.ok)b=got;else last=got.error||"upload failed";}
       catch(e){last="connection dropped";}
     }
@@ -483,7 +514,10 @@ $("#go").onclick=async()=>{
   const btn=$("#go");btn.disabled=true;
   try{
     const body={rules:readRules($("#newrules"))};
-
+    if(SAAS){
+      if(acct&&!acct.terms){if(!$("#terms").checked)throw new Error("Tick the box about your rights to the video first");await api("/api/goclip/account/terms",{method:"POST",body:"{}"});}
+      body.auto_edits=Math.min(Number($("#autoedits").value),acct?acct.left.edits:3);
+    }
     if(mode==="link"){body.source_url=$("#link").value.trim();if(!body.source_url) throw new Error("Paste a link first");}
     else{const f=$("#file").files[0];if(!f) throw new Error("Pick a video first");btn.textContent="Uploading";body.upload_key=await upload(f);body.title=f.name;}
     await api("/api/goclip/jobs",{method:"POST",body:JSON.stringify(body)});
@@ -548,7 +582,7 @@ $("#post").onclick=async()=>{
 $("#theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("golide-theme",n);}catch(e){}};
 
 const q=new URLSearchParams(location.search);
-if(q.get("oauth")){const p=NAMES[q.get("provider")]||q.get("provider");toast(q.get("oauth")==="connected"?p+" linked":p+": "+q.get("oauth"));history.replaceState(null,"","/goclip");}
+if(q.get("oauth")){const p=NAMES[q.get("provider")]||q.get("provider");toast(q.get("oauth")==="connected"?p+" linked":p+": "+q.get("oauth"));history.replaceState(null,"",location.pathname);}
 load();
 </script>
 </body>

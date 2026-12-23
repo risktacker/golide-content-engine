@@ -7,7 +7,8 @@ import { labelMissing } from "./triage.js";
 import { buildExternalSpec, cleanLooks } from "./external.js";
 import { handleContact } from "./contact.js";
 import { sweepMedia } from "./storage.js";
-import { handleGoclipApi, handleGoclipMachine, refreshGoclipResults } from "./goclip.js";
+import { ensureGoclipSchema, handleGoclipApi, handleGoclipMachine, refreshGoclipResults, removeJob } from "./goclip.js";
+import { handleCockpit, handleRunner, handleSaas, sweepTasks, taskFromToken, taskMay } from "./goclip-saas.js";
 import { collectHealth, renderHealth, sendHealthEmail } from "./health.js";
 import { closeThread, deleteThread, emailScript, markRead, receiveMail, sendAndRecord, unreadCount } from "./mail.js";
 import {
@@ -1240,6 +1241,7 @@ async function receiveUpload(env,request,refValue){
 export async function handleApi(request,env,url){
   await ensureSchema(env.DB);
   if(url.pathname.startsWith("/api/goclip/")) return handleGoclipApi(request,env,url);
+  if(url.pathname.startsWith("/api/goclip-saas")){await ensureGoclipSchema(env.DB);return handleCockpit(request,env,url);}
   if(url.pathname==="/api/health"&&request.method==="GET") return json({status:"ok"});
   if(url.pathname==="/api/overview"&&request.method==="GET") return json(await overview(env));
   if(url.pathname==="/api/policy"&&request.method==="GET") return json(POLICY);
@@ -1585,6 +1587,7 @@ export default {
       ctx.waitUntil(dispatchWorkflow(env,"loop-posting.yml").catch((e)=>console.log(JSON.stringify({loop_dispatch:"error",error:String(e?.message||e)}))));
       ctx.waitUntil(restartStuckProduction(env,dispatchWorkflow).then((r)=>console.log(JSON.stringify({watchdog:r}))).catch((e)=>console.log(JSON.stringify({watchdog:"error",error:String(e?.message||e)}))));
       const at=new Date(controller.scheduledTime||Date.now());
+      ctx.waitUntil(sweepTasks(env).catch((e)=>console.log(JSON.stringify({goclip_tasks:"error",error:String(e?.message||e)}))));
       // 2026-12-23 (owner): GoClip learns from its posted clips; their views are read once a day, 07:15 Lusaka
       if(at.getUTCHours()===5&&at.getUTCMinutes()===15) ctx.waitUntil(refreshGoclipResults(env).catch((e)=>console.log(JSON.stringify({goclip_results:"error",error:String(e?.message||e)}))));
       if(at.getUTCMinutes()===0&&[11,12,18].includes(at.getUTCHours())) cron="0 11,12,18 * * *";
@@ -1644,7 +1647,22 @@ export default {
       await ensureSchema(env.DB);
       return handleSocialOauthCallback(env,socialCallback[1],url);
     }
+    // 2026-12-23 (owner): GoClip as a service. /saas/* is the customers' door (golidee.com/goclip/app sends people here,
+    // each one signed in with their golidee.com account); /api/runner/* is the container that does their jobs.
+    if(url.pathname.startsWith("/saas/")){
+      await ensureSchema(env.DB);
+      return handleSaas(request,env,url,{api:handleGoclipApi,remove:removeJob,ensure:ensureGoclipSchema});
+    }
+    if(url.pathname.startsWith("/api/runner/")){
+      await ensureGoclipSchema(env.DB);
+      return handleRunner(request,env,url);
+    }
     if(url.pathname.startsWith("/api/engine/")){
+      if(/^Bearer gct_/i.test(request.headers.get("authorization")||"")){
+        const task=await taskFromToken(request,env,url);
+        if(!task||!(await taskMay(request,task,url))) return err("not this task's call",401);
+        return handleGoclipMachine(request,env,url,task);
+      }
       if(!(await machineAuthorized(request))) return err("engine authentication required",401);
       return handleMachineApi(request,env,url);
     }

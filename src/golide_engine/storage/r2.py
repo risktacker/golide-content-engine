@@ -185,6 +185,9 @@ class R2TemporaryMediaStore:
 
 
 def r2_store_from_environment() -> R2TemporaryMediaStore | None:
+    if os.getenv("GOCLIP_TASK_TOKEN", "").strip():      # a GoClip customer's job in our container: only that job's files
+        from ..goclip.task_store import TaskStore
+        return TaskStore()  # type: ignore[return-value]
     values = {
         "account_id": os.getenv("R2_ACCOUNT_ID", "").strip(),
         "access_key_id": os.getenv("R2_ACCESS_KEY_ID", "").strip(),

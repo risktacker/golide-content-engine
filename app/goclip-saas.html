@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoClip SaaS · GOLIDE Studio</title><link rel="icon" href="/favicon.png">
+<script>try{var t=localStorage.getItem("golide-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<style>
+@font-face{font-family:"Geist";src:url("/fonts/Geist-Variable.woff2") format("woff2");font-weight:100 900}
+:root,[data-theme="dark"]{color-scheme:dark;--bg:#0b0c10;--surface:#121419;--raised:#181b21;--line:rgba(255,255,255,.1);--text:#ecedef;--muted:#9a9ea8;--gold:#e9c46a;--ink:#1a1407;--ok:#7ad9a3;--bad:#ef8a85}
+[data-theme="light"]{color-scheme:light;--bg:#f3f4f6;--surface:#fff;--raised:#f7f8fa;--line:rgba(16,18,24,.14);--text:#15171c;--muted:#5b606b;--gold:#9a6f12;--ink:#fff;--ok:#1f8a54;--bad:#b4413b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 Geist,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 80px}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px 0 16px}h1{font-size:19px;font-weight:500;margin:0;flex:1}h1 span{color:var(--gold)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}h2{font-size:15px;font-weight:500;margin:0 0 12px}
+a.g,button{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:8px;padding:7px 11px;cursor:pointer;text-decoration:none}button.p{background:var(--gold);color:var(--ink);border:0;font-weight:500}
+.need{display:grid;gap:10px}.need div{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start}.need b{font-weight:500}.need small{display:block;color:var(--muted);font-size:13px}
+.st{font-size:12px;border-radius:99px;border:1px solid;text-align:center;padding:1px 0}.ok{color:var(--ok)}.no{color:var(--bad)}
+form{display:grid;gap:12px}@media(min-width:720px){form{grid-template-columns:1fr 1fr}}label{display:grid;gap:4px;font-size:13px;color:var(--muted)}.wide{grid-column:1/-1}
+select,input,textarea{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:9px}
+.x{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;font-weight:400;color:var(--muted);padding:4px 10px 4px 0}td{border-top:1px solid var(--line);padding:8px 10px 8px 0;font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:9px 14px;display:none}
+</style></head><body><div class="wrap">
+<header><h1>Go<span>Clip</span> SaaS</h1><a class="g" href="https://golidee.com/goclip/app">See it as a customer</a><a class="g" href="https://golidee.com/goclip">Sales page</a><a class="g" href="/goclip">My GoClip</a></header>
+<section><h2>What is ready</h2><div class="need" id="need"></div></section>
+<section><h2>Switches</h2><form id="sw">
+  <label>Who can use it<select name="mode"><option value="off">Nobody</option><option value="invite">Only people I invite</option><option value="open">Everyone with an account</option></select></label>
+  <label>Pro edits for customers<select name="edits"><option value="on">On</option><option value="off">Paused</option></select></label>
+  <label>YouTube links for customers<select name="links"><option value="off">Off, uploads only</option><option value="on">On</option></select></label>
+  <label>"Your clips are ready" emails<select name="mail"><option value="off">Off</option><option value="on">On</option></select></label>
+  <label>Most the customers' edits may cost me in a day (US dollars)<input name="day_usd" inputmode="decimal"></label>
+  <label class="wide">Invited emails, one per line<textarea name="invites" rows="4"></textarea></label>
+  <div class="wide"><button class="p">Save switches</button></div></form></section>
+<section><h2>What a customer earns and costs</h2><div class="x" id="plans"></div><p class="note" id="basis"></p></section>
+<section><h2>Customers</h2><div class="x" id="users"></div></section>
+</div><div id="toast"></div>
+<script>
+const $=(s)=>document.querySelector(s),esc=(v)=>String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd=(n)=>(n<0?"-":"")+"$"+Math.abs(Number(n)).toFixed(2);
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4000);}
+async function api(p,b){const r=await fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"HTTP "+r.status);return d;}
+// measured 22-23 Dec 2026 on two real edits: $1.23 and $0.97 of API, 20 min of machine each (Cloudflare: 4 CPUs, 12 GB)
+const START_API=1.10, MACHINE=0.13;
+async function load(){const d=await api("/api/goclip-saas");
+  $("#need").innerHTML=d.need.map((n)=>`<div><span class="st ${n.ok?"ok":"no"}">${n.ok?"Ready":"Needed"}</span><span><b>${esc(n.what)}</b><small>${esc(n.say)}</small></span></div>`).join("");
+  for(const [k,v] of Object.entries(d.switches)){const f=$("#sw").elements[k];if(f&&document.activeElement!==f)f.value=v;}
+  const real=Number(d.cost?.n||0)>=5, api1=real?Number(d.cost.avg):START_API, one=api1+MACHINE;
+  $("#plans").innerHTML=`<table><tr><th>Plan</th><th>Price</th><th>Minutes</th><th>Edits</th><th>All edits cost me</th><th>Whop takes</th><th>Left for me</th></tr>${[...Object.values(d.plans),...Object.values(d.packs)].map((p)=>{const c=p.edits*one,w=p.price?p.price*.052+.3:0;return `<tr><td>${esc(p.name)}</td><td>${usd(p.price)}</td><td>${p.minutes||""}</td><td>${p.edits}</td><td>${usd(c)}</td><td>${usd(w)}</td><td><b>${usd(p.price-c-w)}</b></td></tr>`;}).join("")}</table>`;
+  $("#basis").textContent=`Worst case: the customer uses every edit and pays with a foreign card. One edit = ${usd(api1)} of Claude API (${real?`average of ${d.cost.n} real customer edits`:"average of your 2 real edits, until 5 customer edits are in"}) + ${usd(MACHINE)} of machine. Finding clips costs little and is not in the table. Customers' edits today: ${usd(d.usd_today)}.`;
+  $("#users").innerHTML=d.users.length?`<table><tr><th>Customer</th><th>Plan</th><th>Videos</th><th>Left</th><th>Cost me, 30 days</th><th></th></tr>${d.users.map((u)=>`<tr><td>${esc(u.name||u.email)}<br><small style="color:var(--muted)">${esc(u.email)}</small></td><td>${esc(u.plan)}</td><td>${u.jobs}</td><td>${u.minutes} min, ${u.edits} edits</td><td>${usd(u.usd)}</td><td><button data-gift="${esc(u.id)}">Give credits</button> <button data-block="${esc(u.id)}" data-on="${u.blocked?0:1}">${u.blocked?"Open again":"Block"}</button></td></tr>`).join("")}</table>`:'<div class="note">Nobody yet.</div>';}
+$("#sw").onsubmit=async(e)=>{e.preventDefault();try{await api("/api/goclip-saas/switches",Object.fromEntries(new FormData(e.target)));toast("Saved");load();}catch(x){toast(x.message);}};
+document.addEventListener("click",async(e)=>{const t=e.target;try{
+  if(t.dataset.gift){const n=prompt("How many edits to give? (60 minutes come with it)","3");if(!n)return;await api(`/api/goclip-saas/users/${t.dataset.gift}/credit`,{edits:Number(n),minutes:60});toast("Given");load();}
+  if(t.dataset.block){if(t.dataset.on==="1"&&!confirm("Block this customer?"))return;await api(`/api/goclip-saas/users/${t.dataset.block}/block`,{on:t.dataset.on==="1"});load();}
+}catch(x){toast(x.message);}});
+load().catch((x)=>toast(x.message));
+</script></body></html>

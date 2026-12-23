@@ -41,7 +41,9 @@ class StudioBridge:
         self.base_url = base_url.rstrip("/")
         self.audience = audience
         self.transport = transport
-        self.token_provider = token_provider or self._actions_oidc_token
+        # a GoClip customer's job runs in our container with its own short-lived token; everything else is GitHub Actions
+        task = os.getenv("GOCLIP_TASK_TOKEN", "").strip()
+        self.token_provider = token_provider or ((lambda: task) if task else self._actions_oidc_token)
 
     def _actions_oidc_token(self) -> str:
         request_url = os.getenv("ACTIONS_ID_TOKEN_REQUEST_URL")

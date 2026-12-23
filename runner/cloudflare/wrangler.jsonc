@@ -1,0 +1,23 @@
+{
+  // GoClip's machines for customers (owner 2026-12-23). A separate Worker on purpose: it needs Cloudflare Workers Paid, and
+  // nothing in Studio depends on it. Put live by the workflow "GoClip runner" (mode deploy); until then this is only code.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "goclip-runner",
+  "main": "./index.js",
+  "compatibility_date": "2026-05-15",
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  "containers": [{
+    "class_name": "GoclipMachine",
+    "image": "../Dockerfile",
+    "image_build_context": "../..",
+    "instance_type": { "vcpu": 4, "memory_mib": 12288, "disk_mb": 20000 },
+    "max_instances": 5            // 5 jobs at the same time; raise it when customers wait
+  }],
+  "durable_objects": { "bindings": [{ "name": "MACHINE", "class_name": "GoclipMachine" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GoclipMachine"] }],
+  "vars": { "STUDIO": "https://studio.golidee.com", "MAX_MACHINES": "5", "GOCLIP_EDIT_MAX_USD": "3" },
+  // Secrets: GOCLIP_RUNNER_KEY (the same as in Studio), ANTHROPIC_API_KEY (its own Console workspace, with a monthly limit),
+  // APIFY_TOKEN (only for the links switch)
+  "triggers": { "crons": ["* * * * *"] }
+}
