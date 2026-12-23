@@ -153,15 +153,15 @@
       "loop": false,
       "kind": "card",
       "daily_cap": 6,
-      "keys": "UPLOAD_POST_API_KEY, UPLOAD_POST_USER (Upload-Post, an audited TikTok app: posts are public from day one) -- or later our own TikTok app once it passes TikTok's audit",
-      "cost": "Upload-Post Basic $24/month ($16 on annual); TikTok is not on its free plan. Our own TikTok app is free but posts stay private until the audit passes (days to 2 weeks)",
+      "keys": "BUFFER_API_KEY (Buffer free plan, pasted on Studio's Connections page)",
+      "cost": "0: Buffer's free plan takes 3 channels with TikTok",
       "replies": {
         "read": "Apify TikTok comments scraper (read only)",
         "reply": "no public reply API: replies stay manual",
         "dm": "none"
       },
       "status": "upcoming",
-      "why_off": "owner 2026-12-16: upcoming. No free route to public TikTok posts (Upload-Post's free plan has no TikTok; our own app stays private until TikTok's audit)",
+      "why_off": "owner 2026-12-23: TikTok takes the announcements of new long videos only (announce below); the 7-second loop posts do not go there unless he asks",
       "media": "reel"
     },
     "pinterest": {
@@ -226,8 +226,9 @@
     }
   },
   "announce": {
-    "_note": "Owner 2026-12-23: every new public long video is announced everywhere with its thumbnail, what it is about and the link (distribution/announce.py, loop-posting.yml job announce, every 15 minutes). On top of the video itself. LinkedIn stays his own choice; X is paid; TikTok joins when it is connected.",
-    "platforms": ["instagram", "facebook", "bluesky", "threads", "telegram", "whop"],
+    "_note": "Owner 2026-12-23: every new public long video is announced everywhere with its thumbnail, what it is about and the link (distribution/announce.py, loop-posting.yml job announce, every 15 minutes). On top of the video itself. LinkedIn stays his own choice; X is paid; TikTok goes through Buffer (free plan, key on Studio's Connections page); drafts: these are left as drafts in Buffer until he has seen the first one.",
+    "platforms": ["instagram", "facebook", "bluesky", "threads", "telegram", "whop", "tiktok"],
+    "drafts": ["tiktok"],
     "since": "2026-12-22T12:00:00+00:00",
     "within_hours": 72
   },

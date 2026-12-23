@@ -119,3 +119,32 @@ def test_the_modelled_creator_is_credited_with_a_link():
     spec = {"source_breakout": {"url": "https://www.youtube.com/watch?v=cBf_vImVP10"}}
     assert model_credit(yt, spec) == "Inspired by Nate Herk: https://youtu.be/cBf_vImVP10"
     assert model_credit(None, spec) == "" and model_credit(yt, {}) == ""
+
+
+def test_tiktok_goes_through_buffer_and_a_draft_stays_unpublished(monkeypatch):
+    from golide_engine.distribution import adapters as D
+    asked = []
+
+    def req(url, data=None, headers=None, **k):
+        if "uploads" in url:
+            assert data == b"jpg" and headers["Upload-Length"] == "3"
+            return {"id": "asset1", "status": "ready"}
+        q = data["query"]
+        if "createPost" in q:
+            asked.append(data["variables"]["i"])
+            return {"data": {"createPost": {"post": {"id": "post1"}}}}
+        if "channels" in q:
+            return {"data": {"channels": [{"id": "x", "service": "youtube"}, {"id": "tt", "service": "tiktok"}]}}
+        if "organizations" in q:
+            return {"data": {"account": {"organizations": [{"id": "org"}]}}}
+        return {"data": {"post": {"status": "error", "error": {"message": "expired"}}}}
+    monkeypatch.setenv("BUFFER_API_KEY", "k")
+    monkeypatch.setattr(D, "_req", req)
+    monkeypatch.setattr(D, "_picture", lambda u: b"jpg")
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    p = D.Post(platform="tiktok", text="new video", title="T", image_url="https://r2/t.jpg")
+    assert D.tiktok(p, draft=True) == "post1"
+    assert asked[0]["saveToDraft"] and asked[0]["channelId"] == "tt" and asked[0]["assets"] == [{"image": {"id": "asset1"}}]
+    import pytest
+    with pytest.raises(RuntimeError, match="expired"):
+        D.tiktok(p)

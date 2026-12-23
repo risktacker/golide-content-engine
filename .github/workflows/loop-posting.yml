@@ -41,8 +41,7 @@ jobs:
       MASTODON_ACCESS_TOKEN: ${{ secrets.MASTODON_ACCESS_TOKEN }}
       WHOP_API_KEY: ${{ secrets.WHOP_API_KEY }}
       WHOP_FORUM_EXPERIENCE_ID: ${{ secrets.WHOP_FORUM_EXPERIENCE_ID }}
-      UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
-      UPLOAD_POST_USER: ${{ secrets.UPLOAD_POST_USER }}
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
       PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
       PINTEREST_BOARD_ID: ${{ secrets.PINTEREST_BOARD_ID }}
     steps:
@@ -125,8 +124,7 @@ jobs:
       MASTODON_ACCESS_TOKEN: ${{ secrets.MASTODON_ACCESS_TOKEN }}
       WHOP_API_KEY: ${{ secrets.WHOP_API_KEY }}
       WHOP_FORUM_EXPERIENCE_ID: ${{ secrets.WHOP_FORUM_EXPERIENCE_ID }}
-      UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
-      UPLOAD_POST_USER: ${{ secrets.UPLOAD_POST_USER }}
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
       PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
       PINTEREST_BOARD_ID: ${{ secrets.PINTEREST_BOARD_ID }}
     steps:

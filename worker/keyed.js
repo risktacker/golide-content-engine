@@ -4,10 +4,10 @@
 import {seal, openToken} from "./social-oauth.js";
 
 export const KEYED = {
-  // Owner 2026-12-16: TikTok (no free route to public posts) and Pinterest (app approval, pin images) are upcoming:
+  // Owner 2026-12-23: TikTok goes through Buffer. Pinterest (app approval, pin images) is upcoming:
   // shown, never asked for keys, never posted to, never flagged.
-  tiktok:   {label:"TikTok", upcoming:true, note:"Upcoming. Needs our own audited TikTok app or a paid posting service.",
-             fields:[["UPLOAD_POST_API_KEY","Upload-Post API key"],["UPLOAD_POST_USER","Upload-Post user name"]]},
+  tiktok:   {label:"TikTok (Buffer)", note:"Buffer's free plan: connect TikTok there, then make a personal API key in Buffer's API settings.",
+             fields:[["BUFFER_API_KEY","Buffer API key"]]},
   whop:     {label:"Whop forum", note:"Whop dashboard, Developer: an API key, and the forum's experience ID (exp_...).",
              fields:[["WHOP_API_KEY","Whop API key"],["WHOP_FORUM_EXPERIENCE_ID","Forum experience ID"]]},
   telegram: {label:"Telegram", note:"Make a bot with BotFather and add it to your channel as an admin.",

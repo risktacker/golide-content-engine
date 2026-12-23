@@ -161,7 +161,7 @@ def run(store, youtube, writer, picture_url: Callable[[dict], str], send: dict[s
 
 # ---- how each platform shows it ---------------------------------------------------------------------------------------
 
-def senders() -> dict[str, Callable[[Post], str]]:
+def senders(drafts: list[str] | tuple = ()) -> dict[str, Callable[[Post], str]]:
     from . import adapters
     from ..providers.base import PublishRequest
     from ..providers.social_factory import provider_from_studio_credentials
@@ -179,4 +179,5 @@ def senders() -> dict[str, Callable[[Post], str]]:
         return go
     return {"instagram": studio("instagram", picture=True), "facebook": studio("facebook", link=True),
             "bluesky": adapters.bluesky_card, "threads": adapters.threads_card, "telegram": adapters.telegram_button,
-            "whop": adapters.whop_picture}
+            "whop": adapters.whop_picture,
+            "tiktok": lambda p: adapters.tiktok(p, draft="tiktok" in drafts)}

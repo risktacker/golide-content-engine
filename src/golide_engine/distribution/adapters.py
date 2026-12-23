@@ -51,7 +51,7 @@ class MissingKeys(Exception):
 NEEDS = {"bluesky": ("BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD"), "threads": ("THREADS_ACCESS_TOKEN", "THREADS_USER_ID"),
          "telegram": ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"), "discord": ("DISCORD_WEBHOOK_URL",),
          "mastodon": ("MASTODON_BASE_URL", "MASTODON_ACCESS_TOKEN"), "whop": ("WHOP_API_KEY", "WHOP_FORUM_EXPERIENCE_ID"),
-         "tiktok": ("UPLOAD_POST_API_KEY", "UPLOAD_POST_USER"), "pinterest": ("PINTEREST_ACCESS_TOKEN", "PINTEREST_BOARD_ID")}
+         "tiktok": ("BUFFER_API_KEY",), "pinterest": ("PINTEREST_ACCESS_TOKEN", "PINTEREST_BOARD_ID")}
 
 
 def missing(platform: str) -> list[str]:
@@ -207,21 +207,61 @@ def whop(p: Post) -> str:
     return str(out.get("id", ""))
 
 
-# ---- TikTok (through Upload-Post, an audited TikTok app) ------------------------------------------------------------
-def tiktok(p: Post) -> str:
-    k = need("UPLOAD_POST_API_KEY", "UPLOAD_POST_USER")
+# ---- TikTok (through Buffer's free plan, owner 2026-12-23) -----------------------------------------------------------
+BUFFER = "https://api.buffer.com"
+
+
+def _buffer(query: str, variables: dict, auth: dict) -> dict:
+    out = _req(BUFFER, {"query": query, "variables": variables}, {**auth, "User-Agent": "golide-content-engine"})
+    if out.get("errors"):
+        raise RuntimeError("Buffer: " + "; ".join(str(e.get("message", e)) for e in out["errors"])[:300])
+    return out["data"]
+
+
+def _buffer_tiktok(auth: dict) -> tuple[str, str]:
+    """(organization, channel) of the TikTok account connected in Buffer."""
+    for org in _buffer("query { account { organizations { id } } }", {}, auth)["account"]["organizations"]:
+        got = _buffer("query C($i: ChannelsInput!) { channels(input: $i) { id service } }", {"i": {"organizationId": org["id"]}}, auth)
+        for c in got["channels"]:
+            if str(c["service"]).lower() == "tiktok":
+                return org["id"], c["id"]
+    raise MissingKeys("no TikTok channel is connected in Buffer")
+
+
+def tiktok(p: Post, draft: bool = False) -> str:
+    """One picture post. The picture is uploaded to Buffer first (it no longer takes outside links). draft=True leaves it
+    in Buffer's drafts, unpublished. Buffer answers before TikTok does, so the post is asked about for up to a minute."""
+    import base64
+    import time
+    k = need("BUFFER_API_KEY")
     if not p.image_url:
-        raise ValueError("a TikTok post needs its card")
-    if ".mp4" in p.image_url.split("?")[0]:      # the design as a short video (owner 2026-12-17)
-        out = _req("https://api.upload-post.com/api/upload",
-                   {"user": k["UPLOAD_POST_USER"], "platform[]": ["tiktok"], "video": p.image_url,
-                    "title": p.text[:2000]}, {"Authorization": f"Apikey {k['UPLOAD_POST_API_KEY']}"}, form=True)
-        return str(out.get("request_id") or out.get("id") or "")
-    out = _req("https://api.upload-post.com/api/upload_photos",
-               {"user": k["UPLOAD_POST_USER"], "platform[]": ["tiktok"], "photos[]": [p.image_url],
-                "title": (p.title or p.text)[:90], "description": p.text[:2000]},
-               {"Authorization": f"Apikey {k['UPLOAD_POST_API_KEY']}"}, form=True)
-    return str(out.get("request_id") or out.get("id") or "")
+        raise ValueError("a TikTok post needs its picture")
+    auth = {"Authorization": f"Bearer {k['BUFFER_API_KEY']}"}
+    org, channel = _buffer_tiktok(auth)
+    data = _picture(p.image_url)
+    b64 = lambda t: base64.b64encode(t.encode()).decode()  # noqa: E731
+    asset = _req("https://uploads.buffer.com/uploads", data,
+                 {**auth, "User-Agent": "golide-content-engine", "Tus-Resumable": "1.0.0", "Content-Type": "application/offset+octet-stream",
+                  "Upload-Length": str(len(data)), "Upload-Metadata": f"filename {b64('golide.jpg')},organizationId {b64(org)}"})
+    done = _buffer("mutation P($i: CreatePostInput!) { createPost(input: $i) { __typename ... on PostActionSuccess { post { id } } "
+                   "... on MutationError { message } } }",
+                   {"i": {"channelId": channel, "text": p.text[:2000], "schedulingType": "automatic", "mode": "shareNow",
+                          "saveToDraft": draft, "assets": [{"image": {"id": asset["id"]}}],
+                          "metadata": {"tiktok": {"title": (p.title or p.text)[:90]}}}}, auth)["createPost"]
+    if not done.get("post"):
+        raise RuntimeError("Buffer: " + str(done.get("message") or done.get("__typename")))
+    ref = done["post"]["id"]
+    for _ in range(0 if draft else 6):
+        time.sleep(10)
+        try:
+            row = _buffer("query S($i: PostInput!) { post(input: $i) { status error { message } } }", {"i": {"id": ref}}, auth)["post"]
+        except Exception:  # noqa: BLE001 - the post is made; a failed look must never post it twice
+            break
+        if row["status"] == "error":
+            raise RuntimeError("TikTok refused it: " + str((row.get("error") or {}).get("message", ""))[:250])
+        if row["status"] == "sent":
+            break
+    return ref
 
 
 # ---- Pinterest -------------------------------------------------------------------------------------------------------

@@ -291,7 +291,7 @@ def main() -> int:
             return r2.resolve(up.media_ref, expires_seconds=86400)
 
         report = announce.run(posting.Store(r2), services()[0], AnthropicTextProvider(full.get("draft_model", "claude-haiku-5-5")),
-                              picture, announce.senders(), cfg, ready=posting.keys_ready)
+                              picture, announce.senders(cfg.get("drafts", ())), cfg, ready=posting.keys_ready)
         print(json.dumps({"status": "announce_run", "report": report}, indent=2, ensure_ascii=False))
         for row in report:
             if row["status"] == "failed":

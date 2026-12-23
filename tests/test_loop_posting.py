@@ -32,7 +32,7 @@ def test_turns_gaps_caps_and_missing_keys():
 
     def publish(name, post):
         if name == "tiktok":
-            raise MissingKeys("missing UPLOAD_POST_API_KEY")
+            raise MissingKeys("missing BUFFER_API_KEY")
         posted.append((name, post.text))
         return "ref"
     rep = loop.run(store, publish, drafter, lambda item, n: "https://img", now=NOON, rng=random.Random(1), cfg=CFG)
