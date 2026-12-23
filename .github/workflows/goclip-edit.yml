@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check (is the plan token working) | edit | cover (make an edited clip's cover again) | brand (its branded copy)"
+        description: "check (is the plan token working) | edit | cover (make an edited clip's cover again) | brand (its branded copy) | fix (change an edit already made)"
         required: true
         default: "check"
       job_id:
@@ -20,6 +20,9 @@ on:
       model:
         description: "Claude model"
         default: "sonnet"
+      change:
+        description: "fix: what to change, in words"
+        default: ""
       payer:
         description: "plan (the API only once the weekly usage is done) | api (billed from the start)"
         default: "plan"
@@ -75,7 +78,7 @@ jobs:
           exit 1
 
   fetch:
-    if: inputs.mode == 'edit'
+    if: inputs.mode == 'edit' || inputs.mode == 'fix'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions: { contents: read, id-token: write }
@@ -92,6 +95,7 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           JOB: ${{ inputs.job_id }}
           N: ${{ inputs.n }}
+          MODE: ${{ inputs.mode }}
         run: |
           python -m golide_engine.goclip.pro_edit report "$JOB" "$N" editing
           python -m golide_engine.goclip.pro_edit fetch "$JOB" "$N" in
@@ -116,6 +120,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: clip, path: in }
       - name: The editor's project
+        env:
+          MODE: ${{ inputs.mode }}
+          CHANGE: ${{ inputs.change }}
         run: |
           npm install -g @anthropic-ai/claude-code >/dev/null
           WS="$RUNNER_TEMP/ws"; mkdir -p "$WS"/{public,out,src,repos,.claude/skills}
@@ -123,6 +130,11 @@ jobs:
           cp -r remotion/node_modules "$WS/node_modules"
           cp in/clip.mp4 "$WS/public/clip.mp4"; cp in/clip.json "$WS/clip.json"
           cp config/goclip-edit-brief.md "$WS/BRIEF.md"
+          if [ "$MODE" = fix ]; then       # the edit's own project comes back; only what he asked is changed
+            tar -xzf in/project.tgz -C "$WS" --no-same-owner
+            cp config/goclip-fix-brief.md "$WS/FIX.md"; printf '\n%s\n' "$CHANGE" >> "$WS/FIX.md"
+            echo "EDIT_PROMPT=Read FIX.md and BRIEF.md. This folder holds a finished edit. Make exactly the changes FIX.md asks for, leave everything else as it is, and render the whole clip again." >> "$GITHUB_ENV"
+          fi
           for r in remotion video-shotcraft librosa manim pixelfx react-three-rapier; do cp -r ".cache/video-repos/$r" "$WS/repos/$r"; done
           ln -s "$WS/repos/video-shotcraft" "$WS/.claude/skills/video-shotcraft"
           ln -s "$WS/repos/pixelfx/skills/pixelfx" "$WS/.claude/skills/pixelfx"
@@ -154,6 +166,10 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/done" && cp out/final.mp4 public/clip.mp4 "$GITHUB_WORKSPACE/done/"
           cp out/report.json PLAN.md "$GITHUB_WORKSPACE/done/" 2>/dev/null || true
           cp -r src "$GITHUB_WORKSPACE/done/src"
+          # the whole project (without the repos, the packages and the clip itself) is kept, so the edit can be fixed later
+          tar -czf "$GITHUB_WORKSPACE/done/project.tgz" --exclude=./node_modules --exclude=./repos --exclude=./out --exclude=./.claude \
+            --exclude=./public/clip.mp4 --exclude=./clip.json --exclude=./BRIEF.md --exclude=./FIX.md --exclude=./PROBLEMS.txt \
+            --exclude='./package*.json' .
       - uses: actions/upload-artifact@v4
         with: { name: edit, path: done, retention-days: 7 }
 
@@ -185,11 +201,12 @@ jobs:
           JOB: ${{ inputs.job_id }}
           N: ${{ inputs.n }}
           NOTE: ${{ needs.edit.outputs.note }}
+          MODE: ${{ inputs.mode }}
         run: python -m golide_engine.goclip.pro_edit deliver "$JOB" "$N" done "$NOTE"
 
   failed:
     needs: [fetch, edit, deliver]
-    if: always() && inputs.mode == 'edit' && needs.deliver.result != 'success'
+    if: always() && (inputs.mode == 'edit' || inputs.mode == 'fix') && needs.deliver.result != 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: { contents: read, id-token: write }
@@ -203,4 +220,5 @@ jobs:
           JOB: ${{ inputs.job_id }}
           N: ${{ inputs.n }}
           NOTE: ${{ needs.edit.result == 'success' && 'the finished edit did not pass the checks' || needs.edit.outputs.note || 'the edit could not start' }}
+          MODE: ${{ inputs.mode }}
         run: python -m golide_engine.goclip.pro_edit report "$JOB" "$N" failed "$NOTE"

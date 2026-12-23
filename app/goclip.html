@@ -67,6 +67,28 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .vid img,.vid video{width:100%;height:100%;object-fit:cover;display:block}
 .score{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:2px 7px;font-size:13px;font-weight:600}
 .edited{position:absolute;bottom:8px;left:8px;background:#e9c46a;color:#14110a;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.plus{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.plus summary{cursor:pointer;color:var(--muted)}
+.plus .rowx{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.plus select,.plus input[type=text],.plus input[type=url],.plus input[type=number]{min-width:0;flex:1;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px;font-size:13px;color:var(--text)}
+.plus label.rowx{flex-wrap:nowrap}
+.plus button{font-size:12px;padding:5px 9px}
+.ck{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.ck b{font-weight:600;margin-right:4px}.ck .pass b{color:var(--ok)}.ck .fail b{color:var(--danger)}.ck .unsure b{color:var(--gold)}
+.sum-ok{color:var(--ok)!important}.sum-bad{color:var(--danger)!important}
+.kit{display:grid;gap:10px;margin-top:10px}
+@media(min-width:720px){.kit{grid-template-columns:repeat(3,1fr)}}
+.kit label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--faint)}
+.kit input[type=text],.kit select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:14px;color:var(--text)}
+.kit input[type=color]{width:100%;height:37px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px}
+.tagp{display:inline-flex;align-items:center;gap:7px;background:#0e0e10;color:#ececee;border:1.5px solid;border-radius:999px;padding:5px 13px 5px 9px;font-size:13px}
+.tagp img{height:20px;max-width:56px;object-fit:contain}
+.res{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.res th{text-align:left;font-weight:400;color:var(--faint);font-size:12px;padding:4px 8px 4px 0}
+.res td{border-top:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}
+.res td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.res input{width:84px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12px;color:var(--text)}
+.scrollx{overflow-x:auto}
 .score.hi{color:#e9c46a}
 .pick{position:absolute;top:8px;right:8px;width:24px;height:24px;accent-color:#e9c46a}
 .len{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:1px 6px;font-size:12px}
@@ -154,7 +176,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
         <label>Creator<input data-r="creator" placeholder="IShowSpeed"></label>
         <label>Tag accounts<input data-r="mentions" placeholder="@creator"></label>
         <label>Footage link (for the credit)<input data-r="source" placeholder="https://youtube.com/..."></label>
-        <label>Extra caption line<input data-r="extra" placeholder="#ad, a follow line"></label>
+        <label>Extra caption line<input data-r="extra" placeholder="#ad, a follow line"></label><label>Shortest clip (seconds)<input data-r="min_seconds" inputmode="numeric" placeholder="none"></label><label>Longest clip (seconds)<input data-r="max_seconds" inputmode="numeric" placeholder="none"></label>
       </div>
       <input type="hidden" data-r="campaign"><input type="hidden" data-r="brief">
       <div class="note" data-briefnote></div>
@@ -166,7 +188,19 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
       <button class="primary" id="go" type="button">Find clips</button>
     </div>
     <label class="note" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="brand" style="width:auto">
-      <span>Branding: a small "Edited by GOLIDE" tag on new edits. Campaign clips stay without it.</span></label>
+      <span>Branding: your small tag on new edits. Campaign clips stay without it.</span></label>
+    <details class="plus" style="margin-top:8px" id="kitbox"><summary>Brand kit <span style="color:var(--faint)">(tag, logo, colours, captions)</span></summary>
+      <div class="kit">
+        <label>Name<input type="text" data-k="name" maxlength="24"></label>
+        <label>Words before it<input type="text" data-k="lead" maxlength="18" placeholder="Edited by"></label>
+        <label>Tag colour<input type="color" data-k="color"></label>
+        <label>Caption look<select data-k="caption_look"><option value="">Editor's choice</option><option value="clean">Clean, no thick outline</option><option value="box">Spoken word on a box</option></select></label>
+        <label>Spoken word colour<input type="color" data-k="caption_color"></label>
+        <label>Logo (PNG, up to 1 MB)<input type="file" id="kitlogo" accept="image/png"></label>
+      </div>
+      <div class="rowx"><span class="tagp" id="tagp"></span><div class="grow" style="flex:1"></div><button class="ghost" id="kitnologo" type="button">Remove my logo</button><button class="primary" id="kitsave" type="button">Save brand kit</button></div>
+      <div class="note">Used on the next clips and edits. Clips already made keep their look.</div>
+    </details>
     <div class="note" id="usage"></div>
     <div class="warn" id="setup"></div>
   </section>
@@ -187,6 +221,16 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
     <h2>Clips <span style="color:var(--faint);font-size:13px;font-weight:400">kept 3 days, then deleted</span></h2>
     <div class="postbar" id="postbar" hidden></div>
     <div id="jobs"><div class="empty">Nothing yet. Paste a link above.</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Results <span style="color:var(--faint);font-size:13px;font-weight:400">views are read once a day</span></h2>
+    <div id="learned"></div>
+    <div id="results"></div>
+  </section>
+  <section class="panel">
+    <h2>What your edits used <span style="color:var(--faint);font-size:13px;font-weight:400">last 30 days</span></h2>
+    <div id="used"></div>
   </section>
 </div>
 
@@ -228,7 +272,7 @@ async function api(path,opt={}){
 }
 // a clip edited after it was cut (its hook burned on) gets a new address, so the phone never shows its cached old copy
 const file=(k,dl,c)=>"/api/goclip/file?key="+encodeURIComponent(k)+(dl?"&download=1":"")+(c&&version(c)?"&v="+version(c):"");
-function version(c){try{return (JSON.parse(c.meta||"{}").hook_burned)?"h1":"";}catch(e){return "";}}
+function version(c){let h="";try{h=(JSON.parse(c.meta||"{}").hook_burned)?"h1":"";}catch(e){}return h+(c.pro_at?"p"+Date.parse(c.pro_at):"");}
 const mmss=(s)=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 
 function renderAccounts(){
@@ -249,6 +293,8 @@ function rulesLine(j){const r=rulesOf(j);const bits=[...(r.hashtags||[]),...(r.m
   return `<div class="rule-tags">${r.campaign?esc(r.campaign)+" · ":""}${who?`Credit: ${esc(who)}`:""}${who&&bits.length?" · ":""}${bits.length?"Rules: "+esc(bits.join(" ")):""}</div>`;}
 const openRules=new Set();
 function renderJobs(){
+  // the refresh never takes away what he is typing on a card
+  const at=document.activeElement;if(at&&at.dataset&&at.dataset.keep&&at.type!=="checkbox"&&at.closest("#jobs"))return;
   const box=$("#jobs");
   if(!data.jobs.length){box.innerHTML='<div class="empty">Nothing yet. Paste a link above.</div>';return;}
   const typing=[...document.querySelectorAll("[data-rulebox]")].map((b)=>[b.dataset.rulebox,{...readRules(b),_camp:b.querySelector("[data-camp]").value}]);
@@ -258,7 +304,7 @@ function renderJobs(){
     return `<div class="job"><div class="jobhead"><b>${esc(j.title)}</b><span class="pill ${cls}">${LIVE.has(j.status)?LOADER:""}${esc(j.status)}</span><div class="grow"></div>
       ${clips.length?`<button class="ghost" data-all="${esc(j.id)}">Download all</button>`:""}${LIVE.has(j.status)?"":`<button class="ghost" data-rerun="${esc(j.id)}">Run again</button>`}<button class="ghost" data-rules="${esc(j.id)}">Rules</button><button class="ghost" data-del="${esc(j.id)}">Delete</button></div>
       ${rulesLine(j)}
-      ${openRules.has(j.id)?`<div class="rules rule-edit" data-rulebox="${esc(j.id)}"><div class="camp"><input data-camp placeholder="Campaign link (reachclipping.com/..., Whop) or its page text"><button class="ghost" data-readcamp>Read rules</button></div>      <div class="rules-grid">        <label>Required hashtags<input data-r="hashtags" placeholder="#IShowSpeed"></label>        <label>Must name (title and description)<input data-r="must" placeholder="Expedia"></label>        <label>Creator<input data-r="creator" placeholder="IShowSpeed"></label>        <label>Tag accounts<input data-r="mentions" placeholder="@creator"></label>        <label>Footage link (for the credit)<input data-r="source" placeholder="https://youtube.com/..."></label>        <label>Extra caption line<input data-r="extra" placeholder="#ad, a follow line"></label>      </div>      <input type="hidden" data-r="campaign"><input type="hidden" data-r="brief">      <div class="note" data-briefnote></div><div class="row" style="margin-top:8px"><span class="note">Saving rewrites the titles and text of clips not yet posted.</span><div class="grow"></div><button class="primary" data-saverules="${esc(j.id)}">Save rules</button></div></div>`:""}
+      ${openRules.has(j.id)?`<div class="rules rule-edit" data-rulebox="${esc(j.id)}"><div class="camp"><input data-camp placeholder="Campaign link (reachclipping.com/..., Whop) or its page text"><button class="ghost" data-readcamp>Read rules</button></div>      <div class="rules-grid">        <label>Required hashtags<input data-r="hashtags" placeholder="#IShowSpeed"></label>        <label>Must name (title and description)<input data-r="must" placeholder="Expedia"></label>        <label>Creator<input data-r="creator" placeholder="IShowSpeed"></label>        <label>Tag accounts<input data-r="mentions" placeholder="@creator"></label>        <label>Footage link (for the credit)<input data-r="source" placeholder="https://youtube.com/..."></label>        <label>Extra caption line<input data-r="extra" placeholder="#ad, a follow line"></label><label>Shortest clip (seconds)<input data-r="min_seconds" inputmode="numeric" placeholder="none"></label><label>Longest clip (seconds)<input data-r="max_seconds" inputmode="numeric" placeholder="none"></label>      </div>      <input type="hidden" data-r="campaign"><input type="hidden" data-r="brief">      <div class="note" data-briefnote></div><div class="row" style="margin-top:8px"><span class="note">Saving rewrites the titles and text of clips not yet posted.</span><div class="grow"></div><button class="primary" data-saverules="${esc(j.id)}">Save rules</button></div></div>`:""}
       ${j.note?`<div class="note">${esc(j.note)}</div>`:""}
       ${clips.length?`<div class="grid">${clips.map(card).join("")}</div>`:""}</div>`;
   }).join("");
@@ -300,6 +346,62 @@ function renderPostbar(){
     <span class="n">uploading <b>${cnt.posting}</b></span><span class="n">waiting <b>${cnt.queued}</b></span>
     <span class="n" style="color:var(--ok)">published <b>${cnt.posted}</b></span><span class="n" style="color:var(--danger)">failed <b>${cnt.failed}</b></span>`;}
 // Edit like a pro: the engine edits the link's best clip by itself; any other clip can be sent with the button
+const openPlus=new Set(), typed={};
+document.addEventListener("toggle",(e)=>{const d=e.target;if(d.dataset&&d.dataset.plus)d.open?openPlus.add(d.dataset.plus):openPlus.delete(d.dataset.plus);},true);
+document.addEventListener("input",(e)=>{const k=e.target.dataset&&e.target.dataset.keep;if(k)typed[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;},true);
+const kept=(k)=>esc(typed[k]||"");
+// The campaign check: every rule with its verdict; a broken rule stops the post
+function checkBox(c){const k=c.check;if(!k)return "";
+  const bad=k.items.filter((i)=>i.ok==="fail").length, look=k.items.filter((i)=>i.ok==="unsure").length;
+  const head=bad?`Campaign check: ${bad} broken`:k.verdict==="waiting"?"Campaign check: not read yet":`Campaign check: passed${look?`, ${look} to look at`:""}`;
+  const WORD={pass:"Yes",fail:"No",unsure:"Look"};
+  return `<details class="plus" data-plus="ck:${esc(c.id)}" ${openPlus.has("ck:"+c.id)?"open":""}><summary class="${bad?"sum-bad":k.verdict==="pass"?"sum-ok":""}">${head}</summary>
+    <ul class="ck">${[...k.items].sort((a,b)=>"fup".indexOf(a.ok[0])-"fup".indexOf(b.ok[0])).map((i)=>`<li class="${i.ok}"><b>${WORD[i.ok]}</b>${esc(i.rule)}${i.why?": "+esc(i.why):""}</li>`).join("")}</ul>
+    <div class="rowx"><button class="ghost" data-check="${esc(c.id)}">Check again</button></div></details>`;}
+// Change an edit by typing: a shorter hook, a block out, or his own words; both can go together
+function fixBox(c){
+  if(c.pro!=="done"||c.video_key===c.cut_key)return "";
+  if(!c.project)return `<div class="why">Made before fixes existed. <button class="ghost" data-pro="${esc(c.id)}">Edit again</button></div>`;
+  if(c.fix==="queued"||c.fix==="editing")return `<div class="why">${LOADER}Changing the edit: ${esc(c.fix_note)}</div>`;
+  const id=esc(c.id);
+  return `${c.fix==="failed"?`<div class="warn">The change failed, your edit is untouched: ${esc(c.fix_note)}</div>`:""}
+  <details class="plus" data-plus="fx:${id}" ${openPlus.has("fx:"+c.id)?"open":""}><summary>Change this edit${c.fix==="done"?" · changed: "+esc(c.fix_note):""}</summary>
+    <label class="rowx"><input type="checkbox" data-keep="h:${id}" ${typed["h:"+c.id]?"checked":""}> Shorten the hook</label>
+    <div class="rowx"><select data-keep="b:${id}"><option value="">Keep every block</option>${(c.shots||[]).map((s,i)=>`<option value="${i}" ${String(typed["b:"+c.id])===String(i)?"selected":""}>Remove ${mmss(s.at)} ${esc(s.what)}</option>`).join("")}</select></div>
+    <div class="rowx"><input type="text" maxlength="400" data-keep="t:${id}" value="${kept("t:"+c.id)}" placeholder="Or say it: make the logos bigger"></div>
+    <div class="rowx"><button class="primary" data-fix="${id}">Change it</button>${c.undo?`<button class="ghost" data-undo="${id}">Undo the last change</button>`:""}</div></details>`;}
+function linkBox(c){const id=esc(c.id);
+  return `<details class="plus" data-plus="ln:${id}" ${openPlus.has("ln:"+c.id)?"open":""}><summary>Posted it by hand? Add its link</summary>
+    <div class="rowx"><input type="url" data-keep="l:${id}" value="${kept("l:"+c.id)}" placeholder="YouTube, TikTok or Instagram link"></div>
+    <div class="rowx"><button class="ghost" data-link="${id}">Add to results</button></div></details>`;}
+const num=(v)=>v===null||v===undefined?"":Number(v).toLocaleString("en-US");
+function renderResults(){
+  if(document.activeElement&&document.activeElement.closest("#results"))return;
+  const l=data.learned||{lines:[],count:0,need:6}, rows=data.results||[];
+  $("#learned").innerHTML=!rows.length?"":l.count<l.need?`<div class="note">${l.count} of ${l.need} clips have been out for 2 days with their views in. From ${l.need} on, GoClip uses them to pick your next moments.</div>`
+    :`<div class="note" style="color:var(--text)">${l.lines.length?l.lines.map(esc).join("<br>"):"No clear pattern yet. The best and weakest clips already guide the next picks."}</div>`;
+  $("#results").innerHTML=rows.length?`<div class="scrollx"><table class="res"><tr><th>Clip</th><th>Where</th><th>Views</th><th>Watched</th><th>Likes</th></tr>${rows.slice(0,30).map((r)=>`<tr>
+    <td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(r.title)}</a>`:esc(r.title)}${r.edited?' <span class="acc-tag">edited</span>':""}</td>
+    <td>${esc(NAMES[r.platform]||(r.platform==="tiktok"?"TikTok":r.platform))}<br><span style="color:var(--faint);font-size:12px">${esc(r.account_label)}</span></td>
+    <td class="num">${r.platform==="youtube"?(num(r.views)||"not read yet"):`<input type="number" min="0" inputmode="numeric" data-views="${esc(r.id)}" value="${r.views??""}" placeholder="type it" aria-label="Views">`}</td>
+    <td class="num">${r.kept_pct?Math.round(r.kept_pct)+"%":""}</td><td class="num">${num(r.likes)}</td></tr>`).join("")}</table></div>`:'<div class="empty">Posted clips show up here with their views.</div>';}
+function renderUsed(){const u=data.used;if(!u)return;
+  $("#used").innerHTML=!u.rows.length?'<div class="empty">Each edit and change is listed here with its minutes and who paid.</div>':`<div class="note" style="color:var(--text)">${u.done} finished${u.failed?`, ${u.failed} failed (not counted)`:""} · ${u.minutes} min of editing · ${u.on_plan} on your Claude plan · API cost $${u.usd.toFixed(2)}</div>
+    <div class="scrollx"><table class="res">${u.rows.slice(0,10).map((r)=>`<tr><td>${esc(r.title)}</td><td>${r.kind==="fix"?"Change":"Edit"}</td><td class="num">${r.ok?(r.minutes===null?"":r.minutes+" min"):"failed"}</td><td class="num">${r.payer==="api"?"API $"+Number(r.usd||0).toFixed(2):r.payer==="plan"?"plan":""}</td></tr>`).join("")}</table></div>`;}
+let kitTouched=false;
+function readKitForm(){const k={};document.querySelectorAll("[data-k]").forEach((i)=>k[i.dataset.k]=i.value);if(!$("[data-k=caption_color]").dataset.set)k.caption_color="";return k;}
+function renderKit(){const k=data.kit;if(!k)return;
+  if(!kitTouched)document.querySelectorAll("[data-k]").forEach((i)=>{const v=k[i.dataset.k];i.value=i.type==="color"?(v||"#FFE600"):(v||"");if(i.dataset.k==="caption_color")i.dataset.set=v?"1":"";});
+  const f=readKitForm(), p=$("#tagp");p.style.borderColor=f.color;
+  p.innerHTML=(k.logo?`<img src="/api/goclip/kit/logo?v=${Date.now()}" alt="">`:"")+`<span>${esc(f.lead)} <b style="color:${esc(f.color)}">${esc(f.name)}</b></span>`;
+  $("#kitnologo").hidden=!k.logo;}
+$("#kitbox").addEventListener("input",(e)=>{if(!e.target.dataset.k)return;kitTouched=true;if(e.target.dataset.k==="caption_color")e.target.dataset.set="1";renderKit();});
+async function putLogo(body){const res=await fetch("/api/goclip/kit/logo",{method:"PUT",body,credentials:"same-origin"});const got=await res.json().catch(()=>({}));if(!res.ok)throw new Error(got.error||"The logo was not saved");data.kit=got.kit;renderKit();}
+$("#kitlogo").onchange=async(e)=>{const f=e.target.files[0];if(!f)return;try{await putLogo(f);toast("Logo saved");}catch(err){toast(err.message);}e.target.value="";};
+$("#kitnologo").onclick=async()=>{try{await putLogo(new Blob([]));toast("Logo removed");}catch(err){toast(err.message);}};
+$("#kitsave").onclick=async()=>{try{const r=await api("/api/goclip/kit",{method:"POST",body:JSON.stringify(readKitForm())});kitTouched=false;data.kit=r.kit;renderKit();toast("Brand kit saved");}catch(err){toast(err.message);}};
+document.addEventListener("change",async(e)=>{const id=e.target.dataset&&e.target.dataset.views;if(!id||e.target.value==="")return;
+  try{await api(`/api/goclip/results/${id}/views`,{method:"POST",body:JSON.stringify({views:e.target.value})});toast("Views saved");}catch(err){toast(err.message);}});
 function proLine(c){
   if(!c.pro)return "";
   const plain=c.pro==="done"&&c.video_key===c.cut_key;
@@ -323,7 +425,10 @@ function card(c){
       ${postBox(c)}
       ${c.reason?`<div class="why">${esc(c.reason)}</div>`:""}
       ${grades(c)}
+      ${checkBox(c)}
       ${proLine(c)}
+      ${fixBox(c)}
+      ${linkBox(c)}
       <div class="acts"><a class="ghost" href="${file(c.video_key,1,c)}">Download</a>
         <button class="ghost" data-drop="${esc(c.id)}">Delete</button>
 </div>
@@ -340,12 +445,12 @@ function renderUsage(){const u=data.usage;if(!u)return;const gb=(b)=>(b/10737418
   $("#usage").textContent=u.full?`You're done clipping for today (${gb(u.used)} of ${gb(u.limit)} GB). GoClip opens again ${u.reset_label}.`:`Today: ${gb(u.used)} of ${gb(u.limit)} GB used.`;
   $("#usage").style.color=u.full?"var(--danger)":"";$("#go").disabled=Boolean(u.full);}
 $("#brand").onchange=async(e)=>{const on=e.target.checked;try{await api("/api/goclip/branding",{method:"POST",body:JSON.stringify({on})});data.brand=on;toast(on?"New edits carry the tag":"New edits come without the tag");}catch(err){e.target.checked=!on;toast(err.message);}};
-function render(){$("#brand").checked=Boolean(data.brand);renderAccounts();renderJobs();renderDock();renderUsage();renderPostbar();
+function render(){$("#brand").checked=Boolean(data.brand);renderAccounts();renderJobs();renderResults();renderUsed();renderKit();renderDock();renderUsage();renderPostbar();
   const w=[];if(!data.ai)w.push("Workers AI is not bound yet.");if(!data.dispatch)w.push("GITHUB_DISPATCH_TOKEN is missing.");$("#setup").textContent=w.join(" ");}
 
 async function load(){
   try{data=await api("/api/goclip/state");render();}catch(e){toast(e.message);}
-  const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting")||data.clips.some((c)=>c.pro==="queued"||c.pro==="editing"||c.branded==="making");
+  const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting")||data.clips.some((c)=>c.pro==="queued"||c.pro==="editing"||c.branded==="making"||c.fix==="queued"||c.fix==="editing");
   clearTimeout(timer);timer=setTimeout(load,busy?8000:30000);
 }
 
@@ -406,6 +511,11 @@ document.addEventListener("click",async(ev)=>{
   try{
     if(t.dataset.mark){const c=data.clips.find((x)=>x.id===t.dataset.id);const m=c.mark===t.dataset.mark?"new":t.dataset.mark;await api(`/api/goclip/clips/${c.id}/mark`,{method:"POST",body:JSON.stringify({mark:m})});c.mark=m;renderJobs();}
     else if(t.dataset.pro){await api(`/api/goclip/clips/${t.dataset.pro}/pro`,{method:"POST",body:"{}"});toast("Sent to the editor");load();}
+    else if(t.dataset.check){t.disabled=true;t.textContent="Checking...";try{const r=await api(`/api/goclip/clips/${t.dataset.check}/check`,{method:"POST",body:"{}"});toast(r.check.verdict==="fail"?"It breaks a rule: see the reasons":"Checked");}finally{load();}}
+    else if(t.dataset.fix){const id=t.dataset.fix;await api(`/api/goclip/clips/${id}/fix`,{method:"POST",body:JSON.stringify({hook:Boolean(typed["h:"+id]),block:typed["b:"+id]??"",text:typed["t:"+id]||""})});
+      for(const k of ["h:","b:","t:"])delete typed[k+id];toast("Sent to the editor. Your current edit stays until the new one is ready");load();}
+    else if(t.dataset.undo){t.disabled=true;await api(`/api/goclip/clips/${t.dataset.undo}/undo`,{method:"POST",body:"{}"});toast("The edit before the change is back");load();}
+    else if(t.dataset.link){const id=t.dataset.link;await api(`/api/goclip/clips/${id}/link`,{method:"POST",body:JSON.stringify({url:typed["l:"+id]||""})});delete typed["l:"+id];openPlus.delete("ln:"+id);toast("Added to Results");load();}
     else if(t.dataset.brand){await api(`/api/goclip/clips/${t.dataset.brand}/brand`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.swap){await api(`/api/goclip/clips/${t.dataset.swap}/swap`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.restore){await api("/api/goclip/accounts/restore",{method:"POST",body:JSON.stringify({id:t.dataset.restore})});load();}
@@ -431,8 +541,13 @@ $("#clear").onclick=()=>{picked.clear();render();};
 $("#post").onclick=async()=>{
   if(!targets.size) return toast("Pick at least one account");
   const ids=[...picked];
-  try{const r=await api("/api/goclip/post",{method:"POST",body:JSON.stringify({clip_ids:ids,account_ids:[...targets],ig_trial:$("#igtrial").checked})});
-    toast(r.queued+" posts queued"+(r.skipped?`, ${r.skipped} skipped (already posted there)`:""));picked.clear();load();}catch(e){toast(e.message);}
+  const send=(clip_ids,force)=>api("/api/goclip/post",{method:"POST",body:JSON.stringify({clip_ids,force,account_ids:[...targets],ig_trial:$("#igtrial").checked})});
+  try{$("#post").disabled=true;const r=await send(ids,false);
+    if((r.blocked||[]).length){
+      const say=r.blocked.map((b)=>b.title+"\n- "+b.why.join("\n- ")).join("\n\n");
+      if(confirm("Stopped by the campaign check:\n\n"+say+"\n\nPost anyway?")){const f=await send(r.blocked.map((b)=>b.id),true);r.queued+=f.queued;r.skipped+=f.skipped;}
+    }
+    toast(r.queued+" posts queued"+(r.skipped?`, ${r.skipped} skipped (already posted there)`:""));picked.clear();load();}catch(e){toast(e.message);}finally{$("#post").disabled=false;}
 };
 $("#theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("golide-theme",n);}catch(e){}};
 

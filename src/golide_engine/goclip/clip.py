@@ -29,6 +29,16 @@ HOOK_FADE = 0.4
 # Opus Clip's caption recipe: a word tracker (the spoken word lights up), an AI keyword highlighter in a second
 # colour, emoji on the strongest words (one at a time) and a pop as each caption appears. ASS colours are BGR.
 TRACKER = "&H00E6FF&"     # #FFE600 yellow: the word being spoken
+
+
+def use_kit(kit: dict[str, Any] | None) -> None:
+    """The brand kit's caption colour (owner 2026-12-23) lights the spoken word of the plain cuts too."""
+    global TRACKER
+    c = str((kit or {}).get("caption_color") or "")
+    if re.fullmatch(r"#[0-9A-Fa-f]{6}", c):
+        TRACKER = f"&H{c[5:7]}{c[3:5]}{c[1:3]}&".upper()
+
+
 KEYWORD = "&H2AF82B&"     # #2BF82A green: the AI's keywords
 MIN_FREE_BYTES = 80 * 1024 * 1024  # stop cutting once today's storage allowance has less than this left
 
@@ -852,6 +862,7 @@ def run(job_id: str, work: Path) -> None:
 
     try:
         job = call("GET", f"/api/engine/goclip/job?id={job_id}")
+        use_kit(job.get("kit"))
         say("downloading")
         if call("GET", "/api/engine/goclip/budget").get("remaining", 0) < MIN_FREE_BYTES:
             raise RuntimeError("Daily storage limit reached. You're done clipping for today.")

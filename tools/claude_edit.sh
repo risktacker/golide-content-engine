@@ -8,7 +8,7 @@
 # is asked to fix exactly those, up to 2 times.
 set -uo pipefail
 model="$1"; payer="$2"; log="$3"; out="${GITHUB_OUTPUT:-/dev/stdout}"
-deadline=$(( $(date +%s) + ${EDIT_SECONDS:-7800} )); minutes=0; usd=0; prompt="Read BRIEF.md and make the edit it describes, start to finish. If PLAN.md, src/ or out/ already hold work from an earlier start, carry on from it instead of doing it again."
+deadline=$(( $(date +%s) + ${EDIT_SECONDS:-7800} )); minutes=0; usd=0; prompt="${EDIT_PROMPT:-Read BRIEF.md and make the edit it describes, start to finish. If PLAN.md, src/ or out/ already hold work from an earlier start, carry on from it instead of doing it again.}"
 events() { jq -cR 'fromjson? // empty' "$log"; }        # a line cut off by the timeout never breaks the reading
 finish() { { echo "note=$1"; echo "limit=$2"; } >> "$out"; }
 waited=0; round=0
@@ -36,6 +36,8 @@ while [ "$round" -le 2 ]; do
     fi
     note=$(events | jq -rs 'map(select(.type=="result")) | last | if . == null then "the editor ran out of time" else (.result // "stopped early") end
       | gsub("[\\r\\n]+";" ") | .[0:280]')
+    # a run that failed on the API still cost something: the real amount is said
+    [ "$payer" = api ] && note="$note (the API, $(events | jq -rs --argjson u "$usd" 'map(select(.type=="result")) | last | "$\((($u + (.total_cost_usd // 0)) * 100 | round) / 100)"'))"
     finish "$note" "$limit"
     [ "$limit" = weekly ] && { echo "::notice::The plan's weekly usage is finished: the edit carries on through the API"; exit 0; }
     echo "::error::Claude did not finish the edit: $note"; exit 1

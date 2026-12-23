@@ -219,9 +219,9 @@ test("Campaign link: rules read from the page (no invented hashtag); titles carr
     tags: [], keywords: ["prize"], emojis: [] }, transcript: "news for you, ten thousand dollars from expedia", video_key: "temp/goclip/s/x.mp4", thumb_key: "" }] });
   const saved = await call(handleGoclipApi, "POST", `/api/goclip/jobs/${job.body.id}/rules`, rules);
   assert.equal(saved.body.rewritten, 1);
-  assert.match(aiSeen.at(-1), /Creator in the clip: IShowSpeed/);
-  assert.match(aiSeen.at(-1), /must name: Expedia/);
-  assert.match(aiSeen.at(-1), /ten thousand dollars from expedia/, "the rewrite reads the clip's own words");
+  assert.match(aiSeen.findLast((x) => x.includes("Clip transcript")), /Creator in the clip: IShowSpeed/);
+  assert.match(aiSeen.findLast((x) => x.includes("Clip transcript")), /must name: Expedia/);
+  assert.match(aiSeen.findLast((x) => x.includes("Clip transcript")), /ten thousand dollars from expedia/, "the rewrite reads the clip's own words");
   const clip = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body.clips.find((c) => c.job_id === job.body.id);
   const m = JSON.parse(clip.meta);
   assert.match(m.title, /^Expedia: .* #IShowSpeed( #\w+){0,2}$/);
@@ -360,4 +360,140 @@ test("Branding: off until switched on, on for new edits, a button per clip, neve
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: d.id, n: 1, status: "branded", bytes: 5 });
   assert.equal(d.row().video_key, d.k + "-pro-brand.mp4");
   await call(handleGoclipApi, "POST", "/api/goclip/branding", { on: false });
+});
+
+// ---- owner 2026-12-23: results, campaign check, fixes, brand kit, what edits used
+const media = new Map();
+const MEDIA = { put: async (k, v) => { media.set(k, v); }, delete: async (k) => { for (const x of [].concat(k)) media.delete(x); },
+  get: async (k) => (media.has(k) ? { body: media.get(k), httpMetadata: { contentType: "video/mp4" } } : null) };
+const editedClip = async (link, extra = {}, rules) => {
+  const { id } = (await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: link, rules })).body;
+  const k = `temp/goclip/${id}/goclip-01`;
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [
+    { n: 1, start: 0, end: 48, duration: 48, score: 90, clean: 1, title: "Clip", transcript: "words said here", video_key: k + ".mp4", thumb_key: k + ".jpg" }] });
+  const row = () => DB.raw.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=1").get(id);
+  const done = (more = {}) => call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: id, n: 1, status: "done", bytes: 5, branded: 1, project: true,
+    note: "Claude sonnet on your plan, 17 min", shots: [{ at: 0, what: "Captions for every word" }, { at: 3.4, what: "Apple tile grid" }, { at: 7.6, what: "Google Home page card" }], ...extra, ...more });
+  const act = (what, body = {}) => call(handleGoclipApi, "POST", `/api/goclip/clips/${row().id}/${what}`, body);
+  return { id, k, row, done, act };
+};
+const card = async (id) => (await call(handleGoclipApi, "GET", "/api/goclip/state")).body.clips.find((c) => c.job_id === id);
+
+test("Change this edit: hook and a block together, the edit stays when a change fails, Undo brings the old one back", async () => {
+  env.MEDIA = MEDIA;
+  const c = await editedClip("https://youtu.be/fix-a");
+  assert.equal((await c.act("fix", { hook: true })).status >= 400, true);                 // not edited yet
+  await c.done();
+  assert.deepEqual((await card(c.id)).shots.map((s) => s.what), ["Apple tile grid", "Google Home page card"]);
+  assert.equal((await c.act("fix", {})).status >= 400, true);                             // nothing asked
+  assert.equal((await c.act("fix", { hook: true, block: "1" })).body.fix, "queued");
+  const sent = JSON.parse(dispatched.at(-1).body).inputs;
+  assert.equal(sent.mode, "fix");
+  assert.match(sent.change, /Shorten the hook/); assert.match(sent.change, /7\.6 s \("Google Home page card"\)/);
+  assert.equal((await c.act("fix", { hook: true })).status >= 400, true);                 // one change at a time
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: c.id, n: 1, status: "failed", note: "ran out", fix: 1 });
+  assert.equal(c.row().pro, "done"); assert.equal(c.row().fix, "failed"); assert.equal(c.row().video_key, c.k + "-pro.mp4");
+  await c.act("brand");                                                                  // shown with the tag now
+  assert.equal((await c.act("fix", { text: "bigger logos" })).status, 200);
+  media.set(c.k + "-pro.mp4", "new"); media.set(c.k + "-pro-old.mp4", "before");
+  await c.done({ fix: 1, shots: [{ at: 3.4, what: "Apple tile grid" }] });
+  assert.equal(c.row().video_key, c.k + "-pro-brand.mp4", "a change keeps showing what was shown");
+  assert.equal((await card(c.id)).shots.length, 1);
+  assert.equal((await c.act("undo")).body.undone, true);
+  assert.equal(media.get(c.k + "-pro.mp4"), "before");
+  assert.equal((await card(c.id)).shots.length, 2);
+  assert.equal((await c.act("undo")).status >= 400, true);
+});
+
+test("An edit made before projects were kept says so instead of failing later", async () => {
+  const c = await editedClip("https://youtu.be/fix-b", { project: false });
+  await c.done();
+  assert.match((await c.act("fix", { hook: true })).body.error, /before its project was kept/);
+});
+
+test("Campaign check: a broken rule stops the post with its reason; Post anyway is his call; no rules, no check", async () => {
+  const plain = await editedClip("https://youtu.be/check-0"); assert.equal((await card(plain.id)).check, null);
+  const c = await editedClip("https://youtu.be/check-a", {}, { hashtags: "#TJR", max_seconds: 45, brief: "No reposts. Keep the speaker's words." });
+  const seen = await card(c.id);
+  assert.equal(seen.check.verdict, "fail");
+  assert.match(JSON.stringify(seen.check.items), /At most 45 s long.*the clip is 48 s/);
+  const accounts = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body.accounts;
+  assert.ok(accounts.length);
+  {
+    const body = { clip_ids: [c.row().id], account_ids: [accounts[0].id] };
+    const stopped = await call(handleGoclipApi, "POST", "/api/goclip/post", body);
+    assert.equal(stopped.body.queued, 0); assert.match(stopped.body.blocked[0].why[0], /At most 45 s/);
+    assert.equal((await call(handleGoclipApi, "POST", "/api/goclip/post", { ...body, force: true })).body.queued, 1);
+    DB.raw.prepare("DELETE FROM goclip_posts WHERE clip_id=?").run(c.row().id);
+  }
+  await c.done(); await c.act("brand");
+  assert.match(JSON.stringify((await card(c.id)).check.items), /No logo of ours.*switch Branding off/);
+  assert.equal((await c.act("check")).body.check.read, true);
+});
+
+test("Campaign check: the campaign's own words are read by the model once per version of the clip", async () => {
+  const { readRules, checkKey, storedCheck } = await import("../../worker/goclip-plus.js");
+  const { cleanRules } = await import("../../worker/goclip.js");
+  const rules = cleanRules({ brief: "Only clips about trading." }), clip = { title: "T", duration: 40, meta: "{}", transcript: "cooking", pro: "", cut_key: "", video_key: "a.mp4" };
+  const items = await readRules(env, clip, rules, async () => ({ items: [{ rule: "About trading", ok: "fail", why: "it is about cooking" }, { rule: "x", ok: "maybe", why: "" }] }));
+  assert.deepEqual(items, [{ ok: "fail", rule: "About trading", why: "it is about cooking" }]);
+  clip.rule_check = JSON.stringify({ key: checkKey(clip, rules), items });
+  assert.equal(storedCheck(clip, rules).length, 1);
+  assert.equal(storedCheck({ ...clip, title: "New" }, rules), null, "a changed title is read again");
+});
+
+test("Results: a post joins them, one posted by hand too, the numbers come back, and nothing is claimed too early", async () => {
+  const c = await editedClip("https://youtu.be/res-a");
+  assert.equal((await c.act("link", { url: "https://example.com/x" })).status >= 400, true);
+  assert.equal((await c.act("link", { url: "https://www.youtube.com/shorts/abcdefghijk?feature=share" })).body.platform, "youtube");
+  assert.equal(JSON.parse(dispatched.at(-1).body).inputs.mode, "stats");
+  assert.equal((await c.act("link", { url: "https://youtu.be/abcdefghijk" })).status >= 400, true);   // the same post twice
+  assert.equal((await c.act("link", { url: "https://vm.tiktok.com/ZM123/" })).body.platform, "tiktok");
+  const due = (await call(handleGoclipMachine, "GET", "/api/engine/goclip/results")).body.results.find((r) => r.content_id === "abcdefghijk");
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/results", { results: [{ id: due.id, views: "1200", likes: "30", comments: null, kept_pct: 61.5 }] });
+  const state = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body;
+  const mine = state.results.find((r) => r.id === due.id);
+  assert.equal(mine.views, 1200); assert.equal(mine.kept_pct, 61.5);
+  assert.equal(state.learned.lines.length, 0);
+  const hand = state.results.find((r) => r.platform === "tiktok");
+  assert.equal((await call(handleGoclipApi, "POST", `/api/goclip/results/${hand.id}/views`, { views: "800" })).status, 200);
+  assert.equal((await call(handleGoclipApi, "POST", `/api/goclip/results/${hand.id}/views`, { views: "many" })).status >= 400, true);
+});
+
+test("Learning: clips are judged against their own account, a pattern needs 3 clips on both sides", async () => {
+  const { learned } = await import("../../worker/goclip-plus.js");
+  const old = new Date(Date.now() - 5 * 86400e3).toISOString();
+  const row = (views, edited, label = "A", over = {}) => ({ views, edited, platform: "youtube", account_label: label, title: "T", hook: "h", duration: 50, posted_at: old, ...over });
+  assert.equal(learned([row(10, 1), row(20, 0)]).lines.length, 0);
+  const rows = [row(900, 1), row(800, 1), row(1000, 1), row(100, 0), row(120, 0), row(90, 0)];
+  assert.match(learned(rows).lines[0], /^Edited clips do .*x the views of plain cuts \(3 against 3 clips\)$/);
+  assert.equal(learned(rows.map((r) => ({ ...r, posted_at: new Date().toISOString() }))).count, 0, "too young to judge");
+  assert.equal(learned(rows.slice(0, 3).concat(rows.slice(3, 5), row(95, 1))).lines.length, 0);
+  // a small account's normal clips are not called weak because another account is big
+  const two = learned([row(10, 0, "small"), row(10, 0, "small"), row(10, 0, "small"), row(9000, 1), row(9000, 1), row(9000, 1)]);
+  assert.equal(two.lines.length, 0);
+});
+
+test("Brand kit: saved clean, bad values fall back, the logo must be a PNG", async () => {
+  env.MEDIA = MEDIA;
+  const kit = (await call(handleGoclipApi, "POST", "/api/goclip/kit", { name: "  My Clips ", lead: "", color: "red", caption_color: "#12ab34", caption_look: "neon", logo: 1 })).body.kit;
+  assert.deepEqual(kit, { name: "My Clips", lead: "", color: "#E8BC54", caption_color: "#12AB34", caption_look: "", logo: 0 });
+  const put = (bytes) => { const url = new URL("https://studio.golidee.com/api/goclip/kit/logo"); return handleGoclipApi(new Request(url, { method: "PUT", body: new Uint8Array(bytes) }), env, url); };
+  assert.equal((await put([1, 2, 3, 4])).status >= 400, true);
+  assert.equal((await (await put([137, 80, 78, 71, 1])).json()).kit.logo, 1);
+  assert.equal((await call(handleGoclipMachine, "GET", "/api/engine/goclip/kit")).body.kit.name, "My Clips");
+  assert.equal((await (await put([])).json()).kit.logo, 0);
+  await call(handleGoclipApi, "POST", "/api/goclip/kit", { name: "GOLIDE", lead: "Edited by", color: "#E8BC54" });
+});
+
+test("What edits used: real minutes and real API amounts, failed ones listed and not counted as finished", async () => {
+  const { readUse } = await import("../../worker/goclip-plus.js");
+  assert.deepEqual(readUse("Claude sonnet on your plan, 17 min"), { payer: "plan", usd: null, minutes: 17 });
+  assert.deepEqual(readUse("Claude (sonnet) on the API, $1.23, 20 min"), { payer: "api", usd: 1.23, minutes: 20 });
+  assert.deepEqual(readUse("the editor ran out of time (the API, $0.4)"), { payer: "api", usd: 0.4, minutes: null });
+  DB.raw.exec("DELETE FROM goclip_ledger");
+  const c = await editedClip("https://youtu.be/use-a"); await c.done();
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: c.id, n: 1, status: "failed", note: "ran out (the API, $0.4)", fix: 1 });
+  const used = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body.used;
+  assert.equal(used.done, 1); assert.equal(used.failed, 1); assert.equal(used.minutes, 17); assert.equal(used.on_plan, 1); assert.equal(used.usd, 0.4);
 });

@@ -29,7 +29,9 @@ The edit
    made-up look-alike, never a fake quote.
 4. No number, name or claim appears on screen unless the speaker says it in this clip.
 5. Captions for every word, timed from `clip.json`: big, bold, 1 to 3 words at a time, the spoken word highlighted.
-   They stay readable over every shot.
+   They stay readable over every shot. `style` in `clip.json` is the owner's brand kit: `caption_color` is the colour of the
+   spoken word when it is set; `caption_look` "clean" = white bold words with a soft shadow and no thick outline, "box" = the
+   spoken word on a rounded box of that colour; empty = your own choice.
 6. The hook text is on screen for the first 3 seconds, then fades out in 0.4 s. It never covers the face.
    Graphics are BIG: the picture fills the space from 230 px down to just above the captions and the full safe width, at
    least two thirds of that height. A small card floating at the top over an empty half is wrong: make it larger, or put

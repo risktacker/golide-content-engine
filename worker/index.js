@@ -7,7 +7,7 @@ import { labelMissing } from "./triage.js";
 import { buildExternalSpec, cleanLooks } from "./external.js";
 import { handleContact } from "./contact.js";
 import { sweepMedia } from "./storage.js";
-import { handleGoclipApi, handleGoclipMachine } from "./goclip.js";
+import { handleGoclipApi, handleGoclipMachine, refreshGoclipResults } from "./goclip.js";
 import { collectHealth, renderHealth, sendHealthEmail } from "./health.js";
 import { closeThread, deleteThread, emailScript, markRead, receiveMail, sendAndRecord, unreadCount } from "./mail.js";
 import {
@@ -1585,6 +1585,8 @@ export default {
       ctx.waitUntil(dispatchWorkflow(env,"loop-posting.yml").catch((e)=>console.log(JSON.stringify({loop_dispatch:"error",error:String(e?.message||e)}))));
       ctx.waitUntil(restartStuckProduction(env,dispatchWorkflow).then((r)=>console.log(JSON.stringify({watchdog:r}))).catch((e)=>console.log(JSON.stringify({watchdog:"error",error:String(e?.message||e)}))));
       const at=new Date(controller.scheduledTime||Date.now());
+      // 2026-12-23 (owner): GoClip learns from its posted clips; their views are read once a day, 07:15 Lusaka
+      if(at.getUTCHours()===5&&at.getUTCMinutes()===15) ctx.waitUntil(refreshGoclipResults(env).catch((e)=>console.log(JSON.stringify({goclip_results:"error",error:String(e?.message||e)}))));
       if(at.getUTCMinutes()===0&&[11,12,18].includes(at.getUTCHours())) cron="0 11,12,18 * * *";
       else return;
     }

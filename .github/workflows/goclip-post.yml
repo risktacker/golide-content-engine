@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "post = queued posts; credit = add the creator credit to published YouTube clips"
+        description: "post = queued posts; credit = add the creator credit to published YouTube clips; stats = read the views of posted clips"
         required: false
         default: "post"
 
@@ -14,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: goclip-post
+  group: goclip-post${{ inputs.mode == 'stats' && '-stats' || '' }}   # reading numbers never pushes out a waiting post
   cancel-in-progress: false
 
 jobs:

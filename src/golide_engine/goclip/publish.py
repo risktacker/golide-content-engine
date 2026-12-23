@@ -33,14 +33,14 @@ def _youtube(cred: dict, video: Path, title: str, description: str, tags: list[s
     return f"https://youtube.com/shorts/{response['id']}"
 
 
-def _youtube_client(cred: dict):
+def _youtube_client(cred: dict, service: str = "youtube", version: str = "v3"):
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
 
     creds = Credentials(token=cred["access_token"], refresh_token=cred.get("refresh_token"),
                         token_uri=cred.get("token_uri"), client_id=cred.get("client_id"),
                         client_secret=cred.get("client_secret"), scopes=cred.get("scopes") or None)
-    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+    return build(service, version, credentials=creds, cache_discovery=False)
 
 
 def credit_published(call) -> int:
@@ -70,6 +70,74 @@ def credit_published(call) -> int:
     return failed
 
 
+def read_stats(call, client=_youtube_client, get=None) -> list[dict]:
+    """Views, likes, comments and the share watched of posted clips (owner 2026-12-23: GoClip learns from its results).
+
+    Any linked YouTube account can read a public video's views; the share watched comes only from the account that owns
+    the video. Instagram's current permission gives likes and comments, not views. One account's trouble never stops the rest."""
+    import datetime as dt
+    data = call("GET", "/api/engine/goclip/results")
+    rows, found = data.get("results", []), {}
+    videos = {r["content_id"]: r["id"] for r in rows if r["platform"] == "youtube" and r.get("content_id")}
+    clients = []
+    for account in [a for a in data.get("accounts", []) if a["platform"] == "youtube"] if videos else []:
+        try:
+            cred = call("GET", f"/api/engine/goclip/credentials?account={account['id']}")
+            clients.append((cred, client(cred)))
+        except Exception as error:  # noqa: BLE001
+            print(json.dumps({"goclip_stats": account["id"], "error": str(error)[:200]}), flush=True)
+    owner, posted = {}, {}
+    for _cred, yt in clients:
+        try:
+            ids = [v for v in videos if videos[v] not in found]
+            for at in range(0, len(ids), 50):
+                for item in yt.videos().list(part="snippet,statistics", id=",".join(ids[at:at + 50])).execute().get("items", []):
+                    s = item.get("statistics", {})
+                    found[videos[item["id"]]] = {"id": videos[item["id"]], "views": s.get("viewCount"), "likes": s.get("likeCount"),
+                                                 "comments": s.get("commentCount")}
+                    owner[item["id"]] = item["snippet"]["channelId"]
+                    posted[item["id"]] = item["snippet"]["publishedAt"][:10]
+        except Exception as error:  # noqa: BLE001
+            print(json.dumps({"goclip_stats": "views", "error": str(error)[:200]}), flush=True)
+    today = dt.date.today().isoformat()
+    for cred, _yt in clients:
+        mine = [v for v, channel in owner.items() if channel == cred.get("channel_id")]
+        if not mine:
+            continue
+        try:
+            answer = client(cred, "youtubeAnalytics", "v2").reports().query(
+                ids="channel==MINE", startDate=min(posted[v] for v in mine), endDate=today, metrics="averageViewPercentage",
+                dimensions="video", filters="video==" + ",".join(mine[:200]), maxResults=200, sort="-averageViewPercentage").execute()
+            for video, pct in answer.get("rows") or []:
+                found[videos[video]]["kept_pct"] = round(float(pct), 1)
+        except Exception as error:  # noqa: BLE001
+            print(json.dumps({"goclip_stats": "share watched", "error": str(error)[:200]}), flush=True)
+    creds: dict[str, dict] = {}
+    for r in rows:
+        if r["platform"] != "instagram" or not r.get("content_id") or not r.get("account_id"):
+            continue
+        try:
+            cred = creds.setdefault(r["account_id"], {}) or call("GET", f"/api/engine/goclip/credentials?account={r['account_id']}")
+            creds[r["account_id"]] = cred
+            got = (get or _instagram_counts)(cred, r["content_id"])
+            found[r["id"]] = {"id": r["id"], "likes": got.get("like_count"), "comments": got.get("comments_count")}
+        except Exception as error:  # noqa: BLE001
+            print(json.dumps({"goclip_stats": r["id"], "error": type(error).__name__}), flush=True)
+    out = list(found.values())
+    if out:
+        call("POST", "/api/engine/goclip/results", {"results": out})
+    print(json.dumps({"goclip_stats": "done", "asked": len(rows), "read": len(out)}), flush=True)
+    return out
+
+
+def _instagram_counts(cred: dict, content_id: str) -> dict:
+    import urllib.request
+    url = f"https://{cred['graph_host']}/{cred['api_version']}/{content_id}?fields=like_count,comments_count"
+    request = urllib.request.Request(url, headers={"Authorization": f"Bearer {cred['access_token']}"})
+    with urllib.request.urlopen(request, timeout=30) as answer:
+        return json.loads(answer.read())
+
+
 def run(work: Path, mode: str = "post") -> None:
     from ..providers.base import PublishRequest
     from ..providers.social_factory import provider_from_studio_credentials
@@ -90,6 +158,9 @@ def run(work: Path, mode: str = "post") -> None:
             raise RuntimeError(f"Studio {path} answered {status}: {data.get('error', '')}")
         return data
 
+    if mode == "stats":
+        read_stats(call)
+        return
     if mode == "credit":
         if credit_published(call):
             sys.exit(1)

@@ -4,6 +4,7 @@ fetch   the clean clip and its words out of storage, for the edit job (which hol
 check   the finished edit is a real, whole video; a contact sheet of stills is made to approve
 deliver the edit and its cover into storage beside the clip; the clip itself is never replaced here
 cover   the cover of an edit already in storage, made again
+fetch also brings the edit's own project back when it is a fix (the workflow's "fix" mode changes only what was asked)
 brand   the branded copy of an edit already in storage (every new edit gets one at delivery)
 """
 from __future__ import annotations
@@ -95,36 +96,49 @@ BRAND_TOP = 1432                 # under the captions, above the phone's own but
 BRAND_TIMES = (3.6, 3.4, 2.6)    # in once the hook has gone, for 3.4 s, and again for the last 2.6 s
 
 
-def brand_tag(out: Path) -> Path:
-    """The GOLIDE tag (owner 2026-12-23, branding on/off): our mark and "Edited by GOLIDE" on a dark pill. Shown twice and
-    gone, never a logo sitting on the picture for the whole clip."""
+KIT = {"name": "GOLIDE", "lead": "Edited by", "color": "#E8BC54"}      # used when Studio's brand kit is empty
+
+
+def brand_tag(out: Path, kit: dict | None = None, logo: Path | None = None) -> Path:
+    """The tag (owner 2026-12-23, branding on/off): the brand kit's logo and "Edited by GOLIDE" on a dark pill. Shown
+    twice and gone, never a logo sitting on the picture for the whole clip."""
     from PIL import Image, ImageDraw, ImageFont
-    mark = Image.open(ROOT / "assets/brand/golide-symbol.png").convert("RGBA")
-    mark = mark.crop(mark.getbbox()).resize((44, 44), Image.LANCZOS)
+    kit = {**KIT, **(kit or {})}
+    gold = tuple(int(kit["color"][i:i + 2], 16) for i in (1, 3, 5))
+    own = logo is None and kit["name"].strip().upper() == "GOLIDE"
+    mark = Image.open(logo if logo else ROOT / "assets/brand/golide-symbol.png").convert("RGBA") if logo or own else None
+    side = 0                                    # another brand without a logo gets its name alone, never our mark
+    if mark is not None:
+        mark = mark.crop(mark.getbbox() or (0, 0, *mark.size))
+        scale = min(44 / mark.height, 120 / mark.width)
+        mark = mark.resize((max(1, round(mark.width * scale)), max(1, round(mark.height * scale))), Image.LANCZOS)
+        side = mark.width + 14
     light = ImageFont.truetype(str(ROOT / "assets/fonts/Poppins-Regular.ttf"), 28)
     bold = ImageFont.truetype(str(ROOT / "assets/fonts/Poppins-SemiBold.ttf"), 28)
-    a, b = "Edited by ", "GOLIDE"
+    a, b = (kit["lead"].strip() + " ") if kit["lead"].strip() else "", kit["name"].strip()
     wide = round(light.getlength(a) + bold.getlength(b))
-    w, h, s = 20 + 44 + 14 + wide + 28, 64, 4
+    left = 20 if mark is not None else 28
+    w, h, s = left + side + wide + 28, 64, 4
     pill = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
     ImageDraw.Draw(pill).rounded_rectangle((2 * s, 2 * s, (w - 2) * s, (h - 2) * s), radius=(h // 2 - 2) * s,
-                                           fill=(14, 14, 16, 235), outline=(214, 168, 62, 255), width=2 * s)
+                                           fill=(14, 14, 16, 235), outline=(*gold, 255), width=2 * s)
     tag = pill.resize((w, h), Image.LANCZOS)
-    tag.alpha_composite(mark, (20, 10))
+    if mark is not None:
+        tag.alpha_composite(mark, (left, (h - mark.height) // 2))
     d = ImageDraw.Draw(tag)
-    d.text((78, h // 2), a, font=light, fill=(236, 236, 238, 255), anchor="lm")
-    d.text((78 + light.getlength(a), h // 2), b, font=bold, fill=(232, 188, 84, 255), anchor="lm")
+    d.text((left + side, h // 2), a, font=light, fill=(236, 236, 238, 255), anchor="lm")
+    d.text((left + side + light.getlength(a), h // 2), b, font=bold, fill=(*gold, 255), anchor="lm")
     tag.save(out)
     return out
 
 
-def brand(video: Path, out: Path) -> Path:
+def brand(video: Path, out: Path, kit: dict | None = None, logo: Path | None = None) -> Path:
     """The edit with the tag on it; the picture under it, the sound and the length stay as they are."""
     length = probe(video)["duration"]
     first, hold, last = BRAND_TIMES
     shows = [(first, hold)] if length > first + hold + last + 2 else []
     shows.append((max(0.0, length - last), last + 1))
-    tag = brand_tag(out.with_suffix(".tag.png"))
+    tag = brand_tag(out.with_suffix(".tag.png"), kit, logo)
     chain, prev = [], "0:v"
     for i, (at, long) in enumerate(shows):
         gone = "" if at + long > length else f",fade=out:st={at + long - 0.3:.2f}:d=0.3:alpha=1"
@@ -151,13 +165,44 @@ def _store():
     return store
 
 
-def report(job: str, n: int, status: str, note: str = "", size: int = 0, branded: bool = False) -> None:
+def _bridge():
     import os
     from ..studio_bridge import StudioBridge
-    bridge = StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com"))
+    return StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com"))
+
+
+def is_fix() -> bool:
+    import os
+    return os.getenv("MODE") == "fix"
+
+
+def brand_kit(folder: Path) -> tuple[dict, Path | None]:
+    """The owner's brand kit from Studio, with its logo when he uploaded one."""
+    code, body = _bridge()._request("GET", "/api/engine/goclip/kit")
+    if code >= 400:
+        raise RuntimeError(f"Studio did not give the brand kit ({code})")
+    data = json.loads(body)
+    kit, logo = data["kit"], None
+    if kit.get("logo"):
+        logo = folder / "kit-logo.png"
+        subprocess.run(["curl", "-sSfL", "-o", str(logo), _store()._presign("GET", data["logo_key"], 900)], check=True)
+    return kit, logo
+
+
+def shots(folder: Path) -> list[dict]:
+    """The blocks of the edit as the editor reported them, so one can be picked and removed."""
+    try:
+        found = json.loads((folder / "report.json").read_text(encoding="utf-8")).get("shots") or []
+        return [{"at": s.get("at"), "what": str(s.get("what", ""))[:120]} for s in found if isinstance(s, dict)][:60]
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def report(job: str, n: int, status: str, note: str = "", size: int = 0, branded: bool = False, **more) -> None:
+    bridge = _bridge()
     code, body = bridge._request("POST", "/api/engine/goclip/pro",
                                  {"job_id": job, "n": n, "status": status, "note": note[:300], "bytes": size,
-                                  "branded": 1 if branded else 0})
+                                  "branded": 1 if branded else 0, "fix": 1 if is_fix() else 0, **more})
     if code >= 400:
         raise RuntimeError(f"Studio did not take the edit's status ({code}): {body[:200]!r}")
 
@@ -176,6 +221,14 @@ def main() -> None:
             if got.returncode:
                 raise SystemExit(f"clip {n} of job {job} has no clean copy; it was cut before 22 December 2026 or its "
                                  "72 hours are over: run the link again in GoClip")
+        if is_fix():
+            got = subprocess.run(["curl", "-sSfL", "-o", str(folder / "project.tgz"), store._presign("GET", base + "-project.tgz", 900)])
+            if got.returncode:
+                raise SystemExit(f"the project of clip {n}'s edit is not in storage any more: edit the clip again")
+        kit, _ = brand_kit(folder)          # the caption colour and look of the brand kit go to the editor
+        sheet = json.loads((folder / "clip.json").read_text(encoding="utf-8"))
+        sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
+        (folder / "clip.json").write_text(json.dumps(sheet, ensure_ascii=False), encoding="utf-8")
         return
     if mode == "cover":
         folder.mkdir(parents=True, exist_ok=True)
@@ -190,7 +243,7 @@ def main() -> None:
         folder.mkdir(parents=True, exist_ok=True)
         store = _store()
         subprocess.run(["curl", "-sSfL", "-o", str(folder / "final.mp4"), store._presign("GET", base + "-pro.mp4", 900)], check=True)
-        out = brand(folder / "final.mp4", folder / "brand.mp4")
+        out = brand(folder / "final.mp4", folder / "brand.mp4", *brand_kit(folder))
         for at in (4.8, 5.8, probe(out)["duration"] - 1.0):      # three real frames in the log, to look at
             still = folder / "still.jpg"
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", str(out), "-frames:v", "1",
@@ -215,14 +268,24 @@ def main() -> None:
         store = _store()
         front = cover(edit, folder / "cover.jpg")
         files = [(edit, base + "-pro.mp4", "video/mp4"), (front, base + "-pro.jpg", "image/jpeg")]
+        project, branded = folder / "project.tgz", False
+        if project.exists():
+            files.append((project, base + "-project.tgz", "application/gzip"))
         try:                                 # the tag never costs a finished edit: without it the edit is still delivered
-            files.append((brand(edit, folder / "brand.mp4"), base + "-pro-brand.mp4", "video/mp4"))
+            files.append((brand(edit, folder / "brand.mp4", *brand_kit(folder)), base + "-pro-brand.mp4", "video/mp4"))
+            branded = True
         except Exception as error:
             print(f"::warning::the branded copy could not be made: {error}", flush=True)
+        if is_fix():                         # the version before the fix is kept, so Undo can bring it back
+            for path, key, kind in files:
+                stem, dot, end = key.rpartition(".")
+                was = folder / "was"
+                if subprocess.run(["curl", "-sSfL", "-o", str(was), store._presign("GET", key, 900)]).returncode == 0:
+                    _put(store, was, f"{stem}-old.{end}", kind)
         for path, key, kind in files:
             _put(store, path, key, kind)
         report(job, n, "done", sys.argv[5] if len(sys.argv) > 5 else "",
-               sum(path.stat().st_size for path, _, _ in files), len(files) == 3)
+               sum(path.stat().st_size for path, _, _ in files), branded, shots=shots(folder), project=project.exists())
         print(json.dumps({"goclip_edit": f"{job}/{n}", "saved": base + "-pro.mp4"}), flush=True)
 
 

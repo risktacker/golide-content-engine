@@ -44,3 +44,71 @@ def test_the_tag_shows_twice_and_leaves_the_rest_of_the_video_alone(tmp_path):
         return frame[top:top + 64].std() > 10, frame[:top - 4].std() < 3 and frame[top + 70:].std() < 3
     assert [busy(t)[0] for t in (1, 5, 9, 13)] == [False, True, False, True]
     assert all(busy(t)[1] for t in (1, 5, 9, 13))
+
+
+def test_the_tag_follows_the_brand_kit(tmp_path):
+    import pytest
+    Image = pytest.importorskip("PIL.Image")
+    ours = Image.open(pro_edit.brand_tag(tmp_path / "a.png"))
+    logo = tmp_path / "logo.png"
+    Image.new("RGBA", (400, 100), (0, 0, 255, 255)).save(logo)
+    theirs = Image.open(pro_edit.brand_tag(tmp_path / "b.png", {"name": "My Clips", "lead": "", "color": "#00FF00"}, logo)).convert("RGBA")
+    bare = Image.open(pro_edit.brand_tag(tmp_path / "c.png", {"name": "My Clips", "lead": ""})).convert("RGBA")
+    pixels = set(theirs.getdata())
+    assert ours.height == theirs.height == 64
+    assert (0, 0, 255, 255) in pixels and (0, 255, 0, 255) in pixels
+    assert bare.width < theirs.width and (0, 0, 255, 255) not in set(bare.getdata())     # no logo given: never ours
+
+
+def test_the_blocks_come_from_the_editors_report(tmp_path):
+    assert pro_edit.shots(tmp_path) == []
+    (tmp_path / "report.json").write_text('{"shots": [{"at": 3.4, "what": "Grid", "from": "x"}, "bad"]}')
+    assert pro_edit.shots(tmp_path) == [{"at": 3.4, "what": "Grid"}]
+
+
+def test_views_come_back_and_one_broken_account_never_stops_the_rest():
+    from golide_engine.goclip import publish
+    sent = []
+
+    def call(method, path, payload=None):
+        if payload:
+            sent.append(payload)
+            return {}
+        if path.endswith("/results"):
+            return {"accounts": [{"id": "bad", "platform": "youtube"}, {"id": "ok", "platform": "youtube"}],
+                    "results": [{"id": "r1", "platform": "youtube", "content_id": "v1", "account_id": ""},
+                                {"id": "r2", "platform": "instagram", "content_id": "m1", "account_id": "ig"},
+                                {"id": "r3", "platform": "instagram", "content_id": "m2", "account_id": "ig2"}]}
+        if path.endswith("bad"):
+            raise RuntimeError("expired")
+        return {"channel_id": "C1", "name": path[-3:]}
+
+    class Api:
+        def __init__(self, answer): self.answer = answer
+        def videos(self): return self
+        def reports(self): return self
+        def list(self, **_): return self
+        def query(self, **_): return self
+        def execute(self): return self.answer
+
+    def client(_cred, service="youtube", _version="v3"):
+        return Api({"items": [{"id": "v1", "snippet": {"channelId": "C1", "publishedAt": "2026-12-20T00:00:00Z"},
+                               "statistics": {"viewCount": "50", "likeCount": "2"}}]} if service == "youtube" else {"rows": [["v1", 71.24]]})
+
+    def instagram(_cred, content):
+        if content == "m2":
+            raise RuntimeError("gone")
+        return {"like_count": 4, "comments_count": 1}
+
+    got = {r["id"]: r for r in publish.read_stats(call, client, instagram)}
+    assert got["r1"] == {"id": "r1", "views": "50", "likes": "2", "comments": None, "kept_pct": 71.2}
+    assert got["r2"]["likes"] == 4 and "r3" not in got and sent[0]["results"]
+
+
+def test_the_kits_caption_colour_reaches_the_plain_cut(monkeypatch):
+    monkeypatch.setattr(clip, "TRACKER", clip.TRACKER)
+    was = clip.TRACKER
+    clip.use_kit({"caption_color": "red"})
+    assert clip.TRACKER == was
+    clip.use_kit({"caption_color": "#12AB34"})
+    assert clip.TRACKER == "&H34AB12&"
