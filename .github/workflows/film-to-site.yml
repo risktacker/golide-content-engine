@@ -61,3 +61,9 @@ jobs:
           put() { npx -y wrangler@4 r2 object put "golide-paid/films/$NAME.$1" --file "film.$1" --content-type "$2" --remote; }
           put mp4 video/mp4 && put jpg image/jpeg && put json application/json
           echo "https://golidee.com/films/$NAME" >> "$GITHUB_STEP_SUMMARY"
+      - name: The page opens and the film plays
+        run: |
+          U="https://golidee.com/films/$NAME"; size=$(stat -c %s film.mp4)
+          curl -sf "$U" | grep -q "/films/$NAME.mp4" || { echo "::error::the page does not show the film"; exit 1; }
+          [ "$(curl -s -o part -w '%{http_code} %{content_type}' -r 0-999 "$U.mp4")" = "206 video/mp4" ] && cmp -s part <(head -c 1000 film.mp4) || { echo "::error::a phone could not play it (no ranges)"; exit 1; }
+          curl -sf "$U.mp4" | cmp - film.mp4 && curl -sf "$U.jpg" | cmp - film.jpg && echo "film ($size bytes) and poster are served whole"

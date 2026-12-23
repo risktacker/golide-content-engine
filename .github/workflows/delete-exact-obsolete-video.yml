@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write   # Studio's YouTube sign-in, the one that may change videos (as take-down.yml)
 
 jobs:
   delete:
@@ -26,7 +27,7 @@ jobs:
       - run: python -m pip install -e '.[production]'
       - name: Delete and verify exact obsolete ID
         env:
-          YOUTUBE_OAUTH_TOKEN_B64: ${{ secrets.YOUTUBE_OAUTH_TOKEN_B64 }}
+          GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
           VID: ${{ inputs.video_id || 'P7on5HfmI4Q' }}
         run: |
           python - <<'PY'
