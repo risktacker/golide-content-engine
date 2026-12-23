@@ -156,6 +156,8 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   story (`thumb-edit.yml`, brief `config/thumb-edit-brief.md`, approved examples and kit `remotion/thumb/`), on his plan. No image model.
 - Goli's gestures are the picture. Icons never replace them; an icon only where one is needed, and then a real 3D object
   (`tools/thumb_icons.py`, Blender), the brand's logo tile too, and a key number, price or symbol ("7¢", `text:7¢`): never flat.
+- EVERY company or product logo, from 2026-12-23 on, on every thumbnail: molten or glass, the symbol as well as its tile; the gate refuses a
+  flat one. The GPT-Live thumbnail already on YouTube (`r-vOG-74-0k`) stays as it is.
 - ONE finish per thumbnail, never both: `molten` = a solid soft Blender mesh with a satin shine (as the icons of Nate Herk's Grok Bot
   thumbnail, the usual choice); `glass` = see-through.
 - `tools/check_thumb.py` is the gate. Asked twice, then the stage stops: no old design takes over. By hand on a finished video:

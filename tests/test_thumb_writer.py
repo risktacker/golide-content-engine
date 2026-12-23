@@ -35,6 +35,14 @@ def test_a_key_number_is_never_flat_type():
     assert C.flat_numbers('<Head size={142}>GPT Live 1.2</Head><Icon n="text-7c-molten-ffb800" />') == []
 
 
+def test_every_logo_is_an_object_of_the_finish():
+    C = pytest.importorskip("check_thumb")
+    assert C.flat_logos('<Img src={staticFile("github.svg")} />') and C.flat_logos('<Img src={staticFile("openai-logo.png")} />')
+    assert C.flat_logos('<Icon n="logo-openai-molten-2b7bff" /><Img src={staticFile("ic/logo-claude-glass-2b7bff.png")} />') == []
+    for example in (ROOT / "remotion" / "thumb" / "example").glob("*.tsx"):
+        assert C.flat_logos(example.read_text(encoding="utf-8")) == []
+
+
 def test_words_are_few_and_said():
     C = pytest.importorskip("check_thumb")
     assert C.word_problems({"words": ["GPT Live 1.2", "Sees"]}, "OpenAI dropped GPT-Live-1.2") == []

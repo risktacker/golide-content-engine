@@ -35,6 +35,13 @@ def flat_numbers(source: str) -> list[str]:
     return [f"{t.strip()} is flat type: make it with thumb_icons.py text:{t.strip()}" for size, t in found if int(size) >= 120]
 
 
+def flat_logos(source: str) -> list[str]:
+    """Every company logo is a tile from thumb_icons.py (owner 2026-12-23: "from this day"), never an svg or a picture."""
+    flat = re.findall(r"simple-icons|fontawesome|data:image/svg|[\w./-]+\.svg\b|[\w./-]*logo[\w-]*\.(?:png|jpe?g|webp)", source, re.I)
+    flat = sorted({f for f in flat if not re.search(r"logo-[\w-]+-(?:molten|glass)-[0-9a-f]{6}\.png$", f)})
+    return [f"flat logo in the picture ({f}): make it with thumb_icons.py logo:<svg>:<#tile>:<#mark>" for f in flat]
+
+
 def word_problems(note: dict, script: str) -> list[str]:
     words = [str(w) for w in note.get("words") or []]
     count = len(" ".join(words).split())
@@ -56,7 +63,7 @@ def main() -> int:
     note = json.loads(Path("out/thumb.json").read_text(encoding="utf-8"))
     source = "\n".join(p.read_text(encoding="utf-8") for p in Path("src").glob("*.tsx") if p.name != "kit.tsx")
     wrong = finish_problems(note, source, [p.stem for p in Path("public/ic").glob("*.png")])
-    wrong += flat_numbers(source)
+    wrong += flat_numbers(source) + flat_logos(source)
     said = f"{story.get('title', '')} {story.get('script', '')}"
     wrong += word_problems(note, said)
     if (img.shape[1], img.shape[0]) != (1280, 720):

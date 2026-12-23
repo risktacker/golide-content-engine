@@ -17,7 +17,10 @@ The rules (the owner's own)
 1. Goli acts the story out: his gestures are the picture. He is on the thumbnail, large, unless the story is purely a list of
    things. Use him on cards, holding a device, reacting. His face fits the news: bad news never gets a happy face.
 2. Icons never replace Goli's gestures. An icon is used only where the picture needs one, and then it is always a real 3D
-   object from `thumb_icons.py`, never a flat drawing, an emoji or an icon font. The brand's logo is a tile made there too.
+   object from `thumb_icons.py`, never a flat drawing, an emoji or an icon font. EVERY company or product logo in the
+   picture, large or small, is made there too (`logo:<its svg>:<#tile>:<#mark>`): tile and symbol in the same finish. Never a flat logo, an
+   svg or a logo picture put straight in the page (owner 2026-12-23, "from this day": every logo, every thumbnail). A real page shown whole on a
+   screen or card keeps its own small logo.
    A number, price or symbol that carries the idea ("7¢", "$0", "10x", an arrow, a plus) is such an object too (`text:7¢`), in the
    same finish, never flat coloured type (the owner sent one back for that, 2026-12-23). Its characters never touch each other.
    Only the plain words (the product's name, labels, "a minute") are type.
