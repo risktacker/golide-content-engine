@@ -415,7 +415,7 @@ function validateSchedule(payload,klass,variants,units){
   }
 }
 
-async function createPost(env,payload){
+export async function createPost(env,payload){
   const db=env.DB;
   const klass=safeText(payload.content_class||"post").toLowerCase();
   if(!ROUTES[klass]) throw new Error("unsupported content class");
@@ -474,6 +474,7 @@ async function createPost(env,payload){
   // 2026-11-21 (owner): a platform he disconnected is off: its post is not queued at all (no failed post, no to-do)
   const {results:onRows}=await db.prepare(`SELECT platform FROM engine_connections WHERE connected=1`).all();
   const onNow=new Set((onRows||[]).map((r)=>String(r.platform).toLowerCase()));
+  if(await tiktokSaved(db)) onNow.add("tiktok");   // connected by its key, not a login (2026-12-23: its first post was dropped here)
   // 2026-11-25 (owner: "I choose what goes to LinkedIn"): the platforms he ticks on the video in Studio are read
   // here, when its posts are queued, so a change made while the video is still being made counts too
   const jobId=String(id).replace(/-(reels|social)(-\d+)?$/,"");

@@ -172,3 +172,21 @@ test("TikTok is a choice on a video once its Buffer key is saved (owner 2026-12-
   assert.deepEqual(spec(env, "t1").platforms, ["youtube", "tiktok"]);
   env.DB.raw.exec("DELETE FROM keyed_platforms");
 });
+
+test("A video's TikTok post is really queued when its key is saved and he ticked it (2026-12-23: it was dropped here)", async () => {
+  const { createPost } = await import("../../worker/index.js");
+  const env = await studio(["youtube", "facebook"]);
+  env.DB.raw.exec("CREATE TABLE IF NOT EXISTS keyed_platforms (platform TEXT PRIMARY KEY, values_enc TEXT NOT NULL, updated_at TEXT NOT NULL)");
+  const queued = async (id, platforms) => {
+    job(env, id, "scheduled", { platforms });
+    await createPost(env, { id: id + "-reels", content_class: "short", title: "T", master_text: "t", owner_voice_media_ref: "elevenlabs:x",
+      media_approved: true, qa_approved: true, release_approved: true, scheduled_at: new Date().toISOString(),
+      variants: ["facebook", "tiktok"].map((platform) => ({ platform, body: "b", media_ref: "r2://temp/v.mp4" })) });
+    return env.DB.raw.prepare("SELECT platform FROM social_variants WHERE post_id=? ORDER BY platform").all(id + "-reels").map((r) => r.platform);
+  };
+  assert.deepEqual(await queued("q0", ["facebook", "tiktok"]), ["facebook"]);
+  env.DB.raw.exec("INSERT INTO keyed_platforms VALUES ('tiktok','x','now')");
+  assert.deepEqual(await queued("q1", ["facebook", "tiktok"]), ["facebook", "tiktok"]);
+  assert.deepEqual(await queued("q2", ["facebook"]), ["facebook"]);
+  env.DB.raw.exec("DELETE FROM keyed_platforms");
+});
