@@ -1,0 +1,109 @@
+name: Product film (voiceless, 20 seconds)
+run-name: "Product film ${{ inputs.film }}"
+
+# 2026-12-23 (owner: "Yes"): a film of someone's product, written by Claude Code from the repos on the owner's plan
+# (config/product-film-brief.md, src/golide_engine/edit/product_film.py). NEVER the API here: at the weekly limit it stops.
+# Nothing is published or sent: the film goes to storage (trials/) and its stills to a review branch.
+# The machine that runs Claude (and opens web pages) holds no storage, Studio or social keys.
+on:
+  workflow_dispatch:
+    inputs:
+      film: { description: "config/films/<name>.json", required: true }
+      model: { description: "Claude model", default: "sonnet" }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: product-film-${{ inputs.film }}
+
+jobs:
+  write:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      VIDEO_REPOS_SKIP: "mcp-for-blender lemo-opuscar"
+      FILM: ${{ inputs.film }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - uses: ./.github/actions/video-repos-setup
+      - name: The writer's project
+        run: |
+          [[ "$FILM" =~ ^[a-z0-9-]+$ ]] || { echo "::error::bad film name"; exit 1; }
+          python -m pip install -q -e . soundfile scipy 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' rapidocr-onnxruntime
+          python -m golide_engine.edit.product_film prepare --spec "config/films/$FILM.json" --folder in
+          npm install -g @anthropic-ai/claude-code >/dev/null
+          WS="$RUNNER_TEMP/ws"; mkdir -p "$WS"/{public,out,src,repos,.claude/skills}
+          cp remotion/package.json remotion/package-lock.json remotion/tsconfig.json "$WS/"
+          cp -r remotion/node_modules "$WS/node_modules"
+          cp in/scenes.json "$WS/"; cp in/music.mp3 "$WS/public/"; cp tools/check_scenes.py "$WS/"
+          cp config/product-film-brief.md "$WS/BRIEF.md"; cp -r remotion/trials/full-duplex "$WS/example"
+          for r in remotion video-shotcraft librosa manim pixelfx react-three-rapier; do cp -r ".cache/video-repos/$r" "$WS/repos/$r"; done
+          ln -s "$WS/repos/video-shotcraft" "$WS/.claude/skills/video-shotcraft"
+          (cd "$WS" && npx remotion browser ensure >/dev/null)
+          echo "WS=$WS" >> "$GITHUB_ENV"
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0   # Chrome's sandbox for page pictures
+      - name: Claude makes the film on the plan
+        id: plan
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          BASH_DEFAULT_TIMEOUT_MS: "1200000"
+          BASH_MAX_TIMEOUT_MS: "2400000"
+          CHECK: "python check_scenes.py && jq -e 'length >= 5 and all(.[]; has(\"t\") and has(\"kind\"))' out/cues.json"
+          EDIT_PROMPT: "Read BRIEF.md and make the film it describes, start to finish. If PLAN.md, src/ or out/ already hold work from an earlier start, carry on from it."
+          MODEL: ${{ inputs.model }}
+        run: cd "$WS" && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" "$MODEL" plan "$RUNNER_TEMP/run-plan.jsonl"
+      - name: Stop at the weekly limit
+        if: steps.plan.outputs.limit == 'weekly'
+        run: echo "::error::The plan's weekly usage is finished; the film is not made through the API" && exit 1
+      - name: Music and sounds
+        env:
+          NOTE: ${{ steps.plan.outputs.note }}
+        run: |
+          echo "::notice::$NOTE"
+          cp "$WS"/out/b000000.mp4 "$WS"/out/cues.json in/
+          python -m golide_engine.edit.product_film finish --folder in --out in/film.mp4
+      - name: What was made
+        if: always()
+        run: |
+          mkdir -p done; cp in/film.mp4 "$WS"/out/{sheet.jpg,report.json,cues.json} "$WS"/PLAN.md done/ 2>/dev/null || true
+          cp -r "$WS/src" done/src 2>/dev/null || true
+          [ -f done/film.mp4 ] && ffmpeg -v error -y -i done/film.mp4 -vf "fps=1,scale=960:-2,tile=4x5" -frames:v 1 -q:v 3 done/stills.jpg
+          ls -la done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: film, path: done, retention-days: 14, if-no-files-found: ignore }
+
+  deliver:
+    needs: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      FILM: ${{ inputs.film }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q -e .
+      - uses: actions/download-artifact@v4
+        with: { name: film, path: done }
+      - env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          python -c "
+          import os
+          from golide_engine.storage.r2 import r2_store_from_environment as s
+          s().put_object('trials/film-' + os.environ['FILM'] + '.mp4', open('done/film.mp4', 'rb').read(), 'video/mp4')"
+          git config user.name "golide-bot" && git config user.email "bot@golidee.com"
+          git checkout -q -b "review-film-$FILM"
+          mkdir -p "review/film-$FILM" && cp done/{stills.jpg,sheet.jpg,report.json,PLAN.md,cues.json} "review/film-$FILM/"
+          git add -f "review/film-$FILM" && git commit -qm "TRIAL stills: product film $FILM" && git push -qf origin "review-film-$FILM"

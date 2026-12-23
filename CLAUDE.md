@@ -169,6 +169,11 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - `tools/check_thumb.py` is the gate. Asked twice, then the stage stops: no old design takes over. By hand on a finished video:
   `thumb-edit.yml` production_id + option, then `new-thumbnail.yml` upload=<option>.
 
+## Product films (owner 2026-12-23, TRIAL: only Tonen until he judges it)
+- A voiceless 20-second film of someone's product: `config/films/<name>.json` (true facts only) -> `product-film.yml`, brief
+  `config/product-film-brief.md`, `edit/product_film.py`. The writer decides the story and the words on screen. On his Claude plan only,
+  never the API; one film at a time, never in bulk. Goes to storage `trials/film-<name>.mp4`; never published or sent by itself.
+
 ## GoClip (owner 2026-12-23), `worker/goclip.js` + `worker/goclip-plus.js`, `src/golide_engine/goclip/`
 - The 3 best moments of a link are edited by themselves; edited clips carry an "Edited" badge.
 - Branding is a switch (off by default): the brand kit's tag, shown twice, y=1420-1500. Never by itself on a campaign's clip.

@@ -1,0 +1,19 @@
+{
+  "product": "Tonen", "site": "https://tonen.app", "seconds": 20, "mood": "upbeat",
+  "facts": [
+    "Tonen puts comments directly on a running website or prototype",
+    "A reviewer opens a shared link, confirms an email (no account needed), presses C and clicks any element: the comment is pinned to that element",
+    "People discuss it in place, in the thread of the pin",
+    "Mention @Claude in a comment: Claude Code or Codex, connected through the Tonen MCP, reads it with the page context, replies and proposes the fix",
+    "The change is checked on the site itself and the comment is resolved",
+    "Reviewers can follow each other's scroll position",
+    "Maker: Wouter de Bres, a product designer. Free while in beta",
+    "Launched on Product Hunt on 17 December 2026"
+  ],
+  "pictures": [
+    "https://devhunt-images.b-cdn.net/1797414224946-pa7vyb-adjusted-pink-1270x760.png",
+    "https://devhunt-images.b-cdn.net/1797414250986-ggy2bk-03-1270x760.png",
+    "https://devhunt-images.b-cdn.net/1797414069659-suntyi-tonen-icon-1024.png",
+    "https://www.youtube.com/watch?v=TIfEv3e1qw8"
+  ]
+}
