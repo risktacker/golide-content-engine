@@ -88,7 +88,7 @@ def test_a_made_up_number_is_sent_back():
 
 def test_every_listed_platform_has_a_sender_a_voice_and_linkedin_is_his():
     names = config()["announce"]["platforms"]
-    assert "linkedin" not in names and set(names) <= set(A.senders()) and set(names) <= set(A.VOICE) & set(A.LIMIT)
+    assert not {"linkedin", "tiktok"} & set(names) and set(names) <= set(A.senders()) and set(names) <= set(A.VOICE) & set(A.LIMIT)
 
 
 def test_the_loop_no_longer_hangs_on_the_static_post():

@@ -161,7 +161,7 @@
         "dm": "none"
       },
       "status": "upcoming",
-      "why_off": "owner 2026-12-23: TikTok takes the announcements of new long videos only (announce below); the 7-second loop posts do not go there unless he asks",
+      "why_off": "owner 2026-12-23: only videos go to TikTok through the engine: Shorts, long videos and GoClip clips he ticks; no picture announcements, no 7-second loop posts",
       "media": "reel"
     },
     "pinterest": {
@@ -226,9 +226,8 @@
     }
   },
   "announce": {
-    "_note": "Owner 2026-12-23: every new public long video is announced everywhere with its thumbnail, what it is about and the link (distribution/announce.py, loop-posting.yml job announce, every 15 minutes). On top of the video itself. LinkedIn stays his own choice; X is paid; TikTok goes through Buffer (free plan, key on Studio's Connections page); drafts: these are left as drafts in Buffer until he has seen the first one.",
-    "platforms": ["instagram", "facebook", "bluesky", "threads", "telegram", "whop", "tiktok"],
-    "drafts": ["tiktok"],
+    "_note": "Owner 2026-12-23: every new public long video is announced everywhere with its thumbnail, what it is about and the link (distribution/announce.py, loop-posting.yml job announce, every 15 minutes). On top of the video itself. LinkedIn stays his own choice; X is paid; TikTok is not here: only videos go to TikTok (owner 2026-12-23).",
+    "platforms": ["instagram", "facebook", "bluesky", "threads", "telegram", "whop"],
     "since": "2026-12-22T12:00:00+00:00",
     "within_hours": 72
   },

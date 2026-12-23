@@ -20,6 +20,7 @@ class TikTokProvider(SocialProvider):
         _require_publish_enabled()
         if not request.media_ref:
             raise ValueError("a TikTok post needs its video")
-        video = not re.search(r"\.(jpe?g|png|webp)$", request.media_ref.split("?")[0], re.I)
-        ref, link = tiktok_post(self.api_key, request.body, request.title, request.media_ref, video=video)
+        if re.search(r"\.(jpe?g|png|webp)$", request.media_ref.split("?")[0], re.I):
+            raise ValueError("only videos go to TikTok")
+        ref, link = tiktok_post(self.api_key, request.body, request.title, request.media_ref, video=True)
         return PublishResult(content_id=ref, url=link or None)
