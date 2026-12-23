@@ -851,10 +851,14 @@ export async function handleGoclipMachine(request, env, url) {
   if (path === "/api/engine/goclip/pro" && method === "POST") {
     const body = await request.json();
     const status = text(body.status);
-    if (!["editing", "done", "failed", "branded"].includes(status)) return fail("bad status");
+    if (!["editing", "done", "failed", "branded", "unbranded"].includes(status)) return fail("bad status");
     const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").bind(text(body.job_id), Number(body.n)).first();
     if (!clip) return fail("clip not found", 404);
     const note = text(body.note).slice(0, 300);
+    if (status === "unbranded") {      // its copy could not be made: the button can be pressed again
+      await env.DB.prepare("UPDATE goclip_clips SET branded='' WHERE id=? AND branded='making'").bind(clip.id).run();
+      return json({ok:true});
+    }
     if (status === "branded") {
       if (clip.pro !== "done" || !clip.cut_key) return fail("the clip has no edit");
       if (Number(body.bytes) > 0) await env.DB.prepare("INSERT INTO goclip_usage (at,bytes) VALUES (?,?)").bind(nowIso(), Math.round(Number(body.bytes))).run();

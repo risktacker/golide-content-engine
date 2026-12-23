@@ -214,12 +214,15 @@ def main() -> None:
     elif mode == "deliver":
         store = _store()
         front = cover(edit, folder / "cover.jpg")
-        ours = brand(edit, folder / "brand.mp4")
-        for path, key, kind in ((edit, base + "-pro.mp4", "video/mp4"), (ours, base + "-pro-brand.mp4", "video/mp4"),
-                                (front, base + "-pro.jpg", "image/jpeg")):
+        files = [(edit, base + "-pro.mp4", "video/mp4"), (front, base + "-pro.jpg", "image/jpeg")]
+        try:                                 # the tag never costs a finished edit: without it the edit is still delivered
+            files.append((brand(edit, folder / "brand.mp4"), base + "-pro-brand.mp4", "video/mp4"))
+        except Exception as error:
+            print(f"::warning::the branded copy could not be made: {error}", flush=True)
+        for path, key, kind in files:
             _put(store, path, key, kind)
         report(job, n, "done", sys.argv[5] if len(sys.argv) > 5 else "",
-               edit.stat().st_size + ours.stat().st_size + front.stat().st_size, True)
+               sum(path.stat().st_size for path, _, _ in files), len(files) == 3)
         print(json.dumps({"goclip_edit": f"{job}/{n}", "saved": base + "-pro.mp4"}), flush=True)
 
 

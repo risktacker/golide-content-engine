@@ -355,6 +355,8 @@ test("Branding: off until switched on, on for new edits, a button per clip, neve
   assert.equal(d.row().video_key, d.k + "-pro.mp4");
   assert.equal((await press(d)).body.branding, "making");
   assert.equal(JSON.parse(dispatched.at(-1).body).inputs.mode, "brand");
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: d.id, n: 1, status: "unbranded" });
+  assert.equal((await press(d)).body.branding, "making");        // a failed copy can be asked for again
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: d.id, n: 1, status: "branded", bytes: 5 });
   assert.equal(d.row().video_key, d.k + "-pro-brand.mp4");
   await call(handleGoclipApi, "POST", "/api/goclip/branding", { on: false });
