@@ -161,6 +161,15 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - `tools/check_thumb.py` is the gate. Asked twice, then the stage stops: no old design takes over. By hand on a finished video:
   `thumb-edit.yml` production_id + option, then `new-thumbnail.yml` upload=<option>.
 
+## GoClip (owner 2026-12-23), `worker/goclip.js` + `worker/goclip-plus.js`, `src/golide_engine/goclip/`
+- The 3 best moments of a link are edited by themselves; edited clips carry an "Edited" badge.
+- Branding is a switch (off by default): the brand kit's tag, shown twice, y=1420-1500. Never by itself on a campaign's clip.
+- Campaign check: a clip that breaks its campaign's rules is stopped at posting with the reason; "Post anyway" is his call.
+- Change this edit (`goclip-edit.yml` mode fix, `config/goclip-fix-brief.md`): shorten or add the hook, remove a block, or his own
+  words, on the edit's kept project; the version before stays for Undo; a failed change never touches the edit.
+- Results: views read once a day (05:15 UTC), used for the next moments from 6 clips that have been out 2 days.
+- Usage is told in minutes and who paid, with the real API amount only. No estimates.
+
 ## Explainer videos with the repos (owner 2026-12-15)
 - Videos are made the way Cash Kali's "I Gave Claude 7 GitHub Repos" is: Claude writes each video as code in Remotion
   (`remotion/`), taking from the repos what each line needs; AI voice; no block library to build or store.
