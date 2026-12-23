@@ -151,6 +151,16 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - Finished scenes are kept in storage: a re-run writes only what is missing. Trials: `written-trial.yml` (never published).
 - `config/keep-media.json`: jobs the 48 h cleanup never deletes.
 
+## Written thumbnails (owner 2026-12-23, approved from stills): wins over every older thumbnail rule in this file
+- Every long video: `vector/thumb_writer.py` (switch `edit-engine.json` thumb_writer). Claude Code WRITES it in Remotion for the
+  story (`thumb-edit.yml`, brief `config/thumb-edit-brief.md`, approved examples and kit `remotion/thumb/`), on his plan. No image model.
+- Goli's gestures are the picture. Icons never replace them; an icon only where one is needed, and then a real 3D object
+  (`tools/thumb_icons.py`, Blender), the brand's logo tile too.
+- ONE finish per thumbnail, never both: `molten` = a solid soft Blender mesh with a satin shine (as the icons of Nate Herk's Grok Bot
+  thumbnail, the usual choice); `glass` = see-through.
+- `tools/check_thumb.py` is the gate. Asked twice, then the stage stops: no old design takes over. By hand on a finished video:
+  `thumb-edit.yml` production_id + option, then `new-thumbnail.yml` upload=<option>.
+
 ## Explainer videos with the repos (owner 2026-12-15)
 - Videos are made the way Cash Kali's "I Gave Claude 7 GitHub Repos" is: Claude writes each video as code in Remotion
   (`remotion/`), taking from the repos what each line needs; AI voice; no block library to build or store.

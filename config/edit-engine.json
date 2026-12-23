@@ -35,6 +35,10 @@
   "_live_studio_note": "2026-11-26 (owner): the living studio: long studio scenes as the 3D room (assets/goli3d/live, baked light) with the live, rigged Goli (assets/edit/g3d/studio_live.js). On for every video since 2026-11-26 (owner: real production with the 3D studio, no flat studio).",
   "live_studio": true,
   "mix": "reachmora",
+  "thumb_writer": {
+    "enabled": true,
+    "_note": "Owner 2026-12-23 (approved): every long video's thumbnail is written in Remotion by Claude on his plan (vector/thumb_writer.py, thumb-edit.yml), icons and logo tiles made in Blender, ONE finish per picture (molten or glass). false = back to thumb_art and the old designs."
+  },
   "thumb_art": {
     "enabled": true,
     "_note": "Owner 2026-12-03 (approved, on): the art director writes 3 designs per long video (never the same layout twice, no filler, light from behind, real 3D logo tiles, Goli in the video's kit), the critic picks and fixes one; the old designs are the fallback. spec.thumb_art true/false per video wins."

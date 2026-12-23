@@ -1,0 +1,146 @@
+name: Thumbnail designer (Remotion + Blender)
+run-name: "Thumbnail ${{ inputs.production_id || inputs.job }}"
+
+# 2026-12-23 (owner, approved from stills): Claude Code writes every long video's thumbnail in Remotion, icons and logo
+# tiles made in Blender. Started by the production job (vector/thumb_writer.py), or by hand with a production_id: then the
+# picture goes to the thumb-options branch as <production_id>-option-<option>.png, and new-thumbnail.yml (upload=<option>) sets it on YouTube.
+# On his Claude plan, the API only when the weekly usage is finished; the machine that runs Claude holds no other key.
+on:
+  workflow_dispatch:
+    inputs:
+      job: { description: "Hand-over id (thumb-edit/<id>/ in storage)", default: "" }
+      production_id: { description: "By hand: a finished long video, e.g. golide-long-2026-12-22", default: "" }
+      option: { description: "By hand: the option number on thumb-options", default: "90" }
+      model: { description: "Claude model", default: "sonnet" }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thumb-edit-${{ inputs.production_id || inputs.job }}
+  cancel-in-progress: false
+
+env:
+  JOB: ${{ inputs.job }}
+  PID: ${{ inputs.production_id }}
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q -e .
+      - env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: python -m golide_engine.vector.thumb_writer fetch --job "$JOB" --production-id "$PID" --folder in
+      - uses: actions/upload-artifact@v4
+        with: { name: story, path: in, retention-days: 3 }
+
+  design:
+    needs: fetch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        id: py313
+        with: { python-version: "3.13" }
+      - run: '"${{ steps.py313.outputs.python-path }}" -m pip install -q bpy==5.3.0'
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/download-artifact@v4
+        with: { name: story, path: in }
+      - name: The designer's project
+        env:
+          PY313: ${{ steps.py313.outputs.python-path }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxkbcommon0 libsm6 libxxf86vm1 libxfixes3 libxrender1 imagemagick >/dev/null
+          sudo ln -sf "$PY313" /usr/local/bin/python3.13
+          python -m pip install -q 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' rapidocr-onnxruntime pillow
+          npm install -g @anthropic-ai/claude-code >/dev/null
+          WS="$RUNNER_TEMP/ws"; mkdir -p "$WS"/{public/goli,public/ic,out,src,example,.claude}
+          cp -r in/. "$WS/"
+          KIT=$(jq -r '.kit // "royal"' in/story.json); [ -d "assets/goli3d/full/kits/$KIT" ] || KIT=royal
+          cp -r "assets/goli3d/full/kits/$KIT" "$WS/goli"
+          cp remotion/thumb/kit.tsx remotion/thumb/index.tsx "$WS/src/"; cp -r remotion/thumb/example/. "$WS/example/"
+          cp remotion/package.json remotion/package-lock.json remotion/tsconfig.json "$WS/"
+          cp assets/fonts/thumb/InterDisplay-Black.otf "$WS/public/"
+          cp tools/thumb_icons.py tools/check_thumb.py tools/check_scenes.py "$WS/"; cp config/thumb-edit-brief.md "$WS/BRIEF.md"
+          cd "$WS" && npm ci --silent && npm install --no-save --silent simple-icons @fortawesome/fontawesome-free && npx remotion browser ensure >/dev/null
+          python3.13 -c "import bpy; print('Blender', bpy.app.version_string)"
+          echo "WS=$WS" >> "$GITHUB_ENV"
+      - name: Claude designs it on the plan
+        id: plan
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          BASH_DEFAULT_TIMEOUT_MS: "900000"
+          BASH_MAX_TIMEOUT_MS: "1800000"
+          EDIT_SECONDS: "3300"
+          CHECK: "python check_thumb.py"
+          MODEL: ${{ inputs.model }}
+        run: cd "$WS" && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" "$MODEL" plan "$RUNNER_TEMP/run-plan.jsonl"
+      - name: Weekly usage finished, carry on through the API
+        id: api
+        if: steps.plan.outputs.limit == 'weekly'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BASH_DEFAULT_TIMEOUT_MS: "900000"
+          BASH_MAX_TIMEOUT_MS: "1800000"
+          EDIT_SECONDS: "3300"
+          CHECK: "python check_thumb.py"
+          MODEL: ${{ inputs.model }}
+        run: cd "$WS" && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" "$MODEL" api "$RUNNER_TEMP/run-api.jsonl"
+      - name: The finished thumbnail
+        env:
+          NOTE: ${{ steps.api.outputs.note || steps.plan.outputs.note }}
+        run: |
+          echo "::notice::$NOTE"
+          cd "$WS" && python check_thumb.py
+          mkdir -p "$GITHUB_WORKSPACE/done"; cp out/thumb.png out/thumb.json PLAN.md src/Thumb.tsx "$GITHUB_WORKSPACE/done/"
+          cp my_icons.py "$GITHUB_WORKSPACE/done/" 2>/dev/null || true; cat out/thumb.json
+      - uses: actions/upload-artifact@v4
+        with: { name: done, path: done, retention-days: 14 }
+
+  deliver:
+    needs: [fetch, design]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q -e .
+      - if: needs.design.result == 'success'
+        uses: actions/download-artifact@v4
+        with: { name: done, path: done }
+      - name: To storage, or to the options branch when started by hand
+        env:
+          RESULT: ${{ needs.design.result }}
+          OPTION: ${{ inputs.option }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$RESULT" != success ]; then
+            [ -z "$JOB" ] || python -m golide_engine.vector.thumb_writer failed --job "$JOB" --note "the designer did not finish ($RESULT); see thumb-edit.yml run $GITHUB_RUN_ID"
+            exit 1; fi
+          if [ -n "$JOB" ]; then python -m golide_engine.vector.thumb_writer deliver --job "$JOB" --folder done; exit 0; fi
+          URL="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY"
+          git clone -q --depth 1 --branch thumb-options "$URL" opts 2>/dev/null || { mkdir opts && cd opts && git init -q && git checkout -q -b thumb-options && cd ..; }
+          cp done/thumb.png "opts/$PID-option-$OPTION.png"; cp done/thumb.json "opts/$PID-option-$OPTION.json"
+          cd opts && git add -A && git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "thumbnail $PID option $OPTION" && git push -q "$URL" thumb-options

@@ -2684,6 +2684,26 @@ class ProductionService:
                     canvas.save(thumbnail)
                     print(json.dumps({"status": "short_thumbnail_from_cover"}))
                     return
+            # owner 2026-12-23 (approved): every long video's thumbnail is written for its story in Remotion, icons and
+            # logo tiles made in Blender; no stand-in takes over when it fails
+            from ..vector import thumb_writer
+            try:
+                engine_cfg = json.loads((self.root / "config" / "edit-engine.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                engine_cfg = {}
+            if thumb_writer.switched_on(engine_cfg, str(spec["format"])) and spec.get("thumb_writer") is not False:
+                from ..edit.pipeline import outfit_today
+                from ..vector.thumb_engine import recent_designs
+                model = spec.get("source_breakout") or {}
+                sources = work / "edit" / "sources"
+                style = thumb_writer.make(production_id, {
+                    "title": metadata["title"], "kit": outfit_today(work / "edit"), "recent": recent_designs(self.root),
+                    "script": (work / "script.txt").read_text(encoding="utf-8") if (work / "script.txt").exists() else "",
+                    "model_title": str(model.get("title") or ""), "model_url": str(model.get("url") or "")},
+                    sorted(sources.glob("*-photo.png"))[:3] + sorted(sources.glob("*-top.png"))[:5], thumbnail)
+                (work / "thumbnail-style.json").write_text(json.dumps({"thumbnail_style": style}) + "\n", encoding="utf-8")
+                print(json.dumps({"status": "thumbnail_styled", "style": style}))
+                return
             # 2026-11-10 (owner approved): the editing styles drawn in code with the story's real
             # logos as glossy 3D tiles; no image model. 2026-11-12: every story gets one (Goli plus
             # logos, the source's picture, or the big words); the paid photo stays only for a failure.
