@@ -217,13 +217,13 @@ async function addMessage(db, m) {
 }
 
 /** A message that arrived another way (the contact panel on golidee.com). */
-export async function recordInbound(db, address, subject, body, name = "") {
+export async function recordInbound(db, address, subject, body, name = "", box = "hello") {
   await ensureMail(db);
   const who = low(address);
-  let thread = await findThread(db, { box: "hello", who, subject: "Re: " + subject, refs: [] });
+  let thread = await findThread(db, { box, who, subject: "Re: " + subject, refs: [] });
   if (thread) await db.prepare(`UPDATE inbox_threads SET status='open', unread=1 WHERE id=?`).bind(thread).run();
-  else thread = await makeThread(db, { box: "hello", who, name, subject, status: "open", unread: true });
-  await addMessage(db, { id: crypto.randomUUID(), thread, direction: "inbound", body: clean(body), fromName: name, fromEmail: who, replyTo: who, subject, to: [{ name: "", email: boxAddress("hello") }] });
+  else thread = await makeThread(db, { box, who, name, subject, status: "open", unread: true });
+  await addMessage(db, { id: crypto.randomUUID(), thread, direction: "inbound", body: clean(body), fromName: name, fromEmail: who, replyTo: who, subject, to: [{ name: "", email: boxAddress(box) }] });
   return thread;
 }
 

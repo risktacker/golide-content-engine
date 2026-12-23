@@ -56,3 +56,10 @@ test("the browser preflight is answered", async () => {
   assert.equal(res.status, 204);
   assert.equal(res.headers.get("access-control-allow-origin"), "https://www.golidee.com");
 });
+
+test("a message from a page with its own address lands at that address; an unknown one at hello@", async () => {
+  const e = env();
+  await handleContact(post({ ...good, to: "studio@golidee.com" }), e);
+  await handleContact(post({ ...good, email: "b@c.example", to: "admin@golidee.com" }), e);
+  assert.deepEqual(e.sqlite.prepare("SELECT mailbox FROM inbox_threads ORDER BY mailbox").all().map((r) => r.mailbox), ["hello", "studio"]);
+});

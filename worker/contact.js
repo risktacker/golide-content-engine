@@ -16,6 +16,7 @@ export const CONTACT_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS contact_rate (ip TEXT NOT NULL, at TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_contact_rate ON contact_rate(ip, at)`,
 ];
+const BOXES = new Set(["hello", "studio", "support", "billing", "partners", "legal"]);   // the addresses shown on the site
 const PER_HOUR = 5;
 const MIN_FILL_MS = 2500;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -37,6 +38,7 @@ export function checkContact(body) {
   const fields = {
     name: clean(body?.name, 100), email: clean(body?.email, 200).toLowerCase(),
     topic: clean(body?.topic, 120) || "Hello GOLIDE", message: clean(body?.message, 4000),
+    box: BOXES.has(clean(body?.to, 60).toLowerCase().split("@")[0]) ? clean(body.to, 60).toLowerCase().split("@")[0] : "hello",
   };
   if (clean(body?.website, 200)) return { ok: false, silent: true, error: "spam" };        // hidden field filled
   if (Number(body?.elapsed_ms || 0) < MIN_FILL_MS) return { ok: false, silent: true, error: "too fast" };
@@ -78,7 +80,7 @@ export async function handleContact(request, env, now = Date.now()) {
   if (await overLimit(env.DB, ip, now)) return reply(origin, 429, { error: "Too many messages. Please try again later." });
   await env.DB.prepare(`INSERT INTO contact_rate (ip, at) VALUES (?, ?)`).bind(ip, new Date(now).toISOString()).run();
   const f = result.fields;
-  await recordInbound(env.DB, f.email, `Website: ${f.topic}`, f.message, f.name);
+  await recordInbound(env.DB, f.email, `Website: ${f.topic}`, f.message, f.name, f.box);
   await notifyOwner(env, f);
   return reply(origin, 200, { status: "sent" });
 }

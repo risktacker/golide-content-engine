@@ -1,0 +1,24 @@
+name: Company mail routing
+
+# 2026-12-23: every golidee.com address goes to the Studio Worker (its email() handler accepts the ones in mail_boxes and
+# refuses the rest). This sets and proves the one Cloudflare rule behind that: the catch-all, on, to golide-studio.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          api() { curl -s -H "Authorization: Bearer $TOKEN" -H "content-type: application/json" "$@"; }
+          zone=$(api "https://api.cloudflare.com/client/v4/zones?name=golidee.com" | jq -r '.result[0].id // empty')
+          [ -n "$zone" ] || { echo "::error::the deploy key may not read the golidee.com zone"; exit 1; }
+          api -X PUT "https://api.cloudflare.com/client/v4/zones/$zone/email/routing/rules/catch_all" \
+            --data '{"name":"Every address to Studio","enabled":true,"matchers":[{"type":"all"}],"actions":[{"type":"worker","value":["golide-studio"]}]}' \
+            | jq -e '{success, errors, enabled: .result.enabled, actions: .result.actions} | ., (if .success and .enabled then empty else error("not switched on") end)'
