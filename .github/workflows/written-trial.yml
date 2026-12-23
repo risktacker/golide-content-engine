@@ -2,7 +2,7 @@ name: TRIAL written scenes (first minute, never published)
 
 # 2026-12-22 (owner: "the test video should not be long"): the opening of a saved video with its pictures written from the
 # repos (tools/written_trial.py, scene-edit.yml). Reads the saved checkpoint and changes nothing in it. The clip goes to
-# storage (trials/) and its stills to the branch review-written-trial; trial-upload.yml puts it on YouTube, private.
+# storage (trials/) and its stills to the branch review-written-trial; film-to-site.yml puts it on golidee.com/films/<name>, unlisted.
 on:
   workflow_dispatch:
     inputs:

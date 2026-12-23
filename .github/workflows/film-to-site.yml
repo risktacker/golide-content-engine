@@ -1,0 +1,63 @@
+name: Film to golidee.com
+run-name: "Film to golidee.com/films/${{ inputs.name }}"
+
+# 2026-12-23 (owner: "YouTube never do that"): films and trial clips are watched at golidee.com/films/<name>, an unlisted page
+# that search engines are told to leave out. The clip, its poster and its facts go to golide-paid/films/ (kept, no 48 h cleanup).
+on:
+  workflow_call:
+    inputs:
+      name: { type: string, required: true }
+      r2: { type: string, required: true }
+      product: { type: string, default: "" }
+  workflow_dispatch:
+    inputs:
+      name: { description: "the page's name: golidee.com/films/<name>", required: true }
+      r2: { description: "the clip's key in the engine's storage, such as trials/film-tonen.mp4", required: true }
+      product: { description: "name shown on the page (empty: read from config/films/<name>.json)", default: "" }
+
+permissions:
+  contents: read
+
+jobs:
+  save:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NAME: ${{ inputs.name }}
+      KEY: ${{ inputs.r2 }}
+      PRODUCT: ${{ inputs.product }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q -e . && sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: The clip, its poster and its facts
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          [[ "$NAME" =~ ^[a-z0-9-]{1,60}$ ]] || { echo "::error::bad name"; exit 1; }
+          python - <<'PY'
+          import json, os, subprocess, urllib.request
+          from pathlib import Path
+          from golide_engine.storage.r2 import r2_store_from_environment as s
+          urllib.request.urlretrieve(s().resolve("r2://" + os.environ["KEY"], expires_seconds=3600), "film.mp4")
+          v = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
+                                         "-of", "json", "film.mp4"], capture_output=True, text=True, check=True).stdout)
+          spec = Path("config/films") / f"{os.environ['NAME']}.json"
+          spec = json.loads(spec.read_text(encoding="utf-8")) if spec.exists() else {}
+          Path("film.json").write_text(json.dumps({"product": os.environ["PRODUCT"] or spec.get("product") or os.environ["NAME"], "site": spec.get("site"),
+                                                   "width": v["streams"][0]["width"], "height": v["streams"][0]["height"]}), encoding="utf-8")
+          at = max(0.0, float(v["format"]["duration"]) - 1)
+          subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", "film.mp4", "-frames:v", "1", "-vf", "scale='min(1280,iw)':-2", "-q:v", "3", "film.jpg"], check=True)
+          PY
+      - name: To golidee.com's storage
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          put() { npx -y wrangler@4 r2 object put "golide-paid/films/$NAME.$1" --file "film.$1" --content-type "$2" --remote; }
+          put mp4 video/mp4 && put jpg image/jpeg && put json application/json
+          echo "https://golidee.com/films/$NAME" >> "$GITHUB_STEP_SUMMARY"

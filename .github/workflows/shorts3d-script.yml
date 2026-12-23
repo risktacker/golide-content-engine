@@ -3,7 +3,7 @@ name: 3D Short from a given script
 # owner 2026-11-24: a script he hands over, made the way production makes a 3D Short (tools/shorts3d_script.py):
 # the AI voice reads it once (saved, never read twice), Sol writes ONE storyboard (at most $1.50, saved, never paid
 # twice) unless a hand-written board is given (a free trial), the render machines, the lessons, the finish. The clip
-# goes to YouTube PRIVATE (trial-upload.yml) when a title is given.
+# stays in storage; film-to-site.yml puts it on golidee.com/films/<name> to be watched (never YouTube).
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +14,6 @@ on:
       parts: { description: "render machines", default: "12" }
       voice_only: { description: "only read the voice (no board, no render)", default: "false" }
       pid: { description: "an earlier render's id to reuse its finished picture (free)", default: "" }
-      youtube_title: { description: "when set: the clip goes to YouTube PRIVATE with this title", default: "" }
 
 permissions:
   contents: write
@@ -58,8 +57,3 @@ jobs:
           if git fetch -q origin review-shorts3d-script; then git worktree add -q /tmp/rv FETCH_HEAD; else git worktree add -q --detach /tmp/rv && git -C /tmp/rv checkout -q --orphan rvx && git -C /tmp/rv rm -rqf . >/dev/null; fi
           cd /tmp/rv && mkdir -p $D && cp /tmp/keep/* $D/ 2>/dev/null || true
           git add -f $D && git commit -qm "3D Short from a script: ${{ inputs.slug }}" && git push -q origin HEAD:refs/heads/review-shorts3d-script || true
-      - name: "To YouTube, private"
-        if: ${{ success() && inputs.youtube_title != '' && inputs.voice_only != 'true' }}
-        run: |
-          gh api -X POST repos/${{ github.repository }}/actions/workflows/trial-upload.yml/dispatches -f ref=main \
-            -f "inputs[r2]=$(cat out/clip-key.txt)" -f "inputs[title]=${{ inputs.youtube_title }}"

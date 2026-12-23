@@ -3,7 +3,7 @@ run-name: "Product film ${{ inputs.film }}"
 
 # 2026-12-23 (owner: "Yes"): a film of someone's product, written by Claude Code from the repos on the owner's plan
 # (config/product-film-brief.md, src/golide_engine/edit/product_film.py). NEVER the API here: at the weekly limit it stops.
-# Nothing is published or sent: the film goes to storage (trials/) and its stills to a review branch.
+# Nothing is sent and nothing goes to YouTube: the film goes to its unlisted page golidee.com/films/<name>, its stills to a review branch.
 # The machine that runs Claude (and opens web pages) holds no storage, Studio or social keys.
 on:
   workflow_dispatch:
@@ -107,3 +107,11 @@ jobs:
           git checkout -q -b "review-film-$FILM"
           mkdir -p "review/film-$FILM" && cp done/{stills.jpg,sheet.jpg,report.json,PLAN.md,cues.json} "review/film-$FILM/"
           git add -f "review/film-$FILM" && git commit -qm "TRIAL stills: product film $FILM" && git push -qf origin "review-film-$FILM"
+
+  site:
+    needs: deliver
+    uses: ./.github/workflows/film-to-site.yml
+    with:
+      name: ${{ inputs.film }}
+      r2: trials/film-${{ inputs.film }}.mp4
+    secrets: inherit

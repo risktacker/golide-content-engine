@@ -13,6 +13,8 @@ There is NO VOICE. The pictures tell the whole story, for someone watching on mu
 First, understand the product
 - Open its site and the pictures, take screenshots of your own, and look at them. Find the ONE flagship thing it does: the moment
   a user would show a friend. Not a list of features, not a tour of the site.
+- Name the problem it solves the way its own customers say it, and set the film in THEIR world: their kind of work, people and pages, never a
+  generic office. Note the brand from the real site before drawing: exact colours, font files, logo file, corner shapes, tone of voice.
 - Write `PLAN.md`: the flagship in one sentence, then the story, second by second: the pain as something that HAPPENS on screen, the
   product stepping in, the flagship used for real (the longest part, at least 8 seconds, every step a real user makes, in order),
   the result, the product's logo and address. Read it back as the founder, then as a stranger. If a stranger would not
@@ -29,7 +31,8 @@ The film
 4. Movement as in the repo's cards: real easing, weight and overlap; the cursor moves like a hand. Big changes and cuts land on
    `beats_at`. Something new at least every 1.5 seconds. The last picture holds for at least 1.5 seconds.
 5. Everything needed is inside `content_box`; the smallest word that must be read is 34 px at the moment it matters. Nothing cropped,
-   overlapping, blurry or empty, not even in the first half second: the first frame already shows something worth stopping for.
+   overlapping, blurry or empty, not even in the first half second. The first 3 seconds are the strongest picture of the problem, close and
+   moving, not a wide page with small text. A panel of the product never sits over a headline or the thing being talked about: move the camera or the page.
 6. No mascot, no captions, no watermark, no repo or author names, no figures of 2 digits or more that are not in `facts`.
 
 The repos are in `repos/`, exactly as published: NEVER edit a file in there, copy what you need into `src/`.
