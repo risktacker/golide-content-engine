@@ -433,8 +433,9 @@ def auto(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0) -> 
 def trial(job: str, numbers: list[int], work: Path) -> None:
     """Ready edits of clips already in storage, kept beside them as -auto.mp4, their stills printed (nothing is replaced)."""
     import base64
-    from .pro_edit import _bridge, _put, _store, brand_kit
-    store, bridge, r2 = _store(), _bridge(), []
+    from .clip import patient_bridge
+    from .pro_edit import _put, _store, brand_kit
+    store, bridge = _store(), patient_bridge()
     for k, n in enumerate(numbers):
         base, src = f"temp/goclip/{job}/goclip-{n:02d}", work / f"in{n}"
         src.mkdir(parents=True, exist_ok=True)

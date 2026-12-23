@@ -827,16 +827,13 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
 
 # ---------------------------------------------------------------- the run
 
-def run(job_id: str, work: Path) -> None:
-    from ..storage.r2 import r2_store_from_environment
-    from ..studio_bridge import StudioBridge
-
+def patient_bridge():
+    """Studio, given 4 minutes to answer: finding moments, writing post texts and planning graphics are model calls."""
     from urllib.error import HTTPError
     from urllib.request import Request, urlopen
-    from ..studio_bridge import USER_AGENT
+    from ..studio_bridge import USER_AGENT, StudioBridge
 
     def transport(method: str, url: str, headers: dict, body: bytes | None) -> tuple[int, bytes]:
-        # the moment finder and the post-text writer are model calls: they need longer than the engine's 30 s
         req = Request(url, data=body, method=method, headers={"User-Agent": USER_AGENT, "Accept": "application/json", **headers})
         try:
             with urlopen(req, timeout=240) as resp:
@@ -844,7 +841,13 @@ def run(job_id: str, work: Path) -> None:
         except HTTPError as error:
             return int(error.code), error.read() or b""
 
-    bridge = StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com"), transport=transport)
+    return StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com"), transport=transport)
+
+
+def run(job_id: str, work: Path) -> None:
+    from ..storage.r2 import r2_store_from_environment
+
+    bridge = patient_bridge()
     store = r2_store_from_environment()
     if store is None:
         raise RuntimeError("R2 secrets are missing")
