@@ -29,6 +29,12 @@ def finish_problems(note: dict, source: str, made: list[str]) -> list[str]:
     return wrong
 
 
+def flat_numbers(source: str) -> list[str]:
+    """A price, multiple or percentage set large as flat type: it is an object of the finish (owner 2026-12-23)."""
+    found = re.findall(r"<Head\s+size=\{(\d+)\}[^>]*>\s*([$€£+]?\d[\d.,]*\s?(?:¢|%|x|k|K|M|B)?)\s*</Head>", source)
+    return [f"{t.strip()} is flat type: make it with thumb_icons.py text:{t.strip()}" for size, t in found if int(size) >= 120]
+
+
 def word_problems(note: dict, script: str) -> list[str]:
     words = [str(w) for w in note.get("words") or []]
     count = len(" ".join(words).split())
@@ -50,6 +56,7 @@ def main() -> int:
     note = json.loads(Path("out/thumb.json").read_text(encoding="utf-8"))
     source = "\n".join(p.read_text(encoding="utf-8") for p in Path("src").glob("*.tsx") if p.name != "kit.tsx")
     wrong = finish_problems(note, source, [p.stem for p in Path("public/ic").glob("*.png")])
+    wrong += flat_numbers(source)
     said = f"{story.get('title', '')} {story.get('script', '')}"
     wrong += word_problems(note, said)
     if (img.shape[1], img.shape[0]) != (1280, 720):

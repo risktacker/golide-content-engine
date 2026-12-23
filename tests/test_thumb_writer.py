@@ -29,6 +29,12 @@ def test_glass_and_molten_never_mix():
     assert C.finish_problems({"finish": "glass"}, one, ["logo-openai-molten-2b7bff", "eye-molten-2b7bff"])
 
 
+def test_a_key_number_is_never_flat_type():
+    C = pytest.importorskip("check_thumb")
+    assert C.flat_numbers('<Head size={330} style={{color: "#fc0"}}>7¢</Head>'.replace("}}>", "}>").replace("={{", "={"))
+    assert C.flat_numbers('<Head size={142}>GPT Live 1.2</Head><Icon n="text-7c-molten-ffb800" />') == []
+
+
 def test_words_are_few_and_said():
     C = pytest.importorskip("check_thumb")
     assert C.word_problems({"words": ["GPT Live 1.2", "Sees"]}, "OpenAI dropped GPT-Live-1.2") == []

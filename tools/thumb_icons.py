@@ -5,7 +5,8 @@ Two finishes, never mixed in one thumbnail (owner: "if they are glass, they are 
   glass    see-through coloured glass with light bending at its edges
 
 usage: python thumb_icons.py <molten|glass> <#colour> <out folder> <size> <samples> [--build my_icons.py] name ...
-  names: NAMES below, logo:<file.svg>:<#tile>:<#mark> (the brand's real mark as a tile of the same finish), or a function
+  names: NAMES below, logo:<file.svg>:<#tile>:<#mark> (the brand's real mark as a tile of the same finish),
+  text:<7¢> (a key number, price or symbol as an object of the same finish), or a function
   written in my_icons.py with the same helpers (prism, tube, caps, add + sph/cyl, rrect, fuse; BODY, DEEPM, WHITE). x is
   left-right, z is up, the viewer looks along +y, so details sit at y < 0; keep an icon inside x and z = -1.3 .. 1.3.
 """
@@ -142,8 +143,20 @@ def logo(svg, tile, mark):
         o.data.dimensions = '2D'; o.data.fill_mode = 'BOTH'; o.data.extrude = .06 / f; o.data.bevel_depth = 0; o.data.materials.clear(); o.data.materials.append(k)
         o.location.x -= (x0+x1)/2; o.location.y -= (y0+y1)/2; o.parent = e
     e.scale = (f, f, f); e.rotation_euler = (math.pi/2, 0, 0); e.location = (0, -.33, 0)
+def text(value, letter_gap='1.17'):
+    """A key number, price or symbol ("7¢", "$0", "10x", "+") as one thick object of the finish; letters never touch."""
+    here = Path(__file__).resolve().parent
+    font = next((f for f in (here / 'public/InterDisplay-Black.otf', here.parent / 'assets/fonts/thumb/InterDisplay-Black.otf') if f.exists()), None)
+    bpy.ops.object.text_add(); o = bpy.context.object; o.data.body = value; o.data.align_x = 'CENTER'; o.data.align_y = 'CENTER'
+    if font: o.data.font = bpy.data.fonts.load(str(font))
+    o.data.space_character = float(letter_gap); o.data.extrude = .1; o.data.bevel_depth = .024; o.data.bevel_resolution = 6; o.data.offset = -.026
+    bpy.context.view_layer.update(); f = min(2.45 / o.dimensions.x, 2.1 / o.dimensions.y); o.data.materials.append(BODY)
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.object.convert(target='MESH'); o = bpy.context.object
+    o.scale = (f, f, f * .9); o.rotation_euler = (math.pi/2, 0, 0); bpy.context.view_layer.update()
+    P = [o.matrix_world @ Vector(c) for c in o.bound_box]; o.location = (-(min(p.x for p in P)+max(p.x for p in P))/2, 0, -(min(p.z for p in P)+max(p.z for p in P))/2)
+    fuse([o], .014, 5)
 NAMES = ('eye', 'headphones', 'bubble', 'dumbbell', 'camera', 'doc', 'bolt', 'gear', 'chart', 'coin', 'lock', 'wave')
-VIEW = {'headphones': (.35,-.12), 'dumbbell': (.5,-.5), 'eye': (.22,-.24), 'bubble': (.2,-.3), 'logo': (.1,-.16), 'coin': (.2,-.45)}
+VIEW = {'headphones': (.35,-.12), 'dumbbell': (.5,-.5), 'eye': (.22,-.24), 'bubble': (.2,-.3), 'logo': (.1,-.16), 'text': (.1,-.2), 'coin': (.2,-.45)}
 
 def area(loc, sx, sy, power, col=(1,1,1), seen=True):
     l = bpy.data.lights.new('a', 'AREA'); l.shape = 'RECTANGLE'; l.size = sx; l.size_y = sy; l.energy = power; l.color = col
@@ -174,5 +187,5 @@ for spec in names:
     S.render.engine = 'CYCLES'; S.cycles.samples = samples; S.cycles.use_denoising = True; S.cycles.max_bounces = 14; S.cycles.transmission_bounces = 12; S.cycles.caustics_refractive = False; S.cycles.caustics_reflective = False
     S.render.film_transparent = True; S.render.resolution_x = S.render.resolution_y = size; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.exposure = .1
     S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGBA'
-    label = name if name != 'logo' else 'logo-' + Path(args[0]).stem
+    label = {'logo': lambda: 'logo-' + Path(args[0]).stem, 'text': lambda: 'text-' + ''.join(c if c.isalnum() else {'¢': 'c', '$': 'usd', '%': 'pct', '+': 'plus'}.get(c, '-') for c in args[0]).lower()}.get(name, lambda: name)()
     S.render.filepath = str(Path(out).resolve() / f'{label}-{finish}-{colour.lstrip("#").lower()}.png'); bpy.ops.render.render(write_still=True)
