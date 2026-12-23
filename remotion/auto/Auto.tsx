@@ -8,11 +8,11 @@ type Block = { type: 'number' | 'list' | 'versus' | 'change' | 'phrase' | 'pictu
   prefix?: string; suffix?: string; decimals?: number; group?: boolean; src?: string; credit?: string; mark?: string; ink?: string; up?: boolean; key?: number };
 type Scene = { from: number; to: number; view: 'speaker' | 'split' | 'full' | 'under'; zoom?: number; push?: number; block?: Block };
 type Cap = { from: number; to: number; size: number; words: { text: string; at: number; key?: boolean }[] };
-export type Plan = { duration: number; look: string; accent: string; captionLook: string; hook: string; face: { x: number; y: number; h: number } | null; hookFace?: { x: number; y: number; h: number } | null; wide?: boolean;
+export type Plan = { duration: number; look: string; accent: string; captionLook: string; hook: string; face: { x: number; y: number; h: number } | null; hookFace?: { x: number; y: number; h: number } | null; wide?: number;
   scenes: Scene[]; captions: Cap[] };
 
 const W = 1080, H = 1920, SEAM = 1010;
-const WIDE = { top: 400, bottom: 1008, lift: 170 };         // where the cutter lays a wide picture, and how far it moves up for a graphic
+const LIFT = 170;                                            // how far a wide picture moves up to make room for a graphic (plan.wide = where it ends)
 const SAFE = { left: 100, right: 130, top: 220 };             // the phone's own buttons and bars
 const LOOKS: Record<string, { bg: string; ink: string; soft: string; card: string; line: string; accent: string }> = {
   sky:   { bg: 'linear-gradient(170deg,#dff0ff 0%,#b9dcff 100%)', ink: '#0b1b33', soft: '#49617f', card: '#ffffff', line: 'rgba(11,27,51,.10)', accent: '#1267e8' },
@@ -107,7 +107,7 @@ const Picture: React.FC<{ b: Block; start: number; w: number; h: number }> = ({ 
       <svg viewBox="0 0 24 24" width="56%" height="56%" style={{ transform: `scale(${1 + f * .0008})` }}><path d={b.mark} fill="#fff" /></svg></div>
       : <div style={{ position: 'relative', borderRadius: 34, overflow: 'hidden', border: `12px solid ${l.card}`, boxShadow: '0 26px 60px rgba(0,0,0,.24)', background: l.card, maxWidth: w, display: 'flex' }}>
         <Img src={staticFile(b.src!)} style={{ height: box - 24, maxWidth: w - 24, objectFit: 'cover', objectPosition: '50% 25%', transform: `scale(${1 + f * .0007})` }} />
-        {b.credit && <div style={{ position: 'absolute', right: 12, bottom: 12, background: 'rgba(0,0,0,.66)', color: '#fff', fontSize: 23, fontWeight: 600, borderRadius: 9, padding: '4px 11px', maxWidth: w - 80, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.credit}</div>}</div>}
+        {b.credit && <div style={{ position: 'absolute', right: 12, bottom: 12, background: 'rgba(0,0,0,.66)', color: '#fff', fontSize: 23, fontWeight: 600, borderRadius: 9, padding: '4px 11px', maxWidth: 'calc(100% - 46px)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.credit}</div>}</div>}
     <div style={{ fontSize: fit(name, w, 78, 44), fontWeight: 800, color: l.ink, lineHeight: 1 }}>{name}</div></div>;
 };
 
@@ -126,10 +126,10 @@ const Trend: React.FC<{ b: Block; start: number; w: number; h: number }> = ({ b,
 
 const KINDS: Record<Block['type'], React.FC<{ b: Block; start: number; w: number; h: number }>> = { number: Num, list: List, versus: Versus, change: Change, phrase: Phrase, picture: Picture, trend: Trend };
 
-const Panel: React.FC<{ s: Scene }> = ({ s }) => {
+const Panel: React.FC<{ s: Scene; plan: Plan }> = ({ s, plan }) => {
   const l = useLook(), f = useCurrentFrame(), Kind = KINDS[s.block!.type], w = W - SAFE.left - SAFE.right, big = s.block!.type === 'phrase';
   // the box on the frame, and inside it where the graphic may stand: under the phone's bar, clear of the captions
-  const [y, height, top, bottom] = s.view === 'split' ? [0, SEAM, SAFE.top, SEAM - 96] : s.view === 'under' ? [WIDE.bottom - WIDE.lift, H, big ? 60 : 112, 662] : [0, H, SAFE.top, big ? 1420 : 1200];
+  const [y, height, top, bottom] = s.view === 'split' ? [0, SEAM, SAFE.top, SEAM - 96] : s.view === 'under' ? [plan.wide! - LIFT, H, big ? 60 : 112, 1500 - plan.wide! + LIFT] : [0, H, SAFE.top, big ? 1420 : 1200];
   const h = bottom - top;
   const inn = interpolate(f, [0, 8], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   return <div style={{ position: 'absolute', left: 0, top: y, width: W, height, background: l.bg, overflow: 'hidden', transform: s.view === 'split' ? `translateY(${(inn - 1) * 100}%)` : s.view === 'under' ? `translateY(${(1 - inn) * 60}%)` : undefined }}>
@@ -138,10 +138,10 @@ const Panel: React.FC<{ s: Scene }> = ({ s }) => {
 };
 
 const Speaker: React.FC<{ s: Scene; plan: Plan }> = ({ s, plan }) => {
-  const f = useCurrentFrame(), { fps } = useVideoConfig(), face = plan.face || { x: W / 2, y: plan.wide ? 704 : H * .4, h: 300 };
+  const f = useCurrentFrame(), { fps } = useVideoConfig(), face = plan.face || { x: W / 2, y: plan.wide ? (400 + plan.wide) / 2 : H * .4, h: 300 };
   const start = Math.round(s.from * fps);
   let scale = 1, x = 0, y = 0;
-  if (s.view === 'under') y = -WIDE.lift * interpolate(f, [0, 8], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  if (s.view === 'under') y = -LIFT * interpolate(f, [0, 8], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   else if (s.view === 'split') {                                   // he stays with us: his face in the lower half, whole
     const inn = interpolate(f, [0, 8], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
     y = face.y > SEAM ? 0 : Math.max(SEAM - 640, Math.min(SEAM, 1400 - face.y)) * inn;
@@ -157,7 +157,7 @@ const Speaker: React.FC<{ s: Scene; plan: Plan }> = ({ s, plan }) => {
 const Captions: React.FC<{ plan: Plan }> = ({ plan }) => {
   const f = useCurrentFrame(), { fps } = useVideoConfig(), t = f / fps;
   const c = plan.captions.find((k) => t >= k.from && t < k.to); if (!c) return null;
-  const s = plan.scenes.find((k) => t >= k.from && t < k.to), at = s?.view === 'split' ? SEAM - 74 : s?.view === 'under' ? WIDE.bottom - WIDE.lift - 74 : 1262;
+  const s = plan.scenes.find((k) => t >= k.from && t < k.to), at = s?.view === 'split' ? SEAM - 74 : s?.view === 'under' ? plan.wide! - LIFT - 74 : 1262;
   if (s?.block?.type === 'phrase') return null;               // the line itself is on screen
   const pop = interpolate(t - c.from, [0, .1], [.86, 1], { ...clamp, easing: Easing.out(Easing.back(2)) });
   const now = c.words.reduce((a, w, i) => (t >= w.at ? i : a), 0), clean = plan.captionLook === 'clean', box = plan.captionLook === 'box';
@@ -183,7 +183,7 @@ const Auto: React.FC<Plan> = (plan) => {
     <style>{`@font-face{font-family:Cap;src:url(${staticFile('Cap.ttf')});font-weight:800}`}</style>
     {plan.scenes.map((s, i) => <Sequence key={i} from={fr(s.from)} durationInFrames={Math.max(1, fr(s.to) - fr(s.from))}>
       {s.view !== 'full' && <Speaker s={s} plan={plan} />}
-      {s.block && <Panel s={s} />}</Sequence>)}
+      {s.block && <Panel s={s} plan={plan} />}</Sequence>)}
     <Captions plan={plan} />
     {plan.hook && <Sequence durationInFrames={fr(3.2)}><HookCard plan={plan} /></Sequence>}
   </AbsoluteFill></Look.Provider>;

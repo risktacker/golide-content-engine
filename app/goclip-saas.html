@@ -24,10 +24,10 @@ select,input,textarea{font:inherit;color:var(--text);background:var(--raised);bo
 <section><h2>What is ready</h2><div class="need" id="need"></div></section>
 <section><h2>Switches</h2><form id="sw">
   <label>Who can use it<select name="mode"><option value="off">Nobody</option><option value="invite">Only people I invite</option><option value="open">Everyone with an account</option></select></label>
-  <label>Pro edits for customers<select name="edits"><option value="on">On</option><option value="off">Paused</option></select></label>
+  <label>Edits for customers<select name="edits"><option value="on">On</option><option value="off">Paused</option></select></label>
   <label>YouTube links for customers<select name="links"><option value="off">Off, uploads only</option><option value="on">On</option></select></label>
   <label>"Your clips are ready" emails<select name="mail"><option value="off">Off</option><option value="on">On</option></select></label>
-  <label>Most the customers' edits may cost me in a day (US dollars)<input name="day_usd" inputmode="decimal"></label>
+  <label>Most the customers may cost me in a day (US dollars)<input name="day_usd" inputmode="decimal"></label>
   <label class="wide">Invited emails, one per line<textarea name="invites" rows="4"></textarea></label>
   <div class="wide"><button class="p">Save switches</button></div></form></section>
 <section><h2>What a customer earns and costs</h2><div class="x" id="plans"></div><p class="note" id="basis"></p></section>
@@ -38,19 +38,18 @@ const $=(s)=>document.querySelector(s),esc=(v)=>String(v??"").replace(/[&<>"']/g
 const usd=(n)=>(n<0?"-":"")+"$"+Math.abs(Number(n)).toFixed(2);
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4000);}
 async function api(p,b){const r=await fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"HTTP "+r.status);return d;}
-// measured 22-23 Dec 2026 on two real edits: $1.23 and $0.97 of API, 20 min of machine each (Cloudflare: 4 CPUs, 12 GB)
-// a change: $0.33 of API and about 12 min of machine; every edit includes 2
-const START_API=1.10, MACHINE=0.13, CHANGE=0.33+0.08;
+// measured 23 Dec 2026 on real clips: cutting a 15-minute video took $0.10 of machine, one ready edit about 150 s = $0.017
+const START=(0.103+10*0.017)/15;
 async function load(){const d=await api("/api/goclip-saas");
   $("#need").innerHTML=d.need.map((n)=>`<div><span class="st ${n.ok?"ok":"no"}">${n.ok?"Ready":"Needed"}</span><span><b>${esc(n.what)}</b><small>${esc(n.say)}</small></span></div>`).join("");
   for(const [k,v] of Object.entries(d.switches)){const f=$("#sw").elements[k];if(f&&document.activeElement!==f)f.value=v;}
-  const real=Number(d.cost?.n||0)>=5, api1=real?Number(d.cost.avg):START_API, one=api1+MACHINE;
-  $("#plans").innerHTML=`<table><tr><th>Plan</th><th>Price</th><th>Minutes</th><th>Edits</th><th>Whop takes</th><th>Left, all edits used</th><th>Left, all edits and every change used</th></tr>${[...Object.values(d.plans),...Object.values(d.packs)].map((p)=>{const c=p.edits*one,w=p.price?p.price*.052+.3:0;return `<tr><td>${esc(p.name)}</td><td>${usd(p.price)}</td><td>${p.minutes||""}</td><td>${p.edits}</td><td>${usd(w)}</td><td>${usd(p.price-c-w)}</td><td><b>${usd(p.price-c-w-p.edits*2*CHANGE)}</b></td></tr>`;}).join("")}</table>`;
-  $("#basis").textContent=`With a foreign card and currency change at Whop. One edit = ${usd(api1)} of Claude API (${real?`average of ${d.cost.n} real customer edits`:"average of your 2 real edits, until 5 customer edits are in"}) + ${usd(MACHINE)} of machine (calculated from Cloudflare's prices); one change = ${usd(CHANGE)}, and each edit includes 2. Not in the table: finding the clips, and edits that fail. Customers' edits today: ${usd(d.usd_today)}.`;
-  $("#users").innerHTML=d.users.length?`<table><tr><th>Customer</th><th>Plan</th><th>Videos</th><th>Left</th><th>Cost me, 30 days</th><th></th></tr>${d.users.map((u)=>`<tr><td>${esc(u.name||u.email)}<br><small style="color:var(--muted)">${esc(u.email)}</small></td><td>${esc(u.plan)}</td><td>${u.jobs}</td><td>${u.minutes} min, ${u.edits} edits</td><td>${usd(u.usd)}</td><td><button data-gift="${esc(u.id)}">Give credits</button> <button data-block="${esc(u.id)}" data-on="${u.blocked?0:1}">${u.blocked?"Open again":"Block"}</button></td></tr>`).join("")}</table>`:'<div class="note">Nobody yet.</div>';}
+  const real=Number(d.cost?.n||0)>=5&&d.cost.minutes>0, one=real?d.cost.usd/d.cost.minutes:START;
+  $("#plans").innerHTML=`<table><tr><th>Plan</th><th>Price</th><th>Minutes</th><th>My cost, every minute used</th><th>Whop takes</th><th>Left for me</th></tr>${[...Object.values(d.plans),...Object.values(d.packs)].map((p)=>{const c=p.minutes*one,w=p.price?p.price*.052+.3:0;return `<tr><td>${esc(p.name)}</td><td>${usd(p.price)}</td><td>${p.minutes}</td><td>${usd(c)}</td><td>${usd(w)}</td><td><b>${usd(p.price-c-w)}</b></td></tr>`;}).join("")}</table>`;
+  $("#basis").textContent=`One minute of video costs ${(one*100).toFixed(1)} cents, all its clips edited (${real?`measured on ${d.cost.n} customer videos`:"from your own MKBHD clips, until 5 customer videos are in"}). Whop with a foreign card and currency change. Customers cost me ${usd(d.usd_today)} today.`;
+  $("#users").innerHTML=d.users.length?`<table><tr><th>Customer</th><th>Plan</th><th>Videos</th><th>Left</th><th>Cost me, 30 days</th><th></th></tr>${d.users.map((u)=>`<tr><td>${esc(u.name||u.email)}<br><small style="color:var(--muted)">${esc(u.email)}</small></td><td>${esc(u.plan)}</td><td>${u.jobs}</td><td>${u.minutes} min</td><td>${usd(u.usd)}</td><td><button data-gift="${esc(u.id)}">Give minutes</button> <button data-block="${esc(u.id)}" data-on="${u.blocked?0:1}">${u.blocked?"Open again":"Block"}</button></td></tr>`).join("")}</table>`:'<div class="note">Nobody yet.</div>';}
 $("#sw").onsubmit=async(e)=>{e.preventDefault();try{await api("/api/goclip-saas/switches",Object.fromEntries(new FormData(e.target)));toast("Saved");load();}catch(x){toast(x.message);}};
 document.addEventListener("click",async(e)=>{const t=e.target;try{
-  if(t.dataset.gift){const n=prompt("How many edits to give? (60 minutes come with it)","3");if(!n)return;await api(`/api/goclip-saas/users/${t.dataset.gift}/credit`,{edits:Number(n),minutes:60});toast("Given");load();}
+  if(t.dataset.gift){const n=prompt("How many minutes to give?","60");if(!n)return;await api(`/api/goclip-saas/users/${t.dataset.gift}/credit`,{minutes:Number(n)});toast("Given");load();}
   if(t.dataset.block){if(t.dataset.on==="1"&&!confirm("Block this customer?"))return;await api(`/api/goclip-saas/users/${t.dataset.block}/block`,{on:t.dataset.on==="1"});load();}
 }catch(x){toast(x.message);}});
 load().catch((x)=>toast(x.message));

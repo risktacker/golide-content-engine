@@ -125,14 +125,25 @@ def free_photo(title: str, said_as: str, folder: Path, k: int) -> dict | None:
     try:
         page = wiki("https://en.wikipedia.org/w/api.php", action="query", titles=title, redirects=1, prop="pageimages|pageprops",
                     piprop="name", pilicense="free")["query"]["pages"][0]
-        if page.get("missing") or "disambiguation" in page.get("pageprops", {}) or not page.get("pageimage"):
+        if page.get("missing") or "disambiguation" in page.get("pageprops", {}):
             return None
+        names = [page["pageimage"]] if page.get("pageimage") else []
+        item = page.get("pageprops", {}).get("wikibase_item")
+        if item:                                         # the picture Wikidata's editors chose for this very thing
+            claims = wiki("https://www.wikidata.org/w/api.php", action="wbgetclaims", entity=item, property="P18").get("claims", {}).get("P18", [])
+            names += [c["mainsnak"]["datavalue"]["value"] for c in claims if c["mainsnak"].get("datavalue")][:2]
         if not all(any(same(t, x) for x in tokens(page["title"])) for t in tokens(said_as)):
             return None                                  # a page about something else
-        info = wiki("https://commons.wikimedia.org/w/api.php", action="query", titles="File:" + page["pageimage"], prop="imageinfo",
-                    iiprop="url|extmetadata|size|mime", iiurlwidth=1000)["query"]["pages"][0]["imageinfo"][0]
-        if info["mime"] != "image/jpeg" or min(info["width"], info["height"]) < 420 or info["width"] > 3 * info["height"]:
-            return None                                  # a drawing of a logo or a banner is not a photo
+        info = None
+        for name in names:
+            one = (wiki("https://commons.wikimedia.org/w/api.php", action="query", titles="File:" + name, prop="imageinfo",
+                        iiprop="url|extmetadata|size|mime", iiurlwidth=1000)["query"]["pages"][0].get("imageinfo") or [None])[0]
+            if one and one["mime"] == "image/jpeg" and min(one["width"], one["height"]) >= 420 and one["width"] <= 3 * one["height"]:
+                info = one                               # a photo; a drawing of a logo or a banner is not
+                break
+        if info is None:
+            print(json.dumps({"photo": title, "none_of": names}), flush=True)
+            return None
         meta = info["extmetadata"]
         licence = meta.get("LicenseShortName", {}).get("value", "")
         author = " ".join(re.sub(r"<[^>]+>", " ", meta.get("Artist", {}).get("value", "")).split())[:34]
@@ -157,7 +168,7 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
     at = lambda i: round(words[i]["start"], 3)
     label = short(p.get("label", ""), 38)
     label = label if label and spoken(words, label) else ""
-    parts = [short(t, 30) for t in (p.get("items") or [])]
+    parts = [t for t in (short(t, 30) for t in (p.get("items") or [])) if bare(t) not in {"etcetera", "etc", "more", "thingslikethat"}]
 
     def placed(least: int, most: int) -> list[dict] | None:
         out, seek = [], a
@@ -207,7 +218,7 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
         found = brand_mark(name) or free_photo(p.get("wikipedia") or name, name, folder, k) or (brand_mark(first) if first != name else None)
         return {"type": kind, "items": [{"text": name, "at": at(hit[0])}], **found} if found else None
     whole = a == 0 or re.search(r"[.,!?;:]$", words[a - 1]["text"]) or re.search(r"[.!?]$", words[z]["text"])
-    if not 3 <= z - a + 1 <= 8 or not whole:
+    if not 3 <= z - a + 1 <= 10 or not whole:
         return None                                      # half a sentence on screen says nothing
     from .clip import clean_word
     said = [{"text": clean_word(w["text"].strip(",.;:\"")), "at": round(w["start"], 3)} for w in words[a:z + 1]]
@@ -227,7 +238,8 @@ def own_numbers(words: list[dict]) -> list[dict]:
 
 def schedule(blocks: list[dict], words: list[dict], length: float, wide: bool = False) -> list[dict]:
     """Blocks in time order, never on the hook, never on each other, each long enough to read; the speaker returns between."""
-    worth = {"list": 5, "versus": 5, "change": 5, "number": 4, "picture": 4, "trend": 2, "phrase": 1}
+    worth = {"list": 5, "versus": 5, "change": 5, "number": 4, "picture": 4, "trend": 2, "phrase": 1.5}
+    value = lambda b: 1 if b["type"] == "list" and len(b["items"]) < 3 else worth[b["type"]]      # two things in a row are hardly a list
     timed = []
     for b in blocks:
         start = max(0.0, b["items"][0]["at"] - (0.15 if b["type"] != "number" else 0.35))
@@ -237,7 +249,7 @@ def schedule(blocks: list[dict], words: list[dict], length: float, wide: bool = 
         if start >= HOOK_FREE and 1.8 <= end - start <= 9:
             timed.append({**b, "from": round(start, 3), "to": round(end, 3)})
     kept: list[dict] = []
-    for b in sorted(timed, key=lambda b: -worth[b["type"]]):
+    for b in sorted(timed, key=lambda b: -value(b)):
         if all(b["from"] >= o["to"] + GAP or b["to"] + GAP <= o["from"] for o in kept):
             kept.append(b)
     kept.sort(key=lambda b: b["from"])
@@ -307,19 +319,25 @@ def captions(words: list[dict], length: float) -> list[dict]:
     return out
 
 
-def is_wide(clip: Path) -> bool:
-    """The cutter laid a wide picture across the frame with its own blur above and below it."""
+def is_wide(clip: Path) -> int:
+    """Where a wide picture ends, when the cutter laid one across the frame with its own blur above and below it; else 0."""
     import cv2
-    cap, hits, seen = cv2.VideoCapture(str(clip)), 0, 0
+    import numpy as np
+    cap, hits, seen, edge = cv2.VideoCapture(str(clip)), 0, 0, np.zeros(260)
     for t in (1, 5, 11, 19, 28):
         cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
         ok, frame = cap.read()
         if ok:
-            sharp = cv2.Laplacian(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), cv2.CV_64F)
+            grey = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            sharp = cv2.Laplacian(grey, cv2.CV_64F)
+            rows = np.abs(np.diff(grey[760:1021].astype(np.float32), axis=0))
+            edge += np.median(rows, axis=1)                  # the end of the picture is a step across the whole width
             seen += 1
             hits += int(sharp[420:990].std() > 3 * max(0.2, sharp[20:380].std(), sharp[1040:1900].std()))
     cap.release()
-    return bool(seen > 0 and hits >= 0.6 * seen)
+    if not seen or hits < 0.6 * seen:
+        return 0
+    return 760 + int(edge.argmax()) + 1 if edge.max() > 2 * seen else 1008
 
 
 def face_at_start(clip: Path) -> dict | None:
@@ -359,7 +377,8 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
             seen.add(mark); single.append(b)
     blocks = schedule(single, words, length, wide)
     style = sheet.get("style") or {}
-    print(json.dumps({"auto_edit": {"proposed": len(proposals), "valid": len(single), "shown": [[b["type"], b["view"], b["from"], b["to"]] for b in blocks],
+    if not os.getenv("GOCLIP_TASK_TOKEN"):
+        print(json.dumps({"auto_edit": {"proposed": len(proposals), "valid": len(single), "shown": [[b["type"], b["view"], b["from"], b["to"]] for b in blocks],
                                     "refused": why, "face": face, "wide": wide}}, ensure_ascii=False), flush=True)
     return {"duration": length, "look": LOOKS[look % 3], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "",
             "hook": sheet.get("hook_text") or "", "face": face, "hookFace": face_at_start(clip), "wide": wide, "scenes": scenes(blocks, words, loud_words(clip, words), length, bool(face)),
@@ -430,12 +449,54 @@ def auto(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0) -> 
     return took
 
 
+def asker(job: str):
+    from .clip import patient_bridge
+    bridge = patient_bridge()
+
+    def ask(text: str) -> list[dict]:
+        code, body = bridge._request("POST", "/api/engine/goclip/plan", {"id": job, "transcript": text})
+        if code >= 400:
+            raise RuntimeError(f"Studio did not give a plan ({code}): {body[:200]!r}")
+        got = json.loads(body)
+        if not os.getenv("GOCLIP_TASK_TOKEN"):           # a customer's words never go into our logs
+            print(json.dumps({"proposals": got}, ensure_ascii=False), flush=True)
+        return got.get("blocks") or []
+    return ask
+
+
+def make(job: str, n: int, folder: Path, look: str = "") -> None:
+    """A customer's clip: its clean copy in, the finished edit beside it, Studio told."""
+    from .clip import patient_bridge
+    from .pro_edit import FREE_TAG, _store, brand, main as pro
+    code, body = patient_bridge()._request("GET", f"/api/engine/goclip/job?id={job}")
+    if code >= 400:
+        raise RuntimeError(f"Studio did not give the job ({code})")
+    began, tag = time.time(), json.loads(body).get("tag")
+
+    def step(*args: str) -> None:
+        sys.argv = ["pro_edit", *args]
+        pro()
+    step("report", job, str(n), "editing")
+    base = f"temp/goclip/{job}/goclip-{n:02d}"
+    folder.mkdir(parents=True, exist_ok=True)
+    for key, name in ((base + "-src.mp4", "clip.mp4"), (base + "-edit.json", "clip.json")):
+        subprocess.run(["curl", "-sSfL", "-o", str(folder / name), _store()._presign("GET", key, 900)], check=True)
+    sheet, kit = json.loads((folder / "clip.json").read_text(encoding="utf-8")), json.loads(body).get("kit") or {}
+    sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
+    final = folder / "final.mp4"
+    took = auto(folder / "clip.mp4", sheet, asker(job), folder / "work", final, LOOKS.index(look) if look in LOOKS else n - 1)
+    if tag:                                              # the free plan's small "Made with GoClip"
+        brand(final, folder / "tagged.mp4", FREE_TAG).replace(final)
+    (folder / "report.json").write_text(json.dumps({"shots": []}), encoding="utf-8")
+    print(json.dumps({"ready_edit": f"{job}/{n}", **took}), flush=True)
+    step("deliver", job, str(n), str(folder), f"{max(1, round((time.time() - began) / 60))} min")
+
+
 def trial(job: str, numbers: list[int], work: Path) -> None:
     """Ready edits of clips already in storage, kept beside them as -auto.mp4, their stills printed (nothing is replaced)."""
     import base64
-    from .clip import patient_bridge
     from .pro_edit import _put, _store, brand_kit
-    store, bridge = _store(), patient_bridge()
+    store = _store()
     for k, n in enumerate(numbers):
         base, src = f"temp/goclip/{job}/goclip-{n:02d}", work / f"in{n}"
         src.mkdir(parents=True, exist_ok=True)
@@ -444,16 +505,8 @@ def trial(job: str, numbers: list[int], work: Path) -> None:
         sheet, (kit, _) = json.loads((src / "clip.json").read_text(encoding="utf-8")), brand_kit(src, job)
         sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
 
-        def ask(text: str) -> list[dict]:
-            code, body = bridge._request("POST", "/api/engine/goclip/plan", {"id": job, "transcript": text})
-            if code >= 400:
-                raise RuntimeError(f"Studio did not give a plan ({code}): {body[:200]!r}")
-            got = json.loads(body)
-            print(json.dumps({"proposals": got}, ensure_ascii=False), flush=True)
-            return got.get("blocks") or []
-
         out = src / "auto.mp4"
-        took = auto(src / "clip.mp4", sheet, ask, work / f"w{n}", out, k)
+        took = auto(src / "clip.mp4", sheet, asker(job), work / f"w{n}", out, k)
         _put(store, out, base + "-auto.mp4", "video/mp4")
         print(json.dumps({"goclip_auto": f"{job}/{n}", "seconds": sheet["duration"], "cpus": os.cpu_count(), **took}), flush=True)
         data = base64.b64encode((work / f"w{n}" / "sheet.jpg").read_bytes()).decode()
@@ -462,4 +515,7 @@ def trial(job: str, numbers: list[int], work: Path) -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "make":
+        make(sys.argv[2], int(sys.argv[3]), Path(sys.argv[4]), sys.argv[5] if len(sys.argv) > 5 else "")
+        sys.exit()
     trial(sys.argv[1], [int(n) for n in sys.argv[2].split(",")], Path(sys.argv[3]))

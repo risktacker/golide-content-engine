@@ -10,7 +10,7 @@ on:
       mode: { description: "test | deploy", default: "test" }
   push:
     branches: [main]
-    paths: ["runner/**", "tools/goclip_*", "src/golide_engine/goclip/runner.py", "src/golide_engine/goclip/task_store.py", ".github/workflows/goclip-runner.yml"]
+    paths: ["runner/**", "tools/goclip_*", "src/golide_engine/goclip/runner.py", "src/golide_engine/goclip/task_store.py", "src/golide_engine/goclip/auto_edit.py", "remotion/auto/**", "remotion/package.json", "tests/goclip_runner_e2e.py", ".github/workflows/goclip-runner.yml"]
 
 permissions: { contents: read }
 concurrency: { group: goclip-runner, cancel-in-progress: true }
@@ -46,6 +46,6 @@ jobs:
           echo "::add-mask::$GOCLIP_RUNNER_KEY"
           cd runner/cloudflare && npx wrangler deploy
           printf '%s' "$GOCLIP_RUNNER_KEY" | npx wrangler secret put GOCLIP_RUNNER_KEY
-          if [ -n "$GOCLIP_ANTHROPIC_API_KEY" ]; then printf '%s' "$GOCLIP_ANTHROPIC_API_KEY" | npx wrangler secret put ANTHROPIC_API_KEY; else echo "::warning::No GOCLIP_ANTHROPIC_API_KEY: customers get plain clips, pro edits wait"; fi
+          if [ -n "$GOCLIP_ANTHROPIC_API_KEY" ]; then printf '%s' "$GOCLIP_ANTHROPIC_API_KEY" | npx wrangler secret put ANTHROPIC_API_KEY; else echo "No GOCLIP_ANTHROPIC_API_KEY: not needed: customers get the ready edits, which use no key"; fi
           if [ -n "$APIFY_TOKEN" ]; then printf '%s' "$APIFY_TOKEN" | npx wrangler secret put APIFY_TOKEN; fi
           printf '%s' "$GOCLIP_RUNNER_KEY" | npx wrangler secret put GOCLIP_RUNNER_KEY --config ../../wrangler.jsonc

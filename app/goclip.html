@@ -173,7 +173,7 @@ body:not(.saas) .cust{display:none!important}
 
   <section class="panel cust">
     <div class="acct" id="acct"></div>
-    <details class="plus" style="margin-top:12px"><summary>What your credits were used for</summary><div id="spends"></div>
+    <details class="plus" style="margin-top:12px"><summary>What your minutes were used for</summary><div id="spends"></div>
       <div class="rowx"><div class="grow" style="flex:1"></div><button class="ghost" id="wipe" type="button">Delete all my videos and data</button></div></details>
   </section>
 
@@ -202,7 +202,6 @@ body:not(.saas) .cust{display:none!important}
     <div class="row">
       <span class="note">Clips are 30-60 s. How many you get follows the video's length.</span>
       <div class="grow"></div>
-      <label class="cust">Edit the best ones for me<select id="autoedits" class="field" style="padding:8px"><option value="3">Best 3</option><option value="2">Best 2</option><option value="1">Best 1</option><option value="0">None, I will choose</option></select></label>
       <button class="primary" id="go" type="button">Find clips</button>
     </div>
     <label class="note cust" id="termsrow" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="terms" style="width:auto;margin-top:3px">
@@ -382,6 +381,9 @@ function checkBox(c){const k=c.check;if(!k)return "";
 // Change an edit by typing: a shorter hook, a block out, or his own words; both can go together
 function fixBox(c){
   if(c.pro!=="done"||c.video_key===c.cut_key)return "";
+  if(SAAS){const id=esc(c.id);
+    if(c.fix==="queued"||c.fix==="editing")return `<div class="why">${LOADER}Changing the look: ${esc(c.fix_note)}</div>`;
+    return `${c.fix==="failed"?`<div class="warn">The new look failed, your edit is untouched.</div>`:""}<div class="rowx"><select data-look="${id}"><option value="">Change the look</option><option value="sky">Blue</option><option value="paper">Paper</option><option value="night">Dark</option></select>${c.undo?`<button class="ghost" data-undo="${id}">Undo</button>`:""}</div>`;}
   if(!c.project)return `<div class="why">Made before fixes existed. <button class="ghost" data-pro="${esc(c.id)}">Edit again</button></div>`;
   if(c.fix==="queued"||c.fix==="editing")return `<div class="why">${LOADER}Changing the edit: ${esc(c.fix_note)}</div>`;
   const id=esc(c.id);
@@ -423,9 +425,9 @@ $("#kitsave").onclick=async()=>{try{const r=await api("/api/goclip/kit",{method:
 function proLine(c){
   if(!c.pro)return "";
   const plain=c.pro==="done"&&c.video_key===c.cut_key;
-  const say={ready:"",queued:"Pro edit: waiting to start",editing:SAAS?"Pro edit: being edited now":"Pro edit: Claude is editing this clip",
-    done:plain?"Showing the plain cut":"Edited like a pro",failed:"Pro edit failed: "+(c.pro_note||"try again")}[c.pro]||"";
-  return `<div class="why">${say?esc(say)+(c.pro==="done"&&c.pro_note?" · "+esc(c.pro_note):"")+" ":""}
+  const say={ready:"",queued:SAAS?"The edit is next in line":"Pro edit: waiting to start",editing:SAAS?"Being edited now, about 3 minutes":"Pro edit: Claude is editing this clip",
+    done:plain?"Showing the plain cut":SAAS?"Edited":"Edited like a pro",failed:SAAS?"The edit failed: ":"Pro edit failed: "+(c.pro_note||"try again")}[c.pro]||"";
+  return `<div class="why">${say?esc(say)+(c.pro==="done"&&c.pro_note&&!SAAS?" · "+esc(c.pro_note):"")+" ":""}
     ${c.pro==="ready"||c.pro==="failed"?`<button class="ghost" data-pro="${esc(c.id)}">${c.pro==="failed"?"Try the edit again":"Edit like a pro"}</button>`:""}
     ${c.pro==="done"?`<button class="ghost" data-swap="${esc(c.id)}">${plain?"Use the edit":"Use the plain cut"}</button>`:""}
     ${c.pro==="done"&&!plain?`<button class="ghost" data-brand="${esc(c.id)}" ${c.branded==="making"?"disabled":""}>${c.branded==="making"?"Adding branding…":/-pro-brand\.mp4$/.test(c.video_key)?"Branding: on":"Branding: off"}</button>`:""}</div>`;
@@ -469,12 +471,13 @@ function render(){$("#brand").checked=Boolean(data.brand);renderAccounts();rende
 
 let acct=null;
 function renderAccount(){if(!acct)return;const l=acct.left;
-  $("#acct").innerHTML=`<div><b>${esc(acct.plan_name)}</b><span>plan</span></div><div class="${l.minutes<10?"low":""}"><b>${num(l.minutes)}</b><span>minutes of video left</span></div><div class="${l.edits<1?"low":""}"><b>${num(l.edits)}</b><span>pro edits left</span></div><div class="grow"></div><a class="ghost" href="/goclip#plans">Get more</a>`;
-  $("#spends").innerHTML=acct.spends.length?`<table class="res">${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount} ${x.kind==="edits"?"edit":"min"}</td><td class="num">${x.refunded?"given back":esc(x.created_at.slice(0,10))}</td></tr>`).join("")}</table>`:'<div class="note">Nothing yet. A job that fails gives its credits back by itself.</div>';
+  $("#acct").innerHTML=`<div><b>${esc(acct.plan_name)}</b><span>plan</span></div><div class="${l.minutes<10?"low":""}"><b>${num(l.minutes)}</b><span>minutes of video left</span></div><div class="grow"></div><a class="ghost" href="/goclip#plans">Get more</a>`;
+  $("#spends").innerHTML=acct.spends.length?`<table class="res">${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount} min</td><td class="num">${x.refunded?"given back":esc(x.created_at.slice(0,10))}</td></tr>`).join("")}</table>`:'<div class="note">Nothing yet. A video that fails gives its minutes back by itself.</div>';
   $("#termsrow").style.display=acct.terms?"none":"flex";
   const tab=document.querySelector('[data-tab="link"]');if(!acct.links_on&&!tab.hidden){tab.hidden=true;document.querySelector('[data-tab="file"]').click();}
-  if(!acct.edits_on)$("#autoedits").disabled=true;}
-$("#wipe").onclick=async()=>{if(!confirm("Delete every video, clip and setting you have in GoClip? Paid credits stay on your account."))return;
+}
+document.addEventListener("change",async(e)=>{const id=e.target.dataset?.look;if(!id||!e.target.value)return;try{await api(`/api/goclip/clips/${id}/fix`,{method:"POST",body:JSON.stringify({look:e.target.value})});toast("Changing the look, about 3 minutes");load();}catch(x){toast(x.message);}});
+$("#wipe").onclick=async()=>{if(!confirm("Delete every video, clip and setting you have in GoClip? Paid minutes stay on your account."))return;
   try{await api("/api/goclip/account/delete",{method:"POST",body:"{}"});toast("Deleted");load();}catch(e){toast(e.message);}};
 async function load(){
   try{data=await api("/api/goclip/state");if(SAAS){acct=await api("/api/goclip/account");renderAccount();}render();}catch(e){toast(e.message);}
@@ -517,7 +520,6 @@ $("#go").onclick=async()=>{
     const body={rules:readRules($("#newrules"))};
     if(SAAS){
       if(acct&&!acct.terms){if(!$("#terms").checked)throw new Error("Tick the box about your rights to the video first");await api("/api/goclip/account/terms",{method:"POST",body:"{}"});}
-      body.auto_edits=Math.min(Number($("#autoedits").value),acct?acct.left.edits:3);
     }
     if(mode==="link"){body.source_url=$("#link").value.trim();if(!body.source_url) throw new Error("Paste a link first");}
     else{const f=$("#file").files[0];if(!f) throw new Error("Pick a video first");btn.textContent="Uploading";body.upload_key=await upload(f);body.title=f.name;}

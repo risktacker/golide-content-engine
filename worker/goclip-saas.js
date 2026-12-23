@@ -13,18 +13,21 @@ const DAY = 86400e3;
 const json = (data, status = 200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8", "cache-control":"no-store"}});
 const fail = (message, status = 400) => json({error:message}, status);
 
-// What a plan gives each month. The prices are on golidee.com (app/offers.ts, ids goclip-*); keep the two lists equal.
-// minutes = minutes of long video; edits = clips edited like a pro. Two changes per edit are included.
+// What a plan gives each month (owner 2026-12-23: "we can't be doing 5 edits... this is users"). Like OpusClip, the minutes of
+// video that go IN are counted; the clips that come out are not, and every one of them is edited. The prices are on
+// golidee.com (app/offers.ts, ids goclip-*); keep the two lists equal.
 export const PLANS = {
-  free:    {name:"Free", price:0, minutes:30, edits:0, active:1},
-  starter: {name:"Starter", price:15, minutes:150, edits:5, active:2},
-  pro:     {name:"Pro", price:29, minutes:300, edits:12, active:3},
-  studio:  {name:"Studio", price:79, minutes:900, edits:35, active:5},
+  free:    {name:"Free", price:0, minutes:60, active:1},
+  starter: {name:"Starter", price:15, minutes:150, active:2},
+  pro:     {name:"Pro", price:29, minutes:300, active:3},
+  studio:  {name:"Studio", price:79, minutes:900, active:5},
 };
-export const PACKS = {"goclip-edits-5":{name:"5 more edits", price:12, edits:5}};
-export const FREE_CHANGES = 2;
+export const PACKS = {"goclip-minutes-100":{name:"100 more minutes", price:10, minutes:100}};
+export const NEW_LOOKS = 5;  // how often the look of one clip can be changed
+// Our machine on Cloudflare: 4 CPUs, 12 GB and 20 GB of disk, per second (their price list, 2026-12-23)
+const MACHINE_USD = 4 * 0.000020 + 12 * 0.0000025 + 20 * 0.00000007;
 const ROLL_DAYS = 62;        // unused credits of a paid month stay one more month
-const LEASE = {cut:4 * 3600e3, edit:3 * 3600e3, fix:3 * 3600e3, brand:3600e3};
+const LEASE = {cut:4 * 3600e3, auto:3600e3, edit:3 * 3600e3, fix:3 * 3600e3, brand:3600e3};
 const MAX_UPLOAD_PARTS = 24; // 24 x 90 MB: about 2 GB
 
 let ready = false;
@@ -45,6 +48,7 @@ export async function ensureSaasSchema(db) {
       lease_until TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
     "CREATE INDEX IF NOT EXISTS goclip_tasks_status ON goclip_tasks (status, created_at)",
   ]) await db.prepare(sql).run();
+  try { await db.prepare("ALTER TABLE goclip_tasks ADD COLUMN usd REAL NOT NULL DEFAULT 0").run(); } catch {}
   ready = true;
 }
 
@@ -157,13 +161,13 @@ export async function syncAccount(env, who) {
   for (const p of who.payments || []) {
     const offer = text(p.offer), ref = text(p.ref), pack = PACKS[offer], paid = PLANS[offer.replace(/^goclip-/, "")];
     if (!ref) continue;
-    if (pack) await grant(env, u.id, "pay:" + ref, {edits:pack.edits, source:pack.name});
-    else if (paid?.price) await grant(env, u.id, "pay:" + ref, {minutes:paid.minutes, edits:paid.edits, source:`${paid.name} plan`,
+    if (pack) await grant(env, u.id, "pay:" + ref, {minutes:pack.minutes, source:pack.name});
+    else if (paid?.price) await grant(env, u.id, "pay:" + ref, {minutes:paid.minutes, source:`${paid.name} plan`,
       expires:new Date(Number(p.at || Date.now()) + ROLL_DAYS * DAY).toISOString()});
   }
   if (plan === "free") {
     const d = new Date(), month = d.toISOString().slice(0, 7);
-    await grant(env, u.id, `free:${u.id}:${month}`, {minutes:PLANS.free.minutes, edits:PLANS.free.edits, source:"Free plan",
+    await grant(env, u.id, `free:${u.id}:${month}`, {minutes:PLANS.free.minutes, source:"Free plan",
       expires:new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString()});
   }
   return env.DB.prepare("SELECT * FROM goclip_users WHERE id=?").bind(u.id).first();
@@ -191,11 +195,8 @@ async function taskFailed(env, task, note) {
   }
   const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").bind(task.job_id, task.n).first();
   if (!clip) return;
-  if (task.kind === "edit" && ["queued", "editing"].includes(clip.pro)) {
-    await env.DB.prepare("UPDATE goclip_clips SET pro='failed', pro_note=? WHERE id=?").bind(why, clip.id).run();
-    await refund(env, clip.spend);
-  }
-  if (task.kind === "fix" && ["queued", "editing"].includes(clip.fix)) await env.DB.prepare("UPDATE goclip_clips SET fix='failed', fix_note=? WHERE id=?").bind(why, clip.id).run();
+  if (["edit", "auto"].includes(task.kind) && ["queued", "editing"].includes(clip.pro)) await env.DB.prepare("UPDATE goclip_clips SET pro='failed', pro_note=? WHERE id=?").bind(why, clip.id).run();
+  if (["fix", "auto"].includes(task.kind) && ["queued", "editing"].includes(clip.fix)) await env.DB.prepare("UPDATE goclip_clips SET fix='failed', fix_note=? WHERE id=?").bind(why, clip.id).run();
   if (task.kind === "brand" && clip.branded === "making") await env.DB.prepare("UPDATE goclip_clips SET branded='' WHERE id=?").bind(clip.id).run();
 }
 // A machine that died holds its task until the lease ends; then the task is tried once more, then given up
@@ -206,17 +207,18 @@ export async function sweepTasks(env) {
     if (t.attempts < 2) await env.DB.prepare("UPDATE goclip_tasks SET status='queued', token_hash='', updated_at=? WHERE id=? AND status='running'").bind(now(), t.id).run();
     else await taskFailed(env, t, "the machine stopped twice on this one");
   }
-  await env.DB.prepare("DELETE FROM goclip_tasks WHERE status IN ('done','failed') AND updated_at<?").bind(new Date(Date.now() - 14 * DAY).toISOString()).run();
+  await env.DB.prepare("DELETE FROM goclip_tasks WHERE status IN ('done','failed') AND updated_at<?").bind(new Date(Date.now() - 35 * DAY).toISOString()).run();
   return dead.length;
 }
 export async function customerUsdToday(env) {
-  const r = await env.DB.prepare("SELECT COALESCE(SUM(usd),0) usd FROM goclip_ledger WHERE owner_id<>'' AND at>=?").bind(now().slice(0, 10)).first();
+  const day = now().slice(0, 10);
+  const r = await env.DB.prepare("SELECT (SELECT COALESCE(SUM(usd),0) FROM goclip_ledger WHERE owner_id<>'' AND at>=?1) + (SELECT COALESCE(SUM(usd),0) FROM goclip_tasks WHERE updated_at>=?1) usd").bind(day).first();
   return Number(r?.usd || 0);
 }
 async function mayStart(env, can) {
   const s = await readSwitches(env);
-  const edits = can.edit && s.edits === "on" && await customerUsdToday(env) < Number(s.day_usd);
-  return edits ? ["cut", "brand", "edit", "fix"] : ["cut", "brand"];
+  if (await customerUsdToday(env) >= Number(s.day_usd)) return ["brand"];          // the day's money is used: the rest waits for tomorrow
+  return ["cut", "brand", ...(s.edits === "on" ? ["auto", ...(can.edit ? ["edit", "fix"] : [])] : [])];
 }
 async function nextTask(env, kinds) {
   // one customer never fills the line: the ones with the fewest jobs running go first, then the oldest
@@ -270,6 +272,8 @@ export async function handleRunner(request, env, url) {
     const task = await taskFromToken(request, env, url);
     if (!task) return fail("unknown task", 401);
     const body = await request.json().catch(() => ({}));
+    const usd = Math.max(0, Date.now() - Date.parse(task.updated_at)) / 1000 * MACHINE_USD;      // what the machine cost for this one
+    await env.DB.prepare("UPDATE goclip_tasks SET usd=usd+? WHERE id=?").bind(usd, task.id).run();
     if (body.ok) await env.DB.prepare("UPDATE goclip_tasks SET status='done', token_hash='', updated_at=? WHERE id=?").bind(now(), task.id).run();
     else await taskFailed(env, task, body.note);
     return json({ok:true});
@@ -322,7 +326,7 @@ export async function accountView(env, user, switches) {
   const spends = (await env.DB.prepare("SELECT kind,amount,what,refunded,created_at FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all()).results || [];
   const grants = (await env.DB.prepare("SELECT source,minutes_left,edits_left,expires_at FROM goclip_grants WHERE owner_id=? AND expires_at>? AND (minutes_left>0 OR edits_left>0) ORDER BY expires_at").bind(user.id, now()).all()).results || [];
   return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", terms:Boolean(user.terms_at),
-    left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", free_changes:FREE_CHANGES};
+    left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS};
 }
 // handlers = {api: handleGoclipApi, remove: removes one job and its files}; passed in so the two modules stay apart
 export async function handleSaas(request, env, url, handlers) {
@@ -372,7 +376,7 @@ export async function handleSaas(request, env, url, handlers) {
     if (text(body.upload_key) && !text(body.upload_key).startsWith(uploadPrefix(user.id))) return fail("bad upload");
     const live = await env.DB.prepare("SELECT COUNT(*) n FROM goclip_jobs WHERE owner_id=? AND status NOT IN ('done','failed')").bind(user.id).first();
     if (Number(live?.n || 0) >= PLANS[user.plan].active) return fail(`Your plan runs ${PLANS[user.plan].active} video${PLANS[user.plan].active > 1 ? "s" : ""} at a time. Wait for one to finish.`, 429);
-    if ((await balance(env, user.id)).minutes < 1) return fail("You have no minutes left this month. Get a bigger plan on golidee.com/goclip.", 402);
+    if ((await balance(env, user.id)).minutes < 1) return fail("You have no minutes left this month. Get more on golidee.com/goclip.", 402);
   }
   if (/\/upload\/(part|complete)$/.test(path)) {
     const key = path.endsWith("part") ? text(inner.searchParams.get("key")) : text((await request.clone().json().catch(() => ({}))).key);
@@ -395,15 +399,16 @@ export async function handleCockpit(request, env, url) {
       (SELECT COUNT(*) FROM goclip_jobs j WHERE j.owner_id=u.id) jobs,
       (SELECT COALESCE(SUM(minutes_left),0) FROM goclip_grants g WHERE g.owner_id=u.id AND g.expires_at>?1) minutes,
       (SELECT COALESCE(SUM(edits_left),0) FROM goclip_grants g WHERE g.owner_id=u.id AND g.expires_at>?1) edits,
-      (SELECT COALESCE(SUM(usd),0) FROM goclip_ledger l WHERE l.owner_id=u.id AND l.at>=?2) usd
+      (SELECT COALESCE(SUM(usd),0) FROM goclip_ledger l WHERE l.owner_id=u.id AND l.at>=?2) + (SELECT COALESCE(SUM(usd),0) FROM goclip_tasks t WHERE t.owner_id=u.id AND t.updated_at>=?2) usd
       FROM goclip_users u ORDER BY u.seen_at DESC LIMIT 200`).bind(now(), new Date(Date.now() - 30 * DAY).toISOString()).all()).results || [];
-    const cost = await env.DB.prepare("SELECT COUNT(*) n, AVG(usd) avg, MAX(usd) max, AVG(minutes) minutes FROM goclip_ledger WHERE ok=1 AND kind='edit' AND usd IS NOT NULL").first();
+    // real cost of one minute of a customer's video: everything the machines did in 35 days over the minutes that were clipped
+    const cost = await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM goclip_tasks WHERE kind='cut' AND status='done') n, (SELECT COALESCE(SUM(usd),0) FROM goclip_tasks) usd,
+      (SELECT COALESCE(SUM(amount),0) FROM goclip_spends WHERE kind='minutes' AND refunded=0 AND created_at>=?) minutes`).bind(new Date(Date.now() - 35 * DAY).toISOString()).first();
     const tasks = (await env.DB.prepare("SELECT kind,status,COUNT(*) n FROM goclip_tasks GROUP BY kind,status").all()).results || [];
     const need = [
       {what:"Whop checkout", ok:true, say:"Live on golidee.com. GoClip's plans are on it."},
       {what:"Runner key", ok:Boolean(text(env.GOCLIP_RUNNER_KEY)), say:"Made by itself when the GoClip runner is deployed. Nothing to do."},
       {what:"Runner machine", ok:alive, say:alive ? `Seen ${seen.at.slice(11, 16)} UTC.` : "Cloudflare Workers Paid, then run the workflow \"GoClip runner\" with deploy."},
-      {what:"Claude API key on the runner", ok:Boolean(alive && seen.edit), say:"In GitHub, repository secret GOCLIP_ANTHROPIC_API_KEY, from its own Anthropic Console workspace with a monthly limit; then deploy the runner."},
       {what:"Link downloads", ok:Boolean(alive && seen.links), say:"Optional. In GitHub, repository secret GOCLIP_APIFY_TOKEN; then deploy the runner. Only for the links switch."},
     ];
     return json({switches:s, need, users, plans:PLANS, packs:PACKS, tasks, cost, usd_today:await customerUsdToday(env)});
@@ -415,9 +420,9 @@ export async function handleCockpit(request, env, url) {
     const user = await env.DB.prepare("SELECT id FROM goclip_users WHERE id=?").bind(act[1]).first();
     if (!user) return fail("no such customer", 404);
     if (act[2] === "block") { await env.DB.prepare("UPDATE goclip_users SET blocked=? WHERE id=?").bind(body.on ? 1 : 0, user.id).run(); return json({ok:true}); }
-    const minutes = Math.min(5000, Math.max(0, Math.round(Number(body.minutes) || 0))), edits = Math.min(200, Math.max(0, Math.round(Number(body.edits) || 0)));
-    if (!minutes && !edits) return fail("Give minutes or edits");
-    await grant(env, user.id, "gift:" + crypto.randomUUID(), {minutes, edits, source:"From GOLIDE"});
+    const minutes = Math.min(5000, Math.max(0, Math.round(Number(body.minutes) || 0)));
+    if (!minutes) return fail("Give minutes");
+    await grant(env, user.id, "gift:" + crypto.randomUUID(), {minutes, source:"From GOLIDE"});
     return json({ok:true});
   }
   return fail("not found", 404);

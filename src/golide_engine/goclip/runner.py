@@ -89,12 +89,18 @@ def edit(task: dict, work: Path, agent: list[str] | None = None) -> None:
     pro(task, env, "deliver", job, n, str(out), (said / "note.txt").read_text(encoding="utf-8").strip())
 
 
+def auto(task: dict, work: Path) -> None:
+    """The ready edit of one clip (auto_edit.py): no model writes code here, so it needs no key and no separate user."""
+    step([sys.executable, "-m", "golide_engine.goclip.auto_edit", "make", task["job_id"], str(task["n"]), str(work / "auto"), task.get("change", "")],
+         base_env(GOCLIP_TASK_TOKEN=task["token"], MODE="fix" if task.get("change") else "auto"))
+
+
 def brand(task: dict, work: Path) -> None:
     pro(task, base_env(GOCLIP_TASK_TOKEN=task["token"], MODE="brand"), "brand", task["job_id"], str(task["n"]), str(work / "brand"))
 
 
 def do(task: dict, work: Path) -> None:
-    {"cut": cut, "edit": edit, "fix": edit, "brand": brand}[task["kind"]](task, work)
+    {"cut": cut, "edit": edit, "fix": edit, "brand": brand, "auto": auto}[task["kind"]](task, work)
 
 
 def once() -> bool:

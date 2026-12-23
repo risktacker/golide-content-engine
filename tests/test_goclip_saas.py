@@ -12,10 +12,10 @@ def test_the_editor_refuses_the_owners_plan(tmp_path):
 def test_plans_on_the_site_and_here_say_the_same():
     site = ROOT.parent / "golide/app/offers.ts"
     text = (ROOT / "worker/goclip-saas.js").read_text()
-    for price, minutes, edits in ((15, 150, 5), (29, 300, 12), (79, 900, 35)):
-        assert re.search(rf"price:{price}, minutes:{minutes}, edits:{edits},", text)
+    for price, minutes in ((15, 150), (29, 300), (79, 900), (10, 100)):
+        assert re.search(rf"price:{price}, minutes:{minutes}[,}}]", text)
         if site.exists():
-            assert re.search(rf"priceUsd: {price},[^\n]*\n[^\n]*{minutes} minutes of video and {edits} pro edits", site.read_text())
+            assert re.search(rf"priceUsd: {price},[^\n]*\n[^\n]*{minutes} (more )?minutes of video", site.read_text())
 
 def test_no_customer_job_can_reach_the_owners_secrets():
     text = (ROOT / "runner/cloudflare/index.js").read_text() + (ROOT / "src/golide_engine/goclip/runner.py").read_text()
