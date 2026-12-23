@@ -69,6 +69,9 @@ def short(text: str, most: int) -> str:
 NOT = re.compile(r"(?i)^(not|no|never|none|nobody|nothing|neither|nor|without|hardly|barely|cannot|\w+n['’]?t|if|unless|wish|wouldve)$")
 COMPARED = set("than versus vs against unlike compared better worse faster slower cheaper bigger smaller beats beat instead difference".split())
 
+CHANGED = re.compile(r"(?i)\b(went|goes|going|go|came|moved?|moves|switch\w*|chang\w+|turn(s|ed)?|jump\w*|dropp?\w*|grew|grow\w*|rose|fell) (\w+ ){0,4}?(from|to|into)\b"
+                     r"|\b(became|becomes?|used to|replaced|no longer|from .{2,40} to)\b")
+
 
 def sentence(words: list[dict], i: int) -> tuple[int, int]:
     """The first and last word of the sentence this word stands in."""
@@ -185,6 +188,8 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
     a, z = where
     if kind in ("phrase", "trend", "change") and turned(words, a, z):
         return None
+    if kind == "change" and not CHANGED.search(" ".join(w["text"] for w in words[max(sentence(words, a)[0], a - 6):z + 1])):
+        return None                                      # two thoughts after each other are not a before and an after
     if kind == "versus":                                 # "vs" only where the speaker compares; naming two things is not a contest
         first, last = sentence(words, a)[0], sentence(words, z)[1]
         if not COMPARED & {t for w in words[first:last + 1] for t in tokens(w["text"])}:

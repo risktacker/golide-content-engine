@@ -62,3 +62,10 @@ def test_a_list_keeps_what_was_said_and_drops_the_rest(tmp_path):
     words = said("He has a bunch of smart lights and wants a smart doorbell and a smart thermostat.")
     got = A.block_from({"type": "list", "quote": "a smart doorbell", "items": ["smart lights", "smart doorbell", "robot vacuum", "smart thermostat"]}, words, tmp_path, 0)
     assert [i["text"] for i in got["items"]] == ["Smart lights", "Smart doorbell", "Smart thermostat"]
+
+
+def test_before_and_after_only_where_something_changed(tmp_path):
+    words = said("Someone who has smart lights and is ready to go all in with a doorbell. The price went from 99 dollars to 349 dollars.")
+    b = lambda **p: A.block_from(p, words, tmp_path, 0)
+    assert b(type="change", quote="has smart lights and is ready to go all in", items=["smart lights", "ready to go all in"]) is None
+    assert b(type="change", quote="went from 99 dollars to 349 dollars", items=["99 dollars", "349 dollars"])
