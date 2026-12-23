@@ -1,0 +1,513 @@
+{
+  "production_id": "golide-short-2026-12-23",
+  "youtube_video_id": "-d9IQZyxS34",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "-d9IQZyxS34",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-23T11:59:05.298686+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "We don't touch that system",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-23T11:00:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-shorts-mon-wed-fri\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "Imagine you're a new engineer at a bank,\nand your first ticket touches a program older than you.\nYour lead says, we don't touch that system.\nIt's COBOL,\nand one old estimate says more than 220 billion lines of it still run,\nmostly in banks, insurance and government.\nSo why the fear?\nThe people who wrote it have retired, the documentation is thin,\nand one changed line could break something nobody can find.\nIt's a building everyone depends on, with the blueprints missing.\nBut leaving it alone costs money too.\nA 2019 US government report found some critical\nfederal systems were 8 to 51 years old,\ncosting about $337 million a year to run.\nIt also warned that people who know COBOL are getting harder to find.\nSo just replace it?\nCommonwealth Bank of Australia reportedly spent 5 years and $749.9 million doing exactly that.\nFollow the channel for more tech explained like this.\nPay to keep it, or pay far more to move it.\nThat's why the sign says don't touch.\nThese 3D blocks are free on golidee.com, link in the description.\n",
+  "research": {
+    "summary": "The topic source is GAO-19-471, published June 11, 2019, so the report itself is about six and a half years old, not new. The search confirmed its core findings: the critical legacy systems were 8 to 51 years old, cost about $337 million a year, and COBOL is costly to maintain, with a shrinking pool of skilled staff. The arXiv paper in the brief is arXiv 2607.04092 (SEDCoT), which gives the 220-billion-line figure but attributes it to an outside estimate, not its own count. The $749.9 million Commonwealth Bank figure is not from that paper; it appears in an IEEE COBREX paper and in an arXiv dataset paper (2306.04892), and traces back to a 2017 Reuters article. The ServiceNow video's view counts were not verified. Treat the 220-billion figure as an old estimate, and frame the bank cost as a single example rather than a general rule.",
+    "claims": [
+      {
+        "claim": "GAO's June 2019 review of critical federal legacy systems found the systems were roughly 8 to 51 years old and together cost about $337 million a year to run and maintain.",
+        "source_title": "GAO-19-471, Agencies Need to Develop Modernization Plans for Critical Legacy Systems",
+        "source_url": "https://www.gao.gov/assets/gao-19-471.pdf",
+        "published_or_updated": "2019-06-11"
+      },
+      {
+        "claim": "The same GAO report warns that relying on COBOL and assembly code raises procurement and operating costs and makes staff with the right skills harder to find.",
+        "source_title": "GAO-19-471, Agencies Need to Develop Modernization Plans for Critical Legacy Systems",
+        "source_url": "https://www.gao.gov/assets/gao-19-471.pdf",
+        "published_or_updated": "2019-06-11"
+      },
+      {
+        "claim": "A 2026 arXiv paper on COBOL translation says estimates put the amount of COBOL code still running at more than 220 billion lines, and it names banking, insurance and government as the main users; it attributes the figure to an outside estimate rather than its own count.",
+        "source_title": "SEDCoT: Enhancing LLM-Based COBOL Code Translation via Symbolic Execution and Delta Debugging (arXiv 2607.04092)",
+        "source_url": "https://arxiv.org/html/2607.04092",
+        "published_or_updated": "2026 (arXiv 2607 identifier)"
+      },
+      {
+        "claim": "The 220-billion-line figure traces to a Taulli (2020) estimate that other arXiv papers repeat, and a 2026 industry article notes it is an estimate that is nearly a decade old.",
+        "source_title": "XMainframe: A Large Language Model for Mainframe Modernization (arXiv 2408.04660)",
+        "source_url": "https://arxiv.org/html/2408.04660v3",
+        "published_or_updated": "2024-08 (arXiv v3, 2024-08-26)"
+      },
+      {
+        "claim": "A 2026 Java Code Geeks analysis lists the 220-billion-line COBOL figure as an estimate that is nearly a decade old and the $3 trillion daily commerce figure as a Reuters estimate.",
+        "source_title": "COBOL and the Economics of a \"Dead\" Language That Still Moves Trillions - Java Code Geeks",
+        "source_url": "https://www.javacodegeeks.com/2026/11/cobol-and-the-economics-of-a-dead-language-that-still-moves-trillions.html",
+        "published_or_updated": "2026-11"
+      },
+      {
+        "claim": "A COBOL migration paper on an IEEE tool states that the Commonwealth Bank of Australia took five years and $749.9 million to migrate its COBOL systems, and that migrating legacy COBOL is time-consuming, costly and risky.",
+        "source_title": "COBREX: A Tool for Extracting Business Rules from COBOL",
+        "source_url": "https://ieeexplore.ieee.org/document/9978206/",
+        "published_or_updated": "2022 (IEEE Xplore)"
+      },
+      {
+        "claim": "The Commonwealth Bank figure is cited in the arXiv X-COBOL dataset paper, which says it came from a 2020 source, while the widely repeated origin is a 2017 Reuters article reporting the bank replaced its core COBOL platform in 2012 at a cost of $749.9 million.",
+        "source_title": "COBOL Trends (BMC blog quoting a 2017 Reuters article)",
+        "source_url": "https://blogs.bmc.com/cobol-trends/?print=print",
+        "published_or_updated": "2020 (blog); underlying Reuters article 2017"
+      },
+      {
+        "claim": "Researchers describe COBOL as still critical across banking, insurance and government infrastructure, and say maintenance is harder because of outdated technology, sparse documentation and developers retiring.",
+        "source_title": "SEDCoT: Enhancing LLM-Based COBOL Code Translation via Symbolic Execution and Delta Debugging (arXiv 2607.04092)",
+        "source_url": "https://arxiv.org/pdf/2607.04092",
+        "published_or_updated": "2026 (arXiv 2607 identifier)"
+      },
+      {
+        "claim": "A 2026 arXiv paper on COBOL defects says that as experienced programmers retire, the knowledge needed to debug and change legacy COBOL becomes harder to acquire, which helps explain why engineers are wary of touching old code.",
+        "source_title": "COBOLAssist: Analyzing and Fixing Compilation Errors for LLM-Powered COBOL Code Generation (arXiv 2604.03978)",
+        "source_url": "https://arxiv.org/pdf/2604.03978",
+        "published_or_updated": "2026 (arXiv 2604 identifier)"
+      }
+    ],
+    "core_fact": "GAO report GAO-19-471 (published June 11, 2019) found that several of the 10 most critical federal legacy systems were about 8 to 51 years old and cost roughly $337 million a year to operate and maintain, and that COBOL is a legacy language that can be costly to maintain with a shrinking pool of skilled staff.",
+    "published_or_updated": "2019-06-11",
+    "source_url": "https://www.gao.gov/assets/gao-19-471.pdf",
+    "verified": true
+  },
+  "metadata": {
+    "title": "We don't touch that system. It's COBOL, still running at banks",
+    "description": "This video explains why banks, insurers and governments still run COBOL, the decades-old programming language, and why nobody wants to touch its code.\n\nAutomate lead follow-up on GOLIDE: https://golidee.com/workflows/automate-lead-follow-up\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nIt covers the risks of changing legacy code nobody fully documented, and why replacing a core banking system can cost more than keeping it running.\n\n#COBOL #LegacyCode #Banking #Mainframe #Programming #SoftwareEngineering #TechDebt\n\nInspired by ServiceNow Dev Program: https://youtu.be/6y5khvJLayo",
+    "tags": [
+      "COBOL",
+      "COBOL programming",
+      "what is COBOL",
+      "why banks use COBOL",
+      "COBOL language",
+      "legacy code",
+      "legacy systems",
+      "legacy code banks",
+      "banking software",
+      "mainframe computers",
+      "IBM mainframe",
+      "COBOL programmers",
+      "COBOL jobs",
+      "old programming language",
+      "why COBOL still used",
+      "replace COBOL",
+      "COBOL explained",
+      "bank software history",
+      "core banking systems",
+      "is COBOL still used",
+      "COBOL 1959",
+      "programming for beginners",
+      "software engineering",
+      "old code banks"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "COBOL",
+      "COBOL programming",
+      "why banks use COBOL",
+      "what is COBOL",
+      "legacy code",
+      "legacy systems banks",
+      "COBOL jobs",
+      "COBOL programmer",
+      "mainframe COBOL",
+      "COBOL language",
+      "replace COBOL",
+      "is COBOL still used",
+      "old programming language"
+    ],
+    "hashtags": [
+      "#COBOL",
+      "#LegacyCode",
+      "#Banking",
+      "#Mainframe",
+      "#Programming",
+      "#SoftwareEngineering",
+      "#TechDebt"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "This video explains why banks, insurers and governments still run COBOL, the decades-old programming language, and why nobody wants to touch its code.\n\nIt covers the risks of changing legacy code nobody fully documented, and why replacing a core banking system can cost more than keeping it running.",
+    "link": "https://golidee.com/workflows/automate-lead-follow-up",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "GAO's June 2019 review of critical federal legacy systems found the systems were roughly 8 to 51 years old and together cost about $337 million a year to run and maintain.",
+        "source_title": "GAO-19-471, Agencies Need to Develop Modernization Plans for Critical Legacy Systems",
+        "source_url": "https://www.gao.gov/assets/gao-19-471.pdf",
+        "published_or_updated": "2019-06-11"
+      },
+      {
+        "claim": "The same GAO report warns that relying on COBOL and assembly code raises procurement and operating costs and makes staff with the right skills harder to find.",
+        "source_title": "GAO-19-471, Agencies Need to Develop Modernization Plans for Critical Legacy Systems",
+        "source_url": "https://www.gao.gov/assets/gao-19-471.pdf",
+        "published_or_updated": "2019-06-11"
+      },
+      {
+        "claim": "A 2026 arXiv paper on COBOL translation says estimates put the amount of COBOL code still running at more than 220 billion lines, and it names banking, insurance and government as the main users; it attributes the figure to an outside estimate rather than its own count.",
+        "source_title": "SEDCoT: Enhancing LLM-Based COBOL Code Translation via Symbolic Execution and Delta Debugging (arXiv 2607.04092)",
+        "source_url": "https://arxiv.org/html/2607.04092",
+        "published_or_updated": "2026 (arXiv 2607 identifier)"
+      },
+      {
+        "claim": "The 220-billion-line figure traces to a Taulli (2020) estimate that other arXiv papers repeat, and a 2026 industry article notes it is an estimate that is nearly a decade old.",
+        "source_title": "XMainframe: A Large Language Model for Mainframe Modernization (arXiv 2408.04660)",
+        "source_url": "https://arxiv.org/html/2408.04660v3",
+        "published_or_updated": "2024-08 (arXiv v3, 2024-08-26)"
+      },
+      {
+        "claim": "A 2026 Java Code Geeks analysis lists the 220-billion-line COBOL figure as an estimate that is nearly a decade old and the $3 trillion daily commerce figure as a Reuters estimate.",
+        "source_title": "COBOL and the Economics of a \"Dead\" Language That Still Moves Trillions - Java Code Geeks",
+        "source_url": "https://www.javacodegeeks.com/2026/11/cobol-and-the-economics-of-a-dead-language-that-still-moves-trillions.html",
+        "published_or_updated": "2026-11"
+      },
+      {
+        "claim": "A COBOL migration paper on an IEEE tool states that the Commonwealth Bank of Australia took five years and $749.9 million to migrate its COBOL systems, and that migrating legacy COBOL is time-consuming, costly and risky.",
+        "source_title": "COBREX: A Tool for Extracting Business Rules from COBOL",
+        "source_url": "https://ieeexplore.ieee.org/document/9978206/",
+        "published_or_updated": "2022 (IEEE Xplore)"
+      },
+      {
+        "claim": "The Commonwealth Bank figure is cited in the arXiv X-COBOL dataset paper, which says it came from a 2020 source, while the widely repeated origin is a 2017 Reuters article reporting the bank replaced its core COBOL platform in 2012 at a cost of $749.9 million.",
+        "source_title": "COBOL Trends (BMC blog quoting a 2017 Reuters article)",
+        "source_url": "https://blogs.bmc.com/cobol-trends/?print=print",
+        "published_or_updated": "2020 (blog); underlying Reuters article 2017"
+      },
+      {
+        "claim": "Researchers describe COBOL as still critical across banking, insurance and government infrastructure, and say maintenance is harder because of outdated technology, sparse documentation and developers retiring.",
+        "source_title": "SEDCoT: Enhancing LLM-Based COBOL Code Translation via Symbolic Execution and Delta Debugging (arXiv 2607.04092)",
+        "source_url": "https://arxiv.org/pdf/2607.04092",
+        "published_or_updated": "2026 (arXiv 2607 identifier)"
+      },
+      {
+        "claim": "A 2026 arXiv paper on COBOL defects says that as experienced programmers retire, the knowledge needed to debug and change legacy COBOL becomes harder to acquire, which helps explain why engineers are wary of touching old code.",
+        "source_title": "COBOLAssist: Analyzing and Fixing Compilation Errors for LLM-Powered COBOL Code Generation (arXiv 2604.03978)",
+        "source_url": "https://arxiv.org/pdf/2604.03978",
+        "published_or_updated": "2026 (arXiv 2604 identifier)"
+      }
+    ],
+    "platform_demand": {
+      "query": "COBOL legacy systems banks government",
+      "score": 87.1,
+      "verdict": "pass",
+      "recent_videos": 1,
+      "median_views_per_day": 733939.2,
+      "top_views_per_day": 733939.2,
+      "market_coverage": 1,
+      "title_query_overlap": 1.0,
+      "measured_at": "2026-12-23T11:04:34.474613+00:00",
+      "signal_type": "youtube-breakout-v1"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -15.95,
+      "true_peak_dbtp": -2.75,
+      "loudness_range": 3.3
+    },
+    "editorial": {
+      "beats": 21,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-23T11:58:56.424128+00:00",
+    "warnings": [
+      "possible misspelling: khv"
+    ]
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-shorts-mon-wed-fri",
+    "look3d": "layers",
+    "kit": "ember"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-short-2026-12-23",
+    "created_at": "2026-12-23T11:58:57.161469+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-23T11:00:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "010abdedf73d51ac4da891885b4908ee93ffcd9da1f637b4d073380c3dd1cc84",
+        "bytes": 21348469
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "bfc505cc572f35116c338751ad7ba5931676783181445ccb69897ecd31c8ea30",
+        "bytes": 116367
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "20e2bce7ab20b2a47e1545f4d6b13202e7bcc8e02b250957eb6e5ef81b208644",
+        "bytes": 2424
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "ccfcb42c6efb64bc9e519b4b3aab5f02f44a10f9b414d2263756427ae19f27de",
+        "bytes": 2550
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "1909de8beb7336b69e7b5bf192a76a1ebc9cf340fc8c9375fe190f26cd30e937",
+        "bytes": 566
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "02e858a97da8fb994c2f001e89f0ff77655baf975993b1db196482c60a8d3ea8",
+        "bytes": 4990
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "c24c77f6063b2e06e879cd2ffdda726c1c4bb0bc3f9be388067332985699f9f3",
+        "bytes": 422
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "a81a473d85e3d5edc77d5bbcbf0a4f1d8c2c90808b6a0ccabe8d0c971ee98c7a",
+        "bytes": 312
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "trend-candidates",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 57194.0,
+      "cached_input_units": 0.0,
+      "output_units": 9382.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01041,
+      "created_at": "2026-12-23T11:04:34.102542+00:00"
+    },
+    {
+      "stage": "trend-candidates-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-23T11:04:34.103705+00:00"
+    },
+    {
+      "stage": "research",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 28493.0,
+      "cached_input_units": 0.0,
+      "output_units": 4585.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005142,
+      "created_at": "2026-12-23T11:05:00.168311+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-23T11:05:00.169624+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_units": 20008.0,
+      "cached_input_units": 0.0,
+      "output_units": 1890.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.058916,
+      "created_at": "2026-12-23T11:05:31.271017+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1454.0,
+      "cached_input_units": 0.0,
+      "output_units": 1743.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001017,
+      "created_at": "2026-12-23T11:05:38.973186+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1371.0,
+      "cached_input_units": 0.0,
+      "output_units": 3115.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001695,
+      "created_at": "2026-12-23T11:05:50.021646+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_units": 20008.0,
+      "cached_input_units": 0.0,
+      "output_units": 1890.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.058916,
+      "created_at": "2026-12-23T11:05:50.023240+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 1068,
+      "cost_usd": 0.2136,
+      "created_at": "2026-12-23T11:06:15.963796+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 36256.0,
+      "cached_input_units": 0.0,
+      "output_units": 51730.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.029491,
+      "created_at": "2026-12-23T11:11:18.193014+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 21331.0,
+      "cached_input_units": 0.0,
+      "output_units": 13369.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.008818,
+      "created_at": "2026-12-23T11:12:17.060413+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 20951.0,
+      "cached_input_units": 0.0,
+      "output_units": 9363.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006777,
+      "created_at": "2026-12-23T11:13:03.295003+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 21076.0,
+      "cached_input_units": 0.0,
+      "output_units": 8087.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006151,
+      "created_at": "2026-12-23T11:13:45.735503+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 23961.0,
+      "cached_input_units": 0.0,
+      "output_units": 2287.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00354,
+      "created_at": "2026-12-23T11:58:39.031707+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1091.0,
+      "cached_input_units": 0.0,
+      "output_units": 881.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00055,
+      "created_at": "2026-12-23T11:58:48.083017+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-23T11:59:05.302064+00:00"
+}
