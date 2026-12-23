@@ -287,21 +287,11 @@ def telegram_button(p: Post) -> str:
 
 
 def whop_picture(p: Post) -> str:
-    """The forum post with the thumbnail as its picture: the file first (Whop's files API), then the post that carries it."""
-    import time
+    """The forum post with the thumbnail written into its text: Whop answers "Attachments are not supported for Account
+    API keys" (2026-12-23), so the picture is YouTube's own lasting address in the post's Markdown, linked to the video."""
     k = need("WHOP_API_KEY", "WHOP_FORUM_EXPERIENCE_ID")
-    auth = {"Authorization": f"Bearer {k['WHOP_API_KEY']}"}
-    f = _req("https://api.whop.com/api/v1/files", {"filename": "thumbnail.jpg", "visibility": "public"}, auth)
-    put = urllib.request.Request(f["upload_url"], data=_picture(p.image_url), method="PUT", headers=f.get("upload_headers") or {})
-    with urllib.request.urlopen(put, timeout=120):
-        pass
-    for _ in range(20):
-        status = _req(f"https://api.whop.com/api/v1/files/{f['id']}", headers=auth).get("upload_status")
-        if status == "ready":
-            break
-        if status == "failed":
-            raise RuntimeError("Whop could not take the thumbnail")
-        time.sleep(3)
+    picture = f"[![{p.title}](https://i.ytimg.com/vi/{p.link[-11:]}/maxresdefault.jpg)]({p.link})"
     out = _req("https://api.whop.com/api/v1/forum_posts",
-               {"experience_id": k["WHOP_FORUM_EXPERIENCE_ID"], "title": p.title, "content": p.text, "attachments": [{"id": f["id"]}]}, auth)
+               {"experience_id": k["WHOP_FORUM_EXPERIENCE_ID"], "title": p.title, "content": f"{picture}\n\n{p.text}\n\n{p.link}"},
+               {"Authorization": f"Bearer {k['WHOP_API_KEY']}"})
     return str(out.get("id", ""))
