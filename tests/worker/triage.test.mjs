@@ -29,3 +29,9 @@ test("a newsletter is an update without asking the model, and the model's answer
   assert.equal(asked, 0);
   assert.equal((await classify(env, { from: "ann@shop.example", subject: "Hi", body: "Hello" })).label, "opportunity");
 });
+
+test("the model alone never sends a person to Spam (2026-12-23: it did, to a plain Gmail message)", async () => {
+  const env = { AI: { run: async () => ({ response: { label: "spam", reason: "Throwaway domain." } }) } };
+  assert.equal((await classify(env, { from: "client@gmail.com", subject: "A film", body: "Can you make one for our shop?" })).label, "message");
+  assert.equal((await classify(env, { from: "x@prize.top", subject: "You won", body: "Send your seed phrase" })).label, "spam");
+});
