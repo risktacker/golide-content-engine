@@ -22,6 +22,7 @@ a{color:inherit}
 button,input,textarea,select{font:inherit;color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
 header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
+@media(max-width:640px){header{gap:7px}header .home{display:none}header .ghost{padding:7px 9px;font-size:13px}}
 .mark{width:30px;height:30px;color:var(--text)}
 .word{font-weight:500;font-size:19px;letter-spacing:-.01em}
 .word span{color:var(--gold)}
@@ -40,7 +41,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .row input[type=number]{width:96px}
 .primary{background:var(--gold);color:var(--gold-ink);border:0;border-radius:8px;padding:11px 18px;font-weight:500;cursor:pointer}
 .primary:disabled{opacity:.5;cursor:default}
-.drop{border:1px dashed var(--line-strong);border-radius:10px;padding:22px;text-align:center;color:var(--muted);cursor:pointer}
+.drop{display:block;margin:10px 0;border:1px dashed var(--line-strong);border-radius:10px;padding:22px;text-align:center;color:var(--muted);cursor:pointer}
 .bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px;display:none}
 .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
 .acc{display:flex;flex-wrap:wrap;gap:8px}
@@ -167,7 +168,7 @@ body:not(.saas) .cust{display:none!important}
     <a class="ghost own" href="/">Studio</a>
     <a class="ghost cust" href="/goclip">Plans</a>
     <a class="ghost cust" href="/account">Account</a>
-    <a class="ghost" href="https://golidee.com">golidee.com</a>
+    <a class="ghost home" href="https://golidee.com">golidee.com</a>
   </header>
 
   <section class="panel cust">
@@ -199,7 +200,7 @@ body:not(.saas) .cust{display:none!important}
       <div class="note">Every clip of this video gets them in its description, hashtags and tags. The creator is credited with the link either way.</div>
     </details>
     <div class="row">
-      <span class="note">Clips are 30-60 s. How many you get follows the video's length, like Opus Clip.</span>
+      <span class="note">Clips are 30-60 s. How many you get follows the video's length.</span>
       <div class="grow"></div>
       <label class="cust">Edit the best ones for me<select id="autoedits" class="field" style="padding:8px"><option value="3">Best 3</option><option value="2">Best 2</option><option value="1">Best 1</option><option value="0">None, I will choose</option></select></label>
       <button class="primary" id="go" type="button">Find clips</button>
