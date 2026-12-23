@@ -1016,7 +1016,7 @@ graphic should appear. The types:
 - "versus": the speaker says one of two things is better, worse or different ("than", "compared to"), not just that both exist. "items" = the two names, 1 to 3 words each, copied from the clip.
 - "change": something goes from one state to another. "items" = before and after, 1 to 4 words each, copied from the clip.
 - "trend": something clearly rises or falls. "label" = what, 1 to 3 words from the clip. "direction" = "up" or "down".
-- "phrase": the strongest line of the clip, a punchline or an opinion. The quote is 3 to 10 words that stand alone as a complete
+- "phrase", at most 2 in the whole clip, only after every name, list and figure has its own graphic: the strongest line of the clip, a punchline or an opinion. The quote is 3 to 10 words that stand alone as a complete
   thought and start or end where the sentence does. Never leave out a "not", "don't" or "if" that belongs to it: the line alone must
   mean exactly what the speaker meant. At most 3 of these.
 

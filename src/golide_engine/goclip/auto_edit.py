@@ -242,7 +242,7 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
         found = brand_mark(name) or free_photo(p.get("wikipedia") or name, name, folder, k) or (brand_mark(first) if first != name else None)
         return {"type": kind, "items": [{"text": name, "at": at(hit[0])}], **found} if found else None
     whole = a == 0 or re.search(r"[.,!?;:]$", words[a - 1]["text"]) or re.search(r"[.!?]$", words[z]["text"])
-    if not 3 <= z - a + 1 <= 10 or not whole:
+    if not 3 <= z - a + 1 <= 12 or not whole:
         return None                                      # half a sentence on screen says nothing
     from .clip import clean_word
     said = [{"text": clean_word(w["text"].strip(",.;:\"")), "at": round(w["start"], 3)} for w in words[a:z + 1]]
@@ -274,6 +274,8 @@ def schedule(blocks: list[dict], words: list[dict], length: float, wide: bool = 
             timed.append({**b, "from": round(start, 3), "to": round(end, 3)})
     kept: list[dict] = []
     for b in sorted(timed, key=lambda b: -value(b)):
+        if b["type"] == "phrase" and sum(o["type"] == "phrase" for o in kept) >= 2:
+            continue                                     # captions already carry the words; graphics carry the rest
         if all(b["from"] >= o["to"] + GAP or b["to"] + GAP <= o["from"] for o in kept):
             kept.append(b)
     kept.sort(key=lambda b: b["from"])
@@ -391,7 +393,7 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
     wide = is_wide(clip)
     face = None if wide else face_of(clip)
     made, why = [], []
-    for k, p in enumerate((proposals + own_numbers(words))[:24]):
+    for k, p in enumerate((proposals + own_numbers(words))[:36]):
         b = block_from(p, words, folder, k)
         (made if b else why).append(b or {"type": p.get("type"), "quote": str(p.get("quote"))[:60], "items": p.get("items"), "name": p.get("name")})
     seen, single = set(), []
@@ -462,7 +464,11 @@ def auto(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0) -> 
     folder = work / "public"
     shutil.rmtree(work, ignore_errors=True); folder.mkdir(parents=True)
     began = time.time()
-    the_plan = plan(clip, sheet, ask(lines_for_model(sheet["words"])), folder, look)
+    from concurrent.futures import ThreadPoolExecutor
+    said = lines_for_model(sheet["words"])
+    with ThreadPoolExecutor(2) as both:                  # two readings together: one alone sometimes sees only half of what is there
+        first, second = both.map(ask, (said, said))
+    the_plan = plan(clip, sheet, first + second, folder, look)
     planned = round(time.time() - began, 1)
     took = {**render(clip, the_plan, folder, out), "plan_s": planned, "blocks": [s["block"]["type"] for s in the_plan["scenes"] if s.get("block")]}
     from .pro_edit import probe, problems, read_frames
