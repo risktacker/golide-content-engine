@@ -30,10 +30,19 @@ def test_nothing_unsaid_reaches_the_screen(tmp_path):
 
 def test_the_clip_is_covered_once_from_start_to_end(tmp_path):
     length = W[-1]["end"] + .5
-    for face in (True, False):
-        blocks = A.schedule([b for b in (A.block_from(p, W, tmp_path, 0) for p in A.own_numbers(W)) if b], W, length, face)
+    for face, wide in ((True, False), (False, False), (False, True)):
+        blocks = A.schedule([b for b in (A.block_from(p, W, tmp_path, 0) for p in A.own_numbers(W)) if b], W, length, wide)
         rows = A.scenes(blocks, W, [1.0] * len(W), length, face)
         assert blocks and rows[0]["from"] == 0 and abs(rows[-1]["to"] - length) < .01
         assert all(abs(a["to"] - b["from"]) < .002 for a, b in zip(rows, rows[1:]))
         assert all(b["from"] >= A.HOOK_FREE and b["to"] - b["from"] >= 1.8 for b in blocks)
-        assert face or all(b["view"] == "full" for b in blocks)
+        assert not wide or all(b["view"] == "under" for b in blocks)
+
+
+def test_half_a_sentence_and_ordinary_words_get_no_picture(tmp_path):
+    words = said("I checked my calendar and I cannot figure any group that this is for. It has a seven inch screen.")
+    assert A.block_from({"type": "phrase", "quote": "cannot figure any group"}, words, tmp_path, 0) is None
+    assert A.block_from({"type": "phrase", "quote": "any group that this is for"}, words, tmp_path, 0)
+    assert A.block_from({"type": "picture", "quote": "checked my calendar", "name": "calendar", "wikipedia": "Calendar"}, words, tmp_path, 0) is None
+    n = A.block_from({"type": "number", "quote": "a seven inch screen"}, words, tmp_path, 0)
+    assert (n["value"], n["label"]) == (7, "inch screen")

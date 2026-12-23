@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 LOOKS = ("sky", "paper", "night")
 HOOK_FREE = 3.2                      # the hook owns the first seconds
-SHOW = {"number": 3.2, "trend": 3.0, "picture": 3.0, "phrase": 2.6, "versus": 4.2, "change": 4.0, "list": 3.5}
+SHOW = {"number": 3.2, "trend": 3.0, "picture": 2.7, "phrase": 2.4, "versus": 4.2, "change": 4.0, "list": 3.5}
 BIG = {"phrase", "trend"}            # these fill the frame; the others share it with the speaker
 GAP = 1.4                            # seconds of the speaker alone between two graphics
 SMALL = set("a an the of in on at to for and or but is are was were be it its this that i you we they he she my your so very just like with".split())
@@ -37,12 +37,19 @@ def tokens(text: str) -> list[str]:
     return [b for b in (bare(t) for t in re.split(r"[\s/\-]+", str(text))) if b]
 
 
+def same(a: str, b: str) -> bool:
+    return a == b or (min(len(a), len(b)) > 3 and a.rstrip("s") == b.rstrip("s"))
+
+
+UNITS = set("inch inches hour hours day days year years minute minutes second seconds month months week weeks gigabytes megapixels watts degrees miles feet pounds kilos meters".split())
+
+
 def find(words: list[dict], phrase: str, after: int = 0) -> tuple[int, int] | None:
     """Where the phrase is said, as (first word, last word). Every word of it must be there, in order, next to each other."""
     want = tokens(phrase)
     said = [(i, t) for i, w in enumerate(words) for t in tokens(w["text"])]
     for k in range(len(said) - len(want) + 1):
-        if want and said[k][0] >= after and [t for _, t in said[k:k + len(want)]] == want:
+        if want and said[k][0] >= after and all(same(t, x) for (_, t), x in zip(said[k:k + len(want)], want)):
             return said[k][0], said[k + len(want) - 1][0]
     return None
 
@@ -69,7 +76,7 @@ def number_said(words: list[dict], at: int) -> dict | None:
         decimals = len(m[3]) - 1 if m[3] else 0
     elif bare(raw) in NUMBERS or bare(raw) in TENS:
         value, prefix, suffix, decimals = float(NUMBERS.get(bare(raw), TENS.get(bare(raw), 0))), "", "", 0
-        if value < 2 or (value < 20 and following not in {"percent", "million", "billion", "thousand", "hundred", "dollars", "times"}):
+        if value < 2 or (value < 20 and following not in UNITS | {"percent", "million", "billion", "thousand", "hundred", "dollars", "times"}):
             return None                              # "one of them", "two things": not a figure worth a picture
     else:
         return None
@@ -81,7 +88,7 @@ def number_said(words: list[dict], at: int) -> dict | None:
     if after in {"dollars", "bucks"} and not prefix:
         prefix, last = "$", last + 1
     year = not prefix and not suffix and 1900 <= value <= 2100 and "," not in raw
-    return {"value": value, "prefix": prefix, "suffix": suffix, "decimals": decimals, "group": not year and value >= 1000, "last": last}
+    return {"value": value, "prefix": prefix, "suffix": suffix, "decimals": decimals, "group": not year and value >= 1000, "last": last, "unit": after in UNITS}
 
 
 # ------------------------------------------------------------------------------------------------ real logos and photos
@@ -120,11 +127,11 @@ def free_photo(title: str, said_as: str, folder: Path, k: int) -> dict | None:
                     piprop="name", pilicense="free")["query"]["pages"][0]
         if page.get("missing") or "disambiguation" in page.get("pageprops", {}) or not page.get("pageimage"):
             return None
-        if not set(tokens(said_as)) & set(tokens(page["title"])):
+        if not all(any(same(t, x) for x in tokens(page["title"])) for t in tokens(said_as)):
             return None                                  # a page about something else
         info = wiki("https://commons.wikimedia.org/w/api.php", action="query", titles="File:" + page["pageimage"], prop="imageinfo",
                     iiprop="url|extmetadata|size|mime", iiurlwidth=1000)["query"]["pages"][0]["imageinfo"][0]
-        if info["mime"] not in ("image/jpeg", "image/png", "image/webp") or min(info["width"], info["height"]) < 420 or info["width"] > 2.4 * info["height"]:
+        if info["mime"] != "image/jpeg" or min(info["width"], info["height"]) < 420 or info["width"] > 3 * info["height"]:
             return None                                  # a drawing of a logo or a banner is not a photo
         meta = info["extmetadata"]
         licence = meta.get("LicenseShortName", {}).get("value", "")
@@ -170,9 +177,13 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
         for i in range(a, z + 1):
             n = number_said(words, i)
             if n:
-                last = n.pop("last")
-                if not label or bare(label) in {bare(words[i]["text"]), ""} or any(ch.isdigit() for ch in label):
-                    after = [w["text"] for w in words[last + 1:last + 4]]
+                last, unit = n.pop("last"), n.pop("unit")
+                if unit or not label or bare(label) in {bare(words[i]["text"]), ""} or any(ch.isdigit() for ch in label):
+                    after = []
+                    for w in words[last + 1:last + (3 if unit else 4)]:
+                        after.append(w["text"])
+                        if re.search(r"[.,!?;:]$", w["text"]):
+                            break
                     label = short(" ".join(after), 38) if after and bare(after[0]) not in SMALL else ""
                 return {"type": kind, "items": [{"text": "", "at": at(i)}], "label": label, **n}
         return None
@@ -190,10 +201,14 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
         hit = find(words, name) if name else None
         if not hit:
             return None
-        found = brand_mark(name) or free_photo(p.get("wikipedia") or name, name, folder, k)
+        if not any(ch.isupper() for i in range(hit[0], hit[1] + 1) for ch in words[i]["text"]) or (hit[0] == 0 and hit[1] == 0):
+            return None                                  # an ordinary word is not a thing with a picture ("calendar" showed a jewel)
+        first = name.split()[0]
+        found = brand_mark(name) or free_photo(p.get("wikipedia") or name, name, folder, k) or (brand_mark(first) if first != name else None)
         return {"type": kind, "items": [{"text": name, "at": at(hit[0])}], **found} if found else None
-    if not 3 <= z - a + 1 <= 8:
-        return None
+    whole = a == 0 or re.search(r"[.,!?;:]$", words[a - 1]["text"]) or re.search(r"[.!?]$", words[z]["text"])
+    if not 3 <= z - a + 1 <= 8 or not whole:
+        return None                                      # half a sentence on screen says nothing
     from .clip import clean_word
     said = [{"text": clean_word(w["text"].strip(",.;:\"")), "at": round(w["start"], 3)} for w in words[a:z + 1]]
     key = max(range(len(said)), key=lambda i: (tokens(said[i]["text"]) and tokens(said[i]["text"])[0] not in SMALL, len(said[i]["text"])))
@@ -210,7 +225,7 @@ def own_numbers(words: list[dict]) -> list[dict]:
     return out
 
 
-def schedule(blocks: list[dict], words: list[dict], length: float, face: bool) -> list[dict]:
+def schedule(blocks: list[dict], words: list[dict], length: float, wide: bool = False) -> list[dict]:
     """Blocks in time order, never on the hook, never on each other, each long enough to read; the speaker returns between."""
     worth = {"list": 5, "versus": 5, "change": 5, "number": 4, "picture": 4, "trend": 2, "phrase": 1}
     timed = []
@@ -228,10 +243,10 @@ def schedule(blocks: list[dict], words: list[dict], length: float, face: bool) -
     kept.sort(key=lambda b: b["from"])
     out = []
     for i, b in enumerate(kept):
-        if b["type"] in BIG or not face:                 # full frame: short, the speaker is away
-            b["view"] = "full"
+        if wide:                                         # a wide picture on a tall frame: the graphic fills the empty half
+            b["view"] = "under"
         else:
-            b["view"] = "full" if i % 3 == 2 and b["to"] - b["from"] <= 3.6 and b["type"] in ("number", "picture") else "split"
+            b["view"] = "full" if b["type"] in BIG or (i % 4 == 3 and b["to"] - b["from"] <= 3 and b["type"] == "number") else "split"
         out.append(b)
     return out
 
@@ -262,7 +277,7 @@ def scenes(blocks: list[dict], words: list[dict], loud: list[float], length: flo
                          if a + 2.0 <= w["start"] <= min(a + 4.2, b - 1.4)]
                 if spots:
                     stop = max(spots)[1]
-            zoom, push = frames[turn % 4] if face else (1.0, 0.0)
+            zoom, push = frames[turn % 4] if face else (1.0, 0.03) if turn % 2 else (1.09, 0.03)
             out.append({"from": round(a, 3), "to": round(stop, 3), "view": "speaker", "zoom": zoom, "push": push})
             a, turn = stop, turn + 1
 
@@ -292,6 +307,31 @@ def captions(words: list[dict], length: float) -> list[dict]:
     return out
 
 
+def is_wide(clip: Path) -> bool:
+    """The cutter laid a wide picture across the frame with its own blur above and below it."""
+    import cv2
+    cap, hits, seen = cv2.VideoCapture(str(clip)), 0, 0
+    for t in (1, 5, 11, 19, 28):
+        cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
+        ok, frame = cap.read()
+        if ok:
+            sharp = cv2.Laplacian(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), cv2.CV_64F)
+            seen += 1
+            hits += int(sharp[420:990].std() > 3 * max(0.2, sharp[20:380].std(), sharp[1040:1900].std()))
+    cap.release()
+    return bool(seen > 0 and hits >= 0.6 * seen)
+
+
+def face_at_start(clip: Path) -> dict | None:
+    """Where a face is while the hook shows, so the hook never covers it."""
+    from .clip import face_samples, probe
+    info = probe(clip)
+    seen = [f for f in face_samples(clip, info, 0.4)[:9] if f]
+    if len(seen) < 2:
+        return None
+    return {"x": round(seen[0][0]), "y": round(sum(f[1] for f in seen) / len(seen)), "h": round(max(f[2] for f in seen))}
+
+
 def face_of(clip: Path) -> dict | None:
     """The speaker's face in the finished 9:16 picture; None when he is not the picture (a screen recording, a split)."""
     from .clip import face_samples, probe
@@ -306,7 +346,8 @@ def face_of(clip: Path) -> dict | None:
 
 def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int = 0) -> dict:
     words, length = [w for w in sheet["words"] if w["end"] > w["start"]], float(sheet["duration"])
-    face = face_of(clip)
+    wide = is_wide(clip)
+    face = None if wide else face_of(clip)
     made, why = [], []
     for k, p in enumerate((proposals + own_numbers(words))[:24]):
         b = block_from(p, words, folder, k)
@@ -316,17 +357,36 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
         mark = (b["type"], b.get("value"), b["items"][0]["text"], b["items"][0]["at"] if b["type"] != "picture" else 0)
         if mark not in seen:
             seen.add(mark); single.append(b)
-    blocks = schedule(single, words, length, bool(face))
+    blocks = schedule(single, words, length, wide)
     style = sheet.get("style") or {}
     print(json.dumps({"auto_edit": {"proposed": len(proposals), "valid": len(single), "shown": [[b["type"], b["view"], b["from"], b["to"]] for b in blocks],
-                                    "refused": why, "face": face}}, ensure_ascii=False), flush=True)
+                                    "refused": why, "face": face, "wide": wide}}, ensure_ascii=False), flush=True)
     return {"duration": length, "look": LOOKS[look % 3], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "",
-            "hook": sheet.get("hook_text") or "", "face": face, "scenes": scenes(blocks, words, loud_words(clip, words), length, bool(face)),
+            "hook": sheet.get("hook_text") or "", "face": face, "hookFace": face_at_start(clip), "wide": wide, "scenes": scenes(blocks, words, loud_words(clip, words), length, bool(face)),
             "captions": captions(words, length)}
 
 
+def swishes(starts: list[float], length: float, out: Path) -> Path:
+    """A soft swish as each graphic comes in, made here from noise (no sample of anyone's), far under the voice."""
+    import wave
+
+    import numpy as np
+    rate, rng = 48000, np.random.default_rng(7)
+    track, n = np.zeros(int(length * rate) + rate, dtype=np.float32), int(0.34 * rate)
+    noise = np.convolve(rng.standard_normal(n + 64), np.hanning(26) / 13, mode="same")[:n]
+    one = noise * np.sin(np.pi * np.linspace(0, 1, n) ** 0.7) ** 2
+    one = (one - np.convolve(one, np.ones(240) / 240, mode="same")) / (np.abs(one).max() or 1) * 0.075
+    for t in starts:
+        at = max(0, int((t - 0.1) * rate))
+        track[at:at + n] += one[:max(0, len(track) - at)]
+    with wave.open(str(out), "wb") as f:
+        f.setnchannels(1); f.setsampwidth(2); f.setframerate(rate)
+        f.writeframes((np.clip(track, -1, 1) * 32767).astype("<i2").tobytes())
+    return out
+
+
 def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
-    """Remotion draws the picture; the clip's own sound goes back under it untouched. Returns the seconds it took."""
+    """Remotion draws the picture; the clip's own sound goes back under it, a soft swish added. Returns the seconds it took."""
     shutil.copy(ROOT / "assets/fonts/captions/Poppins-ExtraBold.ttf", folder / "Cap.ttf")
     if clip.resolve() != (folder / "clip.mp4").resolve():
         shutil.copy(clip, folder / "clip.mp4")
@@ -336,7 +396,11 @@ def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
     subprocess.run(["npx", "remotion", "render", "auto/index.ts", "auto", str(silent.resolve()), f"--props={(folder.parent / 'plan.json').resolve()}",
                     f"--public-dir={folder.resolve()}", "--muted", "--codec=h264", "--crf=19", "--x264-preset=veryfast", "--jpeg-quality=88", "--log=error",
                     f"--concurrency={os.cpu_count() or 2}", *([f"--browser-executable={browser}"] if browser else [])], cwd=ROOT / "remotion", check=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(silent), "-i", str(clip), "-map", "0:v", "-map", "1:a?", "-c", "copy", "-movflags", "+faststart",
+    from .pro_edit import probe
+    swish = swishes([s["from"] for s in the_plan["scenes"] if s.get("block")], the_plan["duration"], folder.parent / "swish.wav")
+    mixed = ["-filter_complex", "[1:a][2:a]amix=inputs=2:duration=first:normalize=0[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k"] \
+        if probe(clip)["sound"] else ["-map", "0:v", "-map", "2:a", "-c:v", "copy", "-c:a", "aac"]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(silent), "-i", str(clip), "-i", str(swish), *mixed, "-movflags", "+faststart",
                     "-map_metadata", "-1", str(out)], check=True)
     return {"render_s": round(time.time() - began, 1)}
 

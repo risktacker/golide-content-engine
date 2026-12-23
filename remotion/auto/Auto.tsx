@@ -6,12 +6,13 @@ import { AbsoluteFill, Composition, Easing, Img, OffthreadVideo, Sequence, inter
 type Item = { text: string; at: number };                    // at = seconds in the clip, the moment it is said
 type Block = { type: 'number' | 'list' | 'versus' | 'change' | 'phrase' | 'picture' | 'trend'; items?: Item[]; label?: string; value?: number;
   prefix?: string; suffix?: string; decimals?: number; group?: boolean; src?: string; credit?: string; mark?: string; ink?: string; up?: boolean; key?: number };
-type Scene = { from: number; to: number; view: 'speaker' | 'split' | 'full'; zoom?: number; push?: number; block?: Block };
+type Scene = { from: number; to: number; view: 'speaker' | 'split' | 'full' | 'under'; zoom?: number; push?: number; block?: Block };
 type Cap = { from: number; to: number; size: number; words: { text: string; at: number; key?: boolean }[] };
-export type Plan = { duration: number; look: string; accent: string; captionLook: string; hook: string; face: { x: number; y: number; h: number } | null;
+export type Plan = { duration: number; look: string; accent: string; captionLook: string; hook: string; face: { x: number; y: number; h: number } | null; hookFace?: { x: number; y: number; h: number } | null; wide?: boolean;
   scenes: Scene[]; captions: Cap[] };
 
 const W = 1080, H = 1920, SEAM = 1010;
+const WIDE = { top: 400, bottom: 1008, lift: 170 };         // where the cutter lays a wide picture, and how far it moves up for a graphic
 const SAFE = { left: 100, right: 130, top: 220 };             // the phone's own buttons and bars
 const LOOKS: Record<string, { bg: string; ink: string; soft: string; card: string; line: string; accent: string }> = {
   sky:   { bg: 'linear-gradient(170deg,#dff0ff 0%,#b9dcff 100%)', ink: '#0b1b33', soft: '#49617f', card: '#ffffff', line: 'rgba(11,27,51,.10)', accent: '#1267e8' },
@@ -102,7 +103,7 @@ const Phrase: React.FC<{ b: Block; start: number; w: number; h: number }> = ({ b
 const Picture: React.FC<{ b: Block; start: number; w: number; h: number }> = ({ b, start, w, h }) => {
   const l = useLook(), f = useCurrentFrame(), p = useLand(b.items![0].at - .12, start), name = b.items![0].text, box = h - 130;
   return <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26, transform: `translateY(${(1 - p) * 120}px) rotate(${(1 - p) * -5}deg)`, opacity: Math.min(1, p * 2) }}>
-    {b.mark ? <div style={{ width: Math.min(box, w * .74), height: Math.min(box, w * .74), borderRadius: 96, background: b.ink, display: 'grid', placeItems: 'center', boxShadow: '0 26px 60px rgba(0,0,0,.24)' }}>
+    {b.mark ? <div style={{ width: Math.min(box, w * .74), height: Math.min(box, w * .74), borderRadius: 96, background: b.ink, border: `4px solid ${l.line}`, display: 'grid', placeItems: 'center', boxShadow: '0 26px 60px rgba(0,0,0,.24)' }}>
       <svg viewBox="0 0 24 24" width="56%" height="56%" style={{ transform: `scale(${1 + f * .0008})` }}><path d={b.mark} fill="#fff" /></svg></div>
       : <div style={{ position: 'relative', borderRadius: 34, overflow: 'hidden', border: `12px solid ${l.card}`, boxShadow: '0 26px 60px rgba(0,0,0,.24)', background: l.card, maxWidth: w, display: 'flex' }}>
         <Img src={staticFile(b.src!)} style={{ height: box - 24, maxWidth: w - 24, objectFit: 'cover', objectPosition: '50% 25%', transform: `scale(${1 + f * .0007})` }} />
@@ -125,21 +126,25 @@ const Trend: React.FC<{ b: Block; start: number; w: number; h: number }> = ({ b,
 
 const KINDS: Record<Block['type'], React.FC<{ b: Block; start: number; w: number; h: number }>> = { number: Num, list: List, versus: Versus, change: Change, phrase: Phrase, picture: Picture, trend: Trend };
 
-const Panel: React.FC<{ s: Scene; bottom: number; height: number }> = ({ s, bottom, height }) => {
-  const l = useLook(), f = useCurrentFrame(), Kind = KINDS[s.block!.type], w = W - SAFE.left - SAFE.right, h = bottom - SAFE.top;
+const Panel: React.FC<{ s: Scene }> = ({ s }) => {
+  const l = useLook(), f = useCurrentFrame(), Kind = KINDS[s.block!.type], w = W - SAFE.left - SAFE.right, big = s.block!.type === 'phrase';
+  // the box on the frame, and inside it where the graphic may stand: under the phone's bar, clear of the captions
+  const [y, height, top, bottom] = s.view === 'split' ? [0, SEAM, SAFE.top, SEAM - 96] : s.view === 'under' ? [WIDE.bottom - WIDE.lift, H, big ? 60 : 112, 662] : [0, H, SAFE.top, big ? 1420 : 1200];
+  const h = bottom - top;
   const inn = interpolate(f, [0, 8], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  return <div style={{ position: 'absolute', left: 0, top: 0, width: W, height, background: l.bg, overflow: 'hidden', transform: s.view === 'split' ? `translateY(${(inn - 1) * 100}%)` : undefined }}>
+  return <div style={{ position: 'absolute', left: 0, top: y, width: W, height, background: l.bg, overflow: 'hidden', transform: s.view === 'split' ? `translateY(${(inn - 1) * 100}%)` : s.view === 'under' ? `translateY(${(1 - inn) * 60}%)` : undefined }}>
     <div style={{ position: 'absolute', inset: 0, backgroundImage: `radial-gradient(${l.line} 3px,transparent 3.5px)`, backgroundSize: '54px 54px', backgroundPosition: `0 ${f * .35}px` }} />
-    <div style={{ position: 'absolute', left: SAFE.left, top: SAFE.top, width: w, height: h, display: 'grid', placeItems: 'center' }}><Kind b={s.block!} start={s.from} w={w} h={h} /></div></div>;
+    <div style={{ position: 'absolute', left: SAFE.left, top, width: w, height: h, display: 'grid', placeItems: 'center' }}><Kind b={s.block!} start={s.from} w={w} h={h} /></div></div>;
 };
 
 const Speaker: React.FC<{ s: Scene; plan: Plan }> = ({ s, plan }) => {
-  const f = useCurrentFrame(), { fps } = useVideoConfig(), face = plan.face || { x: W / 2, y: H * .4, h: 300 };
+  const f = useCurrentFrame(), { fps } = useVideoConfig(), face = plan.face || { x: W / 2, y: plan.wide ? 704 : H * .4, h: 300 };
   const start = Math.round(s.from * fps);
   let scale = 1, x = 0, y = 0;
-  if (s.view === 'split') {                                   // he stays with us: his face in the lower half, whole
+  if (s.view === 'under') y = -WIDE.lift * interpolate(f, [0, 8], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  else if (s.view === 'split') {                                   // he stays with us: his face in the lower half, whole
     const inn = interpolate(f, [0, 8], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-    y = Math.max(SEAM - 640, Math.min(SEAM, 1400 - face.y)) * inn;
+    y = face.y > SEAM ? 0 : Math.max(SEAM - 640, Math.min(SEAM, 1400 - face.y)) * inn;
   } else {
     scale = (s.zoom || 1) + (s.push || 0) * f / Math.max(1, (s.to - s.from) * fps);
     const pop = interpolate(f, [0, 5], [.965, 1], { ...clamp, easing: Easing.out(Easing.quad) });
@@ -152,10 +157,11 @@ const Speaker: React.FC<{ s: Scene; plan: Plan }> = ({ s, plan }) => {
 const Captions: React.FC<{ plan: Plan }> = ({ plan }) => {
   const f = useCurrentFrame(), { fps } = useVideoConfig(), t = f / fps;
   const c = plan.captions.find((k) => t >= k.from && t < k.to); if (!c) return null;
-  const s = plan.scenes.find((k) => t >= k.from && t < k.to), split = s?.view === 'split';
+  const s = plan.scenes.find((k) => t >= k.from && t < k.to), at = s?.view === 'split' ? SEAM - 74 : s?.view === 'under' ? WIDE.bottom - WIDE.lift - 74 : 1262;
+  if (s?.block?.type === 'phrase') return null;               // the line itself is on screen
   const pop = interpolate(t - c.from, [0, .1], [.86, 1], { ...clamp, easing: Easing.out(Easing.back(2)) });
   const now = c.words.reduce((a, w, i) => (t >= w.at ? i : a), 0), clean = plan.captionLook === 'clean', box = plan.captionLook === 'box';
-  return <div style={{ position: 'absolute', left: 60, width: W - 120, top: split ? SEAM - 74 : 1262, height: 148, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: c.size * .26,
+  return <div style={{ position: 'absolute', left: 60, width: W - 120, top: at, height: 148, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: c.size * .26,
     transform: `scale(${pop})`, fontFamily: 'Cap', fontWeight: 800, fontSize: c.size, whiteSpace: 'nowrap', lineHeight: 1 }}>
     {c.words.map((w, i) => <span key={i} style={{ color: i === now && !box ? plan.accent : '#fff', background: i === now && box ? plan.accent : undefined, borderRadius: 18, padding: box ? '10px 16px' : 0,
       WebkitTextStroke: clean ? undefined : `${c.size * .15}px #000`, paintOrder: 'stroke fill', textShadow: clean ? '0 4px 22px rgba(0,0,0,.75), 0 2px 5px rgba(0,0,0,.6)' : '0 6px 14px rgba(0,0,0,.45)' }}>{w.text}</span>)}</div>;
@@ -164,7 +170,7 @@ const Captions: React.FC<{ plan: Plan }> = ({ plan }) => {
 const HookCard: React.FC<{ plan: Plan }> = ({ plan }) => {
   const f = useCurrentFrame(), { fps } = useVideoConfig(), inn = spring({ frame: f, fps, config: { damping: 16, stiffness: 170 } });
   const out = interpolate(f / fps, [2.8, 3.2], [1, 0], clamp), size = plan.hook.length > 44 ? 60 : 70;
-  const face = plan.face, high = face && face.y - face.h * .75 < 480;     // a face that sits high: the hook goes under the chin
+  const face = plan.hookFace, high = face && face.y - face.h * .75 < 480;     // a face that sits high: the hook goes under the chin
   return <div style={{ position: 'absolute', left: 90, width: W - 180, display: 'flex', justifyContent: 'center', ...(high ? { top: Math.min(1010, face!.y + face!.h * .8) } : { top: 240 }) }}>
     <div style={{ background: '#fff', color: '#121212', borderRadius: 26, padding: '24px 38px', fontWeight: 700, fontSize: size, lineHeight: 1.14, textAlign: 'center', textWrap: 'balance' as any,
       boxShadow: '0 18px 50px rgba(0,0,0,.28)', opacity: Math.min(inn * 2, out), transform: `translateY(${(1 - inn) * -60}px) scale(${.88 + .12 * inn})` }}>{plan.hook}</div></div>;
@@ -177,7 +183,7 @@ const Auto: React.FC<Plan> = (plan) => {
     <style>{`@font-face{font-family:Cap;src:url(${staticFile('Cap.ttf')});font-weight:800}`}</style>
     {plan.scenes.map((s, i) => <Sequence key={i} from={fr(s.from)} durationInFrames={Math.max(1, fr(s.to) - fr(s.from))}>
       {s.view !== 'full' && <Speaker s={s} plan={plan} />}
-      {s.block && <Panel s={s} bottom={s.view === 'split' ? SEAM - 96 : 1200} height={s.view === 'split' ? SEAM : H} />}</Sequence>)}
+      {s.block && <Panel s={s} />}</Sequence>)}
     <Captions plan={plan} />
     {plan.hook && <Sequence durationInFrames={fr(3.2)}><HookCard plan={plan} /></Sequence>}
   </AbsoluteFill></Look.Provider>;
