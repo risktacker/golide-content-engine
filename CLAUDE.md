@@ -179,6 +179,16 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - NEVER YouTube, not even private: films and trial clips are watched at golidee.com/films/<name> (`film-to-site.yml`, storage golide-paid/films/,
   unlisted, noindex). Nothing is sent to a client by itself.
 
+## Company email (owner 2026-12-23): Studio's Inbox is the mailbox, no Zoho, no Gmail
+- `worker/mailbox.js` (receive, store, folders, drafts, send), `app/mail.js` + `app/mail.css` (the screen, worked like Gmail), `worker/triage.js`
+  (Primary, Updates, Sales pitches, Spam; Workers AI, free), `worker/mail.js` (the look and Resend). Tests: `tests/worker/mailbox.test.mjs`.
+- Cloudflare's catch-all sends every golidee.com address to the Worker; the ones that exist are the table mail_boxes (hello, esiah, studio, support,
+  billing, partners, legal, news, admin). A new one is added in Studio (Addresses), never in Cloudflare; the rest are refused.
+- People get an address, jobs get an address; a reply always leaves from the address they wrote to, never from Gmail. The person is the From/Reply-To
+  header, never the envelope (that is a bounce address).
+- Emails and files live in the private bucket golide-mail; never swept. Received html is shown only in the sealed frame (`framePage`).
+- Cold outreach never goes through Resend (its rules forbid it and would close the account).
+
 ## GoClip (owner 2026-12-23), `worker/goclip.js` + `worker/goclip-plus.js`, `src/golide_engine/goclip/`
 - The 3 best moments of a link are edited by themselves; edited clips carry an "Edited" badge.
 - Branding is a switch (off by default): the brand kit's tag, shown twice, y=1420-1500. Never by itself on a campaign's clip.

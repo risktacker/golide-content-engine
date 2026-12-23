@@ -3,14 +3,14 @@ import { keyedRows, saveKeyed, removeKeyed, keyedCredentials } from "./keyed.js"
 import { WISHES_SCHEMA, listWishes, markWishDone, storeWishes } from "./wishes.js";
 import { transcript } from "./transcript.js";
 import { restartStuckProduction } from "./watchdog.js";
-import { labelMissing } from "./triage.js";
 import { buildExternalSpec, cleanLooks } from "./external.js";
 import { handleContact } from "./contact.js";
 import { sweepMedia } from "./storage.js";
 import { ensureGoclipSchema, handleGoclipApi, handleGoclipMachine, refreshGoclipResults, removeJob } from "./goclip.js";
 import { handleCockpit, handleRunner, handleSaas, sweepTasks, taskFromToken, taskMay } from "./goclip-saas.js";
 import { collectHealth, renderHealth, sendHealthEmail } from "./health.js";
-import { closeThread, deleteThread, emailScript, markRead, receiveMail, sendAndRecord, unreadCount } from "./mail.js";
+import { emailScript } from "./mail.js";
+import { ensureMail, handleMail, mailClock, receiveMail, unreadCount } from "./mailbox.js";
 import {
   ensureSocialOauthSchema,
   handleSocialOauthCallback,
@@ -253,6 +253,7 @@ async function ensureSchema(db){
   // 2026-12-22 (owner): Claude answers since OpenAI's credit ran out; its cost and the models used are kept per job
   try{await db.prepare(`ALTER TABLE production_jobs ADD COLUMN anthropic_cost_usd REAL NOT NULL DEFAULT 0`).run();}catch{}
   try{await db.prepare(`ALTER TABLE production_jobs ADD COLUMN models_json TEXT NOT NULL DEFAULT '[]'`).run();}catch{}
+  await ensureMail(db);
   await ensureSocialOauthSchema(db);
   await db.prepare(`INSERT OR IGNORE INTO automation_control(id,enabled,updated_at,updated_by) VALUES(1,0,?,'deployment-default')`)
     .bind(nowIso()).run();
@@ -310,14 +311,6 @@ async function listPosts(db,status){
     row.variants=(variants.results||[]).map((v)=>{try{v.parts=JSON.parse(v.parts_json||"[]");}catch{v.parts=[];} delete v.parts_json; return v;});
   }
   return results;
-}
-
-async function inbox(db){
-  const threads=(await db.prepare(`SELECT id,platform,participant_ref,subject,status,last_message_at,unread,label,label_reason FROM inbox_threads WHERE status='open' ORDER BY CASE label WHEN 'opportunity' THEN 0 WHEN 'message' THEN 1 WHEN '' THEN 1 WHEN 'pitch' THEN 2 ELSE 3 END, COALESCE(last_message_at,created_at) DESC`).all()).results||[];
-  for(const thread of threads){
-    thread.messages=(await db.prepare(`SELECT direction,body,created_at FROM inbox_messages WHERE thread_id=? ORDER BY created_at ASC`).bind(thread.id).all()).results||[];
-  }
-  return threads;
 }
 
 async function connectionRows(db,env){
@@ -1259,12 +1252,7 @@ export async function handleApi(request,env,url){
   if(url.pathname==="/api/posts"&&request.method==="POST"){
     try{return json(await createPost(env,await request.json()),201);}catch(e){return err(e?.message||String(e),400);}
   }
-  if(url.pathname==="/api/inbox"&&request.method==="GET"){ await labelMissing(env); return json({threads:await inbox(env.DB)}); }
-  if(url.pathname==="/api/inbox/send"&&request.method==="POST"){
-    try{return json(await sendAndRecord(env,await request.json()));}catch(e){return err(e?.message||String(e),400);}
-  }
-  const closeMatch=url.pathname.match(/^\/api\/inbox\/([^/]+)\/close$/);
-  if(closeMatch&&request.method==="POST"){await closeThread(env.DB,decodeURIComponent(closeMatch[1]));return json({status:"closed"});}
+  if(url.pathname.startsWith("/api/mail/")) return handleMail(request,env,url);
   const archiveMatch=url.pathname.match(/^\/api\/production-jobs\/([^/]+)\/archive$/);
   if(archiveMatch&&request.method==="POST"){
     await env.DB.prepare(`UPDATE production_jobs SET archived_at=? WHERE job_id=? AND status NOT IN ('claimed','running','waiting_owner_voice','waiting_owner_link','queued')`)
@@ -1403,12 +1391,7 @@ export async function handleApi(request,env,url){
     if(!job) return err("job not found",404);
     try{return json(await emailScript(env,job));}catch(e){return err(e?.message||String(e),400);}
   }
-  const readMatch=url.pathname.match(/^\/api\/inbox\/([^/]+)\/read$/);
-  if(readMatch&&request.method==="POST"){await markRead(env.DB,decodeURIComponent(readMatch[1]));return json({status:"read"});}
-  const deleteMatch=url.pathname.match(/^\/api\/inbox\/([^/]+)\/delete$/);
-  if(deleteMatch&&request.method==="POST"){await deleteThread(env.DB,decodeURIComponent(deleteMatch[1]));return json({status:"deleted"});}
   if(url.pathname==="/api/inbox/unread"&&request.method==="GET") return json({count:await unreadCount(env.DB)});
-  if(url.pathname==="/api/inbox/status"&&request.method==="GET") return json({sending:Boolean(env.RESEND_API_KEY),address:"hello@golidee.com"});
   if(url.pathname==="/api/connections"&&request.method==="GET") return json({connections:await connectionRows(env.DB,env)});
   // 2026-12-16 (owner): key-based platforms (TikTok, Whop forum, Telegram, Threads, Bluesky, Pinterest) on Connections
   if(url.pathname==="/api/keyed"&&request.method==="GET") return json({platforms:await keyedRows(env)});
@@ -1591,6 +1574,8 @@ export default {
       ctx.waitUntil(dispatchWorkflow(env,"loop-posting.yml").catch((e)=>console.log(JSON.stringify({loop_dispatch:"error",error:String(e?.message||e)}))));
       ctx.waitUntil(restartStuckProduction(env,dispatchWorkflow).then((r)=>console.log(JSON.stringify({watchdog:r}))).catch((e)=>console.log(JSON.stringify({watchdog:"error",error:String(e?.message||e)}))));
       const at=new Date(controller.scheduledTime||Date.now());
+      // 2026-12-23 (owner): the inbox: scheduled emails, snoozed conversations, old Trash
+      ctx.waitUntil(mailClock(env).then((r)=>console.log(JSON.stringify({mail_clock:r}))).catch((e)=>console.log(JSON.stringify({mail_clock:"error",error:String(e?.message||e)}))));
       ctx.waitUntil(sweepTasks(env).catch((e)=>console.log(JSON.stringify({goclip_tasks:"error",error:String(e?.message||e)}))));
       // 2026-12-23 (owner): GoClip learns from its posted clips; their views are read once a day, 07:15 Lusaka
       if(at.getUTCHours()===5&&at.getUTCMinutes()===15) ctx.waitUntil(refreshGoclipResults(env).catch((e)=>console.log(JSON.stringify({goclip_results:"error",error:String(e?.message||e)}))));

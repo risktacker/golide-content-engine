@@ -13,9 +13,6 @@ function d1(sqlite) {
 }
 function env() {
   const sqlite = new DatabaseSync(":memory:");
-  sqlite.exec(`CREATE TABLE inbox_threads (id TEXT PRIMARY KEY, platform TEXT, external_thread_id TEXT, account_id TEXT,
-    participant_ref TEXT, subject TEXT, status TEXT, last_message_at TEXT, created_at TEXT, updated_at TEXT, unread INTEGER);
-    CREATE TABLE inbox_messages (id TEXT, thread_id TEXT, external_message_id TEXT, direction TEXT, body TEXT, created_at TEXT);`);
   return { sqlite, DB: d1(sqlite) };
 }
 const good = { name: "Ada", email: "Ada@Example.com", topic: "Working with GOLIDE",
@@ -29,7 +26,9 @@ test("a real message lands in the Inbox as unread", async () => {
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("access-control-allow-origin"), "https://golidee.com");
   const thread = e.sqlite.prepare("SELECT * FROM inbox_threads").get();
-  assert.equal(thread.external_thread_id, "ada@example.com");
+  assert.equal(thread.participant_ref, "ada@example.com");
+  assert.equal(thread.sender_name, "Ada");
+  assert.equal(thread.mailbox, "hello");
   assert.equal(thread.unread, 1);
   assert.match(e.sqlite.prepare("SELECT body FROM inbox_messages").get().body, /dashboard for my shop/);
 });
@@ -39,7 +38,7 @@ test("bots get a quiet success and store nothing", async () => {
   for (const bad of [{ ...good, website: "spam.biz" }, { ...good, elapsed_ms: 200 }]) {
     assert.equal((await handleContact(post(bad), e)).status, 200);
   }
-  assert.equal(e.sqlite.prepare("SELECT COUNT(*) n FROM inbox_messages").get().n, 0);
+  assert.equal(e.sqlite.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name='inbox_messages'").get().n, 0);
 });
 
 test("other sites, bad input and floods are refused", async () => {

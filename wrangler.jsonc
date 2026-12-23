@@ -6,7 +6,7 @@
   "compatibility_date": "2026-05-15",
   "observability": { "enabled": true },
 
-  // Where copies of hello@golidee.com mail and Studio's "email me the script" go.
+  // Where copies of golidee.com mail and Studio's "email me the script" go.
   "vars": { "OWNER_EMAIL": "esiahkapinga@gmail.com", "EMAIL_FORWARD_TO": "esiahkapinga@gmail.com" },
 
   // Static UI. run_worker_first keeps every page behind the admin check in
@@ -29,7 +29,9 @@
   // R2 temporary media. Studio uploads go through the Worker (same origin),
   // so the browser never needs CORS access to the bucket.
   "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "golide-content-temp" }
+    { "binding": "MEDIA", "bucket_name": "golide-content-temp" },
+    // The company inbox (2026-12-23): emails as they arrived and their files. Private; never swept.
+    { "binding": "MAIL", "bucket_name": "golide-mail" }
   ],
 
   // Workers AI (GoClip 2026-12-08): picks and scores clip moments. Free daily allowance, no key needed.

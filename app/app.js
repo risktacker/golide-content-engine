@@ -238,9 +238,11 @@ const VIEWS = ["dashboard", "create", "schedule", "inbox", "connections"];
 function switchView(name) {
   if (!VIEWS.includes(name)) name = "dashboard";
   // Keep the current page in the address bar so a refresh lands back here.
-  if (!window.location.hash.startsWith("#job-") && window.location.hash !== "#" + name) {
+  if (!window.location.hash.startsWith("#job-") && window.location.hash !== "#" + name && !(name === "inbox" && window.location.hash.startsWith("#inbox/"))) {
     window.history.replaceState({}, "", window.location.pathname + window.location.search + "#" + name);
   }
+  if (name !== "inbox") GolideMail.hide();
+  document.body.dataset.view = name;
   $$(".view").forEach((view) => view.classList.toggle("active", view.id === name));
   $$(".nav").forEach((button) => button.classList.toggle("active", button.dataset.view === name));
   const titles = {
@@ -253,7 +255,7 @@ function switchView(name) {
   $("#view-title").textContent = titles[name] || pretty(name);
   if (name === "create") loadProductionJobs();
   if (name === "schedule") loadSchedule();
-  if (name === "inbox") loadInbox();
+  if (name === "inbox") GolideMail.show();   // mail.js
   if (name === "connections") loadConnections();
 }
 
@@ -458,97 +460,13 @@ function renderBudget() {
   ).join("");
 }
 
-function renderThreads(root, threads) {
-  if (!threads.length) {
-    root.innerHTML = "No conversations yet. Emails you send, and replies to hello@golidee.com, appear here.";
-    root.className = "stack empty-state";
-    return;
-  }
-  root.className = "mail-list";
-  root.innerHTML = threads.map((thread) => {
-    const messages = thread.messages || [];
-    const last = messages[messages.length - 1];
-    const unread = Number(thread.unread) === 1;
-    const bubbles = messages.map((m) =>
-      '<div class="mail-msg ' + (m.direction === "outbound" ? "out" : "in") + '"><small>' +
-      (m.direction === "outbound" ? "GOLIDE" : esc(thread.participant_ref)) + " · " + esc(when(m.created_at)) +
-      '</small><p>' + esc(m.body) + '</p></div>').join("");
-    const subject = thread.subject || "";
-    const re = /^re:/i.test(subject) ? subject : "Re: " + subject;
-    const preview = last ? (last.direction === "outbound" ? "You: " : "") + last.body.replace(/\s+/g, " ").slice(0, 110) : "";
-    return '<details class="mail-thread' + (unread ? " unread" : "") + '" data-id="' + escAttr(thread.id) + '">' +
-      '<summary><span class="mail-dot" aria-hidden="true"></span><div class="item-main"><strong>' +
-      esc(thread.participant_ref || "Conversation") + '</strong>' + triageChip(thread) + '<span class="mail-subject">' + esc(subject) +
-      '</span><small>' + esc(preview) + '</small></div><span class="micro mail-time">' + esc(when(thread.last_message_at)) +
-      '</span></summary>' +
-      '<div class="mail-msgs">' + bubbles + '</div>' +
-      (thread.platform === "email"
-        ? '<form class="mail-reply" data-to="' + escAttr(thread.participant_ref) + '" data-subject="' + escAttr(re) + '">' +
-          '<textarea rows="4" placeholder="Write a reply" required></textarea>' +
-          '<div class="mail-actions"><button type="button" class="btn btn-quiet mail-delete" data-id="' + escAttr(thread.id) + '">Delete</button>' +
-          '<button class="btn btn-gold" type="submit">Reply</button></div></form>'
-        : '') + '</details>';
-  }).join("");
-  $$(".mail-thread").forEach((item) => {
-    item.addEventListener("toggle", async () => {
-      if (!item.open || !item.classList.contains("unread")) return;
-      item.classList.remove("unread");
-      try { await api("/api/inbox/" + encodeURIComponent(item.dataset.id) + "/read", { method: "POST" }); } catch {}
-      refreshInboxBadge();
-    });
-  });
-  $$(".mail-reply").forEach((form) => {
-    form.onsubmit = async (event) => {
-      event.preventDefault();
-      const button = form.querySelector("button[type=submit]");
-      button.disabled = true; button.textContent = "Sending…";
-      try {
-        await api("/api/inbox/send", { method: "POST", body: JSON.stringify({
-          to: form.dataset.to, subject: form.dataset.subject, body: form.querySelector("textarea").value }) });
-        await loadInbox();
-      } catch (error) { alert(error.message); button.disabled = false; button.textContent = "Reply"; }
-    };
-  });
-  $$(".mail-delete").forEach((button) => {
-    button.onclick = async () => {
-      if (button.dataset.confirm !== "1") {  // two taps: no accidental deletes
-        button.dataset.confirm = "1"; button.textContent = "Tap again to delete"; button.classList.add("danger");
-        setTimeout(() => { button.dataset.confirm = ""; button.textContent = "Delete"; button.classList.remove("danger"); }, 3500);
-        return;
-      }
-      button.disabled = true;
-      await api("/api/inbox/" + encodeURIComponent(button.dataset.id) + "/delete", { method: "POST" });
-      const row = button.closest(".mail-thread");
-      row.classList.add("leaving");
-      setTimeout(() => { loadInbox(); refreshInboxBadge(); }, 260);
-    };
-  });
-}
-
-// 2026-10-31: every thread carries a label so garbage sinks and real offers rise.
-const TRIAGE = { opportunity: "Opportunity", message: "Message", pitch: "Pitch", spam: "Spam" };
-function triageChip(thread) {
-  const label = TRIAGE[thread.label];
-  if (!label) return "";
-  return '<span class="triage triage-' + escAttr(thread.label) + '" title="' + escAttr(thread.label_reason || "") + '">' +
-    esc(label) + '</span>' + (thread.label_reason ? '<span class="triage-why">' + esc(thread.label_reason) + '</span>' : "");
-}
-
 async function refreshInboxBadge() {
   try {
     const { count } = await api("/api/inbox/unread");
     const badge = $("#inbox-badge");
     badge.hidden = !count;
-    badge.textContent = count > 9 ? "9+" : String(count);
+    badge.textContent = count > 99 ? "99+" : String(count);
   } catch {}
-}
-
-function openCompose(open) {
-  const sheet = $("#compose");
-  sheet.classList.toggle("open", open);
-  sheet.setAttribute("aria-hidden", open ? "false" : "true");
-  document.body.classList.toggle("sheet-open", open);
-  if (open) setTimeout(() => $("#mail-to").focus(), 260);
 }
 
 function renderCadence() {
@@ -1290,42 +1208,6 @@ async function loadSchedule() {
   renderUpcoming($("#schedule-list"), await loadUpcoming());
 }
 
-async function loadInbox() {
-  const [data, mail] = await Promise.all([api("/api/inbox"), api("/api/inbox/status").catch(() => ({}))]);
-  renderThreads($("#inbox-list"), data.threads || []);
-  if (mail && mail.sending === false) {
-    $("#mail-status").textContent = "Sending switches on once the GOLIDE email setup is finished.";
-  }
-  refreshInboxBadge();
-}
-
-document.addEventListener("click", (event) => {
-  if (event.target.closest("#compose-open")) openCompose(true);
-  if (event.target.closest("[data-close-compose]")) openCompose(false);
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && $("#compose")?.classList.contains("open")) openCompose(false);
-});
-
-document.addEventListener("submit", async (event) => {
-  if (event.target.id !== "mail-form") return;
-  event.preventDefault();
-  const button = $("#mail-send");
-  button.disabled = true; button.textContent = "Sending…";
-  try {
-    const sent = await api("/api/inbox/send", { method: "POST", body: JSON.stringify({
-      to: $("#mail-to").value, subject: $("#mail-subject").value, body: $("#mail-body").value }) });
-    $("#mail-status").textContent = "Sent to " + sent.to + ".";
-    event.target.reset();
-    setTimeout(() => openCompose(false), 700);
-    await loadInbox();
-  } catch (error) {
-    $("#mail-status").textContent = error.message;
-  } finally {
-    button.disabled = false; button.textContent = "Send";
-  }
-});
-
 // 2026-12-16 (owner): TikTok, Whop forum, Telegram, Threads, Bluesky and Pinterest post with keys, pasted here once.
 async function loadKeyed() {
   const grid = $("#keyed-grid");
@@ -1560,8 +1442,8 @@ async function boot() {
   const startHash = window.location.hash.slice(1);
   if (earlyParams.get("provider") || earlyParams.get("oauth") || earlyParams.get("x")) {
     switchView("connections");
-  } else if (VIEWS.includes(startHash)) {
-    switchView(startHash);
+  } else if (VIEWS.includes(startHash.split("/")[0])) {
+    switchView(startHash.split("/")[0]);
   }
   // Load everything at once; the page you are on fills in as soon as its own data arrives.
   await Promise.allSettled([

@@ -14,6 +14,7 @@
     try { var t = localStorage.getItem("golide-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
   <link rel="stylesheet" href="/styles.css?v=20261222b">
+  <link rel="stylesheet" href="/mail.css?v=20261223a">
 </head>
 <body>
   <div class="splash" id="splash" role="status" aria-live="polite">
@@ -231,15 +232,7 @@
       </section>
 
       <section class="view" id="inbox">
-        <article class="panel">
-          <div class="panel-head inbox-head">
-            <div><h3>Conversations</h3><span class="micro">hello@golidee.com</span></div>
-            <button class="btn btn-gold" id="compose-open" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Compose
-            </button>
-          </div>
-          <div id="inbox-list" class="stack empty-state"><span class="line-skeleton"></span></div>
-        </article>
+        <div id="mx"></div>
       </section>
 
       <section class="view" id="connections">
@@ -268,25 +261,8 @@
       </footer>
     </main>
   </div>
-  <div class="sheet" id="compose" aria-hidden="true">
-    <div class="sheet-scrim" data-close-compose></div>
-    <form class="sheet-panel mail-form" id="mail-form" autocomplete="off" role="dialog" aria-label="New email">
-      <div class="sheet-head">
-        <div><h3>New email</h3><span class="micro">From GOLIDE &lt;hello@golidee.com&gt;</span></div>
-        <button class="icon-button" type="button" data-close-compose aria-label="Close">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
-      </div>
-      <label>To<input type="email" id="mail-to" placeholder="name@company.com" required></label>
-      <label>Subject<input type="text" id="mail-subject" placeholder="What it is about" required></label>
-      <label class="grow">Message<textarea id="mail-body" rows="10" placeholder="Write the email. Leave a blank line between paragraphs." required></textarea></label>
-      <div class="mail-actions">
-        <small id="mail-status" class="micro">Sent in the GOLIDE email design. Replies come back here.</small>
-        <button class="btn btn-gold" id="mail-send" type="submit">Send</button>
-      </div>
-    </form>
-  </div>
   <script src="/loader.js?v=20261201a"></script>
+  <script src="/mail.js?v=20261223a"></script>
   <script src="/app.js?v=20261222c"></script>
 </body>
 </html>

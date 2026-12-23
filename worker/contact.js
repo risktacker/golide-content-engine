@@ -6,7 +6,8 @@
 // straight to the visitor. No login for visitors; spam is held back by a hidden
 // field, a minimum fill time and a per-address hourly limit.
 
-import { MAIL_FROM, emailHtml, recordInbound } from "./mail.js";
+import { MAIL_FROM, emailHtml } from "./mail.js";
+import { recordInbound } from "./mailbox.js";
 
 export const CONTACT_ORIGINS = new Set([
   "https://golidee.com", "https://www.golidee.com", "https://marketplace.golidee.com",
@@ -77,7 +78,7 @@ export async function handleContact(request, env, now = Date.now()) {
   if (await overLimit(env.DB, ip, now)) return reply(origin, 429, { error: "Too many messages. Please try again later." });
   await env.DB.prepare(`INSERT INTO contact_rate (ip, at) VALUES (?, ?)`).bind(ip, new Date(now).toISOString()).run();
   const f = result.fields;
-  await recordInbound(env.DB, f.email, `Website: ${f.topic}`, `${f.name} wrote through golidee.com:\n\n${f.message}`);
+  await recordInbound(env.DB, f.email, `Website: ${f.topic}`, f.message, f.name);
   await notifyOwner(env, f);
   return reply(origin, 200, { status: "sent" });
 }

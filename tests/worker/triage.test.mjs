@@ -12,12 +12,20 @@ test("the 2026-10-30 growth-agency email is a pitch", () => {
   assert.equal(ruleLabel(COMMEUNE).label, "pitch");
 });
 
-test("a paid sponsorship is an opportunity, a viewer is a message, no-reply is spam", () => {
+test("a paid sponsorship is an opportunity, a viewer is a message, no-reply is an update", () => {
   assert.equal(ruleLabel({ from: "anna@acme.com", subject: "Sponsored segment", body: "We'd like a sponsored segment in your next video; our budget is 300 dollars." }).label, "opportunity");
   assert.equal(ruleLabel({ from: "john@gmail.com", subject: "robots", body: "Loved the Microduck video, how do they train them?" }).label, "message");
-  assert.equal(ruleLabel({ from: "noreply@service.com", subject: "Your receipt", body: "Thanks" }).label, "spam");
+  assert.equal(ruleLabel({ from: "noreply@service.com", subject: "Your receipt", body: "Thanks" }).label, "update");
 });
 
 test("without a model key the rules decide", async () => {
   assert.equal((await classify({}, COMMEUNE)).label, "pitch");
+});
+
+test("a newsletter is an update without asking the model, and the model's answer is used for people", async () => {
+  let asked = 0;
+  const env = { AI: { run: async () => { asked += 1; return { response: { label: "opportunity", reason: "They offer to pay." } }; } } };
+  assert.equal((await classify(env, { from: "stan@list.example", subject: "Top 15", body: "Our sponsors this week", bulk: true })).label, "update");
+  assert.equal(asked, 0);
+  assert.equal((await classify(env, { from: "ann@shop.example", subject: "Hi", body: "Hello" })).label, "opportunity");
 });
