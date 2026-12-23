@@ -401,10 +401,10 @@ export async function handleCockpit(request, env, url) {
     const tasks = (await env.DB.prepare("SELECT kind,status,COUNT(*) n FROM goclip_tasks GROUP BY kind,status").all()).results || [];
     const need = [
       {what:"Whop checkout", ok:true, say:"Live on golidee.com. GoClip's plans are on it."},
-      {what:"Runner key", ok:Boolean(text(env.GOCLIP_RUNNER_KEY)), say:"Secret GOCLIP_RUNNER_KEY in Studio and on the runner."},
+      {what:"Runner key", ok:Boolean(text(env.GOCLIP_RUNNER_KEY)), say:"Made by itself when the GoClip runner is deployed. Nothing to do."},
       {what:"Runner machine", ok:alive, say:alive ? `Seen ${seen.at.slice(11, 16)} UTC.` : "Cloudflare Workers Paid, then run the workflow \"GoClip runner\" with deploy."},
-      {what:"Claude API key on the runner", ok:Boolean(alive && seen.edit), say:"Secret ANTHROPIC_API_KEY on the runner, from its own Console workspace with a monthly limit."},
-      {what:"Link downloads", ok:Boolean(alive && seen.links), say:"Secret APIFY_TOKEN on the runner. Only needed for the links switch."},
+      {what:"Claude API key on the runner", ok:Boolean(alive && seen.edit), say:"In GitHub, repository secret GOCLIP_ANTHROPIC_API_KEY, from its own Anthropic Console workspace with a monthly limit; then deploy the runner."},
+      {what:"Link downloads", ok:Boolean(alive && seen.links), say:"Optional. In GitHub, repository secret GOCLIP_APIFY_TOKEN; then deploy the runner. Only for the links switch."},
     ];
     return json({switches:s, need, users, plans:PLANS, packs:PACKS, tasks, cost, usd_today:await customerUsdToday(env)});
   }

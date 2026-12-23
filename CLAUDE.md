@@ -182,6 +182,14 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   words, on the edit's kept project; the version before stays for Undo; a failed change never touches the edit.
 - Results: YouTube only, nothing is ever typed by hand; views read once a day (05:15 UTC), used for the next moments from 6 clips that have been out 2 days.
 - Usage is told in minutes and who paid, with the real API amount only. No estimates.
+- GoClip for customers (owner 2026-12-23: "the whole code and the whole configuration should be done now", money = switches):
+  `worker/goclip-saas.js` (accounts, plans, credits, queue, runner door, cockpit), `runner/`, `goclip-runner.yml`,
+  `src/golide_engine/goclip/{runner,task_store}.py`, `tools/goclip_agent.py`. Sales page and sign-in on golidee.com/goclip,
+  the app at /goclip/app (the same `app/goclip.html`, `window.GOCLIP`), his cockpit at studio.golidee.com/goclip-saas.
+- A customer's work NEVER runs on his Claude plan nor on GitHub Actions: Agent SDK with its own API key, in our container on Cloudflare.
+  His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
+- Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).
+- Only he turns on: mode open, Workers Paid, the API key, link downloads. Design and go-live: project doc claude/goclip-saas-2026-12-23.md.
 
 ## Explainer videos with the repos (owner 2026-12-15)
 - Videos are made the way Cash Kali's "I Gave Claude 7 GitHub Repos" is: Claude writes each video as code in Remotion
