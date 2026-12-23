@@ -167,7 +167,7 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - Campaign check: a clip that breaks its campaign's rules is stopped at posting with the reason; "Post anyway" is his call.
 - Change this edit (`goclip-edit.yml` mode fix, `config/goclip-fix-brief.md`): shorten or add the hook, remove a block, or his own
   words, on the edit's kept project; the version before stays for Undo; a failed change never touches the edit.
-- Results: views read once a day (05:15 UTC), used for the next moments from 6 clips that have been out 2 days.
+- Results: YouTube only, nothing is ever typed by hand; views read once a day (05:15 UTC), used for the next moments from 6 clips that have been out 2 days.
 - Usage is told in minutes and who paid, with the real API amount only. No estimates.
 
 ## Explainer videos with the repos (owner 2026-12-15)

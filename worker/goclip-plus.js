@@ -134,7 +134,7 @@ export async function recordResult(env, id, clip, job, post) {
       isEdited(clip) ? 1 : 0, new Date().toISOString(), post.views ?? null).run();
 }
 export async function listResults(env, limit = 60) {
-  return (await env.DB.prepare("SELECT * FROM goclip_results ORDER BY posted_at DESC LIMIT ?").bind(limit).all()).results || [];
+  return (await env.DB.prepare("SELECT * FROM goclip_results WHERE platform='youtube' ORDER BY posted_at DESC LIMIT ?").bind(limit).all()).results || [];
 }
 const median = (list) => { const s = [...list].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 // A clip is judged against its own account's middle clip, so a small account's good clip counts as good. Nothing is

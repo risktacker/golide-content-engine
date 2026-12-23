@@ -448,16 +448,14 @@ test("Results: a post joins them, one posted by hand too, the numbers come back,
   assert.equal((await c.act("link", { url: "https://www.youtube.com/shorts/abcdefghijk?feature=share" })).body.platform, "youtube");
   assert.equal(JSON.parse(dispatched.at(-1).body).inputs.mode, "stats");
   assert.equal((await c.act("link", { url: "https://youtu.be/abcdefghijk" })).status >= 400, true);   // the same post twice
-  assert.equal((await c.act("link", { url: "https://vm.tiktok.com/ZM123/" })).body.platform, "tiktok");
+  assert.equal((await c.act("link", { url: "https://vm.tiktok.com/ZM123/" })).status >= 400, true);   // YouTube only
   const due = (await call(handleGoclipMachine, "GET", "/api/engine/goclip/results")).body.results.find((r) => r.content_id === "abcdefghijk");
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/results", { results: [{ id: due.id, views: "1200", likes: "30", comments: null, kept_pct: 61.5 }] });
   const state = (await call(handleGoclipApi, "GET", "/api/goclip/state")).body;
   const mine = state.results.find((r) => r.id === due.id);
   assert.equal(mine.views, 1200); assert.equal(mine.kept_pct, 61.5);
   assert.equal(state.learned.lines.length, 0);
-  const hand = state.results.find((r) => r.platform === "tiktok");
-  assert.equal((await call(handleGoclipApi, "POST", `/api/goclip/results/${hand.id}/views`, { views: "800" })).status, 200);
-  assert.equal((await call(handleGoclipApi, "POST", `/api/goclip/results/${hand.id}/views`, { views: "many" })).status >= 400, true);
+  assert.ok(state.results.every((r) => r.platform === "youtube"));
 });
 
 test("Learning: clips are judged against their own account, a pattern needs 3 clips on both sides", async () => {

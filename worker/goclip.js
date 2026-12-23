@@ -362,14 +362,12 @@ export async function handleGoclipApi(request, env, url) {
     if (pro[2] === "link") {      // posted by hand: its link joins the results
       const body = await request.json().catch(() => ({}));
       const place = placeOf(body.url);
-      if (!place) return fail("Paste the post's YouTube, TikTok or Instagram link");
-      const typed = text(body.views) === "" ? null : Math.round(Number(body.views));
-      if (typed !== null && !(typed >= 0)) return fail("Views must be a number");
+      if (place?.platform !== "youtube") return fail("Paste the post's YouTube link");
       const same = await env.DB.prepare("SELECT id FROM goclip_results WHERE url=? OR (content_id<>'' AND content_id=?)").bind(place.url, place.content_id).first();
       if (same) return fail("That post is already in the results");
       const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(clip.job_id).first();
-      await recordResult(env, "hand:" + crypto.randomUUID(), clip, job, {...place, account_label:"posted by hand", views:typed});
-      if (place.platform === "youtube") { try { await dispatch(env, "goclip-post.yml", {mode:"stats"}); } catch {} }
+      await recordResult(env, "hand:" + crypto.randomUUID(), clip, job, {...place, account_label:"posted by hand"});
+      try { await dispatch(env, "goclip-post.yml", {mode:"stats"}); } catch {}
       return json({ok:true, platform:place.platform});
     }
     if (pro[2] === "fix") {       // the edit changed by typing; the version before it is kept
@@ -426,14 +424,6 @@ export async function handleGoclipApi(request, env, url) {
     if (method === "PUT") { try { return json({kit:await saveLogo(env, await request.arrayBuffer())}); } catch (e) { return fail(e.message); } }
     const logo = await env.MEDIA.get(KIT_LOGO);
     return logo ? new Response(logo.body, {headers:{"content-type":"image/png", "cache-control":"private, no-cache"}}) : fail("no logo", 404);
-  }
-  const seen = path.match(/^\/api\/goclip\/results\/([A-Za-z0-9:-]+)\/(views|delete)$/);
-  if (seen && method === "POST") {
-    if (seen[2] === "delete") { await env.DB.prepare("DELETE FROM goclip_results WHERE id=?").bind(seen[1]).run(); return json({ok:true}); }
-    const views = Math.round(Number((await request.json().catch(() => ({}))).views));
-    if (!(views >= 0)) return fail("Views must be a number");
-    await env.DB.prepare("UPDATE goclip_results SET views=?, checked_at=? WHERE id=?").bind(views, nowIso(), seen[1]).run();
-    return json({ok:true});
   }
   if (path === "/api/goclip/branding" && method === "POST") {
     const on = Boolean((await request.json().catch(() => ({}))).on);
@@ -934,7 +924,7 @@ the score say how good they are.`;
 // Once a day (Studio's own clock): the numbers of posted clips are read again
 export async function refreshGoclipResults(env) {
   await ensureGoclipSchema(env.DB);
-  const due = await env.DB.prepare("SELECT 1 FROM goclip_results WHERE posted_at>=? AND platform IN ('youtube','instagram') LIMIT 1")
+  const due = await env.DB.prepare("SELECT 1 FROM goclip_results WHERE posted_at>=? AND platform='youtube' LIMIT 1")
     .bind(new Date(Date.now() - 60 * 24 * 3600e3).toISOString()).first();
   if (due) await dispatch(env, "goclip-post.yml", {mode:"stats"});
   return Boolean(due);
@@ -1103,7 +1093,7 @@ export async function handleGoclipMachine(request, env, url) {
   // posts of the last 60 days whose numbers are older than 12 hours, and the YouTube accounts that can read them
   if (path === "/api/engine/goclip/results" && method === "GET") {
     const rows = (await env.DB.prepare(`SELECT id,platform,account_id,url,content_id,posted_at FROM goclip_results
-      WHERE posted_at>=? AND checked_at<? AND platform IN ('youtube','instagram') ORDER BY posted_at DESC LIMIT 200`)
+      WHERE posted_at>=? AND checked_at<? AND platform='youtube' ORDER BY posted_at DESC LIMIT 200`)
       .bind(new Date(Date.now() - 60 * 24 * 3600e3).toISOString(), new Date(Date.now() - 12 * 3600e3).toISOString()).all()).results || [];
     const accounts = (await goclipAccountRows(env)).filter((a) => ["youtube", "instagram"].includes(a.platform)).map((a) => ({id:a.id, platform:a.platform}));
     return json({results:rows.map((r) => ({...r, content_id:r.content_id || placeOf(r.url)?.content_id || ""})), accounts});

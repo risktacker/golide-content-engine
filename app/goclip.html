@@ -87,7 +87,6 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
 .res th{text-align:left;font-weight:400;color:var(--faint);font-size:12px;padding:4px 8px 4px 0}
 .res td{border-top:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}
 .res td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.res input{width:84px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12px;color:var(--text)}
 .scrollx{overflow-x:auto}
 .score.hi{color:#e9c46a}
 .pick{position:absolute;top:8px;right:8px;width:24px;height:24px;accent-color:#e9c46a}
@@ -224,7 +223,7 @@ header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
   </section>
 
   <section class="panel">
-    <h2>Results <span style="color:var(--faint);font-size:13px;font-weight:400">views are read once a day</span></h2>
+    <h2>Results <span style="color:var(--faint);font-size:13px;font-weight:400">YouTube views, read once a day by itself</span></h2>
     <div id="learned"></div>
     <div id="results"></div>
   </section>
@@ -371,20 +370,19 @@ function fixBox(c){
     <div class="rowx"><input type="text" maxlength="400" data-keep="t:${id}" value="${kept("t:"+c.id)}" placeholder="Or say it: make the logos bigger"></div>
     <div class="rowx"><button class="primary" data-fix="${id}">Change it</button>${c.undo?`<button class="ghost" data-undo="${id}">Undo the last change</button>`:""}</div></details>`;}
 function linkBox(c){const id=esc(c.id);
-  return `<details class="plus" data-plus="ln:${id}" ${openPlus.has("ln:"+c.id)?"open":""}><summary>Posted it by hand? Add its link</summary>
-    <div class="rowx"><input type="url" data-keep="l:${id}" value="${kept("l:"+c.id)}" placeholder="YouTube, TikTok or Instagram link"></div>
+  return `<details class="plus" data-plus="ln:${id}" ${openPlus.has("ln:"+c.id)?"open":""}><summary>Posted it on YouTube by hand? Add its link</summary>
+    <div class="rowx"><input type="url" data-keep="l:${id}" value="${kept("l:"+c.id)}" placeholder="YouTube link"></div>
     <div class="rowx"><button class="ghost" data-link="${id}">Add to results</button></div></details>`;}
 const num=(v)=>v===null||v===undefined?"":Number(v).toLocaleString("en-US");
 function renderResults(){
-  if(document.activeElement&&document.activeElement.closest("#results"))return;
   const l=data.learned||{lines:[],count:0,need:6}, rows=data.results||[];
   $("#learned").innerHTML=!rows.length?"":l.count<l.need?`<div class="note">${l.count} of ${l.need} clips have been out for 2 days with their views in. From ${l.need} on, GoClip uses them to pick your next moments.</div>`
     :`<div class="note" style="color:var(--text)">${l.lines.length?l.lines.map(esc).join("<br>"):"No clear pattern yet. The best and weakest clips already guide the next picks."}</div>`;
   $("#results").innerHTML=rows.length?`<div class="scrollx"><table class="res"><tr><th>Clip</th><th>Where</th><th>Views</th><th>Watched</th><th>Likes</th></tr>${rows.slice(0,30).map((r)=>`<tr>
     <td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(r.title)}</a>`:esc(r.title)}${r.edited?' <span class="acc-tag">edited</span>':""}</td>
     <td>${esc(NAMES[r.platform]||(r.platform==="tiktok"?"TikTok":r.platform))}<br><span style="color:var(--faint);font-size:12px">${esc(r.account_label)}</span></td>
-    <td class="num">${r.platform==="youtube"?(num(r.views)||"not read yet"):`<input type="number" min="0" inputmode="numeric" data-views="${esc(r.id)}" value="${r.views??""}" placeholder="type it" aria-label="Views">`}</td>
-    <td class="num">${r.kept_pct?Math.round(r.kept_pct)+"%":""}</td><td class="num">${num(r.likes)}</td></tr>`).join("")}</table></div>`:'<div class="empty">Posted clips show up here with their views.</div>';}
+    <td class="num">${num(r.views)||"not read yet"}</td>
+    <td class="num">${r.kept_pct?Math.round(r.kept_pct)+"%":""}</td><td class="num">${num(r.likes)}</td></tr>`).join("")}</table></div>`:'<div class="empty">Clips posted on YouTube show up here with their views.</div>';}
 function renderUsed(){const u=data.used;if(!u)return;
   $("#used").innerHTML=!u.rows.length?'<div class="empty">Each edit and change is listed here with its minutes and who paid.</div>':`<div class="note" style="color:var(--text)">${u.done} finished${u.failed?`, ${u.failed} failed (not counted)`:""} · ${u.minutes} min of editing · ${u.on_plan} on your Claude plan · API cost $${u.usd.toFixed(2)}</div>
     <div class="scrollx"><table class="res">${u.rows.slice(0,10).map((r)=>`<tr><td>${esc(r.title)}</td><td>${r.kind==="fix"?"Change":"Edit"}</td><td class="num">${r.ok?(r.minutes===null?"":r.minutes+" min"):"failed"}</td><td class="num">${r.payer==="api"?"API $"+Number(r.usd||0).toFixed(2):r.payer==="plan"?"plan":""}</td></tr>`).join("")}</table></div>`;}
@@ -400,8 +398,6 @@ async function putLogo(body){const res=await fetch("/api/goclip/kit/logo",{metho
 $("#kitlogo").onchange=async(e)=>{const f=e.target.files[0];if(!f)return;try{await putLogo(f);toast("Logo saved");}catch(err){toast(err.message);}e.target.value="";};
 $("#kitnologo").onclick=async()=>{try{await putLogo(new Blob([]));toast("Logo removed");}catch(err){toast(err.message);}};
 $("#kitsave").onclick=async()=>{try{const r=await api("/api/goclip/kit",{method:"POST",body:JSON.stringify(readKitForm())});kitTouched=false;data.kit=r.kit;renderKit();toast("Brand kit saved");}catch(err){toast(err.message);}};
-document.addEventListener("change",async(e)=>{const id=e.target.dataset&&e.target.dataset.views;if(!id||e.target.value==="")return;
-  try{await api(`/api/goclip/results/${id}/views`,{method:"POST",body:JSON.stringify({views:e.target.value})});toast("Views saved");}catch(err){toast(err.message);}});
 function proLine(c){
   if(!c.pro)return "";
   const plain=c.pro==="done"&&c.video_key===c.cut_key;
