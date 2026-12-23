@@ -27,8 +27,6 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
-
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = "thumb-edit.yml"
 WAIT_MINUTES = 75
@@ -62,6 +60,8 @@ def get(job: str, name: str) -> bytes | None:
 
 def bundle(story: dict[str, Any], pictures: list[Path]) -> bytes:
     """story.json and the real pictures, the same bytes for the same story."""
+    if pictures:                               # the hand-over machines have no Pillow and need none
+        from PIL import Image
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(zipfile.ZipInfo("story.json"), json.dumps(story, indent=1, ensure_ascii=False, sort_keys=True))
@@ -88,6 +88,8 @@ def start(job: str) -> None:
 def make(production_id: str, story: dict[str, Any], pictures: list[Path], target: Path, *, tries: int = 2,
          wait_minutes: int = WAIT_MINUTES, poll_seconds: int = 30) -> str:
     """Ask for the thumbnail and wait. Returns its style name; one already made for this same story is used again."""
+    from PIL import Image
+
     data = bundle(story, pictures)
     job = f"{production_id}-{hashlib.sha256(data).hexdigest()[:10]}"
     picture, why = get(job, "thumb.png"), ""
