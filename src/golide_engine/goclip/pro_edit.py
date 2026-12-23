@@ -4,6 +4,7 @@ fetch   the clean clip and its words out of storage, for the edit job (which hol
 check   the finished edit is a real, whole video; a contact sheet of stills is made to approve
 deliver the edit and its cover into storage beside the clip; the clip itself is never replaced here
 cover   the cover of an edit already in storage, made again
+brand   the branded copy of an edit already in storage (every new edit gets one at delivery)
 """
 from __future__ import annotations
 
@@ -89,6 +90,59 @@ def cover(video: Path, out: Path) -> Path:
     return out
 
 
+ROOT = Path(__file__).resolve().parents[3]
+BRAND_TOP = 1432                 # under the captions, above the phone's own buttons (nothing of ours goes below 1500)
+BRAND_TIMES = (3.6, 3.4, 2.6)    # in once the hook has gone, for 3.4 s, and again for the last 2.6 s
+
+
+def brand_tag(out: Path) -> Path:
+    """The GOLIDE tag (owner 2026-12-23, branding on/off): our mark and "Edited by GOLIDE" on a dark pill. Shown twice and
+    gone, never a logo sitting on the picture for the whole clip."""
+    from PIL import Image, ImageDraw, ImageFont
+    mark = Image.open(ROOT / "assets/brand/golide-symbol.png").convert("RGBA")
+    mark = mark.crop(mark.getbbox()).resize((44, 44), Image.LANCZOS)
+    light = ImageFont.truetype(str(ROOT / "assets/fonts/Poppins-Regular.ttf"), 28)
+    bold = ImageFont.truetype(str(ROOT / "assets/fonts/Poppins-SemiBold.ttf"), 28)
+    a, b = "Edited by ", "GOLIDE"
+    wide = round(light.getlength(a) + bold.getlength(b))
+    w, h, s = 20 + 44 + 14 + wide + 28, 64, 4
+    pill = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    ImageDraw.Draw(pill).rounded_rectangle((2 * s, 2 * s, (w - 2) * s, (h - 2) * s), radius=(h // 2 - 2) * s,
+                                           fill=(14, 14, 16, 235), outline=(214, 168, 62, 255), width=2 * s)
+    tag = pill.resize((w, h), Image.LANCZOS)
+    tag.alpha_composite(mark, (20, 10))
+    d = ImageDraw.Draw(tag)
+    d.text((78, h // 2), a, font=light, fill=(236, 236, 238, 255), anchor="lm")
+    d.text((78 + light.getlength(a), h // 2), b, font=bold, fill=(232, 188, 84, 255), anchor="lm")
+    tag.save(out)
+    return out
+
+
+def brand(video: Path, out: Path) -> Path:
+    """The edit with the tag on it; the picture under it, the sound and the length stay as they are."""
+    length = probe(video)["duration"]
+    first, hold, last = BRAND_TIMES
+    shows = [(first, hold)] if length > first + hold + last + 2 else []
+    shows.append((max(0.0, length - last), last + 1))
+    tag = brand_tag(out.with_suffix(".tag.png"))
+    chain, prev = [], "0:v"
+    for i, (at, long) in enumerate(shows):
+        gone = "" if at + long > length else f",fade=out:st={at + long - 0.3:.2f}:d=0.3:alpha=1"
+        chain.append(f"[{i + 1}:v]format=rgba,fade=in:st={at:.2f}:d=0.3:alpha=1{gone}[t{i}]")
+        chain.append(f"[{prev}][t{i}]overlay=(W-w)/2:{BRAND_TOP}:enable='between(t,{at:.2f},{at + long:.2f})'[v{i}]")
+        prev = f"v{i}"
+    inputs = [x for _ in shows for x in ("-loop", "1", "-framerate", "30", "-t", f"{length:.3f}", "-i", str(tag))]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), *inputs, "-filter_complex", ";".join(chain),
+                    "-map", f"[{prev}]", "-map", "0:a?", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                    "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", "-t", f"{length:.3f}", str(out)], check=True)
+    return out
+
+
+def _put(store, path: Path, key: str, kind: str) -> None:
+    subprocess.run(["curl", "-sSf", "--retry", "3", "-X", "PUT", "-H", f"Content-Type: {kind}",
+                    "--data-binary", f"@{path}", store._presign("PUT", key, 900)], check=True)
+
+
 def _store():
     from ..storage.r2 import r2_store_from_environment
     store = r2_store_from_environment()
@@ -97,12 +151,13 @@ def _store():
     return store
 
 
-def report(job: str, n: int, status: str, note: str = "", size: int = 0) -> None:
+def report(job: str, n: int, status: str, note: str = "", size: int = 0, branded: bool = False) -> None:
     import os
     from ..studio_bridge import StudioBridge
     bridge = StudioBridge(os.getenv("GOLIDE_STUDIO_BASE_URL", "https://studio.golidee.com"))
     code, body = bridge._request("POST", "/api/engine/goclip/pro",
-                                 {"job_id": job, "n": n, "status": status, "note": note[:300], "bytes": size})
+                                 {"job_id": job, "n": n, "status": status, "note": note[:300], "bytes": size,
+                                  "branded": 1 if branded else 0})
     if code >= 400:
         raise RuntimeError(f"Studio did not take the edit's status ({code}): {body[:200]!r}")
 
@@ -131,6 +186,21 @@ def main() -> None:
                         f"@{front}", store._presign("PUT", base + "-pro.jpg", 900)], check=True)
         print("COVER:" + base64.b64encode(front.read_bytes()).decode(), flush=True)
         return
+    if mode == "brand":
+        folder.mkdir(parents=True, exist_ok=True)
+        store = _store()
+        subprocess.run(["curl", "-sSfL", "-o", str(folder / "final.mp4"), store._presign("GET", base + "-pro.mp4", 900)], check=True)
+        out = brand(folder / "final.mp4", folder / "brand.mp4")
+        for at in (4.8, 5.8, probe(out)["duration"] - 1.0):      # three real frames in the log, to look at
+            still = folder / "still.jpg"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", str(out), "-frames:v", "1",
+                            "-vf", "scale=720:-2", "-q:v", "4", str(still)], check=True)
+            data = base64.b64encode(still.read_bytes()).decode()
+            for i in range(0, len(data), 4000):
+                print(f"BRANDSTILL{at:.0f}:" + data[i:i + 4000], flush=True)
+        _put(store, out, base + "-pro-brand.mp4", "video/mp4")
+        report(job, n, "branded", "", out.stat().st_size, True)
+        return
     edit, sheet = folder / "final.mp4", folder / "sheet.jpg"
     if mode == "check":
         info = probe(edit)
@@ -144,10 +214,12 @@ def main() -> None:
     elif mode == "deliver":
         store = _store()
         front = cover(edit, folder / "cover.jpg")
-        for path, key, kind in ((edit, base + "-pro.mp4", "video/mp4"), (front, base + "-pro.jpg", "image/jpeg")):
-            subprocess.run(["curl", "-sSf", "--retry", "3", "-X", "PUT", "-H", f"Content-Type: {kind}",
-                            "--data-binary", f"@{path}", store._presign("PUT", key, 900)], check=True)
-        report(job, n, "done", sys.argv[5] if len(sys.argv) > 5 else "", edit.stat().st_size + front.stat().st_size)
+        ours = brand(edit, folder / "brand.mp4")
+        for path, key, kind in ((edit, base + "-pro.mp4", "video/mp4"), (ours, base + "-pro-brand.mp4", "video/mp4"),
+                                (front, base + "-pro.jpg", "image/jpeg")):
+            _put(store, path, key, kind)
+        report(job, n, "done", sys.argv[5] if len(sys.argv) > 5 else "",
+               edit.stat().st_size + ours.stat().st_size + front.stat().st_size, True)
         print(json.dumps({"goclip_edit": f"{job}/{n}", "saved": base + "-pro.mp4"}), flush=True)
 
 

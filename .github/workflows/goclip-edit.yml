@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check (is the plan token working) | edit | cover (make an edited clip's cover again)"
+        description: "check (is the plan token working) | edit | cover (make an edited clip's cover again) | brand (its branded copy)"
         required: true
         default: "check"
       job_id:
@@ -50,9 +50,10 @@ jobs:
           jq -e '.is_error == false' out.json >/dev/null
 
   cover:
-    if: inputs.mode == 'cover'
+    if: inputs.mode == 'cover' || inputs.mode == 'brand'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
+    permissions: { contents: read, id-token: write }
     steps:
       - uses: actions/checkout@v4
         with: { lfs: false }
@@ -66,7 +67,10 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           JOB: ${{ inputs.job_id }}
           N: ${{ inputs.n }}
-        run: python -m golide_engine.goclip.pro_edit cover "$JOB" "$N" out
+          MODE: ${{ inputs.mode }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          python -m golide_engine.goclip.pro_edit "$MODE" "$JOB" "$N" out
 
   fetch:
     if: inputs.mode == 'edit'

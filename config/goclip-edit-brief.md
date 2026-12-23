@@ -35,10 +35,11 @@ The edit
    least two thirds of that height. A small card floating at the top over an empty half is wrong: make it larger, or put
    what it belongs to under it. Every shape is recognisable as what is said, never blank tiles standing for something.
 7. Phone-safe area: words and graphics stay 230 px from the top, 130 px from the left, 160 px from the right and above
-   y=1500. Nothing overlaps: captions, hook, cards and the face each keep their own space.
+   y=1500. Nothing overlaps: captions, hook, cards and the face each keep their own space. The strip from y=1420 to
+   y=1500 stays free of your words and cards for the whole clip: captions end above y=1420 (our tag goes there).
 8. No gambling words or gambling graphics on screen. Follow the campaign rules in `clip.json` where they touch the video.
-9. No watermark, no logo of ours, no repo or author names. No added music. Light sound effects are fine if their
-   licence allows commercial use; they stay well under the voice.
+9. No watermark, no logo of ours (the engine adds our tag itself after you, when branding is on), no repo or author
+   names. No added music. Light sound effects are fine if their licence allows commercial use; they stay well under the voice.
 
 Finish
 - Render `out/final.mp4`: 1080x1920, H.264, 30 fps, the clip's full length, with its sound.

@@ -298,18 +298,20 @@ test("Titles carry the main character: the creator's searched name (handle) when
   assert.equal(shapeTitle("Is the Pixel 10 worth it? #pixel10 #tech"), "Is the Pixel 10 worth it? #pixel10 #tech");
 });
 
-test("Edit like a pro: the best clip of a link is edited by itself, takes the clip's place, and the plain cut comes back", async () => {
+test("Edit like a pro: the 3 best clips of a link are edited by themselves, an edit takes the clip's place, and the plain cut comes back", async () => {
   const { id } = (await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/pro" })).body;
   const k = (n) => `temp/goclip/${id}/goclip-0${n}`;
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [
     { n: 1, start: 0, end: 31, duration: 31, score: 70, clean: 1, video_key: k(1) + ".mp4", thumb_key: k(1) + ".jpg" },
     { n: 2, start: 40, end: 75, duration: 35, score: 91, clean: 1, video_key: k(2) + ".mp4", thumb_key: k(2) + ".jpg" },
-    { n: 3, start: 80, end: 99, duration: 19, score: 99, video_key: k(3) + ".mp4", thumb_key: k(3) + ".jpg" }] });
+    { n: 3, start: 80, end: 99, duration: 19, score: 99, video_key: k(3) + ".mp4", thumb_key: k(3) + ".jpg" },
+    { n: 4, start: 100, end: 140, duration: 40, score: 80, clean: 1, video_key: k(4) + ".mp4", thumb_key: k(4) + ".jpg" },
+    { n: 5, start: 150, end: 190, duration: 40, score: 85, clean: 1, video_key: k(5) + ".mp4", thumb_key: k(5) + ".jpg" }] });
   const before = dispatched.length;
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/status", { id, status: "done" });
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/status", { id, status: "done" });
   const sent = dispatched.slice(before);
-  assert.equal(sent.length, 1);
+  assert.deepEqual(sent.map((s) => JSON.parse(s.body).inputs.n), ["2", "5", "4"]);
   assert.match(sent[0].url, /goclip-edit\.yml\/dispatches$/);
   assert.deepEqual(JSON.parse(sent[0].body).inputs, { mode: "edit", job_id: id, n: "2" });
   const row = (n) => DB.raw.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").get(id, n);
@@ -324,4 +326,36 @@ test("Edit like a pro: the best clip of a link is edited by itself, takes the cl
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: id, n: 1, status: "failed", note: "limit" });
   assert.equal(row(1).pro, "failed");
   assert.equal(row(1).video_key, k(1) + ".mp4");
+});
+
+test("Branding: off until switched on, on for new edits, a button per clip, never by itself on a campaign's clip", async () => {
+  const make = async (link, rules) => {
+    const { id } = (await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: link, rules })).body;
+    const k = `temp/goclip/${id}/goclip-01`;
+    await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [
+      { n: 1, start: 0, end: 31, duration: 31, score: 90, clean: 1, video_key: k + ".mp4", thumb_key: k + ".jpg" }] });
+    return { id, k, row: () => DB.raw.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=1").get(id) };
+  };
+  const done = (c, branded) => call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: c.id, n: 1, status: "done", bytes: 5, ...(branded ? { branded: 1 } : {}) });
+  const press = async (c) => (await call(handleGoclipApi, "POST", `/api/goclip/clips/${c.row().id}/brand`, {}));
+  const a = await make("https://youtu.be/brand-a");
+  assert.equal((await press(a)).status >= 400, true);            // not edited yet
+  await done(a, true);
+  assert.equal(a.row().video_key, a.k + "-pro.mp4");
+  assert.equal((await press(a)).body.branding, "on");
+  assert.equal(a.row().video_key, a.k + "-pro-brand.mp4");
+  assert.equal((await press(a)).body.branding, "off");
+  assert.equal((await call(handleGoclipApi, "POST", "/api/goclip/branding", { on: true })).body.brand, true);
+  assert.equal((await call(handleGoclipApi, "GET", "/api/goclip/state")).body.brand, true);
+  const b = await make("https://youtu.be/brand-b"); await done(b, true);
+  assert.equal(b.row().video_key, b.k + "-pro-brand.mp4");
+  const c = await make("https://youtu.be/brand-c", { hashtags: "#TJR" }); await done(c, true);
+  assert.equal(c.row().video_key, c.k + "-pro.mp4");
+  const d = await make("https://youtu.be/brand-d"); await done(d, false);   // edited before branding existed
+  assert.equal(d.row().video_key, d.k + "-pro.mp4");
+  assert.equal((await press(d)).body.branding, "making");
+  assert.equal(JSON.parse(dispatched.at(-1).body).inputs.mode, "brand");
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: d.id, n: 1, status: "branded", bytes: 5 });
+  assert.equal(d.row().video_key, d.k + "-pro-brand.mp4");
+  await call(handleGoclipApi, "POST", "/api/goclip/branding", { on: false });
 });

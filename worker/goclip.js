@@ -41,12 +41,21 @@ export async function ensureGoclipSchema(db) {
   try { await db.prepare("ALTER TABLE goclip_jobs ADD COLUMN rules TEXT NOT NULL DEFAULT '{}'").run(); } catch {}
   try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN transcript TEXT NOT NULL DEFAULT ''").run(); } catch {}
   // "Edit like a pro": '' (no clean copy) | ready | queued | editing | done | failed; cut_key/cut_thumb = the plain cut
-  for (const c of ["pro", "pro_note", "cut_key", "cut_thumb"]) {
+  // branded: '' | making | ready = the edit also exists with the GOLIDE tag on it (<clip>-pro-brand.mp4)
+  for (const c of ["pro", "pro_note", "cut_key", "cut_thumb", "branded"]) {
     try { await db.prepare(`ALTER TABLE goclip_clips ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`).run(); } catch {}
   }
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, bytes INTEGER NOT NULL)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS goclip_settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)").run();
   ready = true;
 }
+
+// Branding (owner 2026-12-23): the GOLIDE tag on edited clips, on or off. The switch decides for new edits, a button on
+// the clip changes one. A campaign's clip starts without it whatever the switch says: hosts reject logos.
+async function brandDefault(env) {
+  return (await env.DB.prepare("SELECT v FROM goclip_settings WHERE k='brand'").first())?.v === "on";
+}
+const isCampaign = (job) => { const r = jobRules(job); return Boolean(r.campaign || r.brief || r.hashtags?.length || r.must?.length); };
 
 async function dispatch(env, workflow, inputs = {}) {
   const token = env.GITHUB_DISPATCH_TOKEN;
@@ -63,7 +72,7 @@ async function dispatch(env, workflow, inputs = {}) {
 // Edit like a pro (owner 2026-12-22, "all through in the engine"): when a link's clips are cut, the best ones are edited
 // by Claude Code on GitHub (goclip-edit.yml) with nobody pressing anything. The edited video then takes the clip's
 // place on the card and is the one posted; the plain cut is kept and can be put back.
-const PRO_PER_LINK = 1;      // 1 until the first real edit shows how much of the weekly plan one edit takes
+const PRO_PER_LINK = 3;      // the 3 best moments of a link (owner 2026-12-23: "3 clips a day enough")
 async function startPro(env, clip) {
   await env.DB.prepare("UPDATE goclip_clips SET pro='queued', pro_note='' WHERE id=?").bind(clip.id).run();
   try { await dispatch(env, "goclip-edit.yml", {mode:"edit", job_id:clip.job_id, n:String(clip.n)}); }
@@ -83,7 +92,7 @@ async function autoPro(env, jobId) {
 function clipKeys(c) {
   const cut = c.cut_key || c.video_key;
   const own = [c.video_key, c.thumb_key, c.cut_key, c.cut_thumb];
-  if (c.pro && cut) { const base = cut.replace(/\.mp4$/, ""); own.push(base + "-src.mp4", base + "-edit.json", base + "-pro.mp4", base + "-pro.jpg"); }
+  if (c.pro && cut) { const base = cut.replace(/\.mp4$/, ""); own.push(base + "-src.mp4", base + "-edit.json", base + "-pro.mp4", base + "-pro-brand.mp4", base + "-pro.jpg"); }
   return [...new Set(own.filter(Boolean))];
 }
 
@@ -154,7 +163,7 @@ async function state(env) {
     }
   }
   const studio_hidden = studio.filter((a) => a.hidden);
-  return {accounts, studio_hidden, jobs, clips, posts, keep_hours:KEEP_HOURS, usage:await goclipUsage(env), ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
+  return {accounts, studio_hidden, jobs, clips, posts, keep_hours:KEEP_HOURS, brand:await brandDefault(env), usage:await goclipUsage(env), ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
 }
 
 // ---------------------------------------------------------------- the page's API (owner signed in)
@@ -310,10 +319,25 @@ export async function handleGoclipApi(request, env, url) {
     await env.DB.prepare("DELETE FROM goclip_clips WHERE id=?").bind(drop[1]).run();
     return json({deleted:true});
   }
-  const pro = path.match(/^\/api\/goclip\/clips\/([A-Za-z0-9-]+)\/(pro|swap)$/);
+  const pro = path.match(/^\/api\/goclip\/clips\/([A-Za-z0-9-]+)\/(pro|swap|brand)$/);
   if (pro && method === "POST") {
     const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE id=?").bind(pro[1]).first();
     if (!clip) return fail("clip not found", 404);
+    if (pro[2] === "brand") {     // the GOLIDE tag on this clip, on or off
+      if (clip.pro !== "done" || !clip.cut_key) return fail("Branding goes on edited clips. Edit this one first.");
+      const base = clip.cut_key.replace(/\.mp4$/, "");
+      const on = clip.video_key !== base + "-pro-brand.mp4";
+      if (on && clip.branded === "making") return fail("The branded copy is being made");
+      if (on && clip.branded !== "ready") {    // edited before branding existed: its copy is made now, then shown
+        await env.DB.prepare("UPDATE goclip_clips SET branded='making' WHERE id=?").bind(clip.id).run();
+        try { await dispatch(env, "goclip-edit.yml", {mode:"brand", job_id:clip.job_id, n:String(clip.n)}); }
+        catch (e) { await env.DB.prepare("UPDATE goclip_clips SET branded='' WHERE id=?").bind(clip.id).run(); return fail(e.message, 503); }
+        return json({branding:"making"});
+      }
+      await env.DB.prepare("UPDATE goclip_clips SET video_key=?, thumb_key=? WHERE id=?")
+        .bind(base + (on ? "-pro-brand.mp4" : "-pro.mp4"), base + "-pro.jpg", clip.id).run();
+      return json({branding:on ? "on" : "off"});
+    }
     if (pro[2] === "swap") {      // show (and post) the plain cut or the edit
       if (clip.pro !== "done" || !clip.cut_key) return fail("This clip has no edit yet");
       const base = clip.cut_key.replace(/\.mp4$/, "");
@@ -326,6 +350,11 @@ export async function handleGoclipApi(request, env, url) {
     if (["queued", "editing"].includes(clip.pro)) return fail("This clip is already being edited");
     try { await startPro(env, clip); } catch (e) { return fail(e.message, 503); }
     return json({pro:"queued"});
+  }
+  if (path === "/api/goclip/branding" && method === "POST") {
+    const on = Boolean((await request.json().catch(() => ({}))).on);
+    await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES ('brand',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(on ? "on" : "off").run();
+    return json({brand:on});
   }
   const mark = path.match(/^\/api\/goclip\/clips\/([A-Za-z0-9-]+)\/mark$/);
   if (mark && method === "POST") {
@@ -822,10 +851,18 @@ export async function handleGoclipMachine(request, env, url) {
   if (path === "/api/engine/goclip/pro" && method === "POST") {
     const body = await request.json();
     const status = text(body.status);
-    if (!["editing", "done", "failed"].includes(status)) return fail("bad status");
+    if (!["editing", "done", "failed", "branded"].includes(status)) return fail("bad status");
     const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").bind(text(body.job_id), Number(body.n)).first();
     if (!clip) return fail("clip not found", 404);
     const note = text(body.note).slice(0, 300);
+    if (status === "branded") {
+      if (clip.pro !== "done" || !clip.cut_key) return fail("the clip has no edit");
+      if (Number(body.bytes) > 0) await env.DB.prepare("INSERT INTO goclip_usage (at,bytes) VALUES (?,?)").bind(nowIso(), Math.round(Number(body.bytes))).run();
+      const asked = clip.branded === "making";      // asked for from the card: shown as soon as it exists
+      await env.DB.prepare("UPDATE goclip_clips SET branded='ready', video_key=? WHERE id=?")
+        .bind(asked ? clip.cut_key.replace(/\.mp4$/, "") + "-pro-brand.mp4" : clip.video_key, clip.id).run();
+      return json({ok:true});
+    }
     if (status !== "done") {
       await env.DB.prepare("UPDATE goclip_clips SET pro=?, pro_note=? WHERE id=?").bind(status, note, clip.id).run();
       return json({ok:true});
@@ -833,8 +870,10 @@ export async function handleGoclipMachine(request, env, url) {
     const cut = clip.cut_key || clip.video_key, cutThumb = clip.cut_thumb || clip.thumb_key;
     const base = cut.replace(/\.mp4$/, "");
     if (Number(body.bytes) > 0) await env.DB.prepare("INSERT INTO goclip_usage (at,bytes) VALUES (?,?)").bind(nowIso(), Math.round(Number(body.bytes))).run();
-    await env.DB.prepare("UPDATE goclip_clips SET pro='done', pro_note=?, cut_key=?, cut_thumb=?, video_key=?, thumb_key=? WHERE id=?")
-      .bind(note, cut, cutThumb, base + "-pro.mp4", base + "-pro.jpg", clip.id).run();
+    const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(clip.job_id).first();
+    const tag = Boolean(body.branded) && !isCampaign(job) && await brandDefault(env);
+    await env.DB.prepare("UPDATE goclip_clips SET pro='done', pro_note=?, cut_key=?, cut_thumb=?, video_key=?, thumb_key=?, branded=? WHERE id=?")
+      .bind(note, cut, cutThumb, base + (tag ? "-pro-brand.mp4" : "-pro.mp4"), base + "-pro.jpg", body.branded ? "ready" : "", clip.id).run();
     return json({ok:true});
   }
   if (path === "/api/engine/goclip/budget" && method === "GET") return json(await goclipUsage(env));
@@ -902,7 +941,7 @@ export async function handleGoclipMachine(request, env, url) {
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'new',?,?,?,?,?)
         ON CONFLICT(job_id,n) DO UPDATE SET start_s=excluded.start_s,end_s=excluded.end_s,duration=excluded.duration,score=excluded.score,
         title=excluded.title,hook=excluded.hook,reason=excluded.reason,video_key=excluded.video_key,thumb_key=excluded.thumb_key,grades=excluded.grades,meta=excluded.meta,
-        transcript=excluded.transcript,pro=excluded.pro,pro_note='',cut_key='',cut_thumb=''`)
+        transcript=excluded.transcript,pro=excluded.pro,pro_note='',cut_key='',cut_thumb='',branded=''`)
         .bind(crypto.randomUUID(), jobId, Number(c.n), Number(c.start), Number(c.end), Number(c.duration), Number(c.score) || 0,
           text(c.title).slice(0, 120), text(c.hook).slice(0, 240), text(c.reason).slice(0, 240), text(c.video_key), text(c.thumb_key), nowIso(),
           JSON.stringify(c.grades || {}), JSON.stringify(c.meta || {}), text(c.transcript).slice(0, 8000), c.clean ? "ready" : "").run();
