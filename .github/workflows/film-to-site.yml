@@ -56,7 +56,7 @@ jobs:
           spec = Path("config/films") / f"{os.environ['NAME']}.json"
           spec = json.loads(spec.read_text(encoding="utf-8")) if spec.exists() else {}
           Path("film.json").write_text(json.dumps({"product": os.environ["PRODUCT"] or spec.get("product") or os.environ["NAME"], "site": spec.get("site"),
-                                                   **{k: spec[k] for k in ("about", "kind", "for", "problem", "week") if spec.get(k)},
+                                                   **{k: spec[k] for k in ("about", "kind", "for", "problem", "week", "credit") if spec.get(k)},
                                                    "width": v["streams"][0]["width"], "height": v["streams"][0]["height"]}), encoding="utf-8")
           at = max(0.0, float(v["format"]["duration"]) - 1)
           subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", "film.mp4", "-frames:v", "1", "-vf", "scale='min(1280,iw)':-2", "-q:v", "3", "film.jpg"], check=True)
