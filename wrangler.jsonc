@@ -34,6 +34,9 @@
     { "binding": "MAIL", "bucket_name": "golide-mail" }
   ],
 
+  // golidee.com itself, called directly: GoClip's app asks it who is signed in (worker/goclip-saas.js askSite).
+  "services": [{ "binding": "SITE", "service": "golide-hub" }],
+
   // Workers AI (GoClip 2026-12-08): picks and scores clip moments. Free daily allowance, no key needed.
   "ai": { "binding": "AI" },
 

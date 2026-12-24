@@ -145,7 +145,14 @@ export async function refund(env, spendId) {
 // ------------------------------------------------------------------------------------------------ who is asking
 // golidee.com owns accounts and payments: it answers who the cookie belongs to and what that account has paid for.
 const SEEN = new Map();
-async function whoAsks(request) {
+// The app is opened through golidee.com, so asking golidee.com again over the internet is a circle and fails (owner 2026-12-24: the
+// login page came back every time). The direct line between the two Workers (SITE in wrangler.jsonc) is used instead.
+const askSite = (env, headers = {}) => {
+  const url = "https://golidee.com/api/goclip-account", init = {headers:{accept:"application/json", "user-agent":"GOLIDE-GoClip/1.0", ...headers}};
+  return env.SITE ? env.SITE.fetch(url, init) : fetch(url, init);
+};
+const DOWN = {down:true};               // golidee.com did not answer: never the same as "not signed in"
+async function whoAsks(request, env) {
   const cookie = request.headers.get("cookie") || "";
   if (!/golide-session/.test(cookie)) return null;
   const key = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cookie)))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -153,9 +160,10 @@ async function whoAsks(request) {
   if (hit && hit.until > Date.now()) return hit.who;
   let who = null;
   try {
-    const res = await fetch("https://golidee.com/api/goclip-account", {headers:{accept:"application/json", cookie, "user-agent":"GOLIDE-GoClip/1.0"}});
-    if (res.ok) who = await res.json();
-  } catch {}
+    const res = await askSite(env, {cookie});
+    if (!res.ok) { console.error("goclip: golidee.com answered", res.status); return DOWN; }
+    who = await res.json();
+  } catch (e) { console.error("goclip: golidee.com did not answer", String(e)); return DOWN; }
   if (!who?.user?.id) return null;
   if (SEEN.size > 500) SEEN.clear();
   SEEN.set(key, {who, until:Date.now() + 45e3});
@@ -364,8 +372,14 @@ export async function handleSaas(request, env, url, handlers) {
   // a form on another site can never act for a signed-in customer
   const origin = request.headers.get("origin");
   if (method !== "GET" && origin && !/^https:\/\/([a-z0-9-]+\.)?golidee\.com$/.test(origin)) return fail("wrong origin", 403);
-  const who = await whoAsks(request);
+  if (path === "/api/door" && method === "GET") {          // can the app ask golidee.com who somebody is? No names, only the answers' status
+    const status = async (ask) => { try { return (await ask()).status; } catch (e) { return String(e).slice(0, 80); } };
+    return json({direct:await status(() => askSite(env)), internet:await status(() => fetch("https://golidee.com/api/goclip-account"))});
+  }
+  const who = await whoAsks(request, env);
   const page = path === "/goclip";
+  if (who?.down) return page ? new Response("<!doctype html><meta name=viewport content='width=device-width'><title>GoClip</title><body style='font:17px system-ui;margin:20vh auto;max-width:26em;padding:0 20px'><h1>GoClip could not check your sign-in</h1><p>You are still signed in. <a href='/goclip/app'>Try again</a></p>",
+    {status:503, headers:{"content-type":"text/html; charset=utf-8", "cache-control":"no-store"}}) : fail("Could not check your sign-in. Try again in a moment.", 503);
   if (!who) return page ? Response.redirect("https://golidee.com/login?returnTo=%2Fgoclip%2Fapp", 302) : fail("Sign in first", 401);
   const switches = await readSwitches(env);
   if (!mayEnter(switches, who.user)) return page ? Response.redirect("https://golidee.com/goclip?soon=1", 302) : fail("GoClip is not open for this account yet", 403);

@@ -264,3 +264,13 @@ test("A hundred free people at once: only as many videos start as the day's mone
   assert.equal((await runner("GET", "/api/runner/queue?edit=0&links=0")).body.waiting, 0);
   raw.exec("DELETE FROM goclip_tasks");
 });
+
+test("the app asks golidee.com on the direct line, and a line that is down never sends a signed-in person back to the login", async () => {
+  const page = (e, cookie) => saas.handleSaas(new Request("https://studio.golidee.com/saas/goclip", { headers: { cookie } }), { ...env, ...e }, new URL("https://studio.golidee.com/saas/goclip"), { ensure: async () => {} });
+  let asked = 0;
+  const SITE = { fetch: async () => { asked++; return Response.json({ user: { id: "own-1", email: "own@x.com", displayName: "Own", isAdmin: true }, plans: [], payments: [] }); } };
+  const ASSETS = { fetch: async () => new Response("<head></head>app") };
+  const open = await page({ SITE, ASSETS }, "golide-session-v1=direct"); assert.equal(open.status, 200); assert.equal(asked, 1); assert.match(await open.text(), /GOCLIP/);
+  const down = await page({ SITE: { fetch: async () => new Response("", { status: 522 }) }, ASSETS }, "golide-session-v1=down"); assert.equal(down.status, 503);
+  const out = await page({ SITE: { fetch: async () => Response.json({ user: null }) }, ASSETS }, "golide-session-v1=old"); assert.equal(out.status, 302); assert.match(out.headers.get("location"), /login/);
+});
