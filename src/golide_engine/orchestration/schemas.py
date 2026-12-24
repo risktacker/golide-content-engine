@@ -79,6 +79,7 @@ STORYBOARD_SCHEMA = {
 METADATA_SCHEMA = {
     "type": "object",
     "properties": {
+        "main_name": {"type": "string"},
         "title": {"type": "string"}, "description": {"type": "string"},
         "tags": {"type": "array", "items": {"type": "string"}},
         "category_id": {"type": "integer"}, "video_language": {"type": "string"},
@@ -87,7 +88,7 @@ METADATA_SCHEMA = {
         "keywords": {"type": "array", "items": {"type": "string"}},
         "hashtags": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["title", "description", "tags", "category_id", "video_language", "recording_location", "location_is_material", "altered_content", "chapters", "keywords", "hashtags"],
+    "required": ["main_name", "title", "description", "tags", "category_id", "video_language", "recording_location", "location_is_material", "altered_content", "chapters", "keywords", "hashtags"],
     "additionalProperties": False,
 }
 

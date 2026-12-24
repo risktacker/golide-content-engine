@@ -704,7 +704,7 @@ function campaignNote(rules, job) {
   return lines.join("\n");
 }
 
-export function credited(meta, job) {
+export function credited(meta, job, turn = 0) {
   const rules = jobRules(job);
   const name = rules.creator || text(job?.creator);
   if (!name && !rules.hashtags.length && !rules.mentions.length && !rules.extra && !rules.must.length) return meta;
@@ -722,11 +722,12 @@ export function credited(meta, job) {
     const words = title.replace(/#[\p{L}\p{N}_]+/gu, "").replace(/\s+/g, " ").trim();
     title = [words.slice(0, 99 - tag.length - kept.join(" ").length - 2).trim(), tag, ...kept].join(" ");
   }
-  out.title = title.slice(0, 100);
+  const handle = rules.creator ? "" : handleOf(job), known = searchName(name, handle);
+  out.title = named(title, name, handle, turn);
   // the credit line: the campaign's @ tags when it asks for them, else the creator's name; then the original link
   const who = rules.mentions.length ? rules.mentions.join(" ") : name;
   const link = job?.source_url || rules.source;
-  const credit = who ? `Credit: ${who}${link ? ` | ${link}` : ""}` : "";
+  const credit = who ? `Credit: ${who}${who === name && known !== name ? ` (${known})` : ""}${link ? ` | ${link}` : ""}` : "";
   const lines = [text(out.description).split("\n").filter((l) => !l.startsWith("Credit:")).join("\n").trim()];
   if (credit) lines.push(credit);
   if (rules.extra && !lines.join("\n").includes(rules.extra)) lines.push(rules.extra);
@@ -735,9 +736,9 @@ export function credited(meta, job) {
   else if (absent.length) lines[0] = [lines[0], absent.join(" x ")].filter(Boolean).join(" | ");
   out.description = lines.filter(Boolean).join("\n");
   // hashtags: the campaign's required ones first (never cut), the creator's, the topic's, #shorts last
-  const handle = name.replace(/[^\p{L}\p{N}]/gu, "");
+  const nameTags = [known, name].map((n) => n.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean).map((n) => "#" + n);
   const mustTags = rules.must.map((w) => "#" + w.replace(/[^\p{L}\p{N}]/gu, "")).filter((h) => h.length > 1);
-  const first = [...rules.hashtags, ...(handle ? ["#" + handle] : []), ...mustTags]
+  const first = [...rules.hashtags, ...nameTags, ...mustTags]
     .filter((h, i, a) => a.findIndex((x) => x.toLowerCase() === h.toLowerCase()) === i);
   const seen = new Set(first.map((h) => h.toLowerCase()));
   const rest = (out.hashtags || []).map(text).filter((h) => h && !seen.has(h.toLowerCase()));
@@ -746,7 +747,7 @@ export function credited(meta, job) {
   const room = Math.max(0, Math.max(5, first.length + 2) - first.length - shorts.length);
   out.hashtags = [...first, ...others.slice(0, room), ...shorts];
   // tags: the creator's name and the campaign's hashtags as words, then the topic's
-  const lead = [name, ...rules.must, ...rules.hashtags.map((h) => h.slice(1))].filter(Boolean).map((t) => t.slice(0, 30))
+  const lead = [name, known, ...rules.must, ...rules.hashtags.map((h) => h.slice(1))].filter(Boolean).map((t) => t.slice(0, 30))
     .filter((t, i, a) => a.findIndex((x) => x.toLowerCase() === t.toLowerCase()) === i);
   const tags = (out.tags || []).filter((t) => !lead.some((l) => l.toLowerCase() === text(t).toLowerCase()));
   out.tags = [...lead, ...tags].slice(0, 10);
@@ -782,7 +783,7 @@ export function tiktokSafe(meta, clip = {}) {
   if (GAMBLING.test(said)) out.tiktok_risk = "gambling";
   return out;
 }
-function creditedClip(clip, job) { return {...clip, meta:JSON.stringify(tiktokSafe(credited(clipMeta(clip), job), clip))}; }
+function creditedClip(clip, job) { return {...clip, meta:JSON.stringify(tiktokSafe(credited(clipMeta(clip), job, Number(clip.n) || 0), clip))}; }
 // Same order as Studio's posts (youtube_metadata.compose_description): the description, then the hashtags.
 function postText(clip) {
   const m = clipMeta(clip);
@@ -797,14 +798,15 @@ a longer video. Make it SEO-first and viral: words people actually type into sea
   question, the claim), short: at most 50 characters, then 2-3 of the highest-search hashtags for it (e.g.
   "Is the iPhone 17 Pro worth it? #iphone17 #tech"). Never the pattern "<Name> on <topic>" and never a template:
   every clip of a video gets a different shape (a question, a claim, a "why", a "how", a comparison, a number), and
-  its opening words must differ from the titles already used for this video. The MAIN CHARACTER is always in the title
-  words or one of its hashtags: on a creator's clip that is the creator by the name people search most (their known
-  handle or nickname, e.g. MKBHD before Marques Brownlee) together with what they talk about (the product, brand or
-  topic); on a video with no known creator it is the brand, product or topic itself. No clickbait the clip does not
+  its opening words must differ from the titles already used for this video. The MAIN CHARACTER is ALWAYS in the title
+  words AND in one of its hashtags, never only one of the two: on a creator's clip that is the creator by the name people
+  search most (their known handle or nickname, e.g. MKBHD before Marques Brownlee) together with what they talk about
+  (the product, brand or topic), e.g. "MKBHD not impressed with HomeView #mkbhd #apple"; on a video with no known creator
+  it is the most searched person, brand or product of the clip. No clickbait the clip does not
   deliver, no emoji
-- description: 1-2 short lines saying what the viewer gets, with the main keyword in the first line
+- description: 1-2 short lines saying what the viewer gets, the main character's name and the main keyword in the first line
 - hashtags: 3-5, the most searched ones for this topic first, include #shorts
-- tags: 5-8 search phrases (2-4 words each) a viewer would type
+- tags: 5-8 search phrases (2-4 words each) a viewer would type, the main character's name in at least 2 of them
 - keywords: 2-6 single words from the transcript that carry the meaning, for the caption highlighter
 - emojis: 1-3 pairs {"word": one word from the transcript, "emoji": one fitting emoji}, only on the strongest words
 - hook_text: the headline shown on top of the video, 4-9 words in sentence case (only names capitalized), plain words
@@ -833,7 +835,7 @@ async function writeMeta(env, job, transcript, sourceTitle = "", creatorHint = "
     `${used.length ? `\n\nTitles already used for this video (take another shape and opening):\n- ${used.join("\n- ")}` : ""}` +
     `\n\nClip transcript:\n${text(transcript).slice(0, 6000)}`;
   const meta = cleanMeta(await aiJson(env, META_PROMPT, user, 700, META_SCHEMA), transcript);
-  meta.title = shapeTitle(meta.title, rules.creator || text(job?.creator), handleOf(job));
+  meta.title = shapeTitle(meta.title, rules.creator || text(job?.creator), handleOf(job), used.length + 1);
   meta.hook_raw = meta.hook_text;
   meta.hook_text = safeHook(meta.hook_text, transcript, [rules.creator, text(job?.creator), ...rules.must, rules.campaign]);
   // cleaned at write too: the hook is burned into the video, so a word that slips here can't be fixed later
@@ -896,7 +898,7 @@ export function handleOf(job) {
   return m ? m[1] : "";
 }
 
-export function shapeTitle(title, creator = "", handle = "") {
+export function shapeTitle(title, creator = "", handle = "", turn = 0) {
   let t = text(title).replace(/\s+/g, " ").trim();
   const tags = [...new Set((t.match(/#[\p{L}\p{N}_]+/gu) || []).map((h) => h))];
   let words = t.replace(/#[\p{L}\p{N}_]+/gu, "").replace(/\s+/g, " ").trim().replace(/[|:–-]\s*$/, "").trim();
@@ -908,16 +910,30 @@ export function shapeTitle(title, creator = "", handle = "") {
   words = words.replace(/^\S+\s+\S+\s+on\s+(?=\S)/i, (m) => (/^[A-Z][a-z]+ [A-Z][a-z]+ on /.test(m) ? "" : m));
   if (words) words = words[0].toUpperCase() + words.slice(1);
   if (words.length > 60) words = words.slice(0, 60).replace(/\s+\S*$/, "");
-  // owner 2026-12-22: the main character (the creator) is in the title words or a hashtag; else his hashtag goes first
-  let kept = tags.slice(0, 3);
-  const squash = (x) => text(x).toLowerCase().replace(/[^a-z0-9]/g, "");
-  const names = [creator, handle].map(squash).filter(Boolean);
-  const present = names.some((n) => squash(words).includes(n) || kept.some((h) => squash(h) === n));
-  if (names.length && !present) {
-    const tag = "#" + (handle ? handle.replace(/[^\w]/g, "") : creator.replace(/[^\p{L}\p{N}]/gu, ""));
-    kept = [tag, ...kept].slice(0, 3);
-  }
-  return [words, ...kept].filter(Boolean).join(" ").slice(0, 100);
+  return named([words, ...tags.slice(0, 3)].filter(Boolean).join(" "), creator, handle, turn);
+}
+
+const squash = (x) => text(x).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+// The name people search most: a handle that is initials (mkbhd) is the known name, else the creator's own
+export function searchName(creator, handle = "") {
+  const h = text(handle).replace(/[^\w]/g, "");
+  return h && h.length <= 8 && /^[^aeiou\d_]+$/i.test(h) ? h.toUpperCase() : text(creator).trim() || h;
+}
+// Owner 2026-12-24 ("every short with no pulling keyword name is not doing us good... it's both title and hashtag"): the
+// creator's name stands in the title's words AND in one of its hashtags. A title that lacks it gets it in front or at the
+// end, turn about by the clip's number, so one video's clips do not all look alike (22 Dec: the same opening every time is spam).
+export function named(title, creator = "", handle = "", turn = 0) {
+  const names = [...new Set([creator, handle].map(squash).filter((n) => n.length > 1))];
+  const t = text(title).replace(/\s+/g, " ").trim();
+  if (!names.length) return t.slice(0, 100);
+  const who = searchName(creator, handle);
+  let tags = t.match(/#[\p{L}\p{N}_]+/gu) || [], words = t.replace(/#[\p{L}\p{N}_]+/gu, "").replace(/\s+/g, " ").trim();
+  if (!tags.some((h) => names.includes(squash(h)))) tags = ["#" + who.replace(/[^\p{L}\p{N}]/gu, ""), ...tags];
+  tags = tags.slice(0, 3).some((h) => names.includes(squash(h))) ? tags.slice(0, 3) : [...tags.slice(0, 2), tags.find((h) => names.includes(squash(h)))];
+  const inWords = names.some((n) => squash(words).includes(n)), room = 99 - tags.join(" ").length - (inWords ? 0 : who.length + 3);
+  if (words.length > room) words = words.slice(0, room).replace(/\s+\S*$/, "");
+  if (!inWords) words = !words ? who : (turn || [...words].reduce((n, c) => n + c.charCodeAt(0), 0)) % 2 ? `${who}: ${words}` : `${words} | ${who}`;
+  return [words, ...tags].join(" ").slice(0, 100);
 }
 
 function cleanMeta(raw, transcript) {

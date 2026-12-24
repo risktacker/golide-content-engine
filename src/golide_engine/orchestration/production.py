@@ -2518,11 +2518,14 @@ class ProductionService:
                 "words would I type into search to find this? Use only words a normal viewer knows and searches "
                 "(product, company and people names, the plain benefit or shock); never an event code, internal "
                 "name or jargon a viewer would not type (no 'SC26', no benchmark names, no 'Breakdown' on its own). "
-                "title: under 65 characters, the promise or the surprise first, a real name in it when the story "
-                "has one; no hashtags. When a MODEL VIDEO is given, model its title closely (same shape and hook "
+                "main_name: the ONE name in this story most people search for, spelled as the script says it (a famous "
+                "person first, else the company or product, else the topic's own searched word, e.g. 'ChatGPT', "
+                "'Elon Musk', 'COBOL'); never the channel, never a creator the script does not name. "
+                "title: under 65 characters, the promise or the surprise first, ALWAYS with main_name in its words "
+                "(owner 2026-12-24: titles without a name people search get no views); no hashtags. When a MODEL VIDEO is given, model its title closely (same shape and hook "
                 "words) for our topic, but never word for word: with the same title we sit under their video in search. "
                 "description: the FIRST sentence says plainly what the viewer gets, with the 2-3 main search words "
-                "in it (it is what search and the feed show); then one or two short plain paragraphs (no hashtags, "
+                "and main_name in it (it is what search and the feed show); then one or two short plain paragraphs (no hashtags, "
                 "no keyword list, no timestamps, no links, no source citations). "
                 "keywords: 12 to 15 search phrases viewers really type about this (use web search), most searched "
                 "first, each 1 to 4 words. "
@@ -2535,8 +2538,9 @@ class ProductionService:
                 f"FORMAT={spec['format']}\n{model_meta}SCRIPT\n{script}", METADATA_SCHEMA,
                 web_search=True,
             )
+            from ..youtube_metadata import with_main_name
             metadata = apply_locked_upload_defaults(
-                output.value | {"format": spec["format"]}, policy
+                with_main_name(output.value | {"format": spec["format"]}, script), policy
             )
             # 2026-11-22 (owner): the writer above models the source video's title from the viewer's side; the
             # breakout's raw title is no longer pasted over it (it gave "SC26 Scientific Agent Breakdown").
@@ -2641,6 +2645,8 @@ class ProductionService:
                                        TITLE_CHECK_SCHEMA)
             self._record_text(production_id, "title-check", check)
             metadata["title"], wrong = checked_title(check.value, str(metadata["title"]))
+            from ..youtube_metadata import with_main_name
+            metadata["title"] = with_main_name(metadata, script)["title"]   # a rewritten title keeps the name (2026-12-24)
             metadata["title_checked"] = True
             metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
             if wrong:

@@ -46,6 +46,9 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   condensing method itself (their 15 minutes to our 4-5) stays as it is: "I can't change it".
 - SEO names (owner 2026-12-23): the famous person or product a video is about goes in the title; the creator we modelled is
   credited with a link at the end of the description (`production.model_credit`), never in title or hashtags; never their title word for word.
+- The pulling name (owner 2026-12-24: "it's both title and hashtag, this in description and keywords tags"): the most searched name of the
+  story is in the title's WORDS and in its hashtags, in the description and the tags, never only one of them. Shorts and long videos:
+  `youtube_metadata.with_main_name` (a name the script says). GoClip: the creator by the name people search (MKBHD), `named` in `worker/goclip.js`.
 - Tutorial blocks (owner 2026-12-05, course part 1: "commands should be written down... people need to learn"):
   a sentence that says what to type, run, paste or press shows exactly that, first in line (`edit/tutorial.py`, after
   the room and before the showreel): a typed terminal (`claude --version`, `mkdir my-first-project`, `/help`, typed as

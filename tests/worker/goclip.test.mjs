@@ -284,7 +284,7 @@ test("post text never carries gambling or get-rich words (2026-12-12 TikTok ban)
 
 test("Titles: no '<Name> on ...' template, short words, at most 3 hashtags", async () => {
   const { shapeTitle } = await import("../../worker/goclip.js");
-  assert.equal(shapeTitle("Marques Brownlee on the iPhone 17 Pro camera #iphone17 #tech", "Marques Brownlee"), "The iPhone 17 Pro camera #MarquesBrownlee #iphone17 #tech");
+  assert.equal(shapeTitle("Marques Brownlee on the iPhone 17 Pro camera #iphone17 #tech", "Marques Brownlee"), "The iPhone 17 Pro camera | Marques Brownlee #MarquesBrownlee #iphone17 #tech");
   assert.equal(shapeTitle("Is the Pixel 10 worth it? #pixel10 #tech #android #google"), "Is the Pixel 10 worth it? #pixel10 #tech #android");
 });
 
@@ -292,9 +292,9 @@ test("Titles: no '<Name> on ...' template, short words, at most 3 hashtags", asy
 test("Titles carry the main character: the creator's searched name (handle) when the title lacks it", async () => {
   const { shapeTitle } = await import("../../worker/goclip.js");
   assert.equal(shapeTitle("Is a $1,600 Motorola worth it? #motorola #smartphone", "Marques Brownlee", "mkbhd"),
-    "Is a $1,600 Motorola worth it? #mkbhd #motorola #smartphone");
+    "MKBHD: Is a $1,600 Motorola worth it? #MKBHD #motorola #smartphone");
   assert.equal(shapeTitle("MKBHD tests the brightest phone screen #motorola #tech", "Marques Brownlee", "mkbhd"),
-    "MKBHD tests the brightest phone screen #motorola #tech");
+    "MKBHD tests the brightest phone screen #MKBHD #motorola #tech");
   assert.equal(shapeTitle("Is the Pixel 10 worth it? #pixel10 #tech"), "Is the Pixel 10 worth it? #pixel10 #tech");
 });
 
@@ -517,4 +517,20 @@ test("TikTok is an account in GoClip once its key is saved: no link in the capti
   const stopped = await call(handleGoclipApi, "POST", "/api/goclip/post", { ...body, force: true });
   assert.equal(stopped.body.queued, 0); assert.match(stopped.body.blocked[0].why[0], /gambling/);
   DB.raw.exec("DELETE FROM keyed_platforms");
+});
+
+test("The creator's name is in the title's words AND a hashtag, in the description and in the tags (owner 2026-12-24)", async () => {
+  const { named, credited, searchName } = await import("../../worker/goclip.js");
+  const job = { creator:"Marques Brownlee", creator_url:"https://www.youtube.com/@mkbhd", source_url:"https://youtu.be/x", rules:"{}" };
+  const seen = ["OnePlus 16 vs Older Model #mkbhd", "OnePlus 16 Battery Life Test #mkbhd", "OnePlus 16 GPU Upgrade Worth It? #MKBHD #OnePlus16", "MKBHD Not Impressed With HomeView",
+    "OnePlus 16 Review Marques Brownlee #OnePlus16 #MKBHD", "A title " + "that is far too long ".repeat(6) + "#a #b #c #d"].map((title) => credited({ title, description:"What changed.", hashtags:["#shorts"], tags:["oneplus"] }, job));
+  for (const m of seen) {
+    const words = m.title.replace(/#\S+/g, "");
+    assert.match(words, /MKBHD|Marques Brownlee/, m.title); assert.match(m.title, /#mkbhd/i, m.title); assert.ok(m.title.length <= 100);
+    assert.ok((m.title.match(/#/g) || []).length <= 3); assert.match(m.description, /Marques Brownlee \(MKBHD\)/);
+    assert.ok(m.hashtags.includes("#MKBHD") && m.tags.includes("MKBHD") && m.tags.includes("Marques Brownlee"));
+  }
+  assert.ok(new Set(seen.slice(0, 3).map((m) => m.title.startsWith("MKBHD:"))).size === 2, "not every title opens the same way");
+  assert.equal(named(named("X test", "TJR"), "TJR"), named("X test", "TJR"), "adding it twice changes nothing");
+  assert.equal(searchName("Tom Bilyeu", "TomBilyeu"), "Tom Bilyeu");
 });

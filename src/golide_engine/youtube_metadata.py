@@ -174,6 +174,37 @@ def fit_tags(tags: list[str], keywords: list[str], limit_chars: int = 460, minim
     return out
 
 
+def main_name(metadata: dict, script: str) -> str:
+    """The name that pulls people in, only when the script really says it (never a name the video is not about)."""
+    import re
+    name = " ".join(str(metadata.get("main_name") or "").replace("#", "").split())[:40]
+    return name if len(name) > 1 and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", script, re.I) else ""
+
+
+def with_main_name(metadata: dict, script: str) -> dict:
+    """Owner 2026-12-24 ("every short with no pulling keyword name is not doing us good including long form... it's both
+    title and hashtag, this in description and keywords tags"): the story's most searched name stands in the title's
+    words, first in the hashtags (so it is in the title's hashtags too), in the description's first line and in the tags."""
+    out = dict(metadata)
+    name = main_name(out, script)
+    if not name:
+        return out
+    squash = lambda v: "".join(ch for ch in str(v) if ch.isalnum()).casefold()
+    title = " ".join(str(out.get("title") or "").split())
+    if squash(name) not in squash(title):
+        room = 100 - len(name) - 2
+        out["title"] = f"{name}: {title if len(title) <= room else title[:room].rsplit(' ', 1)[0].rstrip(',.;:-')}"
+    tag = _clean_hashtags([name])
+    out["title_tags"] = list(dict.fromkeys(tag + list(out.get("title_tags") or [])))
+    out["hashtags"] = tag + [h for h in out.get("hashtags") or [] if squash(h) != squash(name)]
+    first, *rest = str(out.get("description") or "").strip().split("\n")
+    if squash(name) not in squash(first):
+        out["description"] = "\n".join([f"{name}: {first}".rstrip(": "), *rest])
+    out["tags"] = [name] + [t for t in out.get("tags") or [] if squash(t) != squash(name)]
+    out["keywords"] = [name] + [k for k in out.get("keywords") or [] if squash(k) != squash(name)]
+    return out
+
+
 def title_hashtags(metadata: dict, fmt: str | None = None) -> list[str]:
     """The hashtags a title carries: the video's own (its hashtags, then its keywords as one word each)."""
     fmt = fmt or str(metadata.get("format") or "")
