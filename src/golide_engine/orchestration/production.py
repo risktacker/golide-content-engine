@@ -1255,7 +1255,7 @@ class ProductionService:
             target = length_target(fmt, model_seconds)
             from ..engine.story import strip_cues
             spoken = len(re.sub(r"\[\[\d+\]\]", " ", strip_cues(str(output.value.get("script") or ""))).split())
-            if not fixed and not (target["words_min"] * .9 <= spoken <= target["words_max"] * 1.1):
+            if not fixed and not (target["words_min"] * .9 <= spoken <= target["words_max"] * (1.1 if fmt == "long" else 1.03)):
                 print(json.dumps({"status": "script_resize", "words": spoken,
                                   "target": [target["words_min"], target["words_max"]]}))
                 self._reserve(spec, text_model, Usage(input_tokens=len(json.dumps(output.value)) // 3 + 9000,
@@ -1299,7 +1299,7 @@ class ProductionService:
                             STORY_SCHEMA, max_output_tokens=script_tokens * 2, reasoning_effort=SPOKEN_PASS_EFFORT)
                         self._record_text(production_id, "script-story-clear", clear)
                         size = len(re.sub(r"\[\[\d+\]\]", " ", strip_cues(str(clear.value.get("script") or ""))).split())
-                        kept = target["words_min"] * .85 <= size <= target["words_max"] * 1.12
+                        kept = target["words_min"] * .85 <= size <= target["words_max"] * (1.12 if fmt == "long" else 1.05)
                         print(json.dumps({"status": "script_clear", "words": size, "used": kept}))
                         if kept:
                             output = clear
@@ -1677,10 +1677,10 @@ class ProductionService:
             fetch_narration()
             print(json.dumps({"status": "owner_voice_refetched", "production_id": production_id}))
         narration_seconds = self._duration(narration)
-        # 2026-12-24 (owner): a story Short may run to just under YouTube's 3:00 (it was 45-75 s). Outside that it stops here,
+        # 2026-12-24 (owner): a Short is 45 seconds to 1:30 (it was 45-75 s). Outside that it stops here,
         # before the paid picture work, with the reason (the 2:55 Elon Short cost an hour of drawing and $1)
-        if str(spec.get("format")) == "short" and owner_voice_ref and not 44.5 <= narration_seconds <= 178.5:
-            raise RuntimeError(f"This Short's recording is {narration_seconds:.0f} s; a Short must be 45 seconds to 2:58. "
+        if str(spec.get("format")) == "short" and owner_voice_ref and not 44.5 <= narration_seconds <= 91.5:
+            raise RuntimeError(f"This Short's recording is {narration_seconds:.0f} s; a Short must be 45 seconds to 1:30. "
                                "Re-record it in that length and upload again.")
         # The owner recording is the master timeline: never retime the voice.
         check_recording_length(str(spec["format"]), narration_seconds)

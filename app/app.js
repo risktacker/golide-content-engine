@@ -600,7 +600,7 @@ function renderJobList() {
 }
 
 // Locked 2026-10-04: recordings outside these windows are refused before upload.
-const RECORDING_WINDOWS = { short: [45, 178], long: [150, 780] };   // 2026-12-24 (owner): story Shorts run up to 2:58
+const RECORDING_WINDOWS = { short: [45, 90], long: [150, 780] };   // 2026-12-24 (owner): Shorts run up to 1:30
 
 function clock(seconds) {
   const whole = Math.round(seconds);

@@ -18,7 +18,7 @@ class _Line:
 
 def _edit():
     sc = lambda t, s, d, **data: {"type": t, "start": s, "duration": d, "data": data}
-    return {"format": "long", "scenes": [
+    return {"format": "long", "story_ends": False, "scenes": [
         sc("host", 0, 3, place="studio"), sc("host", 3, 2, place="studio"), sc("quote_card", 5, 3, quote="Real words"),
         sc("host", 5, 3, place="side"), sc("browser_shot", 8, 3), sc("host", 8, 3, place="side"), sc("metaphor", 11, 5, kind="scales"),
         sc("host", 40, 4, place="studio")]}, \

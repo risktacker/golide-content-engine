@@ -39,7 +39,7 @@ def test_palette_keeps_dark_shots_dark():
 
 def _edit(fmt="long"):
     sc = lambda t, s, d, **data: {"type": t, "start": s, "duration": d, "data": data}
-    return {"format": fmt, "scenes": [
+    return {"format": fmt, "story_ends": False, "scenes": [
         sc("host", 0.0, 2.0, place="studio"), sc("host", 2.0, 3.0, place="studio"), sc("chapter_card", 5.0, 1.5),
         sc("host", 6.5, 3.0, place="studio"), sc("steps", 9.5, 3.0), sc("host", 12.5, 3.0, place="corner"),
         sc("host", 15.5, 3.0, place="studio"), sc("host", 30.0, 4.0, place="studio")]}
@@ -81,7 +81,7 @@ def test_only_real_commands_go_into_a_terminal():
 
 def test_long_goli_capped_between_opening_and_close():
     sc = lambda t, s, d, **data: {"type": t, "start": s, "duration": d, "data": data}
-    e = {"format": "long", "scenes": [sc("host", 0.0, 2.0, place="studio"), sc("chapter_card", 2.0, 1.5),
+    e = {"format": "long", "story_ends": False, "scenes": [sc("host", 0.0, 2.0, place="studio"), sc("chapter_card", 2.0, 1.5),
                                       sc("host", 3.5, 3.0, place="studio"), sc("chapter_card", 6.5, 1.5),
                                       sc("host", 8.0, 3.0, place="studio"), sc("host", 30.0, 4.0, place="studio")]}
     keep = shotkit.protected(e)
@@ -127,7 +127,7 @@ def _merge_case():
     lines = [_Line("The opening.", 0, 3), _Line("It is more like a phone call because", 3, 5),
              _Line("it can listen and talk.", 5, 7.5), _Line("It also sees.", 7.5, 9.5), _Line("Here is the page.", 9.5, 12.5),
              _Line("Now you try it.", 12.5, 14.5), _Line("The close.", 40, 44)]
-    e = {"format": "long", "scenes": [host(0, 3, 0), host(3, 2, .5), host(5, 2.5, .5), host(7.5, 2, .5),
+    e = {"format": "long", "story_ends": False, "scenes": [host(0, 3, 0), host(3, 2, .5), host(5, 2.5, .5), host(7.5, 2, .5),
                                       {"type": "browser_shot", "start": 9.5, "duration": 3, "data": {}}, host(12.5, 2, .5),
                                       host(40, 4, 0)]}
     return e, lines

@@ -85,10 +85,11 @@ def test_screen_talk_goes_back_and_condensing_wants_one_storyteller():
     assert "just saw" not in script_offer("long") and "golidee" in script_offer("long")
 
 
-def test_a_short_is_as_long_as_its_story():
-    assert length_target("short")["words_max"] == 380
+def test_a_short_never_runs_past_one_thirty():
     ricks, theory = length_target("short", 60), length_target("short", 171)
-    assert ricks["words_max"] < 170 and 360 <= theory["words_min"] and theory["words_max"] <= 410
+    assert ricks["words_max"] < 170
+    for t in (theory, length_target("short")):                            # with the closing lines, read at 148 words a minute
+        assert (t["words_max"] * 1.03 + 14) / 148 * 60 <= 92 and t["words_min"] >= 170
     assert length_target("short", 900) == length_target("short")          # a long video condensed to a Short
 
 
@@ -144,3 +145,39 @@ def test_story_ends_open_and_close_on_the_story_only_when_switched_on():
     assert shotkit.protected({**edit, "story_ends": False}) == {0, 2, 3}
     assert shotkit.protected({**edit, "story_ends": True}) == {3}
     assert shotkit.story_ends({"format": "short", "story_ends": True}) is False
+
+
+class L:
+    def __init__(self, text, start, end):
+        self.text, self.start, self.end = text, start, end
+
+
+def _long(n=40):
+    lines, at = [], 0.0
+    for k in range(n):
+        text, sec = ("But why now?", 2.4) if k % 5 == 2 else (f"In 20{k:02d} Nvidia sold more chips than anyone had planned.", 5.0)
+        lines.append(L(text, at, at + sec - 0.1))
+        at += sec
+    scenes = [{"type": "steps", "start": x.start, "duration": round(x.end + 0.1 - x.start, 3), "data": {}} for x in lines]
+    scenes[20] = {**scenes[20], "type": "browser_shot"}
+    return {"format": "long", "story_ends": True, "scenes": scenes}, lines, at
+
+
+def test_golis_studio_is_one_short_signature_placed_per_video():
+    from golide_engine.edit import scene_writer as sw, shotkit
+    places = set()
+    for title in ("Nvidia", "SpaceX", "How Meta Fell", "Claude", "The Heist", "Tesla"):
+        edit, lines, end = _long()
+        at = sw.signature(edit, lines, [], title)
+        studio = [s for s in edit["scenes"] if s["type"] == "host"]
+        assert len(studio) == 1 and 2.0 <= studio[0]["duration"] <= 3.3 and 0.12 * end <= at <= 0.85 * end
+        assert [w["text"] for w in studio[0]["data"]["words"]] == ["But", "why", "now?"]
+        assert sw.signature(edit, lines, [], title) is None                       # once
+        spans = sorted((s["start"], s["start"] + s["duration"]) for s in edit["scenes"])
+        assert all(abs(b[0] - a[1]) < 0.06 for a, b in zip(spans, spans[1:]))     # no hole, no overlap
+        made = sw.beats(edit, lines, [])
+        assert min(b["seconds"] for b in made) >= shotkit.MERGE_SHORTEST
+        assert made[0]["role"] == "opening" and made[-1]["role"] == "ending"
+        assert sum(s["type"] == "host" for s in edit["scenes"]) == 1
+        places.add(at)
+    assert len(places) >= 3

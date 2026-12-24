@@ -153,10 +153,10 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   `remotion/trials/full-duplex`). The repos are never edited and no demo is played with its words swapped.
 - It draws what is said: a horse is drawn when he says horse. Kept as they are: real pages, photos, typed commands,
   chapter cards, 2 premium 3D, the closing offer.
-- Goli: his studio at the opening and the close, else standing whole at the right of the scene (Short: under the captions).
+- Goli: his studio once a long video, 2-3 s, as the signature, on a line the engine picks per video (`scene_writer.signature`), else standing whole at the right of the scene (Short: under the captions).
   No fallback: a missing scene stops the video; the doctor never swaps a page for Goli.
 - Opening and ending (owner 2026-12-24, "opening the same every time... automated look"): `edit-engine.json` story_ends, a picture of the video's own
-  story in place of Goli's studio (scene roles opening / ending). OFF until he approves the stills (`written-trial.yml` seconds = ends).
+  story in place of Goli's studio (scene roles opening / ending). ON since 2026-12-24, approved from stills (`written-trial.yml` seconds = ends).
 - One light stage: scenes, real pages (framed card, address bar names the source) and chapter cards (`compose.LIGHT_BLOCKS`).
 - Every scene passes `tools/check_scenes.py`: there, whole, never empty or frozen, words inside the box, no figure nobody said.
 - Who pays: his Claude plan; the API only when the WEEKLY usage is finished; at the 5-hour limit the writer waits for the reset
@@ -361,9 +361,10 @@ best unmodelled video of the last 45 days, no numbers bar. The channel's style i
 ## Shorts are stories (owner 2026-12-24, "do that"): wins over older Short rules
 - About a famous person or company and what was at stake (money, a fight, a secret, a fall). No app reviews: those are long videos. Models:
   Afterhour Theory and PureBusiness, by views (`trend-sources.json` short_channels, `storyteller.choose_story`), never a story we told.
-- As long as its story: 60-155 s, following the model (`content_rules.SHORT_MODEL_SECONDS`); a recording up to 2:58. The same Musk story held
-  81% at 2:55 and 45% cut under 75 s.
-- A model Short already our length is RETOLD in new sentences (`storyteller.RETELL`; more than 10% copied goes back), never condensed.
+- Never past 1:30 (owner 2026-12-24: cost, "we condense scripts"): 60-76 s of story plus the closing lines (`content_rules.SHORT_MODEL_SECONDS`);
+  a recording 45 s to 1:30.
+- A longer model Short (about 2:10 and up) is CONDENSED like a long video; one already our length is RETOLD in new sentences
+  (`storyteller.RETELL`; more than 10% copied goes back).
 - Over 90 s Facebook takes it as a Page video, not through the Reels API (`reels_payload` seconds).
 - First 6 are the test: judge on views and % watched.
 

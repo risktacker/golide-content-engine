@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import os
 import subprocess
 import time
@@ -61,6 +62,68 @@ def rows(edit: dict[str, Any]) -> set[int]:
     keep |= {i for i, s in enumerate(edit["scenes"]) if s.get("_recap")}     # the offer line's own 3D blocks
     return {i for i, s in enumerate(edit["scenes"]) if i not in keep and s.get("type") not in REAL
             and not (s.get("type") == "host" and (s.get("data") or {}).get("place") in ("corner", "side"))}
+
+
+SIGNATURE = (2.0, 3.3)       # Goli's studio, once a long video (owner 2026-12-24: "his signature, just few seconds, 2-3")
+TURN = re.compile(r"^(but|so|now|and|wait|here's|that's|think|imagine|why|how|what|because|yet|still)\b", re.I)
+
+
+def signature(edit: dict[str, Any], lines: list[Any], cues: list[dict[str, Any]], title: str = "") -> float | None:
+    """Goli in his studio for one short line, at a place that differs per video: a line that turns or asks (the drawn
+    pictures keep the lines with names and numbers), near a point drawn from the title. Returns its second; None when it is
+    not wanted or already there."""
+    from . import shotkit
+    from .editor import _cues_between, _screen_words
+    if not shotkit.story_ends(edit) or any((s.get("data") or {}).get("signature") for s in edit["scenes"]):
+        return None
+    scenes = edit["scenes"]
+    todo = rows(edit)
+    end = max(float(s["start"]) + float(s["duration"]) for s in scenes)
+    runs: list[list[float]] = []                 # stretches the writer draws without a break
+    for x, y in sorted((float(scenes[i]["start"]), float(scenes[i]["start"]) + float(scenes[i]["duration"])) for i in todo):
+        if runs and x - runs[-1][1] <= 0.1:
+            runs[-1][1] = max(runs[-1][1], y)
+        else:
+            runs.append([x, y])
+    target = int(hashlib.sha256((title or str(end)).encode()).hexdigest()[:8], 16) / 0xFFFFFFFF * 0.6 + 0.2
+    whole = lambda k: k < 0 or str(lines[k].text).rstrip(" \"')").endswith((".", "!", "?"))
+    best = None
+    for i in range(len(lines)):
+        for j in range(i, min(i + 4, len(lines) - 1)):
+            a, b = float(lines[i].start), float(lines[j + 1].start)
+            if b - a > SIGNATURE[1]:
+                break
+            run = next((r for r in runs if r[0] - 0.05 <= a and b <= r[1] + 0.05), None)
+            if b - a < SIGNATURE[0] or run is None or not 0.12 * end <= a <= 0.85 * end:
+                continue
+            if any(0.05 < gap < shotkit.MERGE_SHORTEST for gap in (a - run[0], run[1] - b)):   # no sliver beside it
+                continue
+            said = " ".join(str(x.text) for x in lines[i:j + 1])
+            named = len(re.findall(r"\d|(?<=[a-z,;] )[A-Z][a-z]", said))
+            score = (3.0 * (whole(i - 1) and whole(j)) + 1.0 * bool(TURN.match(said)) + 1.0 * said.rstrip().endswith("?")
+                     - 0.7 * min(named, 3) - 4.0 * abs(a / end - target))
+            if best is None or score > best[0]:
+                best = (score, a, b, said)
+    if best is None:
+        print(json.dumps({"status": "signature_none"}))
+        return None
+    _, a, b, said = best
+    out = []
+    for i, s in enumerate(scenes):
+        x, y = float(s["start"]), float(s["start"]) + float(s["duration"])
+        if i not in todo or y <= a or x >= b:
+            out.append(s)
+            continue
+        for p, q in ((x, a), (b, y)):
+            if q - p > 0.05:
+                out.append({**s, "start": round(p, 3), "duration": round(q - p, 3), "data": dict(s.get("data") or {})})
+    out.append({"type": "host", "start": round(a, 3), "duration": round(b - a, 3), "in": "cut", "data": {
+        "place": "studio", "signature": True, "shot": "main", "poses": [{"pose": "talk", "at": 0}],
+        "cues": _cues_between(cues, a, b), "words": _screen_words(said, lines, a, b),
+        "punch": said.split()[-1].lower().strip(".,!?\"'")}})
+    edit["scenes"] = sorted(out, key=lambda s: (float(s["start"]), s["type"] == "host"))
+    print(json.dumps({"status": "signature", "at": round(a, 2), "seconds": round(b - a, 2), "said": said}))
+    return a
 
 
 def beats(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -266,6 +329,7 @@ def make(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]], vo
     from .shotcraft import pick_look
     fmt = edit["format"]
     look = edit.setdefault("look_scheme", pick_look(edit))
+    signature(edit, lines, cues, title)
     todo = beats(edit, lines, words)
     if until:
         todo, _ = cut_at(edit, todo, until)

@@ -28,8 +28,8 @@ SCRIPT_LENGTH_TARGETS = {
     # 2026-11-13 (owner: "we cut script length and everything broke... return the length"): back to 60 to 75 s
     # 2026-11-18 (owner): "Shorts are 45-75 seconds, no two ways about it"
     # 2026-12-24 (owner: story Shorts, "do that"): a story gets the time it needs. The same Musk story held 81% at 2:55
-    # and 45% cut under 75 s. A Short follows its model's length (SHORT_MODEL_SECONDS); under YouTube's 3:00 with room.
-    "short": {"words_min": 230, "words_max": 380, "seconds": "90 to 150"},
+    # and 45% cut under 75 s. Same evening (owner: "cap it to 1:30 due to cost, we condense scripts"): 1:30 with the closing lines.
+    "short": {"words_min": 175, "words_max": 205, "seconds": "70 to 82"},
     # 2026-10-22: the owner reads fast (about 170 words a minute: 885 words took 5:07),
     # so 700 to 800 words came out under 5 minutes. 1,300 to 1,450 words is about 8
     # minutes at his pace, past the 8-minute mark where YouTube allows mid-roll ads.
@@ -41,7 +41,7 @@ SCRIPT_LENGTH_TARGETS = {
 
 # 2026-11-01: a long video is as long as the video it models ("not all 7-8 minutes, some
 # 3, some 4, some 5... not 8-9"), between 3 and 8 minutes, at the owner's ~170 words a minute.
-SHORT_MODEL_SECONDS = (60, 155)       # 2026-12-24: as long as the Short it models, inside this
+SHORT_MODEL_SECONDS = (60, 76)        # 2026-12-24: as long as the Short it models, never past 1:30 once the closing lines are on
 LONG_MODEL_SECONDS = (310, 340)       # 2026-11-12 (owner): 5 to 6 minutes
 # 2026-11-10 (owner): long reads land at 8 to 9 minutes. Scripts are sized at the AI voice's pace
 # (152 words a minute: 1,656 words read in 10:53), so the owner's faster read stays above 7.

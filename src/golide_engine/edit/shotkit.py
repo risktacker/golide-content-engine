@@ -279,8 +279,10 @@ def protected(edit: dict[str, Any]) -> set[int]:
     if not own:
         keep |= {i for i in goli if float(scenes[i]["start"]) >= close_from}
     keep |= {i for i, s in enumerate(scenes) if s.get("type") == "follow_cta"}
+    if own:                  # his studio is one short signature, placed by the engine (scene_writer.signature)
+        return keep | {i for i in goli if (scenes[i].get("data") or {}).get("signature")}
     if edit.get("format") != "short":
-        keep |= set(goli[:1]) if goli and not own and float(scenes[goli[0]]["start"]) < 2.5 else set()   # the opening hook
+        keep |= set(goli[:1]) if goli and float(scenes[goli[0]]["start"]) < 2.5 else set()   # the opening hook
         # owner 2026-12-22 ("limit Goli clips"): between the opening and the close, at most middle_max studio beats:
         # the first beats after chapter cards, in order
         middle = int(_goli_long()["middle_max"])
