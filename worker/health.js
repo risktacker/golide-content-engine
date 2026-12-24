@@ -5,7 +5,7 @@
 // when GitHub Actions never started (a failed dispatch is itself reported).
 
 import { sizeLabel } from "./storage.js";
-import { brandShell, MAIL_FROM, INK, MUTED, GOLD_TEXT } from "./mail.js";
+import { brandShell, button, MAIL_FROM, INK, MUTED, GOLD_TEXT } from "./mail.js";
 import { refreshThreadsToken } from "./keyed.js";
 
 const LUSAKA_OFFSET_H = 2;
@@ -195,14 +195,14 @@ ${s.lines.map((l) => { const [sym, col] = MARKS[l.mark]; return `<p style="margi
   const inner = `<p style="color:${GOLD_TEXT};letter-spacing:2px;font-size:12px;margin:0 0 8px;font-weight:600">DAILY HEALTH &middot; ${esc(pretty.toUpperCase())}</p>
 <h2 style="margin:0 0 20px;font-weight:600;color:${INK};font-size:22px;line-height:1.3">${esc(headline)}</h2>
 ${issueHtml}${sectionHtml || `<p style="color:${MUTED};font-size:14px">Nothing was scheduled today.</p>`}
-<p style="margin:8px 0 8px"><a href="https://studio.golidee.com/" style="display:inline-block;background:#0b0c10;color:#ffffff;padding:13px 24px;border-radius:999px;font-weight:600;text-decoration:none;font-size:15px">Open Studio</a></p>`;
+${button("Open Studio", "https://studio.golidee.com/")}`;
 
   const text = [`${headline} (${pretty})`, ""]
     .concat(report.issues.map((i) => `- ${i}`), n ? [""] : [])
     .concat(report.sections.flatMap((s) => [`${s.title}: ${s.subtitle}`, ...s.lines.map((l) => `  ${({ ok: "OK", warn: "!!", bad: "XX", wait: "..", skip: "--" })[l.mark]} ${l.text}`), ""]))
     .concat(["https://studio.golidee.com/"]).join("\n");
 
-  return { subject, html: brandShell({ subject, preheader: n ? report.issues[0] : "Everything went out today.", inner }), text };
+  return { subject, html: brandShell({ subject, preheader: n ? report.issues[0] : "Everything went out today.", inner, name: "GOLIDE Studio", badges: false }), text };
 }
 
 // The loop writes loop/log-<day>.json to the media bucket (src/golide_engine/distribution/loop.py).

@@ -5,7 +5,7 @@
 // Store: conversations and text in D1; the message as it arrived, its html and its files in the private R2 bucket golide-mail.
 // Send: Resend, always from the address the conversation belongs to. Cold email never goes through here (Resend forbids it).
 import PostalMime from "./vendor/postal-mime/postal-mime.js";
-import { EMAIL, brandShell, deliver, esc, INK, MUTED } from "./mail.js";
+import { EMAIL, brandShell, deliver, esc, filmCard, letterShell, MUTED } from "./mail.js";
 import { labelThread, writeReply } from "./triage.js";
 
 export const DOMAIN = "golidee.com";
@@ -457,20 +457,22 @@ async function dropDraft(env, id) {
 }
 
 const line = (text) => esc(text).replace(/\n/g, "<br>");
-export function signatureHtml(box) {
-  if (clean(box.signature)) return `<p style="margin:0">${line(box.signature)}</p>`;
-  const person = !/^GOLIDE/.test(box.display);
-  return `<p style="margin:0">${person ? `${esc(box.display)}<br>Founder, GOLIDE` : esc(box.display)}<br><a href="https://golidee.com" style="color:#9a6f12;text-decoration:none">golidee.com</a></p>`;
-}
-/** The email as it leaves: his words, the address's own signature, then the message being answered. */
+const isPerson = (box) => !/^GOLIDE/.test(box.display);
+/** What stands under his words: his own lines when he wrote some for this address, else the name and the job. */
+const signer = (box) => {
+  const own = clean(box.signature).split("\n").map((l) => l.trim()).filter(Boolean);
+  return own.length ? { name: own[0], role: own.slice(1).join(", ") } : { name: box.display, role: isPerson(box) ? "Founder, GOLIDE" : box.name === "hello" ? "" : box.purpose };
+};
+export const signatureText = (box) => { const s = signer(box); return [s.name, s.role, "golidee.com"].filter(Boolean).join("\n"); };
+/** The email as it leaves: his words, the address's own signature, then the message being answered. A link to one of our films on a
+ * line of its own becomes the film itself. The sites that list us stand under a first email, not under every answer. */
 export function outgoing(box, { subject, html, quoted }) {
-  const words = tidyHtml(html).replace(/<p>/g, '<p style="margin:0 0 14px">').replace(/<blockquote>/g, '<blockquote style="margin:0 0 14px;padding-left:12px;border-left:3px solid #d9d8d2;color:#5f6470">').replace(/<a /g, '<a style="color:#1a5fb4" ');
-  const quote = quoted ? `<div class="gmail_quote" style="margin-top:22px;color:${MUTED};font-size:14px"><div>On ${esc(quoted.when)}, ${esc(quoted.who)} wrote:</div><blockquote type="cite" style="margin:8px 0 0;padding-left:12px;border-left:2px solid #d9d8d2">${line(quoted.body)}</blockquote></div>` : "";
-  const text = `${htmlText(html)}\n\n${htmlText(signatureHtml(box))}` + (quoted ? `\n\nOn ${quoted.when}, ${quoted.who} wrote:\n${quoted.body.split("\n").map((l) => "> " + l).join("\n")}` : "");
-  const page = box.look === "brand"
-    ? brandShell({ subject, preheader: htmlText(html).slice(0, 120), address: boxAddress(box.name), inner: `<div style="font-size:16px;line-height:1.65;color:${INK}">${words}</div>${quote}` })
-    : `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:${INK}">${words}<div style="margin-top:18px;color:${MUTED};font-size:14px">${signatureHtml(box)}</div>${quote}</body></html>`;
-  return { html: page, text };
+  const words = tidyHtml(html).replace(/<blockquote>/g, '<blockquote style="margin:0 0 16px;padding-left:14px;border-left:3px solid #d9d8d2;color:#5f6470">').replace(/<a href=/g, '<a style="color:#8a6410" href=')
+    .replace(/<p>\s*(?:<a [^>]*>)?\s*https:\/\/golidee\.com\/films\/([a-z0-9-]{1,60})\/?\s*(?:<\/a>)?\s*<\/p>/g, (_, name) => filmCard(name)).replace(/<p>/g, '<p style="margin:0 0 16px">');
+  const quote = quoted ? `<div class="gmail_quote" style="margin-top:26px;color:${MUTED};font-size:14px"><div>On ${esc(quoted.when)}, ${esc(quoted.who)} wrote:</div><blockquote type="cite" style="margin:8px 0 0;padding-left:12px;border-left:2px solid #d9d8d2">${line(quoted.body)}</blockquote></div>` : "";
+  const text = `${htmlText(html)}\n\n${signatureText(box)}` + (quoted ? `\n\nOn ${quoted.when}, ${quoted.who} wrote:\n${quoted.body.split("\n").map((l) => "> " + l).join("\n")}` : "");
+  const mail = { subject, preheader: htmlText(html).slice(0, 120), address: boxAddress(box.name), ...signer(box), badges: !quoted };
+  return { html: box.look === "brand" && !quoted ? brandShell({ ...mail, inner: words }) : letterShell({ ...mail, inner: words, quote }), text };
 }
 
 const base64 = (bytes) => { let s = ""; const b = new Uint8Array(bytes); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };

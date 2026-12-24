@@ -146,7 +146,8 @@ async function tellReady(env, job) {
   if ((await readSwitches(env)).mail !== "on" || !env.RESEND_API_KEY) return;
   const user = await env.DB.prepare("SELECT email,name FROM goclip_users WHERE id=?").bind(job.owner_id).first();
   if (!user?.email) return;
-  await sendMail(env, {to:user.email, subject:"Your clips are ready", body:`Hi ${text(user.name).split(" ")[0] || "there"},\n\nThe clips from "${text(job.title)}" are ready. They are kept for 3 days, so download the ones you want.\n\nhttps://golidee.com/goclip/app\n\nGoClip by GOLIDE`});
+  await sendMail(env, {to:user.email, subject:"Your clips are ready", body:`Hi ${text(user.name).split(" ")[0] || "there"},\n\nThe clips from "${text(job.title)}" are ready. They are kept for 3 days, so download the ones you want.`,
+    action:{label:"Open your clips", url:"https://golidee.com/goclip/app"}, box:"support", name:"GoClip by GOLIDE", role:"Help with accounts and downloads"});
 }
 // a customer hears that the clips are ready once the last edit of the video is in
 async function lastEdit(env, jobId) {
