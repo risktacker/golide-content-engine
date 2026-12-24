@@ -1,0 +1,14 @@
+{
+ "flagship": "Pick a photo, say who it is for and what to say, add your voice, and LittlePost prints a real 4×6 postcard and mails it; the person scans it and hears you, with no app.",
+ "story": [
+  "0.0-4.2 s: Mia's crab photo is buried in the family chat; Grandma Jo: 'I missed the picture! Where did it go?'",
+  "4.2-6.4 s: the chat folds into LittlePost; Start with a photo, pick it, it lands on the card",
+  "6.4-9.1 s: type who it is for and what to say; the back of the card writes itself and is addressed",
+  "9.1-12.0 s: record a voice memo; the QR code lands on the card",
+  "12.0-13.9 s: Ready to mail, Mail it, Mailed. On its way to Grandma Jo.",
+  "13.9-17.7 s: the card arrives on Grandma's fridge; she scans it and Mia's voice plays",
+  "17.7-20.0 s: logo, 'Make their day with a real postcard.', $3 a card, No subscription, littlepost.app"
+ ],
+ "cards": ["list-stack-press", "cursor-flyover", "voice-waveform-live", "card-flip-reveal", "logo-shrink-wordmark-lockup"],
+ "problems": []
+}
