@@ -1,0 +1,21 @@
+{
+ "flagship": "Press ⌃⇧H, drag a box over the part of any app that keeps pulling you in, press Return: it is blacked out while the app and your work carry on.",
+ "story": [
+  "0.0-4.3 s: a developer is typing TaskList.tsx with a video feed right beside it; a new video, a click, chat messages and a notification pull the camera away mid-line",
+  "4.3 s (drums): ⌃⇧H opens the HideTheRest toolbar",
+  "5.4-8.0 s: a box is dragged over Up next, a second over the chat",
+  "8.6-9.1 s: Return, and both go black on the beat",
+  "9.6-11.3 s: the code gets written while the video keeps playing",
+  "11.8-12.9 s: the window is dragged and the black box moves with it",
+  "13.9-16.1 s: the menu bar, Saved Layouts, Deep work: Focus mode leaves only the code and the sprint note",
+  "16.1-20.0 s: the clear window becomes the lime bar of the H mark; logo, tagline, hidetherest.com"
+ ],
+ "cards": ["cursor-flyover (cursor leads, camera follows)", "crash-zoom-punch (rebound on the pull into the feed and on the blackout)", "ui-to-brand-morph, input-morph-assemble (the screen collapses into the mark)"],
+ "problems": [
+  "The layout list opened from the menu bar icon is rebuilt from the editor's Saved Layouts panel; the site shows no picture of the menu-bar menu itself, so compare it with the real app.",
+  "The toolbar's 100% strength readout, the clock, view counts, durations, badges and line numbers are left out, so that no unsourced figure is on screen.",
+  "Blocked clicks and scrolling are not demonstrated; only the Block Clicks checkbox is visible in the toolbar.",
+  "The desktop is rebuilt from the site's screenshots with video titles slightly reworded and small toolbar icons simplified; thumbnails, video frames and app icons are the site's own.",
+  "Sound cues are listed in out/cues.json; the video is muted as requested and no audio mix was made or heard."
+ ]
+}
