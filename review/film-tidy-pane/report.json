@@ -1,0 +1,21 @@
+{
+ "flagship": "Tidy Pane gives every Mac window its own spot by itself: open, close, drag to swap or plug in a screen and it stays tidy.",
+ "story": [
+  "0-4.2 s: Mei asks for the checkout screen; new windows bury the message",
+  "4.3 s: one click on the Tidy Pane menu-bar icon and four windows tile into a Grid",
+  "6.4 s: close Calendar, the rest slide over",
+  "8.5 s: open VS Code, it takes the free spot",
+  "9.7-10.7 s: drag Slack onto Figma, they swap",
+  "11.8-13.5 s: a second screen is plugged in and tiles itself",
+  "13.9-17 s: reply to Mei with the message in full view",
+  "17-20 s: icon, wordmark, headline, tidypane.com"
+ ],
+ "cards": [
+  "cursor-flyover",
+  "logo-shrink-wordmark-lockup"
+ ],
+ "problems": [
+  "The site does not show how the app is switched on: the click on a menu-bar icon at 4.3 s is an assumed step; the founder should confirm it.",
+  "App windows are redrawn (same apps and demo world as the site); the Calendar title and Dock drop Google Calendar's icon because its figure is not in facts."
+ ]
+}
