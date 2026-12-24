@@ -209,6 +209,7 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).
   His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
 - Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).
+- Paid minutes are paid before they are used and always go first; free users share one small daily budget (`freeMayStart`). A new look takes 1 minute.
 - Only he turns on: mode open, Workers Paid, link downloads. Design and go-live: project doc claude/goclip-saas-2026-12-23.md.
 
 ## Explainer videos with the repos (owner 2026-12-15)

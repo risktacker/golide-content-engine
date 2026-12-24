@@ -430,7 +430,9 @@ export async function handleGoclipApi(request, env, url, who = "") {
       if (!look[pick]) return fail("Pick a look");
       if (["queued", "editing"].includes(clip.fix)) return fail("This edit is already being changed");
       if (Number(clip.changes) >= NEW_LOOKS) return fail(`A clip's look can be changed ${NEW_LOOKS} times.`);
-      await env.DB.prepare("UPDATE goclip_clips SET fix='queued', fix_note=? WHERE id=?").bind(look[pick], clip.id).run();
+      const paid = await spend(env, who, "minutes", 1, `New look: ${text(clipMeta(clip).title || clip.title)}`);
+      if (!paid) return fail("A new look takes 1 minute and you have none left. Get more on golidee.com/goclip.", 402);
+      await env.DB.prepare("UPDATE goclip_clips SET fix='queued', fix_note=?, spend=? WHERE id=?").bind(look[pick], paid, clip.id).run();
       await begin(env, who, "auto", clip.job_id, clip.n, pick);
       return json({fix:"queued"});
     }

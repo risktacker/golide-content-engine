@@ -383,7 +383,7 @@ function fixBox(c){
   if(c.pro!=="done"||c.video_key===c.cut_key)return "";
   if(SAAS){const id=esc(c.id);
     if(c.fix==="queued"||c.fix==="editing")return `<div class="why">${LOADER}Changing the look: ${esc(c.fix_note)}</div>`;
-    return `${c.fix==="failed"?`<div class="warn">The new look failed, your edit is untouched.</div>`:""}<div class="rowx"><select data-look="${id}"><option value="">Change the look</option><option value="sky">Blue</option><option value="paper">Paper</option><option value="night">Dark</option></select>${c.undo?`<button class="ghost" data-undo="${id}">Undo</button>`:""}</div>`;}
+    return `${c.fix==="failed"?`<div class="warn">The new look failed, your edit is untouched.</div>`:""}<div class="rowx"><select data-look="${id}"><option value="">Change the look (1 minute)</option><option value="sky">Blue</option><option value="paper">Paper</option><option value="night">Dark</option></select>${c.undo?`<button class="ghost" data-undo="${id}">Undo</button>`:""}</div>`;}
   if(!c.project)return `<div class="why">Made before fixes existed. <button class="ghost" data-pro="${esc(c.id)}">Edit again</button></div>`;
   if(c.fix==="queued"||c.fix==="editing")return `<div class="why">${LOADER}Changing the edit: ${esc(c.fix_note)}</div>`;
   const id=esc(c.id);
@@ -473,6 +473,7 @@ let acct=null;
 function renderAccount(){if(!acct)return;const l=acct.left;
   $("#acct").innerHTML=`<div><b>${esc(acct.plan_name)}</b><span>plan</span></div><div class="${l.minutes<10?"low":""}"><b>${num(l.minutes)}</b><span>minutes of video left</span></div><div class="grow"></div><a class="ghost" href="/goclip#plans">Get more</a>`;
   $("#spends").innerHTML=acct.spends.length?`<table class="res">${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount} min</td><td class="num">${x.refunded?"given back":esc(x.created_at.slice(0,10))}</td></tr>`).join("")}</table>`:'<div class="note">Nothing yet. A video that fails gives its minutes back by itself.</div>';
+  if(acct.waits)$("#acct").insertAdjacentHTML("beforeend",'<div class="note" style="flex-basis:100%">The free videos of today are used up. A new free video starts tomorrow; on a paid plan it starts now.</div>');
   $("#termsrow").style.display=acct.terms?"none":"flex";
   const tab=document.querySelector('[data-tab="link"]');if(!acct.links_on&&!tab.hidden){tab.hidden=true;document.querySelector('[data-tab="file"]').click();}
 }

@@ -142,9 +142,17 @@ test("A payment gives its minutes once, every clip is edited, a look can be chan
   assert.equal((await as("bob", "GET", "/api/goclip/account")).body.left.minutes, 300);
   const made = await newJob("bob");
   const cut = (await runner("POST", CLAIM, {})).body.task; await cutDone(made.body.id, cut.token);
+  // the free users' budget is used up: Ann (free) waits and is told so, Bob (paid) goes on, though Ann asked first
   await saas.saveSwitches(env, { day_usd: "0" });
-  assert.equal((await runner("POST", CLAIM, {})).body.task, null, "over the day's limit nothing new starts");
-  await saas.saveSwitches(env, { day_usd: "20", edits: "off" });
+  await as("ann", "GET", "/api/goclip/account");
+  raw.prepare("INSERT INTO goclip_tasks (id,owner_id,kind,job_id,n,change_text,created_at,updated_at) VALUES ('annwaits','ann-1','brand','x',1,'','2020','2020')").run();
+  assert.equal((await as("ann", "GET", "/api/goclip/account")).body.waits, true); assert.equal((await as("bob", "GET", "/api/goclip/account")).body.waits, false);
+  await saas.grant(env, "ann-1", "pay:pack", { minutes: 1, source: "100 more minutes" });
+  assert.equal((await as("ann", "GET", "/api/goclip/account")).body.waits, false, "bought minutes never wait");
+  raw.exec("DELETE FROM goclip_grants WHERE id='pay:pack'");
+  await saas.saveSwitches(env, { edits: "off" });
+  assert.equal((await runner("POST", CLAIM, {})).body.task, null, "Ann's waits, Bob's edits are paused");
+  raw.exec("DELETE FROM goclip_tasks WHERE id='annwaits'");
   assert.equal((await runner("POST", CLAIM, {})).body.task, null, "edits paused");
   await saas.saveSwitches(env, { edits: "on" });
   // the first one fails: its clip can be tried again and costs nothing; the other is done
@@ -170,6 +178,7 @@ test("A payment gives its minutes once, every clip is edited, a look can be chan
   assert.match((await as("bob", "POST", `/api/goclip/clips/${good.id}/fix`, { look: "sky" })).body.error, /5 times/);
   await as("bob", "POST", `/api/goclip/clips/${broken.id}/fix`, { look: "sky" });
   const t = (await runner("POST", CLAIM, {})).body.task; await runner("POST", "/api/runner/done", { ok: false, note: "x" }, t.token);
+  assert.equal((await saas.balance(env, "bob-1")).minutes, 285, "5 looks took 5 minutes, the failed one came back");
   const kept = (await cards()).find((c) => c.id === broken.id); assert.deepEqual([kept.pro, kept.fix], ["done", "failed"]);
 });
 

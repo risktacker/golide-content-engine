@@ -23,7 +23,7 @@ export const PLANS = {
   studio:  {name:"Studio", price:79, minutes:900, active:5},
 };
 export const PACKS = {"goclip-minutes-100":{name:"100 more minutes", price:10, minutes:100}};
-export const NEW_LOOKS = 5;  // how often the look of one clip can be changed
+export const NEW_LOOKS = 5;  // how often the look of one clip can be changed; each takes 1 minute, about what it costs us
 // Our machine on Cloudflare: 4 CPUs, 12 GB and 20 GB of disk, per second (their price list, 2026-12-23)
 const MACHINE_USD = 4 * 0.000020 + 12 * 0.0000025 + 20 * 0.00000007;
 const ROLL_DAYS = 62;        // unused credits of a paid month stay one more month
@@ -59,7 +59,7 @@ export const SWITCHES = {
   edits:"on",             // customers' pro edits (each one costs API money)
   links:"off",            // customers may paste YouTube links (uploads always work)
   mail:"off",             // "your clips are ready" emails
-  day_usd:"20",           // customers' edits stop starting for the day once they cost this much on the API
+  day_usd:"3",            // what FREE users together may cost in a day; paid minutes are paid before they are used, so they never wait for this
 };
 export async function readSwitches(env) {
   const rows = (await env.DB.prepare("SELECT k,v FROM goclip_settings WHERE k LIKE 'saas:%'").all()).results || [];
@@ -196,6 +196,7 @@ async function taskFailed(env, task, note) {
   const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").bind(task.job_id, task.n).first();
   if (!clip) return;
   if (["edit", "auto"].includes(task.kind) && ["queued", "editing"].includes(clip.pro)) await env.DB.prepare("UPDATE goclip_clips SET pro='failed', pro_note=? WHERE id=?").bind(why, clip.id).run();
+  if (task.kind === "auto" && ["queued", "editing"].includes(clip.fix)) await refund(env, clip.spend);
   if (["fix", "auto"].includes(task.kind) && ["queued", "editing"].includes(clip.fix)) await env.DB.prepare("UPDATE goclip_clips SET fix='failed', fix_note=? WHERE id=?").bind(why, clip.id).run();
   if (task.kind === "brand" && clip.branded === "making") await env.DB.prepare("UPDATE goclip_clips SET branded='' WHERE id=?").bind(clip.id).run();
 }
@@ -215,15 +216,22 @@ export async function customerUsdToday(env) {
   const r = await env.DB.prepare("SELECT (SELECT COALESCE(SUM(usd),0) FROM goclip_ledger WHERE owner_id<>'' AND at>=?1) + (SELECT COALESCE(SUM(usd),0) FROM goclip_tasks WHERE updated_at>=?1) usd").bind(day).first();
   return Number(r?.usd || 0);
 }
+// a customer who pays: a plan, or bought minutes that are still valid
+const PAYS = (id) => `(EXISTS (SELECT 1 FROM goclip_users u WHERE u.id=${id} AND u.plan<>'free') OR EXISTS (SELECT 1 FROM goclip_grants g WHERE g.owner_id=${id} AND g.id LIKE 'pay:%' AND g.expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')))`;
+// Free users have a budget of their own: when it is used up their videos start tomorrow, paying customers never notice
+export async function freeMayStart(env) {
+  const r = await env.DB.prepare(`SELECT COALESCE(SUM(t.usd),0) usd FROM goclip_tasks t WHERE t.updated_at>=? AND NOT ${PAYS("t.owner_id")}`).bind(now().slice(0, 10)).first();
+  return Number(r?.usd || 0) < Number((await readSwitches(env)).day_usd);
+}
 async function mayStart(env, can) {
   const s = await readSwitches(env);
-  if (await customerUsdToday(env) >= Number(s.day_usd)) return ["brand"];          // the day's money is used: the rest waits for tomorrow
   return ["cut", "brand", ...(s.edits === "on" ? ["auto", ...(can.edit ? ["edit", "fix"] : [])] : [])];
 }
-async function nextTask(env, kinds) {
-  // one customer never fills the line: the ones with the fewest jobs running go first, then the oldest
+async function nextTask(env, kinds, free) {
+  // paying customers first; then one customer never fills the line: the ones with the fewest jobs running go first, then the oldest
   return env.DB.prepare(`SELECT t.* FROM goclip_tasks t WHERE t.status='queued' AND t.kind IN (${kinds.map(() => "?").join(",")})
-    ORDER BY (SELECT COUNT(*) FROM goclip_tasks r WHERE r.owner_id=t.owner_id AND r.status='running'), t.created_at LIMIT 1`).bind(...kinds).first();
+    ${free ? "" : "AND ${PAYS("t.owner_id")}"}
+    ORDER BY CASE WHEN ${PAYS("t.owner_id")} THEN 0 ELSE 1 END, (SELECT COUNT(*) FROM goclip_tasks r WHERE r.owner_id=t.owner_id AND r.status='running'), t.created_at LIMIT 1`).bind(...kinds).first();
 }
 
 // ------------------------------------------------------------------------------------------------ the runner's door
@@ -284,15 +292,15 @@ export async function handleRunner(request, env, url) {
   const can = {edit:url.searchParams.get("edit") === "1", links:url.searchParams.get("links") === "1"};
   await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES ('runner:seen',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify({at:now(), ...can})).run();
   await sweepTasks(env);
-  const kinds = await mayStart(env, can);
+  const kinds = await mayStart(env, can), free = await freeMayStart(env);
   if (path === "/api/runner/queue" && method === "GET") {
-    const r = await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_tasks WHERE status='queued' AND kind IN (${kinds.map(() => "?").join(",")})`).bind(...kinds).first();
+    const r = await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_tasks WHERE status='queued' AND kind IN (${kinds.map(() => "?").join(",")}) ${free ? "" : "AND ${PAYS("goclip_tasks.owner_id")}"}`).bind(...kinds).first();
     const running = await env.DB.prepare("SELECT COUNT(*) n FROM goclip_tasks WHERE status='running'").first();
     return json({waiting:Number(r?.n || 0), running:Number(running?.n || 0)});
   }
   if (path === "/api/runner/claim" && method === "POST") {
     for (let i = 0; i < 5; i++) {
-      const task = await nextTask(env, kinds);
+      const task = await nextTask(env, kinds, free);
       if (!task) return json({task:null});
       const token = "gct_" + [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
       const got = await env.DB.prepare("UPDATE goclip_tasks SET status='running', attempts=attempts+1, token_hash=?, lease_until=?, updated_at=? WHERE id=? AND status='queued'")
@@ -326,7 +334,7 @@ export async function accountView(env, user, switches) {
   const spends = (await env.DB.prepare("SELECT kind,amount,what,refunded,created_at FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all()).results || [];
   const grants = (await env.DB.prepare("SELECT source,minutes_left,edits_left,expires_at FROM goclip_grants WHERE owner_id=? AND expires_at>? AND (minutes_left>0 OR edits_left>0) ORDER BY expires_at").bind(user.id, now()).all()).results || [];
   return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", terms:Boolean(user.terms_at),
-    left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS};
+    left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, waits:!await freeMayStart(env) && !(await env.DB.prepare(`SELECT ${PAYS("?1")} yes`).bind(user.id).first())?.yes};
 }
 // handlers = {api: handleGoclipApi, remove: removes one job and its files}; passed in so the two modules stay apart
 export async function handleSaas(request, env, url, handlers) {
