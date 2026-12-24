@@ -6,6 +6,7 @@ on:
       films: { description: "finished films as r2 media with a crop: <r2://...>|w:h:x:y, comma separated", required: false, default: "" }
 permissions:
   contents: write
+  actions: write
 env:
   R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
   R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -14,15 +15,16 @@ env:
 jobs:
   fetch:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: |
+      - env: { GITHUB_TOKEN: "${{ github.token }}" }
+        run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null; pip install -q -e "$GITHUB_WORKSPACE"
           mkdir -p out; JOBS="${{ inputs.jobs }}" FILMS="${{ inputs.films }}" python3 - <<'PY'
-          import io, os, pathlib, shutil, subprocess, tarfile
+          import io, json, os, pathlib, shutil, subprocess, tarfile
           from golide_engine.edit import remote
           for job in filter(None, os.environ["JOBS"].split(",")):
               w = pathlib.Path("w") / job; o = pathlib.Path("out") / job; o.mkdir(parents=True)
@@ -32,6 +34,14 @@ jobs:
                   if not p.is_file(): continue
                   if p.suffix in (".html", ".json") and p.stat().st_size < 9e6: shutil.copy(p, o / p.name)
                   if p.suffix in (".wav", ".mp3", ".m4a"): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(p), "-ac", "1", "-b:a", "96k", str(o / (p.stem + ".mp3"))])
+          job = "golide-long-2026-12-22-278d5b3145d5"; w = pathlib.Path("rf")
+          with tarfile.open(fileobj=io.BytesIO(remote.get(job, "bundle.tgz")), mode="r:gz") as t: t.extractall(w, filter="data")
+          c = w / "composition"; shutil.copy("refilm/index.html", c / "index.html")
+          (c / "three/g3d").mkdir(parents=True, exist_ok=True); shutil.copy("assets/edit/g3d/goli_live.js", c / "three/g3d/goli_live.js")
+          shutil.copytree("assets/goli3d/live", c / "goli3d", dirs_exist_ok=True)
+          remote.render(c, json.loads(remote.get(job, "meta.json"))["duration"], pathlib.Path("p.mp4"), "goli-refilm")
+          subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "p.mp4", "-c:v", "libx264", "-crf", "27", "-preset", "veryfast", "-vf", "scale=1280:-2", "out/refilm.mp4"], check=True)
+          subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "p.mp4", "-c:v", "libx264", "-crf", "23", "-preset", "veryfast", "-vf", "crop=620:640:1300:440", "out/refilm-goli.mp4"], check=True)
           import urllib.request
           from golide_engine.storage.r2 import r2_store_from_environment
           for k, film in enumerate(filter(None, os.environ["FILMS"].split(","))):

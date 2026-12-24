@@ -108,6 +108,52 @@ export const MOVES = {
     { t: 2.1, aim: arm('R', [0.12, -0.72, -0.68], [-0.38, -0.3, 0.87]), rot: { head: [6, 3, -6], spine: [4, 0, 0] } }] },
   swivel: { dur: 2.2, keys: [{ t: 0.6, rot: { spine: [0, 9, 0], chest: [0, 4, 0], head: [0, -8, 0] } },
     { t: 1.4, rot: { spine: [0, -5, 0], chest: [0, -2, 0], head: [0, 5, 0] } }, { t: 2.0, rot: { spine: [0, 0, 0] } }] },
+  // the presenter on his feet (owner 2026-12-24: "gestures like a normal person presenting... something not uplifting and
+  // something uplifting"): each one says one thing with the whole upper body
+  chop: { dur: 1.5, keys: [{ t: 0.3, aim: arm('R', [0.3, -0.75, -0.3], [0.05, -0.9, 0.5]) }, { t: 0.52, aim: arm('R', [0.3, -0.72, -0.6], [0.05, -1, 0.02]), rot: { head: [7, 0, 0], spine: [3, 0, 0] } },
+    { t: 0.85, aim: arm('R', [0.3, -0.75, -0.3], [0.1, -0.9, 0.5]) }, { t: 1.07, aim: arm('R', [0.3, -0.72, -0.6], [0.1, -1, 0.02]), rot: { head: [7, 0, 0], spine: [3, 0, 0] } }] },
+  weigh: { dur: 2.4, keys: [                       // this ... or that: one paw up, then the other
+    { t: 0.4, aim: { ...arm('R', [0.6, -0.6, -0.3], [0.45, -0.8, 0.55]), ...arm('L', [-0.4, -0.45, -0.8], [-0.35, -0.95, 0.0]) }, rot: { head: [0, -10, 6], spine: [0, 0, 3] } },
+    { t: 0.95, aim: { ...arm('R', [0.6, -0.6, -0.3], [0.45, -0.8, 0.55]), ...arm('L', [-0.4, -0.45, -0.8], [-0.35, -0.95, 0.0]) }, rot: { head: [0, -10, 6], spine: [0, 0, 3] } },
+    { t: 1.35, aim: { ...arm('L', [-0.6, -0.6, -0.3], [-0.45, -0.8, 0.55]), ...arm('R', [0.4, -0.45, -0.8], [0.35, -0.95, 0.0]) }, rot: { head: [0, 10, -6], spine: [0, 0, -3] } },
+    { t: 1.95, aim: { ...arm('L', [-0.6, -0.6, -0.3], [-0.45, -0.8, 0.55]), ...arm('R', [0.4, -0.45, -0.8], [0.35, -0.95, 0.0]) }, rot: { head: [0, 10, -6], spine: [0, 0, -3] } }] },
+  big: { dur: 1.7, look: 'camera', keys: [         // how much: both arms open wide
+    { t: 0.25, aim: both([0.25, -0.75, -0.5], [-0.35, -0.9, 0.2]) },
+    { t: 0.6, aim: both([0.85, -0.35, 0.05], [0.8, -0.35, 0.5]), rot: { head: [-6, 0, 0], chest: [-4, 0, 0] } },
+    { t: 1.25, aim: both([0.88, -0.32, 0.08], [0.85, -0.3, 0.5]), rot: { head: [-6, 0, 3], chest: [-4, 0, 0] } }] },
+  small: { dur: 1.6, look: 'camera', keys: [       // how little: the paws nearly meet in front of him
+    { t: 0.4, aim: both([0.25, -0.85, -0.35], [-0.28, -0.85, 0.45]), rot: { head: [6, 0, 5], spine: [4, 0, 0] } },
+    { t: 1.15, aim: both([0.25, -0.85, -0.35], [-0.36, -0.82, 0.45]), rot: { head: [7, 0, 5], spine: [4, 0, 0] } }] },
+  stop: { dur: 1.6, look: 'camera', keys: [        // no / stop: palm to the viewer, the head says no
+    { t: 0.35, aim: arm('R', [0.35, -0.85, 0.05], [0.12, -0.55, 0.85]), rot: { head: [2, -9, 0] } },
+    { t: 0.65, aim: arm('R', [0.35, -0.85, 0.05], [0.12, -0.55, 0.85]), rot: { head: [2, 9, 0] } },
+    { t: 0.95, aim: arm('R', [0.35, -0.85, 0.05], [0.12, -0.55, 0.85]), rot: { head: [2, -8, 0] } },
+    { t: 1.2, aim: arm('R', [0.35, -0.85, 0.05], [0.12, -0.55, 0.85]), rot: { head: [2, 0, 0] } }] },
+  shake_no: { dur: 1.5, look: 'camera', keys: [{ t: 0.3, rot: { head: [5, -12, 0] }, aim: both([0.5, -0.35, -0.8], [0.6, -0.75, -0.1]) },
+    { t: 0.6, rot: { head: [5, 12, 0] } }, { t: 0.9, rot: { head: [5, -9, 0] }, aim: both([0.5, -0.35, -0.8], [0.6, -0.75, -0.1]) }, { t: 1.15, rot: { head: [4, 0, 0] } }] },
+  let_down: { dur: 2.4, look: 'down', keys: [      // bad news: the shoulders drop, the head sinks, the arms hang open
+    { t: 0.55, rot: { spine: [7, 0, 0], chest: [5, 0, 0], neck: [5, 0, 0], head: [9, 0, 7] }, aim: both([0.3, -0.1, -0.98], [0.4, -0.45, -0.8]) },
+    { t: 1.8, rot: { spine: [7, 0, 0], chest: [5, 0, 0], neck: [5, 0, 0], head: [10, 6, 7] }, aim: both([0.3, -0.1, -0.98], [0.45, -0.5, -0.75]) }] },
+  head_hold: { dur: 2.0, keys: [                   // oh no: both paws to the sides of the head
+    { t: 0.45, aim: both([0.75, -0.45, 0.35], [-0.35, -0.25, 0.9]), rot: { head: [6, 0, 0], spine: [3, 0, 0] } },
+    { t: 1.45, aim: both([0.75, -0.45, 0.35], [-0.35, -0.25, 0.9]), rot: { head: [7, 5, 0], spine: [3, 0, 0] } }] },
+  cheer: { dur: 1.7, look: 'camera', hop: true, paws: { L: 'fist', R: 'fist' }, keys: [   // good news: both fists up, a small hop
+    { t: 0.3, aim: both([0.4, -0.7, -0.55], [0.1, -0.8, 0.6]), rot: { spine: [4, 0, 0] } },
+    { t: 0.6, aim: both([0.6, -0.25, 0.75], [0.12, -0.2, 1]), rot: { head: [-8, 0, 0], chest: [-5, 0, 0] } },
+    { t: 1.2, aim: both([0.6, -0.25, 0.7], [0.15, -0.2, 1]), rot: { head: [-7, 0, 4], chest: [-5, 0, 0] } }] },
+  fist_pump: { dur: 1.3, look: 'camera', paws: { R: 'fist' }, keys: [
+    { t: 0.3, aim: arm('R', [0.45, -0.5, 0.2], [0.05, -0.4, 1]), rot: { head: [-4, 0, 0] } },
+    { t: 0.55, aim: arm('R', [0.5, -0.35, -0.65], [0.05, -0.75, 0.75]), rot: { head: [6, 0, 0], spine: [4, 0, 0] } },
+    { t: 0.95, aim: arm('R', [0.5, -0.35, -0.65], [0.05, -0.75, 0.75]), rot: { head: [2, 0, 3] } }] },
+  // an open paw offered to what is on screen beside him or above him, and his eyes go with it
+  show: { dur: 2.0, look: 'content', keys: [{ t: 0.45, aim: arm('R', [0.75, -0.55, -0.1], [0.8, -0.45, 0.4]), rot: { head: [0, 14, 0], chest: [0, 6, 0] } },
+    { t: 1.5, aim: arm('R', [0.78, -0.52, -0.05], [0.85, -0.4, 0.42]), rot: { head: [0, 10, 0], chest: [0, 5, 0] } }] },
+  roll: { dur: 1.9, keys: [                         // and so on, step by step: the paws roll over each other
+    { t: 0.3, aim: both([0.3, -0.75, -0.5], [-0.3, -0.95, 0.25]) },
+    { t: 0.6, aim: { ...arm('R', [0.3, -0.8, -0.35], [-0.3, -0.9, 0.5]), ...arm('L', [-0.3, -0.7, -0.6], [0.3, -1, 0.05]) } },
+    { t: 0.9, aim: { ...arm('R', [0.3, -0.7, -0.6], [-0.3, -1, 0.05]), ...arm('L', [-0.3, -0.8, -0.35], [0.3, -0.9, 0.5]) } },
+    { t: 1.2, aim: { ...arm('R', [0.3, -0.8, -0.35], [-0.3, -0.9, 0.5]), ...arm('L', [-0.3, -0.7, -0.6], [0.3, -1, 0.05]) } },
+    { t: 1.5, aim: both([0.4, -0.65, -0.6], [0.3, -0.95, 0.2]) }] },
 };
 const SEATED_ONLY = new Set(['chin_rest', 'lean_back', 'swivel', 'type']);
 
@@ -130,6 +176,83 @@ export function punchyAgX() {
 // the sprite library's lights (goli3d/model.py: area key 650 W, fill 160 W, rim 500 W, grey-violet world 0.35),
 // matched by eye-free fitting against a Cycles render (tools: /tmp fit, 2026-11-26)
 export const LIGHT = { key: 2.0, fill: 0.7, rim: 1.5, env: 0.9, ambient: 0.0, exposure: 0.9 };
+
+// The presenter (owner 2026-12-24: "when standing... that's the only thing most people will be using"): what a person
+// presenting does with these words. The script is cut into the phrases he speaks; each phrase gets one gesture, chosen by
+// what it says, its stroke landing on the word that calls for it; a phrase that calls for nothing gets a plain talking
+// hand, never the same one twice running. Good and bad news set his face and posture for the sentence ("not easy" is bad
+// news, "no risk" is good). The same words always give the same performance.
+const NEG = /^(problem|problems|risk|risky|wrong|fail|fails|failed|failing|failure|lose|loses|lost|losing|broke|broken|breaks|expensive|careful|dead|death|die|died|dying|bad|worse|worst|terrible|awful|scary|afraid|fear|danger|dangerous|threat|warning|crash|crashed|stolen|steal|hacked|scam|fake|stuck|slow|hate|sad|sadly|unfortunately|banned|fired|layoffs|sued|lawsuit|debt|broke|struggle|struggling|pain|painful|useless|impossible|nobody|worried|worry|cost|costs|mistake|mistakes|error|errors|bug|bugs|hard|harder|hurt|killed|kills|refused|rejected)$/;
+const POS = /^(works|worked|working|easy|easier|easily|love|loved|loves|great|perfect|perfectly|nice|cool|fun|win|wins|won|winning|best|better|amazing|incredible|beautiful|brilliant|free|faster|fastest|fast|success|successful|happy|excited|exciting|good|finally|saved|saves|save|solved|fixed|powerful|smart|smarter|simple|simpler|profit|grow|growing|growth|earned|earn|unlock|unlocked|proud|celebrate|congratulations|impressive|magic)$/;
+const FLIP = /^(no|not|never|without|don't|doesn't|didn't|isn't|wasn't|aren't|won't|can't|cannot|couldn't|nothing|hardly|barely)$/;
+const CUES = [
+  ['cheer', /^(finally|won|celebrate|congratulations|amazing|incredible|perfect)$/], ['head_hold', /^(crashed|disaster|terrible|worst|nightmare|killed|hacked|stolen|gone)$/],
+  ['stop', /^(stop|don't|never|nobody|banned|no|nothing|wait|refused|cannot|can't)$/], ['big', /^(huge|massive|billion|billions|million|millions|trillion|everything|everyone|entire|whole|world|giant|biggest|enormous|all|every)$/],
+  ['small', /^(tiny|small|smaller|little|just|only|barely|single|cents|few|cheap|cheaper)$/], ['count', /^(one|two|three|four|five|six|seven|first|second|third|\d+)$/],
+  ['weigh', /^(but|instead|versus|vs|or|while|whereas|difference|compare|compared|unlike|rather)$/], ['roll', /^(then|next|step|steps|process|again|keeps|automatically|build|builds|building|turns|runs|loop)$/],
+  ['think', /^(think|imagine|wonder|maybe|guess|suppose|remember|question)$/], ['laugh', /^(funny|crazy|insane|wild|ridiculous|joke|hilarious|weird)$/],
+  ['point_camera', /^(you|your|you're|you'll|you've|yourself)$/], ['show', /^(this|here|look|see|screen|shows|page|these|watch)$/],
+  ['nod_yes', /^(yes|yeah|right|exactly|true|correct|sure)$/], ['fist_pump', /^(works|worked|wins|win|best|solved|fixed|free|powerful|fast|faster)$/],
+  ['let_down', /^(sadly|unfortunately|lost|failed|fail|dead|died|broken|broke|losing|rejected|fired)$/], ['lean_in', /^(secret|listen|trick|because|why|actually|truth|honestly)$/],
+];
+const TALK = ['explain', 'hand_flick', 'open_palms', 'chop', 'hand_flickL', 'explain', 'show', 'hand_flickL', 'open_palms', 'hand_flick'];
+export function presenter(words, seed, plan) {
+  const r = rand(seed * 7 + 3), W = words.map(([a, , raw], i) => ({ a, b: Math.min(a + 0.12 + 0.055 * String(raw || '').length, words[i + 1] ? Math.max(words[i + 1][0], a + 0.08) : 1e9),
+    raw: String(raw || ''), w: String(raw || '').toLowerCase().replace(/’/g, "'").replace(/[^a-z0-9']/g, '') }));
+  const out = { moves: [], beats: [], moods: [], runs: [] };
+  if (!W.length) return out;
+  const gap = (i) => (W[i + 1] ? W[i + 1].a - W[i].b : 9);
+  for (let i = 0, k = 0; i < W.length; i++) if (gap(i) > 0.7) { out.runs.push([W[k].a, W[i].b]); k = i + 1; }
+  // the mood of each sentence
+  for (let i = 0, k = 0; i < W.length; i++) {
+    if (!/[.!?]["')]?$/.test(W[i].raw) && gap(i) <= 0.9) continue;
+    let m = 0, at = -1;
+    for (let j = k; j <= i; j++) {
+      let v = NEG.test(W[j].w) ? -1 : POS.test(W[j].w) ? 1 : 0;
+      if (v && W.slice(Math.max(k, j - 3), j).some((x) => FLIP.test(x.w))) v = -v;
+      if (v) { m += v; if (at < 0) at = W[j].a; }
+    }
+    if (m) out.moods.push([Math.max(W[k].a, at - 0.4), Math.max(W[i].b, at + 1.0), Math.max(-1, Math.min(1, m * 0.75))]);
+    k = i + 1;
+  }
+  const moodAt = (t) => { for (const [a, b, m] of out.moods) if (t >= a - 0.1 && t <= b) return m; return 0; };
+  // phrases: up to a comma, a stop, a breath, or about 2.6 seconds
+  const phrases = [];
+  for (let i = 0, k = 0; i < W.length; i++) {
+    const len = W[i].b - W[k].a, stop = /[.!?]["')]?$/.test(W[i].raw);
+    if (stop || gap(i) > 0.3 || (/[,:;]$/.test(W[i].raw) && len > 1.1) || len > 2.6) { phrases.push([k, i, stop]); k = i + 1; }
+    else if (i === W.length - 1) phrases.push([k, i, true]);
+  }
+  let busy = -1, last = '', turn = Math.floor(r() * TALK.length); const used = {};
+  const put = (name, at) => { out.moves.push({ name, at, auto: true }); used[name] = at; last = name; busy = at + MOVES[name].dur - 0.3; };
+  for (const [k, i, stop] of phrases) {
+    const t0 = W[k].a, t1 = W[i].b;
+    if (t1 - busy < 0.5) continue;                 // he is still in the last gesture: it carries this phrase too
+    const mood = moodAt((t0 + t1) / 2), question = stop && /\?/.test(W[i].raw);
+    let best = null;
+    if (question) best = ['shrug', Math.max(t0, t1 - 0.9)];
+    else for (const [name, re] of CUES) {
+      const j = W.slice(k, i + 1).findIndex((x) => re.test(x.w)); if (j < 0) continue;
+      const at = W[k + j].a - 0.36, rest = { cheer: 14, head_hold: 20, laugh: 14, think: 12, lean_in: 12, fist_pump: 12, let_down: 10, stop: 7, big: 6, small: 7, count: 5, weigh: 8, roll: 8, nod_yes: 8, point_camera: 7, show: 5 }[name];
+      if (at < busy - 0.1 || name === last || at - (used[name] ?? -99) < rest) continue;
+      if (mood < 0 && ['cheer', 'laugh', 'fist_pump'].includes(name)) continue;
+      if (mood > 0 && ['head_hold', 'let_down'].includes(name)) continue;
+      best = [name, at]; break;
+    }
+    if (!best && mood < -0.5 && t0 - (used.let_down ?? -99) > 9) best = [r() < 0.5 ? 'let_down' : 'shake_no', t0];
+    if (!best) { let n = TALK[turn++ % TALK.length]; if (n === last) n = TALK[turn++ % TALK.length]; best = [n, t0]; }
+    // a cue late in a long phrase: a talking hand carries him there
+    if (best[1] - Math.max(busy, t0) > 1.7) { let n = TALK[turn++ % TALK.length]; if (n === last || n === best[0]) n = TALK[turn++ % TALK.length]; put(n, Math.max(busy, t0)); }
+    put(best[0], Math.max(best[1], busy, 0.05));
+    if (t1 - busy > 1.2) { let n = TALK[turn++ % TALK.length]; if (n === last) n = TALK[turn++ % TALK.length]; put(n, busy + 0.1); }
+  }
+  let side = 'R';
+  W.forEach((x, i) => {                            // the hand and the head mark the strong words
+    const strong = /\d/.test(x.raw) || x.w.length >= 7 || (/^[A-Z]/.test(x.raw) && i > 0 && !/[.!?]$/.test(W[i - 1].raw)) || /[,.!?]$/.test(x.raw);
+    if (strong && (!out.beats.length || x.a - out.beats[out.beats.length - 1][0] > 0.55)) { if (r() < 0.35) side = side === 'R' ? 'L' : 'R'; out.beats.push([x.a + 0.05, 0.6 + 0.4 * r(), side]); }
+  });
+  return out;
+}
 
 export async function mount(canvas, opts = {}) {
   punchyAgX();
@@ -179,6 +302,33 @@ export async function mount(canvas, opts = {}) {
   const rest = {}; for (const k in bones) rest[k] = bones[k].quaternion.clone();
   const swaps = [];
   root.traverse((o) => { const m = o.name.match(/^(mouth|lid|brow|glasses|held|pawL|pawR)_([A-Za-z_]+?)__/); if (m) swaps.push([m[1], m[2], o]); });
+  // the crease shading baked round the closed mouth showed as a smudge above the round ones: the muzzle there is clean
+  root.traverse((o) => {
+    const C = o.isMesh && /^head_/.test(o.name) && o.geometry.attributes.color, P = C && o.geometry.attributes.position; if (!C) return;
+    for (let i = 0; i < P.count; i++) {
+      const dx = P.getX(i) / 0.17, dy = (P.getY(i) - 1.43) / 0.11, d = Math.hypot(dx, dy); if (P.getZ(i) < 0.4 || d > 1) continue;
+      const w = Math.min(1, (1 - d) * 3), up = (v) => v + (Math.max(v, 0.93) - v) * w;
+      C.setXYZ(i, up(C.getX(i)), up(C.getY(i)), up(C.getZ(i)));
+    }
+    C.needsUpdate = true;
+  });
+  // beside a scene he is small, and his mouth has to be read from there: drawn a quarter bigger, on the same muzzle
+  if (opts.mouth !== 1 && (opts.plan || {}).stand) {
+    const k = opts.mouth || 1.28, box = new THREE.Box3(), done = new Set();
+    for (const [kind, val, o] of swaps) if (kind === 'mouth' && val === 'C' && o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox); }
+    const c = box.getCenter(new THREE.Vector3()); c.y = box.max.y;
+    for (const [kind, val, o] of swaps) {
+      if (kind !== 'mouth' || !o.isMesh || done.has(o.geometry)) continue; done.add(o.geometry);
+      const P = o.geometry.attributes.position, tongue = 'EF'.includes(val) && o.name.includes('tongue') ? 0.72 : 1;
+      const lift = val === 'E' ? 0.045 : val === 'F' ? 0.02 : val === 'D' ? 0.012 : 0;   // the open round ones stay off the chin's edge
+      for (let i = 0; i < P.count; i++) {
+        const x = (P.getX(i) - c.x) * tongue, y = P.getY(i) - c.y, z = P.getZ(i);
+        const X = x * k, Y2 = y * k;               // the muzzle is round: what moves out from its middle also moves back
+        P.setXYZ(i, c.x + X, c.y + Y2 + lift, z - ((X * X - x * x) * 1.1) + (Y2 - y + lift) * (lift ? 1.1 : 0.4) + (val === 'E' ? 0.05 : 0.016));
+      }
+      P.needsUpdate = true; o.geometry.computeBoundingSphere();
+    }
+  }
   const kit = rig.kits[opts.kit || 'royal'];
   root.traverse((o) => { if (o.material && kit) for (const s of ['body', 'trim', 'sleeve']) if (o.material.name === s && kit[s]) o.material.color = new THREE.Color(kit[s]); });
   const glasses = opts.glasses || 'round_gold';
@@ -236,7 +386,9 @@ export async function mount(canvas, opts = {}) {
   // always give the same performance. Moves written in the plan always win.
   const words = (plan.words || []).map((w) => (Array.isArray(w) ? w : [w.start, w.end, w.word || w.text]));
   const autoMoves = [], beats = [];
-  if (plan.auto !== false && words.length) {
+  const stand = plan.stand ? presenter(words, seed, plan) : null;     // on his feet: the presenter's own director
+  if (stand) { autoMoves.push(...stand.moves); beats.push(...stand.beats); }
+  else if (plan.auto !== false && words.length) {
     const r = rand(seed * 7 + 3);
     let last = '', busyTill = -1, sentenceStart = true, side = 'R', lastBig = -99;
     for (let i = 0; i < words.length; i++) {
@@ -318,6 +470,8 @@ export async function mount(canvas, opts = {}) {
       else if (/\?$/.test(w)) faceMarks.push([ws - 0.1, we + 0.35, 'ask']);
       else if ((/\d/.test(w) || w.replace(/[^a-z]/g, '').length >= 8) && r() < 0.45) faceMarks.push([ws - 0.05, we + 0.25, 'stress']);
     } }
+  if (stand) for (const m of stand.moods) faceMarks.push([m[0], m[1], m[2] > 0 ? 'happy' : 'concern']);
+  faceMarks.sort((a, b) => a[0] - b[0]);
   const markAt = (t) => { let k = null; for (const [a, b, kind] of faceMarks) { if (a > t) break; if (t < b) k = kind; } return k; };
   const lookingDown = (t) => { const m = moves.find((mv) => t >= mv.at && t < mv.at + MOVES[mv.name].dur && MOVES[mv.name].look);
     return m && ['laptop', 'mug', 'down'].includes(MOVES[m.name].look); };
@@ -347,10 +501,10 @@ export async function mount(canvas, opts = {}) {
   const mouthAt = (t) => {
     let s = 'X', prev = 'X', since = 0;
     for (const [ct, sh] of cues) { if (ct > t) break; prev = s; s = sh; since = ct; }
-    if (t - since < 1 / 30 && Math.abs((OPEN[s] ?? 0) - (OPEN[prev] ?? 0)) >= 0.7) return 'C' === s ? 'B' : 'C';
+    if (t - since < 1 / 30 && Math.abs((OPEN[s] ?? 0) - (OPEN[prev] ?? 0)) >= 0.7) return s === 'C' || s === 'E' ? 'H' : 'C';
     return s;
   };
-  const TG = { ...TARGETS, ...(opts.targets || {}) };   // in the studio: real points of the room
+  const TG = { ...TARGETS, content: TARGETS[plan.content === 'above' ? 'up' : 'right'], ...(opts.targets || {}) };   // in the studio: real points of the room
   function targetPoint(name) {                    // a world point (three.js) to reach for
     if (name === 'nose' || name === 'chest') {    // his own face and chest, wherever he is
       const h = new THREE.Vector3(); bones[name === 'nose' ? 'head' : 'chest'].getWorldPosition(h);
@@ -414,6 +568,9 @@ export async function mount(canvas, opts = {}) {
     return null;
   }
   const glassesOff = (t) => moves.some((m) => { const G = MOVES[m.name].off, d = t - m.at; return G && d >= G[0] && d < G[1]; });
+  // how much he is talking now (0..1, eased over the pauses) and the mood of what he says (-1 bad news .. 1 good news)
+  const saying = (t) => { let v = 0; if (stand) for (const [a, b] of stand.runs) { if (a - 0.35 > t) break; if (t < b + 0.6) v = Math.max(v, Math.min(ease((t - a + 0.35) / 0.35), ease((b + 0.6 - t) / 0.6))); } return v; };
+  const moodAt = (t) => { let v = 0; if (stand) for (const [a, b, m] of stand.moods) { if (a > t) break; if (t < b + 0.5) v = m * Math.min(ease((t - a) / 0.4), ease((b + 0.5 - t) / 0.5)); } return v; };
   const talking = (t) => (plan.talk || []).some(([a, b]) => t >= a && t < b) || mouthAt(t) !== 'X';
 
   // where he stands and faces: plan.path = [{at, x, y, face}] (Blender metres on the floor, face in degrees, 0 = the
@@ -519,11 +676,19 @@ export async function mount(canvas, opts = {}) {
     const br = Math.sin(t * 2 * Math.PI / 4.0);
     turnBone('spine', [1.2 * br, 0, 0.6 * Math.sin(t * 2 * Math.PI / 9)], 1);
     turnBone('chest', [0.8 * br, 0.8 * Math.sin(t * 2 * Math.PI / 11), 0], 1);
-    const tk = talking(t) ? 1 : 0;
+    const tk = stand ? saying(t) : talking(t) ? 1 : 0;
+    if (stand) {                                   // his weight goes from foot to foot, and the news shows in his whole body
+      const m = moodAt(t), low = Math.max(0, -m), up = Math.max(0, m);
+      const sh = Math.sin(t * 2 * Math.PI / 5.2) + 0.4 * Math.sin(t * 2 * Math.PI / 3.1 + 1);
+      turnBone('hips', [0, 3 * sh, 1.6 * sh], 1); turnBone('spine', [6 * low - 2 * up, -1.5 * sh, -2.2 * sh], 1);
+      turnBone('chest', [4 * low - 3 * up, -1 * sh, 0], 1); turnBone('head', [7 * low - 3 * up, 0, 4 * low], 1);
+      holder.position.y += 0.012 * S * up * Math.abs(Math.sin(t * 7));
+      holder.updateMatrixWorld(true);
+    }
     { let tilt = 0, prev = 0, since = 9;           // this sentence's head tilt, eased in from the last one
       for (const [st, tl] of sentences) { if (st > t) break; prev = tilt; tilt = tl; since = t - st; }
       turnBone('head', [0, 0, prev + (tilt - prev) * ease(since / 0.6)], 1); }
-    turnBone('head', [2.2 * Math.sin(t * 5.1) * tk + 0.8 * Math.sin(t * 0.9), 2.5 * Math.sin(t * 0.7), 1.5 * Math.sin(t * 0.5)], 1);
+    turnBone('head', [2.2 * Math.sin(t * 5.1) * (stand ? tk * 0.7 : tk) + 0.8 * Math.sin(t * 0.9), 2.5 * Math.sin(t * 0.7), 1.5 * Math.sin(t * 0.5)], 1);
     // arms at rest: on the desk when seated, loose with a small bend when standing (never stiff by his sides)
     const sitw = sitAt(t).w;
     const restArms = (w0) => {
@@ -531,6 +696,10 @@ export async function mount(canvas, opts = {}) {
         const sx = n === 'L' ? -1 : 1;
         const upper = sitw > 0.5 ? [0.16 * sx, -0.62, -0.77] : [0.22 * sx, -0.12, -0.97];
         const fore = sitw > 0.5 ? [-0.32 * sx, -0.95, -0.02] : [0.08 * sx, -0.5, -0.86];
+        if (stand && tk > 0) {                    // a presenter's hands wait in front of him between two gestures
+          const k = tk * (1 - 0.6 * Math.max(0, -moodAt(t))), up2 = [0.3 * sx, -0.42, -0.86], fo2 = [-0.12 * sx, -0.97, 0.06 + 0.05 * Math.sin(t * 2.3 + sx)];
+          for (let i = 0; i < 3; i++) { upper[i] += (up2[i] - upper[i]) * k; fore[i] += (fo2[i] - fore[i]) * k; }
+        }
         aimTo('upper_arm' + n, V(upper).applyQuaternion(holder.quaternion), w0);
         aimTo('forearm' + n, V(fore).applyQuaternion(holder.quaternion), w0);
       }
@@ -545,6 +714,8 @@ export async function mount(canvas, opts = {}) {
     const mv = moveAt(t);
     if (mv) {
       const { a, b, f, w } = mv;
+      if (MOVES[mv.name].hop) { const d = t - moves.find((m) => m.name === mv.name && t >= m.at && t < m.at + MOVES[m.name].dur).at;
+        if (d > 0.35 && d < 0.8) holder.position.y += 0.1 * S * Math.sin(Math.PI * (d - 0.35) / 0.45); }
       for (const name of new Set([...Object.keys(a.rot || {}), ...Object.keys(b.rot || {})])) {
         const ra = (a.rot || {})[name] || [0, 0, 0], rb = (b.rot || {})[name] || [0, 0, 0];
         turnBone(name, [0, 1, 2].map((i) => ra[i] + (rb[i] - ra[i]) * f), w);
@@ -633,6 +804,7 @@ export async function mount(canvas, opts = {}) {
     if (!opts.noRender) renderer.render(scene, cam);
   }
   frame(0);
+  frame.moves = moves; frame.moods = stand ? stand.moods : [];
   frame.setLight = setLight;
   frame.holding = (t) => {                        // {piece, side, w} while a move holds a thing
     for (const m of moves) { const H = MOVES[m.name].hold, d = t - m.at; if (H && d >= H.from && d <= H.to) return H; }

@@ -73,7 +73,7 @@ def lipsync(narration: Path, out: Path) -> list[dict[str, Any]]:
         # Rhubarb missing on this machine: open the mouth with the loudness of the voice instead.
         print("::warning title=Lip sync::Rhubarb not found, mouth follows loudness")
         cues = _loudness_cues(wav)
-    cues = smooth(cues, wav)
+    cues = seen(smooth(cues, wav), wav)
     wav.unlink(missing_ok=True)
     out.write_text(json.dumps(cues) + "\n", encoding="utf-8")
     return cues
@@ -83,8 +83,10 @@ def _envelope(wav: Path, step: float) -> tuple[np.ndarray, float]:
     with wave.open(str(wav)) as w:
         rate = w.getframerate()
         x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32768
+    # each window starts at its own exact sample (2026-12-24: a rounded hop ran 5 frames early by the end of 4 minutes)
     hop = max(1, int(rate * step))
-    rms = np.array([np.sqrt(np.mean(x[i:i + hop] ** 2)) for i in range(0, max(1, len(x) - hop), hop)])
+    starts = np.arange(max(1, int(len(x) / (rate * step)))) * rate * step
+    rms = np.array([np.sqrt(np.mean(x[i:i + hop] ** 2)) for i in starts.astype(int) if len(x[i:i + hop])])
     return rms, float(np.percentile(rms, 95)) or 1.0
 
 
@@ -130,6 +132,57 @@ def smooth(cues: list[dict[str, Any]], wav: Path, lead: float = 0.033, hold: flo
             continue
         out.append((t, v))
     return [{"start": round(max(0.0, t - lead), 3), "value": v} for t, v in out]
+
+
+WIDE, ROUND = {"B", "C", "D", "H"}, {"E", "F"}
+
+
+def seen(cues: list[dict[str, Any]], wav: Path, fps: int = 30, lead: float = 0.033) -> list[dict[str, Any]]:
+    """Owner 2026-12-24 ("the voice isn't speaking, he is murmuring; the voice is speaking, he is quiet"): measured on the
+    finished 22 and 23 December videos, his mouth followed the voice with a correlation of 0. The timing was right, the
+    PICTURE was not: Rhubarb's most used shape B (40% of the speech) and G are pale clenched teeth on him, which read as a
+    shut mouth, and one shape was held through whole words. So the shape keeps Rhubarb's kind (lips shut, round, wide) and
+    the voice itself opens it: frame by frame the loudness picks small, open or wide, dips between syllables close it a
+    little, silence shuts it. The clenched teeth are never shown while he talks (G only as a flash, for F and V)."""
+    if not cues:
+        return cues
+    rms, top = _envelope(wav, 1 / fps)
+    if not len(rms):
+        return cues
+    level = np.convolve(np.pad(rms, 1, mode="edge"), [.25, .5, .25], "valid")
+    # each stretch of speech is measured against its own loudness, so a soft sentence moves his mouth as much as a loud one
+    half = int(fps * 0.9)
+    local = np.array([np.percentile(level[max(0, i - half):i + half + 1], 92) for i in range(len(level))])
+    x = level / np.maximum(local, top * 0.22)
+    seq = sorted((float(c["start"]) + lead, c["value"]) for c in cues)
+    want, k = [], 0
+    since = 0
+    for f in range(len(x)):
+        t = f / fps
+        while k + 1 < len(seq) and seq[k + 1][0] <= t + 1e-6:
+            k += 1; since = f
+        kind, v = seq[k][1] if seq[k][0] <= t else "X", float(x[f])
+        if level[f] < top * 0.06 or (kind == "X" and level[f] < top * 0.15):
+            want.append("X")
+        elif kind == "A" and f - since < 3:
+            want.append("A")                        # lips meet for M, B, P: two or three frames, as they do
+        elif kind == "G" and f - since < 2:
+            want.append("G")
+        elif v < 0.2:
+            want.append("A")                        # between two syllables the lips nearly close
+        elif kind in ROUND:
+            want.append("F" if v < 0.62 else "E")
+        else:
+            want.append("H" if v < 0.46 else "C" if v < 0.84 else "D")
+    out: list[tuple[int, str]] = []
+    for f, v in enumerate(want):
+        if out and out[-1][1] == v:
+            continue
+        near = bool(out) and {out[-1][1], v} in ({"H", "C"}, {"C", "D"}, {"F", "E"}, {"H", "F"})
+        if out and f - out[-1][0] < (3 if near else 2) and out[-1][1] != "A" and v != "X":
+            continue                                # nothing flashes for one frame, a small change waits one more
+        out.append((f, v))
+    return [{"start": round(max(0.0, f / fps - lead), 3), "value": v} for f, v in out]
 
 
 def gate(cues: list[dict[str, Any]], wav: Path, step: float = 1 / 30) -> list[dict[str, Any]]:

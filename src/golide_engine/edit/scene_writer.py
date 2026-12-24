@@ -182,11 +182,12 @@ def frames_of(clip: Path) -> int:
 
 
 def _goli(a: float, b: float, cues: list[dict[str, Any]], stands: bool) -> dict[str, Any]:
-    """The standing Goli beside what is on screen from a to b, his mouth on the voice."""
+    """The standing Goli beside what is on screen from a to b, his mouth on the voice. He acts from the words (auto: the
+    live Goli's presenter, goli_live.js); the poses here are only for the flat Goli when the live one is switched off."""
     step = max(8.0, (b - a) / 8)               # at most 8 pose changes a run: each one is a full set of mouth layers
     poses = [{"pose": "explain" if k % 2 else "talk", "at": round(k * step, 2)} for k in range(1 + int(max(0.0, b - a - 2) // step))]
     return {"type": "host", "start": round(a, 3), "duration": round(b - a, 3), "in": "cut", "data": {
-        "place": "side", "poses": poses, **({"stands": True} if stands else {}),
+        "place": "side", "poses": poses, "auto": True, **({"stands": True} if stands else {}),
         "cues": [{**c, "start": round(float(c["start"]) - a, 3)} for c in cues if a <= float(c["start"]) < b]}}
 
 
