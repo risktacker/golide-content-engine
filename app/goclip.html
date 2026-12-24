@@ -197,7 +197,7 @@ body.saas .own{display:none!important}body:not(.saas) .cust{display:none!importa
   <div class="start">
     <h1>Turn a long video into short clips</h1>
     <label class="drop" id="drop"><input id="file" type="file" accept="video/*"><span class="btn main" id="choose">Choose a video</span>
-      <p><span class="drag">or drop it here</span></p></label>
+      <p><span class="drag">or drop it here</span></p><p class="note cust" id="limit"></p></label>
     <div class="picked" id="chosen" hidden><div class="ln"><div class="grow"><b id="fname"></b><span class="note" id="finfo"></span></div><button class="btn sm" id="fclear" type="button">Change</button></div>
       <div id="upbox" hidden><div class="bar" id="bar"><i></i></div><span class="note" id="uptext" role="status"></span></div></div>
     <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="YouTube link" placeholder="Or paste a YouTube link"></div>
@@ -490,7 +490,7 @@ $("#sheet").addEventListener("click",(e)=>{if(e.target===$("#sheet"))shut();});
 function shut(){if(pushed)history.back();else location.replace("#v/"+at.job);}
 
 let acct=null;
-function renderAccount(){if(!acct)return;const l=acct.left, m=$("#mins"), low=l.minutes<10;
+function renderAccount(){if(acct&&acct.longest)$("#limit").textContent=`Up to ${acct.longest} minutes and ${acct.gb} GB a video`;if(!acct)return;const l=acct.left, m=$("#mins"), low=l.minutes<10;
   m.hidden=false;m.classList.toggle("low",low);m.innerHTML=`<b>${num(l.minutes)}</b> min left`;m.setAttribute("aria-label",num(l.minutes)+" minutes left");
   $("#who").textContent=`${acct.plan_name} plan, ${acct.email||acct.name}`;
   $("#acct").innerHTML=`<div class="${low?"low":""}"><b>${num(l.minutes)}</b><span class="note">minutes left on the ${esc(acct.plan_name)} plan</span></div><div class="grow"></div><a class="btn main" href="/goclip#plans">Get more minutes</a>`;
@@ -511,6 +511,9 @@ try{localStorage.removeItem("goclip.rules");}catch(e){}
 // the new video: a file picked or dropped, or a link
 let picks=null, secs=0, uploading=false;
 function ready(){const some=Boolean(picks||$("#link").value.trim());$("#go").hidden=!some;$("#termsrow").hidden=!some||Boolean(acct&&acct.terms);$("#go").disabled=uploading||!some||Boolean(data.usage&&data.usage.full);}
+// one video's limit on this plan, said before anything is sent (the server checks it again)
+function tooLong(f,s){if(!SAAS||!acct||!acct.longest)return "";if(f&&f.size>acct.gb*1073741824)return `Over ${acct.gb} GB. Export a smaller one (720p is enough).`;
+  const m=Math.ceil(s/60-.05);return m>acct.longest?`${m} minutes long. ${acct.plan_name} takes videos up to ${acct.longest} minutes.`:"";}
 function choose(f){
   if(f&&!/^video\//.test(f.type)&&!/\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name)){toast("That is not a video. Pick an MP4 or MOV file.");return;}
   picks=f||null;secs=0;$("#drop").hidden=Boolean(f);$("#chosen").hidden=!f;$("#linkbox").hidden=Boolean(f)||Boolean(SAAS&&acct&&!acct.links_on);$("#file").value="";ready();
@@ -519,7 +522,7 @@ function choose(f){
   $("#fname").textContent=f.name;$("#finfo").textContent=size;$("#finfo").style.color="";
   // the video's own length, read on this device: what it will use is said before it is sent
   const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>{URL.revokeObjectURL(v.src);if(picks!==f||!isFinite(v.duration))return;secs=v.duration;const need=Math.max(1,Math.ceil(secs/60));
-    if(SAAS&&acct){const left=acct.left.minutes;$("#finfo").textContent=need>left?`${size}. It is ${need} minutes long and you have ${left} left.`:`${size}. Uses ${need} of your ${left} minutes.`;$("#finfo").style.color=need>left?"var(--danger)":"";}
+    if(SAAS&&acct){const left=acct.left.minutes,over=tooLong(f,secs);$("#finfo").textContent=over?over:need>left?`${size}. It is ${need} minutes long and you have ${left} left.`:`${size}. Uses ${need} of your ${left} minutes.`;$("#finfo").style.color=over||need>left?"var(--danger)":"";}
     else $("#finfo").textContent=`${size}, ${need} min`;};v.src=URL.createObjectURL(f);
 }
 $("#file").onchange=()=>choose($("#file").files[0]);$("#fclear").onclick=()=>choose(null);$("#link").oninput=ready;
@@ -531,7 +534,7 @@ addEventListener("beforeunload",(e)=>{if(uploading)e.preventDefault();});
 function putPart(url,blob,onsent){return new Promise((ok)=>{const x=new XMLHttpRequest();x.open("PUT",url);x.upload.onprogress=(e)=>onsent(e.loaded);
   x.onload=()=>{let got={};try{got=JSON.parse(x.responseText);}catch(e){}ok(x.status>=200&&x.status<300?{got}:{error:got.error||"upload failed"});};x.onerror=x.onabort=()=>ok({error:"connection dropped"});x.send(blob);});}
 async function upload(f){
-  const start=await api("/api/goclip/upload/start",{method:"POST",body:JSON.stringify({filename:f.name,type:f.type})});
+  const start=await api("/api/goclip/upload/start",{method:"POST",body:JSON.stringify({filename:f.name,type:f.type,size:f.size,seconds:secs||0})});
   const parts=[], size=start.part_size, total=Math.ceil(f.size/size);
   const show=(sent)=>{const p=Math.min(100,Math.round(sent/f.size*100));$("#bar").firstElementChild.style.width=p+"%";$("#uptext").textContent=`${p}% sent. Keep this page open until it is done.`;};
   show(0);
@@ -555,6 +558,7 @@ $("#go").onclick=async()=>{
   try{
     const body={rules:readRules($("#newrules"))}, f=picks;
     if(SAAS&&acct){
+      if(f&&tooLong(f,secs))throw new Error(tooLong(f,secs));
       if(f&&Math.ceil(secs/60)>acct.left.minutes)throw new Error("This video is longer than the minutes you have left");
       if(!acct.terms){if(!$("#terms").checked)throw new Error("Tick the box about your rights to the video first");await api("/api/goclip/account/terms",{method:"POST",body:"{}"});}
     }

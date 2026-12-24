@@ -237,3 +237,17 @@ test("Your cockpit: what is missing, switches, credits as a gift, block", async 
   await call("POST", "/api/goclip-saas/users/ann-1/block", { on: true });
   assert.equal((await as("ann", "GET", "/api/goclip/state")).status, 403);
 });
+
+test("a video over the plan's length never starts: not sent, not queued, not charged", async () => {
+  PEOPLE.lou = { user: { id: "lou-1", email: "lou@x.com", displayName: "Lou" }, plans: [], payments: [] };
+  const r = await as("lou", "POST", "/api/goclip/upload/start", { filename: "a.mp4", type: "video/mp4", size: 5e8, seconds: 45 * 60 });
+  assert.equal(r.status, 413); assert.match(r.body.error, /45 minutes long.*up to 30/);
+  assert.equal((await as("lou", "POST", "/api/goclip/upload/start", { filename: "a.mp4", size: 1.5 * 1024 ** 3, seconds: 60 })).status, 413);
+  assert.equal((await as("lou", "POST", "/api/goclip/upload/start", { filename: "a.mp4", size: 5e8, seconds: 20 * 60 })).status, 200);
+  // a file nobody could measure is stopped by the engine's own measure, before it is transcribed
+  const job = await newJob("lou"), id = q("SELECT id FROM goclip_jobs WHERE owner_id='lou-1'").id;
+  assert.equal(job.status, 200); await saas.saveSwitches(env, { mode: "open", day_usd: "1000" });
+  const t = (await runner("POST", CLAIM, {})).body.task;
+  const paid = await machine(t.token, "POST", "/api/engine/goclip/charge", { id, seconds: 50 * 60 });
+  assert.equal(paid.body.ok, false); assert.match(paid.body.error, /up to 30 minutes/);
+});

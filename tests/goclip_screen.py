@@ -34,7 +34,7 @@ def run(browser, who, w, h, theme="dark"):
     state = dict(accounts=[] if saas else [dict(id="a", platform="youtube", label="Clips")], studio_hidden=[], jobs=JOBS, clips=[{**c, "check": CHECK if not saas and c["id"] == "c1" else None} for c in CLIPS], posts=[], brand=False, ai=True, dispatch=True,
         kit=dict(name="GOLIDE", lead="Edited by", color="#E8BC54", caption_color="", caption_look="", logo=0), learned=dict(count=2, need=6, lines=[]), results=RES,
         used=None if saas else dict(done=1, failed=0, minutes=17, on_plan=1, usd=0, rows=[dict(title="Who is it for?", kind="edit", ok=1, minutes=17, payer="plan", usd=None)]), usage=None if saas else dict(used=1e8, limit=3e9, full=False), keep_hours=72)
-    acct = dict(name="Ada", email="ada@example.com", plan="starter", plan_name="Starter", terms=False, left=dict(minutes=112, edits=0), grants=[], spends=[dict(what="Clips: Apple HomeView review.mp4", amount=17, refunded=0, created_at="2026-12-23T09:00:00Z"), dict(what="Clips: Studio tour.mov", amount=6, refunded=1, created_at="2026-12-23T11:00:00Z")], links_on=False, waits=False)
+    acct = dict(name="Ada", email="ada@example.com", plan="starter", plan_name="Starter", terms=False, left=dict(minutes=112, edits=0), longest=60, gb=2, grants=[], spends=[dict(what="Clips: Apple HomeView review.mp4", amount=17, refunded=0, created_at="2026-12-23T09:00:00Z"), dict(what="Clips: Studio tour.mov", amount=6, refunded=1, created_at="2026-12-23T11:00:00Z")], links_on=False, waits=False)
 
     def answer(r):
         u = r.request.url

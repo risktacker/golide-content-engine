@@ -234,6 +234,9 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).
   His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
 - Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).
+- One video's longest length and size per plan (owner 2026-12-24): Free 30 min / 1 GB, Starter and Pro 60 / 2 GB, Studio 90 / 2 GB (PLANS longest, gb; the site's
+  app/goclip/page.tsx says the same). Checked on the phone, before the upload, before the job (`worker/video-length.js`: a few bytes of the file, or YouTube's own answer
+  for a link, before any download) and by the engine before it transcribes. His own GoClip keeps 4 hours.
 - Paid minutes are paid before they are used and always go first; free users share one small daily budget (`freeMayStart`). A new look takes 1 minute.
 - Only he turns on: mode open, Workers Paid, link downloads. Design and go-live: project doc claude/goclip-saas-2026-12-23.md.
 

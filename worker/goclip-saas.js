@@ -7,6 +7,8 @@
 //   - GitHub: Actions is not for other people's jobs. A customer's job goes to our own container (runner/), never GitHub.
 // The owner's own clips (owner_id = '') keep their plan and GitHub exactly as before.
 
+import {linkedSeconds, uploadedSeconds} from "./video-length.js";
+
 const text = (v) => String(v ?? "").trim();
 const now = () => new Date().toISOString();
 const DAY = 86400e3;
@@ -16,11 +18,13 @@ const fail = (message, status = 400) => json({error:message}, status);
 // What a plan gives each month (owner 2026-12-23: "we can't be doing 5 edits... this is users"). Like OpusClip, the minutes of
 // video that go IN are counted; the clips that come out are not, and every one of them is edited. The prices are on
 // golidee.com (app/offers.ts, ids goclip-*); keep the two lists equal.
+// longest = minutes ONE video may have, gb = its size (owner 2026-12-24: "the length that can't cause lagging or storage issues and
+// makes the process fast"): cutting takes about as long as the video is, so these are also the longest wait for the cut.
 export const PLANS = {
-  free:    {name:"Free", price:0, minutes:60, active:1},
-  starter: {name:"Starter", price:15, minutes:150, active:2},
-  pro:     {name:"Pro", price:29, minutes:300, active:3},
-  studio:  {name:"Studio", price:79, minutes:900, active:5},
+  free:    {name:"Free", price:0, minutes:60, active:1, longest:30, gb:1},
+  starter: {name:"Starter", price:15, minutes:150, active:2, longest:60, gb:2},
+  pro:     {name:"Pro", price:29, minutes:300, active:3, longest:60, gb:2},
+  studio:  {name:"Studio", price:79, minutes:900, active:5, longest:90, gb:2},
 };
 export const PACKS = {"goclip-minutes-100":{name:"100 more minutes", price:10, minutes:100}};
 export const NEW_LOOKS = 5;  // how often the look of one clip can be changed; each takes 1 minute, about what it costs us
@@ -28,7 +32,15 @@ export const NEW_LOOKS = 5;  // how often the look of one clip can be changed; e
 const MACHINE_USD = 4 * 0.000020 + 12 * 0.0000025 + 20 * 0.00000007;
 const ROLL_DAYS = 62;        // unused credits of a paid month stay one more month
 const LEASE = {cut:4 * 3600e3, auto:3600e3, edit:3 * 3600e3, fix:3 * 3600e3, brand:3600e3};
-const MAX_UPLOAD_PARTS = 24; // 24 x 90 MB: about 2 GB
+const PART_MB = 90;          // goclip.js PART_LIMIT
+const tooBig = (plan) => `The video is over ${PLANS[plan].gb} GB. Export a smaller one (720p is enough).`;
+/** Why a video of this length may not start on this plan ("" when it may). */
+export function tooLong(plan, seconds) {
+  const p = PLANS[plan] || PLANS.free, minutes = Math.ceil(Number(seconds) / 60 - 0.05);      // 3 seconds over is not over
+  if (!(minutes > p.longest)) return "";
+  const next = Object.values(PLANS).find((x) => x.longest >= minutes);
+  return `This video is ${minutes} minutes long. ${p.name} takes videos up to ${p.longest} minutes. ${next ? `${next.name} takes up to ${next.longest}, or cut it in parts.` : "Cut it in parts first."}`;
+}
 
 let ready = false;
 export async function ensureSaasSchema(db) {
@@ -334,7 +346,7 @@ export async function accountView(env, user, switches) {
   const spends = (await env.DB.prepare("SELECT kind,amount,what,refunded,created_at FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all()).results || [];
   const grants = (await env.DB.prepare("SELECT source,minutes_left,edits_left,expires_at FROM goclip_grants WHERE owner_id=? AND expires_at>? AND (minutes_left>0 OR edits_left>0) ORDER BY expires_at").bind(user.id, now()).all()).results || [];
   return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", terms:Boolean(user.terms_at),
-    left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, waits:!await freeMayStart(env) && !(await env.DB.prepare(`SELECT ${PAYS("?1")} yes`).bind(user.id).first())?.yes};
+    left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, longest:(PLANS[user.plan] || PLANS.free).longest, gb:(PLANS[user.plan] || PLANS.free).gb, waits:!await freeMayStart(env) && !(await env.DB.prepare(`SELECT ${PAYS("?1")} yes`).bind(user.id).first())?.yes};
 }
 // handlers = {api: handleGoclipApi, remove: removes one job and its files}; passed in so the two modules stay apart
 export async function handleSaas(request, env, url, handlers) {
@@ -384,12 +396,24 @@ export async function handleSaas(request, env, url, handlers) {
     if (text(body.upload_key) && !text(body.upload_key).startsWith(uploadPrefix(user.id))) return fail("bad upload");
     const live = await env.DB.prepare("SELECT COUNT(*) n FROM goclip_jobs WHERE owner_id=? AND status NOT IN ('done','failed')").bind(user.id).first();
     if (Number(live?.n || 0) >= PLANS[user.plan].active) return fail(`Your plan runs ${PLANS[user.plan].active} video${PLANS[user.plan].active > 1 ? "s" : ""} at a time. Wait for one to finish.`, 429);
-    if ((await balance(env, user.id)).minutes < 1) return fail("You have no minutes left this month. Get more on golidee.com/goclip.", 402);
+    const left = (await balance(env, user.id)).minutes;
+    if (left < 1) return fail("You have no minutes left this month. Get more on golidee.com/goclip.", 402);
+    // the length is known before a machine starts, and before a link is downloaded
+    const key = text(body.upload_key), seconds = key ? await uploadedSeconds(env.MEDIA, key) : await linkedSeconds(body.source_url);
+    if (!key && !seconds) return fail("YouTube did not tell us how long this video is. Upload the file instead.");
+    const why = tooLong(user.plan, seconds) || (Math.ceil(seconds / 60) > left ? `This video is ${Math.ceil(seconds / 60)} minutes long and you have ${left} left.` : "");
+    if (why) { if (key) await env.MEDIA.delete(key); return fail(why, 413); }
+  }
+  // refused before a single byte is sent
+  if (path === "/api/goclip/upload/start" && method === "POST") {
+    const f = await request.clone().json().catch(() => ({}));
+    if (Number(f.size) > PLANS[user.plan].gb * 1073741824) return fail(tooBig(user.plan), 413);
+    const why = tooLong(user.plan, f.seconds); if (why) return fail(why, 413);
   }
   if (/\/upload\/(part|complete)$/.test(path)) {
     const key = path.endsWith("part") ? text(inner.searchParams.get("key")) : text((await request.clone().json().catch(() => ({}))).key);
     if (!key.startsWith(uploadPrefix(user.id))) return fail("bad upload");
-    if (path.endsWith("part") && Number(inner.searchParams.get("part")) > MAX_UPLOAD_PARTS) return fail("The video is over 2 GB. Export a smaller one (720p is enough).", 413);
+    if (path.endsWith("part") && Number(inner.searchParams.get("part")) > Math.ceil(PLANS[user.plan].gb * 1024 / PART_MB)) return fail(tooBig(user.plan), 413);
   }
   return handlers.api(new Request(inner, request), env, inner, user.id);
 }

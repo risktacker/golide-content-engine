@@ -7,7 +7,7 @@ import {startSocialOauth, goclipAccountRows, goclipStudioAccounts, removeGoclipA
   goclipCredential} from "./social-oauth.js";
 import { ensurePlusSchema, readKit, saveKit, saveLogo, kitLogo, measuredRules, readRules, storedCheck, checkKey, settingKey, placeOf, recordResult,
   listResults, learned, learnedNote, shotsOf, cleanShots, fixOrder, logUse, usedLately } from "./goclip-plus.js";
-import { ensureSaasSchema, queueTask, spend, refund, uploadPrefix, readSwitches, NEW_LOOKS } from "./goclip-saas.js";
+import { ensureSaasSchema, queueTask, spend, refund, uploadPrefix, readSwitches, tooLong, NEW_LOOKS } from "./goclip-saas.js";
 import { sendMail } from "./mail.js";
 
 const ENGINE_REPO = "risktacker/golide-content-engine";
@@ -1082,6 +1082,8 @@ export async function handleGoclipMachine(request, env, url, task = null) {
     if (!job) return fail("job not found", 404);
     if (!job.owner_id || job.spend) return json({ok:true});
     const minutes = Math.max(1, Math.ceil(Number(body.seconds) / 60) || 1);
+    const long = tooLong((await env.DB.prepare("SELECT plan FROM goclip_users WHERE id=?").bind(job.owner_id).first())?.plan, body.seconds);
+    if (long) return json({ok:false, error:long});      // the last check: a file whose length could not be read earlier
     const id = await spend(env, job.owner_id, "minutes", minutes, `Clips: ${text(job.title)}`);
     if (!id) return json({ok:false, error:`This video is ${minutes} minutes long and you have fewer than that left this month.`});
     await env.DB.prepare("UPDATE goclip_jobs SET spend=? WHERE id=?").bind(id, job.id).run();
