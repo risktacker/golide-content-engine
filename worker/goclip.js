@@ -596,19 +596,20 @@ function clipMeta(clip) { try { return JSON.parse(clip.meta || "{}") || {}; } ca
 // The creator of the pasted video (owner 2026-12-09: "title or description and hashtag should mention the creator in
 // the link"). YouTube's own oEmbed gives the channel name and link, free and without a key; asked once per job.
 export async function findCreator(env, job) {
-  if (!job || job.creator_checked || !job.source_url) return job;
-  let creator = "", creatorUrl = "";
+  if (!job || job.creator_checked >= 2 || !job.source_url) return job;
+  let creator = text(job.creator), creatorUrl = text(job.creator_url), title = text(job.title);
   try {
     const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(job.source_url)}`);
     if (res.ok) {
       const data = await res.json();
       creator = text(data.author_name).slice(0, 80);
       creatorUrl = text(data.author_url).slice(0, 200);
+      if (/^https?:/.test(title) && text(data.title)) title = text(data.title).slice(0, 160);   // a link is shown by the video's name, never its address
     }
   } catch {}
-  await env.DB.prepare("UPDATE goclip_jobs SET creator=?, creator_url=?, creator_checked=1 WHERE id=?")
-    .bind(creator, creatorUrl, job.id).run();
-  return {...job, creator, creator_url:creatorUrl, creator_checked:1};
+  await env.DB.prepare("UPDATE goclip_jobs SET creator=?, creator_url=?, title=?, creator_checked=2 WHERE id=?")
+    .bind(creator, creatorUrl, title, job.id).run();
+  return {...job, creator, creator_url:creatorUrl, title, creator_checked:2};
 }
 
 // Every clip's post text names the creator: a credit line with the original link at the end of the description,
