@@ -199,6 +199,9 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   words, on the edit's kept project; the version before stays for Undo; a failed change never touches the edit.
 - Results: YouTube only, nothing is ever typed by hand; views read once a day (05:15 UTC), used for the next moments from 6 clips that have been out 2 days.
 - Usage is told in minutes and who paid, with the real API amount only. No estimates.
+- The screen (owner 2026-12-24, `app/goclip.html`, his and the customers'): Home, one page per video, cards that show only the picture, a title, Details
+  and Download. Details zooms the clip out of its card over a blurred page; the rest waits in drop-downs. No filler text. Every action is pressed in
+  `tests/goclip_screen.py`. Links are downloaded by Apify only, never cookies: 5 tries over 3 downloaders (`apify_video.py`).
 - GoClip for customers (owner 2026-12-23: "the whole code and the whole configuration should be done now", money = switches):
   `worker/goclip-saas.js` (accounts, plans, credits, queue, runner door, cockpit), `runner/`, `goclip-runner.yml`,
   `src/golide_engine/goclip/{runner,task_store}.py`, `tools/goclip_agent.py`. Sales page and sign-in on golidee.com/goclip,

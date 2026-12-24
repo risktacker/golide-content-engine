@@ -74,7 +74,7 @@ h1{font-size:clamp(28px,5.2vw,46px);line-height:1.08;letter-spacing:-.03em;text-
 @media(max-width:560px){.go .btn{width:100%}}
 .tick{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:15px;color:var(--muted);padding:8px 0}
 input[type=checkbox]{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--gold)}
-details.fold{border-top:1px solid var(--line);margin-top:16px}details.fold+details.fold{margin-top:0}
+details.fold{border-top:1px solid var(--line)}.start details.fold{margin-top:16px}
 .fold>summary{display:flex;align-items:center;gap:8px;min-height:50px;cursor:pointer;list-style:none;font-size:15px}
 .fold>summary::-webkit-details-marker{display:none}
 .fold>summary:after{content:"";width:8px;height:8px;border:solid var(--faint);border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translate(-2px,-2px);margin-left:auto;margin-right:4px;transition:transform .15s}
@@ -96,7 +96,7 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
 .vrow:hover b{text-decoration:underline;text-underline-offset:3px}
 .state{display:flex;align-items:center;font-size:14px;color:var(--muted);margin-top:3px}.state.live{color:var(--cyan)}.state.bad{color:var(--danger)}
 @media(min-width:860px){.vrow{grid-template-columns:62px minmax(0,1fr) minmax(260px,38%);gap:22px}.vrow .strip{margin:0}}
-.vrow .strip{grid-column:2}@media(min-width:860px){.vrow .strip{grid-column:3}}
+.vrow .strip{grid-column:2}@media(max-width:859px){.vrow .strip:not(.run){display:none}}@media(min-width:860px){.vrow .strip{grid-column:3}}
 /* the long video as one line, its clips marked where they were found */
 .strip{position:relative;height:30px;margin-top:4px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 1px,transparent 1px 12px),var(--raised);overflow:hidden}
 .strip i,.strip a{position:absolute;top:0;bottom:0;min-width:5px;background:var(--gold);border-radius:2px}
@@ -109,17 +109,19 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
 .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;color:var(--muted);font-size:15px;margin-top:10px}.back:hover{color:var(--text)}
 .vhead{display:flex;gap:10px 20px;align-items:flex-end;flex-wrap:wrap}.vhead h1{font-size:clamp(22px,3.2vw,32px);flex:1 1 320px;overflow-wrap:anywhere;line-height:1.15}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
-.rule-tags{font-size:14px;color:var(--muted);margin-top:6px}
+.more{position:relative}.more summary{list-style:none}.more summary::-webkit-details-marker{display:none}.more>div{position:absolute;right:0;top:calc(100% + 6px);z-index:4;min-width:190px;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;padding:6px;display:grid;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.more>div button{min-height:44px;text-align:left;padding:0 12px;background:none;border:0;border-radius:6px;cursor:pointer;font-size:15px}.more>div button:hover{background:var(--raised)}@media(max-width:560px){.more>div{right:auto;left:0}}
 .board{margin-top:22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:18px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));gap:22px 14px}
 .tile{position:relative;min-width:0}
-.tile a{display:block;text-decoration:none}
+.tile>a{display:block;text-decoration:none}
 .ph{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--raised)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.tile.on .ph{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
 .tag{position:absolute;background:rgba(10,11,14,.78);color:#fff;border-radius:5px;padding:2px 7px;font-size:13px;font-weight:500;line-height:1.4;display:inline-flex;align-items:center;font-variant-numeric:tabular-nums}
 .tag.sc{top:8px;left:8px}.tag.le{bottom:8px;right:8px}.tag.ed{bottom:8px;left:8px}.tag.ed.y{background:#e9c46a;color:#1a1407}
-.tile p{font-size:14px;line-height:1.35;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tile p{font-size:15px;line-height:1.35;margin:9px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .do{display:flex;gap:8px}.tile .do .btn:first-child{flex:1}.tile .do .sq{width:44px;padding:0}.sq svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile .ph{cursor:zoom-in}@media(hover:hover){.ph img{transition:transform .25s}.tile>a:hover img{transform:scale(1.03)}}
 .pick{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;z-index:1;cursor:pointer}.pick input{margin:0;width:24px;height:24px}
 /* one clip */
 .clip-bar{display:flex;align-items:center;gap:4px}
@@ -143,16 +145,11 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
 .why{font-size:14px;color:var(--muted)}
 .ck{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--muted)}.ck b{font-weight:500;margin-right:6px}.ck .pass b{color:var(--ok)}.ck .fail b{color:var(--danger)}.ck .unsure b{color:var(--gold)}
 .sum-ok{color:var(--ok)}.sum-bad{color:var(--danger)}
-@media(max-width:1079px){
-  .sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
-  .clip-bar{position:sticky;top:0;z-index:2;background:var(--bg);height:60px;margin:0 -16px;padding:0 8px;border-bottom:1px solid var(--line)}
-  .clip-in{padding-top:16px}}
-@media(min-width:680px) and (max-width:1079px){.sheet{padding-left:28px;padding-right:28px}.clip-in{grid-template-columns:minmax(260px,42%) minmax(0,1fr);gap:28px;align-items:start}.player{position:sticky;top:76px}}
-@media(min-width:1080px){
-  .board.has{display:grid;grid-template-columns:minmax(0,1fr) minmax(620px,54%);gap:36px;align-items:start}
-  .sheet{position:sticky;top:76px;max-height:calc(100dvh - 92px);overflow:auto;scrollbar-width:thin;padding-left:36px;border-left:1px solid var(--line)}
-  .clip-bar .closes{display:none}.clip-bar{margin-bottom:10px}
-  .clip-in{grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:28px;align-items:start}.player{position:sticky;top:0}}
+.sheet{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 45%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.zoom{width:100%;max-width:460px;max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;padding:0 16px 18px;scrollbar-width:thin}
+.clip-bar{position:sticky;top:0;z-index:2;background:var(--surface);height:56px;margin:0 -8px}
+.player{max-width:min(100%,calc((100dvh - 250px)*.5625))}
+@media(min-width:680px){.sheet{padding:28px}.zoom{max-width:900px;padding:0 24px 24px}.clip-in{grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:28px;align-items:start}.player{position:sticky;top:60px;max-width:min(100%,calc((100dvh - 150px)*.5625))}}
 /* posts and accounts (the owner's) */
 .posts{display:grid;gap:6px}.post{display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap;color:var(--muted)}.post b{font-weight:500;color:var(--text)}.post .st{margin-left:auto;display:inline-flex;align-items:center}
 .post.live .st{color:var(--cyan)}.post.ok .st{color:var(--ok)}.post.bad .st,.why-bad{color:var(--danger)}.why-bad{flex-basis:100%}
@@ -168,7 +165,7 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
 .left{display:flex;align-items:flex-end;gap:10px 28px;flex-wrap:wrap;padding:14px 0 22px}.left b{display:block;font-size:44px;font-weight:500;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}.left .low b{color:var(--danger)}
 .res{width:100%;border-collapse:collapse;font-size:15px}.res th{text-align:left;font-weight:400;color:var(--faint);font-size:14px;padding:6px 14px 6px 0}.res td{border-top:1px solid var(--line);padding:12px 14px 12px 0;vertical-align:top;overflow-wrap:anywhere}.res .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:620px){.res.flow tr:first-child{display:none}.res.flow tr{display:flex;flex-wrap:wrap;gap:2px 16px;border-top:1px solid var(--line);padding:12px 0}.res.flow td{border:0;padding:0}.res.flow td:first-child{flex-basis:100%}.res.flow td[data-l]:not(:empty):before{content:attr(data-l) " ";color:var(--faint)}}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--text);color:var(--bg);border-radius:8px;padding:12px 16px;font-size:15px;z-index:30;display:none}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--text);color:var(--bg);border-radius:8px;padding:12px 16px;font-size:15px;z-index:30;display:none}
 .foot{border-top:1px solid var(--line);padding:22px 0 calc(22px + env(safe-area-inset-bottom));font-size:14px;color:var(--muted)}.foot .wrap{display:flex;gap:6px 22px;flex-wrap:wrap}.foot a{text-decoration:none;padding:6px 0}.foot a:hover{color:var(--text)}
 .gl-load{width:16px;height:16px;flex:none;margin-right:7px;overflow:visible}.gl-load circle{fill:currentColor;opacity:.25;animation:glPhase 1.4s ease-in-out infinite}.gl-load .gl-gold{fill:var(--gold)}
 @keyframes glPhase{0%,100%{opacity:.22}45%{opacity:1}}
@@ -200,7 +197,7 @@ body.saas .own{display:none!important}body:not(.saas) .cust{display:none!importa
   <div class="start">
     <h1>Turn a long video into short clips</h1>
     <label class="drop" id="drop"><input id="file" type="file" accept="video/*"><span class="btn main" id="choose">Choose a video</span>
-      <p><span class="drag">Or drop it here. </span>MP4 or MOV, up to 2 GB. Every clip comes back edited, with captions and a title.</p></label>
+      <p><span class="drag">or drop it here</span></p></label>
     <div class="picked" id="chosen" hidden><div class="ln"><div class="grow"><b id="fname"></b><span class="note" id="finfo"></span></div><button class="btn sm" id="fclear" type="button">Change</button></div>
       <div id="upbox" hidden><div class="bar" id="bar"><i></i></div><span class="note" id="uptext" role="status"></span></div></div>
     <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="YouTube link" placeholder="Or paste a YouTube link"></div>
@@ -218,24 +215,24 @@ body.saas .own{display:none!important}body:not(.saas) .cust{display:none!importa
         <label>Extra caption line<input data-r="extra" placeholder="#ad, a follow line"></label><label>Shortest clip (seconds)<input data-r="min_seconds" inputmode="numeric" placeholder="none"></label><label>Longest clip (seconds)<input data-r="max_seconds" inputmode="numeric" placeholder="none"></label>
       </div>
       <input type="hidden" data-r="campaign"><input type="hidden" data-r="brief">
-      <p class="note" data-briefnote></p><p class="note" style="margin-top:10px">Every clip of this video gets these in its description, hashtags and tags.</p></div></details>
+      <p class="note" data-briefnote></p></div></details>
   </div>
-  <div class="sec" id="vhead2" hidden><h2>Your videos</h2><span class="note">Clips are kept 3 days, then deleted.</span></div>
+  <div class="sec" id="vhead2" hidden><h2>Your videos</h2><span class="note">Deleted after 3 days</span></div>
   <div class="postbar own" id="postbar" hidden></div>
   <div id="videos"></div>
 </section>
 <section data-view="video" hidden><div id="video"></div>
-  <div class="board" id="board"><div class="grid" id="grid"></div><div class="sheet" id="sheet" role="region" aria-label="Clip" hidden></div></div></section>
-<section class="page" data-view="results" hidden><h1>Results</h1><p class="note">YouTube views, read once a day.</p><div id="learned"></div><div id="results"></div></section>
-<section class="page" data-view="brand" hidden id="kitbox"><h1>Brand kit</h1><p class="note">Used on the next clips and edits. Clips already made keep their look.</p>
-  <label class="tick" style="margin-bottom:12px"><input type="checkbox" id="brand"><span>Put my tag on new edits. Campaign clips stay without it.</span></label>
+  <div class="board" id="board"><div class="grid" id="grid"></div></div></section>
+<section class="page" data-view="results" hidden><h1>Results</h1><div id="learned"></div><div id="results"></div></section>
+<section class="page" data-view="brand" hidden id="kitbox"><h1>Brand kit</h1>
+  <label class="tick" style="margin-bottom:12px"><input type="checkbox" id="brand"><span>Put my tag on new edits</span></label>
   <div class="kit"><label>Name<input type="text" data-k="name" maxlength="24"></label><label>Words before it<input type="text" data-k="lead" maxlength="18" placeholder="Edited by"></label>
     <label>Tag colour<input type="color" data-k="color"></label><label>Caption look<select data-k="caption_look"><option value="">Editor's choice</option><option value="clean">Clean, no thick outline</option><option value="box">Spoken word on a box</option></select></label>
     <label>Spoken word colour<input type="color" data-k="caption_color"></label><label>Logo (PNG, up to 1 MB)<input type="file" id="kitlogo" accept="image/png"></label></div>
   <div class="rowx" style="margin-top:20px"><span class="tagp" id="tagp"></span><div class="grow"></div><button class="btn text" id="kitnologo" type="button">Remove logo</button><button class="btn main" id="kitsave" type="button">Save brand kit</button></div></section>
-<section class="page" data-view="minutes" hidden><h1>Minutes</h1><p class="note">One minute of video uses one minute. A video that fails gives its minutes back.</p><div class="left" id="acct"></div><div id="spends"></div>
+<section class="page" data-view="minutes" hidden><h1>Minutes</h1><div class="left" id="acct"></div><div id="spends"></div>
   <div class="sect" style="margin-top:36px"><h3>Delete your data</h3><p class="note">Removes every video, clip and setting. Paid minutes stay on your account.</p><div class="rowx"><button class="btn" id="wipe" type="button">Delete all my videos</button></div></div></section>
-<section class="page own" data-view="accounts" hidden><h1>Accounts</h1><p class="note">For posting from here.</p><div id="accounts"></div>
+<section class="page own" data-view="accounts" hidden><h1>Accounts</h1><div id="accounts"></div>
   <div class="add"><a class="btn sm" href="/api/goclip/oauth/youtube">Add YouTube</a><a class="btn sm" href="/api/goclip/oauth/instagram">Add Instagram</a><a class="btn sm" href="/api/goclip/oauth/linkedin">Add LinkedIn</a></div><div class="add" id="studio-back"></div></section>
 <section class="page own" data-view="used" hidden><h1>What your edits used</h1><p class="note">Last 30 days.</p><div id="used"></div></section>
 </main>
@@ -243,9 +240,10 @@ body.saas .own{display:none!important}body:not(.saas) .cust{display:none!importa
 <div class="dock" id="dock"><div class="wrap">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b id="selcount" style="font-weight:500"></b><div class="grow"></div><button class="btn sm" id="clear" type="button">Clear</button></div>
   <div class="acc" id="targets"></div>
-  <label class="tick"><input type="checkbox" id="igtrial" checked> <span>Instagram as a trial reel (non-followers first; you share it to your profile in the app)</span></label>
+  <label class="tick"><input type="checkbox" id="igtrial" checked> <span>Instagram as a trial reel</span></label>
   <div style="display:flex;justify-content:flex-end"><button class="btn main" id="post" type="button">Post</button></div>
 </div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Clip" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -295,9 +293,6 @@ function rulesOf(j){try{return JSON.parse(j.rules||"{}")||{};}catch(e){return {}
 function readRules(box){const r={};box.querySelectorAll("[data-r]").forEach((i)=>r[i.dataset.r]=i.value.trim());return r;}
 function fillRules(box,r){box.querySelectorAll("[data-r]").forEach((i)=>{const v=r[i.dataset.r];i.value=Array.isArray(v)?v.join(i.dataset.r==="must"?", ":" "):(v||"");});
   const n=box.querySelector("[data-briefnote]");if(n)n.textContent=r.brief?`${r.campaign?r.campaign+": ":""}${r.brief}`:"";}
-function rulesLine(j){const r=rulesOf(j);const bits=[...(r.hashtags||[]),...(r.must||[]),...(r.mentions||[])];if(r.extra)bits.push(r.extra);
-  const who=r.creator||j.creator, out=[r.campaign?esc(r.campaign):"",who?"Credit: "+esc(who):"",bits.length?"Rules: "+esc(bits.join(" ")):""].filter(Boolean);
-  return out.length?`<p class="rule-tags">${out.join(". ")}</p>`:"";}
 const openRules=new Set();
 const LIVE_STEPS=["downloading","transcribing","finding moments","cutting"];
 const SAY={queued:"Waiting in line",downloading:"Getting the video",transcribing:"Reading every word","finding moments":"Finding the best moments",cutting:"Cutting the clips"};
@@ -310,15 +305,14 @@ const editing=(c)=>c.pro==="queued"||c.pro==="editing";
 function stateLine(j,clips){
   if(LIVE.has(j.status))return `<div class="state live">${LOADER}<span>${esc(SAY[j.status]||j.status)}${j.note?", "+esc(j.note):""}</span></div>`;
   if(j.status==="failed")return `<div class="state bad">${esc(j.note||"This video did not work")}</div>`;
-  const busy=clips.filter(editing).length;
-  return `<div class="state">${clips.length===1?"1 clip":clips.length+" clips"}${busy?`, ${busy} still being edited`:""}</div>`;}
+  return `<div class="state">${clips.length===1?"1 clip":clips.length+" clips"}</div>`;}
 // The long video as one line with its clips marked where they were found. The length is the video's own when it is known, else up to the last clip.
 function strip(j,clips,big,on){
   if(LIVE.has(j.status)){const at=LIVE_STEPS.indexOf(j.status);return `<div class="strip run" aria-hidden="true">${LIVE_STEPS.map((_,i)=>`<span class="${i<at?"did":i===at?"now":""}"></span>`).join("")}</div>`;}
   if(!clips.length)return "<span></span>";
   const len=Math.max((j.minutes||0)*60,...clips.map((c)=>c.end_s||0))||1, pos=(c)=>`left:${(c.start_s/len*100).toFixed(2)}%;width:${((c.end_s-c.start_s)/len*100).toFixed(2)}%`;
   if(!big)return `<div class="strip" aria-hidden="true">${clips.map((c)=>`<i style="${pos(c)}"></i>`).join("")}</div>`;
-  return `<div class="strip big">${clips.map((c)=>`<a href="#v/${esc(j.id)}/${esc(c.id)}" class="${c.id===on?"on":""}" style="${pos(c)}" title="${mmss(c.start_s)} ${esc(titleOf(c))}" aria-label="Clip at ${mmss(c.start_s)}: ${esc(titleOf(c))}"></a>`).join("")}</div><div class="ends"><span>0:00</span><span>Where each clip was found</span><span>${mmss(len)}</span></div>`;}
+  return `<div class="strip big">${clips.map((c)=>`<a href="#v/${esc(j.id)}/${esc(c.id)}" class="${c.id===on?"on":""}" style="${pos(c)}" title="${mmss(c.start_s)} ${esc(titleOf(c))}" aria-label="Clip at ${mmss(c.start_s)}: ${esc(titleOf(c))}"></a>`).join("")}</div><div class="ends"><span>0:00</span><span>${mmss(len)}</span></div>`;}
 function renderVideos(){
   $("#vhead2").hidden=!data.jobs.length;
   $("#videos").innerHTML=data.jobs.map((j)=>{const clips=clipsOf(j.id), c=clips[0];
@@ -327,15 +321,16 @@ function renderVideo(){
   const j=data.jobs.find((x)=>x.id===at.job);if(!j)return;
   const box=document.querySelector("[data-rulebox]"), typing=box?{...readRules(box),_camp:box.querySelector("[data-camp]").value}:null;
   if(box&&box.contains(document.activeElement))return;
-  const clips=clipsOf(j.id), id=esc(j.id);
+  const clips=clipsOf(j.id), id=esc(j.id);if(document.querySelector("#video .more[open]")&&$("#video").dataset.job===j.id&&!openRules.has(j.id))return;$("#video").dataset.job=j.id;
   $("#video").innerHTML=`<a class="back" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Your videos</a>
-    <div class="vhead"><div style="flex:1 1 320px;min-width:0"><h1>${esc(nameOf(j))}</h1>${stateLine(j,clips)}${rulesLine(j)}</div>
-    <div class="tools">${clips.length?`<button class="btn sm main" data-all="${id}">Download all</button>`:""}<button class="btn sm" data-rules="${id}">Rules</button>${LIVE.has(j.status)?"":`<button class="btn sm" data-rerun="${id}">Run again</button>`}<button class="btn sm text del" data-del="${id}">Delete</button></div></div>
-    ${openRules.has(j.id)?`<div class="rules" data-rulebox="${id}" style="padding:18px 0"><div class="camp"><input class="in" data-camp aria-label="Campaign link" placeholder="Campaign link or its page text"><button class="btn" data-readcamp>Read rules</button></div>${RULES_GRID}<input type="hidden" data-r="campaign"><input type="hidden" data-r="brief"><p class="note" data-briefnote></p><div class="rowx"><span class="note">Saving rewrites the titles and text of clips not yet posted.</span><div class="grow"></div><button class="btn main" data-saverules="${id}">Save rules</button></div></div>`:""}
+    <div class="vhead"><div style="flex:1 1 320px;min-width:0"><h1>${esc(nameOf(j))}</h1>${stateLine(j,clips)}</div>
+    <div class="tools">${clips.length?`<button class="btn sm main" data-all="${id}">Download all</button>`:""}${j.status==="failed"?`<button class="btn sm main" data-rerun="${id}">Run again</button>`:""}<details class="more"><summary class="btn sm">More</summary><div><button data-rules="${id}">Campaign rules</button>${LIVE.has(j.status)||j.status==="failed"?"":`<button data-rerun="${id}">Run again</button>`}<button data-del="${id}">Delete video</button></div></details></div></div>
+    ${openRules.has(j.id)?`<div class="rules" data-rulebox="${id}" style="padding:18px 0"><div class="camp"><input class="in" data-camp aria-label="Campaign link" placeholder="Campaign link or its page text"><button class="btn" data-readcamp>Read rules</button></div>${RULES_GRID}<input type="hidden" data-r="campaign"><input type="hidden" data-r="brief"><p class="note" data-briefnote></p><div class="rowx"><div class="grow"></div><button class="btn main" data-saverules="${id}">Save rules</button></div></div>`:""}
     ${strip(j,clips,true,at.clip)}`;
   const nb=document.querySelector("[data-rulebox]");if(nb){fillRules(nb,typing||rulesOf(j));if(typing)nb.querySelector("[data-camp]").value=typing._camp||"";}
-  $("#grid").innerHTML=clips.map((c)=>`<div class="tile ${c.id===at.clip?"on":""}"><a href="#v/${id}/${esc(c.id)}"><div class="ph"><img src="${file(c.thumb_key,0,c)}" alt="" loading="lazy"><span class="tag sc">${c.score}</span>${editing(c)?`<span class="tag ed">${LOADER}Editing</span>`:c.pro==="done"&&c.video_key!==c.cut_key?'<span class="tag ed y">Edited</span>':""}<span class="tag le">${mmss(c.duration)}</span></div><p>${esc(titleOf(c))}</p></a><label class="pick own"><input type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select for posting"></label></div>`).join("");
-  $("#board").classList.toggle("has",clips.length>0);
+  $("#grid").innerHTML=clips.map((c)=>{const to=`#v/${id}/${esc(c.id)}`;return `<div class="tile" data-tile="${esc(c.id)}"><a href="${to}" aria-label="${esc(titleOf(c))}"><div class="ph"><img src="${file(c.thumb_key,0,c)}" alt="" loading="lazy"><span class="tag sc">${c.score}</span>${editing(c)?`<span class="tag ed">${LOADER}Editing</span>`:c.pro==="done"&&c.video_key!==c.cut_key?'<span class="tag ed y">Edited</span>':""}<span class="tag le">${mmss(c.duration)}</span></div></a><p>${esc(titleOf(c))}</p>
+    <div class="do"><a class="btn sm" href="${to}">Details</a><a class="btn sm sq" href="${file(c.video_key,1,c)}" download aria-label="Download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></a></div>
+    <label class="pick own"><input type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select for posting"></label></div>`;}).join("");
 }
 
 // Opus Clip shows each part of the Virality Score as a letter grade
@@ -351,7 +346,7 @@ function postBox(c){const m=meta(c);
   // TikTok: no links in the caption (spam signal), the credit stays as the creator's name
   const tiktok=[title,(m.description||"").replace(/\s*\|\s*https?:\/\/\S+/g,"").replace(/https?:\/\/\S+/g,"").trim(),(m.hashtags||[]).join(" ")].filter(Boolean).join("\n\n").slice(0,2200);
   const risk=m.tiktok_risk==="gambling"?`<div class="warn">Not for TikTok: this clip is about gambling. TikTok removes these and gives the account a violation.</div>`:"";
-  return `<div class="sect"><h3>Text for your post</h3>${risk}${row("Title",title)}${row("Description",desc)}${row("Tags",tags)}${risk?"":row("TikTok caption",tiktok)}</div>`;}
+  return fold("txt",c,"Title, description and tags",risk+row("Title",title)+row("Description",desc)+row("Tags",tags)+(risk?"":row("TikTok caption",tiktok)));}
 // Each post of a clip: waiting -> uploading (GOLIDE dots breathing) -> published (link) or failed (Instagram's/YouTube's reason)
 const POST_LABEL={queued:"waiting",posting:"uploading",posted:"published",failed:"failed"};
 function postRow(p){
@@ -380,9 +375,9 @@ const lookOf={};
 function fixBox(c){
   if(c.pro!=="done"||c.video_key===c.cut_key)return "";const id=esc(c.id);
   if(SAAS){
-    if(c.fix==="queued"||c.fix==="editing")return `<div class="sect"><div class="state live">${LOADER}Changing the look. This clip stays until the new one is ready.</div></div>`;
+    if(c.fix==="queued"||c.fix==="editing")return `<div class="sect"><div class="state live">${LOADER}Changing the look</div></div>`;
     const now=lookOf[c.id]||"";
-    return `<div class="sect"><h3>Look of the graphics</h3>${c.fix==="failed"?`<p class="warn" style="margin-bottom:8px">The new look failed. Your edit is untouched and the minute is back.</p>`:""}<div class="looks">${[["sky","Blue"],["paper","Paper"],["night","Dark"]].map(([k,n])=>`<button class="${k}" data-lookpick="${k}" data-id="${id}" aria-pressed="${now===k}">${n}</button>`).join("")}</div><div class="rowx">${now?`<button class="btn sm main" data-look="${id}">Change it for 1 minute</button>`:'<span class="note">Pick one to change it. Uses 1 minute.</span>'}${c.undo?`<button class="btn sm" data-undo="${id}">Back to the last look</button>`:""}</div></div>`;}
+    return fold("look",c,"Change the look",`${c.fix==="failed"?`<p class="warn" style="margin-bottom:8px">The new look failed. Your edit is untouched and the minute is back.</p>`:""}<div class="looks">${[["sky","Blue"],["paper","Paper"],["night","Dark"]].map(([k,n])=>`<button class="${k}" data-lookpick="${k}" data-id="${id}" aria-pressed="${now===k}">${n}</button>`).join("")}</div><div class="rowx">${now?`<button class="btn sm main" data-look="${id}">Change it for 1 minute</button>`:""}${c.undo?`<button class="btn sm" data-undo="${id}">Back to the last look</button>`:""}</div>`);}
   if(!c.project)return `<div class="sect why">Made before changes existed. <button class="btn sm" data-pro="${id}">Edit again</button></div>`;
   if(c.fix==="queued"||c.fix==="editing")return `<div class="sect"><div class="state live">${LOADER}Changing the edit: ${esc(c.fix_note)}</div></div>`;
   return `${c.fix==="failed"?`<div class="warn">The change failed, your edit is untouched: ${esc(c.fix_note)}</div>`:""}
@@ -391,12 +386,13 @@ function fixBox(c){
     <div class="rowx"><select class="in" data-keep="b:${id}" aria-label="Remove a block"><option value="">Keep every block</option>${(c.shots||[]).map((s,i)=>`<option value="${i}" ${String(typed["b:"+c.id])===String(i)?"selected":""}>Remove ${mmss(s.at)} ${esc(s.what)}</option>`).join("")}</select></div>
     <div class="rowx"><input class="in" type="text" maxlength="400" data-keep="t:${id}" value="${kept("t:"+c.id)}" placeholder="Or say it: make the logos bigger"></div>
     <div class="rowx"><button class="btn sm main" data-fix="${id}">Change it</button>${c.undo?`<button class="btn sm" data-undo="${id}">Undo the last change</button>`:""}</div></div></details>`;}
+const fold=(k,c,title,body)=>`<details class="fold" data-plus="${k}:${esc(c.id)}" ${openPlus.has(k+":"+c.id)?"open":""}><summary>${title}</summary><div>${body}</div></details>`;
 function linkBox(c){const id=esc(c.id);
   return `<details class="fold" data-plus="ln:${id}" ${openPlus.has("ln:"+c.id)?"open":""}><summary>Posted it on YouTube? Follow its views</summary><div class="rowx" style="margin:0">
     <input class="in" type="url" data-keep="l:${id}" value="${kept("l:"+c.id)}" placeholder="YouTube link"><button class="btn" data-link="${id}">Add to results</button></div></details>`;}
 function proLine(c){
   if(!c.pro)return "";const id=esc(c.id), plain=c.pro==="done"&&c.video_key===c.cut_key;
-  if(editing(c))return `<div class="sect"><div class="state live">${LOADER}${c.pro==="queued"?"The edit is next in line. This is the plain cut.":SAAS?"Being edited now, about 3 minutes. This is the plain cut.":"Claude is editing this clip"}</div></div>`;
+  if(editing(c))return `<div class="sect"><div class="state live">${LOADER}${c.pro==="queued"?"Edit is next in line":"Editing"}</div></div>`;
   if(c.pro!=="done")return `<div class="sect">${c.pro==="failed"?`<p class="warn">The edit failed${!SAAS&&c.pro_note?": "+esc(c.pro_note):". You still have the plain cut."}</p>`:""}<div class="rowx"><button class="btn sm" data-pro="${id}">${c.pro==="failed"?"Try the edit again":"Edit like a pro"}</button></div></div>`;
   return `<div class="sect"><div class="rowx" style="margin:0;justify-content:space-between"><div class="seg" role="group" aria-label="Version"><button aria-pressed="${!plain}" ${plain?`data-swap="${id}"`:""}>Edited</button><button aria-pressed="${plain}" ${plain?"":`data-swap="${id}"`}>Plain cut</button></div>
     ${plain?"":`<button class="btn sm" data-brand="${id}" ${c.branded==="making"?"disabled":""}>${c.branded==="making"?"Adding your tag":/-pro-brand\.mp4$/.test(c.video_key)?"Remove my tag":"Add my tag"}</button>`}</div>${!SAAS&&c.pro_note?`<p class="note" style="margin-top:8px">${esc(c.pro_note)}</p>`:""}</div>`;
@@ -405,25 +401,37 @@ function proLine(c){
 let drawn="";
 function renderClip(){
   const el=$("#sheet"), c=at.clip&&data.clips.find((x)=>x.id===at.clip);
-  if(!c){el.hidden=true;drawn="";el.innerHTML="";lock();return;}
+  if(!c){
+    if(el.hidden||el.dataset.going)return;
+    const id=el.dataset.id, gone=()=>{delete el.dataset.going;if(at.clip){el.hidden=true;renderClip();return;}el.hidden=true;drawn="";el.innerHTML="";el.dataset.id="";lock();const b=document.querySelector(`[data-tile="${CSS.escape(id)}"] .do a`);if(b)b.focus({preventScroll:true});};
+    const v=el.querySelector("video");if(v)v.pause();const go=grow(id,true);if(go){el.dataset.going="1";go.onfinish=go.oncancel=gone;}else gone();return;}
   const act=document.activeElement;if(act&&act.dataset&&act.dataset.keep&&act.type!=="checkbox"&&el.contains(act))return;
   const clips=clipsOf(c.job_id), i=clips.findIndex((x)=>x.id===c.id), id=esc(c.id), posts=data.posts.filter((p)=>p.clip_id===c.id), src=file(c.video_key,0,c);
   const go=(k,label,d)=>clips[k]?`<a class="icon" style="margin:0" href="#v/${esc(c.job_id)}/${esc(clips[k].id)}" data-step aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></a>`:"";
-  const bar=`<a class="btn text closes" href="#v/${esc(c.job_id)}" data-close>Back to clips</a><span class="note">${i+1} of ${clips.length}</span><div class="grow"></div>${go(i-1,"Previous clip","M15 5l-7 7 7 7")}${go(i+1,"Next clip","M9 5l7 7-7 7")}`;
+  const bar=`<span class="note" style="padding-left:8px">${i+1} of ${clips.length}</span><div class="grow"></div>${go(i-1,"Previous clip","M15 5l-7 7 7 7")}${go(i+1,"Next clip","M9 5l7 7-7 7")}<a class="icon" style="margin:0" href="#v/${esc(c.job_id)}" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>`;
   const info=`<h2>${esc(titleOf(c))}</h2>
     <div class="dl"><a class="btn main" href="${file(c.video_key,1,c)}" download>Download</a><button class="btn text del" data-drop="${id}">Delete</button></div>
-    ${proLine(c)}${fixBox(c)}${postBox(c)}
-    <div class="sect"><h3>Why this moment</h3><div class="score"><b>${c.score}</b>${grades(c)}</div>${c.reason?`<p class="why" style="margin-top:8px">${esc(c.reason)}</p>`:""}</div>
-    ${checkBox(c)}${posts.length?`<div class="sect posts">${posts.map(postRow).join("")}</div>`:""}${linkBox(c)}`;
-  const fresh=el.dataset.src!==src||el.dataset.id!==c.id||el.hidden;
+    ${proLine(c)}${posts.length?`<div class="sect posts">${posts.map(postRow).join("")}</div>`:""}${postBox(c)}${fixBox(c)}
+    ${fold("why",c,"Why this moment",`<div class="score"><b>${c.score}</b>${grades(c)}</div>${c.reason?`<p class="why" style="margin-top:8px">${esc(c.reason)}</p>`:""}`)}
+    ${checkBox(c)}${linkBox(c)}`;
+  const opening=el.hidden, fresh=el.dataset.src!==src||el.dataset.id!==c.id||opening;
   el.hidden=false;
-  if(fresh){el.innerHTML=`<div class="clip-bar"></div><div class="clip-in"><div class="player"><video controls playsinline preload="metadata" poster="${file(c.thumb_key,0,c)}" src="${src}"></video></div><div class="info"></div></div>`;if(el.dataset.id!==c.id)el.scrollTop=0;el.dataset.src=src;el.dataset.id=c.id;drawn="";}
+  if(fresh){el.innerHTML=`<div class="zoom" tabindex="-1"><div class="clip-bar"></div><div class="clip-in"><div class="player"><video controls playsinline preload="metadata" poster="${file(c.thumb_key,0,c)}" src="${src}"></video></div><div class="info"></div></div></div>`;el.dataset.src=src;el.dataset.id=c.id;drawn="";}
   el.querySelector(".clip-bar").innerHTML=bar;
   if(drawn!==info){el.querySelector(".info").innerHTML=info;drawn=info;}
-  lock();
+  lock();if(opening){grow(c.id,false);el.querySelector(".zoom").focus({preventScroll:true});}
 }
-const wide=matchMedia("(min-width:1080px)");
-function lock(){document.body.classList.toggle("locked",!wide.matches&&at.view==="video"&&!$("#sheet").hidden);}
+function lock(){const open=!$("#sheet").hidden;document.body.classList.toggle("locked",open);for(const q of ["main",".top",".foot"])$(q).inert=open;}
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+// the box grows out of the card that was pressed, and goes back into it
+function grow(id,back){
+  const el=$("#sheet"), box=el.querySelector(".zoom"), card=document.querySelector(`[data-tile="${CSS.escape(id)}"] .ph`);
+  if(calm.matches||!box||!box.animate)return null;
+  const b=box.getBoundingClientRect(), a=card?card.getBoundingClientRect():null, near=a&&a.bottom>0&&a.top<innerHeight;
+  const small={transform:near?`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width},${a.height/b.height})`:"scale(.94)",opacity:near?.35:0}, full={transform:"none",opacity:1};
+  const how={duration:back?190:280,easing:"cubic-bezier(.2,.85,.25,1)"};
+  el.animate(back?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}],{duration:how.duration});
+  return box.animate(back?[full,small]:[small,full],how);}
 const num=(v)=>v===null||v===undefined?"":Number(v).toLocaleString("en-US");
 function renderResults(){
   const l=data.learned||{lines:[],count:0,need:6}, rows=data.results||[];
@@ -450,7 +458,7 @@ $("#kitnologo").onclick=async()=>{try{await putLogo(new Blob([]));toast("Logo re
 $("#kitsave").onclick=async()=>{try{const r=await api("/api/goclip/kit",{method:"POST",body:JSON.stringify(readKitForm())});kitTouched=false;data.kit=r.kit;renderKit();toast("Brand kit saved");}catch(err){toast(err.message);}};
 function renderDock(){$("#dock").classList.toggle("show",picked.size>0);$("#selcount").textContent=picked.size+(picked.size===1?" clip selected":" clips selected");}
 function renderUsage(){const u=data.usage;if(!u)return;const gb=(b)=>(b/1073741824).toFixed(1);
-  $("#usage").textContent=u.full?`Done clipping for today (${gb(u.used)} of ${gb(u.limit)} GB). GoClip opens again ${u.reset_label}.`:`Today: ${gb(u.used)} of ${gb(u.limit)} GB used.`;
+  $("#usage").textContent=u.full?`Done clipping for today (${gb(u.used)} of ${gb(u.limit)} GB). GoClip opens again ${u.reset_label}.`:u.used>u.limit*.8?`Today: ${gb(u.used)} of ${gb(u.limit)} GB used.`:"";
   $("#usage").style.color=u.full?"var(--danger)":"";ready();}
 $("#brand").onchange=async(e)=>{const on=e.target.checked;try{await api("/api/goclip/branding",{method:"POST",body:JSON.stringify({on})});data.brand=on;toast(on?"New edits carry your tag":"New edits come without the tag");}catch(err){e.target.checked=!on;toast(err.message);}};
 function render(){$("#brand").checked=Boolean(data.brand);renderAccounts();renderVideos();if(at.view==="video"){renderVideo();renderClip();}renderResults();renderUsed();renderKit();renderDock();renderUsage();renderPostbar();
@@ -466,7 +474,7 @@ function route(){
   if(was.view==="home"&&at.view!=="home")homeY=scrollY;
   if(at.view==="video"&&loaded){const list=clipsOf(at.job);if(!data.jobs.some((j)=>j.id===at.job)){location.replace("#");return;}
     if(at.clip&&!list.some((c)=>c.id===at.clip))at.clip="";
-    if(!at.clip&&wide.matches&&list[0])at.clip=list[0].id;}
+}
   document.querySelectorAll("[data-view]").forEach((s)=>s.hidden=s.dataset.view!==at.view);
   document.querySelectorAll("[data-nav]").forEach((n)=>n.classList.toggle("on",n.dataset.nav===at.view||(at.view==="video"&&n.dataset.nav==="home")));
   menu(false);
@@ -476,8 +484,10 @@ function route(){
 function menu(open){const m=$("#menu"), was=m.classList.contains("open");m.classList.toggle("open",open);$("#shade").hidden=!open;$("#menu-open").setAttribute("aria-expanded",open);if(open)$("#menu-close").focus();else if(was)$("#menu-open").focus({preventScroll:true});}
 $("#menu-open").onclick=()=>menu(true);$("#menu-close").onclick=$("#shade").onclick=()=>menu(false);
 $("#menu").addEventListener("click",(e)=>{if(e.target.closest("a"))menu(false);});
-document.addEventListener("keydown",(e)=>{if(e.key!=="Escape")return;if($("#menu").classList.contains("open"))menu(false);else if(at.clip&&!wide.matches)location.replace("#v/"+at.job);});
-addEventListener("hashchange",route);wide.addEventListener("change",route);
+document.addEventListener("keydown",(e)=>{if(e.key!=="Escape")return;if($("#menu").classList.contains("open"))menu(false);else if(at.clip)shut();});
+addEventListener("hashchange",route);
+$("#sheet").addEventListener("click",(e)=>{if(e.target===$("#sheet"))shut();});
+function shut(){if(pushed)history.back();else location.replace("#v/"+at.job);}
 
 let acct=null;
 function renderAccount(){if(!acct)return;const l=acct.left, m=$("#mins"), low=l.minutes<10;
@@ -560,9 +570,10 @@ $("#go").onclick=async()=>{
 
 document.addEventListener("click",async(ev)=>{
   const t=ev.target;
+  const more=document.querySelector("#video .more[open]");if(more&&!t.closest(".more summary"))more.open=false;
   if(t.dataset.lookpick){lookOf[t.dataset.id]=t.dataset.lookpick;renderClip();return;}
   // Next and Previous take the place of the clip shown, so Back always returns to the clips
-  const step=t.closest("[data-step],[data-close]");if(step&&step.dataset){ev.preventDefault();if(step.dataset.close!==undefined&&pushed)history.back();else location.replace(step.getAttribute("href"));return;}
+  const step=t.closest("[data-step],[data-close]");if(step&&step.dataset){ev.preventDefault();if(step.dataset.close!==undefined)shut();else location.replace(step.getAttribute("href"));return;}
   if(t.dataset.copytext!==undefined){toast(copyText(t.dataset.copytext)?"Copied":"Copy failed: hold on the text to copy it");return;}
   if(t.dataset.all){const list=data.clips.filter((c)=>c.job_id===t.dataset.all&&true).sort((a,b)=>b.score-a.score);
     for(const c of list){const a=document.createElement("a");a.href=file(c.video_key,1,c);a.download="";document.body.appendChild(a);a.click();a.remove();await new Promise((r)=>setTimeout(r,900));}

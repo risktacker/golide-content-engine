@@ -63,30 +63,29 @@ def run(browser, who, w, h, theme="dark"):
     pg.goto(base); pg.wait_for_selector(".vrow"); look("home", True)
     pg.click("#menu-open"); look("menu"); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     pg.click('.vrow[href="#v/j1"]'); pg.wait_for_selector(".tile"); look("video", w < 1000)
-    if w < 1080:
-        assert pg.locator("#sheet").is_hidden(); pg.click('.tile a[href$="/c1"]')
-    else: pg.click('.tile a[href$="/c1"]')
-    pg.wait_for_selector("#sheet h2"); look("clip")
+    assert pg.locator("#sheet").is_hidden(); pg.click('.tile .do a[href$="/c1"]')
+    pg.wait_for_selector("#sheet h2"); pg.wait_for_timeout(350); look("clip")
     # a refresh keeps the player
     pg.evaluate("document.querySelector('.player video').dataset.same='1'"); pg.evaluate("load()"); pg.wait_for_timeout(200)
     assert pg.evaluate("document.querySelector('.player video').dataset.same") == "1", "the player was drawn again on a refresh"
     pg.click('[aria-label="Next clip"]'); pg.wait_for_timeout(120); assert pg.url.endswith("/c2")
     pg.click('[aria-label="Previous clip"]'); pg.wait_for_timeout(120); assert pg.url.endswith("/c1")
-    pg.click("[data-copytext]"); pg.click('.seg [data-swap="c1"]'); pg.click('[data-brand="c1"]')
+    pg.click('[data-plus="txt:c1"] summary'); look("text"); pg.locator("[data-copytext]").first.click(); pg.click('.seg [data-swap="c1"]'); pg.click('[data-brand="c1"]')
     want = {"clips/c1/swap", "clips/c1/brand"}
     if saas:
-        pg.click('[data-lookpick="paper"]'); pg.click('button[data-look="c1"]'); pg.wait_for_timeout(120); want.add("clips/c1/fix")
+        pg.click('[data-plus="look:c1"] summary'); pg.click('[data-lookpick="paper"]'); pg.click('button[data-look="c1"]'); pg.wait_for_timeout(120); want.add("clips/c1/fix")
         assert ("clips/c1/fix", '{"look":"paper"}') in sent
     else:
         pg.click('[data-plus="fx:c1"] summary'); pg.check('[data-keep="h:c1"]'); pg.fill('[data-keep="t:c1"]', "bigger logos"); pg.click('[data-fix="c1"]'); pg.wait_for_timeout(120); want.add("clips/c1/fix")
         pg.click('[data-plus="ck:c1"] summary'); pg.click('[data-check="c1"]'); pg.wait_for_timeout(120); want.add("clips/c1/check")
     pg.click('[data-plus="ln:c1"] summary'); pg.fill('[data-keep="l:c1"]', "https://youtu.be/x"); pg.click('[data-link="c1"]'); pg.wait_for_timeout(120); want.add("clips/c1/link")
-    if w < 1080:
-        n = pg.evaluate("history.length"); pg.click("[data-close]"); pg.wait_for_timeout(200); assert pg.locator("#sheet").is_hidden() and pg.url.endswith("#v/j1")
-        pg.go_back(); pg.wait_for_timeout(150); assert pg.locator(".vrow").first.is_visible(), "one Back from the clips goes home"
-        pg.go_forward(); pg.wait_for_timeout(150)
-    pg.click('[data-rules="j1"]'); look("rules"); pg.fill("[data-rulebox] [data-camp]", "https://c"); pg.click("[data-rulebox] [data-readcamp]"); pg.wait_for_timeout(150); pg.click('[data-saverules="j1"]'); want |= {"campaign", "jobs/j1/rules"}
-    pg.wait_for_timeout(150); pg.click('[data-rerun="j1"]'); want.add("jobs/j1/run")
+    pg.click("[data-close]"); pg.wait_for_timeout(450); assert pg.locator("#sheet").is_hidden() and pg.url.endswith("#v/j1")
+    pg.go_back(); pg.wait_for_timeout(150); assert pg.locator(".vrow").first.is_visible(), "one Back from the clips goes home"
+    pg.go_forward(); pg.wait_for_timeout(150)
+    pg.click('.tile a[href$="/c0"]'); pg.wait_for_timeout(400); pg.mouse.click(3, h // 2); pg.wait_for_timeout(450); assert pg.locator("#sheet").is_hidden(), "a press beside the box closes it"
+    pg.click('.tile a[href$="/c0"]'); pg.wait_for_timeout(400); pg.keyboard.press("Escape"); pg.wait_for_timeout(450); assert pg.locator("#sheet").is_hidden()
+    pg.click("#video .more summary"); look("more"); pg.click('[data-rules="j1"]'); look("rules"); pg.fill("[data-rulebox] [data-camp]", "https://c"); pg.click("[data-rulebox] [data-readcamp]"); pg.wait_for_timeout(150); pg.click('[data-saverules="j1"]'); want |= {"campaign", "jobs/j1/rules"}
+    pg.wait_for_timeout(150); pg.click("#video .more summary"); pg.click('[data-rerun="j1"]'); want.add("jobs/j1/run")
     if not saas:
         pg.click('.pick:has([data-pick="c0"])'); pg.click(".chip"); look("post"); pg.click("#post"); pg.wait_for_timeout(200); want.add("post")
     for v in ["results", "brand"] + (["minutes"] if saas else ["accounts", "used"]):
@@ -99,9 +98,9 @@ def run(browser, who, w, h, theme="dark"):
         pg.check("#terms"); want.add("account/terms")
     pg.click("#go"); pg.wait_for_function("document.querySelector('#go').textContent==='Find clips'"); pg.wait_for_timeout(200); want |= {"upload/start", "upload/part", "upload/complete", "jobs"}
     assert pg.locator("#drop").is_visible() and pg.locator("#chosen").is_hidden()
-    pg.evaluate("location.hash='v/j1/c6'"); pg.wait_for_selector("#sheet h2"); pg.click('[data-drop="c6"]'); pg.wait_for_timeout(200); want.add("clips/c6/delete")
-    if w < 1080: assert pg.locator("#sheet").is_hidden()
-    pg.click('[data-del="j1"]'); pg.wait_for_timeout(200); want.add("jobs/j1/delete"); assert pg.locator("#drop").is_visible()
+    pg.evaluate("location.hash='v/j1/c6'"); pg.wait_for_selector("#sheet h2"); pg.wait_for_timeout(350); pg.click('[data-drop="c6"]'); pg.wait_for_timeout(500); want.add("clips/c6/delete")
+    assert pg.locator("#sheet").is_hidden()
+    pg.click("#video .more summary"); pg.click('[data-del="j1"]'); pg.wait_for_timeout(200); want.add("jobs/j1/delete"); assert pg.locator("#drop").is_visible()
     missing = want - {x[0] for x in sent}
     assert not missing and not errors, (who, w, missing, errors)
     if small: print("low buttons:", who, w, set(small))
