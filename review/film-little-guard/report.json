@@ -1,0 +1,26 @@
+{
+ "flagship": "You leave your Mac working; the first touch locks it, and your iPhone shows you who it was.",
+ "story": [
+  "0.0-2.1 s: a coding agent is mid-job; lock the Mac and the run stops",
+  "2.1-4.3 s: leave it open and a stranger's hand types into the chat",
+  "4.3-7.5 s: Little Guard: shield in the menu bar, Start Guarding, Leave now countdown, you take your iPhone and go",
+  "7.5-10.2 s: the agent keeps working, step after step",
+  "10.2-11.8 s: a finger presses Space and the Mac locks at once",
+  "11.8-16.0 s: the photo travels to your iPhone; you tap the alert and see Pressed Space; the Apple Watch shows it too",
+  "16.0-17.4 s: back at the Mac, password, the job is done",
+  "17.4-20.0 s: logo, Little Guard, Leave your Mac working. Not open., littleguard.io"
+ ],
+ "cards": [
+  "camera/cursor-flyover (the cursor leads, the camera follows, a ripple on each click)",
+  "camera/crash-zoom-punch (the idea of punching from wide to one target, softened for the lock screen)",
+  "outro/ui-to-brand-morph (the idea that the menu-bar product ends as its brand mark)"
+ ],
+ "problems": [
+  "The Mac, iPhone and Watch screens are rebuilt from the site's captures. SF Pro is not available here, so Inter stands in for it; Exposure and the logo are the site's own files.",
+  "Clock times, counters and the iPhone model name from the real screens are left out, because the brief bans figures that are not in the facts.",
+  "The lock screen has a padlock and the word Locked where macOS shows the clock. This is a departure from the real screen.",
+  "The countdown is shortened: it starts at 9 and runs in under two seconds.",
+  "The stranger's hand is an illustration; the site itself shows only the keys.",
+  "The music was not mixed in (the render is muted, as asked); sound cues are in out/cues.json and have not been auditioned."
+ ]
+}
