@@ -1,0 +1,21 @@
+{
+ "flagship": "Import your spreadsheet and every show gets worth-now vs paid, a break-even line and a SELL or HOLD call with reasons.",
+ "story": [
+  "0-4.3s a reseller's tickets.xlsx: unknown prices and payouts, order emails, profit cell shows #REF!",
+  "4.3-5.4s TixSight Inventory arrives and the file is dragged in",
+  "5.4-9.6s shows land with paid vs worth-now bars, pace and calls",
+  "9.6-15s Nets at Knicks: line crosses break-even, alert, SELL with four reasons",
+  "15-17s Sell, then profit by month and by show",
+  "17-20s logo, line, tixsight.com"
+ ],
+ "cards": [
+  "row-embed",
+  "chart-live-moves (line breaking through a rule, adapted)"
+ ],
+ "problems": [
+  "No dollar amounts are shown: the brief bans figures of 2+ digits that are not in facts, so money is drawn as bars and words.",
+  "The screens are simplified rebuilds of the demo app, not pixel copies; the drop area, show detail panel and file drag are staged for the film.",
+  "Show names come from TixSight's demo; the bar lengths, chart shapes and spreadsheet contents are invented.",
+  "Sound cues are timed to the picture but were not auditioned against the music."
+ ]
+}
