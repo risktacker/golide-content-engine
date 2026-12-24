@@ -1,0 +1,22 @@
+{
+ "flagship": "Pick a feeling and posy turns it into flowers that mean it, arranged in one 3D pot that arrives in the other person's morning.",
+ "story": [
+  "0-4.3 s: late at night Noa types a thank-you to June, deletes it, types a throwaway line, deletes that too.",
+  "4.3-9 s: posy, same room: Thank you, then Pink rose, Pink carnation and Lisianthus go into the pot.",
+  "9-12.9 s: White bowl, Go to someone, message, 8 a.m., Send.",
+  "12.9-15 s: night turns to June's morning; the pot and what it says; Keep it in my garden.",
+  "15-17.7 s: it buds and blooms on the porch, a butterfly visits, both get a note.",
+  "17.7-20 s: logo, line, posy.garden, first 3 pots free."
+ ],
+ "cards": [
+  "typewriter-moves (error-retype): the thank-you that gets deleted",
+  "chip-grid-single-select-blackout: picking Thank you",
+  "theme-switch-moves (theme-sweep): night turning into June's morning"
+ ],
+ "problems": [
+  "June's porch bud and bloom is drawn (with posy's herbarium carnation art) over the real porch render; the live garden needs an account.",
+  "The receiving screen and send form are rebuilt from posy's labels and styles; no real pot was sent.",
+  "Noa, June, the chat and '8 a.m.' are invented for the story.",
+  "The film was checked on stills; it was not watched as moving video, and the sound cues were not heard against the music."
+ ]
+}
