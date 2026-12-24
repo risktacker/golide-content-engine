@@ -1,0 +1,23 @@
+[
+ {"t": 0.10, "kind": "whoosh"},
+ {"t": 1.07, "kind": "thud"},
+ {"t": 2.14, "kind": "pop"},
+ {"t": 2.68, "kind": "click"},
+ {"t": 4.30, "kind": "boom"},
+ {"t": 4.50, "kind": "whoosh"},
+ {"t": 5.90, "kind": "paper"},
+ {"t": 6.97, "kind": "click"},
+ {"t": 9.11, "kind": "ding"},
+ {"t": 9.30, "kind": "whoosh"},
+ {"t": 10.70, "kind": "click"},
+ {"t": 11.27, "kind": "click"},
+ {"t": 11.80, "kind": "click"},
+ {"t": 12.87, "kind": "pop"},
+ {"t": 13.40, "kind": "pop"},
+ {"t": 13.93, "kind": "pop"},
+ {"t": 14.47, "kind": "pop"},
+ {"t": 15.00, "kind": "pop"},
+ {"t": 16.60, "kind": "click"},
+ {"t": 17.23, "kind": "whoosh"},
+ {"t": 17.77, "kind": "thud"}
+]

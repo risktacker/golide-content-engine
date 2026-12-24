@@ -1,0 +1,20 @@
+{
+ "flagship": "Drop a mix and it is mastered in your own browser tab, then you look inside the result: before and after at the same volume, and every step shown.",
+ "story": [
+  "0.0-2.1 s: over a DAW session the artist drags 'Night Bus - mix v7.wav' into a black-box upload service",
+  "2.1-4.3 s: a master comes back with EQ, compression, limiting, loudness and true peak all blank: 'What did it do to my song?'",
+  "4.3-7.0 s: on the drums the box drops away, the same mix is dropped on freeaimastering's Mastering Studio, 'Master it now'",
+  "7.0-9.1 s: mastered in the tab, nothing is uploaded",
+  "9.1-12.3 s: the master wipes over the original; Same volume, Before, After",
+  "12.3-16.1 s: the five blank steps are now filled in, one on each beat",
+  "16.1-17.1 s: Download MP3 (free), no account needed",
+  "17.1-20 s: the waveform bars gather into the logo; address and tagline hold"
+ ],
+ "cards": ["crash-zoom-punch", "before-after-slider-scrub", "row-embed", "cursor-flyover", "ui-to-brand-morph"],
+ "problems": [
+  "The brief bans unlisted figures of two or more digits, so LUFS values and timecodes are left off, and the report values are rounded to one digit from the site's real run on its example song (EQ 2.4 dB at 2.4 kHz, compression 1.4 dB, limiter 5.3 dB, loudness 7.0 dB, true peak -1.2 dBTP, shown as 2, 2, 1, 5, 7, -1).",
+  "The product screens are a simplified rebuild of the live studio (larger type, fewer controls); the report rows with small graphs are a condensed form of the site's text report.",
+  "The upload service and the DAW session are invented and carry no real brand.",
+  "Sound cues are listed in out/cues.json; the video is muted, so sync with the music was set from beats_at and not heard."
+ ]
+}
