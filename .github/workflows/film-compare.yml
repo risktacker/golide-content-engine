@@ -1,0 +1,38 @@
+name: Compare the films (motion and a strip of each)
+# 2026-12-25: which film pulls the eye most, for the homepage. Reads our own public film pages; writes stills to a review branch only.
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q opencv-python-headless numpy
+      - run: |
+          mkdir -p f out
+          for j in config/films/*.json; do n=$(basename "$j" .json); curl -sfL -A Mozilla/5.0 -o "f/$n.mp4" "https://golidee.com/films/$n.mp4" || echo "no $n"; done
+          python3 - <<'PY'
+          import cv2, glob, json, os, numpy as np
+          rows = []
+          for p in sorted(glob.glob("f/*.mp4")):
+              n = os.path.basename(p)[:-4]; v = cv2.VideoCapture(p); fps = v.get(5) or 30; step = max(1, round(fps / 10)); k = 0; prev = None; mv = []; cuts = 0; tiles = []
+              while True:
+                  ok, f = v.read()
+                  if not ok: break
+                  if k % step == 0:
+                      g = cv2.cvtColor(cv2.resize(f, (192, 108)), cv2.COLOR_BGR2GRAY).astype(np.int16)
+                      if prev is not None:
+                          d = float((np.abs(g - prev) > 12).mean()); mv.append(d); cuts += d > .45
+                      prev = g
+                  if k % round(fps * .8) == 0 and len(tiles) < 25: tiles.append(cv2.resize(f, (384, 216)))
+                  k += 1
+              if not mv: continue
+              mv = np.array(mv)
+              rows.append({"film": n, "moving_share": round(float((mv > .01).mean()), 2), "average_motion": round(float(mv.mean()), 3), "first_3s": round(float(mv[:30].mean()), 3), "big_changes": int(cuts), "seconds": round(k / fps, 1)})
+              while len(tiles) % 5: tiles.append(np.zeros_like(tiles[0]))
+              cv2.imwrite(f"out/{n}.jpg", np.vstack([np.hstack(tiles[i:i + 5]) for i in range(0, len(tiles), 5)]), [1, 82])
+          rows.sort(key=lambda r: -r["average_motion"]); json.dump(rows, open("out/motion.json", "w"), indent=0); print(json.dumps(rows, indent=0))
+          PY
+          git config user.name golide-bot; git config user.email bot@golidee.com
+          git checkout -q --orphan review-film-compare; git rm -rfq --cached .; mkdir -p review; cp -r out review/compare; git add -f review/compare; git commit -qm "Stills: films compared"; git push -qf origin review-film-compare
