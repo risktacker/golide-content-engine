@@ -1,0 +1,20 @@
+{
+ "flagship": "You dial an ordinary number abroad, speak your own language, and they hear theirs, live, on a normal call with no app, while you read both sides as captions.",
+ "story": [
+  "0.0-3.2s: an ordinary call to a trattoria; Italian floods out of the phone, 'do you speak English?', 'Come? Non capisco!'",
+  "3.2-4.3s: she hangs up; the trattoria's page says bookings are by phone only",
+  "4.3-7.1s: on the drums Echoes steps in: number with country code, They speak: Italiano, Call",
+  "7.1-8.5s: Nino's ordinary phone rings and he answers; no app on their side",
+  "8.5-16.6s: live call: her English goes out as a green wave and reaches him in Italian; his Italian comes back as large English captions with the original and his voice underneath; three exchanges",
+  "16.6-20s: the two callers meet in Echoes' own hero illustration, table at eight confirmed, logo, 'Phone calls, translated live.', callechoes.com"
+ ],
+ "cards": [
+  "voice-waveform-live",
+  "line-carry-transition",
+  "logo-shrink-wordmark-lockup"
+ ],
+ "problems": [
+  "On mute, 'a voice like yours' is only suggested (the waveform changes colour, green wave on what he hears); the film does not state it.",
+  "The phone number is shown as dots and the call timer is left out, to keep unsupported figures off screen."
+ ]
+}
