@@ -104,7 +104,8 @@ jobs:
           from golide_engine.storage.r2 import r2_store_from_environment as s
           s().put_object('trials/film-' + os.environ['FILM'] + '.mp4', open('done/film.mp4', 'rb').read(), 'video/mp4')"
           git config user.name "golide-bot" && git config user.email "bot@golidee.com"
-          git checkout -q -b "review-film-$FILM"
+          # a branch with the stills only: one that carries the workflows is refused when they changed on main meanwhile
+          git checkout -q --orphan "review-film-$FILM" && git rm -rfq --cached .
           mkdir -p "review/film-$FILM" && cp done/{stills.jpg,sheet.jpg,report.json,PLAN.md,cues.json} "review/film-$FILM/"
           git add -f "review/film-$FILM" && git commit -qm "TRIAL stills: product film $FILM" && git push -qf origin "review-film-$FILM"
 
