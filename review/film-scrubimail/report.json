@@ -1,0 +1,23 @@
+{
+ "flagship": "ScrubiMail checks an address before you send (it catches gmial.com and suggests the fix), then sends from the same account and shows it delivered.",
+ "story": [
+  "0-2 s: an online shop's order emails bounce back one after another: throwaway, dead domain, typo",
+  "2-4 s: punch into the typo; the address is selected and copied",
+  "4.3 s (drums): ScrubiMail's Validate page",
+  "5-8 s: paste, include full breakdown, validate: Invalid, possible_typo, with the suggested gmail.com address",
+  "8.5-11 s: fix the typo, validate: Valid, mailbox_exists",
+  "12-16 s: Send Email in the same account: queued, then delivered in History",
+  "16-17 s: 'Caught before you send.' with the three bounced addresses and their verdicts",
+  "17-20 s: logo, 'Verify every address. Then send to it.', scrubimail.com, free plan"
+ ],
+ "cards": [
+  "list-stack-press",
+  "crash-zoom-punch",
+  "cursor-flyover",
+  "logo-shrink-wordmark-lockup"
+ ],
+ "problems": [
+  "Verify before publishing: the result shown for gmial.com (Invalid, possible_typo, syntax.valid false) is built from the docs, not a live API call. The docs define possible_typo as invalid syntax, so the live result for gmial.com may differ.",
+  "The app screens are rebuilt from the public app bundle and site (the dashboard is behind login), with some parts simplified or left out."
+ ]
+}
