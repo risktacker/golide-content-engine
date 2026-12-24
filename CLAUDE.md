@@ -203,6 +203,11 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - Studio's page Client films (owner 2026-12-24, `app/films.js`, `worker/films.js`, table client_films): the bucket says what exists, the table what he decided
   (watch, good, sent, replied, paid). A film from a website alone reads its true facts first (`config/film-facts-brief.md`); "Change it" goes back into the
   film's own code (kept 14 days). An answer from the company's domain marks it replied. Tests: `tests/worker/films.test.mjs`.
+- Two kinds (owner 2026-12-24): the 20-second film (free sample, music, no voice) and the full video (paid, the AI voice, 1 to 5 minutes; "we can't create more than
+  4-5 minutes unless the client pays more"): `client-video.yml`, `edit/client_video.py`, briefs `client-script-brief.md` and `client-video-brief.md`. The client's brand, no Goli,
+  his plan only, never the API; one paid read, kept. Its name ends in -full. Every message to a company states the length (`config/first-message.md`).
+- Ready to share (owner 2026-12-24): each finished one carries its length, size, sound, download and a caption, in Studio and on the client's own page; the caption is built
+  the same way in `app/films.js` and the site's `app/films/[name]/page.tsx`.
 - NEVER YouTube, not even private: films and trial clips are watched at golidee.com/films/<name> (`film-to-site.yml`, storage golide-paid/films/,
   unlisted, noindex). Nothing is sent to a client by itself.
 

@@ -83,7 +83,7 @@ def main() -> int:
                 l, t, r, u = bx[:, 0].min(), bx[:, 1].min(), bx[:, 0].max(), bx[:, 1].max()
                 if l < x0 - 25 or t < y0 - 25 or r > x1 + 25 or u > y1 + 25:
                     wrong.append(f"{b['id']}: the words {text!r} at {k / 30:.1f}s leave the content box {data['content_box']}")
-                for bad in unsaid(text, said):
+                for bad in () if data.get("brief") == "client-video-brief" else unsaid(text, said):      # a client's own screens show sample figures
                     wrong.append(f"{b['id']}: the number {bad} at {k / 30:.1f}s is not said")
                 if any(q in text.lower().replace(" ", "") for q in REPO_WORDS):
                     wrong.append(f"{b['id']}: a repo or author name is on screen ({text!r})")

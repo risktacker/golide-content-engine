@@ -2,7 +2,7 @@
 (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const E = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
-  const PATHS = { play: "M8 5.5v13l11-6.500z", check: "M5 12.5l4.5 4.500L19 7.5", pen: "M4.5 19.500l1-4L16 5l3 3L8.5 18.500zM14 7l3 3", link: "M9.5 14.500l5-5M11 7l1.5-1.500a3.9 3.9 0 0 1 5.5 5.500L16.5 12.500M13 17l-1.5 1.500A3.9 3.9 0 0 1 6 13l1.5-1.5", open: "M13.5 5H19v5.500M19 5l-8 8M10 6H5v13h13v-5", mail: "M4 6h16v12H4zM4 7l8 6 8-6", plus: "M12 5v14M5 12h14" };
+  const PATHS = { play: "M8 5.5v13l11-6.500z", check: "M5 12.5l4.5 4.500L19 7.5", pen: "M4.5 19.500l1-4L16 5l3 3L8.5 18.500zM14 7l3 3", link: "M9.5 14.500l5-5M11 7l1.5-1.500a3.9 3.9 0 0 1 5.5 5.500L16.5 12.500M13 17l-1.5 1.500A3.9 3.9 0 0 1 6 13l1.5-1.5", open: "M13.5 5H19v5.500M19 5l-8 8M10 6H5v13h13v-5", mail: "M4 6h16v12H4zM4 7l8 6 8-6", plus: "M12 5v14M5 12h14", share: "M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9h14v-9h-1", down: "M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14", copy: "M9 9h10v11H9zM15 9V4H5v11h4" };
   const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
   const STAGE = { watch: "To watch", good: "Good to send", sent: "Sent", replied: "Replied", paid: "Paid" };
   const TABS = [["all", "All"], ["watch", "To watch"], ["good", "Good to send"], ["sent", "Sent"], ["replied", "Replied"], ["paid", "Paid"]];
@@ -12,11 +12,24 @@
   const media = (f, kind) => `${f.page}.${kind}?v=${f.version}`;
   const inTab = (f, t) => t === "all" || (f.stage === t && f.status !== "making");
 
+  const clock = (n) => n < 60 ? n + " seconds" : Math.floor(n / 60) + " min" + (n % 60 ? " " + n % 60 + " s" : "");
+  const length = (f) => clock(f.seconds || (f.format === "full" ? f.minutes * 60 : 20));
+  const size = (n) => n ? (n / 1048576 < 10 ? (n / 1048576).toFixed(1) : Math.round(n / 1048576)) + " MB" : "";
+  const sound = (f) => f.format === "full" ? "AI voice and music" : "Music, no voice";
+  const word = (v) => String(v || "").replace(/[^\p{L}\p{N}]+/gu, "");
+  const caption = (f) => `${f.product}: ${f.about}.\n\n${host(f.site).replace(/\/.*$/, "")}\n\n#${word(f.product)}${f.kind ? " #" + word(f.kind) : ""}`;      // the same as on its page (golidee.com app/films)
+  const letter = (f) => `Here is your ${f.format === "full" ? "video" : "20-second film"} of ${f.product}: ${f.page}\n\nLength ${length(f)}, widescreen 1920 x 1080, MP4${f.bytes ? ", " + size(f.bytes) : ""}. ${sound(f)}.\nOn that page you can download it${f.captions ? " with its captions file" : ""} and copy a caption that is ready to post.`;
+
   function build() {
     $("#fx").innerHTML = `
       <form class="fx-new" id="fx-new" novalidate>
         <label class="fx-site"><span>Company website</span><input name="site" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="posy.garden" maxlength="400"></label>
         <button class="btn btn-gold" type="submit">Make the film</button>
+        <fieldset class="fx-kind"><legend class="sr-only">Which video</legend>
+          <label><input type="radio" name="format" value="film" checked><span><b>20-second film</b><small>Free sample. Music, no voice.</small></span></label>
+          <label><input type="radio" name="format" value="full"><span><b>Full video</b><small>For a paying client. AI voice, 1 to 5 minutes.</small></span></label>
+        </fieldset>
+        <fieldset class="fx-min" id="fx-min" hidden><legend>Length</legend><div>${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="minutes" value="${n}"${n === 2 ? " checked" : ""}><span>${n} min</span></label>`).join("")}</div></fieldset>
         <details><summary>Add more</summary><div class="fx-more">
           <label><span>Company name</span><input name="product" maxlength="60" placeholder="Read from the website if empty"></label>
           <label><span>Contact</span><input name="contact" maxlength="200" autocapitalize="none" placeholder="Found on the website if empty"></label>
@@ -27,6 +40,7 @@
       <div class="fx-tabs" id="fx-tabs" role="group" aria-label="Show"></div>
       <div class="fx-grid" id="fx-grid"><div class="fx-card fx-wait"></div><div class="fx-card fx-wait"></div><div class="fx-card fx-wait"></div></div>`;
     $("#fx-new").onsubmit = make;
+    $("#fx-new").onchange = () => { const full = $("#fx-new").elements.format.value === "full"; $("#fx-min").hidden = !full; $("#fx-new button[type=submit]").textContent = full ? "Make the video" : "Make the film"; };
     $("#fx").onclick = press;
   }
 
@@ -45,12 +59,21 @@
       ${face}
       <div class="fx-body">
         <div class="fx-title"><h3>${E(f.product)}</h3>${flag}</div>
-        <p>${E(f.about || (making ? "Ready in about 15 minutes" : host(f.site)))}</p>
+        <p>${E(f.about || (making ? (f.format === "full" ? "Ready in about an hour" : "Ready in about 15 minutes") : host(f.site)))}</p>
+        <p class="fx-spec">${f.format === "full" ? "Full video" : "Film"} <i></i> ${length(f)} <i></i> ${f.format === "full" ? "AI voice" : "No voice"}</p>
         ${failed ? `<div class="fx-row"><button type="button" class="btn btn-quiet" data-again>Try again</button></div>` : ""}
         ${ready ? `<div class="fx-row">
           ${f.stage === "replied" && f.thread_id ? `<a class="btn btn-gold" href="#inbox/t/${E(f.thread_id)}" data-reply>${icon("mail")} Read the answer</a>`
             : `<button type="button" class="btn ${f.stage === "watch" ? "btn-quiet" : "fx-yes"}" data-good aria-pressed="${f.stage !== "watch"}" ${["watch", "good"].includes(f.stage) ? "" : "disabled"}>${icon("check")} Good to send</button>`}
-          <button type="button" class="btn btn-quiet" data-change ${making ? "disabled" : ""}>${icon("pen")} Change it</button></div>` : ""}
+          <button type="button" class="btn btn-quiet" data-change ${making ? "disabled" : ""}>${icon("pen")} Change it</button>
+          <button type="button" class="btn btn-quiet fx-wide" data-share aria-expanded="false">${icon("share")} Ready to share</button></div>
+        <div class="fx-share" hidden>
+          <dl><dt>Length</dt><dd>${length(f)}</dd><dt>Size</dt><dd>1920 x 1080, widescreen, MP4${f.bytes ? ", " + size(f.bytes) : ""}</dd><dt>Sound</dt><dd>${sound(f)}</dd>${f.captions ? "<dt>Captions</dt><dd>A file to upload with it</dd>" : ""}</dl>
+          <label><span>Caption for the post</span><textarea rows="6" data-caption>${E(caption(f))}</textarea></label>
+          <label><span>Message to the client</span><textarea rows="6" data-letter>${E(letter(f))}</textarea></label>
+          <div class="fx-row"><button type="button" class="btn btn-gold" data-send>${icon("copy")} Copy the message</button><button type="button" class="btn btn-quiet" data-cap>${icon("copy")} Copy the caption</button>
+            <a class="btn btn-quiet" href="${E(f.page)}.mp4?download=1">${icon("down")} Download</a>${f.captions ? `<a class="btn btn-quiet" href="${E(f.page)}.srt?download=1">${icon("down")} Captions</a>` : ""}</div>
+        </div>` : ""}
         <form class="fx-change" hidden><textarea rows="3" maxlength="1500" aria-label="What should change" placeholder="Say it in your own words: the ending is too fast, show the phone first"></textarea>
           <div class="fx-row"><button class="btn btn-gold" type="submit">Make the change</button><button class="btn btn-quiet" type="button" data-cancel>Cancel</button></div></form>
         <details ${openAt === f.name ? "open" : ""}><summary>Details</summary><dl>
@@ -71,7 +94,7 @@
     const grid = $("#fx-grid"), rows = films.filter((f) => inTab(f, tab)), old = new Map($$(".fx-card[data-name]", grid).map((c) => [c.dataset.name, c]));
     const cards = rows.map((f) => {
       const was = old.get(f.name);
-      if (was && (was.dataset.at === `${f.version}-${f.status}-${f.stage}` || was.contains(document.activeElement))) return was;
+      if (was && (was.dataset.at === `${f.version}-${f.status}-${f.stage}` || was.contains(document.activeElement) || $(".fx-share:not([hidden])", was))) return was;
       const t = document.createElement("template"); t.innerHTML = card(f); return t.content.firstElementChild;
     });
     if (!cards.length) { grid.innerHTML = `<p class="fx-empty">${tab === "all" ? "No films yet. Paste a company's website above." : "Nothing here."}</p>`; return; }
@@ -102,10 +125,11 @@
   async function make(event) {
     event.preventDefault();
     const form = event.currentTarget, b = $("button[type=submit]", form);
+    const full = form.elements.format.value === "full";
     b.disabled = true; say(form, "Starting");
     try {
-      await api("/api/films", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))) });
-      form.reset(); $("details", form).open = false; tab = "all"; say(form, "Started. It is ready in about 15 minutes."); await load();
+      await api("/api/films", { method: "POST", body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), minutes: Number(form.elements.minutes.value) }) });
+      form.reset(); $("details", form).open = false; tab = "all"; say(form, full ? "Started. It is ready in about an hour." : "Started. It is ready in about 15 minutes."); form.onchange(); await load();
     } catch (e) { say(form, e.message, true); }
     b.disabled = false;
   }
@@ -115,8 +139,9 @@
     if (await save(box, { change: box.value }, "Started")) box.closest("form").hidden = true;
   }
 
+  const copy = (el, text, words) => navigator.clipboard.writeText(text).then(() => { say(el, words); setTimeout(() => el.isConnected && say(el, ""), 2500); }, () => say(el, "Copying is blocked here. Select the text and copy it.", true));
   function press(event) {
-    const t = event.target.closest("[data-tab],[data-play],[data-good],[data-change],[data-cancel],[data-copy],[data-again],[data-reply]");
+    const t = event.target.closest("[data-share],[data-send],[data-cap],[data-tab],[data-play],[data-good],[data-change],[data-cancel],[data-copy],[data-again],[data-reply]");
     if (!t) return;
     const d = t.dataset;
     if ("tab" in d) { tab = d.tab; draw(); }
@@ -128,10 +153,13 @@
     }
     else if ("good" in d) save(t, { stage: of(t).stage === "good" ? "watch" : "good" }, "");
     else if ("change" in d) { const form = $(".fx-change", t.closest(".fx-card")); form.hidden = !form.hidden; if (!form.hidden) $("textarea", form).focus(); }
+    else if ("share" in d) { const box = $(".fx-share", t.closest(".fx-card")); box.hidden = !box.hidden; t.setAttribute("aria-expanded", String(!box.hidden)); }
+    else if ("send" in d) copy(t, $("[data-letter]", t.closest(".fx-card")).value, "Message copied");
+    else if ("cap" in d) copy(t, $("[data-caption]", t.closest(".fx-card")).value, "Caption copied");
     else if ("cancel" in d) t.closest("form").hidden = true;
     else if ("again" in d) save(t, { change: of(t).change }, "Started");
     else if ("reply" in d) { event.preventDefault(); history.pushState({}, "", t.getAttribute("href")); document.querySelector('.nav[data-view="inbox"]').click(); }
-    else if ("copy" in d) navigator.clipboard.writeText(of(t).page).then(() => say(t, "Link copied"), () => say(t, of(t).page));
+    else if ("copy" in d) copy(t, of(t).page, "Link copied");
   }
 
   window.GolideFilms = {

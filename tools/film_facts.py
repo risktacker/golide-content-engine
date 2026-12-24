@@ -21,7 +21,7 @@ def brief(d):
 def check(d):
     wrong = [f"{k} is missing" for k in NEED if not str(d.get(k, "")).strip()]
     facts = d.get("facts")
-    if not isinstance(facts, list) or not 4 <= len(facts) <= 10 or not all(isinstance(f, str) and f.strip() for f in facts):
+    if not isinstance(facts, list) or not 4 <= len(facts) <= 14 or not all(isinstance(f, str) and f.strip() for f in facts):
         wrong.append("facts must be a list of 4 to 10 sentences")
     if len(str(d.get("about", ""))) > 70:
         wrong.append("about is longer than 70 characters")

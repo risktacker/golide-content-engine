@@ -1,7 +1,7 @@
 // Client films (owner 2026-12-24): every control on the page, against a real SQLite database and a bucket.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handleFilms, slug, status, website } from "../../worker/films.js";
+import { ensureFilms, handleFilms, slug, status, website } from "../../worker/films.js";
 import { ensureMail } from "../../worker/mailbox.js";
 import { world } from "./mailbox.test.mjs";
 
@@ -87,4 +87,27 @@ test("names and websites", () => {
   assert.equal(slug("Café & Co. 2"), "cafe-co-2");
   assert.equal(website("posy.garden"), "https://posy.garden");
   assert.throws(() => website("javascript:alert(1)"));
+});
+
+test("a full video: our AI voice, 1 to 5 minutes, next to the free film; longer is refused", async () => {
+  const { call, sent } = studio({ posy: film("Posy", "2026-12-24T19:00:00Z") });
+  await call();
+  const r = await call("", { site: "posy.app", product: "Posy", format: "full", minutes: 3 });
+  assert.deepEqual([r.status, r.name], [201, "posy-full"]);
+  assert.equal(JSON.parse(sent[0].brief).minutes, 3);
+  assert.match((await call("", { site: "x.app", format: "full", minutes: 6 })).error, /1 to 5 minutes/);
+  assert.match((await call("", { site: "posy.app", product: "Posy", format: "full", minutes: 2 })).error, /already has a full video/);
+  const f = (await call()).films.find((x) => x.name === "posy-full");
+  assert.deepEqual([f.format, f.minutes, f.status], ["full", 3, "making"]);
+});
+
+test("a table from before keeps what he decided when the new columns come", async () => {
+  const { env, call } = studio({ posy: film("Posy", "2026-12-24T19:00:00Z") });
+  await env.DB.prepare(`CREATE TABLE client_films (name TEXT PRIMARY KEY, product TEXT NOT NULL DEFAULT '', site TEXT NOT NULL DEFAULT '', about TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT '',
+    contact TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', week TEXT NOT NULL DEFAULT '', stage TEXT NOT NULL DEFAULT 'watch', change TEXT NOT NULL DEFAULT '', asked_at TEXT NOT NULL DEFAULT '',
+    ready_at TEXT NOT NULL DEFAULT '', sent_at TEXT NOT NULL DEFAULT '', thread_id TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)`).run();
+  await env.DB.prepare("INSERT INTO client_films (name,product,stage,ready_at,created_at) VALUES ('posy','Posy','good','2026-12-24T19:00:00.000Z','x')").run();
+  await ensureFilms(env.DB);
+  const [f] = (await call()).films;
+  assert.deepEqual([f.stage, f.seconds, f.format], ["good", 20, "film"]);
 });

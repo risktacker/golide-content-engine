@@ -62,8 +62,13 @@ jobs:
               except Exception:
                   spec = {}
           Path("film.json").write_text(json.dumps({"product": os.environ["PRODUCT"] or spec.get("product") or os.environ["NAME"], "site": spec.get("site"),
-                                                   **{k: spec[k] for k in ("about", "kind", "for", "problem", "week", "credit", "contact") if spec.get(k)},
+                                                   **{k: spec[k] for k in ("about", "kind", "for", "problem", "week", "credit", "contact", "format", "minutes") if spec.get(k)},
+                                                   "seconds": round(float(v["format"]["duration"])), "bytes": os.path.getsize("film.mp4"),
                                                    "width": v["streams"][0]["width"], "height": v["streams"][0]["height"]}), encoding="utf-8")
+          try:                                # a video with a voice brings its captions file
+              urllib.request.urlretrieve(s().resolve("r2://" + os.environ["KEY"].rsplit(".", 1)[0] + ".srt", expires_seconds=3600), "film.srt")
+          except Exception:
+              Path("film.srt").unlink(missing_ok=True)
           at = max(0.0, float(v["format"]["duration"]) - 1)
           subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", "film.mp4", "-frames:v", "1", "-vf", "scale='min(1280,iw)':-2", "-q:v", "3", "film.jpg"], check=True)
           PY
@@ -74,6 +79,7 @@ jobs:
         run: |
           put() { npx -y wrangler@4 r2 object put "golide-paid/films/$NAME.$1" --file "film.$1" --content-type "$2" --remote; }
           put mp4 video/mp4 && put jpg image/jpeg && put json application/json
+          [ ! -s film.srt ] || put srt application/x-subrip
           echo "https://golidee.com/films/$NAME" >> "$GITHUB_STEP_SUMMARY"
       - name: The page opens and the film plays
         run: |

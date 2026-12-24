@@ -75,7 +75,9 @@ jobs:
           cp remotion/package.json remotion/package-lock.json remotion/tsconfig.json "$WS/"
           cp -r remotion/node_modules "$WS/node_modules"
           cp in/scenes.json "$WS/"; cp in/voice.mp3 "$WS/public/"; cp tools/check_scenes.py "$WS/"
-          cp config/scene-edit-brief.md "$WS/BRIEF.md"; cp -r remotion/trials/full-duplex "$WS/example"
+          BRIEF=scene-edit-brief; [ "$(jq -r '.brief // ""' in/scenes.json)" = client-video-brief ] && BRIEF=client-video-brief
+          [ "$(jq -r '.plan_only // false' in/scenes.json)" = true ] && echo "PLAN_ONLY=1" >> "$GITHUB_ENV"      # a client's video never spends API money
+          cp "config/$BRIEF.md" "$WS/BRIEF.md"; cp -r remotion/trials/full-duplex "$WS/example"
           for r in remotion video-shotcraft librosa manim pixelfx react-three-rapier; do cp -r ".cache/video-repos/$r" "$WS/repos/$r"; done
           ln -s "$WS/repos/video-shotcraft" "$WS/.claude/skills/video-shotcraft"
           ln -s "$WS/repos/pixelfx/skills/pixelfx" "$WS/.claude/skills/pixelfx"
@@ -92,7 +94,7 @@ jobs:
         run: cd "$WS" && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" "$MODEL" plan "$RUNNER_TEMP/run-plan.jsonl"
       - name: Weekly usage finished, carry on through the API
         id: api
-        if: steps.plan.outputs.limit == 'weekly'
+        if: steps.plan.outputs.limit == 'weekly' && env.PLAN_ONLY != '1'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BASH_DEFAULT_TIMEOUT_MS: "1200000"
@@ -115,6 +117,9 @@ jobs:
           cp out/sheet.jpg out/report.json PLAN.md "$GITHUB_WORKSPACE/done/" 2>/dev/null || true
           cp -r src "$GITHUB_WORKSPACE/done/src"
           ls -la "$GITHUB_WORKSPACE/done"
+      - name: A client's video stops at the weekly limit
+        if: steps.plan.outputs.limit == 'weekly' && env.PLAN_ONLY == '1'
+        run: echo "::error::The plan's weekly usage is finished; what is made is kept" && exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "scenes-${{ matrix.part }}", path: done, retention-days: 7, if-no-files-found: ignore }

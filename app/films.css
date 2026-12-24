@@ -43,3 +43,20 @@ video.fx-poster{object-fit:contain}
 .fx-body dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:center;margin:8px 0 14px;font-size:.9rem}
 .fx-body dt{color:var(--muted)}.fx-body dd{margin:0;min-width:0;overflow-wrap:anywhere}.fx-body dd a{color:var(--text)}
 @media (max-width:560px){.fx-new{grid-template-columns:1fr;padding:16px}.fx-more{grid-template-columns:1fr}}
+/* which video, how long, and what goes with it when it is shared */
+#fx fieldset{border:0;margin:0;padding:0;min-width:0;grid-column:1/-1}
+.fx-kind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#fx .fx-kind label,#fx .fx-min label{position:relative;display:block;cursor:pointer}
+#fx .fx-kind input,#fx .fx-min input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;margin:0;cursor:pointer}
+#fx .fx-kind span{display:grid;gap:3px;height:100%;padding:13px 15px;border:1px solid var(--line-strong);border-radius:12px;color:var(--text)}
+.fx-kind b{font-weight:500;font-size:.98rem}.fx-kind small{font-size:.84rem;line-height:1.4;color:var(--muted)}
+.fx-min legend{padding:0 0 6px;font-size:.8125rem;color:var(--muted)}.fx-min div{display:flex;flex-wrap:wrap;gap:8px}
+#fx .fx-min span{display:block;min-height:44px;padding:11px 16px;border:1px solid var(--line-strong);border-radius:12px;color:var(--text);font-size:.95rem;font-variant-numeric:tabular-nums}
+#fx .fx-kind input:checked+span,#fx .fx-min input:checked+span{border-color:var(--gold);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold)}
+#fx .fx-kind input:focus-visible+span,#fx .fx-min input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.fx-body>.fx-spec{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.84rem!important;font-variant-numeric:tabular-nums}.fx-spec i{width:3px;height:3px;border-radius:50%;background:var(--faint)}
+.fx-row .fx-wide{flex-basis:100%}
+.fx-share{display:grid;gap:12px;padding:14px;border-radius:14px;background:var(--raised)}.fx-share[hidden]{display:none}.fx-share dl{margin:0;align-items:start}
+.fx-share textarea{font-size:.92rem!important;field-sizing:content;min-height:120px}
+@media (max-width:420px){.fx-kind{grid-template-columns:1fr}}
+@media (max-width:560px){#fx-new>button[type=submit]{order:2}#fx-new>details{order:3}#fx-new>.fx-say,#fx-new>[role=status]{order:4}}

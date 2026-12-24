@@ -1,0 +1,158 @@
+name: Client video (AI voice, 1 to 5 minutes)
+run-name: "Product film ${{ inputs.film }}"
+
+# 2026-12-24 (owner): the paid one. Started in Studio (Client films). Words by Claude on the owner's plan, one read by our AI voice, scenes by the
+# same writers as our own videos (scene-edit.yml), then its page golidee.com/films/<name>. Never the API, never posted anywhere, nothing sent.
+on:
+  workflow_dispatch:
+    inputs:
+      film: { description: "the video's name, such as posy-full", required: true }
+      brief: { description: "from Studio: product, site, note, contact, minutes (JSON)", required: true }
+      change: { description: "what the owner wants changed", default: "" }
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: product-film-${{ inputs.film }}
+
+env:
+  FILM: ${{ inputs.film }}
+
+jobs:
+  before:                       # the last version's words, for a change (this machine has the storage keys, the writer's has not)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q -e .
+      - env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          BRIEF: ${{ inputs.brief }}
+          CHANGE: ${{ inputs.change }}
+        run: |
+          [[ "$FILM" =~ ^[a-z0-9-]{1,60}$ ]] || { echo "::error::bad name"; exit 1; }
+          mkdir -p w && python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from golide_engine.edit.scene_writer import get
+          b = json.loads(os.environ["BRIEF"]); film = os.environ["FILM"]
+          b["minutes"] = min(5, max(1, int(b.get("minutes") or 2)))
+          known = Path("config/films") / (film.removesuffix("-full") + ".json")
+          if known.exists():
+              Path("w/facts.json").write_text(known.read_text(encoding="utf-8"), encoding="utf-8")
+          if os.environ["CHANGE"].strip():
+              b["change"] = os.environ["CHANGE"].strip()
+              for name in ("facts.json", "brand.json", "script.txt"):
+                  data = get(f"client-{film}", name)
+                  if data:
+                      Path("w", name).write_bytes(data)
+          Path("w/brief.json").write_text(json.dumps(b, ensure_ascii=False), encoding="utf-8")
+          PY
+          python tools/film_facts.py brief w/brief.json
+      - uses: actions/upload-artifact@v4
+        with: { name: brief, path: w, retention-days: 7 }
+
+  words:
+    needs: before
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { name: brief, path: w }
+      - run: |
+          npm install -g @anthropic-ai/claude-code >/dev/null
+          cp config/client-script-brief.md w/BRIEF.md; cp config/film-facts-brief.md w/FACTS.md; cp tools/film_facts.py w/
+          cp src/golide_engine/edit/client_video.py w/client_video.py
+          cp tools/client_check.py w/
+      - name: Claude reads the site and writes the words, on the plan
+        id: plan
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          BASH_DEFAULT_TIMEOUT_MS: "120000"
+          EDIT_SECONDS: "1500"
+          CHECK: "python film_facts.py check facts.json && python client_check.py"
+          EDIT_PROMPT: "Read BRIEF.md and do what it says."
+        run: cd w && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" sonnet plan "$RUNNER_TEMP/run.jsonl"
+      - if: steps.plan.outputs.limit == 'weekly'
+        run: echo "::error::The plan's weekly usage is finished" && exit 1
+      - run: |
+          python tools/film_facts.py join w/brief.json w/facts.json w/spec.json
+          jq --slurpfile b w/brand.json --slurpfile i w/brief.json '. + {brand: $b[0], format: "full", minutes: $i[0].minutes, change: ($i[0].change // "")}' w/spec.json > w/s && mv w/s w/spec.json
+          cat w/script.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: words, path: w, retention-days: 14 }
+
+  make:
+    needs: words
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { name: words, path: w }
+      - run: |
+          python -m pip install -q -e . soundfile scipy 'numpy>=2,<3'
+          for i in 1 2 3; do command -v ffprobe >/dev/null && break; timeout -k 10 150 sudo sh -c "apt-get update -qq && apt-get install -y -qq ffmpeg >/dev/null" || true; done; command -v ffprobe
+      - name: The voice, the scenes, the video
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m golide_engine.edit.client_video make --name "$FILM" --spec w/spec.json --script w/script.txt --folder work
+      - name: Kept, for its page and for a change
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from golide_engine.edit.scene_writer import _store, put
+          film = os.environ["FILM"]; s = _store()
+          s.put_object(f"trials/film-{film}.mp4", Path("work/film.mp4").read_bytes(), "video/mp4")
+          s.put_object(f"trials/film-{film}.srt", Path("work/film.srt").read_bytes(), "application/x-subrip")
+          s.put_object(f"trials/film-{film}.json", Path("w/spec.json").read_bytes(), "application/json")
+          for name in ("facts.json", "brand.json", "script.txt"):
+              put(f"client-{film}", name, Path("w", name).read_bytes())
+          PY
+          mkdir -p done && cp w/script.txt work/film.srt done/ && ffmpeg -v error -y -i work/film.mp4 -vf "fps=1/3,scale=640:-2,tile=5x8" -frames:v 1 -q:v 3 done/stills.jpg
+      - uses: actions/upload-artifact@v4
+        with: { name: film, path: done, retention-days: 14 }
+
+  stills:
+    needs: make
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: film, path: done }
+      - run: |
+          git config user.name "golide-bot" && git config user.email "bot@golidee.com"
+          git checkout -q --orphan "review-film-$FILM" && git rm -rfq --cached .
+          mkdir -p "review/film-$FILM" && cp done/* "review/film-$FILM/"
+          git add -f "review/film-$FILM" && git commit -qm "TRIAL stills: client video $FILM" && git push -qf origin "review-film-$FILM"
+
+  site:
+    needs: make
+    uses: ./.github/workflows/film-to-site.yml
+    with:
+      name: ${{ inputs.film }}
+      r2: trials/film-${{ inputs.film }}.mp4
+    secrets: inherit
