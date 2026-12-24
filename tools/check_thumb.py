@@ -71,10 +71,13 @@ def main() -> int:
         img = cv2.resize(img, (1280, 720))
     if "goli/" not in source and "<Goli" not in source and note.get("goli"):
         wrong.append("thumb.json names Goli, the picture does not have him")
+    if not 3 <= len(str(note.get("story") or "").split()) <= 25:
+        wrong.append("thumb.json has no `story`: the small story the picture tells, in one short sentence")
     if str(note.get("layout") or "") in {str(r).split("|")[0].removeprefix("scene:") for r in (story.get("recent") or [])[:2]}:
         wrong.append(f"layout {note['layout']} was used for one of the last two thumbnails")
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    if float(((hsv[..., 1] < 40) & (hsv[..., 2] > 215)).mean()) > .45:
+    # a line-up of tools stands in a light studio (owner 2026-12-24); everything else stays strong in colour
+    if float(((hsv[..., 1] < 40) & (hsv[..., 2] > 215)).mean()) > (.72 if str(note.get("layout") or "").startswith("line-up") else .45):
         wrong.append("pale and washed out: nearly half the picture is white")
     edges = cv2.Canny(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), 40, 120) > 0
     if float(edges.mean()) < .008:

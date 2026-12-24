@@ -171,6 +171,9 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   flat one. The GPT-Live thumbnail already on YouTube (`r-vOG-74-0k`) stays as it is.
 - ONE finish per thumbnail, never both: `molten` = a solid soft Blender mesh with a satin shine (as the icons of Nate Herk's Grok Bot
   thumbnail, the usual choice); `glass` = see-through.
+- The picture tells a small story (owner 2026-12-24): before and after with Goli in the middle (Nate Herk's Claude Projects thumbnail), or a line-up of
+  tools with one leader (Cash Kali's /motion-graphics); the writer's own ideas stay. Logo looks from the same two: glass = a coloured face in a thick
+  clear shell, molten = the brand's own colour, satin.
 - `tools/check_thumb.py` is the gate. Asked twice, then the stage stops: no old design takes over. By hand on a finished video:
   `thumb-edit.yml` production_id + option, then `new-thumbnail.yml` upload=<option>.
 

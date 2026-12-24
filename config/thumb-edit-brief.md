@@ -13,6 +13,19 @@ What works on the channels we model (20 thumbnails measured): one thing understo
 strong-colour background, one logo tile, 1 to 4 huge words, and the PROOF: lit cards or a screen that show the story happening.
 Learn the model thumbnail's IDEA (what it shows, why one clicks), never copy its picture, its person or its words.
 
+The picture tells a small story (owner 2026-12-24: "they carry a simple story that makes someone click. It's some genius art in that").
+Someone who reads no word still understands what happened and wants to know how. Write that story in one short sentence first ("tools in a
+mess become one tidy folder"); if it needs a second sentence, take another idea. Two shapes that do it, next to your own:
+- BEFORE AND AFTER (Nate Herk): the same thing twice, once as the trouble, once solved, with Goli in the middle, large, his face and hands
+  belonging to the story. The trouble and the cure are real objects doing something to the logo: tangled in rope, buried, cracked, chained, on the
+  left; filed in a folder, lined up, unlocked, plugged in, on the right. The object says it; the words only name the sides or the cure (1 to 3).
+  Only for a story that really has a change, and the "after" is what the script says, never more.
+- THE LINE-UP (Cash Kali): many tools, one leader. The logos stand in a row on a shiny floor, the leader large in the middle and in front, the
+  others smaller to both sides, each with its own reflection and its colour spilled on the floor; one short line curved above. Only for a story
+  that is really about several tools together. Here a light studio background is right, and Goli may be left out or stand beside the leader. Its layout
+  slug starts with `line-up`.
+Never both shapes at once, never a shape the story does not have. Write that sentence as `story` in `out/thumb.json`.
+
 The rules (the owner's own)
 1. Goli acts the story out: his gestures are the picture. He is on the thumbnail, large, unless the story is purely a list of
    things. Use him on cards, holding a device, reacting. His face fits the news: bad news never gets a happy face.
@@ -25,7 +38,7 @@ The rules (the owner's own)
    same finish, never flat coloured type (the owner sent one back for that, 2026-12-23). Its characters never touch each other.
    Only the plain words (the product's name, labels, "a minute") are type.
 3. ONE finish in the whole picture. `molten` is a solid soft Blender mesh with a satin shine (the usual choice). `glass` is
-   see-through coloured glass (for stories where seeing through, lenses, light or something hidden is the point). Everything made there,
+   see-through coloured glass (for stories where seeing through, lenses, light or something hidden is the point, and for a line-up of tools). Everything made there,
    the logo tile included, has that one finish. Never both.
 4. Real things are real: the brand's own mark from its own outline (`node_modules/simple-icons/icons/*.svg`,
    `node_modules/@fortawesome/fontawesome-free/svgs/brands/*.svg`, or its official site), real pages from `pages/` or captured
@@ -39,7 +52,7 @@ The rules (the owner's own)
 7. Not the layout of the last two in `recent`.
 
 How to work
-- `PLAN.md` first: 3 different ideas in one line each (what is seen, why one clicks, which words), then the one you make and why.
+- `PLAN.md` first: 3 different ideas in one line each (the small story, what is seen, why one clicks, which words), then the one you make and why.
 - Goli's pictures: `goli/<pose>/<face>.png` here. Copy the ones you use to `public/goli/<pose>-<face>.png`.
 - Icons: `python3.13 thumb_icons.py <molten|glass> "<#colour>" public/ic 640 72 <name> ...` (its first lines explain it; about a minute each on this
   machine; first try 240 px and 16 samples). A thing it has no name for: write its shape in `my_icons.py` with the same helpers and pass
@@ -48,5 +61,6 @@ How to work
 - Look at `out/thumb.png` large, then at 246 px wide next to `model.jpg` and the examples at the same size: is it as clear and as strong? If not, change
   the idea or the sizes, not the details. At least 2 rounds of looking and fixing.
 - Write `out/thumb.json`: {"layout": "short-slug", "finish": "molten|glass", "colour": "#...", "words": ["every text in the picture, the 3D ones too"],
-  "icons": ["files of public/ic that are used"], "goli": ["pose-face"], "idea": "one sentence"}.
+  "icons": ["files of public/ic that are used"], "goli": ["pose-face"], "idea": "one sentence",
+  "story": "the small story the picture tells, one sentence"}.
 - Run `python check_thumb.py` and fix what it says until it passes.
