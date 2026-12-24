@@ -31,7 +31,9 @@
   "r2_buckets": [
     { "binding": "MEDIA", "bucket_name": "golide-content-temp" },
     // The company inbox (2026-12-23): emails as they arrived and their files. Private; never swept.
-    { "binding": "MAIL", "bucket_name": "golide-mail" }
+    { "binding": "MAIL", "bucket_name": "golide-mail" },
+    // Client films as golidee.com serves them (films/<name>.mp4, .jpg, .json): Studio only reads the list (worker/films.js)
+    { "binding": "PAID", "bucket_name": "golide-paid" }
   ],
 
   // golidee.com itself, called directly: GoClip's app asks it who is signed in (worker/goclip-saas.js askSite).

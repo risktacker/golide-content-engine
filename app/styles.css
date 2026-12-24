@@ -118,7 +118,7 @@ main{width:100%;max-width:1320px;margin:0 auto;padding:28px clamp(16px,3.5vw,48p
 .theme-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 [data-theme="dark"] .i-moon,[data-theme="light"] .i-sun{display:none}
 
-.view{display:none}.view.active{display:block}
+.view{display:none;scroll-margin-top:260px}.view.active{display:block}
 
 /* ---------- Buttons ---------- */
 .btn{

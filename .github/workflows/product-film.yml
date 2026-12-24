@@ -8,11 +8,14 @@ run-name: "Product film ${{ inputs.film }}"
 on:
   workflow_dispatch:
     inputs:
-      film: { description: "config/films/<name>.json", required: true }
+      film: { description: "config/films/<name>.json, or the name of a film started in Studio", required: true }
+      brief: { description: "from Studio's Client films page: product, site, note, contact (JSON)", default: "" }
+      change: { description: "what the owner wants changed in the finished film", default: "" }
       model: { description: "Claude model", default: "sonnet" }
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: product-film-${{ inputs.film }}
@@ -35,18 +38,53 @@ jobs:
         run: |
           [[ "$FILM" =~ ^[a-z0-9-]+$ ]] || { echo "::error::bad film name"; exit 1; }
           python -m pip install -q -e . soundfile scipy 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' rapidocr-onnxruntime
-          python -m golide_engine.edit.product_film prepare --spec "config/films/$FILM.json" --folder in
           npm install -g @anthropic-ai/claude-code >/dev/null
           WS="$RUNNER_TEMP/ws"; mkdir -p "$WS"/{public,out,src,repos,.claude/skills}
           cp remotion/package.json remotion/package-lock.json remotion/tsconfig.json "$WS/"
           cp -r remotion/node_modules "$WS/node_modules"
-          cp in/scenes.json "$WS/"; cp in/music.mp3 "$WS/public/"; cp tools/check_scenes.py "$WS/"
+          cp tools/check_scenes.py "$WS/"
           cp config/product-film-brief.md "$WS/BRIEF.md"; cp -r remotion/trials/full-duplex "$WS/example"
           for r in remotion video-shotcraft librosa manim pixelfx react-three-rapier; do cp -r ".cache/video-repos/$r" "$WS/repos/$r"; done
           ln -s "$WS/repos/video-shotcraft" "$WS/.claude/skills/video-shotcraft"
           (cd "$WS" && npx remotion browser ensure >/dev/null)
           echo "WS=$WS" >> "$GITHUB_ENV"
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0   # Chrome's sandbox for page pictures
+      # A film started in Studio (2026-12-24) comes with a website only: its true facts are read from that site first.
+      - name: The facts, from the company's own site
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          BRIEF: ${{ inputs.brief }}
+          BASH_DEFAULT_TIMEOUT_MS: "120000"
+          EDIT_SECONDS: "900"
+          CHECK: "python film_facts.py check facts.json"
+          EDIT_PROMPT: "Read FACTS.md and do what it says."
+          MODEL: ${{ inputs.model }}
+        run: |
+          mkdir -p in spec
+          if [ -f "config/films/$FILM.json" ]; then cp "config/films/$FILM.json" spec/film.json
+          else
+            F="$RUNNER_TEMP/facts"; mkdir -p "$F"; printf '%s' "$BRIEF" > "$F/brief.json"
+            cp config/film-facts-brief.md "$F/FACTS.md"; cp tools/film_facts.py "$F/"
+            python tools/film_facts.py brief "$F/brief.json"
+            (cd "$F" && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" "$MODEL" plan "$RUNNER_TEMP/run-facts.jsonl")
+            python tools/film_facts.py join "$F/brief.json" "$F/facts.json" spec/film.json
+          fi
+          python -m golide_engine.edit.product_film prepare --spec spec/film.json --folder in
+          cp in/scenes.json "$WS/"; cp in/music.mp3 "$WS/public/"
+      # "Change it" in Studio: the finished film's own code goes back in, with his words. Only this step can read the earlier run.
+      - name: The film as it is
+        if: inputs.change != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGE: ${{ inputs.change }}
+        run: |
+          printf '%s\n' "$CHANGE" > "$WS/CHANGE.md"
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/product-film.yml/runs?per_page=100&status=completed" --jq ".workflow_runs[]|select(.display_title==\"Product film $FILM\")|.id"); do
+            rm -rf prev && gh run download "$id" -R "$GITHUB_REPOSITORY" -n film -D prev 2>/dev/null && [ -f prev/film.mp4 ] && [ -d prev/src ] || continue
+            cp -r prev/src/. "$WS/src/"; cp prev/PLAN.md "$WS/"; cp prev/film.mp4 "$WS/before.mp4"; [ -d prev/public ] && cp -rn prev/public/. "$WS/public/"
+            mkdir -p "$WS/out"; cp prev/cues.json "$WS/out/"; echo "the film of run $id"; break
+          done
+          [ -f "$WS/before.mp4" ] || echo "::warning::the earlier film's code is gone (kept 14 days): the film is made again with his words"
       - name: Claude makes the film on the plan
         id: plan
         env:
@@ -56,7 +94,7 @@ jobs:
           BASH_DEFAULT_TIMEOUT_MS: "420000"        # a whole film takes about 11 minutes: a command that hangs may not hold it for 40
           BASH_MAX_TIMEOUT_MS: "900000"
           CHECK: "python check_scenes.py && jq -e 'length >= 5 and all(.[]; has(\"t\") and has(\"kind\"))' out/cues.json"
-          EDIT_PROMPT: "Read BRIEF.md and make the film it describes, start to finish. If PLAN.md, src/ or out/ already hold work from an earlier start, carry on from it."
+          EDIT_PROMPT: "${{ inputs.change != '' && 'Read BRIEF.md and CHANGE.md. If before.mp4 is there, the film is finished: src/ and PLAN.md are its code, and CHANGE.md is what the owner wants changed. Change exactly that, leave everything else as it is (a picture or font missing in public/ is fetched again from the site), then render the whole film again and run the check. If before.mp4 is not there, make the film BRIEF.md describes and follow CHANGE.md.' || 'Read BRIEF.md and make the film it describes, start to finish. If PLAN.md, src/ or out/ already hold work from an earlier start, carry on from it.' }}"
           MODEL: ${{ inputs.model }}
         run: cd "$WS" && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" "$MODEL" plan "$RUNNER_TEMP/run-plan.jsonl"
       - name: Stop at the weekly limit
@@ -77,6 +115,8 @@ jobs:
         run: |
           mkdir -p done; cp in/film.mp4 "$WS"/out/{sheet.jpg,report.json,cues.json} "$WS"/PLAN.md done/ 2>/dev/null || true
           cp -r "$WS/src" done/src 2>/dev/null || true
+          cp spec/film.json done/spec.json 2>/dev/null || true
+          mkdir -p done/public && rsync -a --max-size=8m --exclude music.mp3 "$WS/public/" done/public/ || true    # for "Change it"
           [ -f done/film.mp4 ] && ffmpeg -v error -y -i done/film.mp4 -vf "fps=1,scale=960:-2,tile=4x5" -frames:v 1 -q:v 3 done/stills.jpg
           ls -la done
       - uses: actions/upload-artifact@v4
@@ -107,7 +147,8 @@ jobs:
           python -c "
           import os
           from golide_engine.storage.r2 import r2_store_from_environment as s
-          s().put_object('trials/film-' + os.environ['FILM'] + '.mp4', open('done/film.mp4', 'rb').read(), 'video/mp4')"
+          s().put_object('trials/film-' + os.environ['FILM'] + '.mp4', open('done/film.mp4', 'rb').read(), 'video/mp4')
+          s().put_object('trials/film-' + os.environ['FILM'] + '.json', open('done/spec.json', 'rb').read(), 'application/json')"
           git config user.name "golide-bot" && git config user.email "bot@golidee.com"
           # a branch with the stills only: one that carries the workflows is refused when they changed on main meanwhile
           git checkout -q --orphan "review-film-$FILM" && git rm -rfq --cached .

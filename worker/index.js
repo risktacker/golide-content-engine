@@ -8,7 +8,8 @@ import { handleContact } from "./contact.js";
 import { sweepMedia } from "./storage.js";
 import { ensureGoclipSchema, handleGoclipApi, handleGoclipMachine, refreshGoclipResults, removeJob } from "./goclip.js";
 import { handleCockpit, handleRunner, handleSaas, sweepTasks, taskFromToken, taskMay } from "./goclip-saas.js";
-import { collectHealth, renderHealth, sendHealthEmail } from "./health.js";
+import { handleFilms } from "./films.js";
+import { collectHealth,renderHealth, sendHealthEmail } from "./health.js";
 import { emailScript } from "./mail.js";
 import { ensureMail, handleMail, mailClock, receiveMail, unreadCount } from "./mailbox.js";
 import {
@@ -1391,6 +1392,7 @@ export async function handleApi(request,env,url){
     if(!job) return err("job not found",404);
     try{return json(await emailScript(env,job));}catch(e){return err(e?.message||String(e),400);}
   }
+  if(/^\/api\/films(\/[a-z0-9-]{1,60})?$/.test(url.pathname)) return handleFilms(request,env,url);   // client films (films.js)
   if(url.pathname==="/api/inbox/unread"&&request.method==="GET") return json({count:await unreadCount(env.DB)});
   if(url.pathname==="/api/connections"&&request.method==="GET") return json({connections:await connectionRows(env.DB,env)});
   // 2026-12-16 (owner): key-based platforms (TikTok, Whop forum, Telegram, Threads, Bluesky, Pinterest) on Connections

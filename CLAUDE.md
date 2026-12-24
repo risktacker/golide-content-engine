@@ -200,6 +200,9 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - The week (owner 2026-12-24): 50 companies, 25 get their own film, the other 25 are shown the best matching one. `film-queue.yml`
   (`tools/film_queue.py`) makes every film whose json has a `week` and no page yet, one after another; the daily videos go first.
 - For new launches AND businesses with a good product and no video of it.
+- Studio's page Client films (owner 2026-12-24, `app/films.js`, `worker/films.js`, table client_films): the bucket says what exists, the table what he decided
+  (watch, good, sent, replied, paid). A film from a website alone reads its true facts first (`config/film-facts-brief.md`); "Change it" goes back into the
+  film's own code (kept 14 days). An answer from the company's domain marks it replied. Tests: `tests/worker/films.test.mjs`.
 - NEVER YouTube, not even private: films and trial clips are watched at golidee.com/films/<name> (`film-to-site.yml`, storage golide-paid/films/,
   unlisted, noindex). Nothing is sent to a client by itself.
 

@@ -233,7 +233,7 @@ function jobStatus(job) {
   return job.status;
 }
 
-const VIEWS = ["dashboard", "create", "schedule", "inbox", "connections"];
+const VIEWS = ["dashboard", "create", "films", "schedule", "inbox", "connections"];
 
 function switchView(name) {
   if (!VIEWS.includes(name)) name = "dashboard";
@@ -242,12 +242,14 @@ function switchView(name) {
     window.history.replaceState({}, "", window.location.pathname + window.location.search + "#" + name);
   }
   if (name !== "inbox") GolideMail.hide();
+  if (name !== "films") GolideFilms.hide();
   document.body.dataset.view = name;
   $$(".view").forEach((view) => view.classList.toggle("active", view.id === name));
   $$(".nav").forEach((button) => button.classList.toggle("active", button.dataset.view === name));
   const titles = {
     dashboard: "Dashboard",
     create: "Automation",
+    films: "Client films",
     schedule: "Schedule",
     inbox: "Inbox",
     connections: "Connections",
@@ -255,6 +257,7 @@ function switchView(name) {
   $("#view-title").textContent = titles[name] || pretty(name);
   if (name === "create") loadProductionJobs();
   if (name === "schedule") loadSchedule();
+  if (name === "films") GolideFilms.show();   // films.js
   if (name === "inbox") GolideMail.show();   // mail.js
   if (name === "connections") loadConnections();
 }

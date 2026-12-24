@@ -54,9 +54,15 @@ jobs:
           v = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
                                          "-of", "json", "film.mp4"], capture_output=True, text=True, check=True).stdout)
           spec = Path("config/films") / f"{os.environ['NAME']}.json"
-          spec = json.loads(spec.read_text(encoding="utf-8")) if spec.exists() else {}
+          if spec.exists():
+              spec = json.loads(spec.read_text(encoding="utf-8"))
+          else:                              # a film started in Studio: its facts travel beside the clip
+              try:
+                  spec = json.load(urllib.request.urlopen(s().resolve("r2://" + os.environ["KEY"].rsplit(".", 1)[0] + ".json", expires_seconds=3600)))
+              except Exception:
+                  spec = {}
           Path("film.json").write_text(json.dumps({"product": os.environ["PRODUCT"] or spec.get("product") or os.environ["NAME"], "site": spec.get("site"),
-                                                   **{k: spec[k] for k in ("about", "kind", "for", "problem", "week", "credit") if spec.get(k)},
+                                                   **{k: spec[k] for k in ("about", "kind", "for", "problem", "week", "credit", "contact") if spec.get(k)},
                                                    "width": v["streams"][0]["width"], "height": v["streams"][0]["height"]}), encoding="utf-8")
           at = max(0.0, float(v["format"]["duration"]) - 1)
           subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", "film.mp4", "-frames:v", "1", "-vf", "scale='min(1280,iw)':-2", "-q:v", "3", "film.jpg"], check=True)
