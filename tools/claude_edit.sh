@@ -20,6 +20,10 @@ while [ "$round" -le 2 ]; do
   events | jq -c 'select(.type=="result") | {is_error, num_turns, duration_ms, total_cost_usd, usage, result: (.result // "" | .[0:1500])}' | tail -1
   events | jq -c 'select(.type=="rate_limit_event")' | tail -2
   ok=$(events | jq -rs 'map(select(.type=="result")) | last | if . == null then false else (.is_error | not) end')
+  # KEEP_AT_TIMEOUT=1: work that is finished and passes its check when the time is up is used, not thrown away
+  if [ "$code" = 124 ] && [ "${KEEP_AT_TIMEOUT:-}" = 1 ] && [ -n "${CHECK:-}" ] && bash -c "$CHECK"; then
+    finish "Claude $model on your $payer, stopped at the time limit with a film that passes" ""; exit 0
+  fi
   if [ "$ok" != true ] || [ "$code" != 0 ]; then
     limit=""
     [ "$payer" = plan ] && limit=$(events | jq -rs '

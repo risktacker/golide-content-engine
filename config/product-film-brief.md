@@ -47,6 +47,10 @@ Sound: write `out/cues.json`, a list of {"t": seconds, "kind": ...} for what is 
 paper, shutter, boom. Only for things that happen on screen, exactly when they happen; 8 to 25 in all.
 
 How to work
+- You have 20 minutes in all; a normal film takes 11. Render the first whole version to `out/<id>.mp4` with its `out/cues.json` by minute 12, then
+  improve it. Give every command that opens a page or renders a limit (`timeout 120 ...`, a whole render `timeout 400 ...`); one that hangs
+  is not repeated, do it another way. This machine has no graphics card: a site with a live 3D scene gets one screenshot, and in the film
+  that scene is that picture or a light drawing, never live WebGL.
 - Register one composition with the beat's id, 30 fps, its `size` and `frames`. Deterministic: no Math.random, no Date.
 - Build moment by moment. After each, look at stills from it at full size and fix them. Then watch the whole: a still every half second.
 - Render it to `out/<id>.mp4` (H.264, muted), run `python check_scenes.py` and look at `out/sheet.jpg`, until it passes.

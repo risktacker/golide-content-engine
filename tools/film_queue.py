@@ -1,7 +1,7 @@
 """The week's product films, one after another (owner 2026-12-24: 25 a week, without him).
 
-A film waits when config/films/<name>.json has a "week" and golidee.com/films/<name> does not exist yet. One is started
-at a time, never while a daily video's scenes or thumbnail are being written on the same plan. A film that failed twice is
+A film waits when config/films/<name>.json has a "week" and golidee.com/films/<name> does not exist yet. Three are
+made at a time, none started while a daily video's scenes or thumbnail are being written on the same plan. A film that failed twice is
 left out; after 3 failures in a row the queue stops, because then it is the engine or the plan's limit, not the film.
 """
 from __future__ import annotations
@@ -13,7 +13,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-BUSY = ("film-to-site.yml", "product-film.yml", "scene-edit.yml", "thumb-edit.yml")
+BUSY = ("scene-edit.yml", "thumb-edit.yml")
+AT_ONCE = 3          # owner 2026-12-24, 21:55: finish the week fast; each film has its own machine
 FAILED = ("failure", "timed_out", "startup_failure")
 
 
@@ -57,21 +58,31 @@ def main() -> None:
         for state in ("in_progress", "queued"):
             if gh(f"workflows/{flow}/runs?status={state}&per_page=1")["total_count"]:
                 return print(f"::notice::waiting: {flow} is {state}")
-    done = gh("workflows/product-film.yml/runs?status=completed&per_page=100")["workflow_runs"]
-    runs = [{"name": r["display_title"].removeprefix("Product film "), "conclusion": r["conclusion"]}
-            for r in done]
-    name, why = choose(films, {n for n in films if has_page(n)}, runs)
-    print(f"::notice::{name or 'none'}: {why}")
-    last = next((r for r in done if r["display_title"] == f"Product film {name}"), None)
-    if last:
-        saves = [r["conclusion"] for r in gh("workflows/film-to-site.yml/runs?status=completed&per_page=50")["workflow_runs"]
-                 if r["display_title"].endswith(f"/films/{name}") and r["created_at"] > last["created_at"]]
-        if only_unsaved(gh(f"runs/{last['id']}/jobs")["jobs"], saves):
+    made_runs = gh("workflows/product-film.yml/runs?per_page=100")["workflow_runs"]
+    save_runs = gh("workflows/film-to-site.yml/runs?per_page=50")["workflow_runs"]
+    film_of = lambda r: r["display_title"].removeprefix("Product film ").rsplit("/films/", 1)[-1]
+    making = {film_of(r) for r in made_runs if r["status"] != "completed"}
+    busy = making | {film_of(r) for r in save_runs if r["status"] != "completed"}
+    done = [r for r in made_runs if r["status"] == "completed"]
+    runs = [{"name": film_of(r), "conclusion": r["conclusion"]} for r in done]
+    made = {n for n in films if n in busy or has_page(n)}
+    room = AT_ONCE - len(making)
+    while True:
+        name, why = choose(films, made, runs)
+        print(f"::notice::{name or 'none'}: {why}, {room} free")
+        if not name:
+            return
+        made.add(name)
+        last = next((r for r in done if film_of(r) == name), None)
+        saves = [r["conclusion"] for r in save_runs if last and film_of(r) == name and r["status"] == "completed" and r["created_at"] > last["created_at"]]
+        if last and only_unsaved(gh(f"runs/{last['id']}/jobs")["jobs"], saves):
             print(f"::notice::{name} is finished: only its page is made")
             subprocess.run(["gh", "workflow", "run", "film-to-site.yml", "-f", f"name={name}", "-f", f"r2=trials/film-{name}.mp4"], check=True)
+        elif room > 0:
+            subprocess.run(["gh", "workflow", "run", "product-film.yml", "-f", f"film={name}"], check=True)
+            room -= 1
+        else:
             return
-    if name:
-        subprocess.run(["gh", "workflow", "run", "product-film.yml", "-f", f"film={name}"], check=True)
 
 
 if __name__ == "__main__":
