@@ -1,0 +1,23 @@
+{
+  "product": "TixSight",
+  "site": "https://tixsight.com",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "What every ticket you hold is worth, and when to sell",
+  "kind": "small business tool",
+  "for": "ticket resellers",
+  "problem": "tickets, payouts and prices tracked by hand in spreadsheets",
+  "contact": "help@tixsight.com",
+  "facts": [
+    "TixSight is the back office for ticket resellers",
+    "The problem: purchases, payouts and looked-up prices live in spreadsheets, so it is hard to know what you hold and what you made",
+    "Import your spreadsheet or forward your order emails",
+    "Each show gets what it is worth now, next to what you paid, and a break-even line",
+    "Each show gets a SELL or HOLD call with the reasons: worth now, your cost, selling pace and days left",
+    "Profit and loss by show and by month",
+    "An alert when a show crosses break-even",
+    "Maker: Edvardas Cerneckis"
+  ],
+  "pictures": []
+}

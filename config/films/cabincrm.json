@@ -1,0 +1,23 @@
+{
+  "product": "CabinCRM",
+  "site": "https://cabincrm.app",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Every client and follow-up in one file on your Mac",
+  "kind": "small business tool",
+  "for": "freelancers, consultants and small studios",
+  "problem": "follow-ups forgotten in spreadsheets and monthly fees per seat",
+  "contact": "hello@cabincrm.app",
+  "facts": [
+    "CabinCRM keeps contacts, companies, deals, follow-ups and quotes in one file on your Mac, with no cloud",
+    "The problem: spreadsheets do not remind you to follow up, and other CRMs charge every month for each person",
+    "Type a due date such as Friday 3pm or every month, and the reminder appears in the menu bar",
+    "Press ⌃⌥Space in any app to write a note",
+    "A quote becomes a PDF, or a draft in Apple Mail; it never sends anything by itself",
+    "Everything about a client is on one page",
+    "Pay once, no subscription",
+    "Maker: Melvin George"
+  ],
+  "pictures": []
+}

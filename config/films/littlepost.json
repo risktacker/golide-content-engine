@@ -1,0 +1,23 @@
+{
+  "product": "LittlePost",
+  "site": "https://littlepost.app",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "A real photo postcard printed and mailed from your phone",
+  "kind": "consumer app",
+  "for": "families and friends far apart",
+  "problem": "photos of loved ones that stay on a phone",
+  "contact": "support@littlepost.app",
+  "facts": [
+    "LittlePost prints a photo as a real 4×6 postcard and mails it First-Class",
+    "Pick a photo, say who the card is for and what you want to send; the card is made for you",
+    "$3 a card, no subscription",
+    "Arrives in 4 to 7 days in the US",
+    "A voice message can be recorded: a QR code on the back plays it, and the person needs no app",
+    "If you do not have the address, you send them a link to add it",
+    "Works on iPhone, iPad, Android and the web",
+    "Maker: Nate Westheimer, who made it after he became a dad: a photo stuck to the fridge, a few on the mantel"
+  ],
+  "pictures": []
+}
