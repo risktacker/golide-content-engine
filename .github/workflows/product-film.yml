@@ -115,3 +115,15 @@ jobs:
       name: ${{ inputs.film }}
       r2: trials/film-${{ inputs.film }}.mp4
     secrets: inherit
+
+  next:                 # the week's next film, whatever happened to this one (tools/film_queue.py)
+    needs: [write, deliver, site]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh api "repos/$GITHUB_REPOSITORY/actions/workflows/film-queue.yml/dispatches" -f ref=main
+        env:
+          GH_TOKEN: ${{ github.token }}

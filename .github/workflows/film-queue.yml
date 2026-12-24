@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - run: sleep 45        # the film that called us is still closing its own run
       - run: python3 tools/film_queue.py
         env:
           GH_TOKEN: ${{ github.token }}
