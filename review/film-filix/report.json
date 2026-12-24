@@ -1,0 +1,17 @@
+{
+ "flagship": "Filix puts two folders side by side in one window, and one key (F6 move, F5 copy) sends the files to the other side.",
+ "story": [
+  "0.0-4.3 s: six trip photos are dragged toward a client folder while Finder windows pile over it; the drop lands on the wrong window and snaps back ('Finder can't split a window.')",
+  "4.3-5.4 s: on the drums the windows are swept into the Filix icon, which opens into one Filix window",
+  "5.4-8.6 s: Cmd+\\ splits it; Cmd+K, 'fjord', Return opens the client folder on the right",
+  "8.6-14.5 s: click and shift-click six photos, F6 moves them across; select the invoice, F5 copies it",
+  "14.5-16.1 s: pull back ('Two folders. One window.')",
+  "16.1-20 s: icon, Filix, 'The Finder alternative your Mac was missing.', filix.app"
+ ],
+ "cards": ["cursor-flyover", "deck-deal-flyin", "logo-shrink-wordmark-lockup"],
+ "problems": [
+  "The photo thumbnails are enlarged from the site's own screenshot, so they are slightly soft in the close shots.",
+  "File and folder names (the client 'Fjord Travel' and its files) are invented. The window is rebuilt from the site screenshots and set in Inter instead of SF Pro.",
+  "out/cues.json lists the sound moments; the film itself is muted, with no music or effects mixed in."
+ ]
+}

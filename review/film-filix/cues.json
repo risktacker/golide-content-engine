@@ -1,0 +1,82 @@
+[
+ {
+  "t": 1.07,
+  "kind": "pop"
+ },
+ {
+  "t": 2.13,
+  "kind": "pop"
+ },
+ {
+  "t": 2.67,
+  "kind": "thud"
+ },
+ {
+  "t": 3.73,
+  "kind": "pop"
+ },
+ {
+  "t": 4.07,
+  "kind": "whoosh"
+ },
+ {
+  "t": 4.3,
+  "kind": "boom"
+ },
+ {
+  "t": 5.37,
+  "kind": "click"
+ },
+ {
+  "t": 6.43,
+  "kind": "click"
+ },
+ {
+  "t": 6.87,
+  "kind": "typing"
+ },
+ {
+  "t": 8.03,
+  "kind": "click"
+ },
+ {
+  "t": 8.57,
+  "kind": "click"
+ },
+ {
+  "t": 9.1,
+  "kind": "click"
+ },
+ {
+  "t": 10.7,
+  "kind": "click"
+ },
+ {
+  "t": 10.73,
+  "kind": "whoosh"
+ },
+ {
+  "t": 11.67,
+  "kind": "thud"
+ },
+ {
+  "t": 12.33,
+  "kind": "click"
+ },
+ {
+  "t": 12.87,
+  "kind": "click"
+ },
+ {
+  "t": 13.47,
+  "kind": "ding"
+ },
+ {
+  "t": 16.07,
+  "kind": "whoosh"
+ },
+ {
+  "t": 16.8,
+  "kind": "pop"
+ }
+]
