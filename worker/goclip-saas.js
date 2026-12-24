@@ -230,7 +230,7 @@ async function mayStart(env, can) {
 async function nextTask(env, kinds, free) {
   // paying customers first; then one customer never fills the line: the ones with the fewest jobs running go first, then the oldest
   return env.DB.prepare(`SELECT t.* FROM goclip_tasks t WHERE t.status='queued' AND t.kind IN (${kinds.map(() => "?").join(",")})
-    ${free ? "" : "AND ${PAYS("t.owner_id")}"}
+    ${free ? "" : "AND " + PAYS("t.owner_id")}
     ORDER BY CASE WHEN ${PAYS("t.owner_id")} THEN 0 ELSE 1 END, (SELECT COUNT(*) FROM goclip_tasks r WHERE r.owner_id=t.owner_id AND r.status='running'), t.created_at LIMIT 1`).bind(...kinds).first();
 }
 
@@ -294,7 +294,7 @@ export async function handleRunner(request, env, url) {
   await sweepTasks(env);
   const kinds = await mayStart(env, can), free = await freeMayStart(env);
   if (path === "/api/runner/queue" && method === "GET") {
-    const r = await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_tasks WHERE status='queued' AND kind IN (${kinds.map(() => "?").join(",")}) ${free ? "" : "AND ${PAYS("goclip_tasks.owner_id")}"}`).bind(...kinds).first();
+    const r = await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_tasks WHERE status='queued' AND kind IN (${kinds.map(() => "?").join(",")}) ${free ? "" : "AND " + PAYS("goclip_tasks.owner_id")}`).bind(...kinds).first();
     const running = await env.DB.prepare("SELECT COUNT(*) n FROM goclip_tasks WHERE status='running'").first();
     return json({waiting:Number(r?.n || 0), running:Number(running?.n || 0)});
   }
