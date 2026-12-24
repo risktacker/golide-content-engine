@@ -91,3 +91,4 @@ def test_the_mistakes_of_24_december_are_gone(tmp_path):
     assert words[A.find(words, "Amazon")[0]]["start"] == until
     items = b(type="list", quote="insanely good two -day value, fast, and light", items=["insanely good", "fast", "light", "stuff"])["items"]
     assert [i["text"] for i in items] == ["Insanely good two day value", "Fast", "Light"]
+    assert not any(A.NOT.match(w) for w in ("went", "want", "percent", "important", "different")) and all(A.NOT.match(w) for w in ("don't", "isnt", "won’t", "never"))

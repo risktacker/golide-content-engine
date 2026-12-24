@@ -66,7 +66,7 @@ def short(text: str, most: int) -> str:
     return t if len(t) <= most else ""
 
 
-NOT = re.compile(r"(?i)^(not|no|never|none|nobody|nothing|neither|nor|without|hardly|barely|cannot|\w+n['’]?t|if|unless|wish|wouldve)$")
+NOT = re.compile(r"(?i)^(not|no|never|none|nobody|nothing|neither|nor|without|hardly|barely|cannot|\w+n['’]t|(do|does|did|is|are|was|were|have|has|had|ca|wo|could|should|would|ai)nt|if|unless|wish|wouldve)$")
 COMPARED = set("than versus vs against unlike compared beats beat".split())      # "a bigger difference in GPU" compares nothing on screen
 RISE = re.compile(r"(?i)\b(gr(ow|ew)\w*|ris(e|es|ing|en)|rose|increas\w*|climb\w*|soar\w*|surg\w*|doubl(ed|es|ing)|tripl(ed|es|ing)|skyrocket\w*|(go|goes|going|went|shot|jumped) up|more and more)\b")
 DROP = re.compile(r"(?i)\b(f[ae]ll(s|ing|en)?|drop(s|ped|ping)?|declin\w*|decreas\w*|shr[iau]nk\w*|crash(ed|es|ing)|plummet\w*|(go|goes|going|went) down|less and less|fewer and fewer)\b")
