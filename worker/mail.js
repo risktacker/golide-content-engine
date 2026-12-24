@@ -12,44 +12,68 @@ export function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-// The GOLIDE email shell. Branded dark header with the logo, white body with
-// dark, readable text, a GOLIDE signature and footer. Tables + bgcolor so every
-// mail app keeps the colours.
-const LOGO = "https://golidee.com/brand/wordmark.png";
-const MARK = "https://golidee.com/brand/favicon.png";
-export const INK = "#1b1d22", MUTED = "#5f6470", GOLD_TEXT = "#9a6f12", GOLD = "#e9c46a";
+// One look for every email that leaves golidee.com (owner 2026-12-24: "no email sent from us should look primitive").
+//   brandShell   a company email: wordmark, white card, dark footer
+//   letterShell  a person writing to a person: his words first, a real signature, a quiet footer
+// Tables and bgcolor so every mail app keeps it. No picture carries words that matter: many apps hide pictures at first.
+const MARK = "https://golidee.com/brand/favicon.png", WORDMARK = "https://golidee.com/email/wordmark-dark.png";
+export const INK = "#16181d", MUTED = "#5f6470", GOLD_TEXT = "#8a6410", GOLD = "#e9c46a";
+const LINE = "#e8e6df", FAINT = "#7d818b", FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const T = (style = "", extra = "") => `<table role="presentation" cellpadding="0" cellspacing="0" border="0" ${extra} style="${style}">`;
 
-export function brandShell({ subject, preheader = "", inner, address = MAIL_ADDRESS }) {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:#f2f2ef" bgcolor="#f2f2ef">
+// The sites that list us, each linked to our own page there (the same four as in golidee.com's footer). Written, not pictures: mail apps
+// do not show two of the four badges (SVG).
+export const LISTED = [["PeerPush", "https://peerpush.com/p/golide"], ["SaaSHub", "https://www.saashub.com/golide"], ["Turbo0", "https://turbo0.com/item/golide"], ["SitePatent", "https://sitepatent.com/"]];
+// Our own colours (owner 2026-12-24, no black slab): ink on white, the gold only where it matters, a warm paper foot.
+const listed = () => `<div style="font-size:12px;line-height:1.4;color:#6b6552;margin:0 0 9px">Find GOLIDE on</div>` + LISTED.map(([name, url]) =>
+  `<a href="${url}" style="display:inline-block;margin:0 6px 7px 0;padding:7px 12px;border:1px solid #e3d6b3;border-radius:8px;background:#ffffff;font-size:13px;line-height:1;font-weight:600;color:${INK};text-decoration:none"><span style="color:${GOLD_TEXT}">&#10003;</span>&nbsp;${name}</a>`).join("");
+export const button = (label, url) => `${T("margin:6px 0 20px")}<tr><td bgcolor="${GOLD}" style="background:${GOLD};border-radius:10px"><a href="${esc(url)}" style="display:inline-block;padding:14px 22px;font-size:15px;line-height:1;font-weight:600;color:#1a1407;text-decoration:none">${esc(label)}</a></td></tr></table>`;
+/** Who is writing: a person with his role, or the desk that answers. */
+export function signature({ name = "GOLIDE", role = "", address = MAIL_ADDRESS }) {
+  return `${T("margin:26px 0 0")}<tr><td valign="top" width="44" style="padding-right:14px"><a href="https://golidee.com"><img src="${MARK}" width="44" height="44" alt="" style="display:block;border:0;border-radius:11px"></a></td>
+<td valign="middle" style="font-size:14px;line-height:1.5;color:${MUTED}"><strong style="font-size:15px;font-weight:600;color:${INK}">${esc(name)}</strong><br>${role ? `${esc(role)}<br>` : ""}<a href="https://golidee.com" style="color:${GOLD_TEXT};text-decoration:none">golidee.com</a> &nbsp;&middot;&nbsp; <a href="mailto:${esc(address)}" style="color:${MUTED};text-decoration:none">${esc(address)}</a></td></tr></table>`;
+}
+const page = (subject, preheader, bg, inner) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(subject)}</title>
+<style>@media (max-width:620px){.gp{padding-left:22px!important;padding-right:22px!important}.go{padding:0!important}.gc{border-radius:0!important;border-left:0!important;border-right:0!important}}</style></head>
+<body style="margin:0;padding:0;background:${bg};font-family:${FONT}" bgcolor="${bg}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2f2ef" style="background:#f2f2ef"><tr><td align="center" style="padding:28px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;border-radius:14px;overflow:hidden;border:1px solid #e3e2dc">
-<tr><td bgcolor="#0b0c10" style="background:#0b0c10;padding:22px 30px">
-<a href="https://golidee.com" style="text-decoration:none"><img src="${LOGO}" width="132" alt="GOLIDE" style="display:block;border:0;height:auto;width:132px;color:#ecedef;font:600 18px Arial,sans-serif;letter-spacing:4px"></a>
-</td></tr>
-<tr><td bgcolor="${GOLD}" style="background:${GOLD};height:3px;line-height:3px;font-size:0">&nbsp;</td></tr>
-<tr><td bgcolor="#ffffff" style="background:#ffffff;padding:32px 30px 8px;font-family:Arial,Helvetica,sans-serif;color:${INK}">
+${inner}</body></html>`;
+
+export function brandShell({ subject, preheader = "", inner, address = MAIL_ADDRESS, name = "GOLIDE", role = "", badges = true }) {
+  return page(subject, preheader, "#f1f0ec", `${T("background:#f1f0ec", 'width="100%" bgcolor="#f1f0ec"')}<tr><td class="go" align="center" style="padding:32px 12px">
+${T(`max-width:600px;border-radius:16px;overflow:hidden;border:1px solid ${LINE};font-family:${FONT}`, 'width="100%" class="gc"')}
+<tr><td class="gp" bgcolor="#ffffff" style="background:#ffffff;padding:28px 40px 0"><a href="https://golidee.com" style="text-decoration:none"><img src="${WORDMARK}" height="22" alt="GOLIDE" style="display:block;border:0;height:22px;width:auto;font-size:18px;font-weight:600;letter-spacing:4px;color:${INK}"></a></td></tr>
+<tr><td class="gp" bgcolor="#ffffff" style="background:#ffffff;padding:30px 40px 38px;font-size:16px;line-height:1.6;color:${INK}">
 ${inner}
+${signature({ name, role, address })}
 </td></tr>
-<tr><td bgcolor="#ffffff" style="background:#ffffff;padding:8px 30px 28px;font-family:Arial,Helvetica,sans-serif">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #ecebe6;padding-top:18px;width:100%"><tr>
-<td width="44" valign="top" style="padding-top:18px"><img src="${MARK}" width="36" height="36" alt="" style="display:block;border:0;border-radius:9px"></td>
-<td valign="top" style="padding:18px 0 0 12px;font-size:14px;line-height:1.45;color:${INK}"><strong style="font-weight:600">GOLIDE</strong><br>
-<span style="color:${MUTED}">Software, markets and research &middot; Lusaka</span><br>
-<a href="https://golidee.com" style="color:${GOLD_TEXT};text-decoration:none">golidee.com</a></td></tr></table>
-</td></tr>
-<tr><td bgcolor="#f7f7f4" style="background:#f7f7f4;padding:16px 30px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#8a8e98">
-Sent by GOLIDE from ${esc(address)}. Reply to this email to reach us.
-</td></tr>
-</table></td></tr></table></body></html>`;
+<tr><td class="gp" bgcolor="#fbf6e9" style="background:#fbf6e9;border-top:1px solid #ece2c8;padding:24px 40px 26px">
+${badges ? listed() : ""}
+<div style="margin:${badges ? 14 : 0}px 0 0;font-size:12px;line-height:1.6;color:#6b6552">GOLIDE, Lusaka, Zambia. A person reads every reply to ${esc(address)}.</div>
+</td></tr></table></td></tr></table>`);
 }
 
-export function emailHtml({ subject, body }) {
+export function letterShell({ subject, preheader = "", inner, address = MAIL_ADDRESS, name = "GOLIDE", role = "", quote = "", badges = true }) {
+  return page(subject, preheader, "#ffffff", `${T(`max-width:640px;font-family:${FONT}`, 'width="100%"')}<tr><td class="gp" style="padding:26px 28px 30px;font-size:16px;line-height:1.6;color:${INK}">
+${inner}
+${signature({ name, role, address })}
+${quote}
+${badges ? `<div style="margin:26px 0 0;padding:18px 0 0;border-top:1px solid ${LINE}">${listed()}</div>` : ""}
+</td></tr></table>`);
+}
+
+/** Our film of their product, as they see it in the email: its last picture, which opens the page where it plays. */
+export function filmCard(name) {
+  const url = `https://golidee.com/films/${name}`;
+  return `${T(`margin:6px 0 22px;border:1px solid ${LINE};border-radius:14px;overflow:hidden;max-width:560px`, 'width="100%"')}<tr><td style="font-size:0;line-height:0"><a href="${url}"><img src="${url}.jpg" width="560" alt="The film" style="display:block;width:100%;height:auto;border:0"></a></td></tr>
+<tr><td bgcolor="${GOLD}" style="background:${GOLD};border-radius:0 0 13px 13px"><a href="${url}" style="display:block;padding:15px 20px;font-size:15px;line-height:1.2;font-weight:600;color:#1a1407;text-decoration:none">&#9654;&nbsp; Watch the film &nbsp;<span style="font-weight:400;color:#5c4a17">20 seconds</span></a></td></tr></table>`;
+}
+
+export function emailHtml({ subject, body, action, ...who }) {
   const paragraphs = clean(body).split(/\n{2,}/).map((p) =>
-    `<p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:${INK}">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-  return brandShell({ subject, preheader: clean(body).slice(0, 120), inner: paragraphs });
+    `<p style="margin:0 0 16px">${esc(p).replace(/\n/g, "<br>").replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]]/g, (u) => `<a href="${u}" style="color:${GOLD_TEXT}">${u}</a>`)}</p>`).join("");
+  return brandShell({ subject, preheader: clean(body).slice(0, 120), inner: paragraphs + (action ? button(action.label, action.url) : ""), ...who });
 }
 
 // ----------------------------------------------------------------- send ----
@@ -69,14 +93,15 @@ export async function deliver(env, mail, key = "") {
   return clean(data.id);
 }
 
-/** A simple system email from hello@ in the GOLIDE design. */
-export async function sendMail(env, { to, subject, body }) {
+/** A simple system email in the GOLIDE design, from the desk it belongs to (`box`: hello, support, billing ...). */
+export async function sendMail(env, { to, subject, body, action, box = "hello", name = "GOLIDE", role = "" }) {
   const address = clean(to).toLowerCase();
   if (!EMAIL.test(address)) throw new Error("enter a valid email address");
   if (!clean(subject)) throw new Error("subject is required");
   if (!clean(body)) throw new Error("message is empty");
-  const id = await deliver(env, { from: MAIL_FROM, to: [address], reply_to: MAIL_ADDRESS, subject: clean(subject),
-    html: emailHtml({ subject, body }), text: clean(body) + "\n\nGOLIDE · golidee.com" });
+  const mine = `${box}@golidee.com`;
+  const id = await deliver(env, { from: `${name} <${mine}>`, to: [address], reply_to: mine, subject: clean(subject),
+    html: emailHtml({ subject, body, action, address: mine, name, role }), text: clean(body) + (action ? `\n\n${action.label}: ${action.url}` : "") + `\n\n${name} · golidee.com` });
   return { id, to: address };
 }
 
@@ -90,8 +115,8 @@ export function scriptEmailHtml({ title, label, window, script, link }) {
 <h1 style="margin:0 0 18px;font-size:22px;line-height:1.3;font-weight:600;color:${INK}">${esc(title)}</h1>
 <p style="margin:0 0 18px;font-size:14px;color:${MUTED}">Headings in gold are not read aloud. Pause briefly at each one.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td width="3" bgcolor="${GOLD}" style="background:${GOLD}"></td><td style="padding:2px 0 2px 18px">${rows}</td></tr></table>
-<p style="margin:26px 0 8px"><a href="${esc(link)}" style="display:inline-block;background:#0b0c10;color:#ffffff;padding:13px 24px;border-radius:999px;font-weight:600;text-decoration:none;font-size:15px">Upload recording</a></p>`;
-  return brandShell({ subject: title, preheader: `${label} script ready: record ${window}`, inner });
+<div style="height:18px"></div>${button("Upload recording", link)}`;
+  return brandShell({ subject: title, preheader: `${label} script ready: record ${window}`, inner, name: "GOLIDE Studio", badges: false });
 }
 
 export async function emailScript(env, job) {

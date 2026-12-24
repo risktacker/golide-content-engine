@@ -210,3 +210,14 @@ test("small tools", () => {
   assert.match(outgoing({ name: "esiah", display: "Esiah Kapinga", look: "plain", signature: "" }, { subject: "s", html: "<p>Hi</p>" }).text, /^Hi\n\nEsiah Kapinga\nFounder, GOLIDE/);
   assert.match(framePage("<p>x</p>", "1", [], false).headers.get("content-security-policy"), /img-src 'self' data:;/);
 });
+
+test("what leaves has our look: who writes, the film itself, the sites that list us only on a first email", () => {
+  const esiah = { name: "esiah", display: "Esiah Kapinga", look: "plain", purpose: "Esiah, founder", signature: "" };
+  const first = outgoing(esiah, { subject: "A film", html: '<p>Hi,</p><p><a href="https://golidee.com/films/posy">https://golidee.com/films/posy</a></p>' }).html;
+  assert.match(first, /films\/posy\.jpg/); assert.match(first, /Watch the film/); assert.match(first, /Founder, GOLIDE/); assert.match(first, /peerpush\.com\/p\/golide/);
+  assert.equal(/<a [^>]*style="[^"]*"[^>]*style=/.test(first), false);
+  const answer = outgoing(esiah, { subject: "Re", html: "<p>Yes</p>", quoted: { when: "Thu", who: "Ann", body: "Hello?" } }).html;
+  assert.equal(/peerpush/.test(answer), false); assert.match(answer, /Ann wrote/);
+  assert.match(outgoing({ ...esiah, name: "support", display: "GOLIDE Support", look: "brand" }, { subject: "x", html: "<p>Hi</p>" }).html, /wordmark-dark/);
+  assert.match(outgoing({ ...esiah, signature: "Esiah\nLusaka" }, { subject: "x", html: "<p>Hi</p>" }).html, /Lusaka/);
+});

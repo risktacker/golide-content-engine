@@ -62,7 +62,7 @@ async function notifyOwner(env, f) {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
     body: JSON.stringify({ from: MAIL_FROM, to: [env.OWNER_EMAIL], reply_to: f.email, subject,
-      html: emailHtml({ subject, body }), text: body }),
+      html: emailHtml({ subject, body, badges: false }), text: body }),
   }).catch((e) => console.log(JSON.stringify({ contact_notify: "failed", error: String(e) })));
 }
 

@@ -134,13 +134,13 @@ def build_record_needed(
         if rejection else ""
     )
     message.add_alternative(
-        _frame(f"""<div style="color:#1b1d22;font-family:Arial,sans-serif">
+        _frame(f"""<div style="color:#1b1d22;font-family:inherit">
   <p style="color:#9a6f12;letter-spacing:2px;font-size:12px;margin:0 0 8px;font-weight:600">{label.upper()} &middot; RECORD {window}</p>
   <h2 style="margin:0 0 16px;font-weight:600;color:#1b1d22;font-size:22px;line-height:1.3">{html.escape(title)}</h2>
   {rejected_html}
   {source_html}
   <div style="border-left:3px solid #e9c46a;padding:2px 0 2px 18px;margin:0 0 24px">{script_html}</div>
-  <a href="{link}" style="display:inline-block;background:#0b0c10;color:#ffffff;padding:13px 24px;border-radius:999px;font-weight:600;text-decoration:none">Upload recording</a>
+  <a href="{link}" style="display:inline-block;background:#e9c46a;color:#1a1407;padding:13px 24px;border-radius:10px;font-weight:600;text-decoration:none">Upload recording</a>
 </div>"""),
         subtype="html",
     )
@@ -195,11 +195,11 @@ def build_rebuild_preview(*, title: str, preview_url: str, production_id: str) -
         f"Job: {production_id}\n"
     )
     message.add_alternative(
-        _frame(f"""<div style="color:#1b1d22;font-family:Arial,sans-serif">
+        _frame(f"""<div style="color:#1b1d22;font-family:inherit">
   <p style="color:#9a6f12;letter-spacing:2px;font-size:12px;margin:0 0 8px;font-weight:600">PREVIEW &middot; NOT PUBLISHED YET</p>
   <h2 style="margin:0 0 16px;font-weight:600;color:#1b1d22;font-size:22px;line-height:1.3">{html.escape(title)}</h2>
   <p style="margin:0 0 24px;line-height:1.6;color:#1b1d22">Watch it with sound. If it is good, tell Claude to publish it to YouTube, Instagram and Facebook.</p>
-  <a href="{html.escape(preview_url)}" style="display:inline-block;background:#0b0c10;color:#ffffff;padding:13px 24px;border-radius:999px;font-weight:600;text-decoration:none">Watch preview</a>
+  <a href="{html.escape(preview_url)}" style="display:inline-block;background:#e9c46a;color:#1a1407;padding:13px 24px;border-radius:10px;font-weight:600;text-decoration:none">Watch preview</a>
   <p style="color:#5f6470;font-size:12px;margin:24px 0 0">Link works for 48 hours. Job {html.escape(production_id)}</p>
 </div>"""),
         subtype="html",
@@ -220,11 +220,11 @@ def build_video_ready(*, title: str, video_url: str, production_id: str) -> Emai
         f"Download it (link works for 72 hours):\n{video_url}\n\nJob: {production_id}\n"
     )
     message.add_alternative(
-        _frame(f"""<div style="color:#1b1d22;font-family:Arial,sans-serif">
+        _frame(f"""<div style="color:#1b1d22;font-family:inherit">
   <p style="color:#9a6f12;letter-spacing:2px;font-size:12px;margin:0 0 8px;font-weight:600">VIDEO READY &middot; NOT POSTED</p>
   <h2 style="margin:0 0 16px;font-weight:600;color:#1b1d22;font-size:22px;line-height:1.3">{html.escape(title)}</h2>
   <p style="margin:0 0 24px;line-height:1.6;color:#1b1d22">You chose not to post it anywhere automatically. Download it and post it yourself.</p>
-  <a href="{html.escape(video_url)}" style="display:inline-block;background:#0b0c10;color:#ffffff;padding:13px 24px;border-radius:999px;font-weight:600;text-decoration:none">Download the video</a>
+  <a href="{html.escape(video_url)}" style="display:inline-block;background:#e9c46a;color:#1a1407;padding:13px 24px;border-radius:10px;font-weight:600;text-decoration:none">Download the video</a>
   <p style="color:#5f6470;font-size:12px;margin:24px 0 0">Link works for 72 hours. Job {html.escape(production_id)}</p>
 </div>"""),
         subtype="html",
@@ -237,29 +237,25 @@ def send_video_ready(**kwargs) -> bool:
 
 
 def _frame(inner: str) -> str:
-    """The GOLIDE email shell, identical to Studio's (worker/mail.js brandShell):
-    dark branded header with the logo, gold rule, white body with dark readable
-    text, GOLIDE signature and footer. Tables + bgcolor so every app keeps it."""
-    logo = "https://golidee.com/brand/wordmark.png"
-    mark = "https://golidee.com/brand/favicon.png"
+    """The GOLIDE email look, the same as Studio's (worker/mail.js brandShell): wordmark, white card, who writes, dark footer.
+    Tables and bgcolor so every mail app keeps it."""
+    font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
     return (
-        '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head>'
-        '<body style="margin:0;padding:0;background:#f2f2ef" bgcolor="#f2f2ef">'
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2f2ef" style="background:#f2f2ef"><tr><td align="center" style="padding:28px 12px">'
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;border-radius:14px;overflow:hidden;border:1px solid #e3e2dc">'
-        f'<tr><td bgcolor="#0b0c10" style="background:#0b0c10;padding:22px 30px"><a href="https://golidee.com" style="text-decoration:none">'
-        f'<img src="{logo}" width="132" alt="GOLIDE" style="display:block;border:0;height:auto;width:132px;color:#ecedef;font:600 18px Arial,sans-serif;letter-spacing:4px"></a></td></tr>'
-        '<tr><td bgcolor="#e9c46a" style="background:#e9c46a;height:3px;line-height:3px;font-size:0">&nbsp;</td></tr>'
-        f'<tr><td bgcolor="#ffffff" style="background:#ffffff;padding:32px 30px 8px;font-family:Arial,Helvetica,sans-serif;color:#1b1d22">{inner}</td></tr>'
-        '<tr><td bgcolor="#ffffff" style="background:#ffffff;padding:8px 30px 28px;font-family:Arial,Helvetica,sans-serif">'
-        '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #ecebe6;width:100%"><tr>'
-        f'<td width="44" valign="top" style="padding-top:18px"><img src="{mark}" width="36" height="36" alt="" style="display:block;border:0;border-radius:9px"></td>'
-        '<td valign="top" style="padding:18px 0 0 12px;font-size:14px;line-height:1.45;color:#1b1d22"><strong style="font-weight:600">GOLIDE</strong><br>'
-        '<span style="color:#5f6470">Software, markets and research &middot; Lusaka</span><br>'
-        '<a href="https://golidee.com" style="color:#9a6f12;text-decoration:none">golidee.com</a></td></tr></table></td></tr>'
-        '<tr><td bgcolor="#f7f7f4" style="background:#f7f7f4;padding:16px 30px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#8a8e98">'
-        'Sent by GOLIDE Studio from hello@golidee.com.</td></tr>'
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">'
+        '<style>@media (max-width:620px){.gp{padding-left:22px!important;padding-right:22px!important}.go{padding:0!important}'
+        '.gc{border-radius:0!important;border-left:0!important;border-right:0!important}}</style></head>'
+        f'<body style="margin:0;padding:0;background:#f1f0ec;font-family:{font}" bgcolor="#f1f0ec">'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1f0ec" style="background:#f1f0ec"><tr><td class="go" align="center" style="padding:32px 12px">'
+        f'<table role="presentation" class="gc" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;border-radius:16px;overflow:hidden;border:1px solid #e8e6df;font-family:{font}">'
+        '<tr><td class="gp" bgcolor="#ffffff" style="background:#ffffff;padding:28px 40px 0"><a href="https://golidee.com" style="text-decoration:none">'
+        '<img src="https://golidee.com/email/wordmark-dark.png" height="22" alt="GOLIDE" style="display:block;border:0;height:22px;width:auto;font-size:18px;font-weight:600;letter-spacing:4px;color:#16181d"></a></td></tr>'
+        f'<tr><td class="gp" bgcolor="#ffffff" style="background:#ffffff;padding:30px 40px 38px;font-size:16px;line-height:1.6;color:#16181d">{inner}'
+        '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:30px 0 0"><tr>'
+        '<td valign="top" width="44" style="padding-right:14px"><img src="https://golidee.com/brand/favicon.png" width="44" height="44" alt="" style="display:block;border:0;border-radius:11px"></td>'
+        '<td valign="middle" style="font-size:14px;line-height:1.5;color:#5f6470"><strong style="font-size:15px;font-weight:600;color:#16181d">GOLIDE Studio</strong><br>'
+        '<a href="https://studio.golidee.com" style="color:#8a6410;text-decoration:none">studio.golidee.com</a></td></tr></table></td></tr>'
+        '<tr><td class="gp" bgcolor="#fbf6e9" style="background:#fbf6e9;border-top:1px solid #ece2c8;padding:20px 40px;font-size:12px;line-height:1.6;color:#6b6552">GOLIDE, Lusaka, Zambia</td></tr>'
         '</table></td></tr></table></body></html>'
     )
 
