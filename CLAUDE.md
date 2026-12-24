@@ -215,6 +215,11 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   header, never the envelope (that is a bounce address).
 - Emails and files live in the private bucket golide-mail; never swept. Received html is shown only in the sealed frame (`framePage`).
 - Cold outreach never goes through Resend (its rules forbid it and would close the account).
+- One look for every email (owner 2026-12-24, approved): `worker/mail.js` brandShell (company) and letterShell (a person writing), the site's
+  `worker/mail-look.ts`, the engine's `operations/email.py` _frame: white, our gold on buttons, a cream foot, never a black slab; the 4 sites that list us
+  in words with links, on a first email only. A golidee.com/films/<name> link on its own line becomes the film. Each email leaves from the address whose
+  job it is (billing@ receipts, news@ newsletter, support@ clips).
+- First messages to companies go through their own contact forms (Zoho, Resend and Cloudflare rules all forbid them); only films marked Good to send.
 
 ## GoClip (owner 2026-12-23), `worker/goclip.js` + `worker/goclip-plus.js`, `src/golide_engine/goclip/`
 - The 3 best moments of a link are edited by themselves; edited clips carry an "Edited" badge.
