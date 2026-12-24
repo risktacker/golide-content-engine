@@ -1,0 +1,14 @@
+{
+ "flagship": "Control reshapes your Mac to fit your iPhone, so you can read it and tell it what to do next by voice.",
+ "story": [
+  "0.0-3.0s: another remote desktop shows the whole Mac as a tiny strip on the phone; pinching to read the agent's question loses the place",
+  "3.0-4.3s: Control is opened from its icon; the Screen panel appears over the Mac at Actual Size",
+  "4.3-6.3s: Fill the Screen is tapped on the drums and the Mac's windows reshape to the phone",
+  "7.0-13.4s: tap the mic, say \"Now add a dark mode\", tap Stop, the words land at the cursor, tap Return, the agent does it",
+  "13.9-15.0s: the bakery app being built turns dark",
+  "15.5-17.0s: the Mac is used directly and its own layout comes back",
+  "17.0-20.0s: both devices fold into the logo, with controlformac.com and Free on your own Wi-Fi"
+ ],
+ "cards": ["voice-waveform-live", "theme-switch-moves (palette ripple)", "crash-zoom-punch (adapted as eased push-ins, not the 6-frame punch)", "logo-shrink-wordmark-lockup"],
+ "problems": []
+}
