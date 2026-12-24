@@ -1,4 +1,4 @@
-import { ANALYTICS_SCHEMA, analyticsReport, storeAnalytics } from "./analytics.js";
+import { ANALYTICS_SCHEMA, analyticsReport, ownTitles, publicVideos, storeAnalytics } from "./analytics.js";
 import { keyedRows, saveKeyed, removeKeyed, keyedCredentials } from "./keyed.js";
 import { WISHES_SCHEMA, listWishes, markWishDone, storeWishes } from "./wishes.js";
 import { transcript } from "./transcript.js";
@@ -1431,7 +1431,7 @@ export async function handleApi(request,env,url){
       return json(await setAutomationState(env.DB,payload.enabled,"studio-admin"));
     }catch(e){return err(e?.message||String(e),400);}
   }
-  if(url.pathname==="/api/production-jobs"&&request.method==="GET") return json({jobs:await listProductionJobs(env.DB)});
+  if(url.pathname==="/api/production-jobs"&&request.method==="GET") return json({jobs:await ownTitles(env.DB,await listProductionJobs(env.DB))});
   // 2026-11-03: an external video, started by hand: the owner's own script and recording.
   if(url.pathname==="/api/external-videos"&&request.method==="POST"){
     try{
@@ -1622,12 +1622,7 @@ export default {
     // titles and ids come from the channel's own daily stats in D1; nothing private is returned.
     if(url.pathname==="/api/public/videos"&&request.method==="GET"){
       await ensureSchema(env.DB);
-      const rows=await env.DB.prepare(`SELECT video_id, MAX(title) AS title, MAX(format) AS format, MAX(published_at) AS published_at
-        FROM yt_video_daily WHERE is_golide=1 OR title IN (SELECT title FROM production_jobs WHERE title<>'') GROUP BY video_id
-        HAVING MAX(updated_at) >= datetime('now','-3 days') OR MAX(published_at) >= datetime('now','-3 days')
-        ORDER BY published_at DESC LIMIT 40`).all().catch(()=>({results:[]}));
-      const videos=(rows.results||[]).filter(r=>r.format!=="short").map(r=>({id:String(r.video_id),title:String(r.title||""),published:String(r.published_at||"")}));
-      return new Response(JSON.stringify({videos}),{headers:{"content-type":"application/json","cache-control":"public, max-age=900",
+      return new Response(JSON.stringify({videos:await publicVideos(env.DB)}),{headers:{"content-type":"application/json","cache-control":"public, max-age=300",
         "access-control-allow-origin":"*"}});
     }
     if(url.pathname==="/api/x/callback"&&request.method==="GET"){

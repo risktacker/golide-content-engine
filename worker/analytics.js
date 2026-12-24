@@ -132,3 +132,31 @@ export async function analyticsReport(db, days = 28) {
     videos: (videos.results || []).map((v) => ({ ...v, avg_pct: Math.round(v.avg_pct * 10) / 10 })),
   };
 }
+
+/** The newest long videos for golidee.com. The channel's stats come once a day, so a video that went live since the last ones
+ *  is taken from its own publishing record: it shows minutes after it is out (owner 2026-12-25, the Starship video was missing). */
+export async function publicVideos(db) {
+  const all = (sql) => db.prepare(sql).all().then((r) => r.results || []).catch(() => []);
+  const [known, fresh] = await Promise.all([
+    all(`SELECT video_id id, MAX(title) title, MAX(format) format, MAX(published_at) published
+      FROM yt_video_daily WHERE is_golide=1 OR title IN (SELECT title FROM production_jobs WHERE title<>'') GROUP BY video_id
+      HAVING MAX(updated_at) >= datetime('now','-3 days') OR MAX(published_at) >= datetime('now','-3 days')
+      ORDER BY published DESC LIMIT 40`),
+    all(`SELECT v.platform_content_id id, v.title title, p.content_class format, v.published_at published
+      FROM social_variants v JOIN content_posts p ON p.id=v.post_id
+      WHERE v.platform='youtube' AND v.status='published' AND v.platform_content_id<>'' AND p.content_class='long'
+        AND v.published_at > COALESCE((SELECT MAX(updated_at) FROM yt_video_daily),'')
+      ORDER BY v.published_at DESC LIMIT 5`),
+  ]);
+  const seen = new Set(known.map((v) => v.id));
+  return [...fresh.filter((v) => !seen.has(v.id)), ...known].filter((v) => v.format !== "short")
+    .map((v) => ({ id: String(v.id), title: String(v.title || ""), published: String(v.published || "") }));
+}
+
+/** A video that is out carries our title and its YouTube link in Studio, not the title of the video it was modelled on. */
+export async function ownTitles(db, jobs) {
+  const rows = await db.prepare(`SELECT p.id id, p.title title, v.published_url url FROM content_posts p JOIN social_variants v ON v.post_id=p.id
+    WHERE v.platform='youtube' AND v.status='published' AND p.title<>'' ORDER BY p.created_at DESC LIMIT 60`).all().then((r) => r.results || []).catch(() => []);
+  const ours = new Map(rows.map((r) => [r.id.replace(/-(social|reels)$/, ""), r]));
+  return jobs.map((j) => { const o = ours.get(j.job_id); return o ? { ...j, title: o.title, release_url: j.release_url || o.url } : j; });
+}

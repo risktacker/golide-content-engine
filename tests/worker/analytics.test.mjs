@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { ANALYTICS_SCHEMA, analyticsReport, storeAnalytics } from "../../worker/analytics.js";
+import { ANALYTICS_SCHEMA, analyticsReport, ownTitles, publicVideos, storeAnalytics } from "../../worker/analytics.js";
 
 function d1(sqlite) {
   const prepare = (sql) => { const st = sqlite.prepare(sql); let b = [];
@@ -61,4 +61,19 @@ test("bad rows are skipped and an empty store says so", async () => {
   await storeAnalytics(db, { daily: [{ date: "not-a-day" }], videos: [{ videoId: "x", snapshotDate: "2026-13" }] });
   assert.equal((await db.prepare("SELECT COUNT(*) n FROM yt_video_daily").first()).n, 0);
   assert.equal((await analyticsReport(db, 999)).days, 28);
+});
+
+// 2026-12-25 (owner: "even today's video isn't updated there"): the site knew a new video only after the next daily stats.
+test("a video published after the last stats shows at once, a Short and a replaced upload do not", async () => {
+  const db = fresh();
+  for (const sql of ["CREATE TABLE production_jobs (title TEXT)", "CREATE TABLE content_posts (id TEXT, content_class TEXT, title TEXT, created_at TEXT)",
+    "CREATE TABLE social_variants (post_id TEXT, platform TEXT, title TEXT, status TEXT, platform_content_id TEXT, published_at TEXT, published_url TEXT)"]) await db.prepare(sql).run();
+  const today = new Date().toISOString().slice(0, 10), at = (h) => `${today}T${h}:00:00.000Z`;
+  await storeAnalytics(db, payload([today]), at("12"));
+  const put = async (id, klass, vid, when) => { await db.prepare("INSERT INTO content_posts VALUES (?,?,?,?)").bind(id, klass, "Ours " + vid, when).run();
+    await db.prepare("INSERT INTO social_variants VALUES (?,'youtube',?,'published',?,?,?)").bind(id, "Ours " + vid, vid, when, "https://youtu.be/" + vid).run(); };
+  await put("golide-long-new-social", "long", "NEW", at("17")); await put("golide-short-new-reels", "short", "SHORT", at("18")); await put("golide-long-old-social", "long", "REPLACED", at("06"));
+  assert.deepEqual((await publicVideos(db)).map((v) => v.id), ["NEW", "gkEM7Li8pYw"]);
+  const [job, other] = await ownTitles(db, [{ job_id: "golide-long-new", title: "Theirs", release_url: null }, { job_id: "x", title: "Waiting" }]);
+  assert.deepEqual([job.title, job.release_url, other.title], ["Ours NEW", "https://youtu.be/NEW", "Waiting"]);
 });
