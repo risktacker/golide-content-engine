@@ -1,0 +1,21 @@
+{
+ "flagship": "Give Gainflow a public page and say in plain English what counts; it messages your Slack with the value before and after when it changes.",
+ "story": [
+  "0.0-2.7s: a team checks a competitor's pricing page by hand: reload, tick Mon, Tue, Wed",
+  "2.7-4.1s: Thursday is missed; the price drops and a teammate asks in #pricing since when",
+  "4.3-9.3s: Gainflow's input box: Monitor tab, page address, the rule in plain English, Slack",
+  "9.3-12.3s: preview brackets the three prices on the page; Start watching",
+  "12.3-13.9s: a reworded headline sends nothing; a price change does",
+  "13.9-17.1s: the Slack alert shows before and after; the teammate saw it first this time",
+  "17.1-20.0s: logo, 'We keep watch. You hear it first.', gainflow.ai"
+ ],
+ "cards": [
+  "camera/cursor-flyover (cursor leads the camera over one world, click ripples)",
+  "effects/scan-bracket-sweep (brackets and light pass for preview and checks)"
+ ],
+ "problems": [
+  "The signed-in console is not public: the rule field, destination chips and preview panel are rebuilt from the public hero input box and the documented options, so compare them with the real console.",
+  "Quillbox, its page, the teammate and the chat panel are invented.",
+  "Sound cues are listed in out/cues.json; the video itself is muted as asked."
+ ]
+}
