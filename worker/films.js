@@ -44,11 +44,11 @@ async function sync(env, now) {
   let cursor;
   do {
     const page = await env.PAID.list({ prefix: "films/", cursor });
-    for (const o of page.objects) {
+    await Promise.all(page.objects.map(async (o) => {
       const name = o.key.match(/^films\/([a-z0-9-]{1,60})\.json$/)?.[1];
-      if (!name) continue;
+      if (!name) return;
       const at = new Date(o.uploaded).toISOString();
-      if (known.get(name) === at) continue;
+      if (known.get(name) === at) return;
       const f = await (await env.PAID.get(o.key))?.json().catch(() => null) || {};
       await db.prepare(`INSERT INTO client_films (name,product,site,about,kind,week,ready_at,created_at) VALUES (?,?,?,?,?,?,?,?)
         ON CONFLICT(name) DO UPDATE SET product=CASE WHEN product='' THEN excluded.product ELSE product END, site=CASE WHEN site='' THEN excluded.site ELSE site END,
@@ -57,7 +57,7 @@ async function sync(env, now) {
           contact=CASE WHEN contact='' THEN ? ELSE contact END,
           stage=CASE WHEN stage='good' AND ready_at<>'' THEN 'watch' ELSE stage END, ready_at=excluded.ready_at`)
         .bind(name, clean(f.product) || name, clean(f.site), clean(f.about), clean(f.kind), clean(f.week), at, now, clean(f.contact)).run();
-    }
+    }));
     cursor = page.truncated ? page.cursor : null;
   } while (cursor);
 }
