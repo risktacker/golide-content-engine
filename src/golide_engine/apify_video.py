@@ -28,31 +28,74 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
         with urllib.request.urlopen(r, timeout=120) as resp:
             return json.loads(resp.read().decode() or "{}")
 
-    # YouTube now and then blocks the address Apify's downloader comes from (owner 2026-12-11: YOUTUBE_BLOCKED three
-    # times on a TJR video). The cheap downloader goes first; when YouTube blocks it, the backup downloader takes the
-    # video from another network and, only if that is blocked too, over a rented residential connection (charged only
-    # when it delivers). Each backup run is capped (owner 2026-12-11: $1.50 a video).
-    try:
-        row = _one_run(req, url, quality)
-    except _Blocked as blocked:
-        print(json.dumps({"apify": "backup downloader", "after": str(blocked)}), flush=True)
-        # the backup takes files up to its own size limit (230 MB): a video too big for it is taken again at the next
-        # lower quality, down to 360p (owner 2026-12-11: "nobody's caring about the quality, they're caring about the
-        # information"). A refused run is free.
-        steps = [q for q in ("1080p", "720p", "480p", "360p") if int(q[:-1]) <= int(quality.rstrip("p"))] or [quality]
-        for i, step in enumerate(steps):
-            try:
-                row = _backup_run(req, url, step)
-                break
-            except _TooBig as big:
-                if i == len(steps) - 1:
-                    raise RuntimeError(f"The video is too big for the backup downloader even at 360p ({big}). "
-                                       f"Record or trim the part you need and upload it") from None
-                print(json.dumps({"apify": "too big", "at": step, "next": steps[i + 1]}), flush=True)
+    # YouTube blocks by address, and every run gets a new one, so one refusal says nothing about the video (owner
+    # 2026-12-24: a 7-minute video failed after one try each). The cheap downloader goes twice, then the one that always
+    # uses home internet addresses, then the older backup, then the cheap one once more after a pause. A failed download
+    # is free; each run has its own cap (owner 2026-12-11: $1.50 a video).
+    ways = [("first", _one_run, 0), ("first, new address", _one_run, 15), ("home address", _home_run, 0),
+            ("backup", _smaller, 0), ("first, after a pause", _one_run, 60)]
+    row, why = None, []
+    for say, way, wait in ways:
+        if wait:
+            time.sleep(wait)
+        try:
+            row = way(req, url, quality)
+            print(json.dumps({"apify": "downloaded", "by": say, "refused_before": len(why)}), flush=True)
+            break
+        except Exception as error:  # noqa: BLE001 - the next downloader is the answer; every reason stays in the log
+            why.append(str(error))
+            print(json.dumps({"apify": "refused", "by": say, "why": str(error)[:300]}), flush=True)
+    if row is None:
+        if any(re.search(r"private|removed|deleted|members|age.?restrict|does not exist", w, re.I) for w in why):
+            raise RuntimeError("This video is private, removed or for members only, so it cannot be downloaded")
+        raise RuntimeError(f"YouTube blocked this download {len(why)} times. Press Run again later, or upload the video file")
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{name}.mp4"
     subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(target), row["fileUrl"]], check=True)
     return target, {"title": str(row.get("title") or ""), "creator": str(row.get("channel") or row.get("uploader") or "")}
+
+
+HOME_ACTOR = "memo23~youtube-video-downloader"
+
+
+def _home_run(req, url: str, quality: str) -> dict:
+    """memo23's downloader: home internet addresses for every video, included in its price ($0.02-0.05 a video, $0.008
+    per 10 MB on large files, failed downloads free). Returns a row shaped like the main downloader's."""
+    row = _items(req, HOME_ACTOR, 1.5, {"videoUrls": [url], "quality": quality, "format": "mp4", "perVideoTimeoutSecs": 1800}, 2048)
+    good = next((i for i in row if i.get("downloadUrl") and not i.get("error")), None)
+    if not good:
+        raise RuntimeError(str(next((i.get("error") for i in row if i.get("error")), "no file came back")))
+    return {"fileUrl": good["downloadUrl"], "title": good.get("title"), "channel": good.get("channel")}
+
+
+def _items(req, actor: str, cap: float, body: dict, memory: int = 4096) -> list[dict]:
+    """One run of a downloader, waited for: the rows it wrote."""
+    import time
+
+    run = req("POST", f"/acts/{actor}/runs?memory={memory}&maxTotalChargeUsd={cap}", body)["data"]
+    deadline = time.time() + 3 * 3600
+    while run.get("status") in ("READY", "RUNNING"):
+        if time.time() > deadline:
+            raise RuntimeError("the download took longer than 3 hours")
+        run = req("GET", f"/actor-runs/{run['id']}?waitForFinish=60")["data"]
+    rows = req("GET", f"/datasets/{run['defaultDatasetId']}/items?clean=1&format=json")
+    rows = [i for i in rows if i] if isinstance(rows, list) else []
+    if not rows:
+        raise RuntimeError(f"the download {str(run.get('status')).lower()} ({run.get('statusMessage') or 'no reason given'})")
+    return rows
+
+
+def _smaller(req, url: str, quality: str) -> dict:
+    """The backup takes files up to its own size limit (230 MB): a video too big for it is taken again at the next lower
+    quality, down to 360p (owner 2026-12-11: "nobody's caring about the quality, they're caring about the information")."""
+    steps = [q for q in ("1080p", "720p", "480p", "360p") if int(q[:-1]) <= int(quality.rstrip("p"))] or [quality]
+    for i, step in enumerate(steps):
+        try:
+            return _backup_run(req, url, step)
+        except _TooBig:
+            if i == len(steps) - 1:
+                raise
+    raise RuntimeError("no quality to try")
 
 
 BACKUP_ACTOR = "solidcode~youtube-video-downloader"
@@ -62,25 +105,14 @@ BACKUP_CAP_USD = 1.5
 def _backup_run(req, url: str, quality: str) -> dict:
     """solidcode's downloader: $0.036 a video minute at 1080p, residential fallback from $0.015/MB only when it
     delivers, failed downloads free. Returns a row shaped like the main downloader's (fileUrl, title, channel)."""
-    import time
-
     cap = BACKUP_CAP_USD if quality.startswith("1080") else 0.5
-    run = req("POST", f"/acts/{BACKUP_ACTOR}/runs?memory=4096&maxTotalChargeUsd={cap}",
-              {"urls": [url], "quality": quality.rstrip("p"), "format": "video", "residentialProxyMode": "fallback"})["data"]
-    deadline = time.time() + 3 * 3600
-    while run.get("status") in ("READY", "RUNNING"):
-        if time.time() > deadline:
-            raise RuntimeError("the backup download took longer than 3 hours")
-        run = req("GET", f"/actor-runs/{run['id']}?waitForFinish=60")["data"]
-    items = req("GET", f"/datasets/{run['defaultDatasetId']}/items?clean=1&format=json")
-    items = items if isinstance(items, list) else []
+    items = _items(req, BACKUP_ACTOR, cap, {"urls": [url], "quality": quality.rstrip("p"), "format": "video", "residentialProxyMode": "fallback"})
     row = next((i for i in items if i.get("downloadUrl") and i.get("status", "success") == "success"), None)
     if not row:
         reason = next((i.get("failureReason") or i.get("error") or i.get("failureCode") for i in items if i), None)
         if re.search(r"larger than|too large|size limit|MB limit", str(reason), re.I):
             raise _TooBig(str(reason))
-        raise RuntimeError(f"The backup downloader could not take this video: {reason or str(run.get('status')).lower()}. "
-                           f"Upload the video instead")
+        raise RuntimeError(f"The backup downloader could not take this video: {reason or 'no reason given'}")
     print(json.dumps({"apify": "backup downloaded", "quality": quality, "paid_mb": row.get("paidMegabytes"),
                       "size_mb": round((row.get("fileSizeBytes") or 0) / 1e6)}), flush=True)
     return {"fileUrl": row["downloadUrl"], "title": row.get("title"), "channel": row.get("uploader")}
@@ -90,27 +122,9 @@ class _TooBig(RuntimeError):
     """The backup downloader's file is over its size limit at this quality."""
 
 
-class _Blocked(RuntimeError):
-    """YouTube refused the download for this run's address: worth another run."""
-
-
 def _one_run(req, url: str, quality: str) -> dict:
-    import time
-
-    run = req("POST", f"/acts/{APIFY_ACTOR}/runs?memory=4096&maxTotalChargeUsd=0.5",
-              {"videoUrls": [url], "format": "video", "quality": quality, "videoCodec": "smallest"})["data"]
-    deadline = time.time() + 3 * 3600
-    while run.get("status") in ("READY", "RUNNING"):
-        if time.time() > deadline:
-            raise RuntimeError("Apify's download took longer than 3 hours")
-        run = req("GET", f"/actor-runs/{run['id']}?waitForFinish=60")["data"]
-    if run.get("status") != "SUCCEEDED":
-        raise RuntimeError(f"Apify's download {str(run.get('status')).lower()} ({run.get('statusMessage') or 'no reason given'})")
-    items = req("GET", f"/datasets/{run['defaultDatasetId']}/items?clean=1&format=json")
-    items = items if isinstance(items, list) else []
+    items = _items(req, APIFY_ACTOR, 0.5, {"videoUrls": [url], "format": "video", "quality": quality, "videoCodec": "smallest"})
     row = next((i for i in items if i.get("fileUrl")), None)
     if not row:
-        reason = next((i.get("error") or i.get("errorCode") or i.get("status") for i in items if i), "no file came back")
-        raise (_Blocked if re.search(r"BLOCK|BOT|SIGN.?IN|429|FORBIDDEN|UNAVAILABLE", str(reason), re.I) else RuntimeError)(
-            f"Apify could not download this video: {reason}")
+        raise RuntimeError(str(next((i.get("error") or i.get("errorCode") or i.get("status") for i in items), "no file came back")))
     return row

@@ -97,35 +97,9 @@ def fetch_source(job: dict[str, Any], folder: Path, resolve_r2: Callable[[str], 
     url = str(job.get("source_url") or "").strip()
     if not url:
         raise ValueError("the job has neither a link nor an upload")
-    if os.environ.get("APIFY_TOKEN", "").strip():
-        return apify_download(url, folder)
-    import yt_dlp
-
-    opts: dict[str, Any] = {
-        "format": "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]/b",
-        "merge_output_format": "mp4",
-        "outtmpl": str(folder / "source.%(ext)s"),
-        "noplaylist": True, "quiet": True, "no_warnings": False, "retries": 3, "socket_timeout": 30,
-    }
-    # YouTube asks data-centre machines to sign in; the engine's existing secret YT_COOKIES gets past that.
-    cookies = os.environ.get("YT_COOKIES", "").strip()
-    if cookies:
-        jar = folder / "cookies.txt"
-        jar.write_text(cookies + "\n", encoding="utf-8")
-        opts["cookiefile"] = str(jar)
-    try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=True) or {}
-    except Exception as error:  # noqa: BLE001 - say plainly what to do
-        if "confirm you" in str(error) and "bot" in str(error):
-            raise RuntimeError("YouTube asked GitHub's server to sign in: the YT_COOKIES secret "
-                               + ("is empty" if not cookies else "was refused (expired or logged out)")
-                               + ". Export fresh YouTube cookies and paste them into the YT_COOKIES secret.") from error
-        raise
-    got = sorted(p for p in folder.glob("source.*") if p.suffix != ".part")
-    if not got:
-        raise RuntimeError("the video did not download")
-    return got[0], {"title": str(info.get("title") or ""), "creator": str(info.get("uploader") or info.get("channel") or "")}
+    if not os.environ.get("APIFY_TOKEN", "").strip():
+        raise RuntimeError("Links are not switched on here. Upload the video file")
+    return apify_download(url, folder)      # links go through Apify only, never cookies (owner 2026-12-24)
 
 
 from ..apify_video import apify_download  # noqa: E402  (shared with the engine's model-video reader)
