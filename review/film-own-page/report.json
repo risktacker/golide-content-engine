@@ -1,0 +1,19 @@
+{
+ "flagship": "Paste the link to your old list of links and own.page's AI turns each plain link into a living tile (music player, tickets, video, profile card, sign-up) on a page of your own.",
+ "story": [
+  "0-2.7s: a visitor scrolls a singer's plain link list, taps the new single, lands on 'Opening another app' and closes the tab",
+  "2.7-4.3s: 'Just a list of links.' The singer copies the list's address",
+  "4.3-7.5s: on own.page they claim own.page/noravale, paste the link and press Build my page",
+  "7.5-10.7s: the AI reads the links, names what each will become, and they pick a look",
+  "10.7-13.9s: each row lifts off the old list and becomes a tile",
+  "13.9-16.1s: they drag a tile to the top and publish",
+  "16.1-17.6s: the same phone now holds the page; the visitor taps play",
+  "17.6-20s: own.page logo, 'A beautiful link in bio.', own.page/yourname"
+ ],
+ "cards": ["canvas-materialize-moves (A, panel to canvas)", "cursor-flyover", "theme-switch-moves (A, sweep)", "voice-waveform-live", "logo-shrink-wordmark-lockup"],
+ "problems": [
+  "The signed-in builder could not be seen: the name, paste, reading and look-picking screens and the editor toolbar are rebuilt from the public site's wording and style",
+  "The artist Nora Vale, their pictures, links, venue and addresses are invented",
+  "The sound cues are listed in out/cues.json; the video itself is muted, as asked"
+ ]
+}
