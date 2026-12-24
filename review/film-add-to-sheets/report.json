@@ -1,0 +1,24 @@
+{
+ "flagship": "Select something on a webpage, right-click, choose Add to Sheets and your destination: it lands in the right Google Sheet column while you stay on the page.",
+ "story": [
+  "0-4.3s: copying a vendor's email, link and photo by hand, tab to tab; the pasted photo drops over the rows",
+  "4.3-7.5s: Add to Sheets steps in; a destination is added (spreadsheet, sheet, column, menu name) and the sheet moves out beside the page",
+  "7.5-11s: select email, right-click, Vendor emails, lands in column B",
+  "11-13.4s: right-click the link, Product links, column C",
+  "13.4-16s: Lamp photos, drag over the lamp, screenshot lands in column D",
+  "16-17s: one full row; 'Never left the page.'",
+  "17-20s: logo, tagline, Add to Chrome, addtosheets.com"
+ ],
+ "cards": [
+  "cursor-flyover",
+  "shot-transitions (B whip-pan)",
+  "canvas-materialize-moves (A)",
+  "row-embed (seam on landing)",
+  "ui-to-brand-morph (icon to logo lockup)"
+ ],
+ "problems": [
+  "The screenshot menu path (right-click, Add to Sheets, 'Lamp photos', drag) is inferred: the site shows 'Save area' for Drive screenshots and does not show the Sheets-cell menu. Confirm the wording.",
+  "The setup panel and browser are rebuilt from the site's setup previews, not captured from the extension, and setup is shortened to one destination; Product links and Lamp photos appear in the menu without being set up on screen.",
+  "The Command-C and Command-V keycaps are an added overlay, not product interface."
+ ]
+}
