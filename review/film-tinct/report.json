@@ -1,0 +1,24 @@
+{
+ "flagship": "Tinct writes the landing page from the ad's own message and your brand book, one variant per ad group, and you approve it before it goes live.",
+ "story": [
+  "0.0-1.6 A search for a back-pain mattress; the ad is clicked",
+  "1.6-4.3 It lands on a generic page that does not match: 'You paid for that click.'",
+  "4.3-8.0 Tinct reads nuvo.com into a brand book",
+  "8.0-9.8 Google Ads connected, ad group Back pain picked",
+  "9.8-11.3 The same page rewrites itself from the ad",
+  "11.3-13.9 Variants for Hot sleepers and Couples",
+  "13.9-15.0 Publish, approved",
+  "15.0-17.1 The same click now lands on a matching page",
+  "17.1-20.0 Logo, line, tinct.ai"
+ ],
+ "cards": [
+  "crash-zoom-punch (pullback, punch and rebound as the generic page lands)",
+  "typewriter-moves (URL, brand book and headline typing; card name used for selection, written from scratch)",
+  "logo-shrink-wordmark-lockup (end lockup: mark shrinks, steps left, wordmark enters)"
+ ],
+ "problems": [
+  "Studio screens are simplified rebuilds: the brand book, chat lines and Connect buttons are not pixel copies of the app",
+  "Demo content for Nuvo (ad group keywords, brand book wording, Hot sleepers and Couples copy) is invented for the film",
+  "Only two demo photos, so the variants reuse them with a different crop; the Couples variant shows one person"
+ ]
+}
