@@ -234,6 +234,7 @@ jobs:
         continue-on-error: true
         env:
           GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # which story for a Short: one small question
         run: python -m golide_engine.orchestration.pick
       - name: Publish due social posts (long videos to Facebook and LinkedIn)
         if: steps.automation.outputs.enabled == 'true' && always()

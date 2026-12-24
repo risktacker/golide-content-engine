@@ -155,6 +155,8 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   chapter cards, 2 premium 3D, the closing offer.
 - Goli: his studio at the opening and the close, else standing whole at the right of the scene (Short: under the captions).
   No fallback: a missing scene stops the video; the doctor never swaps a page for Goli.
+- Opening and ending (owner 2026-12-24, "opening the same every time... automated look"): `edit-engine.json` story_ends, a picture of the video's own
+  story in place of Goli's studio (scene roles opening / ending). OFF until he approves the stills (`written-trial.yml` seconds = ends).
 - One light stage: scenes, real pages (framed card, address bar names the source) and chapter cards (`compose.LIGHT_BLOCKS`).
 - Every scene passes `tools/check_scenes.py`: there, whole, never empty or frozen, words inside the box, no figure nobody said.
 - Who pays: his Claude plan; the API only when the WEEKLY usage is finished; at the 5-hour limit the writer waits for the reset
@@ -294,7 +296,11 @@ without changing its context: the model's own sentences word for word, cut repea
 then the weakest beats; a few joining words only where a cut leaves a gap; the creator's own plugs out
 (`story.CLOSE_MODEL`, `spec.model_transcript`).
 
-Model channels (owner 2026-11-22, until 2026-12-22, `config/trend-sources.json` "focus"): the engine models ONLY
+A script needs a storyteller (owner 2026-12-24, the Starship video was condensed from a launch broadcast): `engine/storyteller.py`. A pasted
+video nobody tells (broadcast, keynote, raw interview) is swapped for the best-watched creator's video on the same event; none found: written
+from the research. A finished script is heard once by a "first listener"; only the places he lost the thread go back. The condensing stays.
+
+Model channels (owner 2026-11-22, no end date since 2026-12-24: it had lapsed on 22 December, `config/trend-sources.json` "focus"): the engine models ONLY
 Crayon Capital (suggests Stickman + Goli) and Outskill, Nate Herk, Matt Penny, Sanji Nai-Chien (suggest Goli); their
 best unmodelled video of the last 45 days, no numbers bar. The channel's style is used only when the owner picked none.
 
@@ -349,10 +355,17 @@ best unmodelled video of the last 45 days, no numbers bar. The channel's style i
 - Captions: OpenAI whisper-1, else faster-whisper small.en on the machine (free; `openai_media.local_words`),
   checked by `fallback-check.yml`.
 
+## Shorts are stories (owner 2026-12-24, "do that"): wins over older Short rules
+- About a famous person or company and what was at stake (money, a fight, a secret, a fall). No app reviews: those are long videos. Models:
+  Afterhour Theory and PureBusiness, by views (`trend-sources.json` short_channels, `storyteller.choose_story`), never a story we told.
+- As long as its story: 60-155 s, following the model (`content_rules.SHORT_MODEL_SECONDS`); a recording up to 2:58. The same Musk story held
+  81% at 2:55 and 45% cut under 75 s.
+- A model Short already our length is RETOLD in new sentences (`storyteller.RETELL`; more than 10% copied goes back), never condensed.
+- Over 90 s Facebook takes it as a Page video, not through the Reels API (`reels_payload` seconds).
+- First 6 are the test: judge on views and % watched.
+
 ## Shorts (owner 2026-11-13, after the broken USB Short)
-- Length (owner 2026-11-18, no two ways): every Short is 45-75 s. Studio refuses a recording outside it, the engine
-  stops one before the paid work.
-- Script: 115-185 words (45-75 s), its own method (`engine/story.py` short shape): one direction, a hook that puts the
+- Script: its own method (`engine/story.py` short shape): one direction, a hook that puts the
   viewer in someone's shoes, then a chain where each step causes the next, a turn, a payoff tied to the first line.
   Model: `8e4TYDVZTwk` (read for every Short, `config/model-videos.txt` "always"). No "..." in a Short; long at most 1;
   "..." is never shown on screen. One read; voice parts must add up to the script.

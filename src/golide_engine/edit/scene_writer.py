@@ -81,6 +81,13 @@ def beats(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]]) -
         out.append({"id": s["_beat"], "start": round(a, 3), "seconds": round(b - a, 3),
                     "frames": max(1, round((b - a) * FPS)), "said": " ".join(w["w"] for w in said), "words": said,
                     "storyboard": [{"type": t, **d} for at, t, d in planned if a - 0.05 <= at < b - 0.05]})
+    from .shotkit import story_ends
+    if out and story_ends(edit):
+        end = max(float(s["start"]) + float(s["duration"]) for s in edit["scenes"])
+        if out[0]["start"] < 1.0:
+            out[0]["role"] = "opening"
+        if out[-1]["start"] + out[-1]["seconds"] > end - 1.0:
+            out[-1]["role"] = "ending"
     return out
 
 

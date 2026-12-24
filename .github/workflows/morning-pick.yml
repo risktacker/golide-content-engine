@@ -29,4 +29,5 @@ jobs:
       - name: Pick today's videos to model
         env:
           GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # which story for a Short: one small question
         run: python -m golide_engine.orchestration.pick

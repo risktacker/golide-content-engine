@@ -140,6 +140,7 @@ CLOSE_MODEL = (
     '- WHAT IS THEIRS STAYS THEIRS (owner 2026-11-25, the law): the steps, tools, prompts, numbers and results are doable by anyone, so they may be told as ours ("we did", "I typed"). What is personal to the model\'s creator is never claimed: a name they gave their product, app, model or project; their own story, family, job, money, clients or opinions about themselves. Leave those out, or turn them to the viewer ("name yours whatever you like"). If we name our own build, it is a GOLIDE name marked as a trial (for example "we called ours GOLIDE Trial 1"), never their name. Their product name never appears as our product.\n'
     '- The FACT CHECK only corrects a wrong name, number or date in a sentence that is kept. A check is never read aloud and never becomes a sentence of its own: no disclaimers, no "this does not prove", no "as of" dates, no figures "establish" anything (owner 2026-12-01).\n'
     '- A number about someone else\'s channel, product or account is theirs: name its owner when the FACT CHECK or ON THE MODEL VIDEO\'S SCREEN names it ("Alan Becker\'s channel ..."), so its real page can be shown; otherwise say it plainly ("one channel made ..."). Never as our own finding.\n'
+    '- ONE STORYTELLER (owner 2026-12-24: a script made of launch call-outs "was a bit confusing"): the result is one person telling it to someone who has not seen the model and only hears us. Say who or what a name is the first time it comes. A sentence spoken by somebody else in the model (a clip, a call-out, a guest) is left out, or said as theirs by name. Nothing about a picture we do not show ("on the right of your screen", "as you can see here", "watch this"). A cut never leaves an "it" or "this" pointing at nothing.\n'
     '- Short paragraphs: one thought per paragraph.\n'
     "- Chapters: put the markers where the model's story turns.\n"
     '- WE ARE THE ONES IN THE VIDEO (owner 2026-12-23: "we are not creating a video to say the user said this"): never talk about the model video, its creator or an unnamed user. No "the user said", "the creator says", "he asked it", "he shows", "in his video". What is done on screen, we do ("we asked it", "I typed"), or the viewer does ("you point your phone at it"). Only a real, named person of the story is quoted by name ("Jensen Huang said ...").\n'
@@ -147,7 +148,8 @@ CLOSE_MODEL = (
 )
 
 
-def story_instructions(format_name: str, model_seconds: float | None = None, close_model: bool = False) -> str:
+def story_instructions(format_name: str, model_seconds: float | None = None, close_model: bool = False,
+                       retell: bool = False) -> str:
     target = length_target(format_name, model_seconds)
     kind = "a YouTube Short (also posted as a Reel)" if format_name == "short" else "a long YouTube video"
     if format_name == "long":
@@ -191,6 +193,9 @@ def story_instructions(format_name: str, model_seconds: float | None = None, clo
             "pulls them into the next. Model the Shorts that work (the \"You're Elon Musk...\" chain, and the "
             "\"Imagine you're Mark Zuckerberg, but you're losing the AI race\" Short: 666K views in 3 days) exactly "
             "in METHOD:\n"
+            "- A STORY, NEVER A REVIEW (owner 2026-12-24): it is about a famous person or company and what was at stake "
+            "for them (money, a fight, a secret, a fall). A product or an app is only a move inside that story, never the "
+            "subject; no feature list, no \"you can now\".\n"
             "- ONE DIRECTION. Before writing, decide the one question the Short answers and the one person or thing it "
             "follows (the company, the founder, the viewer holding the device). Every sentence moves that one story "
             "forward; nothing is a side fact.\n"
@@ -255,6 +260,7 @@ def story_instructions(format_name: str, model_seconds: float | None = None, clo
         f"You write the narration for {kind} about a technology, AI or science story. "
         "It is read aloud, and animated pictures follow the words.\n\n"
         + length
+        + (_retell_rule() if retell else "")
         + "WRITE IT THE WAY THE VIDEOS THAT WORK DO. Study the MODEL SCRIPTS you are given (videos working on "
         "YouTube now) and do what they do, with our research and our own words.\n"
         + shape
@@ -288,6 +294,11 @@ def story_instructions(format_name: str, model_seconds: float | None = None, clo
         "- \"title\": the working title of the video.\n"
         "Return JSON."
     )
+
+
+def _retell_rule() -> str:
+    from .storyteller import RETELL
+    return RETELL + "\n"
 
 
 DIRECTION_SCHEMA: dict = {
@@ -495,6 +506,13 @@ NARRATOR = re.compile(
     r"\bin (?:his|her|their|the original|the creator's) video\b", re.I)
 
 
+# owner 2026-12-24: the Starship script said "on the right hand side of your screen" over a picture that was not there
+SCREEN_TALK = re.compile(
+    r"\b(?:on|to|at) the (?:left|right|top|bottom)(?:[- ]hand side)? (?:side )?of (?:your|the|my) screen\b|"
+    r"\b(?:as )?you can (?:actually )?see (?:it )?(?:right )?here\b|\bwe can (?:actually )?see it here\b|"
+    r"\b(?:link|card) (?:up )?(?:above|over here|up here)\b", re.I)
+
+
 def delivery_problems(script: str, fmt: str = "long") -> list[str]:
     """What would make the script sound wrong when read. 2026-11-13 (owner, after his Eleven v4 test: "break every
     rule you had set in recording"): no more quotas of questions, exclamations, capitals or tags; those made the
@@ -532,6 +550,9 @@ def delivery_problems(script: str, fmt: str = "long") -> list[str]:
                 default=0)
     if longs >= 3:
         out.append(f"{longs} long sentences in a row")
+    seen = [m.group(0) for m in SCREEN_TALK.finditer(body)]
+    if seen:
+        out.append(f"talks about a screen we do not show ({', '.join(dict.fromkeys(seen))}): say what happens instead")
     told = [m.group(0) for m in NARRATOR.finditer(body)]
     if told:
         out.append(f"narrates someone else's video ({', '.join(dict.fromkeys(told))}): say it as ours (\"we asked it\") or to the viewer (\"you ask it\")")

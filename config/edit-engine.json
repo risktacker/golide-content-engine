@@ -65,6 +65,10 @@
     "short": true,
     "_note": "ON since 2026-12-22 on the owner's word ('push everything', shorts framed too). The pictures are written scene by scene from the repos' recipes by Claude on his plan (edit/scene_writer.py, scene-edit.yml) instead of swapping words in the demos (shotkit). false = back to shotkit; GOLIDE_WRITTEN_SCENES=1 switches it on for one re-cut (rebuild-video.yml written_scenes)."
   },
+  "story_ends": {
+    "long": false,
+    "_note": "Owner 2026-12-24 (the same opening every time looks automated): true = a long video opens and closes on a written picture of its own story (scene roles opening / ending) instead of Goli's studio (INTROS / OUTROS). Off until he approves the stills."
+  },
   "goli_long": {
     "middle_max": 1,
     "beside_shots": true,

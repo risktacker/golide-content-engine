@@ -27,7 +27,9 @@ SCRIPT_LENGTH_TARGETS = {
     # 2026-11-12 (owner): Shorts are 45 seconds (Eleven v3 voice budget)
     # 2026-11-13 (owner: "we cut script length and everything broke... return the length"): back to 60 to 75 s
     # 2026-11-18 (owner): "Shorts are 45-75 seconds, no two ways about it"
-    "short": {"words_min": 115, "words_max": 185, "seconds": "45 to 75"},
+    # 2026-12-24 (owner: story Shorts, "do that"): a story gets the time it needs. The same Musk story held 81% at 2:55
+    # and 45% cut under 75 s. A Short follows its model's length (SHORT_MODEL_SECONDS); under YouTube's 3:00 with room.
+    "short": {"words_min": 230, "words_max": 380, "seconds": "90 to 150"},
     # 2026-10-22: the owner reads fast (about 170 words a minute: 885 words took 5:07),
     # so 700 to 800 words came out under 5 minutes. 1,300 to 1,450 words is about 8
     # minutes at his pace, past the 8-minute mark where YouTube allows mid-roll ads.
@@ -39,6 +41,7 @@ SCRIPT_LENGTH_TARGETS = {
 
 # 2026-11-01: a long video is as long as the video it models ("not all 7-8 minutes, some
 # 3, some 4, some 5... not 8-9"), between 3 and 8 minutes, at the owner's ~170 words a minute.
+SHORT_MODEL_SECONDS = (60, 155)       # 2026-12-24: as long as the Short it models, inside this
 LONG_MODEL_SECONDS = (310, 340)       # 2026-11-12 (owner): 5 to 6 minutes
 # 2026-11-10 (owner): long reads land at 8 to 9 minutes. Scripts are sized at the AI voice's pace
 # (152 words a minute: 1,656 words read in 10:53), so the owner's faster read stays above 7.
@@ -52,9 +55,9 @@ def length_target(format_name: str, model_seconds: float | None = None) -> dict:
         model = float(model_seconds or 0)
     except (TypeError, ValueError):
         model = 0.0
-    if format_name != "long" or model <= 0:
+    if model <= 0 or (format_name != "long" and model > 185):      # a long video condensed to a Short: our own length
         return dict(base)
-    low, high = LONG_MODEL_SECONDS
+    low, high = LONG_MODEL_SECONDS if format_name == "long" else SHORT_MODEL_SECONDS
     seconds = min(high, max(low, model))
     words = seconds / 60 * OWNER_WORDS_PER_MINUTE
     return {"words_min": int(round(words * 0.94 / 10) * 10), "words_max": int(round(words * 1.04 / 10) * 10),

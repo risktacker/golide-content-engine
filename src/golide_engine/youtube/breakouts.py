@@ -345,6 +345,10 @@ def _handle_or_search(youtube: Any, name: str) -> str:
     """A handle (@x) is used as is; a plain channel name is looked up once (search, 100 quota units)."""
     if name.startswith("@"):
         return name
+    if re.fullmatch(r"UC[A-Za-z0-9_-]{22}", name):            # a channel id: its handle, without a search
+        got = _call(f"channel:{name}", lambda: youtube.channels().list(part="snippet", id=name))
+        handle = (((got.get("items") or [{}])[0].get("snippet") or {}).get("customUrl") or "")
+        return handle if handle.startswith("@") else ("@" + handle if handle else "")
     found = _call(f"find:{name}", lambda: youtube.search().list(part="snippet", q=name, type="channel", maxResults=1))
     items = found.get("items") or []
     cid = ((items[0].get("snippet") or {}).get("channelId") or (items[0].get("id") or {}).get("channelId")) if items else ""
@@ -366,12 +370,13 @@ def focus_breakouts(youtube: Any, fmt: str, now: datetime, lane: dict[str, str],
         if handle:
             handles[handle] = style
     after = now - timedelta(days=days)
-    videos = _fetch(youtube, _channel_upload_ids(youtube, list(handles), after, per_channel=25))
+    videos = _fetch(youtube, _channel_upload_ids(youtube, list(handles), after, per_channel=50 if fmt == "short" else 25))
     measured = _measure(youtube, videos, fmt, now)
     for b in measured:
         tag = str(b.get("found_by", ""))
         b["style"] = next((st for h, st in handles.items() if tag.lower().endswith(h.lower())), "goli")
-    measured.sort(key=lambda b: -b["score"])
+    # 2026-12-24: a story does not go stale in two days: Shorts go by the views a story has earned, long videos by pace
+    measured.sort(key=(lambda b: -b["views"]) if fmt == "short" else (lambda b: -b["score"]))
     print(json.dumps({"status": "focus_breakouts", "format": fmt, "channels": list(handles), "videos": len(measured)}))
     return measured[:limit]
 
@@ -389,7 +394,8 @@ def find_breakouts(youtube: Any, fmt: str = "long", now: datetime | None = None,
         sources = sources or load_sources()
         lane = focus_channels(sources, now, fmt)
         if lane:
-            return focus_breakouts(youtube, fmt, now, lane, int((sources.get("focus") or {}).get("days", 45)), limit)
+            return focus_breakouts(youtube, fmt, now, lane, int((sources.get("focus") or {}).get("days", 45)),
+                                   max(limit, 40) if fmt == "short" else limit)
     fresh_hours = hours or FRESH_HOURS.get(fmt, 48)
     wide = now - timedelta(hours=max(WIDER_HOURS, fresh_hours))
     videos: list[dict] = []

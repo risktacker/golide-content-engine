@@ -131,8 +131,8 @@
  ],
  "_news_about": "Owner 2026-11-10: news channels' videos rank below creators' (score halved) and their titles are never copied: a news story gets a creator-style title.",
  "focus": {
-  "_about": "Owner 2026-11-22: for a month the engine models ONLY these channels (one lane, not the whole of tech). Each channel's style is used when the owner has not picked one: Crayon Capital -> Stickman + Goli, Outskill and the AI how-to channels -> Goli. Their best video of the last `days` that we have not modelled comes first; the numbers bar is off here (these channels post weekly). Remove this block to go back to the wide feed. Shorts (owner 2026-11-25: channels like Outskill: AI how-to and the tech industry told as tech, as the GTA 6 Short that did 1.1K; the Stickman story channels Ricks Clips, Afterhour Theory and Marshall are off while 3D Shorts are off): all suggest Goli. Owner 2026-11-25 (evening): Afterhour Theory back, first, as Goli: tech stories told as \"Imagine you're Mark Zuckerberg\" (666K) and \"You're Elon Musk\".",
-  "until": "2026-12-22",
+  "_about": "Owner 2026-11-22: the engine models ONLY these channels (one lane, not the whole of tech); their best video of the last `days` that we have not modelled comes first. 2026-12-24: the list had an end date (22 December) and lapsed without a word, so two picks came from the whole of YouTube; it has no end date now, only the owner changes it. Shorts (owner 2026-12-24: \"do that\"): STORY channels only (a famous person or company, money, a fight, a fall), by views; app and AI how-to channels are for long videos. engine/storyteller.py choose_story picks among them. UCSAhOTWPuy_uSvF_OkrZTDQ is PureBusiness (how companies were founded).",
+  "until": "",
   "days": 45,
   "channels": {
    "@Crayon_Capital": "stickman_goli",
@@ -143,14 +143,7 @@
   },
   "short_channels": {
    "@afterhourtheories": "goli",
-   "@outskillai": "goli",
-   "@nateherk": "goli",
-   "@mreflow": "goli",
-   "@aiadvantage": "goli",
-   "@futurepedia_io": "goli",
-   "@mkbhd": "goli",
-   "@matt-j-penny": "goli",
-   "Sanji Nai-Chien": "goli"
+   "UCSAhOTWPuy_uSvF_OkrZTDQ": "goli"
   }
  }
 }

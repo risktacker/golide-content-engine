@@ -253,6 +253,20 @@ def _goli_long() -> dict[str, Any]:
     return {"middle_max": 1, "beside_shots": True, **(cfg.get("goli_long") or {})}
 
 
+def story_ends(edit: dict[str, Any]) -> bool:
+    """Owner 2026-12-24 ("opening the same every time, that is spam/automated look"): a long video opens and closes on a
+    picture of its own story, not in Goli's studio. edit-engine.json story_ends; an edit's own "story_ends" wins (trials)."""
+    if edit.get("format") == "short":
+        return False
+    if "story_ends" in edit:
+        return bool(edit["story_ends"])
+    try:
+        cfg = json.loads((Path(__file__).resolve().parents[3] / "config" / "edit-engine.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return bool((cfg.get("story_ends") or {}).get("long"))
+
+
 def protected(edit: dict[str, Any]) -> set[int]:
     """The Goli moments that stay (owner 2026-12-16, "Goli is just the explainer"): long video: the opening hook, the
     first Goli beat after each chapter card, the close (the last Goli beats and the follow ask); Short: only the close."""
@@ -261,10 +275,12 @@ def protected(edit: dict[str, Any]) -> set[int]:
     goli = [i for i, s in enumerate(scenes) if s.get("type") == "host" and not (s.get("data") or {}).get("takes_shot")]
     end = max((float(s["start"]) + float(s["duration"]) for s in scenes), default=0.0)
     close_from = end - (6.0 if edit.get("format") == "short" else 10.0)
-    keep |= {i for i in goli if float(scenes[i]["start"]) >= close_from}
+    own = story_ends(edit)
+    if not own:
+        keep |= {i for i in goli if float(scenes[i]["start"]) >= close_from}
     keep |= {i for i, s in enumerate(scenes) if s.get("type") == "follow_cta"}
     if edit.get("format") != "short":
-        keep |= set(goli[:1]) if goli and float(scenes[goli[0]]["start"]) < 2.5 else set()   # the opening hook
+        keep |= set(goli[:1]) if goli and not own and float(scenes[goli[0]]["start"]) < 2.5 else set()   # the opening hook
         # owner 2026-12-22 ("limit Goli clips"): between the opening and the close, at most middle_max studio beats:
         # the first beats after chapter cards, in order
         middle = int(_goli_long()["middle_max"])

@@ -118,8 +118,17 @@ def release_time(publish_at: str | None, now: datetime | None = None) -> str:
     return max(at, now).astimezone(timezone.utc).isoformat()
 
 
+def clip_seconds(video: Path) -> float:
+    try:
+        return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+                                    capture_output=True, text=True, check=True).stdout.strip() or 0)
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return 0.0
+
+
 def reels_payload(*, content_id: str, metadata: dict[str, Any], video_ref: str, cover_ref: str | None,
-                  youtube_video_id: str, owner_voice_ref: str, publish_at: str | None = None) -> dict[str, Any]:
+                  youtube_video_id: str, owner_voice_ref: str, publish_at: str | None = None,
+                  seconds: float = 0.0) -> dict[str, Any]:
     from ..youtube_metadata import social_caption
     caption = social_caption(str(metadata.get("title", "")), metadata, 2100)
     instagram_caption = social_caption(str(metadata.get("title", "")), metadata, 2100, include_link=False)
@@ -136,7 +145,9 @@ def reels_payload(*, content_id: str, metadata: dict[str, Any], video_ref: str, 
         "scheduled_at": release_time(publish_at),
         "variants": [
             {"platform": "instagram", "title": "", "body": instagram_caption, "media_ref": video_ref, "parts": cover},
-            {"platform": "facebook", "title": "", "body": caption, "media_ref": video_ref, "parts": cover},
+            # Facebook's Reels door takes 3 to 90 seconds; a longer Short goes in as a Page video (a title marks it)
+            {"platform": "facebook", "title": _tagged(metadata.get("title", ""), metadata) if seconds > 90 else "",
+             "body": caption, "media_ref": video_ref, "parts": cover},
             {"platform": "linkedin", "title": "", "body": caption, "media_ref": video_ref, "parts": cover},
             {"platform": "tiktok", "title": "", "body": instagram_caption[:2000], "media_ref": video_ref, "parts": []},
             {"platform": "youtube", "title": _tagged(metadata.get("title", ""), metadata), "body": "",
@@ -169,6 +180,7 @@ def publish_reels(*, bridge, store, publisher_factory, production_id: str, video
     bridge.create_content(keep_variants(reels_payload(
         content_id=content_id, metadata=metadata, video_ref=video_ref, cover_ref=cover_ref,
         youtube_video_id=youtube_video_id, owner_voice_ref=owner_voice_ref, publish_at=publish_at,
+        seconds=clip_seconds(video),
     ), platforms, youtube_video_id))
     results = publisher_factory().run_due()
     mine = next((r for r in results if r.get("post_id") == content_id), None)

@@ -70,6 +70,8 @@ def main(video_id: str, kind: str, platforms: str, where: str) -> None:
     post_id = f"more-{video_id.strip('-').lower()}-" + "-".join(sorted(chosen))
     common = {"content_id": post_id, "metadata": meta, "video_ref": video_ref, "youtube_video_id": "",
               "owner_voice_ref": "elevenlabs:narration", "publish_at": datetime.now(timezone.utc).isoformat(), "cover_ref": cover_ref}
+    if kind == "short":
+        common["seconds"] = reels.clip_seconds(path)
     payload = (reels.long_social_payload if kind == "long" else reels.reels_payload)(**common)
     bridge.create_content(reels.keep_variants(payload, chosen, ""))
     results = StudioSocialPublisher(bridge=bridge).run_due()

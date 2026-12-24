@@ -310,7 +310,7 @@ class FocusChannelTests(unittest.TestCase):
         lane = focus_channels(load_sources(), datetime(2026, 11, 23, tzinfo=timezone.utc))
         self.assertEqual(lane["@Crayon_Capital"], "stickman_goli")
         self.assertEqual(lane["@outskillai"], "goli")
-        self.assertEqual(focus_channels(load_sources(), datetime(2027, 1, 5, tzinfo=timezone.utc)), {})
+        self.assertEqual(focus_channels(load_sources(), datetime(2027, 1, 5, tzinfo=timezone.utc)), lane)   # no end date (2026-12-24)
         shorts = focus_channels(load_sources(), datetime(2026, 11, 23, tzinfo=timezone.utc), "short")
-        self.assertEqual(list(shorts)[0], "@afterhourtheories")   # owner 2026-11-25: tech stories first, then channels like Outskill
+        self.assertEqual(list(shorts)[0], "@afterhourtheories")   # owner 2026-12-24: story channels only
         self.assertEqual(set(shorts.values()), {"goli"})

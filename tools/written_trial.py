@@ -51,6 +51,40 @@ def recapture(edit: dict, folder: Path) -> None:
             s["data"]["image"] = fresh[s["data"]["image"]]
 
 
+def ends_only(pid: str, out: Path) -> None:
+    """TRIAL (owner 2026-12-24): only the first and the last picture of a saved video, opened and closed on its story."""
+    work = Path("productions") / pid
+    read = lambda name: json.loads((work / name).read_text(encoding="utf-8"))
+    voice = next(p for n in ("narration-owner.wav", "narration.wav", "narration-ai.wav", "narration-ai.mp3") if (p := work / n).exists())
+    words = read("timed-words-authoritative-v3.json")
+    words = words if isinstance(words, list) else words["words"]
+    saved = read("edit/edit-list.json")
+    end = max(float(s["start"]) + float(s["duration"]) for s in saved["scenes"])
+    lines = align_lines(read("scene-plan.json"), words, end)
+    stops = [float(x.end) for x in lines if str(x.text).rstrip(" \"')").endswith((".", "!", "?"))]
+    first = next(t for t in stops if t >= 5.0)
+    last = [t for t in stops if t <= end - 5.0][-1]
+    edit = {"format": "long", "story_ends": True, "look_scheme": saved.get("look_scheme", "sky"), "scenes": [
+        {"type": "steps", "start": 0.0, "duration": round(first, 3), "data": {}},
+        {"type": "steps", "start": round(last, 3), "duration": round(end - last, 3), "data": {}}]}
+    todo = scene_writer.beats(edit, lines, words)
+    payload = {"title": str(saved.get("title") or pid), "format": "long", "size": scene_writer.SIZE["long"],
+               "content_box": scene_writer.CONTENT["long"], "fps": scene_writer.FPS, "look": edit["look_scheme"], "beats": todo,
+               "story": " ".join(str(w.get("word", w.get("text", ""))) for w in words)}
+    folder = out / "ends"
+    folder.mkdir(parents=True, exist_ok=True)
+    mp3 = folder / "voice.mp3"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(voice), "-ac", "1", "-b:a", "96k", str(mp3)], check=True)
+    clips = scene_writer.write(pid + "-ends", payload, mp3, folder)
+    (folder / "list.txt").write_text("".join(f"file '{clips[b['id']]}'\n" for b in todo), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(folder / "list.txt"), "-c", "copy",
+                    str(out / "trial.mp4")], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out / "trial.mp4"), "-vf", "fps=1,scale=640:-2,tile=3x8",
+                    "-frames:v", "1", "-q:v", "3", str(out / "sheet.jpg")], check=True)
+    (out / "layout-report.json").write_text(json.dumps([{k: b[k] for k in ("id", "seconds", "said")} for b in todo], indent=1),
+                                            encoding="utf-8")
+
+
 def main(pid: str, seconds: float, out: Path) -> None:
     work = Path("productions") / pid
     read = lambda name: json.loads((work / name).read_text(encoding="utf-8"))
@@ -86,4 +120,7 @@ def main(pid: str, seconds: float, out: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], float(sys.argv[2]), Path(sys.argv[3]).resolve())
+    if sys.argv[2] == "ends":
+        ends_only(sys.argv[1], Path(sys.argv[3]).resolve())
+    else:
+        main(sys.argv[1], float(sys.argv[2]), Path(sys.argv[3]).resolve())

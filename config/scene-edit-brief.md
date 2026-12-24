@@ -40,6 +40,11 @@ Every scene
    layout in each. A label never sits on the thing it names. Fonts: Inter.
 6. No sound, no captions, no mascot, no watermark, no repo or author names, no web address unless it is said.
 
+A scene with `role` "opening" is the first thing anyone sees: read `whole_script` (or `story` when it is there), find the story's strongest moment and open
+on it, already moving, full of the story's own things (the falling rocket and the open arms, not a title card), and let it
+still fit the words said. A scene with `role` "ending" brings that first picture back as it stands after the story (caught, sold,
+broken, built), so the video closes on what changed. Both are made only for this story: no greeting, no logo sting.
+
 How to work
 - First write `PLAN.md`: for every scene one line: the picture, the card, what happens on which word. Read it back as a viewer:
   if a picture does not make its sentence clearer, change it.

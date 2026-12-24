@@ -323,7 +323,8 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
     production.runner.run(production_id, "edit-plan-v3-studio" if studio else "edit-plan-v2", plan_stage)
     raw = json.loads(raw_path.read_text(encoding="utf-8"))
     bookends = None
-    if fmt == "long":        # 2026-11-12 (owner): seven openings, five endings, never the same as the last videos
+    from .shotkit import story_ends
+    if fmt == "long" and not story_ends({"format": fmt}):        # 2026-11-12 (owner): seven openings, five endings, never the same as the last videos
         picked = folder / "bookends.json"
         if not picked.exists():
             used = []

@@ -23,7 +23,7 @@ REPLACE_FILES = ("research.json", "script.txt", "scene-plan.json", "model-script
                  "rescript-done.txt", "script-edit.txt", "thumbnail-words.json", "visual-plan.json", "metadata.json",
                  "thumbnail.jpg", "thumbnail.png", "guide.pdf")
 REPLACE_KEEP = ("title", "model_title", "source_breakout", "brief", "platform_demand", "selected_topic_source",
-                "model_transcript")
+                "model_transcript", "replace_model")
 REPLACE_SPEC = "replace-spec.json"
 REPLACE_STAGES = ("research", "script")
 REPLACE_DONE = "replace-done.txt"
@@ -64,20 +64,56 @@ def model_from_link(youtube: Any, url: str) -> dict[str, Any]:
     return model
 
 
+def _with_a_storyteller(spec: dict[str, Any], model: dict[str, Any], words: str, youtube: Any, transcript,
+                        ask, production_id: str) -> tuple[dict[str, Any], str]:
+    """Owner 2026-12-24: a live launch broadcast was condensed like a creator's video and nobody was telling the story.
+    A pasted video without a storyteller keeps its subject; the best-watched video on it that has one becomes the model.
+    None found: its transcript is not condensed, the script is written from the research like any other story."""
+    from ..engine import storyteller
+    from .history import used_source_videos, video_key
+    fmt = "short" if spec.get("format") == "short" else "long"
+    try:
+        verdict = storyteller.told(ask, str(model.get("title") or ""), words)
+    except Exception as exc:  # noqa: BLE001 - no verdict: his video stands
+        print(json.dumps({"status": "storyteller_check_failed", "error": str(exc)[:200]}))
+        return model, words
+    print(json.dumps({"status": "storyteller_check", "video": model.get("url"), **verdict}))
+    if verdict["told"]:
+        return model, words
+    found = None
+    if youtube is not None:
+        from ..youtube.breakouts import find_breakouts
+        skip = used_source_videos(production_id) | {video_key(str(model.get("url") or ""))}
+        try:
+            found = storyteller.find_told(ask, lambda q: find_breakouts(youtube, fmt, queries=(q,), hours=720), transcript,
+                                          verdict["subject"], fmt, skip)
+        except Exception as exc:  # noqa: BLE001 - no other telling could be read: the research carries the story
+            print(json.dumps({"status": "storyteller_search_failed", "error": str(exc)[:200]}))
+    if not found:
+        print(json.dumps({"status": "storyteller_none", "subject": verdict["subject"]}))
+        return model, ""
+    other, told_words = found
+    print(json.dumps({"status": "storyteller_found", "url": other["url"], "title": other.get("title")}))
+    spec["replace_model"] = {**spec["replace_model"], "url": other["url"], "pasted_url": model["url"], "transcript": told_words}
+    return {k: other[k] for k in ("url", "title", "channel", "views", "duration_seconds", "description") if k in other}, told_words
+
+
 def apply_replace(spec: dict[str, Any], spec_path: Path, work: Path, database, production_id: str,
-                  youtube: Any, transcript=None) -> bool:
+                  youtube: Any, transcript=None, ask=None) -> bool:
     """Make the pasted video today's model and clear the old research and script. True when applied."""
     if not replace_pending(spec, work):
         return False
-    ask = spec["replace_model"]
-    model = model_from_link(youtube, str(ask["url"]))
+    link = spec["replace_model"]
+    model = model_from_link(youtube, str(link["url"]))
     if transcript is None:
         from ..youtube.transcripts import fetch as transcript
     # 2026-11-17 (owner): a transcript he pasted with the link wins (the engine's own fetch can be refused)
-    pasted = " ".join(str(ask.get("transcript") or "").split())
+    pasted = " ".join(str(link.get("transcript") or "").split())
     words = pasted if len(pasted.split()) >= 40 else (transcript(model["url"]) or "")
     if not model["title"] and not words:
         raise RuntimeError("the pasted video could not be read (no title and no transcript)")
+    if ask is not None and len(words.split()) >= 40:
+        model, words = _with_a_storyteller(spec, model, words, youtube, transcript, ask, production_id)
     subject = model["title"] or " ".join(words.split()[:40])
     spec["title"] = model["title"] or spec.get("title", production_id)
     spec["model_title"] = model["title"] or spec.get("title", "")
@@ -110,7 +146,7 @@ def apply_replace(spec: dict[str, Any], spec_path: Path, work: Path, database, p
     for stage in REPLACE_STAGES:
         database.execute("DELETE FROM stage_runs WHERE production_id=? AND stage=?", (production_id, stage))
     (work / REPLACE_SPEC).write_text(json.dumps({k: spec[k] for k in REPLACE_KEEP if k in spec}), encoding="utf-8")
-    (work / REPLACE_DONE).write_text(str(ask.get("requested_at", "")) + "\n", encoding="utf-8")
+    (work / REPLACE_DONE).write_text(str(link.get("requested_at", "")) + "\n", encoding="utf-8")
     print(json.dumps({"status": "script_replaced", "production_id": production_id, "model": model["url"],
                       "title": spec["title"]}))
     return True

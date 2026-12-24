@@ -615,6 +615,15 @@ class ProductionService:
     ) -> None:
         self.budget.reserve(spec, model, usage, provider=provider, stage=stage)
 
+    def _small_ask(self, spec: dict[str, Any], production_id: str, text: Any, text_model: str):
+        """A small question to the text model (the cheap one), paid for and recorded like every other call."""
+        def ask(instructions: str, packet: str, schema: dict, max_output_tokens: int, label: str) -> dict:
+            self._reserve(spec, text_model, Usage(input_tokens=len(packet) // 3 + 1500, output_tokens=max_output_tokens))
+            out = text.generate_json(instructions, packet, schema, max_output_tokens=max_output_tokens + 4000)
+            self._record_text(production_id, label, out)
+            return dict(out.value)
+        return ask
+
     @staticmethod
     def _duration(audio: Path) -> float:
         result = subprocess.run(
@@ -850,7 +859,8 @@ class ProductionService:
         from .owner_changes import apply_new_topic, apply_replace, keep_replaced
         if not external:
             apply_new_topic(spec, Path(spec_path), work, self.database, production_id)
-            if not apply_replace(spec, Path(spec_path), work, self.database, production_id, self.youtube):
+            if not apply_replace(spec, Path(spec_path), work, self.database, production_id, self.youtube,
+                                 ask=self._small_ask(spec, production_id, text, text_model)):
                 keep_replaced(spec, Path(spec_path), work)
 
         demand_path = work / "platform-demand.json"
@@ -937,6 +947,12 @@ class ProductionService:
                     pick = spec.get("suggested_model") or {}
                     if pick.get("url") and not (spec.get("topic_focus") or {}).get("queries"):
                         breakouts = [dict(pick)]
+                    elif fmt == "short" and not focus_queries:      # owner 2026-12-24: Shorts are stories
+                        from ..engine.storyteller import choose_story
+                        from .history import used_source_videos as _made, video_key as _key
+                        gone = _made(production_id)
+                        breakouts = choose_story(self._small_ask(spec, production_id, text, text_model),
+                                                 [b for b in breakouts if _key(b.get("url", "")) not in gone], recent_titles) or breakouts
                     from .history import used_source_videos, video_key
                     used = used_source_videos(production_id) | {video_key(u) for u in spec.get("rejected_models") or []}
                     from ..youtube.breakouts import makeable
@@ -1183,8 +1199,18 @@ class ProductionService:
                          and len(str(spec.get("model_transcript") or "").split()) >= 40)
             models_block = ("\n\nMODEL SCRIPT (the video to retell, whole)\n" + str(spec["model_transcript"])) if close \
                 else model_scripts_block()
-            print(json.dumps({"status": "script_mode", "close_model": close}))
             fmt = str(spec["format"])
+            from ..engine import storyteller
+            from ..engine.content_rules import length_target
+            ask = self._small_ask(spec, production_id, text, text_model)
+            # owner 2026-12-24: a Short that is already our length cannot be condensed (it would be their script, whole):
+            # its story is retold beat by beat in new sentences
+            retell = bool(close and fmt == "short" and len(str(spec["model_transcript"]).split())
+                          <= length_target(fmt, model_seconds)["words_max"] * 1.6)
+            if retell:
+                close = False
+                models_block = "\n\nMODEL SHORT (the story to retell, whole)\n" + str(spec["model_transcript"])
+            print(json.dumps({"status": "script_mode", "close_model": close, "retell": retell}))
             script_input = spec["brief"] + json.dumps(research) + source_video + models_block
             self._reserve(spec, text_model,
                           Usage(input_tokens=max(1, len(script_input) // 4) + 9000, output_tokens=script_tokens * 2),
@@ -1217,7 +1243,7 @@ class ProductionService:
                 print(json.dumps({"status": "script_fixed", "words": len(str(fixed["script"]).split())}))
             else:
                 output = text.generate_json(
-                    story_instructions(fmt, model_seconds, close_model=close),
+                    story_instructions(fmt, model_seconds, close_model=close, retell=retell),
                     script_request,
                     STORY_SCHEMA,
                     max_output_tokens=script_tokens * 2,   # high effort thinks first
@@ -1226,23 +1252,59 @@ class ProductionService:
                 self._record_text(production_id, "script-story", output)
             # 2026-11-12: if it still lands well off its length, the same writer gets the real count and
             # rewrites it to size (same story, nothing chopped off). One call, rarely needed.
-            from ..engine.content_rules import length_target
             target = length_target(fmt, model_seconds)
             from ..engine.story import strip_cues
             spoken = len(re.sub(r"\[\[\d+\]\]", " ", strip_cues(str(output.value.get("script") or ""))).split())
-            if not fixed and fmt == "long" and not (target["words_min"] * .9 <= spoken <= target["words_max"] * 1.1):
+            if not fixed and not (target["words_min"] * .9 <= spoken <= target["words_max"] * 1.1):
                 print(json.dumps({"status": "script_resize", "words": spoken,
                                   "target": [target["words_min"], target["words_max"]]}))
                 self._reserve(spec, text_model, Usage(input_tokens=len(json.dumps(output.value)) // 3 + 9000,
                                                       output_tokens=script_tokens * 2), stage="script")
                 output = text.generate_json(
-                    story_instructions(fmt, model_seconds, close_model=close),
+                    story_instructions(fmt, model_seconds, close_model=close, retell=retell),
                     f"YOUR SCRIPT (it is {spoken} spoken words; it must be {target['words_min']} to "
                     f"{target['words_max']}). Rewrite it to that size: the same story, facts, order, chapters and "
                     f"markers, every part kept in proportion; {'tighten every part' if spoken > target['words_max'] else ('keep more of each beat from the MODEL SCRIPT' if close else 'go deeper inside every part with real facts from the research')}.\n"
                     f"{json.dumps(output.value)}\n\n" + (script_request if close else f"VERIFIED RESEARCH\n{json.dumps(research)}"),
                     STORY_SCHEMA, max_output_tokens=script_tokens * 2, reasoning_effort=SPOKEN_PASS_EFFORT)
                 self._record_text(production_id, "script-story-resize", output)
+            if retell and not fixed:
+                share = storyteller.copied(str(output.value.get("script") or ""), str(spec["model_transcript"]))
+                print(json.dumps({"status": "script_retell", "copied_share": round(share, 3)}))
+                if share > storyteller.COPIED_MAX:
+                    self._reserve(spec, text_model, Usage(input_tokens=len(json.dumps(output.value)) // 3 + 9000,
+                                                          output_tokens=script_tokens * 2), stage="script")
+                    output = text.generate_json(
+                        story_instructions(fmt, model_seconds, close_model=close, retell=retell),
+                        f"YOUR SCRIPT still carries the model's own sentences ({share:.0%} of the words). Write every one of "
+                        "those sentences new: the same beats, order, facts and length.\n" + json.dumps(output.value)
+                        + "\n\n" + script_request,
+                        STORY_SCHEMA, max_output_tokens=script_tokens * 2, reasoning_effort=SPOKEN_PASS_EFFORT)
+                    self._record_text(production_id, "script-story-retell", output)
+                    share = storyteller.copied(str(output.value.get("script") or ""), str(spec["model_transcript"]))
+                    print(json.dumps({"status": "script_retell_after", "copied_share": round(share, 3)}))
+                    if share > storyteller.COPIED_MAX * 2:
+                        raise RuntimeError(f"the Short's script is still {share:.0%} the model's own sentences")
+            # owner 2026-12-24 ("the story line was a bit confusing"): someone who never saw the model hears it once
+            if not fixed:
+                try:
+                    heard = storyteller.listen(ask, strip_cues(str(output.value.get("script") or "")))
+                    print(json.dumps({"status": "script_listener", "story": heard["story"][:300], "lost": heard["lost"]}))
+                    if heard["lost"]:
+                        self._reserve(spec, text_model, Usage(input_tokens=len(script_request) // 3 + 12000,
+                                                              output_tokens=script_tokens * 2), stage="script")
+                        clear = text.generate_json(
+                            story_instructions(fmt, model_seconds, close_model=close, retell=retell),
+                            storyteller.clear_request(dict(output.value), heard["lost"]) + "\n\n" + script_request,
+                            STORY_SCHEMA, max_output_tokens=script_tokens * 2, reasoning_effort=SPOKEN_PASS_EFFORT)
+                        self._record_text(production_id, "script-story-clear", clear)
+                        size = len(re.sub(r"\[\[\d+\]\]", " ", strip_cues(str(clear.value.get("script") or ""))).split())
+                        kept = target["words_min"] * .85 <= size <= target["words_max"] * 1.12
+                        print(json.dumps({"status": "script_clear", "words": size, "used": kept}))
+                        if kept:
+                            output = clear
+                except Exception as error:  # noqa: BLE001 - the script stands as it was written
+                    print(json.dumps({"status": "script_listener_failed", "error": str(error)[:200]}))
             # 2026-11-13 (owner): problems that would make the read sound wrong ("..." stops, loose sentences in a
             # Short, the same thing said twice) go back to the writer once, before any voice is bought.
             from ..engine.story import delivery_problems
@@ -1252,7 +1314,7 @@ class ProductionService:
                 self._reserve(spec, text_model, Usage(input_tokens=len(json.dumps(output.value)) // 3 + 9000,
                                                       output_tokens=script_tokens * 2), stage="script")
                 output = text.generate_json(
-                    story_instructions(fmt, model_seconds, close_model=close),
+                    story_instructions(fmt, model_seconds, close_model=close, retell=retell),
                     "YOUR SCRIPT has these problems: " + "; ".join(flat) + ". Fix only those: the same story, facts, "
                     "order, chapters, markers and length (within 5%).\n" + json.dumps(output.value),
                     STORY_SCHEMA, max_output_tokens=script_tokens * 2, reasoning_effort=SPOKEN_PASS_EFFORT)
@@ -1615,10 +1677,10 @@ class ProductionService:
             fetch_narration()
             print(json.dumps({"status": "owner_voice_refetched", "production_id": production_id}))
         narration_seconds = self._duration(narration)
-        # 2026-11-18 (owner): a Short is 45-75 seconds, no two ways about it. His recording outside that stops here,
+        # 2026-12-24 (owner): a story Short may run to just under YouTube's 3:00 (it was 45-75 s). Outside that it stops here,
         # before the paid picture work, with the reason (the 2:55 Elon Short cost an hour of drawing and $1)
-        if str(spec.get("format")) == "short" and owner_voice_ref and not 44.5 <= narration_seconds <= 75.5:
-            raise RuntimeError(f"This Short's recording is {narration_seconds:.0f} s; a Short must be 45 to 75 seconds. "
+        if str(spec.get("format")) == "short" and owner_voice_ref and not 44.5 <= narration_seconds <= 178.5:
+            raise RuntimeError(f"This Short's recording is {narration_seconds:.0f} s; a Short must be 45 seconds to 2:58. "
                                "Re-record it in that length and upload again.")
         # The owner recording is the master timeline: never retime the voice.
         check_recording_length(str(spec["format"]), narration_seconds)
