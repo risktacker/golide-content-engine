@@ -1,0 +1,4 @@
+{"flagship": "Tell Claude something in plain words and it is written into your own Markdown files, which show up as a note, a person, a dashboard and a graph.",
+ "story": ["0-4.3s: a runner's notes drop into a sealed 'AI memory' box that cannot be opened: 'Where did it go?'", "4.3-7.5s: Vaultite arrives; a run is typed to Claude Code beside today's page", "7.5-10.7s: it is written into Daily/Thursday.md", "10.7-16s: reading view, Maya's page, Running dashboard, graph", "16-17.7s: the same content as plain files on your computer", "17.7-20s: logo, 'Private, free and open source.', vaultite.com"],
+ "cards": ["row-embed (adapted: cards settling into the person page)", "glass-pill-dictation-typing (idea only: type into one prompt box, then let the result take over)", "logo-shrink-wordmark-lockup (adapted: icon settles, wordmark reveals)"],
+ "problems": []}
