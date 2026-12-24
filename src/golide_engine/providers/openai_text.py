@@ -59,7 +59,14 @@ def _with_fallback(openai_call, anthropic_call, effort: str | None = None):
             return anthropic_call(anthropic_text.AnthropicTextProvider(_anthropic_model(effort)))
         except Exception as error:  # noqa: BLE001 - OpenAI is still there behind it
             print(json.dumps({"status": "text_fallback", "from": "anthropic", "to": "openai", "error": str(error)[:200]}))
-            return openai_call()
+            try:
+                return openai_call()
+            except Exception as behind:  # noqa: BLE001
+                # 2026-12-24: OpenAI (no credit) stood behind a Claude answer that was cut off, and Studio said "add API
+                # credit". The reason shown is the one that counts: why Claude did not answer
+                if _fallback_due(behind):
+                    raise RuntimeError(f"Claude did not answer: {str(error)[:300]}") from behind
+                raise
     try:
         return openai_call()
     except Exception as error:  # noqa: BLE001

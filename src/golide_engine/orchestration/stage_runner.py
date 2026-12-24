@@ -57,7 +57,7 @@ class StageRunner:
             if isinstance(exc, BudgetPaused) or is_provider_balance_error(exc):
                 paused = exc if isinstance(exc, BudgetPaused) else BudgetPaused(
                     "provider balance is insufficient; production will resume from this stage after recharge",
-                    provider="openai",
+                    provider="anthropic" if "claude" in str(exc).lower() or "anthropic" in str(exc).lower() else "openai",
                 )
                 self.database.execute(
                     """UPDATE stage_runs SET status='paused_funds', completed_at=?, error=?

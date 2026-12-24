@@ -14,7 +14,7 @@ from .base import ProviderOutput
 
 API = "https://api.anthropic.com/v1/messages"
 DEFAULT_MODEL = "claude-sonnet-5-5"
-MAX_TOKENS_CAP = 64000
+MAX_TOKENS_CAP = 128000      # the models' own limit (2026-12-24: our 64,000 cut a long video's storyboard off 6 times)
 # thinking before answering (owner 2026-12-01: "turn them on"), sized like the OpenAI reasoning effort it stands in for
 THINKING = {"high": 16000, "medium": 8000, "low": 3000}
 
@@ -24,16 +24,60 @@ def available() -> bool:
 
 
 def _post(body: dict) -> dict:
+    """One call, read as a stream (2026-12-24: an answer of up to 128,000 tokens takes minutes, and a connection that
+    stays silent that long is dropped). Gives back the same message a plain call would."""
     key = os.getenv("ANTHROPIC_API_KEY")
     if not key:
         raise RuntimeError("ANTHROPIC_API_KEY is not configured")
-    req = urllib.request.Request(API, data=json.dumps(body).encode(), method="POST", headers={
+    req = urllib.request.Request(API, data=json.dumps({**body, "stream": True}).encode(), method="POST", headers={
         "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=600) as r:
-            return json.loads(r.read())
+            return _read_stream(r)
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"anthropic {e.code}: {e.read().decode()[:400]}") from None
+
+
+def _read_stream(lines) -> dict:
+    msg, blocks, tool_json, done = {}, {}, {}, False
+    for raw in lines:
+        line = raw.decode("utf-8").strip()
+        if not line.startswith("data:"):
+            continue
+        ev = json.loads(line[5:])
+        kind = ev.get("type")
+        if kind == "message_start":
+            msg = dict(ev["message"])
+        elif kind == "content_block_start":
+            blocks[ev["index"]] = dict(ev["content_block"])
+        elif kind == "content_block_delta":
+            block, d = blocks[ev["index"]], ev["delta"]
+            if d["type"] == "text_delta":
+                block["text"] = block.get("text", "") + d["text"]
+            elif d["type"] == "input_json_delta":
+                tool_json[ev["index"]] = tool_json.get(ev["index"], "") + d["partial_json"]
+            elif d["type"] == "thinking_delta":
+                block["thinking"] = block.get("thinking", "") + d["thinking"]
+            elif d["type"] == "signature_delta":
+                block["signature"] = block.get("signature", "") + d["signature"]
+            elif d["type"] == "citations_delta":
+                block["citations"] = (block.get("citations") or []) + [d["citation"]]
+        elif kind == "message_delta":
+            msg.update({k: v for k, v in ev.get("delta", {}).items() if v is not None})
+            msg["usage"] = {**(msg.get("usage") or {}), **{k: v for k, v in (ev.get("usage") or {}).items() if v is not None}}
+        elif kind == "message_stop":
+            done = True
+        elif kind == "error":
+            raise RuntimeError(f"anthropic: {json.dumps(ev.get('error'))[:400]}")
+    if not done:
+        raise RuntimeError("anthropic: the connection closed before the answer was complete")
+    for i, text in tool_json.items():
+        try:
+            blocks[i]["input"] = json.loads(text) if text else {}
+        except ValueError:          # cut off at the token limit: stop_reason says so and the answer is asked again
+            blocks[i]["input"] = {}
+    msg["content"] = [blocks[i] for i in sorted(blocks)]
+    return msg
 
 
 def _image(url: str) -> dict:
@@ -101,7 +145,7 @@ class AnthropicTextProvider:
         think = THINKING.get(str(reasoning_effort or "medium"), 8000)
         mx = min(MAX_TOKENS_CAP, max(2048, max_output_tokens) + think)
         total = [0, 0, 0]
-        last_id = None
+        last_id, cut_before = None, False
         for attempt in range(3):
             body = {"model": self.model, "max_tokens": mx, "system": instructions + "\n\nGive the final answer by calling "
                     "the golide_output tool once.", "messages": msgs, "tools": [tool]}
@@ -112,6 +156,8 @@ class AnthropicTextProvider:
             # 2026-12-16: the current models take adaptive thinking with an effort level, not a token budget
             body["thinking"] = {"type": "adaptive"}
             body["output_config"] = {"effort": str(reasoning_effort or "medium") if str(reasoning_effort) in THINKING else "medium"}
+            if cut_before:          # it ran out of room: think less, so the answer itself fits
+                body["output_config"] = {"effort": "low"}
             body["tool_choice"] = {"type": "auto"}
             resp = _post(body)
             last_id = resp.get("id")
@@ -125,7 +171,7 @@ class AnthropicTextProvider:
                 # 2026-12-22: an answer cut off at the token limit came back as an empty tool call (the shot director's
                 # 78 picks): it is asked again with twice the room, never accepted half-written
                 print(json.dumps({"status": "anthropic_answer_cut", "max_tokens": mx, "attempt": attempt}))
-                mx = min(MAX_TOKENS_CAP, mx * 2)
+                mx, cut_before = MAX_TOKENS_CAP, True
                 continue
             # keep what it found (search results stay in the conversation) and ask for the answer itself
             msgs = msgs + [{"role": "assistant", "content": resp.get("content") or [{"type": "text", "text": "..."}]},
