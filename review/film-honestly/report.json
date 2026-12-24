@@ -1,0 +1,23 @@
+{
+  "flagship": "On a shop's product page, one click on the Honestly button opens what people say on Reddit, TikTok, YouTube and Instagram, with promotion labelled; ask it a question and it answers with their quotes, word for word.",
+  "story": [
+    "0.0-4.3 s: a glowing five-star product page at night; contradicting posts from four apps are dealt over it, faster and faster, tabs piling up. 'Which one do you trust?'",
+    "4.3-4.8 s (drums): the pile and the tabs are pulled into the one Honestly button; night turns to day.",
+    "4.8-6.4 s: the cursor clicks it; the panel slides in with photos, summary and topics.",
+    "6.4-9.6 s: posts from the four apps, labelled Paid, Gifted, Affiliate (with why) and Organic.",
+    "9.6-11.8 s: 'Does it leak in a bag?' is typed and sent.",
+    "11.8-13.9 s: the answer, good and bad counts, two quotes word for word.",
+    "13.9-15.5 s: a quote is clicked; the post opens and the same words are marked.",
+    "15.5-17.1 s: the panel closes; Add to cart, added.",
+    "17.1-20.0 s: cobalt pixel wipe, the real logo, 'See honest opinions, one click.', shop.usehonestly.com, Free Chrome extension."
+  ],
+  "cards": ["deck-deal-flyin", "ui-to-brand-morph", "cursor-flyover", "typewriter-moves", "logo-shrink-wordmark-lockup"],
+  "problems": [
+    "facts lists an 'AI-generated' label, but the site's How it works page says Honestly does not detect AI-generated reviews. The label is left out; please confirm which is right.",
+    "'Organic' is in facts but the live demo panel shows no chip on unpromoted posts. The film draws an Organic chip.",
+    "The chat needs a sign-in, so the answer and opened-post views are rebuilt from the store screenshots and the How it works page, not captured from a live chat. The answer text and the 'why' wording under labels are invented or shortened.",
+    "The product, shop, posts, handles, counts and pictures are invented and drawn. Platform logos are the only third-party marks.",
+    "Sound cues are written to out/cues.json; the video is muted as asked and the mix was not heard.",
+    "Passing moments during camera moves and scrolls show panel edges or cards partly outside the safe area; the held frames are inside it."
+  ]
+}
