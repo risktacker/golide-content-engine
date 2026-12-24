@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "post = queued posts; credit = add the creator credit to published YouTube clips; stats = read the views of posted clips"
+        description: "post = queued posts; credit = add the creator credit to published YouTube clips; stats = read the views of posted clips; names = config/title-updates.json"
         required: false
         default: "post"
 

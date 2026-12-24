@@ -70,6 +70,46 @@ def credit_published(call) -> int:
     return failed
 
 
+def add_names(call, rows: list[dict], client=_youtube_client) -> int:
+    """Published videos get the name people search (owner 2026-12-24): the title given for each (empty = keep), the name in the
+    description and its hashtags, and first in the tags. Nothing else is taken away; the old text is printed before a change."""
+    failed, clients = 0, {}
+    low = lambda v: "".join(ch for ch in str(v) if ch.isalnum()).casefold()
+    for row in rows:
+        try:
+            if row["account"] not in clients:
+                clients[row["account"]] = client(call("GET", f"/api/engine/goclip/credentials?account={row['account']}"))
+            yt = clients[row["account"]]
+            items = yt.videos().list(part="snippet", id=row["id"]).execute().get("items", [])
+            if not items:
+                raise RuntimeError("video not found")
+            old = items[0]["snippet"]
+            new = {k: old[k] for k in ("title", "description", "categoryId", "tags", "defaultLanguage", "defaultAudioLanguage") if k in old}
+            name, text = row["names"][0], (old.get("description") or "").strip()
+            new["title"] = (row.get("title") or old["title"])[:100]
+            words = " ".join(w for w in text.split() if not w.startswith("#"))
+            if low(name) not in low(words):
+                text = f"{name}: {text}" if text and not text.startswith("#") else f"{name}\n\n{text}".strip()
+            tag = "#" + "".join(ch for ch in name if ch.isalnum())
+            if tag.casefold() not in text.casefold():
+                text = f"{text} {tag}" if text.split()[-1].startswith("#") else f"{text}\n\n{tag}"
+            new["description"] = text[:4990]
+            tags = list(row["names"]) + [t for t in old.get("tags") or [] if low(t) not in {low(n) for n in row["names"]}]
+            while sum(len(t) + 3 for t in tags) > 480:
+                tags.pop()
+            new["tags"] = tags
+            if all(new.get(k) == old.get(k) for k in ("title", "description")) and {low(t) for t in tags} == {low(t) for t in old.get("tags") or []}:
+                print(json.dumps({"names": row["id"], "status": "already right"}), flush=True)
+                continue
+            print(json.dumps({"names": row["id"], "old": {k: old.get(k) for k in ("title", "description", "tags")}}), flush=True)
+            yt.videos().update(part="snippet", body={"id": row["id"], "snippet": new}).execute()
+            print(json.dumps({"names": row["id"], "status": "updated", "title": new["title"]}), flush=True)
+        except Exception as error:  # noqa: BLE001 - one video never stops the others
+            failed += 1
+            print(json.dumps({"names": row["id"], "status": "failed", "error": str(error)[:300]}), flush=True)
+    return failed
+
+
 def read_stats(call, client=_youtube_client, get=None) -> list[dict]:
     """Views, likes, comments and the share watched of posted clips (owner 2026-12-23: GoClip learns from its results).
 
@@ -160,6 +200,10 @@ def run(work: Path, mode: str = "post") -> None:
 
     if mode == "stats":
         read_stats(call)
+        return
+    if mode == "names":
+        if add_names(call, json.loads(Path("config/title-updates.json").read_text(encoding="utf-8"))["videos"]):
+            sys.exit(1)
         return
     if mode == "credit":
         if credit_published(call):
