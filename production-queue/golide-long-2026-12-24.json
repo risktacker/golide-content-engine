@@ -86,5 +86,13 @@
     "signal_type": "owner-replace",
     "query": "Blastoff! SpaceX Launches Starship Flight 16, Catches V3 Super Heavy Booster for first time"
   },
-  "selected_topic_source": "https://www.youtube.com/watch?v=p4PIplDxSOo"
+  "selected_topic_source": "https://www.youtube.com/watch?v=p4PIplDxSOo",
+  "voice_choice": "ai",
+  "platforms": [
+    "youtube",
+    "instagram",
+    "facebook",
+    "tiktok"
+  ],
+  "video_style": "goli"
 }
