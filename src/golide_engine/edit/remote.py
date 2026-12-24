@@ -155,6 +155,13 @@ def lead_frames(f0: int) -> int:
     return min(LEAD, f0)
 
 
+def mark_span(page: Path, a: float, b: float) -> None:
+    """The page is told which seconds this machine films: the live Goli and his studio load only where they are seen
+    (2026-12-24; two live 3D layers on every machine were slow and once froze)."""
+    html = page.read_text(encoding="utf-8")
+    page.write_text(html.replace("<head>", f"<head><script>window.__span=[{a:.3f},{b:.3f}];</script>", 1), encoding="utf-8")
+
+
 def film_part(job: str, part: int, work: Path) -> Path:
     """On a render machine: fetch the composition, film span ``part``, upload it (a span already filmed is kept)."""
     meta = json.loads(get(job, "meta.json") or b"{}")
@@ -169,6 +176,7 @@ def film_part(job: str, part: int, work: Path) -> Path:
     f0, f1 = spans(meta["duration"], meta["parts"], meta["fps"])[part]
     f0 -= lead_frames(f0)                     # a few frames before the span: the 3D's warm-up, cut at the join
     out = work / f"part-{part}.mp4"
+    mark_span(work / "composition" / "index.html", f0 / meta["fps"], (f1 + 2) / meta["fps"])
     env = dict(os.environ)
     if os.environ.get("CHROME"):
         env["HYPERFRAMES_BROWSER_PATH"] = os.environ["CHROME"]

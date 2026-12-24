@@ -1732,7 +1732,7 @@ class Composer:
         P["cues"].append([t0 + dur, "X"])
         P["words"] += [[a, a + 0.2, w] for a, w in self.spoken if t0 <= a < t0 + dur]
         P["moves"] += [{"name": moves[q["pose"]], "at": t0 + float(q["at"])} for q in data.get("poses") or []
-                       if q.get("pose") in moves and 0 < float(q["at"]) < dur - 1.0][:3]
+                       if not data.get("auto") and q.get("pose") in moves and 0 < float(q["at"]) < dur - 1.0][:3]
         P["looks"] += [dict(lk, at=t0 + lk["at"]) for lk in looks]
         P["talk"].append([t0, t0 + dur])
         if layer == "room":
@@ -1741,6 +1741,8 @@ class Composer:
             self._live_storyboard(P, t0, dur, data)
         else:
             P["mug"] = False                            # standing: no mug to sip from
+            P["stand"] = True                           # the presenter's own director (goli_live.js presenter)
+            P["content"] = "side" if self.fmt == "long" else "above"
 
     ACTS = {"sip", "lean_back", "laugh", "nod_yes", "chin_rest", "swivel", "point_screen", "thumbs_up", "glasses_off",
             "lean_in", "type"}
@@ -1914,7 +1916,12 @@ class Composer:
         self.uses_live = True
         moves = dict(self.LIVE_MOVES, point="point_up", point_left="point_up")
         self._live_add("stand", t0, dur, data, moves,
-                       [{"at": 0, "target": "camera"}, {"at": 1.2, "target": "up"}, {"at": 2.4, "target": "camera"}])
+                       [{"at": 0, "target": "camera"}, {"at": 1.2, "target": "content"}, {"at": 2.4, "target": "camera"}])
+        if self.light:                              # on the light stage a soft shadow under his feet is his floor
+            self.parts.append(f'<section id="{sid}-fl" class="scene clip" data-start="{t0:.3f}" data-duration="{dur:.3f}" style="z-index:38">'
+                              f'<div class="stage"><div class="cam"><div style="position:absolute;left:{x + w * .14:.0f}px;top:{y + size * .838:.0f}px;'
+                              f'width:{w * .72:.0f}px;height:{size * .07:.0f}px;background:radial-gradient(closest-side,rgba(24,44,84,.34),'
+                              f'rgba(24,44,84,.12) 60%,transparent)"></div></div></div></section>')
         self.live_layers["stand"]["box"] = (x, y, w, size)
         self.parts.append(f'<section id="{sid}" class="scene clip" data-start="{t0:.3f}" data-duration="{dur:.3f}" style="z-index:40">'
                           f'<div class="stage"><div class="cam"><div id="{sid}-ch" data-box="goli" style="position:absolute;'
@@ -1961,21 +1968,21 @@ class Composer:
                 plan.setdefault("sit", [[0, 1]])
                 canvas = (f'<canvas id="{lid}" width="{self.w}" height="{self.h}" style="position:absolute;left:0;top:0;'
                           f'width:{self.w}px;height:{self.h}px"></canvas>')
-                js = (f'import {{ mountStudio }} from "./three/g3d/studio_live.js";'
-                      f'const p = mountStudio(document.getElementById("{lid}"), {{base: "./goli3d", kit: {json.dumps(kit)}, '
-                      f'glasses: {json.dumps(kits.glasses(kit))}, plan: {json.dumps(plan)}}});')
+                js = (f'const go = (m) => m.mountStudio('
+                      f'document.getElementById("{lid}"), {{base: "./goli3d", kit: {json.dumps(kit)}, '
+                      f'glasses: {json.dumps(kits.glasses(kit))}, plan: {json.dumps(plan)}}});const p = import("./three/g3d/studio_live.js").then(go);')
                 z = 1
             else:
                 x, y, w, size = L["box"]
                 fx0, fy0, fx1, fy1 = goli3d.frame()      # the sprites' crop of the 1000 x 1100 render
                 k = size / (fy1 - fy0)
                 mirror = self.fmt == "long"
-                canvas = (f'<canvas id="{lid}" width="1000" height="1100" style="position:absolute;left:{x - fx0 * k:.0f}px;'
+                canvas = (f'<canvas id="{lid}" width="{round(1000 * k)}" height="{round(1100 * k)}" style="position:absolute;left:{x - fx0 * k:.0f}px;'
                           f'top:{y - fy0 * k:.0f}px;width:{1000 * k:.0f}px;height:{1100 * k:.0f}px;'
                           f'{"transform:scaleX(-1);" if mirror else ""}"></canvas>')
-                js = (f'import {{ mount }} from "./three/g3d/goli_live.js";'
-                      f'const p = mount(document.getElementById("{lid}"), {{base: "./goli3d", kit: {json.dumps(kit)}, '
-                      f'glasses: {json.dumps(kits.glasses(kit))}, plan: {json.dumps(plan)}}});')
+                js = (f'const go = (m) => m.mount('
+                      f'document.getElementById("{lid}"), {{base: "./goli3d", kit: {json.dumps(kit)}, '
+                      f'glasses: {json.dumps(kits.glasses(kit))}, plan: {json.dumps(plan)}}});const p = import("./three/g3d/goli_live.js").then(go);')
                 z = 39
             titles = (f'<div id="{lid}-ov" style="position:absolute;inset:0">' + "".join(
                 f'<div id="{tsid}-t" style="position:absolute;inset:0;visibility:hidden">{t}</div>'
@@ -1986,14 +1993,12 @@ class Composer:
                      f'<div class="stage"><div class="cam">{canvas}{titles}</div></div><script type="module">window.__g3d = window.__g3d || {{}}; window.__liveWaits = window.__liveWaits || [];'
                      # (2026-11-27: a first draw at load was tried for the opening second; it made the page load past
                      # HyperFrames' 45 s readiness limit on the filming machines, two spans failed every try: removed)
-                     f'{js} window.__liveWaits.push(p.then((f) => {{ window.__g3d["{lid}"] = f; }}));</script></section>')
+                     # a filming machine (remote.film_part writes window.__span) loads only the 3D its span shows
+                     f'const W = {json.dumps([[round(a, 2), round(a + d, 2)] for a, d in merge(L["windows"])])}, sp = window.__span;'
+                     f'if (!sp || W.some((w) => sp[1] + 0.5 > w[0] && w[1] > sp[0] - 0.5)) {{ {js} '
+                     f'window.__liveWaits.push(p.then((f) => {{ window.__g3d["{lid}"] = f; }})); }}</script></section>')
             # drawn on the video's own clock; hidden outside its scenes
-            merged = []
-            for a, d in sorted(L["windows"]):
-                if merged and a <= merged[-1][0] + merged[-1][1] + 0.05:
-                    merged[-1] = (merged[-1][0], max(merged[-1][0] + merged[-1][1], a + d) - merged[-1][0])
-                else:
-                    merged.append((a, d))
+            merged = merge(L["windows"])
             # drawn only inside its scenes (outside them the 3D is not drawn at all: speed)
             win = json.dumps([[round(a, 3), round(a + d, 3)] for a, d in merged])
             self.tw(f'(function(){{var W={win};var o={{s:0}};tl.fromTo(o,{{s:0}},{{s:{duration:.3f},duration:{duration:.3f},ease:"none",onUpdate:function(){{'
@@ -2033,7 +2038,9 @@ class Composer:
         from ..goli3d import video as goli3d
 
         goli3d.require()                 # 2026-11-21 (owner): the real 3D Goli only; no flat fallback, a gap stops the run
-        stands = bool(data.get("stands")) and self.fmt == "long"
+        live_stand = place == "side" and getattr(self, "live_side", False)
+        # one live Goli, one place: on a long video he stands whole beside every block (2026-12-24)
+        stands = (bool(data.get("stands")) or live_stand) and self.fmt == "long"
         if stands:          # 2026-12-22 (approved from stills): beside a written scene he stands whole, feet in the frame
             size = 600
         w = size * goli3d.aspect()
@@ -2053,7 +2060,7 @@ class Composer:
             x, y = 1640 - w / 2, self.h - 6 - size
         if place in ("studio", "lower"):      # seated: desk top at his waist
             y = studio.layout(self.fmt if place == "studio" else "lower")["desk_y"] - goli3d.waist(size)
-        if place == "side" and getattr(self, "live_side", False):
+        if live_stand:
             return self.live_standing(sid, t0, dur, data, x, y, w, size)
         # 2026-11-13 (owner): Goli gestures TOWARD what he talks about. His poses point to screen right; standing on
         # the right of a long video (the content on his left) he is mirrored, so a point, a thumbs up or a look goes
@@ -2296,10 +2303,10 @@ class Composer:
         # framed for 9:16 by studio_live.js (TV above Goli, the caption band between them)
         self.live = bool(edit.get("live_studio")) and live_ready()
         # Shorts are long videos in 9:16 (owner 2026-11-25): the same switch makes the standing Goli under the proof live
-        # 2026-11-27: on a long video the second live 3D Goli (standing beside the cut-ins) froze the filming machines
-        # from 2:40 on (found by switching each 3D layer off); long cut-ins keep Goli in 2D beside them until it is
-        # fixed, the 3D room and its Goli are unchanged. Shorts keep the standing 3D Goli.
-        self.live_side = bool(edit.get("live_studio")) and live_ready() and self.fmt != "long"
+        # 2026-12-24 (owner: "especially when he is standing, that's the only thing most people will be using"): the long
+        # video's standing Goli is live again. The freeze came from too many WebGL contexts, one renderer per 3D block;
+        # since 2026-12-01 all blocks share one (blockgl.js), and a filming machine loads only the 3D its span shows.
+        self.live_side = bool(edit.get("live_studio")) and live_ready()
         self.spoken = [(float(w["at"]), str(w.get("text", ""))) for c in (edit.get("captions") or []) for w in c.get("words", [])]
         self.live_layers = {}
         self.side_hosts = []

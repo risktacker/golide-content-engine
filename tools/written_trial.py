@@ -59,7 +59,7 @@ def main(pid: str, seconds: float, out: Path) -> None:
                                   capture_output=True, text=True, check=True).stdout)
     words = read("timed-words-authoritative-v3.json")
     words = words if isinstance(words, list) else words["words"]
-    cues = read("edit/mouth-cues-v2.json")
+    cues = read("edit/mouth-cues-v3.json")
     edit = read("edit/edit-list.json")
     if any((s.get("data") or {}).get("written") for s in edit["scenes"]):
         raise SystemExit("the saved storyboard already holds written scenes")

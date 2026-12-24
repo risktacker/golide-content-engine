@@ -162,6 +162,15 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - Finished scenes are kept in storage: a re-run writes only what is missing. Trials: `written-trial.yml` (never published).
 - `config/keep-media.json`: jobs the 48 h cleanup never deletes.
 
+## Goli the presenter (owner 2026-12-24: "gestures like a normal person presenting", "the voice is speaking, he is quiet"): wins over older Goli rules
+- Standing, he is the live rigged Goli on Shorts AND long videos (`compose.live_side`); the flat pictures are only for when live_studio is off.
+- He acts from the words: `presenter` in `goli_live.js` cuts the script into phrases, one gesture each, its stroke on the word that calls for it
+  (big, small, stop, weigh, count, roll, show, cheer, let_down ...); good and bad news set his face and posture ("not easy" is bad news). No fixed
+  poses come from the storyboard (`auto`). A new gesture goes in MOVES plus a line in CUES.
+- Mouth: Rhubarb gives the kind of shape, the voice's loudness opens it frame by frame (`render.seen`); clenched teeth never stand for speech, silence shuts it.
+  Check it by numbers (mouth opening against loudness), not by eye alone.
+- A filming machine loads only the 3D its span shows (`remote.mark_span`).
+
 ## Written thumbnails (owner 2026-12-23, approved from stills): wins over every older thumbnail rule in this file
 - Every long video: `vector/thumb_writer.py` (switch `edit-engine.json` thumb_writer). Claude Code WRITES it in Remotion for the
   story (`thumb-edit.yml`, brief `config/thumb-edit-brief.md`, approved examples and kit `remotion/thumb/`), on his plan. No image model.

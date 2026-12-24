@@ -58,7 +58,7 @@ def test_a_short_plays_the_standing_goli_live_under_the_proof(tmp_path):
     e = _edit(True); e["format"] = "short"
     e["scenes"][0]["data"]["place"] = "side"
     page = Composer("short", outfit="royal").build(e, tmp_path / "c").read_text()
-    assert 'import { mount } from "./three/g3d/goli_live.js"' in page and "studio_live.js" not in page
+    assert 'import("./three/g3d/goli_live.js")' in page and "studio_live.js" not in page
     plan = json.loads(page.split("plan: ", 1)[1].split("});", 1)[0])
     assert "sit" not in plan and plan["moves"] == [{"name": "point_up", "at": 1.5}]
 
