@@ -1,0 +1,21 @@
+{
+ "flagship": "Drop your app captures into one six-screen template, write a caption once and it updates on iPhone, iPad and Android, then export every size and language as one ZIP.",
+ "story": [
+  "0.0-2.1 s: a hand-made store screenshot is dragged to iPad size; the title is cut off",
+  "2.1-4.3 s: broken copies multiply while the camera pulls back; 'Rebuilt for every size.'",
+  "4.3 s (drums): a slanted sweep brings in StorePanes",
+  "4.3-7.0 s: Aurora is picked from the 46 template sets and deals out six screens",
+  "7.0-9.1 s: captures are dragged in and each lands on its own device size",
+  "9.1-11.8 s: the headline is typed once and iPhone, iPad and Android change letter by letter (camera close)",
+  "11.8-13.9 s: Add language, Deutsch; all sizes change",
+  "13.9-15.0 s: Check before download, then Export ZIP",
+  "15.2-17.5 s: storepanes-my-app.zip opens into en-US and de-DE screens in every size",
+  "17.7-20.0 s: app icon, StorePanes, 'One design, every size.', storepanes.com, free plan"
+ ],
+ "cards": ["deck-deal-flyin", "autolayout-gap-dial", "theme-switch-moves (theme-sweep)", "cursor-flyover", "canvas-materialize-moves (panel-to-canvas)", "logo-shrink-wordmark-lockup"],
+ "problems": [
+  "The editor is rebuilt from the live site's colours, fonts, logo and labels, and simplified: the toolbar, headline field, drop bar and check panel are laid out for film, not copied pixel for pixel.",
+  "The template heading, sample thumbnails and labels are real; 'Leafwell' and its screens and captions (including the German) are invented.",
+  "cues.json was timed from the animation frames; it has not been listened to against the music, and the film is rendered muted."
+ ]
+}
