@@ -1,0 +1,493 @@
+{
+  "production_id": "golide-long-2026-12-24",
+  "youtube_video_id": "F0azhs3yTn0",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "F0azhs3yTn0",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-24T15:49:31.017481+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "Blastoff! SpaceX Launches Starship Flight 16, Catches V3 Super Heavy Booster for first time",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-24T17:30:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-long-tue-thu-sat\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "Flight director is go for launch.\nT-minus 9 8 7 6 5 4 3 2 1.\nVehicle is pitching downrange.\nBooster Raptor chamber pressure nominal.\nAll right, we are 40 seconds into liftoff.\nThat will never get old.\nSeeing 33 of the 33 Raptors nominal.\nGood call outs from our flight controllers.\nRaptor pressure is looking good.\nFlight trajectory looking good.\nComing up on Max Q.\nMax aerodynamic pressure.\nAll right, we are through the period of maximum stress on the vehicle.\nComing up next is going to be hot staging.\nThat'll come in just a little over a minute from now.\nWe're going to look to power down all\nbut 5 engines on the Super Heavy booster.\nAnd then we will turn on 6 engines for the ship.\nWhile we're doing this,\nthey are talking through if we are still looking good for a catch.\nLooks like the tower is looking good.\nAs a reminder, we ended our boostback early on the last flight.\nWe made some changes for this one,\nincluding holding a little bit of extra fuel in reserve.\nAnd so we'll put that to the test today,\nand hopefully we've got a booster coming back our\nway in just about 4 minutes from now.\nBooster engine cutoff.\nShip engine ignition.\nAll Starship raptors at full thrust.\nStage separation.\nBoostback burn startup.\nAll right, clean hot stage.\nSee 6 engines lit on the ship.\nWe had 33 out of 33 for that boostback,\nnow down to 13 for the final portions of that burn.\nThings are looking good.\nAgain,\nwe want to get through a full duration boostback burn\nand hopefully be sending a booster back towards us here\nfor a catch in the final phase of boostback.\nBoostback burn shutdown.\nAll right, boostback burn complete.\nShip raptor chamber pressure's nominal.\nShip engines looking good.\nAround 20 seconds after liftoff,\nthat thrust really just starts punching you in the chest.\nThe thrust is one thing, but now the separation is coming up.\nThat's a whole another level.\nI mean, it's pretty crazy.\nWe're only 3 minutes in and the booster's already\nin space and actually coming back down already.\nCovers a lot of ground very quickly.\nOh, wow.\nWe can actually see it here with the tracking cam.\nComing up next, we will have the landing burn.\nThat's where all 13 center engines will ignite to burn off some of\nthat velocity and it'll transition down to a 5 engine burn to help\nfine tune that direction and then down to 3 engines just before shutdown.\nAnd it did sound like we just got\nthe call out for go for booster return.\nWe are go for booster return.\nThings looked good on the booster and good on the tower.\nWe are 1 minute and change away.\nWe're looking to turn on 13 of those inner engines on the booster.\nThat's what's going to do really the bulk of kind of slowing us down,\nbleeding off all of that velocity as we\ncome back at nearly the speed of sound.\nBoosters coming in hot though.\nAll right, landing burn coming up in just a couple of seconds.\nGoing to look for 13 and then down to 5.\nThat's what's going to kind of guide us into those arms.\nRaptor chamber pressure's nominal.\nHere we go.\nLanding burn startup.\nLanding burn.\nAnd the booster has landed.\nWoo!\nThere we go.\nOne down, one to go.\nBooster back in the arms of Tower 2.\nOur first B3 booster catch.\nOne half of the orbital system back,\nthe other one on its way to space.\nWow.\nThat's a beautiful sight.\nOn the booster we could see a little bit of heat staining there.\nThat's the new integrated hot stage built in.\nSo it's really cool to see that in action for the first time.\nStarship has started terminal guidance.\nEverything continuing to look great on Ship,\nour second stage there on the right hand side of your screen.\nThat's great news that everything continues to go well.\nStarship Raptor shutdown.\nAnd we just saw all 6 of those Raptor engines shut down as well.\nNominal trajectory.\nThat is exactly what we want to hear.\nBeautiful views of Ship now, with Earth in the background doing some venting.\nIncredible views, but I'll tell you what,\nit is amazing to see Booster in the chopsticks once again.\nThe sonic boom was incredible.\nThe booster is just falling out of the\nsky for what seems like almost too long.\nAnd then the engines lit for landing burn.\nIt seems almost too late that we light the engine.\nIt's like, oh no, are we going to crash?\nAnd it's like, nope, we got that perfectly dialed in.\nNow, as guaranteed, lots of excitement.\nIt has certainly been an awesome day so far.\nWe saw 33 at liftoff.\nIt looked like we saw 33 at boost back, down to 13,\nthen down to 5.\nFollow the channel to catch the next flight with us.\nAnd the 3D blocks you just saw are free on our website, golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "Core event (verified): On Monday, Dec. 21, 2026, SpaceX launched Starship Flight 16 from Starbase, Texas, and its Super Heavy booster (B23, a V3 vehicle) was caught by the launch tower's arms about 6.5 minutes after liftoff, the first V3 booster ever caught. The launch had slipped a day after a ground-side propellant leak on Dec. 20. The upper stage (Ship 43) reached orbit, deployed 24 Starlink V3 satellites, and was caught at the tower on Dec. 22, per CNBC and Wikipedia. Note on the source video: its narration (booster catch, hot staging, boostback, landing burn) matches the reporting. Its specific engine counts (33 of 33 Raptors at liftoff, 13 center engines for the landing burn) were NOT confirmed in any source I found, so those should be left out or attributed to the video only. CNBC also reports one booster engine failed to relight, which the video does not mention.",
+    "claims": [
+      {
+        "claim": "SpaceX caught a third-generation (V3) Super Heavy booster with its launch tower for the first time, about six and a half minutes after Flight 16 lifted off from Starbase, Texas.",
+        "source_title": "SpaceX catches its first V3 booster on Starship Flight 16",
+        "source_url": "https://spaceq.ca/starship-flight-16-first-v3-booster-catch/",
+        "published_or_updated": "Dec. 21-22, 2026 (reported as 2 days before Dec. 24, 2026)"
+      },
+      {
+        "claim": "The catch happened about 6.5 minutes after the rocket left Pad 2 at 3:13 p.m. local time on Monday, Dec. 21, and was described as the first recovery of a third-generation booster.",
+        "source_title": "SpaceX catches first Version 3 Super Heavy booster on Starship Flight 16 (Spaceflight Now)",
+        "source_url": "https://spaceflightnow.com/2026/12/20/live-coverage-spacex-attempts-full-rocket-recovery-with-starship-flight-16/",
+        "published_or_updated": "Dec. 21, 2026 (update 4:41 p.m. EST)"
+      },
+      {
+        "claim": "The launch was delayed a day from Dec. 20 by a ground-side propellant leak, then lifted off about 4:14 p.m. ET on Dec. 21 after a short countdown adjustment and a hold at T-1:00.",
+        "source_title": "Starship Flight 16 Lifts Off, Booster Returns for a Catch (SpacePolicyOnline)",
+        "source_url": "https://spacepolicyonline.com/news/starship-flight-16-lifts-off-booster-returns-for-a-catch/",
+        "published_or_updated": "Posted Dec. 21, 2026; updated Dec. 22, 2026"
+      },
+      {
+        "claim": "Booster 23 was the fourth booster catch in the program overall and the first since IFT-8 in March 2025; Flight 15's booster catch had been aborted because of low fuel mass.",
+        "source_title": "Starship Flight 16 Lifts Off, Booster Returns for a Catch (SpacePolicyOnline)",
+        "source_url": "https://spacepolicyonline.com/news/starship-flight-16-lifts-off-booster-returns-for-a-catch/",
+        "published_or_updated": "Dec. 21, 2026; updated Dec. 22, 2026"
+      },
+      {
+        "claim": "To give the booster more margin for its return, SpaceX carried 24 Starlink V3 satellites instead of the 26 flown on each of the two previous flights and kept extra propellant in reserve for the boostback and landing burns.",
+        "source_title": "SpaceX Catches Version 3 Super Heavy Booster on Starship Flight 16, Deploys 24 Starlink Satellites (SatNews)",
+        "source_url": "https://satnews.com/2026/12/22/spacex-catches-version-3-super-heavy-booster-on-starship-flight-16-deploys-24-starlink-satellites/",
+        "published_or_updated": "Dec. 22, 2026"
+      },
+      {
+        "claim": "The ship separated from the booster roughly 2.5 minutes into flight after hot-staging and the upper stage's engine ignition went as planned.",
+        "source_title": "SpaceX launches Starship Flight 16 megarocket, catches booster in double landing attempt (Space.com)",
+        "source_url": "https://www.space.com/space-exploration/launches-spacecraft/spacex-starship-flight-16-super-heavy-catch-starlink-satellites",
+        "published_or_updated": "Dec. 21, 2026"
+      },
+      {
+        "claim": "The ship was caught at the Pad 2 tower on Dec. 22, about 22.5 hours after launch, completing the first catch of both stages from one flight.",
+        "source_title": "Wikipedia: Starship flight 16",
+        "source_url": "https://en.wikipedia.org/wiki/Starship_flight_16",
+        "published_or_updated": "Dec. 22, 2026 (article as of Dec. 24, 2026)"
+      },
+      {
+        "claim": "One engine of the booster failed to relight, but the booster still returned and landed back in the Starbase launch tower about six minutes after takeoff.",
+        "source_title": "SpaceX recovers Starship's booster and spacecraft for the first time in test flight (CNBC)",
+        "source_url": "https://www.cnbc.com/2026/12/22/spacex-wraps-starship-test-flight-with-recovery-of-booster-and-rocket.html",
+        "published_or_updated": "Dec. 22, 2026"
+      }
+    ],
+    "core_fact": "On Monday, Dec. 21, 2026, SpaceX's Starship Flight 16 booster (Super Heavy B23, its first V3 booster) was caught by the launch tower's mechanical arms at Starbase, Texas, about 6.5 minutes after liftoff from Pad 2.",
+    "core_fact_source": "https://spaceflightnow.com/2026/12/20/live-coverage-spacex-attempts-full-rocket-recovery-with-starship-flight-16/",
+    "core_fact_date": "2026-12-21",
+    "core_fact_verified": true
+  },
+  "metadata": {
+    "main_name": "Starship",
+    "title": "Watch Tower Arms Catch a Starship Super Heavy Booster",
+    "description": "Watch a Starship booster fly itself back to the launch tower and get caught by the giant arms, with the SpaceX Starship Flight 16 launch and booster catch in one clip. This is a viewer's walk-through of the launch, the boostback burn and the landing burn, as the commentary calls them out live.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nThe booster lights its inner engines to slow down, then drops to fewer engines to line up with the tower. Hearing the flight controllers and the countdown makes the catch much easier to follow if you are new to Starship.\n\nChapters\n0:00 Intro\n0:37 Hot staging and boostback\n1:35 Booster comes home\n2:26 The tower catch\n3:17 Ship in space\n4:03 Close\n\n#Starship #SpaceX #SuperHeavy #Starbase #RocketLaunch #SpaceNews #ReusableRocket\n\nMusic: Motivational Trailer by DailyVibe\n\nInspired by VideoFromSpace: https://youtu.be/p4PIplDxSOo",
+    "tags": [
+      "Starship",
+      "SpaceX Starship",
+      "Starship launch",
+      "Starship booster",
+      "Starship booster catch",
+      "Super Heavy booster",
+      "Starship Flight 16",
+      "SpaceX launch",
+      "Starship landing",
+      "Starbase Texas",
+      "Mechazilla",
+      "Starship chopsticks",
+      "SpaceX booster catch",
+      "reusable rocket",
+      "rocket launch live",
+      "what is Starship",
+      "what is Super Heavy",
+      "Elon Musk",
+      "Starship launch today",
+      "Starship double catch",
+      "SpaceX rocket landing",
+      "Starship tower catch",
+      "Raptor engines",
+      "Starship news"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [
+      "0:00 Intro",
+      "0:37 Hot staging and boostback",
+      "1:35 Booster comes home",
+      "2:26 The tower catch",
+      "3:17 Ship in space",
+      "4:03 Close"
+    ],
+    "keywords": [
+      "Starship",
+      "SpaceX Starship",
+      "Starship launch",
+      "Starship booster catch",
+      "Starship Flight 16",
+      "Super Heavy booster",
+      "SpaceX booster catch",
+      "Starship landing",
+      "Starship launch today",
+      "Starship chopsticks",
+      "Mechazilla catch",
+      "Starbase Texas",
+      "reusable rocket",
+      "Starship double catch"
+    ],
+    "hashtags": [
+      "#Starship",
+      "#SpaceX",
+      "#SuperHeavy",
+      "#Starbase",
+      "#RocketLaunch",
+      "#SpaceNews",
+      "#ReusableRocket"
+    ],
+    "format": "long",
+    "title_tags": [
+      "#Starship"
+    ],
+    "title_description_language": "en",
+    "seo_body": "Watch a Starship booster fly itself back to the launch tower and get caught by the giant arms, with the SpaceX Starship Flight 16 launch and booster catch in one clip. This is a viewer's walk-through of the launch, the boostback burn and the landing burn, as the commentary calls them out live.\n\nThe booster lights its inner engines to slow down, then drops to fewer engines to line up with the tower. Hearing the flight controllers and the countdown makes the catch much easier to follow if you are new to Starship.",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "SpaceX caught a third-generation (V3) Super Heavy booster with its launch tower for the first time, about six and a half minutes after Flight 16 lifted off from Starbase, Texas.",
+        "source_title": "SpaceX catches its first V3 booster on Starship Flight 16",
+        "source_url": "https://spaceq.ca/starship-flight-16-first-v3-booster-catch/",
+        "published_or_updated": "Dec. 21-22, 2026 (reported as 2 days before Dec. 24, 2026)"
+      },
+      {
+        "claim": "The catch happened about 6.5 minutes after the rocket left Pad 2 at 3:13 p.m. local time on Monday, Dec. 21, and was described as the first recovery of a third-generation booster.",
+        "source_title": "SpaceX catches first Version 3 Super Heavy booster on Starship Flight 16 (Spaceflight Now)",
+        "source_url": "https://spaceflightnow.com/2026/12/20/live-coverage-spacex-attempts-full-rocket-recovery-with-starship-flight-16/",
+        "published_or_updated": "Dec. 21, 2026 (update 4:41 p.m. EST)"
+      },
+      {
+        "claim": "The launch was delayed a day from Dec. 20 by a ground-side propellant leak, then lifted off about 4:14 p.m. ET on Dec. 21 after a short countdown adjustment and a hold at T-1:00.",
+        "source_title": "Starship Flight 16 Lifts Off, Booster Returns for a Catch (SpacePolicyOnline)",
+        "source_url": "https://spacepolicyonline.com/news/starship-flight-16-lifts-off-booster-returns-for-a-catch/",
+        "published_or_updated": "Posted Dec. 21, 2026; updated Dec. 22, 2026"
+      },
+      {
+        "claim": "Booster 23 was the fourth booster catch in the program overall and the first since IFT-8 in March 2025; Flight 15's booster catch had been aborted because of low fuel mass.",
+        "source_title": "Starship Flight 16 Lifts Off, Booster Returns for a Catch (SpacePolicyOnline)",
+        "source_url": "https://spacepolicyonline.com/news/starship-flight-16-lifts-off-booster-returns-for-a-catch/",
+        "published_or_updated": "Dec. 21, 2026; updated Dec. 22, 2026"
+      },
+      {
+        "claim": "To give the booster more margin for its return, SpaceX carried 24 Starlink V3 satellites instead of the 26 flown on each of the two previous flights and kept extra propellant in reserve for the boostback and landing burns.",
+        "source_title": "SpaceX Catches Version 3 Super Heavy Booster on Starship Flight 16, Deploys 24 Starlink Satellites (SatNews)",
+        "source_url": "https://satnews.com/2026/12/22/spacex-catches-version-3-super-heavy-booster-on-starship-flight-16-deploys-24-starlink-satellites/",
+        "published_or_updated": "Dec. 22, 2026"
+      },
+      {
+        "claim": "The ship separated from the booster roughly 2.5 minutes into flight after hot-staging and the upper stage's engine ignition went as planned.",
+        "source_title": "SpaceX launches Starship Flight 16 megarocket, catches booster in double landing attempt (Space.com)",
+        "source_url": "https://www.space.com/space-exploration/launches-spacecraft/spacex-starship-flight-16-super-heavy-catch-starlink-satellites",
+        "published_or_updated": "Dec. 21, 2026"
+      },
+      {
+        "claim": "The ship was caught at the Pad 2 tower on Dec. 22, about 22.5 hours after launch, completing the first catch of both stages from one flight.",
+        "source_title": "Wikipedia: Starship flight 16",
+        "source_url": "https://en.wikipedia.org/wiki/Starship_flight_16",
+        "published_or_updated": "Dec. 22, 2026 (article as of Dec. 24, 2026)"
+      },
+      {
+        "claim": "One engine of the booster failed to relight, but the booster still returned and landed back in the Starbase launch tower about six minutes after takeoff.",
+        "source_title": "SpaceX recovers Starship's booster and spacecraft for the first time in test flight (CNBC)",
+        "source_url": "https://www.cnbc.com/2026/12/22/spacex-wraps-starship-test-flight-with-recovery-of-booster-and-rocket.html",
+        "published_or_updated": "Dec. 22, 2026"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "signal_type": "owner-replace",
+      "query": "Blastoff! SpaceX Launches Starship Flight 16, Catches V3 Super Heavy Booster for first time"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -15.13,
+      "true_peak_dbtp": -1.76,
+      "loudness_range": 4.9
+    },
+    "editorial": {
+      "beats": 62,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-24T15:49:13.840486+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-long-tue-thu-sat",
+    "thumbnail_style": "scene:photo-catch|molten|#11744a",
+    "intro": "close_pull",
+    "outro": "end_card",
+    "look3d": "glass",
+    "kit": "emerald"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-long-2026-12-24",
+    "created_at": "2026-12-24T15:49:14.813238+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-24T17:30:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "65dc4e8d093ccf82641307d37836028f0e19c9993bc43289c699ced898fbba73",
+        "bytes": 79424815
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "2552d8930d50878e34466bafe854805ab422fa0a9fb4c12442e8529247f806dd",
+        "bytes": 719017
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "2e0ffdedd8a8c1a4dcfc436c2dcd9a10758e61bb9299b92c796240986ee98604",
+        "bytes": 3142
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "1999aeec43768166f35ae5ef32224b25f8b49bad4b670e4b3ec23ab24b29f7c8",
+        "bytes": 11671
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "d6fc294da695a8f94db2c2ca6c5df53263761e088a26e6279ae60adb7712f896",
+        "bytes": 1716
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "9dbb0e3513b0775143730bab1047b2e87b60025007ecc219999daa94d0f07c6a",
+        "bytes": 4430
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "1ee2afa5ec18231f2b7b216eef36c383e0f253f22bbf7e6074808b5edba4883b",
+        "bytes": 526
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "784b0941d897429fc2cdc9418bc2abcf41b33e1b2a9a13f4a7fe24faab64f0cd",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 27812.0,
+      "cached_input_units": 0.0,
+      "output_units": 3197.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00438,
+      "created_at": "2026-12-24T08:55:17.157078+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-24T08:55:17.159665+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_units": 9278.0,
+      "cached_input_units": 0.0,
+      "output_units": 7512.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.093676,
+      "created_at": "2026-12-24T08:57:31.399733+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2708.0,
+      "cached_input_units": 0.0,
+      "output_units": 3011.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001776,
+      "created_at": "2026-12-24T08:57:42.536968+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2848.0,
+      "cached_input_units": 0.0,
+      "output_units": 13510.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00704,
+      "created_at": "2026-12-24T08:58:25.492420+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_units": 9278.0,
+      "cached_input_units": 0.0,
+      "output_units": 7512.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.093676,
+      "created_at": "2026-12-24T08:58:25.496102+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 4733,
+      "cost_usd": 0.9466,
+      "created_at": "2026-12-24T12:46:26.812907+00:00"
+    },
+    {
+      "stage": "demo-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 3417.0,
+      "cached_input_units": 0.0,
+      "output_units": 221.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000452,
+      "created_at": "2026-12-24T12:47:42.161715+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 49076.0,
+      "cached_input_units": 0.0,
+      "output_units": 113980.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.061898,
+      "created_at": "2026-12-24T14:33:36.354460+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 68188.0,
+      "cached_input_units": 0.0,
+      "output_units": 77659.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.045648,
+      "created_at": "2026-12-24T14:39:32.787602+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 68422.0,
+      "cached_input_units": 0.0,
+      "output_units": 80866.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.047275,
+      "created_at": "2026-12-24T14:45:28.354139+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 68640.0,
+      "cached_input_units": 0.0,
+      "output_units": 70253.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.041991,
+      "created_at": "2026-12-24T14:50:24.226472+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 28278.0,
+      "cached_input_units": 0.0,
+      "output_units": 3001.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004328,
+      "created_at": "2026-12-24T15:40:37.556062+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2409.0,
+      "cached_input_units": 0.0,
+      "output_units": 1000.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000741,
+      "created_at": "2026-12-24T15:40:42.808733+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-24T15:49:31.023014+00:00"
+}
