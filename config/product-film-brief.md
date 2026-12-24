@@ -33,7 +33,9 @@ The film
 5. Everything needed is inside `content_box`; the smallest word that must be read is 34 px at the moment it matters. Nothing cropped,
    overlapping, blurry or empty, not even in the first half second. The first 3 seconds are the strongest picture of the problem, close and
    moving, not a wide page with small text. A panel of the product never sits over a headline or the thing being talked about: move the camera or the page.
-6. No mascot, no captions, no watermark, no repo or author names, no figures of 2 digits or more that are not in `facts`.
+6. Nobody real is in it, even when the client's own site shows them: no real person's face, photo, name, handle, post or quote, and no other
+   company's product judged or labelled. Invent the people, the posts and the product they talk about, and draw them; a platform's logo may stay.
+7. No mascot, no captions, no watermark, no repo or author names, no figures of 2 digits or more that are not in `facts`.
 
 The repos are in `repos/`, exactly as published: NEVER edit a file in there, copy what you need into `src/`.
 `repos/video-shotcraft` (skill `video-shotcraft`, mode: autonomous) is the main source: pick the cards whose MEANING fits a moment, read
