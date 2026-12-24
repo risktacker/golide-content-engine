@@ -171,6 +171,11 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   Check it by numbers (mouth opening against loudness), not by eye alone.
 - A filming machine loads only the 3D its span shows (`remote.mark_span`).
 
+## One theme, and which links open a new tab (owner 2026-12-24)
+- Light or dark is one choice for golidee.com, Studio and GoClip: the cookie `golide-theme` on .golidee.com (site: `app/theme.ts`; here: index, goclip, goclip-saas).
+- New tab: a product with its own screen (Studio, GoClip, business desk, Partner Engine) and any other company's site. Same tab: every page of the site,
+  sign-in and checkout. Site rule: `app/new-tab.ts`.
+
 ## Written thumbnails (owner 2026-12-23, approved from stills): wins over every older thumbnail rule in this file
 - Every long video: `vector/thumb_writer.py` (switch `edit-engine.json` thumb_writer). Claude Code WRITES it in Remotion for the
   story (`thumb-edit.yml`, brief `config/thumb-edit-brief.md`, approved examples and kit `remotion/thumb/`), on his plan. No image model.

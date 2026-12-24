@@ -11,8 +11,8 @@
   <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     // Theme before first paint: dark by default, the owner's choice remembered per device.
-    try { var t = localStorage.getItem("golide-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
-  </script>
+    try { var t = (document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1]||localStorage.getItem("golide-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  document.addEventListener("visibilitychange",()=>{const t=(document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1];if(t&&document.visibilityState==="visible")document.documentElement.dataset.theme=t;});</script>
   <link rel="stylesheet" href="/styles.css?v=20261222b">
   <link rel="stylesheet" href="/mail.css?v=20261223a">
 </head>
@@ -54,17 +54,17 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 15 9M10.5 6.5l1.6-1.6a4 4 0 0 1 5.7 5.7l-1.6 1.6m-8.4 1.6-1.6 1.6a4 4 0 0 0 5.7 5.7l1.6-1.6"/></svg>
           <span>Connections</span>
         </button>
-        <a class="nav" href="/goclip" style="text-decoration:none">
+        <a class="nav" href="/goclip" target="_blank" rel="noopener" style="text-decoration:none">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg>
           <span>GoClip</span>
         </a>
       </nav>
       <div class="workspace-links">
         <span class="menu-label">Systems</span>
-        <a href="https://golidee.com/">Main site</a>
-        <a href="https://golidee.com/pricing">Pricing</a>
-        <a href="https://golidee.com/admin/business">Business</a>
-        <a href="https://golidee.com/admin/partners">Partner Engine</a>
+        <a href="https://golidee.com/" target="_blank" rel="noopener">Main site</a>
+        <a href="https://golidee.com/pricing" target="_blank" rel="noopener">Pricing</a>
+        <a href="https://golidee.com/admin/business" target="_blank" rel="noopener">Business</a>
+        <a href="https://golidee.com/admin/partners" target="_blank" rel="noopener">Partner Engine</a>
       </div>
       <div class="menu-account">
         <span class="menu-label">Account</span>
@@ -263,6 +263,6 @@
   </div>
   <script src="/loader.js?v=20261201a"></script>
   <script src="/mail.js?v=20261223a"></script>
-  <script src="/app.js?v=20261222c"></script>
+  <script src="/app.js?v=20261224t"></script>
 </body>
 </html>

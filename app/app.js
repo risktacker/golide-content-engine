@@ -1488,7 +1488,7 @@ function applyThemeLabel() {
 $("#theme-toggle").onclick = () => {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = next;
-  try { localStorage.setItem("golide-theme", next); } catch {}
+  try { localStorage.setItem("golide-theme", next); document.cookie='golide-theme='+next+';path=/;max-age=31536000;SameSite=Lax'+(/(^|\.)golidee\.com$/.test(location.hostname)?';domain=.golidee.com;Secure':''); } catch {}   // the cookie is shared with golidee.com
   if (window.GolideLoader && window.GolideLoader.retheme) window.GolideLoader.retheme();
   applyThemeLabel();
 };

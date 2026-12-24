@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0c10">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var t=localStorage.getItem("golide-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=(document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1]||localStorage.getItem("golide-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}document.addEventListener("visibilitychange",()=>{const t=(document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1];if(t&&document.visibilityState==="visible")document.documentElement.dataset.theme=t;});</script>
 <style>
 @font-face{font-family:"Geist";src:url("/fonts/Geist-Variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root,[data-theme="dark"]{color-scheme:dark;--bg:#0b0c10;--surface:#121419;--raised:#181b21;--line:rgba(255,255,255,.075);
@@ -621,7 +621,7 @@ $("#post").onclick=async()=>{
     }
     toast(r.queued+" posts queued"+(r.skipped?`, ${r.skipped} skipped (already posted there)`:""));picked.clear();load();}catch(e){toast(e.message);}finally{$("#post").disabled=false;}
 };
-$("#theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("golide-theme",n);}catch(e){}};
+$("#theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("golide-theme",n);document.cookie='golide-theme='+n+';path=/;max-age=31536000;SameSite=Lax'+(/(^|\.)golidee\.com$/.test(location.hostname)?';domain=.golidee.com;Secure':'');}catch(e){}};
 
 const q=new URLSearchParams(location.search);
 if(q.get("oauth")){const p=NAMES[q.get("provider")]||q.get("provider");toast(q.get("oauth")==="connected"?p+" linked":p+": "+q.get("oauth"));history.replaceState(null,"",location.pathname+location.hash);}

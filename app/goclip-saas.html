@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GoClip SaaS · GOLIDE Studio</title><link rel="icon" href="/favicon.png">
-<script>try{var t=localStorage.getItem("golide-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=(document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1]||localStorage.getItem("golide-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}document.addEventListener("visibilitychange",()=>{const t=(document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1];if(t&&document.visibilityState==="visible")document.documentElement.dataset.theme=t;});</script>
 <style>
 @font-face{font-family:"Geist";src:url("/fonts/Geist-Variable.woff2") format("woff2");font-weight:100 900}
 :root,[data-theme="dark"]{color-scheme:dark;--bg:#0b0c10;--surface:#121419;--raised:#181b21;--line:rgba(255,255,255,.1);--text:#ecedef;--muted:#9a9ea8;--gold:#e9c46a;--ink:#1a1407;--ok:#7ad9a3;--bad:#ef8a85}
