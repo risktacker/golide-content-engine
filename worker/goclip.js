@@ -233,7 +233,9 @@ async function state(env, who = "") {
   if (who) {       // who paid for an edit and what it cost us is our business, not the customer's
     const plainNote = (v) => text(v).replace(/\s*\((the )?API, \$[\d.]+\)/gi, "").replace(/^Claude .*?(\d+ min)$/, "$1");
     clips = clips.map((c) => ({...c, pro_note:plainNote(c.pro_note), fix_note:plainNote(c.fix_note), transcript:""}));
-    jobs = jobs.map(({owner_id, spend, upload_key, ...j}) => ({...j, uploaded:Boolean(upload_key)}));
+    // the minutes a video took are its length: the page draws its clips on that line
+    const took = new Map(((await env.DB.prepare("SELECT id,amount FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 100").bind(who).all()).results || []).map((x) => [x.id, x.amount]));
+    jobs = jobs.map(({owner_id, spend, upload_key, ...j}) => ({...j, uploaded:Boolean(upload_key), minutes:took.get(spend) || 0}));
   }
   const results = await listResults(env, 60, who);
   const studio_hidden = studio.filter((a) => a.hidden);

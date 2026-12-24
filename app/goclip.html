@@ -17,176 +17,198 @@
   --line-strong:rgba(16,18,24,.18);--text:#15171c;--muted:#5b606b;--faint:#8a8f99;--gold:#9a6f12;--gold-ink:#fff;
   --gold-soft:rgba(154,111,18,.1);--cyan:#1a7f94;--ok:#1f8a54;--danger:#b4413b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 "Geist",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.5 "Geist",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
+body.locked{overflow:hidden}
+a{color:inherit}h1,h2,h3,p{margin:0;font-weight:500}p{font-weight:400}
 button,input,textarea,select{font:inherit;color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 120px}
-header{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
-@media(max-width:640px){header{gap:7px}header .home{display:none}header .ghost{padding:7px 9px;font-size:13px}}
-.mark{width:30px;height:30px;color:var(--text)}
-.word{font-weight:500;font-size:19px;letter-spacing:-.01em}
-.word span{color:var(--gold)}
-.grow{flex:1}
-.ghost{background:none;border:1px solid var(--line-strong);border-radius:8px;padding:7px 11px;cursor:pointer;color:var(--muted);text-decoration:none;font-size:13px}
-.ghost:hover{color:var(--text)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-.panel h2{font-size:15px;font-weight:500;margin:0 0 12px;display:flex;align-items:center;gap:8px}
-.tabs{display:flex;gap:4px;margin-bottom:12px}
-.tab{background:none;border:1px solid transparent;border-radius:8px;padding:6px 12px;color:var(--muted);cursor:pointer}
-.tab.on{border-color:var(--line-strong);color:var(--text);background:var(--raised)}
-.field{width:100%;background:var(--raised);border:1px solid var(--line-strong);border-radius:8px;padding:11px 12px;outline:none}
-.field:focus{border-color:var(--gold)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
-.row label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
-.row input[type=number]{width:96px}
-.primary{background:var(--gold);color:var(--gold-ink);border:0;border-radius:8px;padding:11px 18px;font-weight:500;cursor:pointer}
-.primary:disabled{opacity:.5;cursor:default}
-.drop{display:block;margin:10px 0;border:1px dashed var(--line-strong);border-radius:10px;padding:22px;text-align:center;color:var(--muted);cursor:pointer}
-.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px;display:none}
-.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
-.acc{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:999px;padding:5px 10px;font-size:13px}
-.chip small{color:var(--faint)}
-.chip button{background:none;border:0;color:var(--faint);cursor:pointer;padding:0 0 0 2px}
-.chip button:hover{color:var(--danger)}
-.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.add:empty{display:none}
-.job{border-top:1px solid var(--line);padding:14px 0}
-.job:first-of-type{border-top:0;padding-top:0}
-.jobhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.jobhead b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(560px,70vw)}
-.pill{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line-strong);color:var(--muted)}
-.pill.live{color:var(--cyan);border-color:var(--cyan);display:inline-flex;align-items:center}
-.pill.ok{color:var(--ok);border-color:var(--ok)}
-.pill.bad{color:var(--danger);border-color:var(--danger)}
-.note{font-size:13px;color:var(--muted);margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
-@media(min-width:720px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.clip{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--raised);display:flex;flex-direction:column}
-.clip.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-.clip.skip{opacity:.45}
-.vid{position:relative;aspect-ratio:9/16;background:#000}
-.vid img,.vid video{width:100%;height:100%;object-fit:cover;display:block}
-.score{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:2px 7px;font-size:13px;font-weight:600}
-.edited{position:absolute;bottom:8px;left:8px;background:#e9c46a;color:#14110a;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;letter-spacing:.02em}
-.plus{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
-.plus summary{cursor:pointer;color:var(--muted)}
-.plus .rowx{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
-.plus select,.plus input[type=text],.plus input[type=url],.plus input[type=number]{min-width:0;flex:1;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px;font-size:13px;color:var(--text)}
-.plus label.rowx{flex-wrap:nowrap}
-.plus button{font-size:12px;padding:5px 9px}
-.ck{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px;font-size:12px;color:var(--muted)}
-.ck b{font-weight:600;margin-right:4px}.ck .pass b{color:var(--ok)}.ck .fail b{color:var(--danger)}.ck .unsure b{color:var(--gold)}
-.sum-ok{color:var(--ok)!important}.sum-bad{color:var(--danger)!important}
-.kit{display:grid;gap:10px;margin-top:10px}
-@media(min-width:720px){.kit{grid-template-columns:repeat(3,1fr)}}
-.kit label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--faint)}
-.kit input[type=text],.kit select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:14px;color:var(--text)}
-.kit input[type=color]{width:100%;height:37px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px}
-.tagp{display:inline-flex;align-items:center;gap:7px;background:#0e0e10;color:#ececee;border:1.5px solid;border-radius:999px;padding:5px 13px 5px 9px;font-size:13px}
-.tagp img{height:20px;max-width:56px;object-fit:contain}
-.res{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-.res th{text-align:left;font-weight:400;color:var(--faint);font-size:12px;padding:4px 8px 4px 0}
-.res td{border-top:1px solid var(--line);padding:7px 8px 7px 0;vertical-align:top}
-.res td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.scrollx{overflow-x:auto}
-.score.hi{color:#e9c46a}
-.pick{position:absolute;top:8px;right:8px;width:24px;height:24px;accent-color:#e9c46a}
-.len{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:1px 6px;font-size:12px}
-.body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
-.body textarea{width:100%;min-height:58px;resize:vertical;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px;font-size:13px}
-.why{font-size:12px;color:var(--faint)}
-.acts{display:flex;gap:6px;flex-wrap:wrap}
-.acts button,.acts a{font-size:12px;padding:5px 9px}
-.acts .on{color:var(--gold);border-color:var(--gold)}
-.posts{display:flex;flex-direction:column;gap:6px}
-.post{display:flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--muted);flex-wrap:wrap}
-.post b{font-weight:500;color:var(--text)}
-.post .st{margin-left:auto;display:inline-flex;align-items:center;border-radius:999px;padding:1px 8px;border:1px solid var(--line-strong)}
-.post.live .st{color:var(--cyan);border-color:var(--cyan)}
-.post.ok .st{color:var(--ok);border-color:var(--ok)}
-.post.bad .st{color:var(--danger);border-color:var(--danger)}
-.post .why-bad{flex-basis:100%;color:var(--danger)}
-.postbar[hidden]{display:none}
-.postbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
-.postbar .n{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
-.postbar .n b{color:var(--text);font-weight:500}
-.dock{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line-strong);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none}
-.dock.show{display:block}
-.dock .in{max-width:1120px;margin:0 auto}
-.dock .acc label{cursor:pointer}
-.dock .acc input{accent-color:var(--gold)}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--raised);border:1px solid var(--line-strong);border-radius:8px;padding:9px 14px;font-size:14px;display:none;z-index:9}
-.empty{color:var(--faint);font-size:14px}
-.gl-load{width:15px;height:15px;flex:none;vertical-align:-3px;margin-right:6px;overflow:visible}
-.gl-load circle{fill:currentColor;opacity:.25;animation:glPhase 1.4s ease-in-out infinite}
-.gl-load .gl-gold{fill:var(--gold)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{width:100%;max-width:1320px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+main{flex:1;padding-bottom:72px}
+@media(min-width:720px){.wrap{padding-left:28px;padding-right:28px}}
+.grow{flex:1}.muted{color:var(--muted)}.small{font-size:14px}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:60px}
+.icon{width:44px;height:44px;margin-left:-10px;display:grid;place-items:center;background:none;border:0;border-radius:8px;cursor:pointer}
+.icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}
+.home{display:flex;align-items:center;gap:9px;text-decoration:none}
+.mark{width:28px;height:28px}
+.word{font-weight:500;font-size:20px;letter-spacing:-.02em}.word span{color:var(--gold)}
+.mins{text-decoration:none;font-size:14px;color:var(--muted);padding:11px 0;white-space:nowrap}.mins b{color:var(--text);font-weight:500;font-size:16px;font-variant-numeric:tabular-nums}.mins.low b{color:var(--danger)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line-strong);background:none;cursor:pointer;text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap}
+.btn:hover{background:var(--raised)}.btn:disabled{opacity:.45;cursor:default}
+.btn.main{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}.btn.main:hover{filter:brightness(1.06)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+@media(pointer:coarse),(max-width:900px){.btn.sm{min-height:44px}}
+.btn.text{border-color:transparent;color:var(--muted);padding:0 8px}.btn.text:hover{color:var(--text)}.btn.text.del:hover{color:var(--danger)}
+/* menu */
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:19}
+.menu{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);z-index:20;background:var(--surface);border-right:1px solid var(--line-strong);display:flex;flex-direction:column;padding:8px 18px calc(18px + env(safe-area-inset-bottom));overflow:auto;transform:translateX(-102%);visibility:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s .22s}
+.menu.open{transform:none;visibility:visible;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.menu nav{display:flex;flex-direction:column}
+.menu nav a,.menu nav button{display:flex;align-items:center;min-height:46px;text-decoration:none;font-size:16px;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--muted)}
+.menu nav a:hover,.menu nav button:hover,.menu nav a.on{color:var(--text)}.menu nav a.on{font-weight:500}
+.menu nav+nav{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.who{margin-top:auto;padding-top:16px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+/* start */
+.start{padding:clamp(28px,6vw,64px) 0 clamp(28px,5vw,52px);max-width:820px;margin:0 auto}
+h1{font-size:clamp(28px,5.2vw,46px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+.start h1{text-align:center;margin-bottom:22px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-height:clamp(180px,30vw,260px);padding:24px 18px;border:1.5px dashed var(--line-strong);border-radius:14px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--gold)}.drop.over{background:var(--gold-soft)}
+.drop:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop p{color:var(--muted);font-size:15px;max-width:44ch}
+.drag{display:none}@media(hover:hover) and (pointer:fine){.drag{display:inline}}
+.orlink{margin-top:14px}
+.field{width:100%;min-height:48px;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:0 14px;outline-offset:2px;font-size:16px}
+.field::placeholder{color:var(--faint)}
+.picked{border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);padding:18px}
+.picked .ln{display:flex;gap:14px;align-items:flex-start}
+.picked b{font-weight:500;overflow-wrap:anywhere;display:block}
+.bar{height:6px;border-radius:3px;background:var(--line-strong);overflow:hidden;margin:16px 0 8px}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
+.go{display:flex;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap}.go .btn{min-width:150px;min-height:50px;font-size:16px}
+@media(max-width:560px){.go .btn{width:100%}}
+.tick{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:15px;color:var(--muted);padding:8px 0}
+input[type=checkbox]{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--gold)}
+details.fold{border-top:1px solid var(--line);margin-top:16px}details.fold+details.fold{margin-top:0}
+.fold>summary{display:flex;align-items:center;gap:8px;min-height:50px;cursor:pointer;list-style:none;font-size:15px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary:after{content:"";width:8px;height:8px;border:solid var(--faint);border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translate(-2px,-2px);margin-left:auto;margin-right:4px;transition:transform .15s}
+.fold[open]>summary:after{transform:rotate(-135deg) translate(-2px,-2px)}
+.fold>div{padding-bottom:16px}
+.warn{color:var(--danger);font-size:14px}.warn:empty,.note:empty{display:none}
+.note{font-size:14px;color:var(--muted)}
+.camp{display:flex;gap:8px;margin-bottom:12px}
+.rules-grid,.kit{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.rules-grid label,.kit label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--muted);min-width:0}
+.rules-grid input,.kit input:not([type=checkbox]),.kit select,.in{width:100%;min-width:0;min-height:44px;background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:0 12px;font-size:16px;color:var(--text)}
+.kit input[type=color]{padding:4px}.kit input[type=file]{padding:9px 12px;font-size:14px}
+/* videos */
+.sec{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
+.vrow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line);text-decoration:none}
+.vrow .cover{width:62px;aspect-ratio:9/14;border-radius:6px;object-fit:cover;background:var(--raised);display:grid;place-items:center}
+.vrow b{font-weight:500;font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.3}
+.vrow:hover b{text-decoration:underline;text-underline-offset:3px}
+.state{display:flex;align-items:center;font-size:14px;color:var(--muted);margin-top:3px}.state.live{color:var(--cyan)}.state.bad{color:var(--danger)}
+@media(min-width:860px){.vrow{grid-template-columns:62px minmax(0,1fr) minmax(260px,38%);gap:22px}.vrow .strip{margin:0}}
+.vrow .strip{grid-column:2}@media(min-width:860px){.vrow .strip{grid-column:3}}
+/* the long video as one line, its clips marked where they were found */
+.strip{position:relative;height:30px;margin-top:4px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 1px,transparent 1px 12px),var(--raised);overflow:hidden}
+.strip i,.strip a{position:absolute;top:0;bottom:0;min-width:5px;background:var(--gold);border-radius:2px}
+.strip a{top:0;bottom:0;opacity:.62}.strip a:hover,.strip a.on{opacity:1}.strip a.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
+.strip.big{height:44px;overflow:visible;margin:20px 0 6px}
+.strip.run{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:none;height:6px;border-radius:0}.strip.run span{background:var(--line-strong);border-radius:3px}.strip.run .did{background:var(--cyan)}.strip.run .now{background:var(--cyan);animation:now 1.6s ease-in-out infinite}
+@keyframes now{50%{opacity:.35}}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+/* one video */
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;color:var(--muted);font-size:15px;margin-top:10px}.back:hover{color:var(--text)}
+.vhead{display:flex;gap:10px 20px;align-items:flex-end;flex-wrap:wrap}.vhead h1{font-size:clamp(22px,3.2vw,32px);flex:1 1 320px;overflow-wrap:anywhere;line-height:1.15}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.rule-tags{font-size:14px;color:var(--muted);margin-top:6px}
+.board{margin-top:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:18px 12px}
+.tile{position:relative;min-width:0}
+.tile a{display:block;text-decoration:none}
+.ph{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--raised)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tile.on .ph{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
+.tag{position:absolute;background:rgba(10,11,14,.78);color:#fff;border-radius:5px;padding:2px 7px;font-size:13px;font-weight:500;line-height:1.4;display:inline-flex;align-items:center;font-variant-numeric:tabular-nums}
+.tag.sc{top:8px;left:8px}.tag.le{bottom:8px;right:8px}.tag.ed{bottom:8px;left:8px}.tag.ed.y{background:#e9c46a;color:#1a1407}
+.tile p{font-size:14px;line-height:1.35;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pick{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;z-index:1;cursor:pointer}.pick input{margin:0;width:24px;height:24px}
+/* one clip */
+.clip-bar{display:flex;align-items:center;gap:4px}
+.clip-in{display:grid;gap:20px}
+.player{aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;width:100%;max-width:min(100%,calc((100dvh - 190px)*.5625));margin:0 auto}
+.player video{width:100%;height:100%;object-fit:contain;display:block}
+.info{min-width:0}.info h2{font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.dl{display:flex;gap:8px;margin:16px 0}.dl .main{flex:1}
+.sect{border-top:1px solid var(--line);padding:14px 0}
+.sect h3{font-size:15px;margin-bottom:8px}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:8px;padding:3px;gap:3px}.seg button{min-height:38px;padding:0 14px;border:0;border-radius:6px;background:none;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500}.seg button[aria-pressed=true]{background:var(--raised);color:var(--text);box-shadow:0 0 0 1px var(--line-strong)}
+.looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 10px}
+.looks button{height:62px;border-radius:8px;border:1px solid var(--line-strong);cursor:pointer;display:flex;align-items:flex-end;padding:7px 9px;font-size:14px;font-weight:500}
+.looks .sky{background:linear-gradient(#cfe6ff,#fff);color:#15171c}.looks .paper{background:#f4ecdc;color:#2a2018}.looks .night{background:#10131b;color:#fff}
+.looks [aria-pressed=true]{outline:2px solid var(--gold);outline-offset:2px}
+.copy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0}.copy+.copy{border-top:1px solid var(--line)}
+.copy span{font-size:13px;color:var(--faint)}.copy div{grid-column:1;font-size:15px;overflow-wrap:anywhere}.copy .btn{grid-column:2;grid-row:1/3;align-self:start}
+.score{display:flex;gap:16px;align-items:baseline}.score b{font-size:34px;font-weight:500;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.grades{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}.grades b{font-size:14px;letter-spacing:0;color:var(--text)}
+.rowx{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.rowx .in{flex:1 1 200px}
+.why{font-size:14px;color:var(--muted)}
+.ck{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--muted)}.ck b{font-weight:500;margin-right:6px}.ck .pass b{color:var(--ok)}.ck .fail b{color:var(--danger)}.ck .unsure b{color:var(--gold)}
+.sum-ok{color:var(--ok)}.sum-bad{color:var(--danger)}
+@media(max-width:1079px){
+  .sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+  .clip-bar{position:sticky;top:0;z-index:2;background:var(--bg);height:60px;margin:0 -16px;padding:0 8px;border-bottom:1px solid var(--line)}
+  .clip-in{padding-top:16px}}
+@media(min-width:680px) and (max-width:1079px){.sheet{padding-left:28px;padding-right:28px}.clip-in{grid-template-columns:minmax(260px,42%) minmax(0,1fr);gap:28px;align-items:start}.player{position:sticky;top:76px}}
+@media(min-width:1080px){
+  .board.has{display:grid;grid-template-columns:minmax(0,1fr) minmax(620px,54%);gap:36px;align-items:start}
+  .sheet{position:sticky;top:76px;max-height:calc(100dvh - 92px);overflow:auto;scrollbar-width:thin;padding-left:36px;border-left:1px solid var(--line)}
+  .clip-bar .closes{display:none}.clip-bar{margin-bottom:10px}
+  .clip-in{grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:28px;align-items:start}.player{position:sticky;top:0}}
+/* posts and accounts (the owner's) */
+.posts{display:grid;gap:6px}.post{display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap;color:var(--muted)}.post b{font-weight:500;color:var(--text)}.post .st{margin-left:auto;display:inline-flex;align-items:center}
+.post.live .st{color:var(--cyan)}.post.ok .st{color:var(--ok)}.post.bad .st,.why-bad{color:var(--danger)}.why-bad{flex-basis:100%}
+.postbar{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--muted);padding:12px 0}.postbar b{color:var(--text);font-weight:500}
+.acc-row{display:grid;grid-template-columns:88px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:54px;border-top:1px solid var(--line)}.acc-name{font-weight:500;overflow-wrap:anywhere}
+.acc-tag{font-size:13px;color:var(--faint)}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.add:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-strong);border-radius:8px;padding:0 12px;min-height:44px;font-size:14px;cursor:pointer}.chip input{margin:0}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--surface);border-top:1px solid var(--line-strong);padding:12px 0 calc(12px + env(safe-area-inset-bottom));display:none;max-height:60dvh;overflow:auto}.dock.show{display:block}
+.acc{display:flex;gap:8px;flex-wrap:wrap}
+.page{padding-top:clamp(20px,4vw,40px);max-width:860px}.page h1{font-size:clamp(26px,4vw,36px);margin-bottom:8px}.page>.note{margin-bottom:18px}
+.tagp{display:inline-flex;align-items:center;gap:7px;background:#0e0e10;color:#ececee;border:1.5px solid;border-radius:999px;padding:5px 13px 5px 9px;font-size:14px}.tagp img{height:20px;max-width:56px;object-fit:contain}
+.left{display:flex;align-items:flex-end;gap:10px 28px;flex-wrap:wrap;padding:14px 0 22px}.left b{display:block;font-size:44px;font-weight:500;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}.left .low b{color:var(--danger)}
+.res{width:100%;border-collapse:collapse;font-size:15px}.res th{text-align:left;font-weight:400;color:var(--faint);font-size:14px;padding:6px 14px 6px 0}.res td{border-top:1px solid var(--line);padding:12px 14px 12px 0;vertical-align:top;overflow-wrap:anywhere}.res .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:620px){.res.flow tr:first-child{display:none}.res.flow tr{display:flex;flex-wrap:wrap;gap:2px 16px;border-top:1px solid var(--line);padding:12px 0}.res.flow td{border:0;padding:0}.res.flow td:first-child{flex-basis:100%}.res.flow td[data-l]:not(:empty):before{content:attr(data-l) " ";color:var(--faint)}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--text);color:var(--bg);border-radius:8px;padding:12px 16px;font-size:15px;z-index:30;display:none}
+.foot{border-top:1px solid var(--line);padding:22px 0 calc(22px + env(safe-area-inset-bottom));font-size:14px;color:var(--muted)}.foot .wrap{display:flex;gap:6px 22px;flex-wrap:wrap}.foot a{text-decoration:none;padding:6px 0}.foot a:hover{color:var(--text)}
+.gl-load{width:16px;height:16px;flex:none;margin-right:7px;overflow:visible}.gl-load circle{fill:currentColor;opacity:.25;animation:glPhase 1.4s ease-in-out infinite}.gl-load .gl-gold{fill:var(--gold)}
 @keyframes glPhase{0%,100%{opacity:.22}45%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.gl-load circle{animation:none;opacity:.8}}
-.acc-list{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.acc-row{display:grid;grid-template-columns:78px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);font-size:14px}
-.acc-row:first-child{border-top:0}
-.acc-plat{color:var(--muted);font-size:13px}
-.acc-name{font-weight:500;overflow-wrap:anywhere}
-.acc-tag{font-size:11px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
-.acc-x{background:none;border:0;color:var(--faint);cursor:pointer;font-size:13px;padding:4px}
-.acc-x:hover{color:var(--danger)}
-.acc-sub{font-size:12px;color:var(--faint);margin:14px 0 6px}
-.post-text{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}
-.post-text summary{cursor:pointer;color:var(--muted)}
-.pt{margin-top:8px}.pt-h{display:flex;align-items:center;justify-content:space-between;color:var(--faint);font-size:12px}
-.pt-h button{font-size:11px;padding:3px 8px}.pt-v{margin-top:2px;word-break:break-word}
-.warn{color:var(--danger);font-size:13px;margin-top:8px}
-.rules{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:10px;font-size:14px}
-.rules summary{cursor:pointer;color:var(--muted)}
-.rules-grid{display:grid;gap:8px;margin-top:8px}
-@media(min-width:720px){.rules-grid{grid-template-columns:1fr 1fr 1fr}}
-.rules-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--faint)}
-.rules-grid input{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:14px;color:var(--text)}
-.rule-tags{font-size:12px;color:var(--muted);margin-top:4px}
-.rule-edit{margin-top:8px}
-.camp{display:flex;gap:8px;margin-top:8px}
-.camp input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:14px;color:var(--text)}
-[data-briefnote]:empty{display:none}
+@media(prefers-reduced-motion:reduce){.gl-load circle,.strip.run .now{animation:none;opacity:.8}.menu,.menu.open{transition:none}}
 /* the same page serves the owner in Studio and GoClip's customers on golidee.com/goclip/app */
-body.saas .own{display:none!important}
-body:not(.saas) .cust{display:none!important}
-.acct{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.acct div b{display:block;font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.2}
-.acct div span{font-size:12px;color:var(--muted)}
-.acct .low b{color:var(--danger)}
+body.saas .own{display:none!important}body:not(.saas) .cust{display:none!important}
 </style>
 </head>
 <body>
 <script>if(window.GOCLIP)document.body.classList.add("saas");</script>
-<div class="wrap">
-  <header>
-    <a href="https://golidee.com" aria-label="golidee.com home" style="display:flex"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="48.85" cy="17.86" r="1.6" fill="currentColor"/><circle cx="53.6" cy="27.8" r="1.82" fill="currentColor"/><circle cx="52.92" cy="38.8" r="2.04" fill="currentColor"/><circle cx="47" cy="48.09" r="2.26" fill="currentColor"/><circle cx="37.32" cy="53.35" r="2.48" fill="currentColor"/><circle cx="26.31" cy="53.25" r="2.7" fill="currentColor"/><circle cx="16.72" cy="47.83" r="2.92" fill="currentColor"/><circle cx="10.96" cy="38.43" r="3.14" fill="currentColor"/><circle cx="10.48" cy="27.43" r="3.36" fill="currentColor"/><circle cx="15.4" cy="17.57" r="3.58" fill="currentColor"/><circle cx="24.48" cy="11.33" r="3.8" fill="currentColor"/><circle cx="36" cy="32" r="2.2" fill="currentColor" opacity=".55"/><circle cx="44" cy="32" r="3.6" style="fill:var(--gold)"/></svg></a>
-    <div class="word">Go<span>Clip</span></div>
-    <div class="grow"></div>
-    <button class="ghost" id="theme" type="button">Theme</button>
-    <a class="ghost own" href="/goclip-saas">SaaS</a>
-    <a class="ghost own" href="/">Studio</a>
-    <a class="ghost cust" href="/goclip">Plans</a>
-    <a class="ghost cust" href="/account">Account</a>
-    <a class="ghost home" href="https://golidee.com">golidee.com</a>
-  </header>
+<header class="top"><div class="wrap">
+  <button class="icon" id="menu-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  <a class="home" href="#" aria-label="GoClip, your videos"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="48.85" cy="17.86" r="1.6" fill="currentColor"/><circle cx="53.6" cy="27.8" r="1.82" fill="currentColor"/><circle cx="52.92" cy="38.8" r="2.04" fill="currentColor"/><circle cx="47" cy="48.09" r="2.26" fill="currentColor"/><circle cx="37.32" cy="53.35" r="2.48" fill="currentColor"/><circle cx="26.31" cy="53.25" r="2.7" fill="currentColor"/><circle cx="16.72" cy="47.83" r="2.92" fill="currentColor"/><circle cx="10.96" cy="38.43" r="3.14" fill="currentColor"/><circle cx="10.48" cy="27.43" r="3.36" fill="currentColor"/><circle cx="15.4" cy="17.57" r="3.58" fill="currentColor"/><circle cx="24.48" cy="11.33" r="3.8" fill="currentColor"/><circle cx="36" cy="32" r="2.2" fill="currentColor" opacity=".55"/><circle cx="44" cy="32" r="3.6" style="fill:var(--gold)"/></svg><span class="word">Go<span>Clip</span></span></a>
+  <div class="grow"></div>
+  <a class="mins cust" id="mins" href="#minutes" hidden></a>
+</div></header>
+<div class="shade" id="shade" hidden></div>
+<aside class="menu" id="menu" aria-label="Menu">
+  <button class="icon" id="menu-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <nav><a href="#" data-nav="home">Your videos</a><a href="#results" data-nav="results">Results</a><a href="#brand" data-nav="brand">Brand kit</a>
+    <a class="cust" href="#minutes" data-nav="minutes">Minutes</a><a class="own" href="#accounts" data-nav="accounts">Accounts</a><a class="own" href="#used" data-nav="used">What your edits used</a></nav>
+  <nav><a class="cust" href="/goclip#plans">Plans</a><a class="cust" href="/account">Account</a><a class="own" href="/goclip-saas">Customers</a><a class="own" href="/">Studio</a>
+    <button id="theme" type="button">Light or dark</button><a href="https://golidee.com">Back to golidee.com</a></nav>
+  <div class="who cust" id="who"></div>
+</aside>
 
-  <section class="panel cust">
-    <div class="acct" id="acct"></div>
-    <details class="plus" style="margin-top:12px"><summary>What your minutes were used for</summary><div id="spends"></div>
-      <div class="rowx"><div class="grow" style="flex:1"></div><button class="ghost" id="wipe" type="button">Delete all my videos and data</button></div></details>
-  </section>
-
-  <section class="panel">
-    <h2>New clips</h2>
-    <div class="tabs"><button class="tab on" data-tab="link" type="button">YouTube link</button><button class="tab" data-tab="file" type="button">Upload video</button></div>
-    <div id="tab-link"><input class="field" id="link" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..."></div>
-    <div id="tab-file" hidden>
-      <label class="drop" id="drop">Tap to pick a long video (mp4, mov)<input id="file" type="file" accept="video/*" hidden></label>
-      <div class="bar" id="bar"><i></i></div>
-    </div>
-    <details class="rules" id="newrules"><summary>Campaign rules <span style="color:var(--faint)">(from the campaign page: hashtag, tags, extra line)</span></summary>
-      <div class="camp"><input data-camp placeholder="Campaign link (reachclipping.com/..., Whop) or its page text"><button class="ghost" data-readcamp>Read rules</button></div>
+<main class="wrap">
+<section data-view="home" hidden>
+  <div class="start">
+    <h1>Turn a long video into short clips</h1>
+    <label class="drop" id="drop"><input id="file" type="file" accept="video/*"><span class="btn main" id="choose">Choose a video</span>
+      <p><span class="drag">Or drop it here. </span>MP4 or MOV, up to 2 GB. Every clip comes back edited, with captions and a title.</p></label>
+    <div class="picked" id="chosen" hidden><div class="ln"><div class="grow"><b id="fname"></b><span class="note" id="finfo"></span></div><button class="btn sm" id="fclear" type="button">Change</button></div>
+      <div id="upbox" hidden><div class="bar" id="bar"><i></i></div><span class="note" id="uptext" role="status"></span></div></div>
+    <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="YouTube link" placeholder="Or paste a YouTube link"></div>
+    <label class="tick cust" id="termsrow" hidden style="margin-top:12px"><input type="checkbox" id="terms"><span>I have the right to use the videos I clip here, and I accept <a href="/goclip/terms" target="_blank">GoClip's terms</a>.</span></label>
+    <div class="go"><button class="btn main" id="go" type="button" hidden>Find clips</button><span class="note" id="usage"></span></div>
+    <div class="warn" id="setup"></div>
+    <details class="fold rules" id="newrules"><summary>Clipping for a campaign? Add its rules</summary><div>
+      <div class="camp"><input class="in" data-camp aria-label="Campaign link" placeholder="Campaign link or its page text"><button class="btn" data-readcamp type="button">Read rules</button></div>
       <div class="rules-grid">
         <label>Required hashtags<input data-r="hashtags" placeholder="#IShowSpeed"></label>
         <label>Must name (title and description)<input data-r="must" placeholder="Expedia"></label>
@@ -196,70 +218,35 @@ body:not(.saas) .cust{display:none!important}
         <label>Extra caption line<input data-r="extra" placeholder="#ad, a follow line"></label><label>Shortest clip (seconds)<input data-r="min_seconds" inputmode="numeric" placeholder="none"></label><label>Longest clip (seconds)<input data-r="max_seconds" inputmode="numeric" placeholder="none"></label>
       </div>
       <input type="hidden" data-r="campaign"><input type="hidden" data-r="brief">
-      <div class="note" data-briefnote></div>
-      <div class="note">Every clip of this video gets them in its description, hashtags and tags. The creator is credited with the link either way.</div>
-    </details>
-    <div class="row">
-      <span class="note">Clips are 30-60 s. How many you get follows the video's length.</span>
-      <div class="grow"></div>
-      <button class="primary" id="go" type="button">Find clips</button>
-    </div>
-    <label class="note cust" id="termsrow" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="terms" style="width:auto;margin-top:3px">
-      <span>I have the right to use the videos I clip here, and I accept <a href="/goclip/terms" target="_blank">GoClip's terms</a>.</span></label>
-    <label class="note" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="brand" style="width:auto">
-      <span>Branding: your small tag on new edits. Campaign clips stay without it.</span></label>
-    <details class="plus" style="margin-top:8px" id="kitbox"><summary>Brand kit <span style="color:var(--faint)">(tag, logo, colours, captions)</span></summary>
-      <div class="kit">
-        <label>Name<input type="text" data-k="name" maxlength="24"></label>
-        <label>Words before it<input type="text" data-k="lead" maxlength="18" placeholder="Edited by"></label>
-        <label>Tag colour<input type="color" data-k="color"></label>
-        <label>Caption look<select data-k="caption_look"><option value="">Editor's choice</option><option value="clean">Clean, no thick outline</option><option value="box">Spoken word on a box</option></select></label>
-        <label>Spoken word colour<input type="color" data-k="caption_color"></label>
-        <label>Logo (PNG, up to 1 MB)<input type="file" id="kitlogo" accept="image/png"></label>
-      </div>
-      <div class="rowx"><span class="tagp" id="tagp"></span><div class="grow" style="flex:1"></div><button class="ghost" id="kitnologo" type="button">Remove my logo</button><button class="primary" id="kitsave" type="button">Save brand kit</button></div>
-      <div class="note">Used on the next clips and edits. Clips already made keep their look.</div>
-    </details>
-    <div class="note" id="usage"></div>
-    <div class="warn" id="setup"></div>
-  </section>
-
-  <section class="panel own">
-    <h2>Accounts <span style="color:var(--faint);font-size:13px;font-weight:400">optional, for posting from here</span></h2>
-    <div id="accounts"></div>
-    <div class="acc-sub">Link another account</div>
-    <div class="add" style="margin-top:0">
-      <a class="ghost" href="/api/goclip/oauth/youtube">+ YouTube channel</a>
-      <a class="ghost" href="/api/goclip/oauth/instagram">+ Instagram</a>
-      <a class="ghost" href="/api/goclip/oauth/linkedin">+ LinkedIn</a>
-    </div>
-    <div class="add" id="studio-back"></div>
-  </section>
-
-  <section class="panel">
-    <h2>Clips <span style="color:var(--faint);font-size:13px;font-weight:400">kept 3 days, then deleted</span></h2>
-    <div class="postbar" id="postbar" hidden></div>
-    <div id="jobs"><div class="empty">Nothing yet. Paste a link above.</div></div>
-  </section>
-
-  <section class="panel">
-    <h2>Results <span style="color:var(--faint);font-size:13px;font-weight:400">YouTube views, read once a day by itself</span></h2>
-    <div id="learned"></div>
-    <div id="results"></div>
-  </section>
-  <section class="panel own">
-    <h2>What your edits used <span style="color:var(--faint);font-size:13px;font-weight:400">last 30 days</span></h2>
-    <div id="used"></div>
-  </section>
-</div>
-
-<div class="dock" id="dock"><div class="in">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b id="selcount" style="font-weight:500"></b><div class="grow"></div><button class="ghost" id="clear" type="button">Clear</button></div>
+      <p class="note" data-briefnote></p><p class="note" style="margin-top:10px">Every clip of this video gets these in its description, hashtags and tags.</p></div></details>
+  </div>
+  <div class="sec" id="vhead2" hidden><h2>Your videos</h2><span class="note">Clips are kept 3 days, then deleted.</span></div>
+  <div class="postbar own" id="postbar" hidden></div>
+  <div id="videos"></div>
+</section>
+<section data-view="video" hidden><div id="video"></div>
+  <div class="board" id="board"><div class="grid" id="grid"></div><div class="sheet" id="sheet" role="region" aria-label="Clip" hidden></div></div></section>
+<section class="page" data-view="results" hidden><h1>Results</h1><p class="note">YouTube views, read once a day.</p><div id="learned"></div><div id="results"></div></section>
+<section class="page" data-view="brand" hidden id="kitbox"><h1>Brand kit</h1><p class="note">Used on the next clips and edits. Clips already made keep their look.</p>
+  <label class="tick" style="margin-bottom:12px"><input type="checkbox" id="brand"><span>Put my tag on new edits. Campaign clips stay without it.</span></label>
+  <div class="kit"><label>Name<input type="text" data-k="name" maxlength="24"></label><label>Words before it<input type="text" data-k="lead" maxlength="18" placeholder="Edited by"></label>
+    <label>Tag colour<input type="color" data-k="color"></label><label>Caption look<select data-k="caption_look"><option value="">Editor's choice</option><option value="clean">Clean, no thick outline</option><option value="box">Spoken word on a box</option></select></label>
+    <label>Spoken word colour<input type="color" data-k="caption_color"></label><label>Logo (PNG, up to 1 MB)<input type="file" id="kitlogo" accept="image/png"></label></div>
+  <div class="rowx" style="margin-top:20px"><span class="tagp" id="tagp"></span><div class="grow"></div><button class="btn text" id="kitnologo" type="button">Remove logo</button><button class="btn main" id="kitsave" type="button">Save brand kit</button></div></section>
+<section class="page" data-view="minutes" hidden><h1>Minutes</h1><p class="note">One minute of video uses one minute. A video that fails gives its minutes back.</p><div class="left" id="acct"></div><div id="spends"></div>
+  <div class="sect" style="margin-top:36px"><h3>Delete your data</h3><p class="note">Removes every video, clip and setting. Paid minutes stay on your account.</p><div class="rowx"><button class="btn" id="wipe" type="button">Delete all my videos</button></div></div></section>
+<section class="page own" data-view="accounts" hidden><h1>Accounts</h1><p class="note">For posting from here.</p><div id="accounts"></div>
+  <div class="add"><a class="btn sm" href="/api/goclip/oauth/youtube">Add YouTube</a><a class="btn sm" href="/api/goclip/oauth/instagram">Add Instagram</a><a class="btn sm" href="/api/goclip/oauth/linkedin">Add LinkedIn</a></div><div class="add" id="studio-back"></div></section>
+<section class="page own" data-view="used" hidden><h1>What your edits used</h1><p class="note">Last 30 days.</p><div id="used"></div></section>
+</main>
+<footer class="foot"><div class="wrap"><span>GoClip by GOLIDE</span><div class="grow"></div><a href="https://golidee.com/goclip">About GoClip</a><a href="https://golidee.com/goclip/terms">Terms</a><a href="mailto:hello@golidee.com">hello@golidee.com</a></div></footer>
+<div class="dock" id="dock"><div class="wrap">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b id="selcount" style="font-weight:500"></b><div class="grow"></div><button class="btn sm" id="clear" type="button">Clear</button></div>
   <div class="acc" id="targets"></div>
-  <label class="note" style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" id="igtrial" checked style="accent-color:var(--gold)"> Instagram as a trial reel (non-followers first; you share it to your profile in the app)</label>
-  <div class="row" style="margin-top:10px"><div class="grow"></div><button class="primary" id="post" type="button">Post</button></div>
+  <label class="tick"><input type="checkbox" id="igtrial" checked> <span>Instagram as a trial reel (non-followers first; you share it to your profile in the app)</span></label>
+  <div style="display:flex;justify-content:flex-end"><button class="btn main" id="post" type="button">Post</button></div>
 </div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 const BASE=(window.GOCLIP||{}).base||"", SAAS=Boolean(window.GOCLIP);
@@ -295,13 +282,13 @@ const file=(k,dl,c)=>BASE+"/api/goclip/file?key="+encodeURIComponent(k)+(dl?"&do
 function version(c){let h="";try{h=(JSON.parse(c.meta||"{}").hook_burned)?"h1":"";}catch(e){}return h+(c.pro_at?"p"+Date.parse(c.pro_at):"");}
 const mmss=(s)=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 
+const RULES_GRID=document.querySelector("#newrules .rules-grid").outerHTML;
 function renderAccounts(){
   const order={youtube:0,instagram:1,tiktok:2,linkedin:3};
   const list=[...data.accounts].sort((a,b)=>(order[a.platform]??9)-(order[b.platform]??9)||String(a.label).localeCompare(String(b.label)));
-  $("#accounts").innerHTML=list.length?`<div class="acc-list">${list.map((a)=>`<div class="acc-row"><span class="acc-plat">${esc(NAMES[a.platform]||a.platform)}</span><span class="acc-name">${esc(a.label)}</span>${a.studio?'<span class="acc-tag">Studio</span>':"<span></span>"}<button class="acc-x" title="Remove from GoClip" data-rm="${esc(a.id)}">Remove</button></div>`).join("")}</div>`:'<span class="empty">No accounts yet.</span>';
-  $("#studio-back").innerHTML=(data.studio_hidden||[]).length?'<div class="acc-sub" style="flex-basis:100%">Studio accounts removed from GoClip</div>':"";
-  $("#studio-back").innerHTML+=(data.studio_hidden||[]).map((a)=>`<button class="ghost" data-restore="${esc(a.id)}">+ ${esc(NAMES[a.platform]||a.platform)} from Studio (${esc(a.label)})</button>`).join("");
-  $("#targets").innerHTML=data.accounts.map((a)=>`<label class="chip"><input type="checkbox" data-t="${esc(a.id)}" ${targets.has(a.id)?"checked":""}> ${esc(NAMES[a.platform]||a.platform)}${a.label===NAMES[a.platform]?"":" · "+esc(a.label)}</label>`).join("")||'<span class="empty">Link an account first.</span>';
+  $("#accounts").innerHTML=list.length?list.map((a)=>`<div class="acc-row"><span class="note">${esc(NAMES[a.platform]||a.platform)}</span><span class="acc-name">${esc(a.label)}${a.studio?' <span class="acc-tag">Studio</span>':""}</span><button class="btn text del" data-rm="${esc(a.id)}">Remove</button></div>`).join(""):'<p class="note">No accounts yet.</p>';
+  $("#studio-back").innerHTML=(data.studio_hidden||[]).map((a)=>`<button class="btn sm" data-restore="${esc(a.id)}">Bring back ${esc(NAMES[a.platform]||a.platform)} (${esc(a.label)})</button>`).join("");
+  $("#targets").innerHTML=data.accounts.map((a)=>`<label class="chip"><input type="checkbox" data-t="${esc(a.id)}" ${targets.has(a.id)?"checked":""}> ${esc(NAMES[a.platform]||a.platform)}${a.label===NAMES[a.platform]?"":" "+esc(a.label)}</label>`).join("")||'<span class="note">Link an account first.</span>';
 }
 
 function rulesOf(j){try{return JSON.parse(j.rules||"{}")||{};}catch(e){return {};}}
@@ -309,63 +296,73 @@ function readRules(box){const r={};box.querySelectorAll("[data-r]").forEach((i)=
 function fillRules(box,r){box.querySelectorAll("[data-r]").forEach((i)=>{const v=r[i.dataset.r];i.value=Array.isArray(v)?v.join(i.dataset.r==="must"?", ":" "):(v||"");});
   const n=box.querySelector("[data-briefnote]");if(n)n.textContent=r.brief?`${r.campaign?r.campaign+": ":""}${r.brief}`:"";}
 function rulesLine(j){const r=rulesOf(j);const bits=[...(r.hashtags||[]),...(r.must||[]),...(r.mentions||[])];if(r.extra)bits.push(r.extra);
-  const who=r.creator||j.creator;
-  return `<div class="rule-tags">${r.campaign?esc(r.campaign)+" · ":""}${who?`Credit: ${esc(who)}`:""}${who&&bits.length?" · ":""}${bits.length?"Rules: "+esc(bits.join(" ")):""}</div>`;}
+  const who=r.creator||j.creator, out=[r.campaign?esc(r.campaign):"",who?"Credit: "+esc(who):"",bits.length?"Rules: "+esc(bits.join(" ")):""].filter(Boolean);
+  return out.length?`<p class="rule-tags">${out.join(". ")}</p>`:"";}
 const openRules=new Set();
-function renderJobs(){
-  // the refresh never takes away what he is typing on a card
-  const at=document.activeElement;if(at&&at.dataset&&at.dataset.keep&&at.type!=="checkbox"&&at.closest("#jobs"))return;
-  const box=$("#jobs");
-  if(!data.jobs.length){box.innerHTML='<div class="empty">Nothing yet. Paste a link above.</div>';return;}
-  const typing=[...document.querySelectorAll("[data-rulebox]")].map((b)=>[b.dataset.rulebox,{...readRules(b),_camp:b.querySelector("[data-camp]").value}]);
-  box.innerHTML=data.jobs.map((j)=>{
-    const clips=data.clips.filter((c)=>c.job_id===j.id).sort((a,b)=>b.score-a.score);
-    const cls=LIVE.has(j.status)?"live":j.status==="done"?"ok":j.status==="failed"?"bad":"";
-    return `<div class="job"><div class="jobhead"><b>${esc(j.title)}</b><span class="pill ${cls}">${LIVE.has(j.status)?LOADER:""}${esc(j.status)}</span><div class="grow"></div>
-      ${clips.length?`<button class="ghost" data-all="${esc(j.id)}">Download all</button>`:""}${LIVE.has(j.status)?"":`<button class="ghost" data-rerun="${esc(j.id)}">Run again</button>`}<button class="ghost" data-rules="${esc(j.id)}">Rules</button><button class="ghost" data-del="${esc(j.id)}">Delete</button></div>
-      ${rulesLine(j)}
-      ${openRules.has(j.id)?`<div class="rules rule-edit" data-rulebox="${esc(j.id)}"><div class="camp"><input data-camp placeholder="Campaign link (reachclipping.com/..., Whop) or its page text"><button class="ghost" data-readcamp>Read rules</button></div>      <div class="rules-grid">        <label>Required hashtags<input data-r="hashtags" placeholder="#IShowSpeed"></label>        <label>Must name (title and description)<input data-r="must" placeholder="Expedia"></label>        <label>Creator<input data-r="creator" placeholder="IShowSpeed"></label>        <label>Tag accounts<input data-r="mentions" placeholder="@creator"></label>        <label>Footage link (for the credit)<input data-r="source" placeholder="https://youtube.com/..."></label>        <label>Extra caption line<input data-r="extra" placeholder="#ad, a follow line"></label><label>Shortest clip (seconds)<input data-r="min_seconds" inputmode="numeric" placeholder="none"></label><label>Longest clip (seconds)<input data-r="max_seconds" inputmode="numeric" placeholder="none"></label>      </div>      <input type="hidden" data-r="campaign"><input type="hidden" data-r="brief">      <div class="note" data-briefnote></div><div class="row" style="margin-top:8px"><span class="note">Saving rewrites the titles and text of clips not yet posted.</span><div class="grow"></div><button class="primary" data-saverules="${esc(j.id)}">Save rules</button></div></div>`:""}
-      ${j.note?`<div class="note">${esc(j.note)}</div>`:""}
-      ${clips.length?`<div class="grid">${clips.map(card).join("")}</div>`:""}</div>`;
-  }).join("");
-  // keep what he is typing across the 8-second refresh; a freshly opened box starts from the job's saved rules
-  document.querySelectorAll("[data-rulebox]").forEach((b)=>{const t=typing.find(([id])=>id===b.dataset.rulebox);fillRules(b,t?t[1]:rulesOf(data.jobs.find((j)=>j.id===b.dataset.rulebox)||{}));if(t)b.querySelector("[data-camp]").value=t[1]._camp||"";});
+const LIVE_STEPS=["downloading","transcribing","finding moments","cutting"];
+const SAY={queued:"Waiting in line",downloading:"Getting the video",transcribing:"Reading every word","finding moments":"Finding the best moments",cutting:"Cutting the clips"};
+const clipsOf=(id)=>data.clips.filter((c)=>c.job_id===id).sort((a,b)=>b.score-a.score);
+const bare=(t)=>String(t||"").replace(/(\s*#[\p{L}\p{N}_]+)+\s*$/u,"").trim()||String(t||"");
+const titleOf=(c)=>bare(meta(c).title||c.title||"Clip "+c.n);
+const nameOf=(j)=>String(j.title||"Your video").replace(/\.(mp4|mov|m4v|mkv|webm)$/i,"");
+const FILM='<span class="cover"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--faint)" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>';
+const editing=(c)=>c.pro==="queued"||c.pro==="editing";
+function stateLine(j,clips){
+  if(LIVE.has(j.status))return `<div class="state live">${LOADER}<span>${esc(SAY[j.status]||j.status)}${j.note?", "+esc(j.note):""}</span></div>`;
+  if(j.status==="failed")return `<div class="state bad">${esc(j.note||"This video did not work")}</div>`;
+  const busy=clips.filter(editing).length;
+  return `<div class="state">${clips.length===1?"1 clip":clips.length+" clips"}${busy?`, ${busy} still being edited`:""}</div>`;}
+// The long video as one line with its clips marked where they were found. The length is the video's own when it is known, else up to the last clip.
+function strip(j,clips,big,on){
+  if(LIVE.has(j.status)){const at=LIVE_STEPS.indexOf(j.status);return `<div class="strip run" aria-hidden="true">${LIVE_STEPS.map((_,i)=>`<span class="${i<at?"did":i===at?"now":""}"></span>`).join("")}</div>`;}
+  if(!clips.length)return "<span></span>";
+  const len=Math.max((j.minutes||0)*60,...clips.map((c)=>c.end_s||0))||1, pos=(c)=>`left:${(c.start_s/len*100).toFixed(2)}%;width:${((c.end_s-c.start_s)/len*100).toFixed(2)}%`;
+  if(!big)return `<div class="strip" aria-hidden="true">${clips.map((c)=>`<i style="${pos(c)}"></i>`).join("")}</div>`;
+  return `<div class="strip big">${clips.map((c)=>`<a href="#v/${esc(j.id)}/${esc(c.id)}" class="${c.id===on?"on":""}" style="${pos(c)}" title="${mmss(c.start_s)} ${esc(titleOf(c))}" aria-label="Clip at ${mmss(c.start_s)}: ${esc(titleOf(c))}"></a>`).join("")}</div><div class="ends"><span>0:00</span><span>Where each clip was found</span><span>${mmss(len)}</span></div>`;}
+function renderVideos(){
+  $("#vhead2").hidden=!data.jobs.length;
+  $("#videos").innerHTML=data.jobs.map((j)=>{const clips=clipsOf(j.id), c=clips[0];
+    return `<a class="vrow" href="#v/${esc(j.id)}">${c?`<img class="cover" src="${file(c.thumb_key,0,c)}" alt="" loading="lazy">`:FILM}<div><b>${esc(nameOf(j))}</b>${stateLine(j,clips)}</div>${strip(j,clips)}</a>`;}).join("");}
+function renderVideo(){
+  const j=data.jobs.find((x)=>x.id===at.job);if(!j)return;
+  const box=document.querySelector("[data-rulebox]"), typing=box?{...readRules(box),_camp:box.querySelector("[data-camp]").value}:null;
+  if(box&&box.contains(document.activeElement))return;
+  const clips=clipsOf(j.id), id=esc(j.id);
+  $("#video").innerHTML=`<a class="back" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Your videos</a>
+    <div class="vhead"><div style="flex:1 1 320px;min-width:0"><h1>${esc(nameOf(j))}</h1>${stateLine(j,clips)}${rulesLine(j)}</div>
+    <div class="tools">${clips.length?`<button class="btn sm main" data-all="${id}">Download all</button>`:""}<button class="btn sm" data-rules="${id}">Rules</button>${LIVE.has(j.status)?"":`<button class="btn sm" data-rerun="${id}">Run again</button>`}<button class="btn sm text del" data-del="${id}">Delete</button></div></div>
+    ${openRules.has(j.id)?`<div class="rules" data-rulebox="${id}" style="padding:18px 0"><div class="camp"><input class="in" data-camp aria-label="Campaign link" placeholder="Campaign link or its page text"><button class="btn" data-readcamp>Read rules</button></div>${RULES_GRID}<input type="hidden" data-r="campaign"><input type="hidden" data-r="brief"><p class="note" data-briefnote></p><div class="rowx"><span class="note">Saving rewrites the titles and text of clips not yet posted.</span><div class="grow"></div><button class="btn main" data-saverules="${id}">Save rules</button></div></div>`:""}
+    ${strip(j,clips,true,at.clip)}`;
+  const nb=document.querySelector("[data-rulebox]");if(nb){fillRules(nb,typing||rulesOf(j));if(typing)nb.querySelector("[data-camp]").value=typing._camp||"";}
+  $("#grid").innerHTML=clips.map((c)=>`<div class="tile ${c.id===at.clip?"on":""}"><a href="#v/${id}/${esc(c.id)}"><div class="ph"><img src="${file(c.thumb_key,0,c)}" alt="" loading="lazy"><span class="tag sc">${c.score}</span>${editing(c)?`<span class="tag ed">${LOADER}Editing</span>`:c.pro==="done"&&c.video_key!==c.cut_key?'<span class="tag ed y">Edited</span>':""}<span class="tag le">${mmss(c.duration)}</span></div><p>${esc(titleOf(c))}</p></a><label class="pick own"><input type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select for posting"></label></div>`).join("");
+  $("#board").classList.toggle("has",clips.length>0);
 }
 
 // Opus Clip shows each part of the Virality Score as a letter grade
 const letter=(n)=>n>=90?"A":n>=85?"A-":n>=80?"B+":n>=75?"B":n>=70?"B-":n>=60?"C":"D";
 function grades(c){let g={};try{g=JSON.parse(c.grades||"{}");}catch(e){}
   const parts=[["hook","Hook"],["flow","Flow"],["value","Value"],["trend","Trend"]].filter(([k])=>g[k]!==undefined);
-  return parts.length?`<div class="why" style="color:var(--muted)">${parts.map(([k,n])=>`${n} <b style="color:var(--text);font-weight:500">${letter(g[k])}</b>`).join(" · ")}</div>`:"";}
-// Title, description + hashtags and tags for every clip, ready to copy for manual uploads (the same text API posts use)
-const openPT=new Set();
-document.addEventListener("toggle",(e)=>{const d=e.target;if(d.dataset&&d.dataset.pt)d.open?openPT.add(d.dataset.pt):openPT.delete(d.dataset.pt);},true);
+  return parts.length?`<div class="grades">${parts.map(([k,n])=>`<span>${n} <b>${letter(g[k])}</b></span>`).join("")}</div>`:"";}
 function meta(c){try{return JSON.parse(c.meta||"{}")||{};}catch(e){return {};}}
+// Title, description + hashtags and tags for every clip, ready to copy for manual uploads (the same text API posts use)
 function postBox(c){const m=meta(c);
   const title=m.title||c.title||"", desc=[m.description||"",(m.hashtags||[]).join(" ")].filter(Boolean).join("\n\n"), tags=(m.tags||[]).join(", ");
-  const row=(label,val)=>val?`<div class="pt"><div class="pt-h"><span>${label}</span><button class="ghost" data-copytext="${esc(val)}">Copy</button></div><div class="pt-v">${esc(val).replace(/\n/g,"<br>")}</div></div>`:"";
-  const all=[title,desc,tags?"Tags: "+tags:""].filter(Boolean).join("\n\n");
+  const row=(label,val)=>val?`<div class="copy"><span>${label}</span><div>${esc(val).replace(/\n/g,"<br>")}</div><button class="btn sm" data-copytext="${esc(val)}" aria-label="Copy ${label.toLowerCase()}">Copy</button></div>`:"";
   // TikTok: no links in the caption (spam signal), the credit stays as the creator's name
   const tiktok=[title,(m.description||"").replace(/\s*\|\s*https?:\/\/\S+/g,"").replace(/https?:\/\/\S+/g,"").trim(),(m.hashtags||[]).join(" ")].filter(Boolean).join("\n\n").slice(0,2200);
   const risk=m.tiktok_risk==="gambling"?`<div class="warn">Not for TikTok: this clip is about gambling. TikTok removes these and gives the account a violation.</div>`:"";
-  return `<details class="post-text" data-pt="${esc(c.id)}" ${openPT.has(c.id)?"open":""}><summary>Title, description, tags${m.tiktok_risk?" · ⚠ not for TikTok":""}</summary>${risk}${row("Title",title)}${row("Description",desc)}${row("Tags",tags)}${risk?"":row("TikTok caption",tiktok)}<div class="pt" style="text-align:right"><button class="ghost" data-copytext="${esc(all)}">Copy all</button></div></details>`;}
+  return `<div class="sect"><h3>Text for your post</h3>${risk}${row("Title",title)}${row("Description",desc)}${row("Tags",tags)}${risk?"":row("TikTok caption",tiktok)}</div>`;}
 // Each post of a clip: waiting -> uploading (GOLIDE dots breathing) -> published (link) or failed (Instagram's/YouTube's reason)
 const POST_LABEL={queued:"waiting",posting:"uploading",posted:"published",failed:"failed"};
 function postRow(p){
   const cls=p.status==="posted"?"ok":p.status==="failed"?"bad":"live";
   const label=POST_LABEL[p.status]||p.status;
-  const st=cls==="live"?LOADER+label:(p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:inherit">${label} ↗</a>`:label);
+  const st=cls==="live"?LOADER+label:(p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:inherit">${label}</a>`:label);
   return `<div class="post ${cls}"><span>${esc(NAMES[p.platform]||p.platform)}</span><b>${esc(p.account_label)}</b>${p.trial?'<span class="acc-tag">trial</span>':""}<span class="st">${st}</span>${p.error?`<span class="why-bad">${esc(p.error)}</span>`:""}</div>`;}
 function renderPostbar(){
-  const box=$("#postbar"); if(!box) return;
-  const cnt={queued:0,posting:0,posted:0,failed:0};(data.posts||[]).forEach((p)=>{cnt[p.status]=(cnt[p.status]||0)+1;});
-  const live=cnt.queued+cnt.posting;
-  if(!live&&!cnt.failed&&!cnt.posted){box.hidden=true;return;}
-  box.hidden=false;
-  box.innerHTML=`${live?LOADER:""}<b style="font-weight:500">${live?"Posting":"Posts"}</b>
-    <span class="n">uploading <b>${cnt.posting}</b></span><span class="n">waiting <b>${cnt.queued}</b></span>
-    <span class="n" style="color:var(--ok)">published <b>${cnt.posted}</b></span><span class="n" style="color:var(--danger)">failed <b>${cnt.failed}</b></span>`;}
-// Edit like a pro: the engine edits the link's best clip by itself; any other clip can be sent with the button
+  const box=$("#postbar"),cnt={queued:0,posting:0,posted:0,failed:0};(data.posts||[]).forEach((p)=>{cnt[p.status]=(cnt[p.status]||0)+1;});
+  const live=cnt.queued+cnt.posting;box.hidden=!(live||cnt.failed||cnt.posted);
+  box.innerHTML=`${live?LOADER:""}<b>${live?"Posting":"Posts"}</b><span>uploading <b>${cnt.posting}</b></span><span>waiting <b>${cnt.queued}</b></span><span>published <b>${cnt.posted}</b></span><span>failed <b>${cnt.failed}</b></span>`;}
 const openPlus=new Set(), typed={};
 document.addEventListener("toggle",(e)=>{const d=e.target;if(d.dataset&&d.dataset.plus)d.open?openPlus.add(d.dataset.plus):openPlus.delete(d.dataset.plus);},true);
 document.addEventListener("input",(e)=>{const k=e.target.dataset&&e.target.dataset.keep;if(k)typed[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;},true);
@@ -375,41 +372,70 @@ function checkBox(c){const k=c.check;if(!k)return "";
   const bad=k.items.filter((i)=>i.ok==="fail").length, look=k.items.filter((i)=>i.ok==="unsure").length;
   const head=bad?`Campaign check: ${bad} broken`:k.verdict==="waiting"?"Campaign check: not read yet":`Campaign check: passed${look?`, ${look} to look at`:""}`;
   const WORD={pass:"Yes",fail:"No",unsure:"Look"};
-  return `<details class="plus" data-plus="ck:${esc(c.id)}" ${openPlus.has("ck:"+c.id)?"open":""}><summary class="${bad?"sum-bad":k.verdict==="pass"?"sum-ok":""}">${head}</summary>
+  return `<details class="fold" data-plus="ck:${esc(c.id)}" ${openPlus.has("ck:"+c.id)?"open":""}><summary class="${bad?"sum-bad":k.verdict==="pass"?"sum-ok":""}">${head}</summary><div>
     <ul class="ck">${[...k.items].sort((a,b)=>"fup".indexOf(a.ok[0])-"fup".indexOf(b.ok[0])).map((i)=>`<li class="${i.ok}"><b>${WORD[i.ok]}</b>${esc(i.rule)}${i.why?": "+esc(i.why):""}</li>`).join("")}</ul>
-    <div class="rowx"><button class="ghost" data-check="${esc(c.id)}">Check again</button></div></details>`;}
-// Change an edit by typing: a shorter hook, a block out, or his own words; both can go together
+    <div class="rowx"><button class="btn sm" data-check="${esc(c.id)}">Check again</button></div></div></details>`;}
+const lookOf={};
+// Change an edit: a customer picks another look; the owner types a shorter hook, a block out, or his own words
 function fixBox(c){
-  if(c.pro!=="done"||c.video_key===c.cut_key)return "";
-  if(SAAS){const id=esc(c.id);
-    if(c.fix==="queued"||c.fix==="editing")return `<div class="why">${LOADER}Changing the look: ${esc(c.fix_note)}</div>`;
-    return `${c.fix==="failed"?`<div class="warn">The new look failed, your edit is untouched.</div>`:""}<div class="rowx"><select data-look="${id}"><option value="">Change the look (1 minute)</option><option value="sky">Blue</option><option value="paper">Paper</option><option value="night">Dark</option></select>${c.undo?`<button class="ghost" data-undo="${id}">Undo</button>`:""}</div>`;}
-  if(!c.project)return `<div class="why">Made before fixes existed. <button class="ghost" data-pro="${esc(c.id)}">Edit again</button></div>`;
-  if(c.fix==="queued"||c.fix==="editing")return `<div class="why">${LOADER}Changing the edit: ${esc(c.fix_note)}</div>`;
-  const id=esc(c.id);
+  if(c.pro!=="done"||c.video_key===c.cut_key)return "";const id=esc(c.id);
+  if(SAAS){
+    if(c.fix==="queued"||c.fix==="editing")return `<div class="sect"><div class="state live">${LOADER}Changing the look. This clip stays until the new one is ready.</div></div>`;
+    const now=lookOf[c.id]||"";
+    return `<div class="sect"><h3>Look of the graphics</h3>${c.fix==="failed"?`<p class="warn" style="margin-bottom:8px">The new look failed. Your edit is untouched and the minute is back.</p>`:""}<div class="looks">${[["sky","Blue"],["paper","Paper"],["night","Dark"]].map(([k,n])=>`<button class="${k}" data-lookpick="${k}" data-id="${id}" aria-pressed="${now===k}">${n}</button>`).join("")}</div><div class="rowx">${now?`<button class="btn sm main" data-look="${id}">Change it for 1 minute</button>`:'<span class="note">Pick one to change it. Uses 1 minute.</span>'}${c.undo?`<button class="btn sm" data-undo="${id}">Back to the last look</button>`:""}</div></div>`;}
+  if(!c.project)return `<div class="sect why">Made before changes existed. <button class="btn sm" data-pro="${id}">Edit again</button></div>`;
+  if(c.fix==="queued"||c.fix==="editing")return `<div class="sect"><div class="state live">${LOADER}Changing the edit: ${esc(c.fix_note)}</div></div>`;
   return `${c.fix==="failed"?`<div class="warn">The change failed, your edit is untouched: ${esc(c.fix_note)}</div>`:""}
-  <details class="plus" data-plus="fx:${id}" ${openPlus.has("fx:"+c.id)?"open":""}><summary>Change this edit${c.fix==="done"?" · changed: "+esc(c.fix_note):""}</summary>
-    <label class="rowx"><input type="checkbox" data-keep="h:${id}" ${typed["h:"+c.id]?"checked":""}> ${meta(c).hook_text?"Shorten the hook":"Add a short hook"}</label>
-    <div class="rowx"><select data-keep="b:${id}"><option value="">Keep every block</option>${(c.shots||[]).map((s,i)=>`<option value="${i}" ${String(typed["b:"+c.id])===String(i)?"selected":""}>Remove ${mmss(s.at)} ${esc(s.what)}</option>`).join("")}</select></div>
-    <div class="rowx"><input type="text" maxlength="400" data-keep="t:${id}" value="${kept("t:"+c.id)}" placeholder="Or say it: make the logos bigger"></div>
-    <div class="rowx"><button class="primary" data-fix="${id}">Change it</button>${c.undo?`<button class="ghost" data-undo="${id}">Undo the last change</button>`:""}</div></details>`;}
+  <details class="fold" data-plus="fx:${id}" ${openPlus.has("fx:"+c.id)?"open":""}><summary>Change this edit</summary><div>${c.fix==="done"?`<p class="note">Last change: ${esc(c.fix_note)}</p>`:""}
+    <label class="tick"><input type="checkbox" data-keep="h:${id}" ${typed["h:"+c.id]?"checked":""}> ${meta(c).hook_text?"Shorten the hook":"Add a short hook"}</label>
+    <div class="rowx"><select class="in" data-keep="b:${id}" aria-label="Remove a block"><option value="">Keep every block</option>${(c.shots||[]).map((s,i)=>`<option value="${i}" ${String(typed["b:"+c.id])===String(i)?"selected":""}>Remove ${mmss(s.at)} ${esc(s.what)}</option>`).join("")}</select></div>
+    <div class="rowx"><input class="in" type="text" maxlength="400" data-keep="t:${id}" value="${kept("t:"+c.id)}" placeholder="Or say it: make the logos bigger"></div>
+    <div class="rowx"><button class="btn sm main" data-fix="${id}">Change it</button>${c.undo?`<button class="btn sm" data-undo="${id}">Undo the last change</button>`:""}</div></div></details>`;}
 function linkBox(c){const id=esc(c.id);
-  return `<details class="plus" data-plus="ln:${id}" ${openPlus.has("ln:"+c.id)?"open":""}><summary>Posted it on YouTube by hand? Add its link</summary>
-    <div class="rowx"><input type="url" data-keep="l:${id}" value="${kept("l:"+c.id)}" placeholder="YouTube link"></div>
-    <div class="rowx"><button class="ghost" data-link="${id}">Add to results</button></div></details>`;}
+  return `<details class="fold" data-plus="ln:${id}" ${openPlus.has("ln:"+c.id)?"open":""}><summary>Posted it on YouTube? Follow its views</summary><div class="rowx" style="margin:0">
+    <input class="in" type="url" data-keep="l:${id}" value="${kept("l:"+c.id)}" placeholder="YouTube link"><button class="btn" data-link="${id}">Add to results</button></div></details>`;}
+function proLine(c){
+  if(!c.pro)return "";const id=esc(c.id), plain=c.pro==="done"&&c.video_key===c.cut_key;
+  if(editing(c))return `<div class="sect"><div class="state live">${LOADER}${c.pro==="queued"?"The edit is next in line. This is the plain cut.":SAAS?"Being edited now, about 3 minutes. This is the plain cut.":"Claude is editing this clip"}</div></div>`;
+  if(c.pro!=="done")return `<div class="sect">${c.pro==="failed"?`<p class="warn">The edit failed${!SAAS&&c.pro_note?": "+esc(c.pro_note):". You still have the plain cut."}</p>`:""}<div class="rowx"><button class="btn sm" data-pro="${id}">${c.pro==="failed"?"Try the edit again":"Edit like a pro"}</button></div></div>`;
+  return `<div class="sect"><div class="rowx" style="margin:0;justify-content:space-between"><div class="seg" role="group" aria-label="Version"><button aria-pressed="${!plain}" ${plain?`data-swap="${id}"`:""}>Edited</button><button aria-pressed="${plain}" ${plain?"":`data-swap="${id}"`}>Plain cut</button></div>
+    ${plain?"":`<button class="btn sm" data-brand="${id}" ${c.branded==="making"?"disabled":""}>${c.branded==="making"?"Adding your tag":/-pro-brand\.mp4$/.test(c.video_key)?"Remove my tag":"Add my tag"}</button>`}</div>${!SAAS&&c.pro_note?`<p class="note" style="margin-top:8px">${esc(c.pro_note)}</p>`:""}</div>`;
+}
+// One clip. The player is kept across the refresh, so a playing video never jumps back to the start.
+let drawn="";
+function renderClip(){
+  const el=$("#sheet"), c=at.clip&&data.clips.find((x)=>x.id===at.clip);
+  if(!c){el.hidden=true;drawn="";el.innerHTML="";lock();return;}
+  const act=document.activeElement;if(act&&act.dataset&&act.dataset.keep&&act.type!=="checkbox"&&el.contains(act))return;
+  const clips=clipsOf(c.job_id), i=clips.findIndex((x)=>x.id===c.id), id=esc(c.id), posts=data.posts.filter((p)=>p.clip_id===c.id), src=file(c.video_key,0,c);
+  const go=(k,label,d)=>clips[k]?`<a class="icon" style="margin:0" href="#v/${esc(c.job_id)}/${esc(clips[k].id)}" data-step aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></a>`:"";
+  const bar=`<a class="btn text closes" href="#v/${esc(c.job_id)}" data-close>Back to clips</a><span class="note">${i+1} of ${clips.length}</span><div class="grow"></div>${go(i-1,"Previous clip","M15 5l-7 7 7 7")}${go(i+1,"Next clip","M9 5l7 7-7 7")}`;
+  const info=`<h2>${esc(titleOf(c))}</h2>
+    <div class="dl"><a class="btn main" href="${file(c.video_key,1,c)}" download>Download</a><button class="btn text del" data-drop="${id}">Delete</button></div>
+    ${proLine(c)}${fixBox(c)}${postBox(c)}
+    <div class="sect"><h3>Why this moment</h3><div class="score"><b>${c.score}</b>${grades(c)}</div>${c.reason?`<p class="why" style="margin-top:8px">${esc(c.reason)}</p>`:""}</div>
+    ${checkBox(c)}${posts.length?`<div class="sect posts">${posts.map(postRow).join("")}</div>`:""}${linkBox(c)}`;
+  const fresh=el.dataset.src!==src||el.dataset.id!==c.id||el.hidden;
+  el.hidden=false;
+  if(fresh){el.innerHTML=`<div class="clip-bar"></div><div class="clip-in"><div class="player"><video controls playsinline preload="metadata" poster="${file(c.thumb_key,0,c)}" src="${src}"></video></div><div class="info"></div></div>`;if(el.dataset.id!==c.id)el.scrollTop=0;el.dataset.src=src;el.dataset.id=c.id;drawn="";}
+  el.querySelector(".clip-bar").innerHTML=bar;
+  if(drawn!==info){el.querySelector(".info").innerHTML=info;drawn=info;}
+  lock();
+}
+const wide=matchMedia("(min-width:1080px)");
+function lock(){document.body.classList.toggle("locked",!wide.matches&&at.view==="video"&&!$("#sheet").hidden);}
 const num=(v)=>v===null||v===undefined?"":Number(v).toLocaleString("en-US");
 function renderResults(){
   const l=data.learned||{lines:[],count:0,need:6}, rows=data.results||[];
-  $("#learned").innerHTML=!rows.length?"":l.count<l.need?`<div class="note">${l.count} of ${l.need} clips have been out for 2 days with their views in. From ${l.need} on, GoClip uses them to pick your next moments.</div>`
-    :`<div class="note" style="color:var(--text)">${l.lines.length?l.lines.map(esc).join("<br>"):"No clear pattern yet. The best and weakest clips already guide the next picks."}</div>`;
-  $("#results").innerHTML=rows.length?`<div class="scrollx"><table class="res"><tr><th>Clip</th><th>Where</th><th>Views</th><th>Watched</th><th>Likes</th></tr>${rows.slice(0,30).map((r)=>`<tr>
-    <td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(r.title)}</a>`:esc(r.title)}${r.edited?' <span class="acc-tag">edited</span>':""}</td>
-    <td>${esc(NAMES[r.platform]||(r.platform==="tiktok"?"TikTok":r.platform))}<br><span style="color:var(--faint);font-size:12px">${esc(r.account_label)}</span></td>
-    <td class="num">${num(r.views)||"not read yet"}</td>
-    <td class="num">${r.kept_pct?Math.round(r.kept_pct)+"%":""}</td><td class="num">${num(r.likes)}</td></tr>`).join("")}</table></div>`:'<div class="empty">Clips posted on YouTube show up here with their views.</div>';}
+  $("#learned").innerHTML=!rows.length?"":l.count<l.need?`<p class="note" style="margin-bottom:14px">${l.count} of ${l.need} clips have been out for 2 days with their views in. From ${l.need} on, GoClip uses them to pick your next moments.</p>`
+    :`<p style="margin-bottom:14px">${l.lines.length?l.lines.map(esc).join("<br>"):"No clear pattern yet. The best and weakest clips already guide the next picks."}</p>`;
+  $("#results").innerHTML=rows.length?`<table class="res flow"><tr><th>Clip</th><th>Where</th><th>Views</th><th>Watched</th><th>Likes</th></tr>${rows.slice(0,30).map((r)=>`<tr>
+    <td>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}${r.edited?' <span class="acc-tag">edited</span>':""}</td>
+    <td>${esc(NAMES[r.platform]||r.platform)} <span class="acc-tag">${esc(r.account_label)}</span></td>
+    <td class="num" data-l="Views">${num(r.views)||"not read yet"}</td><td class="num" data-l="Watched">${r.kept_pct?Math.round(r.kept_pct)+"%":""}</td><td class="num" data-l="Likes">${num(r.likes)}</td></tr>`).join("")}</table>`:'<p class="note">When a clip is on YouTube, open it here and add its link. Its views show up on this page.</p>';}
 function renderUsed(){const u=data.used;if(!u)return;
-  $("#used").innerHTML=!u.rows.length?'<div class="empty">Each edit and change is listed here with its minutes and who paid.</div>':`<div class="note" style="color:var(--text)">${u.done} finished${u.failed?`, ${u.failed} failed (not counted)`:""} · ${u.minutes} min of editing · ${u.on_plan} on your Claude plan · API cost $${u.usd.toFixed(2)}</div>
-    <div class="scrollx"><table class="res">${u.rows.slice(0,10).map((r)=>`<tr><td>${esc(r.title)}</td><td>${r.kind==="fix"?"Change":"Edit"}</td><td class="num">${r.ok?(r.minutes===null?"":r.minutes+" min"):"failed"}</td><td class="num">${r.payer==="api"?"API $"+Number(r.usd||0).toFixed(2):r.payer==="plan"?"plan":""}</td></tr>`).join("")}</table></div>`;}
+  $("#used").innerHTML=!u.rows.length?'<p class="note">Each edit and change is listed here with its minutes and who paid.</p>':`<p style="margin-bottom:12px">${u.done} finished${u.failed?`, ${u.failed} failed (not counted)`:""}, ${u.minutes} min of editing, ${u.on_plan} on your Claude plan. API cost $${u.usd.toFixed(2)}.</p>
+    <table class="res">${u.rows.slice(0,10).map((r)=>`<tr><td>${esc(r.title)}</td><td>${r.kind==="fix"?"Change":"Edit"}</td><td class="num">${r.ok?(r.minutes===null?"":r.minutes+" min"):"failed"}</td><td class="num">${r.payer==="api"?"API $"+Number(r.usd||0).toFixed(2):r.payer==="plan"?"plan":""}</td></tr>`).join("")}</table>`;}
 let kitTouched=false;
 function readKitForm(){const k={};document.querySelectorAll("[data-k]").forEach((i)=>k[i.dataset.k]=i.value);if(!$("[data-k=caption_color]").dataset.set)k.caption_color="";return k;}
 function renderKit(){const k=data.kit;if(!k)return;
@@ -422,128 +448,129 @@ async function putLogo(body){const res=await fetch(BASE+"/api/goclip/kit/logo",{
 $("#kitlogo").onchange=async(e)=>{const f=e.target.files[0];if(!f)return;try{await putLogo(f);toast("Logo saved");}catch(err){toast(err.message);}e.target.value="";};
 $("#kitnologo").onclick=async()=>{try{await putLogo(new Blob([]));toast("Logo removed");}catch(err){toast(err.message);}};
 $("#kitsave").onclick=async()=>{try{const r=await api("/api/goclip/kit",{method:"POST",body:JSON.stringify(readKitForm())});kitTouched=false;data.kit=r.kit;renderKit();toast("Brand kit saved");}catch(err){toast(err.message);}};
-function proLine(c){
-  if(!c.pro)return "";
-  const plain=c.pro==="done"&&c.video_key===c.cut_key;
-  const say={ready:"",queued:SAAS?"The edit is next in line":"Pro edit: waiting to start",editing:SAAS?"Being edited now, about 3 minutes":"Pro edit: Claude is editing this clip",
-    done:plain?"Showing the plain cut":SAAS?"Edited":"Edited like a pro",failed:SAAS?"The edit failed: ":"Pro edit failed: "+(c.pro_note||"try again")}[c.pro]||"";
-  return `<div class="why">${say?esc(say)+(c.pro==="done"&&c.pro_note&&!SAAS?" · "+esc(c.pro_note):"")+" ":""}
-    ${c.pro==="ready"||c.pro==="failed"?`<button class="ghost" data-pro="${esc(c.id)}">${c.pro==="failed"?"Try the edit again":"Edit like a pro"}</button>`:""}
-    ${c.pro==="done"?`<button class="ghost" data-swap="${esc(c.id)}">${plain?"Use the edit":"Use the plain cut"}</button>`:""}
-    ${c.pro==="done"&&!plain?`<button class="ghost" data-brand="${esc(c.id)}" ${c.branded==="making"?"disabled":""}>${c.branded==="making"?"Adding branding…":/-pro-brand\.mp4$/.test(c.video_key)?"Branding: on":"Branding: off"}</button>`:""}</div>`;
-}
-function card(c){
-  const posts=data.posts.filter((p)=>p.clip_id===c.id);
-
-  return `<div class="clip ${picked.has(c.id)?"sel":""} " data-clip="${esc(c.id)}">
-    <div class="vid"><img src="${file(c.thumb_key,0,c)}" alt="" loading="lazy" data-play="${esc(c.id)}">
-      <span class="score ${c.score>=85?"hi":""}">${c.score}</span>
-      <input class="pick own" type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select clip">
-      ${c.pro==="done"&&c.video_key!==c.cut_key?'<span class="edited">Edited</span>':""}
-      <span class="len">${mmss(c.duration)}</span></div>
-    <div class="body">
-      ${postBox(c)}
-      ${c.reason?`<div class="why">${esc(c.reason)}</div>`:""}
-      ${grades(c)}
-      ${checkBox(c)}
-      ${proLine(c)}
-      ${fixBox(c)}
-      ${linkBox(c)}
-      <div class="acts"><a class="ghost" href="${file(c.video_key,1,c)}" download>Download</a>
-        <button class="ghost" data-drop="${esc(c.id)}">Delete</button>
-</div>
-      ${posts.length?`<div class="posts">${posts.map(postRow).join("")}</div>`:""}
-    </div></div>`;
-}
-
-function renderDock(){
-  $("#dock").classList.toggle("show",picked.size>0);
-  $("#selcount").textContent=picked.size+(picked.size===1?" clip selected":" clips selected");
-}
-
+function renderDock(){$("#dock").classList.toggle("show",picked.size>0);$("#selcount").textContent=picked.size+(picked.size===1?" clip selected":" clips selected");}
 function renderUsage(){const u=data.usage;if(!u)return;const gb=(b)=>(b/1073741824).toFixed(1);
-  $("#usage").textContent=u.full?`You're done clipping for today (${gb(u.used)} of ${gb(u.limit)} GB). GoClip opens again ${u.reset_label}.`:`Today: ${gb(u.used)} of ${gb(u.limit)} GB used.`;
-  $("#usage").style.color=u.full?"var(--danger)":"";$("#go").disabled=Boolean(u.full);}
-$("#brand").onchange=async(e)=>{const on=e.target.checked;try{await api("/api/goclip/branding",{method:"POST",body:JSON.stringify({on})});data.brand=on;toast(on?"New edits carry the tag":"New edits come without the tag");}catch(err){e.target.checked=!on;toast(err.message);}};
-function render(){$("#brand").checked=Boolean(data.brand);renderAccounts();renderJobs();renderResults();renderUsed();renderKit();renderDock();renderUsage();renderPostbar();
+  $("#usage").textContent=u.full?`Done clipping for today (${gb(u.used)} of ${gb(u.limit)} GB). GoClip opens again ${u.reset_label}.`:`Today: ${gb(u.used)} of ${gb(u.limit)} GB used.`;
+  $("#usage").style.color=u.full?"var(--danger)":"";ready();}
+$("#brand").onchange=async(e)=>{const on=e.target.checked;try{await api("/api/goclip/branding",{method:"POST",body:JSON.stringify({on})});data.brand=on;toast(on?"New edits carry your tag":"New edits come without the tag");}catch(err){e.target.checked=!on;toast(err.message);}};
+function render(){$("#brand").checked=Boolean(data.brand);renderAccounts();renderVideos();if(at.view==="video"){renderVideo();renderClip();}renderResults();renderUsed();renderKit();renderDock();renderUsage();renderPostbar();
   if(SAAS)return;
   const w=[];if(!data.ai)w.push("Workers AI is not bound yet.");if(!data.dispatch)w.push("GITHUB_DISPATCH_TOKEN is missing.");$("#setup").textContent=w.join(" ");}
 
-let acct=null;
-function renderAccount(){if(!acct)return;const l=acct.left;
-  $("#acct").innerHTML=`<div><b>${esc(acct.plan_name)}</b><span>plan</span></div><div class="${l.minutes<10?"low":""}"><b>${num(l.minutes)}</b><span>minutes of video left</span></div><div class="grow"></div><a class="ghost" href="/goclip#plans">Get more</a>`;
-  $("#spends").innerHTML=acct.spends.length?`<table class="res">${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount} min</td><td class="num">${x.refunded?"given back":esc(x.created_at.slice(0,10))}</td></tr>`).join("")}</table>`:'<div class="note">Nothing yet. A video that fails gives its minutes back by itself.</div>';
-  if(acct.waits)$("#acct").insertAdjacentHTML("beforeend",'<div class="note" style="flex-basis:100%">The free videos of today are used up. A new free video starts tomorrow; on a paid plan it starts now.</div>');
-  $("#termsrow").style.display=acct.terms?"none":"flex";
-  const tab=document.querySelector('[data-tab="link"]');if(!acct.links_on&&!tab.hidden){tab.hidden=true;document.querySelector('[data-tab="file"]').click();}
+// where he is: #, #v/<video>, #v/<video>/<clip>, #results, #brand ... so the phone's back button closes a clip
+let at={view:"home"}, loaded=false, homeY=0, pushed=false;
+function route(){
+  const [a,job,clip]=location.hash.slice(1).split("/"), was=at;
+  at=a==="v"&&job?{view:"video",job,clip}:{view:document.querySelector(`[data-view="${/^[a-z]+$/.test(a)?a:"home"}"]`)&&a!=="video"&&a?a:"home"};
+  pushed=Boolean(at.clip)&&(pushed||(was.view==="video"&&was.job===at.job&&!was.clip));
+  if(was.view==="home"&&at.view!=="home")homeY=scrollY;
+  if(at.view==="video"&&loaded){const list=clipsOf(at.job);if(!data.jobs.some((j)=>j.id===at.job)){location.replace("#");return;}
+    if(at.clip&&!list.some((c)=>c.id===at.clip))at.clip="";
+    if(!at.clip&&wide.matches&&list[0])at.clip=list[0].id;}
+  document.querySelectorAll("[data-view]").forEach((s)=>s.hidden=s.dataset.view!==at.view);
+  document.querySelectorAll("[data-nav]").forEach((n)=>n.classList.toggle("on",n.dataset.nav===at.view||(at.view==="video"&&n.dataset.nav==="home")));
+  menu(false);
+  if(at.view==="video"&&loaded){renderVideo();renderClip();}else if(at.view!=="video")renderClip();
+  if(was.view!==at.view||was.job!==at.job)scrollTo(0,at.view==="home"?homeY:0);
 }
-document.addEventListener("change",async(e)=>{const id=e.target.dataset?.look;if(!id||!e.target.value)return;try{await api(`/api/goclip/clips/${id}/fix`,{method:"POST",body:JSON.stringify({look:e.target.value})});toast("Changing the look, about 3 minutes");load();}catch(x){toast(x.message);}});
+function menu(open){const m=$("#menu"), was=m.classList.contains("open");m.classList.toggle("open",open);$("#shade").hidden=!open;$("#menu-open").setAttribute("aria-expanded",open);if(open)$("#menu-close").focus();else if(was)$("#menu-open").focus({preventScroll:true});}
+$("#menu-open").onclick=()=>menu(true);$("#menu-close").onclick=$("#shade").onclick=()=>menu(false);
+$("#menu").addEventListener("click",(e)=>{if(e.target.closest("a"))menu(false);});
+document.addEventListener("keydown",(e)=>{if(e.key!=="Escape")return;if($("#menu").classList.contains("open"))menu(false);else if(at.clip&&!wide.matches)location.replace("#v/"+at.job);});
+addEventListener("hashchange",route);wide.addEventListener("change",route);
+
+let acct=null;
+function renderAccount(){if(!acct)return;const l=acct.left, m=$("#mins"), low=l.minutes<10;
+  m.hidden=false;m.classList.toggle("low",low);m.innerHTML=`<b>${num(l.minutes)}</b> min left`;m.setAttribute("aria-label",num(l.minutes)+" minutes left");
+  $("#who").textContent=`${acct.plan_name} plan, ${acct.email||acct.name}`;
+  $("#acct").innerHTML=`<div class="${low?"low":""}"><b>${num(l.minutes)}</b><span class="note">minutes left on the ${esc(acct.plan_name)} plan</span></div><div class="grow"></div><a class="btn main" href="/goclip#plans">Get more minutes</a>`;
+  $("#spends").innerHTML=acct.spends.length?`<table class="res"><tr><th>Used for</th><th>Minutes</th><th>Date</th></tr>${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount}</td><td class="num">${x.refunded?"given back":esc(x.created_at.slice(0,10))}</td></tr>`).join("")}</table>`:"";
+  if(acct.waits)$("#setup").textContent="Today's free videos are used up. A new free video starts tomorrow. On a paid plan it starts now.";
+  $("#linkbox").hidden=Boolean(picks)||!acct.links_on;ready();
+}
 $("#wipe").onclick=async()=>{if(!confirm("Delete every video, clip and setting you have in GoClip? Paid minutes stay on your account."))return;
   try{await api("/api/goclip/account/delete",{method:"POST",body:"{}"});toast("Deleted");load();}catch(e){toast(e.message);}};
 async function load(){
-  try{data=await api("/api/goclip/state");if(SAAS){acct=await api("/api/goclip/account");renderAccount();}render();}catch(e){toast(e.message);}
+  try{data=await api("/api/goclip/state");if(SAAS){acct=await api("/api/goclip/account");renderAccount();}if(!loaded){loaded=true;route();}render();}catch(e){toast(e.message);}
   const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting")||data.clips.some((c)=>c.pro==="queued"||c.pro==="editing"||c.branded==="making"||c.fix==="queued"||c.fix==="editing");
   clearTimeout(timer);timer=setTimeout(load,busy?8000:30000);
 }
 
-// the last campaign's rules come back (clipping is usually many videos of one campaign)
 // every new link starts with empty rules (owner 2026-12-13: a Kai Cenat link carried the last TJR campaign's rules)
 try{localStorage.removeItem("goclip.rules");}catch(e){}
-// tabs
-let mode="link";
-document.querySelectorAll(".tab").forEach((b)=>b.onclick=()=>{mode=b.dataset.tab;document.querySelectorAll(".tab").forEach((x)=>x.classList.toggle("on",x===b));$("#tab-link").hidden=mode!=="link";$("#tab-file").hidden=mode!=="file";});
-$("#file").onchange=()=>{const f=$("#file").files[0];$("#drop").firstChild.textContent=f?f.name+" ("+Math.round(f.size/1048576)+" MB)":"Tap to pick a long video (mp4, mov)";};
+// the new video: a file picked or dropped, or a link
+let picks=null, secs=0, uploading=false;
+function ready(){const some=Boolean(picks||$("#link").value.trim());$("#go").hidden=!some;$("#termsrow").hidden=!some||Boolean(acct&&acct.terms);$("#go").disabled=uploading||!some||Boolean(data.usage&&data.usage.full);}
+function choose(f){
+  if(f&&!/^video\//.test(f.type)&&!/\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name)){toast("That is not a video. Pick an MP4 or MOV file.");return;}
+  picks=f||null;secs=0;$("#drop").hidden=Boolean(f);$("#chosen").hidden=!f;$("#linkbox").hidden=Boolean(f)||Boolean(SAAS&&acct&&!acct.links_on);$("#file").value="";ready();
+  if(!f)return;
+  const size=f.size>1e9?(f.size/1073741824).toFixed(1)+" GB":Math.max(1,Math.round(f.size/1048576))+" MB";
+  $("#fname").textContent=f.name;$("#finfo").textContent=size;$("#finfo").style.color="";
+  // the video's own length, read on this device: what it will use is said before it is sent
+  const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>{URL.revokeObjectURL(v.src);if(picks!==f||!isFinite(v.duration))return;secs=v.duration;const need=Math.max(1,Math.ceil(secs/60));
+    if(SAAS&&acct){const left=acct.left.minutes;$("#finfo").textContent=need>left?`${size}. It is ${need} minutes long and you have ${left} left.`:`${size}. Uses ${need} of your ${left} minutes.`;$("#finfo").style.color=need>left?"var(--danger)":"";}
+    else $("#finfo").textContent=`${size}, ${need} min`;};v.src=URL.createObjectURL(f);
+}
+$("#file").onchange=()=>choose($("#file").files[0]);$("#fclear").onclick=()=>choose(null);$("#link").oninput=ready;
+for(const n of ["dragenter","dragover"])document.addEventListener(n,(e)=>{if(![...(e.dataTransfer?.types||[])].includes("Files"))return;e.preventDefault();if(at.view==="home"&&!uploading)$("#drop").classList.add("over");});
+document.addEventListener("dragleave",(e)=>{if(!e.relatedTarget)$("#drop").classList.remove("over");});
+document.addEventListener("drop",(e)=>{if(!e.dataTransfer?.files.length)return;e.preventDefault();$("#drop").classList.remove("over");if(at.view==="home"&&!uploading)choose(e.dataTransfer.files[0]);});
+addEventListener("beforeunload",(e)=>{if(uploading)e.preventDefault();});
 
+function putPart(url,blob,onsent){return new Promise((ok)=>{const x=new XMLHttpRequest();x.open("PUT",url);x.upload.onprogress=(e)=>onsent(e.loaded);
+  x.onload=()=>{let got={};try{got=JSON.parse(x.responseText);}catch(e){}ok(x.status>=200&&x.status<300?{got}:{error:got.error||"upload failed"});};x.onerror=x.onabort=()=>ok({error:"connection dropped"});x.send(blob);});}
 async function upload(f){
   const start=await api("/api/goclip/upload/start",{method:"POST",body:JSON.stringify({filename:f.name,type:f.type})});
-  const parts=[];const size=start.part_size;const total=Math.ceil(f.size/size);
-  const bar=$("#bar");bar.style.display="block";
+  const parts=[], size=start.part_size, total=Math.ceil(f.size/size);
+  const show=(sent)=>{const p=Math.min(100,Math.round(sent/f.size*100));$("#bar").firstElementChild.style.width=p+"%";$("#uptext").textContent=`${p}% sent. Keep this page open until it is done.`;};
+  show(0);
   for(let i=0;i<total;i++){
     const blob=f.slice(i*size,Math.min(f.size,(i+1)*size));
     // a phone connection drops now and then: each 90 MB part is tried up to 4 times before the upload stops
     let b=null,last="upload failed";
     for(let tries=0;tries<4&&!b;tries++){
       if(tries)await new Promise((r)=>setTimeout(r,3000*tries));
-      try{const res=await fetch(`${BASE}/api/goclip/upload/part?key=${encodeURIComponent(start.key)}&upload_id=${encodeURIComponent(start.upload_id)}&part=${i+1}`,{method:"PUT",body:blob,credentials:"same-origin"});
-        const got=await res.json().catch(()=>({}));if(res.ok)b=got;else last=got.error||"upload failed";}
-      catch(e){last="connection dropped";}
+      const r=await putPart(`${BASE}/api/goclip/upload/part?key=${encodeURIComponent(start.key)}&upload_id=${encodeURIComponent(start.upload_id)}&part=${i+1}`,blob,(n)=>show(i*size+n));
+      if(r.got)b=r.got;else last=r.error;
     }
-    if(!b)throw new Error(`${last} (part ${i+1} of ${total})`);
-    parts.push(b);bar.firstElementChild.style.width=Math.round((i+1)/total*100)+"%";
+    if(!b)throw new Error(`The upload stopped: ${last}. Check your connection and press Find clips again.`);
+    parts.push(b);show(Math.min(f.size,(i+1)*size));
   }
   await api("/api/goclip/upload/complete",{method:"POST",body:JSON.stringify({key:start.key,upload_id:start.upload_id,parts})});
   return start.key;
 }
-
 $("#go").onclick=async()=>{
-  const btn=$("#go");btn.disabled=true;
+  const btn=$("#go");uploading=true;ready();
   try{
-    const body={rules:readRules($("#newrules"))};
-    if(SAAS){
-      if(acct&&!acct.terms){if(!$("#terms").checked)throw new Error("Tick the box about your rights to the video first");await api("/api/goclip/account/terms",{method:"POST",body:"{}"});}
+    const body={rules:readRules($("#newrules"))}, f=picks;
+    if(SAAS&&acct){
+      if(f&&Math.ceil(secs/60)>acct.left.minutes)throw new Error("This video is longer than the minutes you have left");
+      if(!acct.terms){if(!$("#terms").checked)throw new Error("Tick the box about your rights to the video first");await api("/api/goclip/account/terms",{method:"POST",body:"{}"});}
     }
-    if(mode==="link"){body.source_url=$("#link").value.trim();if(!body.source_url) throw new Error("Paste a link first");}
-    else{const f=$("#file").files[0];if(!f) throw new Error("Pick a video first");btn.textContent="Uploading";body.upload_key=await upload(f);body.title=f.name;}
+    if(f){btn.textContent="Uploading";$("#fclear").hidden=true;$("#upbox").hidden=false;body.upload_key=await upload(f);body.title=f.name;}
+    else body.source_url=$("#link").value.trim();
     await api("/api/goclip/jobs",{method:"POST",body:JSON.stringify(body)});
     // the form is emptied for the next video: link, campaign link and rules
-    fillRules($("#newrules"),{});$("#newrules").querySelector("[data-camp]").value="";$("#newrules").open=false;
-    const link=document.querySelector("#link, [name=link], input[type=url]");if(link)link.value="";
-    $("#link").value="";toast("Started. Clips show up here as they are cut.");load();
+    fillRules($("#newrules"),{});$("#newrules").querySelector("[data-camp]").value="";$("#newrules").open=false;$("#link").value="";choose(null);
+    toast("Started. You can close this page now, the work goes on.");await load();$("#vhead2").scrollIntoView({block:"start",behavior:"smooth"});
   }catch(e){toast(e.message);}
-  finally{btn.disabled=Boolean(data.usage&&data.usage.full);btn.textContent="Find clips";$("#bar").style.display="none";}
+  finally{uploading=false;btn.textContent="Find clips";$("#upbox").hidden=true;$("#fclear").hidden=false;ready();}
 };
 
 document.addEventListener("click",async(ev)=>{
   const t=ev.target;
-  if(t.dataset.play){const c=data.clips.find((x)=>x.id===t.dataset.play);const v=document.createElement("video");v.src=file(c.video_key,0,c);v.controls=true;v.autoplay=true;v.playsInline=true;v.poster=t.src;t.replaceWith(v);return;}
+  if(t.dataset.lookpick){lookOf[t.dataset.id]=t.dataset.lookpick;renderClip();return;}
+  // Next and Previous take the place of the clip shown, so Back always returns to the clips
+  const step=t.closest("[data-step],[data-close]");if(step&&step.dataset){ev.preventDefault();if(step.dataset.close!==undefined&&pushed)history.back();else location.replace(step.getAttribute("href"));return;}
   if(t.dataset.copytext!==undefined){toast(copyText(t.dataset.copytext)?"Copied":"Copy failed: hold on the text to copy it");return;}
   if(t.dataset.all){const list=data.clips.filter((c)=>c.job_id===t.dataset.all&&true).sort((a,b)=>b.score-a.score);
     for(const c of list){const a=document.createElement("a");a.href=file(c.video_key,1,c);a.download="";document.body.appendChild(a);a.click();a.remove();await new Promise((r)=>setTimeout(r,900));}
     toast(list.length+" clips downloading");return;}
-  if(t.dataset.pick){t.checked?picked.add(t.dataset.pick):picked.delete(t.dataset.pick);t.closest(".clip").classList.toggle("sel",t.checked);renderDock();return;}
+  if(t.dataset.pick){t.checked?picked.add(t.dataset.pick):picked.delete(t.dataset.pick);renderDock();return;}
   if(t.dataset.t){t.checked?targets.add(t.dataset.t):targets.delete(t.dataset.t);return;}
   try{
-    if(t.dataset.mark){const c=data.clips.find((x)=>x.id===t.dataset.id);const m=c.mark===t.dataset.mark?"new":t.dataset.mark;await api(`/api/goclip/clips/${c.id}/mark`,{method:"POST",body:JSON.stringify({mark:m})});c.mark=m;renderJobs();}
+    if(t.dataset.look){const id=t.dataset.look;t.disabled=true;await api(`/api/goclip/clips/${id}/fix`,{method:"POST",body:JSON.stringify({look:lookOf[id]})});delete lookOf[id];toast("Changing the look, about 3 minutes");load();}
     else if(t.dataset.pro){await api(`/api/goclip/clips/${t.dataset.pro}/pro`,{method:"POST",body:"{}"});toast("Sent to the editor");load();}
     else if(t.dataset.check){t.disabled=true;t.textContent="Checking...";try{const r=await api(`/api/goclip/clips/${t.dataset.check}/check`,{method:"POST",body:"{}"});toast(r.check.verdict==="fail"?"It breaks a rule: see the reasons":"Checked");}finally{load();}}
     else if(t.dataset.fix){const id=t.dataset.fix;await api(`/api/goclip/clips/${id}/fix`,{method:"POST",body:JSON.stringify({hook:Boolean(typed["h:"+id]),block:typed["b:"+id]??"",text:typed["t:"+id]||""})});
@@ -554,21 +581,21 @@ document.addEventListener("click",async(ev)=>{
     else if(t.dataset.swap){await api(`/api/goclip/clips/${t.dataset.swap}/swap`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.restore){await api("/api/goclip/accounts/restore",{method:"POST",body:JSON.stringify({id:t.dataset.restore})});load();}
     else if(t.dataset.rm){if(!confirm(t.dataset.rm.startsWith("main:")?"Remove this account from GoClip? It stays connected in Studio.":"Remove this account from GoClip?"))return;await api("/api/goclip/accounts/remove",{method:"POST",body:JSON.stringify({id:t.dataset.rm})});load();}
-    else if(t.dataset.del){if(!confirm("Delete this job and its clips?"))return;await api(`/api/goclip/jobs/${t.dataset.del}/delete`,{method:"POST",body:"{}"});load();}
-    else if(t.dataset.rules){openRules.has(t.dataset.rules)?openRules.delete(t.dataset.rules):openRules.add(t.dataset.rules);renderJobs();}
+    else if(t.dataset.del){if(!confirm("Delete this video and all its clips?"))return;await api(`/api/goclip/jobs/${t.dataset.del}/delete`,{method:"POST",body:"{}"});location.hash="";load();}
+    else if(t.dataset.rules){openRules.has(t.dataset.rules)?openRules.delete(t.dataset.rules):openRules.add(t.dataset.rules);renderVideo();}
     else if(t.dataset.saverules){const id=t.dataset.saverules;const box=document.querySelector(`[data-rulebox="${id}"]`);
       t.disabled=true;t.textContent="Rewriting titles...";
       try{const r=await api(`/api/goclip/jobs/${id}/rules`,{method:"POST",body:JSON.stringify(readRules(box))});
         openRules.delete(id);toast(`Rules saved · ${r.rewritten} of ${r.clips} clips rewritten`);load();}
       finally{t.disabled=false;t.textContent="Save rules";}}
-    else if(t.dataset.readcamp!==undefined){const box=t.closest(".rules");const input=box.querySelector("[data-camp]").value.trim();
+    else if(t.dataset.readcamp!==undefined){const box=t.closest(".rules,[data-rulebox]");const input=box.querySelector("[data-camp]").value.trim();
       if(!input){toast("Paste the campaign link first");return;}
       t.disabled=true;t.textContent="Reading...";
       try{const r=await api("/api/goclip/campaign",{method:"POST",body:JSON.stringify({input})});fillRules(box,r.rules);
         toast(r.rules.hashtags.length?`Read: ${r.rules.hashtags.join(" ")}${r.rules.must.length?" · must name "+r.rules.must.join(", "):""}`:"Read, but the page names no required hashtag");}
       finally{t.disabled=false;t.textContent="Read rules";}}
     else if(t.dataset.rerun){await api(`/api/goclip/jobs/${t.dataset.rerun}/run`,{method:"POST",body:"{}"});load();}
-    else if(t.dataset.drop){if(!confirm("Delete this clip? Its file is removed now."))return;await api(`/api/goclip/clips/${t.dataset.drop}/delete`,{method:"POST",body:"{}"});load();}
+    else if(t.dataset.drop){if(!confirm("Delete this clip? Its file is removed now."))return;await api(`/api/goclip/clips/${t.dataset.drop}/delete`,{method:"POST",body:"{}"});const j=at.job;at.clip="";location.replace("#v/"+j);load();}
   }catch(e){toast(e.message);}
 });
 $("#clear").onclick=()=>{picked.clear();render();};
@@ -586,8 +613,8 @@ $("#post").onclick=async()=>{
 $("#theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("golide-theme",n);}catch(e){}};
 
 const q=new URLSearchParams(location.search);
-if(q.get("oauth")){const p=NAMES[q.get("provider")]||q.get("provider");toast(q.get("oauth")==="connected"?p+" linked":p+": "+q.get("oauth"));history.replaceState(null,"",location.pathname);}
-load();
+if(q.get("oauth")){const p=NAMES[q.get("provider")]||q.get("provider");toast(q.get("oauth")==="connected"?p+" linked":p+": "+q.get("oauth"));history.replaceState(null,"",location.pathname+location.hash);}
+route();load();
 </script>
 </body>
 </html>
