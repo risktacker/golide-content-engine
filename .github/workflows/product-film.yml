@@ -51,8 +51,8 @@ jobs:
         id: plan
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          BASH_DEFAULT_TIMEOUT_MS: "1200000"
-          BASH_MAX_TIMEOUT_MS: "2400000"
+          BASH_DEFAULT_TIMEOUT_MS: "420000"        # a whole film takes about 11 minutes: a command that hangs may not hold it for 40
+          BASH_MAX_TIMEOUT_MS: "900000"
           CHECK: "python check_scenes.py && jq -e 'length >= 5 and all(.[]; has(\"t\") and has(\"kind\"))' out/cues.json"
           EDIT_PROMPT: "Read BRIEF.md and make the film it describes, start to finish. If PLAN.md, src/ or out/ already hold work from an earlier start, carry on from it."
           MODEL: ${{ inputs.model }}
@@ -67,6 +67,9 @@ jobs:
           echo "::notice::$NOTE"
           cp "$WS"/out/b000000.mp4 "$WS"/out/cues.json in/
           python -m golide_engine.edit.product_film finish --folder in --out in/film.mp4
+      - name: What took long
+        if: always()
+        run: python3 -I tools/slow_steps.py "$RUNNER_TEMP/run-plan.jsonl" || true
       - name: What was made
         if: always()
         run: |

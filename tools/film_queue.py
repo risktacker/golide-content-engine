@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-BUSY = ("product-film.yml", "scene-edit.yml", "thumb-edit.yml")
+BUSY = ("film-to-site.yml", "product-film.yml", "scene-edit.yml", "thumb-edit.yml")
 FAILED = ("failure", "timed_out", "startup_failure")
 
 
@@ -44,6 +44,12 @@ def has_page(name: str) -> bool:
         raise
 
 
+def only_unsaved(jobs: list[dict], saves: list[str | None]) -> bool:
+    """The film itself is finished and stored, only its page is missing: save it, never make it again (2026-12-24, posy).
+    `saves`: how earlier saves of it ended; after 2 that failed the film is made again."""
+    return any(j["name"] == "deliver" and j["conclusion"] == "success" for j in jobs) and sum(c != "success" for c in saves) < 2
+
+
 def main() -> None:
     films = [(json.loads(p.read_text(encoding="utf-8")), p.stem) for p in sorted(Path("config/films").glob("*.json"))]
     films = [name for spec, name in sorted(films, key=lambda x: (x[0].get("week", ""), x[0].get("order", 99), x[1])) if spec.get("week")]
@@ -56,6 +62,14 @@ def main() -> None:
             for r in done]
     name, why = choose(films, {n for n in films if has_page(n)}, runs)
     print(f"::notice::{name or 'none'}: {why}")
+    last = next((r for r in done if r["display_title"] == f"Product film {name}"), None)
+    if last:
+        saves = [r["conclusion"] for r in gh("workflows/film-to-site.yml/runs?status=completed&per_page=50")["workflow_runs"]
+                 if r["display_title"].endswith(f"/films/{name}") and r["created_at"] > last["created_at"]]
+        if only_unsaved(gh(f"runs/{last['id']}/jobs")["jobs"], saves):
+            print(f"::notice::{name} is finished: only its page is made")
+            subprocess.run(["gh", "workflow", "run", "film-to-site.yml", "-f", f"name={name}", "-f", f"r2=trials/film-{name}.mp4"], check=True)
+            return
     if name:
         subprocess.run(["gh", "workflow", "run", "product-film.yml", "-f", f"film={name}"], check=True)
 

@@ -30,7 +30,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: python -m pip install -q -e . && sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: python -m pip install -q -e .
+      - name: ffmpeg
+        run: |        # 2026-12-24: the package server hung for 15 minutes and posy's finished film was not saved
+          for i in 1 2 3; do
+            command -v ffprobe >/dev/null && exit 0
+            timeout -k 10 150 sudo sh -c "apt-get update -qq && apt-get install -y -qq ffmpeg >/dev/null" || echo "::warning::try $i did not finish"
+          done
+          command -v ffprobe >/dev/null
       - name: The clip, its poster and its facts
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}

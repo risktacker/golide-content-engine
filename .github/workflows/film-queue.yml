@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "7,22,37,52 * * * *"
   workflow_run:        # each finished film starts the next; the clock is only for a wait behind a daily video
-    workflows: ["Product film (voiceless, 20 seconds)", "Scene writer (a video's pictures from the repos)", "Thumbnail designer (Remotion + Blender)"]
+    workflows: ["Film to golidee.com", "Product film (voiceless, 20 seconds)", "Scene writer (a video's pictures from the repos)", "Thumbnail designer (Remotion + Blender)"]
     types: [completed]
   workflow_dispatch:
 
