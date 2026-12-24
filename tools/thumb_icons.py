@@ -129,14 +129,33 @@ def coin():
     o.rotation_euler = (math.pi/2,0,0); o.location = (0,-.3+F,0); o.data.materials.append(WHITE)
 def lock():
     fuse([prism(rrect(1.6,1.25,.28,0,-.45), .42, .1, BODY)]); fuse([tube([(-.5,0,.1),(-.5,0,.55),(-.35,0,.95),(0,0,1.1),(.35,0,.95),(.5,0,.55),(.5,0,.1)], .14, WHITE)]); fuse([add(sph, DEEPM, location=(0,-.32+F,-.4), radius=.2, sc=(1,.6,1))]); fuse(caps((0,-.32+F,-.45),(0,-.32+F,-.72),.08,DEEPM))
+def glow(name, c, emit, rough, fade=False):
+    """A solid colour that holds its own light; fade = lighter at the foot, as light gathers in the bottom of a glass block."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree; I = n.nodes['Principled BSDF'].inputs
+    I['Base Color'].default_value = (*c, 1); I['Emission Color'].default_value = (*c, 1); I['Roughness'].default_value = rough; I['Emission Strength'].default_value = emit
+    if fade:
+        g = n.nodes.new('ShaderNodeNewGeometry'); sep = n.nodes.new('ShaderNodeSeparateXYZ'); mr = n.nodes.new('ShaderNodeMapRange'); r = n.nodes.new('ShaderNodeValToRGB')
+        mr.inputs[1].default_value = -.9; mr.inputs[2].default_value = .9; n.links.new(g.outputs['Position'], sep.inputs[0]); n.links.new(sep.outputs['Z'], mr.inputs[0]); n.links.new(mr.outputs[0], r.inputs[0])
+        r.color_ramp.elements[0].color = (*mix(c, (1,1,1), .1), 1); r.color_ramp.elements[1].color = (*mix(c, (0,0,0), .12), 1); n.links.new(r.outputs[0], I['Base Color']); n.links.new(r.outputs[0], I['Emission Color'])
+    return m
+def shell_glass(c):
+    m = bpy.data.materials.new('shell'); m.use_nodes = True; I = m.node_tree.nodes['Principled BSDF'].inputs
+    I['Base Color'].default_value = (*mix(c, (1,1,1), .74), 1); I['Roughness'].default_value = .015; I['IOR'].default_value = 1.42; I['Transmission Weight'].default_value = 1
+    I['Coat Weight'].default_value = 1; I['Coat Roughness'].default_value = .01
+    return m
 def logo(svg, tile, mark):
     """The brand's own mark (its real outline, never redrawn), raised on a tile of the same finish."""
     global C, LIGHT, DEEP                       # the light around it is the brand's own colour, or glass turns it into another one
     C = mix(lin(tile), (.35, .35, .38), .25) if sum(lin(tile)) < .2 else lin(tile); LIGHT, DEEP = mix(C, (1, 1, 1), .42), tuple(x * .3 for x in C)
-    t = mat('tile', mix(lin(tile), (1,1,1), .12), mix(lin(tile), (0,0,0), .14), finish == 'molten' and sum(lin(tile)) > 2.2); light = sum(lin(mark)) > 2.2; k = mat('mark', lin(mark) if light else mix(lin(mark), (1,1,1), .05), lin(mark), light)
-    if finish == 'glass': t.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = .82; k.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value = .35
-    k.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .35 if sum(lin(mark)) > 2.2 else 0
-    fuse([prism(rrect(2.1,2.1,.5), .34, .12, t)], .024, 10)
+    pale = sum(lin(tile)) > 2.2; light = sum(lin(mark)) > 2.2
+    if finish == 'glass':                       # as Cash Kali's row (owner 2026-12-24): a coloured heart inside a thick clear shell, light caught in its edge
+        t, k = shell_glass(lin(tile)), glow('mark', lin(mark) if light else tuple(x * .72 for x in lin(mark)), .6 if light else .1, .5)
+        fuse([prism(rrect(2.1,2.1,.54), .3, .13, t)], .02, 6); fuse([prism(rrect(1.9,1.9,.46), .34, .05, glow('heart', lin(tile), .95 if pale else .5, .3, True))], .018, 5)
+    else:                                       # as Nate Herk's Claude tiles: the brand's own colour, satin, not shiny
+        t = mat('tile', mix(lin(tile), (1,1,1), .03), mix(lin(tile), (0,0,0), .12), pale); k = mat('mark', lin(mark) if light else mix(lin(mark), (1,1,1), .05), lin(mark), light)
+        I = t.node_tree.nodes['Principled BSDF'].inputs; I['Roughness'].default_value = .42; I['Coat Weight'].default_value = .35; I['Coat Roughness'].default_value = .25; I['Emission Strength'].default_value = .08
+        k.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = .35 if light else 0
+        fuse([prism(rrect(2.1,2.1,.5), .34, .12, t)], .024, 10)
     old = set(bpy.data.objects); bpy.ops.import_curve.svg(filepath=str(Path(svg).resolve())); new = [o for o in bpy.data.objects if o not in old and o.type == 'CURVE']
     bpy.context.view_layer.update(); P = [o.matrix_world @ Vector(c) for o in new for c in o.bound_box]
     x0, x1, y0, y1 = min(p.x for p in P), max(p.x for p in P), min(p.y for p in P), max(p.y for p in P); f = 1.42 / max(x1-x0, y1-y0)
@@ -144,7 +163,7 @@ def logo(svg, tile, mark):
     for o in new:
         o.data.dimensions = '2D'; o.data.fill_mode = 'BOTH'; o.data.extrude = .085 / f; o.data.bevel_depth = 0; o.data.materials.clear(); o.data.materials.append(k)
         o.location.x -= (x0+x1)/2; o.location.y -= (y0+y1)/2; o.parent = e
-    e.scale = (f, f, f); e.rotation_euler = (math.pi/2, 0, 0); e.location = (0, -.34, 0); bpy.context.view_layer.update()
+    e.scale = (f, f, f); e.rotation_euler = (math.pi/2, 0, 0); e.location = (0, -.34 if finish == 'molten' else -.35, 0); bpy.context.view_layer.update()
     for o in new:                               # out of the holder, then melted like everything else: thick, with soft edges
         m = o.matrix_world.copy(); o.parent = None; o.matrix_world = m
     fuse(new, .0095, 7)
