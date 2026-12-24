@@ -85,7 +85,7 @@ def add_names(call, rows: list[dict], client=_youtube_client) -> int:
                 raise RuntimeError("video not found")
             old = items[0]["snippet"]
             new = {k: old[k] for k in ("title", "description", "categoryId", "tags", "defaultLanguage", "defaultAudioLanguage") if k in old}
-            name, text = row["names"][0], (old.get("description") or "").strip()
+            name, text = row["names"][0], str(row.get("description") or old.get("description") or "").strip()
             new["title"] = (row.get("title") or old["title"])[:100]
             words = " ".join(w for w in text.split() if not w.startswith("#"))
             if low(name) not in low(words):
@@ -94,7 +94,7 @@ def add_names(call, rows: list[dict], client=_youtube_client) -> int:
             if tag.casefold() not in text.casefold():
                 text = f"{text} {tag}" if text.split()[-1].startswith("#") else f"{text}\n\n{tag}"
             new["description"] = text[:4990]
-            tags = list(row["names"]) + [t for t in old.get("tags") or [] if low(t) not in {low(n) for n in row["names"]}]
+            tags = list(row["names"]) + [t for t in row.get("tags") or old.get("tags") or [] if low(t) not in {low(n) for n in row["names"]}]
             while sum(len(t) + 3 for t in tags) > 480:
                 tags.pop()
             new["tags"] = tags

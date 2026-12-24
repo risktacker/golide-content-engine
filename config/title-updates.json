@@ -1,22 +1,192 @@
-{"note": "Published videos given the searched name in title, hashtags, description and tags (owner 2026-12-24). Run: goclip-post.yml mode=names. The run's log holds the old text.",
+{
+ "note": "Published videos given the searched name in title, hashtags, description and tags (owner 2026-12-24). Run: goclip-post.yml mode=names. The run's log holds the old text.",
  "videos": [
-  {"id": "wZNQAOyuoh8", "account": "main:youtube", "title": "MKBHD: Apple Home View #mkbhd #apple", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "GlixDB6U1sk", "account": "main:youtube", "title": "MKBHD Not Impressed With HomeView #mkbhd #apple", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "M7v5mmzBnYQ", "account": "main:youtube", "title": "MKBHD on Apple Home View Target Audience #mkbhd #apple", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "ehs8cjr6Rrw", "account": "main:youtube", "title": "", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "GyoqquWZC_Q", "account": "main:youtube", "title": "Marques Brownlee on Motorola Flagship #mkbhd #motorola", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "87DlLeXPV7I", "account": "main:youtube", "title": "Marques Brownlee on Motorola's Return #mkbhd #motorola", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "jsUaek5w4k0", "account": "main:youtube", "title": "", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "PvCCgxiDdvo", "account": "main:youtube", "title": "", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "UBZ_RUHsPu8", "account": "main:youtube", "title": "Marques Brownlee on CEO Interviews #mkbhd #tech", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "4Kdmsve6pNA", "account": "main:youtube", "title": "Marques Brownlee on CEO Interviews #mkbhd #tech", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "ZnbqiwXK0bk", "account": "main:youtube", "title": "Marques Brownlee on product decisions #mkbhd #tech", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "uVUB_CoXu4Q", "account": "main:youtube", "title": "Benji 😂 Freecash #freecash #benji", "names": ["Benji", "Freecash"]},
-  {"id": "I5KZl7gg23k", "account": "main:youtube", "title": "Benji on Freecash #freecash #benji", "names": ["Benji", "Freecash"]},
-  {"id": "bvyCVhV1LZU", "account": "acct:b6b6b4f9-7c49-4909-93cb-398f7f24d968", "title": "MKBHD: HomeView Facial Recognition #mkbhd #apple", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "HTs9NzwACjI", "account": "acct:b6b6b4f9-7c49-4909-93cb-398f7f24d968", "title": "Marques Brownlee on Motorola Camera #mkbhd #motorola", "names": ["MKBHD", "Marques Brownlee"]},
-  {"id": "Is2Swey0Ngw", "account": "main:youtube", "title": "ChatGPT is breaking the internet #chatgpt #ai", "names": ["ChatGPT"]},
-  {"id": "I9QbLYP6bdg", "account": "main:youtube", "title": "ChatGPT GPT-6.3 Astra: Can AI Guess Your Passcode From Video? #Shorts #ChatGPT #AIPrivacy", "names": ["ChatGPT"]},
-  {"id": "VGRCDx6YeP4", "account": "main:youtube", "title": "I Tested OpenAI Skydive. What You Need to Know. #OpenAISkydive #SkydiveAI #ComputerUse", "names": ["OpenAI", "OpenAI Skydive"]},
-  {"id": "lmfV1Krcpjs", "account": "main:youtube", "title": "OpenAI Codex: One AI Project That Runs a Whole Business #Shorts #OpenAICodex #AIAutomation", "names": ["OpenAI Codex"]}
- ]}
+  {
+   "id": "wZNQAOyuoh8",
+   "account": "main:youtube",
+   "title": "MKBHD: Apple Home View #mkbhd #apple",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "GlixDB6U1sk",
+   "account": "main:youtube",
+   "title": "MKBHD Not Impressed With HomeView #mkbhd #apple",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "M7v5mmzBnYQ",
+   "account": "main:youtube",
+   "title": "MKBHD on Apple Home View Target Audience #mkbhd #apple",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "ehs8cjr6Rrw",
+   "account": "main:youtube",
+   "title": "",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "GyoqquWZC_Q",
+   "account": "main:youtube",
+   "title": "Marques Brownlee on Motorola Flagship #mkbhd #motorola",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "87DlLeXPV7I",
+   "account": "main:youtube",
+   "title": "Marques Brownlee on Motorola's Return #mkbhd #motorola",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "jsUaek5w4k0",
+   "account": "main:youtube",
+   "title": "",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "PvCCgxiDdvo",
+   "account": "main:youtube",
+   "title": "",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "UBZ_RUHsPu8",
+   "account": "main:youtube",
+   "title": "Marques Brownlee on CEO Interviews #mkbhd #tech",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "4Kdmsve6pNA",
+   "account": "main:youtube",
+   "title": "Marques Brownlee on CEO Interviews #mkbhd #tech",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "ZnbqiwXK0bk",
+   "account": "main:youtube",
+   "title": "Marques Brownlee on product decisions #mkbhd #tech",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "uVUB_CoXu4Q",
+   "account": "main:youtube",
+   "title": "Benji 😂 Freecash #freecash #benji",
+   "names": [
+    "Benji",
+    "Freecash"
+   ]
+  },
+  {
+   "id": "I5KZl7gg23k",
+   "account": "main:youtube",
+   "title": "Benji on Freecash #freecash #benji",
+   "names": [
+    "Benji",
+    "Freecash"
+   ]
+  },
+  {
+   "id": "bvyCVhV1LZU",
+   "account": "acct:b6b6b4f9-7c49-4909-93cb-398f7f24d968",
+   "title": "MKBHD: HomeView Facial Recognition #mkbhd #apple",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "HTs9NzwACjI",
+   "account": "acct:b6b6b4f9-7c49-4909-93cb-398f7f24d968",
+   "title": "Marques Brownlee on Motorola Camera #mkbhd #motorola",
+   "names": [
+    "MKBHD",
+    "Marques Brownlee"
+   ]
+  },
+  {
+   "id": "Is2Swey0Ngw",
+   "account": "main:youtube",
+   "title": "ChatGPT is breaking the internet #chatgpt #ai",
+   "names": [
+    "ChatGPT"
+   ],
+   "description": "Can ChatGPT guess your passcode just by watching your hand? GPT-6.3 Astra put shredded documents back together, and one demo had the right code among its first 10 guesses in 4 out of 5 videos. When The Verge tried it, the guesses were random.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\nChatGPT on GOLIDE: https://golidee.com/ai-tools/chatgpt\n\nHere is what the AI can and can't do, and why you should cover your hand when you type your PIN in public.\n\n#ChatGPT #AIPrivacy #GPT63Astra #PhoneSecurity #AINews",
+   "tags": [
+    "GPT-6.3 Astra",
+    "OpenAI",
+    "AI guess passcode",
+    "AI guess PIN",
+    "AI lip reading",
+    "ChatGPT passcode",
+    "AI privacy",
+    "AI camera",
+    "new ChatGPT model",
+    "what is GPT-6.3 Astra",
+    "cover phone PIN in public",
+    "how to protect phone PIN",
+    "is ChatGPT safe",
+    "shredded documents AI",
+    "Stanford student AI",
+    "AI news"
+   ]
+  },
+  {
+   "id": "I9QbLYP6bdg",
+   "account": "main:youtube",
+   "title": "ChatGPT GPT-6.3 Astra: Can AI Guess Your Passcode From Video? #Shorts #ChatGPT #AIPrivacy",
+   "names": [
+    "ChatGPT"
+   ]
+  },
+  {
+   "id": "VGRCDx6YeP4",
+   "account": "main:youtube",
+   "title": "I Tested OpenAI Skydive. What You Need to Know. #OpenAISkydive #SkydiveAI #ComputerUse",
+   "names": [
+    "OpenAI",
+    "OpenAI Skydive"
+   ]
+  },
+  {
+   "id": "lmfV1Krcpjs",
+   "account": "main:youtube",
+   "title": "OpenAI Codex: One AI Project That Runs a Whole Business #Shorts #OpenAICodex #AIAutomation",
+   "names": [
+    "OpenAI Codex"
+   ]
+  }
+ ]
+}
