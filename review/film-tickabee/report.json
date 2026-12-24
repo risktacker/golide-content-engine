@@ -1,0 +1,4 @@
+{"flagship": "Ask ChatGPT or Claude once, the drafts wait in Tickabee, and one tick schedules a post to 10 platforms.",
+ "story": ["0-4.3s: one cake post bounces between a doc, a team chat, an email and another posting app", "4.3s: the four windows collapse into a Claude chat with Tickabee", "4.3-8s: the ask is typed and sent; Tickabee drafts", "8-10s: drafts deal into the Tick list", "10-12.5s: the client approves on a review link with no login", "12.5-15.5s: the tick, then ten platforms", "15.5-17.5s: comments arrive in one inbox", "17.5-20s: logo, tagline, tickabee.com"],
+ "cards": ["deck-deal-flyin (drafts dealt into the list)", "integration-hub-map (one card to ten platforms, simplified)", "glass-pill-dictation-typing (composer typing beat, loosely)"],
+ "problems": []}
