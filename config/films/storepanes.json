@@ -1,0 +1,31 @@
+{
+  "product": "StorePanes",
+  "site": "https://storepanes.com",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "App Store and Google Play screenshots in every size from one design",
+  "kind": "app tool",
+  "for": "app developers",
+  "problem": "resizing and laying out store screenshots by hand for every device",
+  "contact": "support@storepanes.com, storepanes.com/contact",
+  "facts": [
+    "StorePanes turns app screenshots into store-ready App Store and Google Play screenshot sets",
+    "Paste an App Store or Google Play link, or upload one screenshot, then press Make my screens; the preview needs no sign-up",
+    "Pick one of 46 template sets; each set is a six-screen story",
+    "Drop in PNG or JPG screenshots, write short captions, choose a device frame (realistic, flat, clay or none) and a background",
+    "Template, captions, fonts, colours and layout are shared by all sizes: changing a caption updates every size",
+    "Each device (iPhone, iPad, Android phone, Android tablet) gets its own screenshots; one from the wrong device is refused",
+    "Checks before download flag cut-off titles and missing device screenshots",
+    "Languages can be added and captions translated; the export has one folder per language",
+    "The export is one ZIP of PNG files at exact pixel sizes, sorted into folders; 29 store sizes",
+    "Example sizes: iPhone 1320×2868, iPad 13\" 2064×2752, Google Play phone 1080×1920",
+    "The free plan has no watermark and needs no payment details"
+  ],
+  "pictures": [
+    "https://storepanes.com/og-v2.png",
+    "https://storepanes.com/brand/g6-poster.jpg",
+    "https://storepanes.com/templates/thumbs/aurora-1.png",
+    "https://storepanes.com/templates/thumbs/pop-1.png"
+  ]
+}

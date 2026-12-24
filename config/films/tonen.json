@@ -1,5 +1,8 @@
 {
-  "product": "Tonen", "site": "https://tonen.app", "seconds": 20, "mood": "upbeat",
+  "product": "Tonen",
+  "site": "https://tonen.app",
+  "seconds": 20,
+  "mood": "upbeat",
   "facts": [
     "Tonen puts comments directly on a running website or prototype",
     "A reviewer opens a shared link, confirms an email (no account needed), presses C and clicks any element: the comment is pinned to that element",
@@ -15,5 +18,9 @@
     "https://devhunt-images.b-cdn.net/1797414250986-ggy2bk-03-1270x760.png",
     "https://devhunt-images.b-cdn.net/1797414069659-suntyi-tonen-icon-1024.png",
     "https://www.youtube.com/watch?v=TIfEv3e1qw8"
-  ]
+  ],
+  "about": "Comments pinned on the running website itself",
+  "kind": "design tool",
+  "for": "product and design teams",
+  "problem": "website feedback scattered in screenshots and messages"
 }
