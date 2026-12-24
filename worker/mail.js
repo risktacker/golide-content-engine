@@ -24,12 +24,10 @@ const T = (style = "", extra = "") => `<table role="presentation" cellpadding="0
 // The sites that list us, each linked to our own page there (the same four as in golidee.com's footer). Written, not pictures: mail apps
 // do not show two of the four badges (SVG).
 export const LISTED = [["PeerPush", "https://peerpush.com/p/golide"], ["SaaSHub", "https://www.saashub.com/golide"], ["Turbo0", "https://turbo0.com/item/golide"], ["SitePatent", "https://sitepatent.com/"]];
-function listed(dark) {
-  const [line, ink, soft] = dark ? ["#3a3d46", "#ffffff", "#a3a7b1"] : ["#d9d7cf", INK, FAINT];
-  return `<div style="font-size:12px;line-height:1.4;color:${soft};margin:0 0 9px">Find GOLIDE on</div>` + LISTED.map(([name, url]) =>
-    `<a href="${url}" style="display:inline-block;margin:0 6px 7px 0;padding:7px 12px;border:1px solid ${line};border-radius:8px;font-size:13px;line-height:1;font-weight:600;color:${ink};text-decoration:none"><span style="color:${dark ? GOLD : GOLD_TEXT}">&#10003;</span>&nbsp;${name}</a>`).join("");
-}
-export const button = (label, url) => `${T("margin:6px 0 20px")}<tr><td bgcolor="${INK}" style="background:${INK};border-radius:10px"><a href="${esc(url)}" style="display:inline-block;padding:14px 22px;font-size:15px;line-height:1;font-weight:600;color:#ffffff;text-decoration:none">${esc(label)}</a></td></tr></table>`;
+// Our own colours (owner 2026-12-24, no black slab): ink on white, the gold only where it matters, a warm paper foot.
+const listed = () => `<div style="font-size:12px;line-height:1.4;color:#6b6552;margin:0 0 9px">Find GOLIDE on</div>` + LISTED.map(([name, url]) =>
+  `<a href="${url}" style="display:inline-block;margin:0 6px 7px 0;padding:7px 12px;border:1px solid #e3d6b3;border-radius:8px;background:#ffffff;font-size:13px;line-height:1;font-weight:600;color:${INK};text-decoration:none"><span style="color:${GOLD_TEXT}">&#10003;</span>&nbsp;${name}</a>`).join("");
+export const button = (label, url) => `${T("margin:6px 0 20px")}<tr><td bgcolor="${GOLD}" style="background:${GOLD};border-radius:10px"><a href="${esc(url)}" style="display:inline-block;padding:14px 22px;font-size:15px;line-height:1;font-weight:600;color:#1a1407;text-decoration:none">${esc(label)}</a></td></tr></table>`;
 /** Who is writing: a person with his role, or the desk that answers. */
 export function signature({ name = "GOLIDE", role = "", address = MAIL_ADDRESS }) {
   return `${T("margin:26px 0 0")}<tr><td valign="top" width="44" style="padding-right:14px"><a href="https://golidee.com"><img src="${MARK}" width="44" height="44" alt="" style="display:block;border:0;border-radius:11px"></a></td>
@@ -50,9 +48,9 @@ ${T(`max-width:600px;border-radius:16px;overflow:hidden;border:1px solid ${LINE}
 ${inner}
 ${signature({ name, role, address })}
 </td></tr>
-<tr><td class="gp" bgcolor="#0b0c10" style="background:#0b0c10;padding:26px 40px 28px">
-${badges ? listed(true) : ""}
-<div style="margin:${badges ? 14 : 0}px 0 0;font-size:12px;line-height:1.6;color:#a3a7b1">GOLIDE, Lusaka, Zambia. A person reads every reply to ${esc(address)}.</div>
+<tr><td class="gp" bgcolor="#fbf6e9" style="background:#fbf6e9;border-top:1px solid #ece2c8;padding:24px 40px 26px">
+${badges ? listed() : ""}
+<div style="margin:${badges ? 14 : 0}px 0 0;font-size:12px;line-height:1.6;color:#6b6552">GOLIDE, Lusaka, Zambia. A person reads every reply to ${esc(address)}.</div>
 </td></tr></table></td></tr></table>`);
 }
 
@@ -61,7 +59,7 @@ export function letterShell({ subject, preheader = "", inner, address = MAIL_ADD
 ${inner}
 ${signature({ name, role, address })}
 ${quote}
-${badges ? `<div style="margin:26px 0 0;padding:18px 0 0;border-top:1px solid ${LINE}">${listed(false)}</div>` : ""}
+${badges ? `<div style="margin:26px 0 0;padding:18px 0 0;border-top:1px solid ${LINE}">${listed()}</div>` : ""}
 </td></tr></table>`);
 }
 
@@ -69,7 +67,7 @@ ${badges ? `<div style="margin:26px 0 0;padding:18px 0 0;border-top:1px solid ${
 export function filmCard(name) {
   const url = `https://golidee.com/films/${name}`;
   return `${T(`margin:6px 0 22px;border:1px solid ${LINE};border-radius:14px;overflow:hidden;max-width:560px`, 'width="100%"')}<tr><td style="font-size:0;line-height:0"><a href="${url}"><img src="${url}.jpg" width="560" alt="The film" style="display:block;width:100%;height:auto;border:0"></a></td></tr>
-<tr><td bgcolor="${INK}" style="background:${INK};border-radius:0 0 13px 13px"><a href="${url}" style="display:block;padding:15px 20px;font-size:15px;line-height:1.2;font-weight:600;color:#ffffff;text-decoration:none"><span style="color:${GOLD}">&#9654;</span>&nbsp; Watch the film &nbsp;<span style="font-weight:400;color:#a3a7b1">20 seconds</span></a></td></tr></table>`;
+<tr><td bgcolor="${GOLD}" style="background:${GOLD};border-radius:0 0 13px 13px"><a href="${url}" style="display:block;padding:15px 20px;font-size:15px;line-height:1.2;font-weight:600;color:#1a1407;text-decoration:none">&#9654;&nbsp; Watch the film &nbsp;<span style="font-weight:400;color:#5c4a17">20 seconds</span></a></td></tr></table>`;
 }
 
 export function emailHtml({ subject, body, action, ...who }) {

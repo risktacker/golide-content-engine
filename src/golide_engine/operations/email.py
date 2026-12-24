@@ -140,7 +140,7 @@ def build_record_needed(
   {rejected_html}
   {source_html}
   <div style="border-left:3px solid #e9c46a;padding:2px 0 2px 18px;margin:0 0 24px">{script_html}</div>
-  <a href="{link}" style="display:inline-block;background:#0b0c10;color:#ffffff;padding:13px 24px;border-radius:10px;font-weight:600;text-decoration:none">Upload recording</a>
+  <a href="{link}" style="display:inline-block;background:#e9c46a;color:#1a1407;padding:13px 24px;border-radius:10px;font-weight:600;text-decoration:none">Upload recording</a>
 </div>"""),
         subtype="html",
     )
@@ -199,7 +199,7 @@ def build_rebuild_preview(*, title: str, preview_url: str, production_id: str) -
   <p style="color:#9a6f12;letter-spacing:2px;font-size:12px;margin:0 0 8px;font-weight:600">PREVIEW &middot; NOT PUBLISHED YET</p>
   <h2 style="margin:0 0 16px;font-weight:600;color:#1b1d22;font-size:22px;line-height:1.3">{html.escape(title)}</h2>
   <p style="margin:0 0 24px;line-height:1.6;color:#1b1d22">Watch it with sound. If it is good, tell Claude to publish it to YouTube, Instagram and Facebook.</p>
-  <a href="{html.escape(preview_url)}" style="display:inline-block;background:#0b0c10;color:#ffffff;padding:13px 24px;border-radius:10px;font-weight:600;text-decoration:none">Watch preview</a>
+  <a href="{html.escape(preview_url)}" style="display:inline-block;background:#e9c46a;color:#1a1407;padding:13px 24px;border-radius:10px;font-weight:600;text-decoration:none">Watch preview</a>
   <p style="color:#5f6470;font-size:12px;margin:24px 0 0">Link works for 48 hours. Job {html.escape(production_id)}</p>
 </div>"""),
         subtype="html",
@@ -224,7 +224,7 @@ def build_video_ready(*, title: str, video_url: str, production_id: str) -> Emai
   <p style="color:#9a6f12;letter-spacing:2px;font-size:12px;margin:0 0 8px;font-weight:600">VIDEO READY &middot; NOT POSTED</p>
   <h2 style="margin:0 0 16px;font-weight:600;color:#1b1d22;font-size:22px;line-height:1.3">{html.escape(title)}</h2>
   <p style="margin:0 0 24px;line-height:1.6;color:#1b1d22">You chose not to post it anywhere automatically. Download it and post it yourself.</p>
-  <a href="{html.escape(video_url)}" style="display:inline-block;background:#0b0c10;color:#ffffff;padding:13px 24px;border-radius:10px;font-weight:600;text-decoration:none">Download the video</a>
+  <a href="{html.escape(video_url)}" style="display:inline-block;background:#e9c46a;color:#1a1407;padding:13px 24px;border-radius:10px;font-weight:600;text-decoration:none">Download the video</a>
   <p style="color:#5f6470;font-size:12px;margin:24px 0 0">Link works for 72 hours. Job {html.escape(production_id)}</p>
 </div>"""),
         subtype="html",
@@ -255,7 +255,7 @@ def _frame(inner: str) -> str:
         '<td valign="top" width="44" style="padding-right:14px"><img src="https://golidee.com/brand/favicon.png" width="44" height="44" alt="" style="display:block;border:0;border-radius:11px"></td>'
         '<td valign="middle" style="font-size:14px;line-height:1.5;color:#5f6470"><strong style="font-size:15px;font-weight:600;color:#16181d">GOLIDE Studio</strong><br>'
         '<a href="https://studio.golidee.com" style="color:#8a6410;text-decoration:none">studio.golidee.com</a></td></tr></table></td></tr>'
-        '<tr><td class="gp" bgcolor="#0b0c10" style="background:#0b0c10;padding:22px 40px;font-size:12px;line-height:1.6;color:#a3a7b1">GOLIDE, Lusaka, Zambia</td></tr>'
+        '<tr><td class="gp" bgcolor="#fbf6e9" style="background:#fbf6e9;border-top:1px solid #ece2c8;padding:20px 40px;font-size:12px;line-height:1.6;color:#6b6552">GOLIDE, Lusaka, Zambia</td></tr>'
         '</table></td></tr></table></body></html>'
     )
 
