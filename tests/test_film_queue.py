@@ -20,3 +20,8 @@ def test_a_film_that_failed_once_goes_last_and_twice_is_left_out():
 
 def test_three_failures_in_a_row_stop_the_queue():
     assert "stopped" in q.choose(["d"], set(), [run("a", False), run("b", False), run("c", False)])[1]
+
+
+def test_films_wait_when_the_plans_week_is_nearly_used():
+    log = '"seven_day":{"utilization":0.48,"resetsAt":100} x "seven_day":{"utilization":0.9,"resetsAt":100,"status":"allowed"}'
+    assert q.week_used(log, 50) == .9 >= q.WEEKLY_STOP and q.week_used(log, 101) == 0 and q.week_used("", 1) == 0

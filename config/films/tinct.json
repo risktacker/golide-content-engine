@@ -1,0 +1,21 @@
+{
+  "product": "Tinct",
+  "site": "https://www.tinct.ai",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "A landing page for every ad, in your own brand",
+  "kind": "marketing tool",
+  "for": "teams that pay for ads",
+  "problem": "paid clicks that land on a generic homepage",
+  "contact": "contact@tinct.ai",
+  "facts": [
+    "Tinct builds one page per ad campaign, then a variant for every ad group or account, on brand",
+    "The problem: people pay for ad clicks that land on a generic page that does not match the ad",
+    "It starts from your site: it reads your look, tone and value proposition into a brand book you can edit",
+    "It connects to Google Ads and ChatGPT Ads",
+    "It writes the page from the ad's own message and the brand book",
+    "You approve every page before it goes live"
+  ],
+  "pictures": []
+}

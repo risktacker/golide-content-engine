@@ -3,17 +3,21 @@
 A film waits when config/films/<name>.json has a "week" and golidee.com/films/<name> does not exist yet. One is started
 at a time, never while a daily video's scenes or thumbnail are being written on the same plan. A film that failed twice is
 left out; after 3 failures in a row the queue stops, because then it is the engine or the plan's limit, not the film.
+From WEEKLY_STOP of the plan's week on, films wait for the reset: past the limit the daily videos would go to the paid API.
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 BUSY = ("product-film.yml", "scene-edit.yml", "thumb-edit.yml")
+WEEKLY_STOP = 0.85
 FAILED = ("failure", "timed_out", "startup_failure")
 
 
@@ -26,6 +30,12 @@ def choose(films: list[str], made: set[str], runs: list[dict]) -> tuple[str | No
     waiting = [n for n in films if n not in made and failed[n] < 2]
     waiting.sort(key=lambda n: failed[n])
     return (waiting[0], f"{len(waiting)} waiting") if waiting else (None, "nothing waiting")
+
+
+def week_used(log: str, now: float) -> float:
+    """The plan's weekly usage as the last film's log tells it; 0 once that week has been reset."""
+    seen = re.findall(r'"seven_day":\{"utilization":([\d.]+),"resetsAt":(\d+)', log)
+    return float(seen[-1][0]) if seen and int(seen[-1][1]) > now else 0.0
 
 
 def gh(path: str) -> dict:
@@ -51,8 +61,15 @@ def main() -> None:
         for state in ("in_progress", "queued"):
             if gh(f"workflows/{flow}/runs?status={state}&per_page=1")["total_count"]:
                 return print(f"::notice::waiting: {flow} is {state}")
+    done = gh("workflows/product-film.yml/runs?status=completed&per_page=100")["workflow_runs"]
+    if done:
+        log = subprocess.run(["gh", "run", "view", str(done[0]["id"]), "--log"], capture_output=True, text=True).stdout
+        used = week_used(log, time.time())
+        print(f"::notice::the plan's week: {used:.0%} used after the last film")
+        if used >= WEEKLY_STOP:
+            return print("::notice::waiting for the weekly reset: the rest is kept for the daily videos")
     runs = [{"name": r["display_title"].removeprefix("Product film "), "conclusion": r["conclusion"]}
-            for r in gh("workflows/product-film.yml/runs?status=completed&per_page=100")["workflow_runs"]]
+            for r in done]
     name, why = choose(films, {n for n in films if has_page(n)}, runs)
     print(f"::notice::{name or 'none'}: {why}")
     if name:

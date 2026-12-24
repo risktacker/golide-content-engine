@@ -1,0 +1,24 @@
+{
+  "product": "Tidy Pane",
+  "site": "https://www.tidypane.com",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Mac windows that arrange themselves",
+  "kind": "Mac app",
+  "for": "Mac users with many windows open",
+  "problem": "windows that open behind others and pile up",
+  "contact": "hello@tidypane.com",
+  "facts": [
+    "Tidy Pane is a Mac app that arranges windows automatically",
+    "The problem: Mac windows open behind others, land on the wrong screen and pile up; macOS tiles them only when asked",
+    "A window takes a free spot when it opens, and the rest slide over when one closes",
+    "Four layouts, set per display: Grid, Columns, Rows, Side",
+    "A second screen tiles itself when it is plugged in",
+    "Windows that do not fit share a tile as tabs",
+    "Dragging one window onto another swaps them",
+    "⌥Tab shows a map of all windows; ⌃⌥F floats a window so it is not tiled",
+    "Free to try, no card or email needed"
+  ],
+  "pictures": []
+}

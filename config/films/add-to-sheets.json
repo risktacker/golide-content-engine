@@ -1,0 +1,21 @@
+{
+  "product": "Add to Sheets",
+  "site": "https://www.addtosheets.com",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Save anything on a web page to Google Sheets without leaving it",
+  "kind": "Chrome extension",
+  "for": "people who collect information from the web",
+  "problem": "switching tabs to copy details into a spreadsheet",
+  "contact": "contact page on addtosheets.com",
+  "facts": [
+    "Add to Sheets is a Chrome extension that saves web content to Google Sheets without switching tabs",
+    "Select text, a link or an image, right-click and choose Add to Sheets: it lands in the chosen column",
+    "Setup: choose a spreadsheet, choose a sheet and column, give the destination a name that shows in the right-click menu",
+    "Drag over part of a page to save a screenshot into a Sheets cell",
+    "Quick Row puts a link, a screenshot and notes into one row",
+    "Maker: Stephen S"
+  ],
+  "pictures": []
+}

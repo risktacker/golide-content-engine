@@ -1,0 +1,23 @@
+{
+  "product": "Gainflow",
+  "site": "https://gainflow.ai",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Any web page watched for you, and as data for your AI agent",
+  "kind": "developer tool",
+  "for": "teams and AI agents that need live web pages",
+  "problem": "checking the same pages by hand for changes",
+  "contact": "hello@gainflow.ai",
+  "facts": [
+    "Gainflow turns any public web page into data for AI agents and watches pages for changes",
+    "The problem: people check API docs, pricing pages, research listings and job boards by hand",
+    "You give a public address and write what to watch for in plain English",
+    "The alert shows the text before and after, and arrives in Slack, email, Telegram or a webhook",
+    "A price monitor compares only the prices",
+    "A preview shows what a monitor will watch before it is saved",
+    "It works in Claude, ChatGPT or your code",
+    "Maker: Jeremiasz Jaworski"
+  ],
+  "pictures": []
+}

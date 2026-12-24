@@ -1,0 +1,23 @@
+{
+  "product": "Control",
+  "site": "https://controlformac.com",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Your Mac on your iPhone, reshaped to fit the screen",
+  "kind": "phone app",
+  "for": "people who need their Mac when they are away from it",
+  "problem": "remote desktop apps that shrink a whole Mac onto a phone",
+  "contact": "hello@controlformac.com",
+  "facts": [
+    "Control puts your Mac on your iPhone or iPad and reshapes Mac apps to fit the phone's screen, not a tiny desktop",
+    "Dictation: say it and it is typed into any Mac app",
+    "An on-glass trackpad and the keys phones lack: Esc, Tab, arrows and shortcuts",
+    "Pair by scanning a QR code; no account needed",
+    "The connection is end-to-end encrypted, from device to device",
+    "The Mac's own layout comes back when the Mac is used directly",
+    "Free on your own Wi-Fi",
+    "Maker: Pawan Dixit"
+  ],
+  "pictures": []
+}

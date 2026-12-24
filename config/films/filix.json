@@ -1,0 +1,22 @@
+{
+  "product": "Filix",
+  "site": "https://filix.app",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "The Finder alternative for Mac with folders side by side",
+  "kind": "Mac app",
+  "for": "Mac users who move files all day",
+  "problem": "Finder has no folders side by side and no typed path",
+  "contact": "hi@filix.app",
+  "facts": [
+    "Filix is a native macOS file manager that works like Finder and adds what Finder lacks",
+    "Two to four folders side by side, each with its own tabs; F5 copies and F6 moves to the other side",
+    "⌘K finds any file, folder, app or command, also by describing it",
+    "Real cut and paste, folder sizes in the list view and a path bar you can type in",
+    "27 built-in tools, such as compressing a PDF, HEIC to JPEG, making a GIF, merging PDFs and removing location from photos",
+    "Everything happens on the Mac: no account, nothing uploaded",
+    "Maker: Junaid Shaukat"
+  ],
+  "pictures": []
+}
