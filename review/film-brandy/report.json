@@ -1,0 +1,24 @@
+{
+ "flagship": "Brandy takes the question a buyer asks an AI and shows the answer marked up: whether your brand is named, in what position, who is recommended instead and which pages are cited.",
+ "story": [
+  "0.0-3.2 A buyer asks ChatGPT which help desk to use; three rivals are named.",
+  "3.2-4.3 The founder's brand, Fernlane, is stamped Not named.",
+  "4.3-5.0 On the drums, Brandy's mark lands in the Fernlane workspace.",
+  "5.0-9.6 Add prompt: the buyer's question is typed, added and checked on ChatGPT, Gemini and Perplexity.",
+  "10.2-13.9 The answer is opened and marked up with Brandy's read: Named No, rivals, cited pages.",
+  "13.9-15.5 Fix the gaps: create an article, request a mention.",
+  "15.5-17.6 The scheduled check: Fernlane is named #2, with the AI's exact words.",
+  "17.7-20.0 Brandy logo, 'Be the brand AI recommends', hibrandy.com."
+ ],
+ "cards": [
+  "interaction/type-and-filter",
+  "ui-entrance/row-embed",
+  "effects/scanline-annotate-focus",
+  "transition/circle-match-iris"
+ ],
+ "problems": [
+  "The Add prompt dialog is rebuilt without having seen the real one (the public workspace is view-only).",
+  "The 'Fix the gaps' panel is a composite of separate features (articles, citation outreach, site fixes), not one real screen.",
+  "Fernlane appearing at #2 after the fixes is an illustrative outcome, not a promised result."
+ ]
+}
