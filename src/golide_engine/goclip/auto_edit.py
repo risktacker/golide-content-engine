@@ -95,7 +95,7 @@ def breaks(words: list[dict], i: int) -> bool:
     """A thought may end after this word: a comma or stop, a breath, a small word next, or the end of the clip."""
     if i + 1 >= len(words) or re.search(r"[.,!?;:]$", words[i]["text"]) or words[i + 1]["start"] - words[i]["end"] > 0.35:
         return True
-    return bare(words[i + 1]["text"]) in SMALL
+    return bare(words[i + 1]["text"]) in SMALL | {"now", "today", "then", "here", "there", "also", "too", "again", "already", "still", "because", "when", "if", "from", "by"}
 
 
 def a_name(words: list[dict], at: int) -> bool:
@@ -179,10 +179,12 @@ def wiki(url: str, **params) -> dict:
 def free_photo(title: str, said_as: str, folder: Path, k: int) -> dict | None:
     """The lead photo of the Wikipedia page of exactly this thing, only when its licence is free, with its author named."""
     try:
-        page = wiki("https://en.wikipedia.org/w/api.php", action="query", titles=title, redirects=1, prop="pageimages|pageprops",
+        page = wiki("https://en.wikipedia.org/w/api.php", action="query", titles=title, redirects=1, prop="pageimages|pageprops|description",
                     piprop="name", pilicense="free")["query"]["pages"][0]
         if page.get("missing") or "disambiguation" in page.get("pageprops", {}):
             return None
+        if re.search(r"(?i)\b(company|corporation|conglomerate|retailer|business|organi[sz]ation|country|continent|state|city)\b", page.get("description", "")):
+            return None                                  # a company's photo is its office tower, a country's a hill: neither shows what he means
         names = [page["pageimage"]] if page.get("pageimage") else []
         item = page.get("pageprops", {}).get("wikibase_item")
         if item:                                         # the picture Wikidata's editors chose for this very thing
