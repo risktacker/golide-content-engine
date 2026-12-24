@@ -1,0 +1,23 @@
+{
+  "product": "Spelly",
+  "site": "https://spelly.ch",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "See the sound you got wrong, and how to make it",
+  "kind": "learning app",
+  "for": "people learning a language",
+  "problem": "apps that say good or bad and never say what to change",
+  "contact": "contact form and founders' emails on spelly.ch/about",
+  "facts": [
+    "Spelly checks every sound of a sentence you say and shows which one came out differently",
+    "The problem: pronunciation apps give a score or say good or bad, and never what to change",
+    "Say any sentence; each sound is marked right, close or swapped",
+    "For a wrong sound it shows which sound you said instead",
+    "An animated mouth and tongue show where to place the tongue and lips",
+    "Read three short sentences for a map of the sounds you tend to swap",
+    "English, Spanish, German, French, Italian and Catalan",
+    "Made in Switzerland by Zobaer Ahmed and Alex Fustagueras"
+  ],
+  "pictures": []
+}

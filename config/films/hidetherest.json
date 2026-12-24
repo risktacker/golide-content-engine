@@ -1,0 +1,23 @@
+{
+  "product": "HideTheRest",
+  "site": "https://hidetherest.com",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Covers the distracting part of any Mac window",
+  "kind": "Mac app",
+  "for": "people who lose focus at their screen",
+  "problem": "feeds and sidebars next to the work",
+  "contact": "support page on hidetherest.com",
+  "facts": [
+    "HideTheRest covers the distracting part of any app on a Mac without closing the window",
+    "The problem: a feed, a sidebar or a chat sits right beside the work and pulls you in",
+    "Draw a box over that part: black, blur or dim",
+    "Focus mode does the opposite: the part you choose stays clear and everything else is shaded",
+    "The box moves and resizes with its window",
+    "Clicks and scrolling can be blocked on the covered part",
+    "Layouts are saved and switched from the menu bar",
+    "No account, no special permissions, pay once"
+  ],
+  "pictures": []
+}

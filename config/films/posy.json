@@ -1,0 +1,23 @@
+{
+  "product": "posy",
+  "site": "https://posy.garden/en",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "A 3D pot of flowers that says a feeling and never wilts",
+  "kind": "consumer app",
+  "for": "people far from someone they love",
+  "problem": "wanting to send flowers that mean something, and flowers that die",
+  "contact": "hello@posy.garden",
+  "facts": [
+    "posy sends a 3D pot of flowers that says a feeling",
+    "Pick a feeling: thank you, I miss you, I'm sorry, birthday; posy chooses flowers whose meanings fit and arranges them in one pot",
+    "The pot arrives in the person's morning, in their own time zone",
+    "They keep it in their own garden: it buds, then slowly blooms, and it does not wilt",
+    "posy writes to both people when it buds or blooms, or when a butterfly visits",
+    "The person can send one back",
+    "The first 3 pots are free, no account needed to try",
+    "Maker: Kung-Ta Tseng, who loves plants and could never keep one alive"
+  ],
+  "pictures": []
+}

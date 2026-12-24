@@ -1,0 +1,22 @@
+{
+  "product": "Little Guard",
+  "site": "https://littleguard.io",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Your Mac keeps working while you are away, and locks if touched",
+  "kind": "Mac app",
+  "for": "people who leave work running on a Mac",
+  "problem": "leaving a Mac unlocked, or locking it and stopping the work",
+  "contact": "hello@littleguard.io",
+  "facts": [
+    "Little Guard keeps a Mac working while you step away and guards it",
+    "The problem: leave the Mac open with work running, or lock it and stop the work",
+    "The Mac stays awake, so long jobs keep running",
+    "The moment someone touches it, it locks",
+    "A photo of who it was arrives on your iPhone",
+    "Works with Mac, iPhone and Apple Watch",
+    "Makers: Nikita Konkin and Roman Mogutnov"
+  ],
+  "pictures": []
+}

@@ -1,0 +1,23 @@
+{
+  "product": "Echoes",
+  "site": "https://callechoes.com",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Call any phone, and each side hears their own language",
+  "kind": "consumer app",
+  "for": "travellers and families with two languages",
+  "problem": "calling a hotel or a clinic abroad without its language",
+  "contact": "contact on callechoes.com/privacy",
+  "facts": [
+    "Echoes translates a phone call live in both directions, in a voice like yours",
+    "The problem: calling a restaurant, a hotel or a local business abroad when you do not speak the language",
+    "Dial a mobile or landline number and pick the language",
+    "The other person answers a normal call: no app, no account",
+    "You speak your language and they hear theirs",
+    "Live captions show both sides",
+    "The other person's real voice plays quietly under the translation",
+    "No subscription"
+  ],
+  "pictures": []
+}

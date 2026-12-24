@@ -1,0 +1,22 @@
+{
+  "product": "Wenya",
+  "site": "https://wenyawanna.ai",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "A time that works for everyone, found inside the chat",
+  "kind": "small business tool",
+  "for": "people who book meetings in chat apps",
+  "problem": "a dozen messages to agree on one short call",
+  "contact": "info@wenyawanna.ai",
+  "facts": [
+    "Wenya finds a meeting time that works for everyone, without leaving the conversation",
+    "The problem: agreeing on one short call takes message after message, more so across time zones",
+    "The Wenya keyboard opens inside WhatsApp, iMessage, Telegram and more, and sends your free times into the chat",
+    "The other person taps a time; no app or sign-up needed, and they see only free times, not your calendar",
+    "When one time is confirmed, the other held times are released",
+    "Ask Wendy, the helper, in plain words to find a time with someone in another time zone",
+    "A group marks which times work and Wenya finds the overlap"
+  ],
+  "pictures": []
+}

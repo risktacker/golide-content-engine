@@ -1,0 +1,22 @@
+{
+  "product": "ScrubiMail",
+  "site": "https://scrubimail.com",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Every address checked before the email goes out",
+  "kind": "business tool",
+  "for": "teams that send email to customers",
+  "problem": "emails that bounce because the address was wrong",
+  "contact": "support@scrubimail.com",
+  "facts": [
+    "ScrubiMail checks an email address before you send to it, and sends the email from the same account",
+    "The problem: emails bounce from typing mistakes, throwaway addresses and addresses that cannot receive mail",
+    "It catches a typing mistake such as gmial.com",
+    "It flags throwaway domains and addresses with no mail server",
+    "One key covers checking, sending and delivery events",
+    "There is a free plan, no card needed",
+    "Maker: Ellis Armah Ayikwei"
+  ],
+  "pictures": []
+}

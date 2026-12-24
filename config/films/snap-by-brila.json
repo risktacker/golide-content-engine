@@ -1,0 +1,24 @@
+{
+  "product": "Snap by Brila",
+  "site": "https://snap.brila.ai",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Film your shop, get its website",
+  "kind": "small business tool",
+  "for": "cafés, shops and studios",
+  "problem": "a small business with no website",
+  "contact": "to confirm; makers on Product Hunt",
+  "facts": [
+    "Snap by Brila turns one phone video of a business into its website",
+    "The problem: a café, shop or studio that needs a website fast and wants to be found",
+    "Film your place and say what you do, your prices, your hours and how to reach you",
+    "It watches and listens, then builds a one-page site in your own words",
+    "Photos are taken from the video, straightened and cleaned; shaky filming is fine",
+    "The accent colour comes from the place itself",
+    "Change anything by saying it",
+    "The site goes live free on brila.ai, where Google and ChatGPT can find it",
+    "Makers: Ivan Braun, Paul Malaj and Ilnur Kalimullin"
+  ],
+  "pictures": []
+}

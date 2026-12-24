@@ -1,0 +1,23 @@
+{
+  "product": "Pocket Clear",
+  "site": "https://pocketclear.app",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "An expense logged in two taps, with no bank connection",
+  "kind": "consumer app",
+  "for": "people who want to know where their money goes",
+  "problem": "expense apps that need every coin typed in or your bank login",
+  "contact": "hello@pocketclear.app",
+  "facts": [
+    "Pocket Clear is a private expense tracker for iPhone and Android",
+    "The problem: money apps make you log every small payment by hand, or connect your bank account",
+    "An expense is logged in two taps",
+    "It reads a bank message, a receipt photo or a payment email on the phone itself and fills in the expense",
+    "You can ask a question about your spending",
+    "Possible duplicates are flagged so you can merge them",
+    "No bank connection, no ads, no tracking, works offline",
+    "Maker: Aravind Srinivas"
+  ],
+  "pictures": []
+}

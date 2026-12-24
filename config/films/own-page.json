@@ -1,0 +1,22 @@
+{
+  "product": "own.page",
+  "site": "https://own.page",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "One link pasted, a whole link-in-bio page built",
+  "kind": "creator tool",
+  "for": "creators and founders",
+  "problem": "a link in bio that is only a list of links",
+  "contact": "hello@own.page",
+  "facts": [
+    "own.page is a link-in-bio builder that makes a page like a small personal website, laid out in tiles",
+    "The problem: a normal link in bio is a plain list of links",
+    "Paste one link and AI builds the page",
+    "Links become players and widgets; tiles are arranged like apps on a phone",
+    "Themes, images and visitor statistics are included",
+    "No code; there is a free plan",
+    "Made by Elitza Vasileva and Dominik"
+  ],
+  "pictures": []
+}

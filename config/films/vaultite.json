@@ -1,0 +1,23 @@
+{
+  "product": "Vaultite",
+  "site": "https://vaultite.com",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Notes you and your AI write together, on your own computer",
+  "kind": "productivity app",
+  "for": "people who keep notes and use AI",
+  "problem": "personal notes locked away inside AI apps",
+  "contact": "support@vaultite.com",
+  "facts": [
+    "Vaultite is a private, free and open source note taker: plain Markdown files on your computer",
+    "The problem: what you tell an AI is locked in its memory, hard to reach and read",
+    "Say or type a note to Claude or ChatGPT, such as a run you finished, and it is written into your files",
+    "The same files are shown as notes, daily logs, people, dashboards and a graph",
+    "It opens an Obsidian vault as it is",
+    "No account and no tracking",
+    "Mac, Windows, Linux and the web",
+    "Maker: Lucas Takayasu"
+  ],
+  "pictures": []
+}

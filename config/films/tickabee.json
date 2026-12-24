@@ -1,0 +1,22 @@
+{
+  "product": "Tickabee",
+  "site": "https://tickabee.com",
+  "seconds": 20,
+  "mood": "upbeat",
+  "week": "2026-W52",
+  "about": "Posts drafted, ticked and scheduled in one place",
+  "kind": "marketing tool",
+  "for": "agencies and social media managers",
+  "problem": "one post passing through five different places",
+  "contact": "hi@tickabee.com",
+  "facts": [
+    "Tickabee is a social media scheduler that works inside ChatGPT and Claude",
+    "The problem: a draft in one app, feedback in a chat, approval by email and posting somewhere else",
+    "It drafts the posts, you tick the ones you like, and they are published on schedule",
+    "One tick schedules a post to 10 platforms",
+    "Each client has a separate Hive with its own brand voice",
+    "The client approves through a review link, with no login",
+    "Comments from every platform come into one inbox"
+  ],
+  "pictures": []
+}
