@@ -1023,20 +1023,20 @@ const PLAN_SCHEMA = {type:"object", properties:{blocks:{type:"array", items:{typ
   items:{type:"array", items:{type:"string"}}, name:{type:"string"}, wikipedia:{type:"string"}, direction:{type:"string", enum:["up","down",""]}},
   required:["type","quote"]}}}, required:["blocks"]};
 const PLAN_PROMPT = `You are the motion-graphics editor of a short vertical video. You get the exact words of the clip, one sentence
-per line. Choose where a graphic helps the viewer see what is being said, and which one. Propose 9 to 12, spread evenly from start
-to end: never leave three lines in a row without one, the opening included.
+per line. Choose where a graphic helps the viewer see what is being said, and which one. Go through every line, from start
+to end, and propose up to 12. Only where one clearly fits: a line with nothing to show gets nothing. A forced graphic is worse than none.
 
 Each has "type" and "quote". The quote is 3 to 10 words COPIED EXACTLY from ONE line, in order, nothing changed, at the moment the
 graphic should appear. The types:
 - "picture": a product, company, app, place or famous person is named. "name" = the name as it is said in the quote, "wikipedia" = the
   exact title of its English Wikipedia page ("Amazon (company)", "IPhone"). This is the best one: use it for every different proper name.
   Never for an ordinary word (calendar, kitchen, music).
-- "number": a price, percent, amount, size or year is said ("a seven inch screen" too). The quote holds the figure. "label" = 1 to 4 words, also from the clip, saying
+- "number": a price, percent, amount, size or year is said ("a seven inch screen" too). Never a figure that is part of a name ("Gen 6", "OnePlus 15"). The quote holds the figure. "label" = 1 to 4 words, also from the clip, saying
   what the figure is ("battery life").
 - "list": three or four things are listed one after the other. "items" = each thing in 1 to 4 words copied from the clip, in the order said.
 - "versus": the speaker says one of two things is better, worse or different ("than", "compared to"), not just that both exist. "items" = the two names, 1 to 3 words each, copied from the clip.
 - "change": the speaker says that something went from one state to another ("went from ... to", "became", "used to"). "items" = before and after, 1 to 4 words each, copied from the clip.
-- "trend": something clearly rises or falls. "label" = what, 1 to 3 words from the clip. "direction" = "up" or "down".
+- "trend": the speaker says that something rises or falls ("grew", "went up", "dropped"), not that it is good or popular. "label" = what, 1 to 3 words from the clip. "direction" = "up" or "down".
 - "phrase", at most 2 in the whole clip, only after every name, list and figure has its own graphic: the strongest line of the clip, a punchline or an opinion. The quote is 3 to 10 words that stand alone as a complete
   thought and start or end where the sentence does. Never leave out a "not", "don't" or "if" that belongs to it: the line alone must
   mean exactly what the speaker meant. 

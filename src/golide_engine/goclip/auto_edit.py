@@ -67,7 +67,11 @@ def short(text: str, most: int) -> str:
 
 
 NOT = re.compile(r"(?i)^(not|no|never|none|nobody|nothing|neither|nor|without|hardly|barely|cannot|\w+n['’]?t|if|unless|wish|wouldve)$")
-COMPARED = set("than versus vs against unlike compared better worse faster slower cheaper bigger smaller beats beat instead difference".split())
+COMPARED = set("than versus vs against unlike compared beats beat".split())      # "a bigger difference in GPU" compares nothing on screen
+RISE = re.compile(r"(?i)\b(gr(ow|ew)\w*|ris(e|es|ing|en)|rose|increas\w*|climb\w*|soar\w*|surg\w*|doubl(ed|es|ing)|tripl(ed|es|ing)|skyrocket\w*|(go|goes|going|went|shot|jumped) up|more and more)\b")
+DROP = re.compile(r"(?i)\b(f[ae]ll(s|ing|en)?|drop(s|ped|ping)?|declin\w*|decreas\w*|shr[iau]nk\w*|crash(ed|es|ing)|plummet\w*|(go|goes|going|went) down|less and less|fewer and fewer)\b")
+NAMING = set("gen generation number no part episode chapter version model series season level step lesson page type class mark line day room route".split())
+VAGUE = set("etcetera etc more stuff things thing thingslikethat others other everything anything something so whatever".split())
 
 CHANGED = re.compile(r"(?i)\b(went|goes|going|go|came|moved?|moves|switch\w*|chang\w+|turn(s|ed)?|jump\w*|dropp?\w*|grew|grow\w*|rose|fell) (\w+ ){0,4}?(from|to|into)\b"
                      r"|\b(became|becomes?|used to|replaced|no longer|from .{2,40} to)\b")
@@ -85,6 +89,37 @@ def turned(words: list[dict], a: int, z: int) -> bool:
     ("I don't think this first offering is very convincing" became "first offering is very convincing")."""
     start = sentence(words, a)[0]
     return any(NOT.match(words[k]["text"].strip(".,!?;:\"")) for k in range(start, a))
+
+
+def breaks(words: list[dict], i: int) -> bool:
+    """A thought may end after this word: a comma or stop, a breath, a small word next, or the end of the clip."""
+    if i + 1 >= len(words) or re.search(r"[.,!?;:]$", words[i]["text"]) or words[i + 1]["start"] - words[i]["end"] > 0.35:
+        return True
+    return bare(words[i + 1]["text"]) in SMALL
+
+
+def a_name(words: list[dict], at: int) -> bool:
+    """This figure is part of a name, not an amount: "Gen 6", "OnePlus 15", "number 16"."""
+    if at == 0 or at == sentence(words, at)[0]:
+        return False
+    before = words[at - 1]["text"]
+    if re.search(r"[.,!?;:]$", before):
+        return False
+    return bare(before) in NAMING or (before[:1].isupper() and at - 1 != sentence(words, at - 1)[0] and bare(before) != "i")
+
+
+def next_name(words: list[dict], after: int, own: str) -> float | None:
+    """When the speaker names something else: from there a picture of the first thing would be the wrong picture."""
+    inside = True                                        # "Google Nest Hub Max": the rest of the same name
+    for i in range(after + 1, len(words)):
+        text = words[i]["text"].strip("\"'(")
+        name = text[:1].isupper() and bare(text) not in SMALL and not re.match(r"I['’]", text) and i != sentence(words, i)[0]
+        if inside and name and not re.search(r"[.,!?;:]$", words[i - 1]["text"]):
+            continue
+        inside = inside and text[:1].isdigit()
+        if name and not any(same(t, o) for t in tokens(text) for o in tokens(own)):
+            return words[i]["start"]
+    return None
 
 
 def number_said(words: list[dict], at: int) -> dict | None:
@@ -188,6 +223,11 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
     a, z = where
     if kind in ("phrase", "trend", "change") and turned(words, a, z):
         return None
+    if kind == "trend":                                  # a line that climbs is a claim: he must say that it climbs, and not deny it
+        first, last = sentence(words, a)[0], sentence(words, z)[1]
+        line = " ".join(w["text"] for w in words[first:last + 1])
+        if not (RISE if str(p.get("direction", "")).lower() == "up" else DROP).search(line) or any(NOT.match(w["text"].strip(".,!?;:\"")) for w in words[first:last + 1]):
+            return None
     if kind == "change" and not CHANGED.search(" ".join(w["text"] for w in words[max(sentence(words, a)[0], a - 6):z + 1])):
         return None                                      # two thoughts after each other are not a before and an after
     if kind == "versus":                                 # "vs" only where the speaker compares; naming two things is not a contest
@@ -197,7 +237,7 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
     at = lambda i: round(words[i]["start"], 3)
     label = short(p.get("label", ""), 38)
     label = label if label and spoken(words, label) else ""
-    parts = [t for t in (short(t, 30) for t in (p.get("items") or [])) if bare(t) not in {"etcetera", "etc", "more", "thingslikethat"}]
+    parts = [t for t in (short(t, 30) for t in (p.get("items") or [])) if bare(t) not in VAGUE]
 
     def placed(least: int, most: int) -> list[dict] | None:
         out, seek = [], sentence(words, a)[0] if kind == "list" else a
@@ -214,6 +254,12 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
                 if loose:
                     continue
                 return None
+            if loose and not breaks(words, hit[1]):      # cut in the middle ("insanely good" of "insanely good two-day battery")
+                stop = next((k for k in range(hit[1] + 1, min(len(words), hit[1] + 4)) if breaks(words, k)), None)
+                longer = short(" ".join(w["text"].lstrip("-") for w in words[hit[0]:stop + 1]), 30) if stop else ""
+                if not longer:
+                    continue
+                t, hit = longer, (hit[0], stop)
             out.append({"text": t[0].upper() + t[1:], "at": at(hit[0])})
             seek = hit[1] + 1
         return out if len(out) >= least and len({i["text"].casefold() for i in out}) == len(out) else None
@@ -223,13 +269,23 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
             n = number_said(words, i)
             if n:
                 last, unit = n.pop("last"), n.pop("unit")
+                sign = n["prefix"] or n["suffix"]
+                if not sign and a_name(words, i):
+                    continue                             # "Gen 6" is a name; a 6 alone on screen says nothing
+                if not sign and not unit and n["value"] < 100:
+                    continue
                 if unit or not label or bare(label) in {bare(words[i]["text"]), ""} or any(ch.isdigit() for ch in label):
                     after = []
-                    for w in words[last + 1:last + (3 if unit else 4)]:
+                    both = unit and last + 3 < len(words) and bare(words[last + 2]["text"]) == "and" and number_said(words, last + 3)
+                    for w in words[last + 1:last + (5 if both else 3 if unit and not words[last + 1]["text"].startswith("-") else 4)]:      # "7 minutes and 46 seconds" is one figure
                         after.append(w["text"])
                         if re.search(r"[.,!?;:]$", w["text"]):
                             break
-                    label = short(" ".join(after), 38) if after and bare(after[0]) not in SMALL else ""
+                    while after and bare(after[-1]) in SMALL:
+                        after.pop()                      # "minutes and" ends nowhere
+                    label = short(" ".join(after).lstrip("- "), 38) if after and bare(after[0]) not in SMALL else ""
+                if not label and not sign:
+                    return None                          # a bare figure that says of what nothing
                 return {"type": kind, "items": [{"text": "", "at": at(i)}], "label": label, **n}
         return None
     if kind == "list":
@@ -250,7 +306,10 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
             return None                                  # an ordinary word is not a thing with a picture ("calendar" showed a jewel)
         first = name.split()[0]
         found = brand_mark(name) or free_photo(p.get("wikipedia") or name, name, folder, k) or (brand_mark(first) if first != name else None)
-        return {"type": kind, "items": [{"text": name, "at": at(hit[0])}], **found} if found else None
+        until = next_name(words, hit[1], name)
+        if until is not None and until - words[hit[0]]["start"] < 1.65:
+            return None                                  # two names in one breath: Google's mark while he says Amazon is the wrong picture
+        return {"type": kind, "items": [{"text": name, "at": at(hit[0])}], **({"until": until} if until else {}), **found} if found else None
     whole = a == 0 or re.search(r"[.,!?;:]$", words[a - 1]["text"]) or re.search(r"[.!?]$", words[z]["text"])
     if not 3 <= z - a + 1 <= 12 or not whole:
         return None                                      # half a sentence on screen says nothing
@@ -279,7 +338,7 @@ def schedule(blocks: list[dict], words: list[dict], length: float, wide: bool = 
         start = max(0.0, b["items"][0]["at"] - (0.15 if b["type"] != "number" else 0.35))
         end = max(start + SHOW[b["type"]], b["items"][-1]["at"] + 1.6)
         ends = [w["end"] for w in words if start + 1.8 <= w["end"] <= end + 0.5]
-        end = min(max([e for e in ends if e >= end - 1.0], default=end), length - 0.6)
+        end = min(max([e for e in ends if e >= end - 1.0], default=end), length - 0.6, b.get("until") or length)
         if start >= HOOK_FREE and 1.8 <= end - start <= 9 and b["items"][-1]["at"] <= end - 0.8:      # its last part is seen too
             timed.append({**b, "from": round(start, 3), "to": round(end, 3)})
     kept: list[dict] = []
@@ -331,7 +390,7 @@ def scenes(blocks: list[dict], words: list[dict], loud: list[float], length: flo
 
     for b in blocks:
         alone(t, b["from"])
-        out.append({"from": b["from"], "to": b["to"], "view": b["view"], "block": {k: v for k, v in b.items() if k not in ("from", "to", "view")}})
+        out.append({"from": b["from"], "to": b["to"], "view": b["view"], "block": {k: v for k, v in b.items() if k not in ("from", "to", "view", "until")}})
         t = b["to"]
     alone(t, length)
     return out
@@ -489,6 +548,14 @@ def auto(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0) -> 
     return took
 
 
+def kept_readings(job: str, n: int):
+    """The model's own readings of our test clips, saved: the rules above are tried again and again without paying for a reading."""
+    saved = ROOT / "tests/fixtures/goclip_readings.json"
+    got = json.loads(saved.read_text(encoding="utf-8")).get(f"{job}/{n}") if saved.exists() else None
+    turn = iter(got or [])
+    return (lambda _text: next(turn, [])) if got else None
+
+
 def asker(job: str):
     from .clip import patient_bridge
     bridge = patient_bridge()
@@ -546,7 +613,7 @@ def trial(job: str, numbers: list[int], work: Path) -> None:
         sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
 
         out = src / "auto.mp4"
-        took = auto(src / "clip.mp4", sheet, asker(job), work / f"w{n}", out, k)
+        took = auto(src / "clip.mp4", sheet, kept_readings(job, n) or asker(job), work / f"w{n}", out, k)
         _put(store, out, base + "-auto.mp4", "video/mp4")
         print(json.dumps({"goclip_auto": f"{job}/{n}", "seconds": sheet["duration"], "cpus": os.cpu_count(), **took}), flush=True)
         data = base64.b64encode((work / f"w{n}" / "sheet.jpg").read_bytes()).decode()

@@ -21,7 +21,7 @@ const fail = (message, status = 400) => json({error:message}, status);
 // longest = minutes ONE video may have, gb = its size (owner 2026-12-24: "the length that can't cause lagging or storage issues and
 // makes the process fast"): cutting takes about as long as the video is, so these are also the longest wait for the cut.
 export const PLANS = {
-  free:    {name:"Free", price:0, minutes:60, active:1, longest:30, gb:1},
+  free:    {name:"Free", price:0, minutes:20, active:1, longest:20, gb:1},
   starter: {name:"Starter", price:15, minutes:150, active:2, longest:60, gb:2},
   pro:     {name:"Pro", price:29, minutes:300, active:3, longest:60, gb:2},
   studio:  {name:"Studio", price:79, minutes:900, active:5, longest:90, gb:2},
@@ -230,11 +230,15 @@ export async function customerUsdToday(env) {
 }
 // a customer who pays: a plan, or bought minutes that are still valid
 const PAYS = (id) => `(EXISTS (SELECT 1 FROM goclip_users u WHERE u.id=${id} AND u.plan<>'free') OR EXISTS (SELECT 1 FROM goclip_grants g WHERE g.owner_id=${id} AND g.id LIKE 'pay:%' AND g.expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')))`;
-// Free users have a budget of their own: when it is used up their videos start tomorrow, paying customers never notice
+// Free users have a budget of their own. A free video is counted in full the moment it starts (its minutes at MINUTE_USD), so a
+// hundred people at once cannot run past it; what has started is always finished, edits too. The rest starts tomorrow, in line.
+export const MINUTE_USD = 0.032;        // one minute of a free video at its dearest: 20 minutes cut ($0.13) and 18 clips edited ($0.50), as measured
 export async function freeMayStart(env) {
-  const r = await env.DB.prepare(`SELECT COALESCE(SUM(t.usd),0) usd FROM goclip_tasks t WHERE t.updated_at>=? AND NOT ${PAYS("t.owner_id")}`).bind(now().slice(0, 10)).first();
-  return Number(r?.usd || 0) < Number((await readSwitches(env)).day_usd);
+  const r = await env.DB.prepare(`SELECT COALESCE(SUM(COALESCE((SELECT s.amount FROM goclip_jobs j JOIN goclip_spends s ON s.id=j.spend WHERE j.id=t.job_id), ${PLANS.free.longest})),0) m
+    FROM goclip_tasks t WHERE t.kind='cut' AND t.status IN ('running','done') AND t.updated_at>=? AND NOT ${PAYS("t.owner_id")}`).bind(now().slice(0, 10)).first();
+  return (Number(r?.m || 0) + PLANS.free.longest) * MINUTE_USD <= Number((await readSwitches(env)).day_usd);
 }
+const STARTED = (t) => `(${PAYS(t + ".owner_id")} OR ${t}.kind<>'cut')`;
 async function mayStart(env, can) {
   const s = await readSwitches(env);
   return ["cut", "brand", ...(s.edits === "on" ? ["auto", ...(can.edit ? ["edit", "fix"] : [])] : [])];
@@ -242,7 +246,7 @@ async function mayStart(env, can) {
 async function nextTask(env, kinds, free) {
   // paying customers first; then one customer never fills the line: the ones with the fewest jobs running go first, then the oldest
   return env.DB.prepare(`SELECT t.* FROM goclip_tasks t WHERE t.status='queued' AND t.kind IN (${kinds.map(() => "?").join(",")})
-    ${free ? "" : "AND " + PAYS("t.owner_id")}
+    ${free ? "" : "AND " + STARTED("t")}
     ORDER BY CASE WHEN ${PAYS("t.owner_id")} THEN 0 ELSE 1 END, (SELECT COUNT(*) FROM goclip_tasks r WHERE r.owner_id=t.owner_id AND r.status='running'), t.created_at LIMIT 1`).bind(...kinds).first();
 }
 
@@ -306,7 +310,7 @@ export async function handleRunner(request, env, url) {
   await sweepTasks(env);
   const kinds = await mayStart(env, can), free = await freeMayStart(env);
   if (path === "/api/runner/queue" && method === "GET") {
-    const r = await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_tasks WHERE status='queued' AND kind IN (${kinds.map(() => "?").join(",")}) ${free ? "" : "AND " + PAYS("goclip_tasks.owner_id")}`).bind(...kinds).first();
+    const r = await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_tasks WHERE status='queued' AND kind IN (${kinds.map(() => "?").join(",")}) ${free ? "" : "AND " + STARTED("goclip_tasks")}`).bind(...kinds).first();
     const running = await env.DB.prepare("SELECT COUNT(*) n FROM goclip_tasks WHERE status='running'").first();
     return json({waiting:Number(r?.n || 0), running:Number(running?.n || 0)});
   }

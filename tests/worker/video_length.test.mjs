@@ -27,7 +27,7 @@ test("a link's length comes from YouTube, by the second way when the first is re
   globalThis.fetch = real;
 });
 test("each plan has its longest video, and the reason names the way out", () => {
-  assert.equal(tooLong("free", 30 * 60 + 2), ""); assert.match(tooLong("free", 31 * 60), /up to 30 minutes.*Starter/);
+  assert.equal(tooLong("free", 20 * 60 + 2), ""); assert.match(tooLong("free", 21 * 60), /up to 20 minutes.*Starter/);
   assert.match(tooLong("studio", 4 * 3600), /cut it in parts/i);
   assert.ok(Object.values(PLANS).every((p) => p.longest <= 90 && p.gb <= 2 && p.longest <= p.minutes));
 });

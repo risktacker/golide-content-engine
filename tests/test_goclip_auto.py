@@ -69,3 +69,25 @@ def test_before_and_after_only_where_something_changed(tmp_path):
     b = lambda **p: A.block_from(p, words, tmp_path, 0)
     assert b(type="change", quote="has smart lights and is ready to go all in", items=["smart lights", "ready to go all in"]) is None
     assert b(type="change", quote="went from 99 dollars to 349 dollars", items=["99 dollars", "349 dollars"])
+
+
+def test_the_mistakes_of_24_december_are_gone(tmp_path):
+    """Seen in real ready edits: "7 / Minutes And", a 6 for "Gen 6", a climbing line nobody spoke of, Google's mark on Amazon."""
+    words = said("My video took seven minutes and 46 seconds. The new chip is the Snapdragon Gen 6 and I use the OnePlus 15 daily. We see a home view display today. "
+                 "It is like the Google Nest Hub or the Amazon Echo Hub. It has a two -day battery life. The phone is insanely good two -day value, fast, and light. "
+                 "There is a bigger difference in GPU than people say. Sales of smart speakers went up again. Prices are not going up.")
+    b = lambda **p: A.block_from(p, words, tmp_path, 0)
+    n = b(type="number", quote="seven minutes and 46 seconds", label="minutes")
+    assert (n["value"], n["label"]) == (7, "minutes and 46 seconds")
+    assert b(type="number", quote="Gen 6", label="generation") is None
+    assert b(type="number", quote="OnePlus 15", label="model number") is None
+    assert b(type="number", quote="two -day battery life", label="battery life")["label"] == "day battery life"
+    assert b(type="trend", quote="home view display", label="home view display", direction="up") is None
+    assert b(type="trend", quote="smart speakers went up", label="smart speakers", direction="up")
+    assert b(type="trend", quote="Prices are not going up", label="prices", direction="up") is None
+    google = A.find(words, "Google Nest Hub")
+    assert words[google[0]]["start"] < A.next_name(words, google[0], "Google") <= A.next_name(words, google[0], "Google Nest Hub Max")
+    until = A.next_name(words, google[0], "Google")
+    assert words[A.find(words, "Amazon")[0]]["start"] == until
+    items = b(type="list", quote="insanely good two -day value, fast, and light", items=["insanely good", "fast", "light", "stuff"])["items"]
+    assert [i["text"] for i in items] == ["Insanely good two day value", "Fast", "Light"]

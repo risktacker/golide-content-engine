@@ -83,10 +83,10 @@ test("Nothing of the owner's shows, and the owner's routes stay shut", async () 
   assert.ok(q("SELECT 1 x FROM goclip_jobs WHERE id='ownerjob'"));
 });
 
-test("A free account: 60 minutes, terms first, uploads only, one video at a time, never on GitHub", async () => {
-  assert.equal((await as("ann", "GET", "/api/goclip/account")).body.left.minutes, 60);
+test("A free account: 20 minutes, terms first, uploads only, one video at a time, never on GitHub", async () => {
+  assert.equal((await as("ann", "GET", "/api/goclip/account")).body.left.minutes, 20);
   await as("ann", "GET", "/api/goclip/account");
-  assert.equal((await as("ann", "GET", "/api/goclip/account")).body.left.minutes, 60, "a page load never pays out twice");
+  assert.equal((await as("ann", "GET", "/api/goclip/account")).body.left.minutes, 20, "a page load never pays out twice");
   assert.equal((await as("ann", "POST", "/api/goclip/jobs", { upload_key: upload("ann") })).status, 428);
   await as("ann", "POST", "/api/goclip/account/terms", {});
   assert.match((await as("ann", "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/x" })).body.error, /Links open soon/);
@@ -102,7 +102,7 @@ test("A free account: 60 minutes, terms first, uploads only, one video at a time
   assert.match((await machine(task.token, "POST", "/api/engine/goclip/charge", { id: task.job_id, seconds: 75 * 60 })).body.error, /75 minutes long/);
   await machine(task.token, "POST", "/api/engine/goclip/status", { id: task.job_id, status: "failed", note: "This video is 75 minutes long" });
   await runner("POST", "/api/runner/done", { ok: false, note: "x" }, task.token);
-  assert.equal((await saas.balance(env, "ann-1")).minutes, 60);
+  assert.equal((await saas.balance(env, "ann-1")).minutes, 20);
   assert.match(q("SELECT note n FROM goclip_jobs WHERE id=?", task.job_id).n, /75 minutes/);
   assert.equal(raw.prepare("SELECT COUNT(*) n FROM goclip_jobs WHERE id=?").get(task.job_id).n, 1);
 });
@@ -122,7 +122,7 @@ test("The runner's door: one key takes a job, the job's token opens that job onl
   assert.equal((await machine(a.token, "POST", "/api/engine/goclip/clips", { job_id: a.job_id, clips: [{ n: 1, video_key: "temp/goclip/ownerjob/x.mp4" }] })).status, 401);
   await cutDone(a.job_id, a.token); await cutDone(b.job_id, b.token);
   assert.equal((await machine(a.token, "GET", `/api/engine/goclip/job?id=${a.job_id}`)).status, 401, "a finished job's token is dead");
-  assert.equal((await saas.balance(env, "ann-1")).minutes, 50);
+  assert.equal((await saas.balance(env, "ann-1")).minutes, 10);
   // each sees their own, and cannot touch the other's
   const clip = q("SELECT id FROM goclip_clips WHERE job_id=? AND n=1", bob.body.id).id;
   for (const act of ["pro", "delete", "swap", "fix", "undo", "brand", "check", "link"]) assert.equal((await as("ann", "POST", `/api/goclip/clips/${clip}/${act}`, {})).status, 404, act);
@@ -136,16 +136,16 @@ test("A payment gives its minutes once, every clip is edited, a look can be chan
   PEOPLE.bob.plans = [{ entitlement: "goclip-starter", status: "active", expires_at: Date.now() + 20 * 86400e3 }];
   PEOPLE.bob.payments = [{ ref: "pay_1", offer: "goclip-starter", at: Date.now() }];
   const me = (await as("bob", "GET", "/api/goclip/account")).body;
-  assert.equal(me.plan, "starter"); assert.equal(me.left.minutes, 50 + 150);
+  assert.equal(me.plan, "starter"); assert.equal(me.left.minutes, 10 + 150);
   PEOPLE.bob.payments.push({ ref: "pay_2", offer: "goclip-minutes-100", at: Date.now() });
   await as("bob", "GET", "/api/goclip/account");
-  assert.equal((await as("bob", "GET", "/api/goclip/account")).body.left.minutes, 300);
+  assert.equal((await as("bob", "GET", "/api/goclip/account")).body.left.minutes, 260);
   const made = await newJob("bob");
   const cut = (await runner("POST", CLAIM, {})).body.task; await cutDone(made.body.id, cut.token);
   // the free users' budget is used up: Ann (free) waits and is told so, Bob (paid) goes on, though Ann asked first
   await saas.saveSwitches(env, { day_usd: "0" });
   await as("ann", "GET", "/api/goclip/account");
-  raw.prepare("INSERT INTO goclip_tasks (id,owner_id,kind,job_id,n,change_text,created_at,updated_at) VALUES ('annwaits','ann-1','brand','x',1,'','2020','2020')").run();
+  raw.prepare("INSERT INTO goclip_tasks (id,owner_id,kind,job_id,n,change_text,created_at,updated_at) VALUES ('annwaits','ann-1','cut','x',1,'','2020','2020')").run();
   assert.equal((await as("ann", "GET", "/api/goclip/account")).body.waits, true); assert.equal((await as("bob", "GET", "/api/goclip/account")).body.waits, false);
   await saas.grant(env, "ann-1", "pay:pack", { minutes: 1, source: "100 more minutes" });
   assert.equal((await as("ann", "GET", "/api/goclip/account")).body.waits, false, "bought minutes never wait");
@@ -167,7 +167,7 @@ test("A payment gives its minutes once, every clip is edited, a look can be chan
   assert.equal(broken.pro, "failed"); assert.equal(good.pro, "done"); assert.match(good.video_key, /-pro\.mp4$/);
   assert.equal((await as("bob", "POST", `/api/goclip/clips/${broken.id}/pro`, {})).status, 200); await editAll();
   assert.ok((await cards()).every((c) => c.pro === "done"));
-  assert.equal((await saas.balance(env, "bob-1")).minutes, 290, "only the video's minutes were taken");
+  assert.equal((await saas.balance(env, "bob-1")).minutes, 250, "only the video's minutes were taken");
   // the look: named looks only, 5 times, and a failed one never takes the edit away
   assert.equal((await as("bob", "POST", `/api/goclip/clips/${good.id}/fix`, { look: "neon" })).status, 400);
   for (let i = 0; i < 5; i++) {
@@ -178,7 +178,7 @@ test("A payment gives its minutes once, every clip is edited, a look can be chan
   assert.match((await as("bob", "POST", `/api/goclip/clips/${good.id}/fix`, { look: "sky" })).body.error, /5 times/);
   await as("bob", "POST", `/api/goclip/clips/${broken.id}/fix`, { look: "sky" });
   const t = (await runner("POST", CLAIM, {})).body.task; await runner("POST", "/api/runner/done", { ok: false, note: "x" }, t.token);
-  assert.equal((await saas.balance(env, "bob-1")).minutes, 285, "5 looks took 5 minutes, the failed one came back");
+  assert.equal((await saas.balance(env, "bob-1")).minutes, 245, "5 looks took 5 minutes, the failed one came back");
   const kept = (await cards()).find((c) => c.id === broken.id); assert.deepEqual([kept.pro, kept.fix], ["done", "failed"]);
 });
 
@@ -241,7 +241,7 @@ test("Your cockpit: what is missing, switches, credits as a gift, block", async 
 test("a video over the plan's length never starts: not sent, not queued, not charged", async () => {
   PEOPLE.lou = { user: { id: "lou-1", email: "lou@x.com", displayName: "Lou" }, plans: [], payments: [] };
   const r = await as("lou", "POST", "/api/goclip/upload/start", { filename: "a.mp4", type: "video/mp4", size: 5e8, seconds: 45 * 60 });
-  assert.equal(r.status, 413); assert.match(r.body.error, /45 minutes long.*up to 30/);
+  assert.equal(r.status, 413); assert.match(r.body.error, /45 minutes long.*up to 20/);
   assert.equal((await as("lou", "POST", "/api/goclip/upload/start", { filename: "a.mp4", size: 1.5 * 1024 ** 3, seconds: 60 })).status, 413);
   assert.equal((await as("lou", "POST", "/api/goclip/upload/start", { filename: "a.mp4", size: 5e8, seconds: 20 * 60 })).status, 200);
   // a file nobody could measure is stopped by the engine's own measure, before it is transcribed
@@ -249,5 +249,18 @@ test("a video over the plan's length never starts: not sent, not queued, not cha
   assert.equal(job.status, 200); await saas.saveSwitches(env, { mode: "open", day_usd: "1000" });
   const t = (await runner("POST", CLAIM, {})).body.task;
   const paid = await machine(t.token, "POST", "/api/engine/goclip/charge", { id, seconds: 50 * 60 });
-  assert.equal(paid.body.ok, false); assert.match(paid.body.error, /up to 30 minutes/);
+  assert.equal(paid.body.ok, false); assert.match(paid.body.error, /up to 20 minutes/);
+});
+
+test("A hundred free people at once: only as many videos start as the day's money allows, and what started is finished", async () => {
+  raw.exec("DELETE FROM goclip_tasks");
+  await saas.saveSwitches(env, { mode: "open", day_usd: "3", edits: "on" });
+  const add = (id, owner, kind) => raw.prepare("INSERT INTO goclip_tasks (id,owner_id,kind,job_id,n,change_text,created_at,updated_at) VALUES (?,?,?,?,1,'','2020','2020')").run(id, owner, kind, "job-" + id);
+  for (let i = 0; i < 100; i++) add("f" + i, "free-" + i, "cut");
+  let started = 0; while ((await runner("POST", CLAIM, {})).body.task) started++;
+  assert.equal(started, 4, "20 minutes at $0.032 is $0.64: four fit in $3");
+  add("e1", "free-1", "auto");                         // a clip of a video that has started
+  assert.equal((await runner("POST", CLAIM, {})).body.task?.kind, "auto");
+  assert.equal((await runner("GET", "/api/runner/queue?edit=0&links=0")).body.waiting, 0);
+  raw.exec("DELETE FROM goclip_tasks");
 });

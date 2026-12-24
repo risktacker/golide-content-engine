@@ -17,8 +17,12 @@ export async function wake(env, fetcher = fetch) {
   const start = Math.max(0, Math.min(waiting, Number(env.MAX_MACHINES || 5) - running));
   const vars = { GOLIDE_STUDIO_BASE_URL: env.STUDIO, GOCLIP_RUNNER_KEY: env.GOCLIP_RUNNER_KEY, GOCLIP_EDIT_MAX_USD: env.GOCLIP_EDIT_MAX_USD || "3" };
   for (const k of ["ANTHROPIC_API_KEY", "APIFY_TOKEN"]) if (env[k]) vars[k] = env[k];
-  for (let i = 0; i < start; i++) await env.MACHINE.get(env.MACHINE.idFromName(crypto.randomUUID())).begin(vars);
-  return start;
+  let started = 0;
+  for (let i = 0; i < start; i += 25) {                  // 25 at a time; one that does not start never holds back the others
+    const got = await Promise.allSettled(Array.from({ length: Math.min(25, start - i) }, () => env.MACHINE.get(env.MACHINE.idFromName(crypto.randomUUID())).begin(vars)));
+    started += got.filter((g) => g.status === "fulfilled").length;
+  }
+  return started;
 }
 
 export default {

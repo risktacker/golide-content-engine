@@ -1,0 +1,704 @@
+{
+"55272e91-560/1": [
+[
+{
+"type": "phrase",
+"quote": "actually don't think this first offering is very convincing"
+},
+{
+"type": "picture",
+"quote": "Apple Home View",
+"name": "Apple Home View",
+"wikipedia": "Apple HomePod"
+},
+{
+"type": "phrase",
+"quote": "few key thoughts"
+},
+{
+"type": "list",
+"quote": "Google Nest Hub Max or the Amazon Echo Hub",
+"items": [
+"Google Nest Hub Max",
+"Amazon Echo Hub"
+]
+},
+{
+"type": "picture",
+"quote": "Google Nest Hub Max",
+"name": "Google Nest Hub Max",
+"wikipedia": "Google Nest Hub"
+},
+{
+"type": "picture",
+"quote": "Amazon Echo Hub",
+"name": "Amazon Echo Hub",
+"wikipedia": "Amazon Echo"
+},
+{
+"type": "list",
+"quote": "your thermostats, your doorbells, your security cameras",
+"items": [
+"thermostats",
+"doorbells",
+"security cameras"
+]
+},
+{
+"type": "number",
+"quote": "seven inch square touchscreen",
+"label": "touchscreen size"
+},
+{
+"type": "list",
+"quote": "speakers in it and a camera at the top",
+"items": [
+"speakers",
+"camera"
+]
+}
+],
+[
+{
+"type": "phrase",
+"quote": "actually don't think this first offering is very convincing"
+},
+{
+"type": "picture",
+"quote": "Apple",
+"name": "Apple",
+"wikipedia": "Apple Inc."
+},
+{
+"type": "picture",
+"quote": "Apple Home View",
+"name": "Apple Home View",
+"wikipedia": "Apple HomePod"
+},
+{
+"type": "picture",
+"quote": "Google",
+"name": "Google",
+"wikipedia": "Google"
+},
+{
+"type": "picture",
+"quote": "Google Nest Hub Max",
+"name": "Google Nest Hub Max",
+"wikipedia": "Nest Hub Max"
+},
+{
+"type": "picture",
+"quote": "Amazon",
+"name": "Amazon",
+"wikipedia": "Amazon (company)"
+},
+{
+"type": "picture",
+"quote": "Amazon Echo Hub",
+"name": "Amazon Echo Hub",
+"wikipedia": "Amazon Echo"
+},
+{
+"type": "list",
+"quote": "your thermostats, your doorbells, your security cameras",
+"items": [
+"thermostats",
+"doorbells",
+"security cameras"
+]
+},
+{
+"type": "number",
+"quote": "seven inch square touchscreen",
+"label": "screen size"
+}
+]
+],
+"55272e91-560/3": [
+[
+{
+"type": "picture",
+"quote": "A18 chip",
+"name": "A18",
+"wikipedia": "Apple A18"
+},
+{
+"type": "picture",
+"quote": "HomeView OS",
+"name": "HomeView OS",
+"wikipedia": "HomeView OS"
+},
+{
+"type": "picture",
+"quote": "iOS",
+"name": "iOS",
+"wikipedia": "iOS"
+},
+{
+"type": "picture",
+"quote": "iPad OS",
+"name": "iPad OS",
+"wikipedia": "iPadOS"
+},
+{
+"type": "picture",
+"quote": "Apple",
+"name": "Apple",
+"wikipedia": "Apple Inc."
+},
+{
+"type": "picture",
+"quote": "Apple Watch",
+"name": "Apple Watch",
+"wikipedia": "Apple Watch"
+},
+{
+"type": "list",
+"quote": "complications, modular faces, et cetera",
+"items": [
+"complications",
+"modular faces",
+"et cetera"
+]
+},
+{
+"type": "picture",
+"quote": "iPhone",
+"name": "iPhone",
+"wikipedia": "iPhone"
+},
+{
+"type": "phrase",
+"quote": "no App Store"
+}
+],
+[
+{
+"type": "picture",
+"quote": "has an A18 chip inside",
+"name": "A18 chip",
+"wikipedia": "A18 Bionic"
+},
+{
+"type": "picture",
+"quote": "new operating system on top, HomeView OS",
+"name": "HomeView OS",
+"wikipedia": "HomeView OS"
+},
+{
+"type": "picture",
+"quote": "it's not iOS",
+"name": "iOS",
+"wikipedia": "iOS"
+},
+{
+"type": "picture",
+"quote": "not iPad OS",
+"name": "iPad OS",
+"wikipedia": "iPadOS"
+},
+{
+"type": "picture",
+"quote": "straight from the Apple Watch",
+"name": "Apple Watch",
+"wikipedia": "Apple Watch"
+},
+{
+"type": "list",
+"quote": "complications, modular faces, et cetera",
+"items": [
+"complications",
+"modular faces",
+"et cetera"
+]
+},
+{
+"type": "picture",
+"quote": "other operating systems that Apple makes",
+"name": "Apple",
+"wikipedia": "Apple Inc."
+},
+{
+"type": "picture",
+"quote": "like an iPhone home screen",
+"name": "iPhone",
+"wikipedia": "iPhone"
+},
+{
+"type": "phrase",
+"quote": "no App Store"
+}
+]
+],
+"55272e91-560/8": [
+[
+{
+"type": "trend",
+"quote": "people going out",
+"label": "people going out",
+"direction": "up"
+},
+{
+"type": "picture",
+"quote": "Apple",
+"name": "Apple",
+"wikipedia": "Apple Inc."
+},
+{
+"type": "picture",
+"quote": "Google",
+"name": "Google",
+"wikipedia": "Google"
+},
+{
+"type": "change",
+"quote": "going out ... come back",
+"items": [
+"going out",
+"come back"
+]
+},
+{
+"type": "trend",
+"quote": "smart home stuff",
+"label": "smart home stuff",
+"direction": "up"
+},
+{
+"type": "picture",
+"quote": "LG",
+"name": "LG",
+"wikipedia": "LG Corporation"
+},
+{
+"type": "list",
+"quote": "doorbells and thermostats and security cameras",
+"items": [
+"doorbells",
+"thermostats",
+"security cameras"
+]
+},
+{
+"type": "trend",
+"quote": "product releases",
+"label": "product releases",
+"direction": "up"
+},
+{
+"type": "phrase",
+"quote": "target demographic"
+},
+{
+"type": "phrase",
+"quote": "I cannot figure any group that this is ideal for"
+},
+{
+"type": "picture",
+"quote": "Amazon",
+"name": "Amazon",
+"wikipedia": "Amazon (company)"
+}
+],
+[
+{
+"type": "picture",
+"quote": "Apple",
+"name": "Apple",
+"wikipedia": "Apple Inc."
+},
+{
+"type": "picture",
+"quote": "Google",
+"name": "Google",
+"wikipedia": "Google"
+},
+{
+"type": "picture",
+"quote": "Amazon",
+"name": "Amazon",
+"wikipedia": "Amazon (company)"
+},
+{
+"type": "change",
+"quote": "had to make some smart home stuff",
+"items": [
+"no smart home stuff",
+"some smart home stuff"
+]
+},
+{
+"type": "picture",
+"quote": "LG",
+"name": "LG",
+"wikipedia": "LG Corporation"
+},
+{
+"type": "list",
+"quote": "doorbells and thermostats and security cameras",
+"items": [
+"doorbells",
+"thermostats",
+"security cameras"
+]
+},
+{
+"type": "trend",
+"quote": "home view display",
+"label": "home view display",
+"direction": "up"
+},
+{
+"type": "phrase",
+"quote": "target demographic that they think it's best for"
+},
+{
+"type": "phrase",
+"quote": "cannot figure any group that this is actually"
+}
+]
+],
+"d22f3bcb-86d/1": [
+[
+{
+"type": "picture",
+"quote": "OnePlus 16",
+"name": "OnePlus 16",
+"wikipedia": "OnePlus 16"
+},
+{
+"type": "phrase",
+"quote": "I'm definitely still gonna miss the competition"
+},
+{
+"type": "picture",
+"quote": "US",
+"name": "US",
+"wikipedia": "United States"
+},
+{
+"type": "number",
+"quote": "seven minutes and 46 seconds",
+"label": "video length"
+},
+{
+"type": "picture",
+"quote": "OnePlus 15",
+"name": "OnePlus 15",
+"wikipedia": "OnePlus 15"
+},
+{
+"type": "phrase",
+"quote": "I'm still daily driving my OnePlus 15."
+},
+{
+"type": "number",
+"quote": "2025",
+"label": "release year"
+},
+{
+"type": "list",
+"quote": "fast, great software optimization, insanely good",
+"items": [
+"fast",
+"great software optimization",
+"insanely good"
+]
+},
+{
+"type": "number",
+"quote": "two -day battery life",
+"label": "battery life"
+}
+],
+[
+{
+"type": "picture",
+"quote": "OnePlus 16",
+"name": "OnePlus 16",
+"wikipedia": "OnePlus 16"
+},
+{
+"type": "picture",
+"quote": "US",
+"name": "United States",
+"wikipedia": "United States"
+},
+{
+"type": "number",
+"quote": "seven minutes",
+"label": "minutes"
+},
+{
+"type": "number",
+"quote": "46 seconds",
+"label": "seconds"
+},
+{
+"type": "picture",
+"quote": "OnePlus 15",
+"name": "OnePlus 15",
+"wikipedia": "OnePlus 15"
+},
+{
+"type": "list",
+"quote": "still incredibly fast, great software optimization, insanely good",
+"items": [
+"incredibly fast",
+"great software optimization",
+"insanely good"
+]
+},
+{
+"type": "number",
+"quote": "2025",
+"label": "release year"
+},
+{
+"type": "number",
+"quote": "two -day battery life",
+"label": "battery life"
+},
+{
+"type": "phrase",
+"quote": "I'm glad I got this out of my system."
+}
+]
+],
+"d22f3bcb-86d/2": [
+[
+{
+"type": "number",
+"quote": "2025",
+"label": "release year"
+},
+{
+"type": "number",
+"quote": "two -day battery life",
+"label": "battery life"
+},
+{
+"type": "picture",
+"quote": "OnePlus 16",
+"name": "OnePlus 16",
+"wikipedia": "OnePlus 16"
+},
+{
+"type": "number",
+"quote": "2026",
+"label": "release year"
+},
+{
+"type": "picture",
+"quote": "US",
+"name": "United States",
+"wikipedia": "United States"
+},
+{
+"type": "picture",
+"quote": "China",
+"name": "China",
+"wikipedia": "China"
+},
+{
+"type": "list",
+"quote": "new chip, bigger battery, faster display, new camera system",
+"items": [
+"new chip",
+"bigger battery",
+"faster display",
+"new camera system"
+]
+},
+{
+"type": "phrase",
+"quote": "the new design is a wash"
+},
+{
+"type": "number",
+"quote": "LED number 16",
+"label": "LED number"
+}
+],
+[
+{
+"type": "number",
+"quote": "came out in 2025",
+"label": "release year"
+},
+{
+"type": "number",
+"quote": "two -day battery life",
+"label": "battery life"
+},
+{
+"type": "phrase",
+"quote": "That's its biggest flaw."
+},
+{
+"type": "picture",
+"quote": "the OnePlus 16",
+"name": "OnePlus 16",
+"wikipedia": "OnePlus 16"
+},
+{
+"type": "number",
+"quote": "this year, 2026",
+"label": "release year"
+},
+{
+"type": "picture",
+"quote": "going out in China",
+"name": "China",
+"wikipedia": "China"
+},
+{
+"type": "list",
+"quote": "new chip, bigger battery, faster display, new camera system",
+"items": [
+"new chip",
+"bigger battery",
+"faster display",
+"new camera system"
+]
+},
+{
+"type": "phrase",
+"quote": "the new design is a wash"
+},
+{
+"type": "number",
+"quote": "LED number 16",
+"label": "LED number"
+}
+]
+],
+"d22f3bcb-86d/3": [
+[
+{
+"type": "phrase",
+"quote": "you might think the biggest upgrade is the new chip"
+},
+{
+"type": "picture",
+"quote": "Snapdragon 8 Elite Extreme Gen 6",
+"name": "Snapdragon 8 Elite Extreme Gen 6",
+"wikipedia": "Qualcomm Snapdragon"
+},
+{
+"type": "number",
+"quote": "Gen 6",
+"label": "generation"
+},
+{
+"type": "picture",
+"quote": "OnePlus 15",
+"name": "OnePlus 15",
+"wikipedia": "OnePlus 15"
+},
+{
+"type": "list",
+"quote": "social media and email and tasks and stuff",
+"items": [
+"social media",
+"email",
+"tasks",
+"stuff"
+]
+},
+{
+"type": "versus",
+"quote": "CPU performance, but there is that bigger difference in GPU",
+"items": [
+"CPU performance",
+"GPU"
+]
+},
+{
+"type": "trend",
+"quote": "bigger difference in GPU",
+"label": "GPU performance",
+"direction": "up"
+},
+{
+"type": "phrase",
+"quote": "you might be the specific person that will appreciate this phone the most"
+},
+{
+"type": "list",
+"quote": "same bezels, same resolution, same size",
+"items": [
+"same bezels",
+"same resolution",
+"same size"
+]
+}
+],
+[
+{
+"type": "picture",
+"quote": "Snapdragon 8 Elite Extreme Gen 6",
+"name": "Snapdragon 8 Elite Extreme Gen 6",
+"wikipedia": "Qualcomm Snapdragon"
+},
+{
+"type": "number",
+"quote": "Gen 6",
+"label": "generation"
+},
+{
+"type": "phrase",
+"quote": "they can't get worse names, they do"
+},
+{
+"type": "picture",
+"quote": "OnePlus 15",
+"name": "OnePlus 15",
+"wikipedia": "OnePlus 15"
+},
+{
+"type": "number",
+"quote": "15",
+"label": "model number"
+},
+{
+"type": "list",
+"quote": "social media and email and tasks and stuff",
+"items": [
+"social media",
+"email",
+"tasks",
+"stuff"
+]
+},
+{
+"type": "versus",
+"quote": "CPU performance, but there is that bigger difference in GPU",
+"items": [
+"CPU performance",
+"GPU"
+]
+},
+{
+"type": "trend",
+"quote": "high frame rate gaming",
+"label": "gaming demand",
+"direction": "up"
+},
+{
+"type": "phrase",
+"quote": "the most because same thing with the new display"
+},
+{
+"type": "list",
+"quote": "same bezels, same resolution, same size",
+"items": [
+"bezels",
+"resolution",
+"size"
+]
+}
+]
+]
+}
