@@ -1,0 +1,22 @@
+{
+ "flagship": "Hand Pocket Clear a bank text, a receipt photo or a payment email; it reads it on the phone and fills in the expense.",
+ "story": [
+  "0.0-1.6 s: bank texts and receipts pile up on a cafe table",
+  "1.6-3.2 s: typing each one by hand",
+  "3.2-4.3 s: or handing over a bank login; the finger backs out",
+  "4.3 s: on the drums, Pocket Clear steps in",
+  "4.8-8.4 s: Quick Log, Paste, Read it: $6 at Juniper Coffee filled in",
+  "8.8-11.5 s: Scan the Harbor Market receipt: $8, Groceries",
+  "11.6-14.4 s: share a payment email to Pocket Clear: $9 at Olive & Rye",
+  "14.5-16 s: all three land in Recent Transactions; 'No bank login.'",
+  "16-20 s: logo, name, tagline, pocketclear.app, iPhone and Android"
+ ],
+ "cards": [
+  "list-stack-press",
+  "scan-bracket-sweep",
+  "row-embed",
+  "product-card-progressive-assemble",
+  "logo-shrink-wordmark-lockup"
+ ],
+ "problems": []
+}
