@@ -52,5 +52,24 @@
     "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
     "scheduled_at": "2026-12-25T11:00:00Z"
   },
-  "_studio_job_id": "golide-short-2026-12-25"
+  "_studio_job_id": "golide-short-2026-12-25",
+  "suggested_model": {
+    "url": "https://www.youtube.com/watch?v=foR4BWiUd4g",
+    "title": "Dario Amodei: Why Claude\u2019s Creator Fears AI",
+    "channel": "Afterhour Theory",
+    "views": 790590,
+    "views_per_hour": 958.5,
+    "breakout": 1.6,
+    "hours_old": 824.9,
+    "duration_seconds": 178,
+    "description": "What happens when the man building powerful AI also wants to build the brakes?\n\nAn animated satire exploring Dario Amodei, Anthropic, Claude AI and the tension between rapid AI progress and AI safety. From the race toward AGI to the risks of autonomous systems, this story asks: when should we accele",
+    "found_by": "channel @afterhourtheories",
+    "news": false,
+    "score": 53.6,
+    "style": "goli"
+  },
+  "replace_model": {
+    "url": "https://www.youtube.com/watch?v=foR4BWiUd4g",
+    "requested_at": "2026-12-25T08:43:48.640Z"
+  }
 }
