@@ -62,16 +62,18 @@ jobs:
               except Exception:
                   spec = {}
           Path("film.json").write_text(json.dumps({"product": os.environ["PRODUCT"] or spec.get("product") or os.environ["NAME"], "site": spec.get("site"),
-                                                   **{k: spec[k] for k in ("about", "kind", "for", "problem", "week", "credit", "contact", "format", "minutes") if spec.get(k)},
+                                                   **{k: spec[k] for k in ("about", "kind", "for", "problem", "week", "credit", "contact", "format", "minutes", "cover") if spec.get(k)},
                                                    "seconds": round(float(v["format"]["duration"])), "bytes": os.path.getsize("film.mp4"),
                                                    "width": v["streams"][0]["width"], "height": v["streams"][0]["height"]}), encoding="utf-8")
           try:                                # a video with a voice brings its captions file
               urllib.request.urlretrieve(s().resolve("r2://" + os.environ["KEY"].rsplit(".", 1)[0] + ".srt", expires_seconds=3600), "film.srt")
           except Exception:
               Path("film.srt").unlink(missing_ok=True)
-          at = max(0.0, float(v["format"]["duration"]) - 1)
-          subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{at:.2f}", "-i", "film.mp4", "-frames:v", "1", "-vf", "scale='min(1280,iw)':-2", "-q:v", "3", "film.jpg"], check=True)
           PY
+      - name: The cover, from the film's best moments
+        run: |        # 2026-12-25 (owner: the plain logo card "sucked"); a film is never held back by its cover
+          python -m pip install -q opencv-python-headless numpy
+          python tools/film_cover.py film.mp4 film.json film.jpg || { echo "::warning::no cover, a frame of the film instead"; ffmpeg -v error -y -ss 5 -i film.mp4 -frames:v 1 -vf "scale='min(1280,iw)':-2" -q:v 3 film.jpg; }
       - name: To golidee.com's storage
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

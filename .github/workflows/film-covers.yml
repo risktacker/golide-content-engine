@@ -1,0 +1,34 @@
+name: Film covers (again, for films already on golidee.com)
+# 2026-12-25: a cover from the film's own best moments. publish=no: only stills on the branch review-film-covers. The films are not touched.
+on:
+  workflow_dispatch:
+    inputs:
+      names: { description: "names with spaces; empty = all in config/films and goclip-full", default: "" }
+      publish: { description: "yes = put them on golidee.com", default: "no" }
+permissions: { contents: write }
+jobs:
+  covers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env: { NAMES: "${{ inputs.names }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q opencv-python-headless numpy
+      - run: |
+          mkdir -p f out
+          [ -n "$NAMES" ] || NAMES="$(ls config/films | sed 's/.json$//' | tr '\n' ' ') goclip-full"
+          for n in $NAMES; do
+            [[ "$n" =~ ^[a-z0-9-]{1,60}$ ]] || exit 1
+            curl -sfL -A Mozilla/5.0 -o "f/$n.mp4" "https://golidee.com/films/$n.mp4" || { echo "::warning::no $n"; continue; }
+            if [ -f "config/films/$n.json" ]; then cp "config/films/$n.json" "f/$n.json"; else jq -n --arg p "$(curl -sfL -A Mozilla/5.0 "https://golidee.com/films/$n" | grep -oP '<h1[^>]*>\K[^<,]+' | head -1)" '{product:$p,about:""}' > "f/$n.json"; fi
+            [ ! -f "config/film-covers/$n.json" ] || { jq -s '.[0] * .[1]' "f/$n.json" "config/film-covers/$n.json" > t && mv t "f/$n.json"; }
+            python tools/film_cover.py "f/$n.mp4" "f/$n.json" "out/$n.jpg" || echo "::error::$n"
+          done; ls out | wc -l
+      - if: inputs.publish == 'yes'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: for j in out/*.jpg; do npx -y wrangler@4 r2 object put "golide-paid/films/$(basename "$j")" --file "$j" --content-type image/jpeg --remote >/dev/null && echo "$j"; done
+      - run: |
+          git config user.name golide-bot; git config user.email bot@golidee.com
+          git checkout -q --orphan review-film-covers; git rm -rfq --cached .; mkdir -p review; cp -r out review/covers; git add -f review/covers; git commit -qm "Stills: film covers"; git push -qf origin review-film-covers
