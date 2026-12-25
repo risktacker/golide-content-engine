@@ -39,6 +39,8 @@ Every scene
    open the site and look before you draw. Real photos and faces from their own site may show; every username, handle and personal name is blurred, and nobody real gets words or a
    label the site does not give them. Other people, chats and sample data are invented. Never a feature, price, number or customer that is not in `facts` or said.
    When there is a `change`, it is what the owner wants different from the last version: it wins over your own taste.
+   Words on screen are a whole thought that reads alone with the sound off ("Your voice stays"), never a piece cut from the sentence ("And voice stay", "On strong words",
+   "Goes in"), and never begin with And, Or, But or On.
 6. No sound, no captions, no mascot, no watermark, no repo or author names, no web address unless it is said (the ending shows it).
 
 The scene with `role` "opening" is the first thing anyone sees: the customer's problem happening, close and already moving, not a title card and not the logo. The scene with

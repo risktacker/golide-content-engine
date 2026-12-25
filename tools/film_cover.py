@@ -59,7 +59,9 @@ def stage(frames: list[np.ndarray], end: np.ndarray) -> tuple[str, str]:
     """The product's own colour: its closing card's when that has one, else the strongest colour of the film. Never plain white."""
     ground = np.median(small(end).reshape(-1, 3), axis=0)[::-1] / 255
     h, s, v = colorsys.rgb_to_hsv(*ground)
-    if s < .3 or v < .25:
+    if .18 < s < .5 and v > .6:      # a soft brand colour (Tonen's pink): the same colour, deep enough for white words
+        s, v = .6, .62
+    elif s < .3 or v < .25:
         px = np.concatenate([small(f).reshape(-1, 3) for f in [end, *frames]])
         hsv = cv2.cvtColor(px.reshape(1, -1, 3), cv2.COLOR_BGR2HSV)[0]
         weight = np.concatenate([np.full(90 * 160, 40 if i == 0 else 1) for i in range(len(frames) + 1)])
