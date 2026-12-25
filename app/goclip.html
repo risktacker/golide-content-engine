@@ -172,6 +172,20 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
 @media(prefers-reduced-motion:reduce){.gl-load circle,.strip.run .now{animation:none;opacity:.8}.menu,.menu.open{transition:none}}
 /* the same page serves the owner in Studio and GoClip's customers on golidee.com/goclip/app */
 body.saas .own{display:none!important}body:not(.saas) .cust{display:none!important}
+body.saas:not(.posts) .pick{display:none}
+/* which part of a long video to clip */
+.part{border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);padding:16px 18px;margin-top:12px}
+.part .ln{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}.part .ln b{font-weight:500}
+.range{position:relative;height:44px;margin:12px 0 4px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 1px,transparent 1px 12px),var(--raised)}
+.range i{position:absolute;top:0;bottom:0;background:var(--gold);opacity:.75;border-radius:2px}
+.range input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+.range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:52px;border-radius:7px;border:2px solid var(--surface);background:var(--text);cursor:ew-resize}
+.range input::-moz-range-thumb{pointer-events:auto;width:22px;height:48px;border-radius:7px;border:2px solid var(--surface);background:var(--text);cursor:ew-resize}
+.range input:focus-visible{outline:none}.range input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--gold);outline-offset:2px}
+.linkish{background:none;border:0;padding:0;min-height:44px;text-align:left;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+/* the upgrade card */
+.up{z-index:25}.up .zoom{max-width:560px;padding:22px 20px 20px}.up h2{padding-right:44px}.up .why{margin:8px 0 14px;color:var(--muted)}.up .icon{position:absolute;right:10px;top:10px;margin:0}.up .zoom{position:relative}
+.offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;border-top:1px solid var(--line);padding:14px 0}.offer b{font-weight:500;font-size:17px}.offer .note{grid-column:1}.offer .btn{grid-column:2;grid-row:1/3}
 </style>
 </head>
 <body>
@@ -186,7 +200,7 @@ body.saas .own{display:none!important}body:not(.saas) .cust{display:none!importa
 <aside class="menu" id="menu" aria-label="Menu">
   <button class="icon" id="menu-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <nav><a href="#" data-nav="home">Your videos</a><a href="#results" data-nav="results">Results</a><a href="#brand" data-nav="brand">Brand kit</a>
-    <a class="cust" href="#minutes" data-nav="minutes">Minutes</a><a class="own" href="#accounts" data-nav="accounts">Accounts</a><a class="own" href="#used" data-nav="used">What your edits used</a></nav>
+    <a class="cust" href="#minutes" data-nav="minutes">Minutes</a><a id="accnav" href="#accounts" data-nav="accounts">Accounts</a><a class="own" href="#used" data-nav="used">What your edits used</a></nav>
   <nav><a class="cust" href="/goclip#plans">Plans</a><a class="cust" href="/account">Account</a><a class="own" href="/goclip-saas">Customers</a><a class="own" href="/">Studio</a>
     <button id="theme" type="button">Light or dark</button><a href="https://golidee.com">Back to golidee.com</a></nav>
   <div class="who cust" id="who"></div>
@@ -200,7 +214,10 @@ body.saas .own{display:none!important}body:not(.saas) .cust{display:none!importa
       <p><span class="drag">or drop it here</span></p><p class="note cust" id="limit"></p></label>
     <div class="picked" id="chosen" hidden><div class="ln"><div class="grow"><b id="fname"></b><span class="note" id="finfo"></span></div><button class="btn sm" id="fclear" type="button">Change</button></div>
       <div id="upbox" hidden><div class="bar" id="bar"><i></i></div><span class="note" id="uptext" role="status"></span></div></div>
-    <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="YouTube link" placeholder="Or paste a YouTube link"></div>
+    <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="YouTube link" placeholder="Or paste a YouTube link"><p class="note cust" id="linkinfo" style="margin-top:8px" role="status"></p></div>
+    <div class="part cust" id="part" hidden><div class="ln"><b id="partsay"></b><span class="note" id="partuse"></span></div>
+      <div class="range"><i id="partbar"></i><input type="range" id="pfrom" min="0" step="1" aria-label="Start of the part"><input type="range" id="pto" min="0" step="1" aria-label="End of the part"></div>
+      <div class="ends"><span>0:00</span><span id="partlen"></span></div><button class="linkish" id="partmore" type="button" hidden></button></div>
     <label class="tick cust" id="termsrow" hidden style="margin-top:12px"><input type="checkbox" id="terms"><span>I have the right to use the videos I clip here, and I accept <a href="/goclip/terms" target="_blank">GoClip's terms</a>.</span></label>
     <div class="go"><button class="btn main" id="go" type="button" hidden>Find clips</button><span class="note" id="usage"></span></div>
     <div class="warn" id="setup"></div>
@@ -218,7 +235,7 @@ body.saas .own{display:none!important}body:not(.saas) .cust{display:none!importa
       <p class="note" data-briefnote></p></div></details>
   </div>
   <div class="sec" id="vhead2" hidden><h2>Your videos</h2><span class="note">Deleted after 3 days</span></div>
-  <div class="postbar own" id="postbar" hidden></div>
+  <div class="postbar" id="postbar" hidden></div>
   <div id="videos"></div>
 </section>
 <section data-view="video" hidden><div id="video"></div>
@@ -232,18 +249,19 @@ body.saas .own{display:none!important}body:not(.saas) .cust{display:none!importa
   <div class="rowx" style="margin-top:20px"><span class="tagp" id="tagp"></span><div class="grow"></div><button class="btn text" id="kitnologo" type="button">Remove logo</button><button class="btn main" id="kitsave" type="button">Save brand kit</button></div></section>
 <section class="page" data-view="minutes" hidden><h1>Minutes</h1><div class="left" id="acct"></div><div id="spends"></div>
   <div class="sect" style="margin-top:36px"><h3>Delete your data</h3><p class="note">Removes every video, clip and setting. Paid minutes stay on your account.</p><div class="rowx"><button class="btn" id="wipe" type="button">Delete all my videos</button></div></div></section>
-<section class="page own" data-view="accounts" hidden><h1>Accounts</h1><div id="accounts"></div>
-  <div class="add"><a class="btn sm" href="/api/goclip/oauth/youtube">Add YouTube</a><a class="btn sm" href="/api/goclip/oauth/instagram">Add Instagram</a><a class="btn sm" href="/api/goclip/oauth/linkedin">Add LinkedIn</a></div><div class="add" id="studio-back"></div></section>
+<section class="page" data-view="accounts" hidden><h1>Accounts</h1><div id="accounts"></div>
+  <div class="add own"><a class="btn sm" href="/api/goclip/oauth/youtube">Add YouTube</a><a class="btn sm" href="/api/goclip/oauth/instagram">Add Instagram</a><a class="btn sm" href="/api/goclip/oauth/linkedin">Add LinkedIn</a></div><div class="add" id="studio-back"></div></section>
 <section class="page own" data-view="used" hidden><h1>What your edits used</h1><p class="note">Last 30 days.</p><div id="used"></div></section>
 </main>
 <footer class="foot"><div class="wrap"><span>GoClip by GOLIDE</span><div class="grow"></div><a href="https://golidee.com/goclip">About GoClip</a><a href="https://golidee.com/goclip/terms">Terms</a><a href="mailto:hello@golidee.com">hello@golidee.com</a></div></footer>
 <div class="dock" id="dock"><div class="wrap">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b id="selcount" style="font-weight:500"></b><div class="grow"></div><button class="btn sm" id="clear" type="button">Clear</button></div>
   <div class="acc" id="targets"></div>
-  <label class="tick"><input type="checkbox" id="igtrial" checked> <span>Instagram as a trial reel</span></label>
+  <label class="tick own"><input type="checkbox" id="igtrial" checked> <span>Instagram as a trial reel</span></label>
   <div style="display:flex;justify-content:flex-end"><button class="btn main" id="post" type="button">Post</button></div>
 </div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Clip" hidden></div>
+<div class="sheet up" id="up" role="dialog" aria-modal="true" aria-labelledby="uptitle" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -272,7 +290,7 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block
 async function api(path,opt={}){
   const res=await fetch(BASE+path,{credentials:"same-origin",...opt,headers:{"content-type":"application/json",...(opt.headers||{})}});
   const body=await res.json().catch(()=>({}));
-  if(!res.ok) throw new Error(body.error||("HTTP "+res.status));
+  if(!res.ok) throw Object.assign(new Error(body.error||("HTTP "+res.status)),{upgrade:body.upgrade});
   return body;
 }
 // a clip edited after it was cut (its hook burned on) gets a new address, so the phone never shows its cached old copy
@@ -281,10 +299,42 @@ function version(c){let h="";try{h=(JSON.parse(c.meta||"{}").hook_burned)?"h1":"
 const mmss=(s)=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 
 const RULES_GRID=document.querySelector("#newrules .rules-grid").outerHTML;
+// a limit was reached: the card with the next plans (owner 2026-12-25); anything else is a short line
+const bad=(e)=>e.upgrade&&acct?upgrade(e.upgrade,e.message):toast(e.message);
+let upFrom=null;
+function upgrade(what,why){
+  const ids=["free","starter","pro","studio"], here=ids.indexOf(acct.plan), more=acct.plans.filter((p)=>ids.indexOf(p.id)>here&&(what!=="length"||p.longest>acct.longest)), pack=what==="minutes"||what==="length"&&acct.left.minutes<acct.longest;
+  if(!more.length&&!pack){toast(why);return;}
+  const head={minutes:"More minutes",length:"Clip a longer part",links:"More YouTube links",social:"Post straight from GoClip",active:"More videos at a time",size:"Bigger files"}[what]||"Get more";
+  const say=(p)=>`${p.minutes} minutes of video a month, up to ${p.longest} from one video, ${p.links} YouTube links`+(p.social&&(acct.socials||[]).length?", posting to your accounts":"");
+  $("#up").innerHTML=`<div class="zoom" tabindex="-1"><button class="icon" data-upclose aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="uptitle">${head}</h2><p class="why">${esc(why)}</p>
+    ${more.map((p,i)=>`<div class="offer"><b>${esc(p.name)}, $${p.price} a month</b><span class="note">${say(p)}</span><a class="btn ${i?"":"main"}" href="/checkout/goclip-${p.id}">Get ${esc(p.name)}</a></div>`).join("")}
+    ${pack?`<div class="offer"><b>100 more minutes, $10 once</b><span class="note">For any plan. They never expire.</span><a class="btn ${more.length?"":"main"}" href="/checkout/goclip-minutes-100">Get minutes</a></div>`:""}</div>`;
+  if($("#up").hidden)upFrom=document.activeElement;$("#up").hidden=false;$("#up .zoom").focus({preventScroll:true});
+}
+function upClose(){$("#up").hidden=true;if(upFrom&&upFrom.isConnected)upFrom.focus({preventScroll:true});}
+$("#up").addEventListener("click",(e)=>{if(e.target===$("#up")||e.target.closest("[data-upclose]"))upClose();});
+$("#up").addEventListener("keydown",(e)=>{if(e.key!=="Tab")return;const f=[...$("#up").querySelectorAll("a,button")], i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus();}});
+// a customer's accounts: one per platform, connected by signing in there
+function renderMine(){
+  const open=acct&&acct.socials||[];$("#accnav").hidden=!open.length;document.body.classList.toggle("posts",Boolean(acct&&acct.social&&data.accounts.length));
+  if($("#accterms")&&$("#accterms").checked)return;
+  $("#accounts").innerHTML=(open.length?`<p class="note" style="margin-bottom:18px">Sign in once, then post your clips from here. One account for each.</p>`:`<p class="note">Posting from GoClip is not open yet. Download your clips to post them.</p>`)+open.map((s)=>`<div class="acc-row"><span class="note">${NAMES[s.id]}</span><span class="acc-name">${s.label?esc(s.label):'<span class="acc-tag">Not connected</span>'}</span>${s.label?`<button class="btn text del" data-unlink="${s.id}">Disconnect</button>`:`<button class="btn sm" data-connect="${s.id}">Connect</button>`}</div>`).join("")
+    +(open.length&&acct.social&&!acct.terms?`<label class="tick"><input type="checkbox" id="accterms"><span>I accept <a href="/goclip/terms" target="_blank">GoClip's terms</a>.</span></label>`:"")
+    +(open.some((s)=>s.id==="tiktok")?`<p class="note" style="margin-top:14px">TikTok: a clip lands in your TikTok inbox. You add the caption and post it there.</p>`:"");
+}
+const canShare=()=>SAAS&&acct&&acct.social&&matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[new File(["x"],"a.mp4",{type:"video/mp4"})]});
+function sendBox(c){
+  if(!SAAS||!acct||!(acct.socials||[]).length)return "";
+  if(!acct.social||!data.accounts.length)return `<div class="sect"><button class="btn sm" data-topost>Post to ${acct.socials.map((s)=>NAMES[s.id]).join(", ").replace(/, ([^,]*)$/," or $1")}</button></div>`;
+  const gone=new Set(data.posts.filter((p)=>p.clip_id===c.id&&p.status!=="failed").map((p)=>p.platform)), left=data.accounts.filter((a)=>!gone.has(a.platform));
+  return left.length?`<div class="sect"><div class="acc">${left.map((a)=>`<label class="chip"><input type="checkbox" data-t="${esc(a.id)}" ${targets.has(a.id)?"checked":""}> ${esc(NAMES[a.platform])}</label>`).join("")}<button class="btn main" data-postone="${esc(c.id)}">Post</button></div></div>`:"";
+}
 function renderAccounts(){
+  if(SAAS)renderMine();
   const order={youtube:0,instagram:1,tiktok:2,linkedin:3};
   const list=[...data.accounts].sort((a,b)=>(order[a.platform]??9)-(order[b.platform]??9)||String(a.label).localeCompare(String(b.label)));
-  $("#accounts").innerHTML=list.length?list.map((a)=>`<div class="acc-row"><span class="note">${esc(NAMES[a.platform]||a.platform)}</span><span class="acc-name">${esc(a.label)}${a.studio?' <span class="acc-tag">Studio</span>':""}</span><button class="btn text del" data-rm="${esc(a.id)}">Remove</button></div>`).join(""):'<p class="note">No accounts yet.</p>';
+  if(!SAAS)$("#accounts").innerHTML=list.length?list.map((a)=>`<div class="acc-row"><span class="note">${esc(NAMES[a.platform]||a.platform)}</span><span class="acc-name">${esc(a.label)}${a.studio?' <span class="acc-tag">Studio</span>':""}</span><button class="btn text del" data-rm="${esc(a.id)}">Remove</button></div>`).join(""):'<p class="note">No accounts yet.</p>';
   $("#studio-back").innerHTML=(data.studio_hidden||[]).map((a)=>`<button class="btn sm" data-restore="${esc(a.id)}">Bring back ${esc(NAMES[a.platform]||a.platform)} (${esc(a.label)})</button>`).join("");
   $("#targets").innerHTML=data.accounts.map((a)=>`<label class="chip"><input type="checkbox" data-t="${esc(a.id)}" ${targets.has(a.id)?"checked":""}> ${esc(NAMES[a.platform]||a.platform)}${a.label===NAMES[a.platform]?"":" "+esc(a.label)}</label>`).join("")||'<span class="note">Link an account first.</span>';
 }
@@ -330,7 +380,7 @@ function renderVideo(){
   const nb=document.querySelector("[data-rulebox]");if(nb){fillRules(nb,typing||rulesOf(j));if(typing)nb.querySelector("[data-camp]").value=typing._camp||"";}
   $("#grid").innerHTML=clips.map((c)=>{const to=`#v/${id}/${esc(c.id)}`;return `<div class="tile" data-tile="${esc(c.id)}"><a href="${to}" aria-label="${esc(titleOf(c))}"><div class="ph"><img src="${file(c.thumb_key,0,c)}" alt="" loading="lazy"><span class="tag sc">${c.score}</span>${editing(c)?`<span class="tag ed">${LOADER}Editing</span>`:c.pro==="done"&&c.video_key!==c.cut_key?'<span class="tag ed y">Edited</span>':""}<span class="tag le">${mmss(c.duration)}</span></div></a><p>${esc(titleOf(c))}</p>
     <div class="do"><a class="btn sm" href="${to}">Details</a><a class="btn sm sq" href="${file(c.video_key,1,c)}" download aria-label="Download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></a></div>
-    <label class="pick own"><input type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select for posting"></label></div>`;}).join("");
+    <label class="pick"><input type="checkbox" data-pick="${esc(c.id)}" ${picked.has(c.id)?"checked":""} aria-label="Select for posting"></label></div>`;}).join("");
 }
 
 // Opus Clip shows each part of the Virality Score as a letter grade
@@ -353,7 +403,7 @@ function postRow(p){
   const cls=p.status==="posted"?"ok":p.status==="failed"?"bad":"live";
   const label=POST_LABEL[p.status]||p.status;
   const st=cls==="live"?LOADER+label:(p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:inherit">${label}</a>`:label);
-  return `<div class="post ${cls}"><span>${esc(NAMES[p.platform]||p.platform)}</span><b>${esc(p.account_label)}</b>${p.trial?'<span class="acc-tag">trial</span>':""}<span class="st">${st}</span>${p.error?`<span class="why-bad">${esc(p.error)}</span>`:""}</div>`;}
+  return `<div class="post ${cls}"><span>${esc(NAMES[p.platform]||p.platform)}</span><b>${esc(p.account_label)}</b>${p.trial?'<span class="acc-tag">trial</span>':""}<span class="st">${st}</span>${p.error?`<span class="${cls==="bad"?"why-bad":"note"}">${esc(p.error)}</span>`:""}</div>`;}
 function renderPostbar(){
   const box=$("#postbar"),cnt={queued:0,posting:0,posted:0,failed:0};(data.posts||[]).forEach((p)=>{cnt[p.status]=(cnt[p.status]||0)+1;});
   const live=cnt.queued+cnt.posting;box.hidden=!(live||cnt.failed||cnt.posted);
@@ -410,8 +460,8 @@ function renderClip(){
   const go=(k,label,d)=>clips[k]?`<a class="icon" style="margin:0" href="#v/${esc(c.job_id)}/${esc(clips[k].id)}" data-step aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></a>`:"";
   const bar=`<span class="note" style="padding-left:8px">${i+1} of ${clips.length}</span><div class="grow"></div>${go(i-1,"Previous clip","M15 5l-7 7 7 7")}${go(i+1,"Next clip","M9 5l7 7-7 7")}<a class="icon" style="margin:0" href="#v/${esc(c.job_id)}" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>`;
   const info=`<h2>${esc(titleOf(c))}</h2>
-    <div class="dl"><a class="btn main" href="${file(c.video_key,1,c)}" download>Download</a><button class="btn text del" data-drop="${id}">Delete</button></div>
-    ${proLine(c)}${posts.length?`<div class="sect posts">${posts.map(postRow).join("")}</div>`:""}${postBox(c)}${fixBox(c)}
+    <div class="dl"><a class="btn main" href="${file(c.video_key,1,c)}" download>Download</a>${canShare()?`<button class="btn" data-share="${id}">Share</button>`:""}<button class="btn text del" data-drop="${id}">Delete</button></div>
+    ${proLine(c)}${sendBox(c)}${posts.length?`<div class="sect posts">${posts.map(postRow).join("")}</div>`:""}${postBox(c)}${fixBox(c)}
     ${fold("why",c,"Why this moment",`<div class="score"><b>${c.score}</b>${grades(c)}</div>${c.reason?`<p class="why" style="margin-top:8px">${esc(c.reason)}</p>`:""}`)}
     ${checkBox(c)}${linkBox(c)}`;
   const opening=el.hidden, fresh=el.dataset.src!==src||el.dataset.id!==c.id||opening;
@@ -484,19 +534,19 @@ function route(){
 function menu(open){const m=$("#menu"), was=m.classList.contains("open");m.classList.toggle("open",open);$("#shade").hidden=!open;$("#menu-open").setAttribute("aria-expanded",open);if(open)$("#menu-close").focus();else if(was)$("#menu-open").focus({preventScroll:true});}
 $("#menu-open").onclick=()=>menu(true);$("#menu-close").onclick=$("#shade").onclick=()=>menu(false);
 $("#menu").addEventListener("click",(e)=>{if(e.target.closest("a"))menu(false);});
-document.addEventListener("keydown",(e)=>{if(e.key!=="Escape")return;if($("#menu").classList.contains("open"))menu(false);else if(at.clip)shut();});
+document.addEventListener("keydown",(e)=>{if(e.key!=="Escape")return;if(!$("#up").hidden){upClose();return;}if($("#menu").classList.contains("open"))menu(false);else if(at.clip)shut();});
 addEventListener("hashchange",route);
 $("#sheet").addEventListener("click",(e)=>{if(e.target===$("#sheet"))shut();});
 function shut(){if(pushed)history.back();else location.replace("#v/"+at.job);}
 
 let acct=null;
-function renderAccount(){if(acct&&acct.longest)$("#limit").textContent=`Up to ${acct.longest} minutes and ${acct.gb} GB a video`;if(!acct)return;const l=acct.left, m=$("#mins"), low=l.minutes<10;
+function renderAccount(){if(acct&&acct.longest)$("#limit").textContent=`Up to ${acct.longest} minutes from one video, files up to ${acct.gb} GB`;if(!acct)return;const l=acct.left, m=$("#mins"), low=l.minutes<10;
   m.hidden=false;m.classList.toggle("low",low);m.innerHTML=`<b>${num(l.minutes)}</b> min left`;m.setAttribute("aria-label",num(l.minutes)+" minutes left");
   $("#who").textContent=`${acct.plan_name} plan, ${acct.email||acct.name}`;
-  $("#acct").innerHTML=`<div class="${low?"low":""}"><b>${num(l.minutes)}</b><span class="note">minutes left on the ${esc(acct.plan_name)} plan</span></div><div class="grow"></div><a class="btn main" href="/goclip#plans">Get more minutes</a>`;
+  $("#acct").innerHTML=`<div class="${low?"low":""}"><b>${num(l.minutes)}</b><span class="note">minutes left on the ${esc(acct.plan_name)} plan</span></div><div class="grow"></div><button class="btn main" data-more type="button">Get more minutes</button>`;
   $("#spends").innerHTML=acct.spends.length?`<table class="res"><tr><th>Used for</th><th>Minutes</th><th>Date</th></tr>${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount}</td><td class="num">${x.refunded?"given back":esc(x.created_at.slice(0,10))}</td></tr>`).join("")}</table>`:"";
   if(acct.waits)$("#setup").textContent="Today's free videos are used up. A new free video starts tomorrow. On a paid plan it starts now.";
-  $("#linkbox").hidden=Boolean(picks)||!acct.links_on;ready();
+  $("#linkbox").hidden=Boolean(picks)||!acct.links_on;if(!$("#link").value.trim())linkSay();ready();
 }
 $("#wipe").onclick=async()=>{if(!confirm("Delete every video, clip and setting you have in GoClip? Paid minutes stay on your account."))return;
   try{await api("/api/goclip/account/delete",{method:"POST",body:"{}"});toast("Deleted");load();}catch(e){toast(e.message);}};
@@ -509,23 +559,51 @@ async function load(){
 // every new link starts with empty rules (owner 2026-12-13: a Kai Cenat link carried the last TJR campaign's rules)
 try{localStorage.removeItem("goclip.rules");}catch(e){}
 // the new video: a file picked or dropped, or a link
-let picks=null, secs=0, uploading=false;
+let picks=null, secs=0, uploading=false, asked="", askLater=0;
+// Which part to clip: the whole video when the plan and the minutes allow it, else the first minutes of it, to be moved
+const allowed=()=>acct?Math.min(acct.longest,Math.max(0,acct.left.minutes))*60:0;
+function showPart(){
+  const on=SAAS&&acct&&secs>120&&allowed()>=60;$("#part").hidden=!on;if(!on)return;
+  const end=Math.floor(secs);for(const i of [$("#pfrom"),$("#pto")])i.max=end;
+  $("#pfrom").value=0;$("#pto").value=secs<=allowed()+3?end:Math.min(end,allowed());$("#partlen").textContent=mmss(end);
+  const over=secs>acct.longest*60+3, short=!over&&secs>allowed()+3, next=acct.plans.some((p)=>p.longest>acct.longest);
+  $("#partmore").hidden=!(short||over&&next);$("#partmore").dataset.up=short?"minutes":"length";$("#partmore").textContent=short?`You have ${acct.left.minutes} minutes left. Get more`:`${acct.plan_name} clips ${acct.longest} minutes at a time. Clip more`;movePart();}
+function movePart(who){
+  let a=Number($("#pfrom").value), b=Number($("#pto").value);const end=Number($("#pto").max), max=secs<=allowed()+3?end:allowed(), min=Math.min(60,end);
+  // the other end comes along, so the part never grows past what the plan clips
+  if(who==="from"){a=Math.min(a,end-min);if(b-a<min)b=a+min;if(b-a>max)b=a+max;}else if(who==="to"){b=Math.max(b,min);if(b-a<min)a=b-min;if(b-a>max)a=b-max;}
+  $("#pfrom").value=a;$("#pto").value=b;const all=a<1&&b>=end;
+  $("#pfrom").setAttribute("aria-valuetext",mmss(a));$("#pto").setAttribute("aria-valuetext",mmss(b));
+  $("#partbar").style.cssText=`left:${a/end*100}%;width:${(b-a)/end*100}%`;$("#partsay").textContent=all?"The whole video":`Clip ${mmss(a)} to ${mmss(b)}`;
+  $("#partuse").textContent=`Uses ${Math.ceil((b-a)/60-.05)} of your ${acct.left.minutes} minutes`;}
+$("#pfrom").oninput=()=>movePart("from");$("#pto").oninput=()=>movePart("to");
+$("#partmore").onclick=()=>upgrade($("#partmore").dataset.up,$("#partmore").dataset.up==="minutes"?`You have ${acct.left.minutes} minutes left.`:`${acct.plan_name} clips up to ${acct.longest} minutes of one video at a time.`);
+const partNow=()=>$("#part").hidden?undefined:{from:Number($("#pfrom").value),to:Number($("#pto").value)};
+function linkSay(t){if(SAAS&&acct&&acct.links_on)$("#linkinfo").textContent=t??`${acct.links_left} of ${acct.links} links left this month`;}
+// a link: its length is asked from YouTube, so the part can be picked before anything is fetched
+function linkIn(){
+  ready();if(!SAAS)return;const url=$("#link").value.trim(), id=(url.match(/(?:v=|youtu\.be\/|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)||[])[1]||"";
+  if(id===asked)return;asked=id;clearTimeout(askLater);if(!picks){secs=0;showPart();}
+  if(!id){linkSay();return;}
+  linkSay("Reading the length");
+  askLater=setTimeout(async()=>{let s=0,why="";try{s=(await api("/api/goclip/length?link="+encodeURIComponent(url))).seconds;}catch(e){why=e.message;}
+    if(asked!==id||picks)return;secs=s||0;showPart();linkSay(why||(secs>acct.source_max*60+60?`GoClip takes videos up to ${acct.source_max/60} hours.`:undefined));},350);}
 function ready(){const some=Boolean(picks||$("#link").value.trim());$("#go").hidden=!some;$("#termsrow").hidden=!some||Boolean(acct&&acct.terms);$("#go").disabled=uploading||!some||Boolean(data.usage&&data.usage.full);}
 // one video's limit on this plan, said before anything is sent (the server checks it again)
 function tooLong(f,s){if(!SAAS||!acct||!acct.longest)return "";if(f&&f.size>acct.gb*1073741824)return `Over ${acct.gb} GB. Export a smaller one (720p is enough).`;
-  const m=Math.ceil(s/60-.05);return m>acct.longest?`${m} minutes long. ${acct.plan_name} takes videos up to ${acct.longest} minutes.`:"";}
+  return s>acct.source_max*60+60?`GoClip takes videos up to ${acct.source_max/60} hours. Cut this one first.`:"";}
 function choose(f){
   if(f&&!/^video\//.test(f.type)&&!/\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name)){toast("That is not a video. Pick an MP4 or MOV file.");return;}
-  picks=f||null;secs=0;$("#drop").hidden=Boolean(f);$("#chosen").hidden=!f;$("#linkbox").hidden=Boolean(f)||Boolean(SAAS&&acct&&!acct.links_on);$("#file").value="";ready();
+  picks=f||null;secs=0;asked="";showPart();$("#drop").hidden=Boolean(f);$("#chosen").hidden=!f;$("#linkbox").hidden=Boolean(f)||Boolean(SAAS&&acct&&!acct.links_on);$("#file").value="";ready();
   if(!f)return;
   const size=f.size>1e9?(f.size/1073741824).toFixed(1)+" GB":Math.max(1,Math.round(f.size/1048576))+" MB";
   $("#fname").textContent=f.name;$("#finfo").textContent=size;$("#finfo").style.color="";
   // the video's own length, read on this device: what it will use is said before it is sent
   const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>{URL.revokeObjectURL(v.src);if(picks!==f||!isFinite(v.duration))return;secs=v.duration;const need=Math.max(1,Math.ceil(secs/60));
-    if(SAAS&&acct){const left=acct.left.minutes,over=tooLong(f,secs);$("#finfo").textContent=over?over:need>left?`${size}. It is ${need} minutes long and you have ${left} left.`:`${size}. Uses ${need} of your ${left} minutes.`;$("#finfo").style.color=over||need>left?"var(--danger)":"";}
+    if(SAAS&&acct){const over=tooLong(f,secs);$("#finfo").textContent=over||`${size}, ${need} min`;$("#finfo").style.color=over?"var(--danger)":"";if(!over)showPart();}
     else $("#finfo").textContent=`${size}, ${need} min`;};v.src=URL.createObjectURL(f);
 }
-$("#file").onchange=()=>choose($("#file").files[0]);$("#fclear").onclick=()=>choose(null);$("#link").oninput=ready;
+$("#file").onchange=()=>choose($("#file").files[0]);$("#fclear").onclick=()=>choose(null);$("#link").oninput=linkIn;
 for(const n of ["dragenter","dragover"])document.addEventListener(n,(e)=>{if(![...(e.dataTransfer?.types||[])].includes("Files"))return;e.preventDefault();if(at.view==="home"&&!uploading)$("#drop").classList.add("over");});
 document.addEventListener("dragleave",(e)=>{if(!e.relatedTarget)$("#drop").classList.remove("over");});
 document.addEventListener("drop",(e)=>{if(!e.dataTransfer?.files.length)return;e.preventDefault();$("#drop").classList.remove("over");if(at.view==="home"&&!uploading)choose(e.dataTransfer.files[0]);});
@@ -534,7 +612,7 @@ addEventListener("beforeunload",(e)=>{if(uploading)e.preventDefault();});
 function putPart(url,blob,onsent){return new Promise((ok)=>{const x=new XMLHttpRequest();x.open("PUT",url);x.upload.onprogress=(e)=>onsent(e.loaded);
   x.onload=()=>{let got={};try{got=JSON.parse(x.responseText);}catch(e){}ok(x.status>=200&&x.status<300?{got}:{error:got.error||"upload failed"});};x.onerror=x.onabort=()=>ok({error:"connection dropped"});x.send(blob);});}
 async function upload(f){
-  const start=await api("/api/goclip/upload/start",{method:"POST",body:JSON.stringify({filename:f.name,type:f.type,size:f.size,seconds:secs||0})});
+  const start=await api("/api/goclip/upload/start",{method:"POST",body:JSON.stringify({filename:f.name,type:f.type,size:f.size,seconds:secs||0,part:partNow()})});
   const parts=[], size=start.part_size, total=Math.ceil(f.size/size);
   const show=(sent)=>{const p=Math.min(100,Math.round(sent/f.size*100));$("#bar").firstElementChild.style.width=p+"%";$("#uptext").textContent=`${p}% sent. Keep this page open until it is done.`;};
   show(0);
@@ -559,16 +637,18 @@ $("#go").onclick=async()=>{
     const body={rules:readRules($("#newrules"))}, f=picks;
     if(SAAS&&acct){
       if(f&&tooLong(f,secs))throw new Error(tooLong(f,secs));
-      if(f&&Math.ceil(secs/60)>acct.left.minutes)throw new Error("This video is longer than the minutes you have left");
+      if(acct.left.minutes<1)throw Object.assign(new Error("You have no minutes left this month."),{upgrade:"minutes"});
+      if(!f&&acct.links_left<1)throw Object.assign(new Error(`You used your ${acct.links} YouTube links this month. You can still upload the video file.`),{upgrade:"links"});
+      body.part=partNow();
       if(!acct.terms){if(!$("#terms").checked)throw new Error("Tick the box about your rights to the video first");await api("/api/goclip/account/terms",{method:"POST",body:"{}"});}
     }
     if(f){btn.textContent="Uploading";$("#fclear").hidden=true;$("#upbox").hidden=false;body.upload_key=await upload(f);body.title=f.name;}
     else body.source_url=$("#link").value.trim();
     await api("/api/goclip/jobs",{method:"POST",body:JSON.stringify(body)});
     // the form is emptied for the next video: link, campaign link and rules
-    fillRules($("#newrules"),{});$("#newrules").querySelector("[data-camp]").value="";$("#newrules").open=false;$("#link").value="";choose(null);
+    fillRules($("#newrules"),{});$("#newrules").querySelector("[data-camp]").value="";$("#newrules").open=false;$("#link").value="";choose(null);linkSay();
     toast("Started. You can close this page now, the work goes on.");await load();$("#vhead2").scrollIntoView({block:"start",behavior:"smooth"});
-  }catch(e){toast(e.message);}
+  }catch(e){bad(e);}
   finally{uploading=false;btn.textContent="Find clips";$("#upbox").hidden=true;$("#fclear").hidden=false;ready();}
 };
 
@@ -595,6 +675,18 @@ document.addEventListener("click",async(ev)=>{
     else if(t.dataset.brand){await api(`/api/goclip/clips/${t.dataset.brand}/brand`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.swap){await api(`/api/goclip/clips/${t.dataset.swap}/swap`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.restore){await api("/api/goclip/accounts/restore",{method:"POST",body:JSON.stringify({id:t.dataset.restore})});load();}
+    else if(t.dataset.more!==undefined)upgrade("minutes",`You have ${acct.left.minutes} minutes left.`);
+    else if(t.dataset.topost!==undefined){if(!acct.social)upgrade("social","Connect your accounts and post your clips from here. It comes with every paid plan.");else location.hash="accounts";}
+    else if(t.dataset.connect){if(!acct.social){upgrade("social","Connect your accounts and post your clips from here. It comes with every paid plan.");return;}
+      if(!acct.terms){if(!$("#accterms").checked){toast("Accept the terms first");return;}await api("/api/goclip/account/terms",{method:"POST",body:"{}"});}
+      location.href=BASE+"/api/goclip/connect/"+t.dataset.connect;}
+    else if(t.dataset.unlink){if(!confirm(`Disconnect ${NAMES[t.dataset.unlink]}? Clips already posted stay there.`))return;await api("/api/goclip/connect/"+t.dataset.unlink,{method:"DELETE"});targets.delete("mine:"+t.dataset.unlink);toast(NAMES[t.dataset.unlink]+" disconnected");load();}
+    else if(t.dataset.postone){t.disabled=true;try{if(await sendPosts([t.dataset.postone]))load();}finally{t.disabled=false;}}
+    else if(t.dataset.share){const c=data.clips.find((x)=>x.id===t.dataset.share);
+      // a phone opens its share list only right after a tap: the first tap gets the file, the second one shares it
+      if(shared.id!==c.id){t.disabled=true;t.textContent="Getting it";try{const b=await (await fetch(file(c.video_key,0,c))).blob();shared={id:c.id,file:new File([b],titleOf(c).replace(/[^\p{L}\p{N} ._-]/gu,"").slice(0,60)+".mp4",{type:"video/mp4"})};}finally{t.disabled=false;t.textContent="Share now";}
+        if(navigator.userActivation&&!navigator.userActivation.isActive)return;}
+      await navigator.share({files:[shared.file]}).catch(()=>{});}
     else if(t.dataset.rm){if(!confirm(t.dataset.rm.startsWith("main:")?"Remove this account from GoClip? It stays connected in Studio.":"Remove this account from GoClip?"))return;await api("/api/goclip/accounts/remove",{method:"POST",body:JSON.stringify({id:t.dataset.rm})});load();}
     else if(t.dataset.del){if(!confirm("Delete this video and all its clips?"))return;await api(`/api/goclip/jobs/${t.dataset.del}/delete`,{method:"POST",body:"{}"});location.hash="";load();}
     else if(t.dataset.rules){openRules.has(t.dataset.rules)?openRules.delete(t.dataset.rules):openRules.add(t.dataset.rules);renderVideo();}
@@ -611,24 +703,26 @@ document.addEventListener("click",async(ev)=>{
       finally{t.disabled=false;t.textContent="Read rules";}}
     else if(t.dataset.rerun){await api(`/api/goclip/jobs/${t.dataset.rerun}/run`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.drop){if(!confirm("Delete this clip? Its file is removed now."))return;await api(`/api/goclip/clips/${t.dataset.drop}/delete`,{method:"POST",body:"{}"});const j=at.job;at.clip="";location.replace("#v/"+j);load();}
-  }catch(e){toast(e.message);}
+  }catch(e){bad(e);}
 });
 $("#clear").onclick=()=>{picked.clear();render();};
-$("#post").onclick=async()=>{
-  if(!targets.size) return toast("Pick at least one account");
-  const ids=[...picked];
+let shared={};
+async function sendPosts(ids){
+  if(![...targets].some((id)=>data.accounts.some((a)=>a.id===id))){toast("Pick at least one account");return false;}
   const send=(clip_ids,force)=>api("/api/goclip/post",{method:"POST",body:JSON.stringify({clip_ids,force,account_ids:[...targets],ig_trial:$("#igtrial").checked})});
-  try{$("#post").disabled=true;const r=await send(ids,false);
+  const r=await send(ids,false);
     if((r.blocked||[]).length){
       const say=r.blocked.map((b)=>b.title+"\n- "+b.why.join("\n- ")).join("\n\n");
       if(confirm("Stopped by the campaign check:\n\n"+say+"\n\nPost anyway?")){const f=await send(r.blocked.map((b)=>b.id),true);r.queued+=f.queued;r.skipped+=f.skipped;}
     }
-    toast(r.queued+" posts queued"+(r.skipped?`, ${r.skipped} skipped (already posted there)`:""));picked.clear();load();}catch(e){toast(e.message);}finally{$("#post").disabled=false;}
-};
+    toast((SAAS?r.queued===1?"Posting it now":`Posting ${r.queued} now`:r.queued+" posts queued")+(r.skipped?`, ${r.skipped} skipped (already posted there)`:""));return true;
+}
+$("#post").onclick=async()=>{$("#post").disabled=true;try{if(await sendPosts([...picked])){picked.clear();load();}}catch(e){bad(e);}finally{$("#post").disabled=false;}};
 $("#theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("golide-theme",n);document.cookie='golide-theme='+n+';path=/;max-age=31536000;SameSite=Lax'+(/(^|\.)golidee\.com$/.test(location.hostname)?';domain=.golidee.com;Secure':'');}catch(e){}};
 
 const q=new URLSearchParams(location.search);
-if(q.get("oauth")){const p=NAMES[q.get("provider")]||q.get("provider");toast(q.get("oauth")==="connected"?p+" linked":p+": "+q.get("oauth"));history.replaceState(null,"",location.pathname+location.hash);}
+if(q.get("oauth")){const p=NAMES[q.get("provider")]||q.get("provider");const how=q.get("oauth"), SAYS={connected:p+" is connected",cancelled:p+" was not connected",expired:"The sign-in took too long. Press Connect again.",plan:"Connecting accounts comes with a paid plan",terms:"Accept the terms first",error:p+" did not let us in. Try again."};
+  toast(SAAS?SAYS[how]||SAYS.error:how==="connected"?p+" linked":p+": "+how);history.replaceState(null,"",location.pathname+(SAAS?"#accounts":location.hash));}
 route();load();
 </script>
 </body>

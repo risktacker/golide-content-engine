@@ -29,12 +29,36 @@ RES = [dict(id="r1", title="Who is Apple Home View for?", url="https://youtube.c
 CHECK = {"verdict": "fail", "items": [{"ok": "pass", "rule": "Hashtag #TJR", "why": ""}, {"ok": "fail", "rule": "At most 45 s long", "why": "the clip is 51 s"}]}
 
 
+PLANS = [dict(id="starter", name="Starter", price=15, minutes=150, longest=60, links=15, social=True), dict(id="pro", name="Pro", price=29, minutes=300, longest=60, links=30, social=True), dict(id="studio", name="Studio", price=79, minutes=900, longest=90, links=90, social=True)]
+
+
+def customer(pg, look, sent, acct, want):
+    """What only a customer has: the link with its part, posting one clip, and the card at a limit (owner 2026-12-25)."""
+    pg.fill("#link", "https://youtu.be/abcdefghijk"); pg.wait_for_selector("#part:visible"); look("link")
+    assert pg.inner_text("#partsay") == "Clip 0:00 to 60:00" and "Uses 60 of your 112" in pg.inner_text("#partuse")
+    pg.evaluate("document.querySelector('#pto').value=5400;document.querySelector('#pto').oninput()")
+    assert pg.inner_text("#partsay") == "Clip 30:00 to 90:00", "the part moves, it never grows past the plan"
+    pg.click("#partmore"); look("upgrade"); assert pg.locator("#up a").count() == 1 and pg.locator('#up a[href="/checkout/goclip-studio"]').count() == 1, "only a plan that clips more at once"
+    pg.keyboard.press("Escape"); assert pg.locator("#up").is_hidden()
+    pg.check("#terms"); pg.click("#go"); pg.wait_for_function("document.querySelector('#go').textContent==='Find clips'"); pg.wait_for_timeout(150)
+    job = json.loads([b for a, b in sent if a == "jobs"][-1]); assert job["part"] == {"from": 1800, "to": 5400} and job["source_url"].endswith("abcdefghijk"); sent[:] = [x for x in sent if x[0] != "jobs"]
+    pg.evaluate("location.hash='v/j1/c1'"); pg.wait_for_selector("#sheet h2"); pg.wait_for_timeout(350); pg.locator("#sheet .chip").first.check() if not pg.locator("#sheet .chip input").first.is_checked() else None
+    n = len(sent); pg.click('[data-postone="c1"]'); pg.wait_for_timeout(150); assert any(a == "post" and '"c1"' in b and "mine:youtube" in b for a, b in sent[n:])
+    # the same person on Free: posting and more minutes open the card, never a login
+    keep = dict(acct); acct.update(plan="free", plan_name="Free", social=False, longest=20, gb=1, links=2, links_left=0, left=dict(minutes=0, edits=0)); pg.evaluate("load()"); pg.wait_for_timeout(300)
+    pg.click("[data-topost]"); look("free-post"); assert pg.locator("#up a").count() == 3; pg.click("[data-upclose]"); pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+    pg.evaluate("location.hash=''"); pg.wait_for_timeout(200); pg.fill("#link", "https://youtu.be/abcdefghij2"); pg.wait_for_timeout(600); n = len(sent); pg.check("#terms") if pg.locator("#terms").is_visible() else None
+    pg.click("#go"); pg.wait_for_selector("#up:visible"); look("free-minutes"); assert pg.locator("#up a").count() == 4 and not any(a == "jobs" for a, _ in sent[n:])
+    pg.mouse.click(3, 300); assert pg.locator("#up").is_hidden()
+    acct.update(keep); pg.uncheck("#terms"); pg.fill("#link", ""); pg.evaluate("load()"); pg.wait_for_timeout(250)
+
+
 def run(browser, who, w, h, theme="dark"):
     saas, sent, errors = who == "customer", [], []
-    state = dict(accounts=[] if saas else [dict(id="a", platform="youtube", label="Clips")], studio_hidden=[], jobs=JOBS, clips=[{**c, "check": CHECK if not saas and c["id"] == "c1" else None} for c in CLIPS], posts=[], brand=False, ai=True, dispatch=True,
+    state = dict(accounts=[dict(id="mine:youtube", platform="youtube", label="Ada Talks")] if saas else [dict(id="a", platform="youtube", label="Clips")], studio_hidden=[], jobs=JOBS, clips=[{**c, "check": CHECK if not saas and c["id"] == "c1" else None} for c in CLIPS], posts=[], brand=False, ai=True, dispatch=True,
         kit=dict(name="GOLIDE", lead="Edited by", color="#E8BC54", caption_color="", caption_look="", logo=0), learned=dict(count=2, need=6, lines=[]), results=RES,
         used=None if saas else dict(done=1, failed=0, minutes=17, on_plan=1, usd=0, rows=[dict(title="Who is it for?", kind="edit", ok=1, minutes=17, payer="plan", usd=None)]), usage=None if saas else dict(used=1e8, limit=3e9, full=False), keep_hours=72)
-    acct = dict(name="Ada", email="ada@example.com", plan="starter", plan_name="Starter", terms=False, left=dict(minutes=112, edits=0), longest=60, gb=2, grants=[], spends=[dict(what="Clips: Apple HomeView review.mp4", amount=17, refunded=0, created_at="2026-12-23T09:00:00Z"), dict(what="Clips: Studio tour.mov", amount=6, refunded=1, created_at="2026-12-23T11:00:00Z")], links_on=False, waits=False)
+    acct = dict(name="Ada", email="ada@example.com", plan="starter", plan_name="Starter", terms=False, left=dict(minutes=112, edits=0), longest=60, gb=2, source_max=180, links=15, links_left=9, social=True, socials=[dict(id="youtube", label="Ada Talks"), dict(id="instagram", label=""), dict(id="tiktok", label="")], plans=PLANS, grants=[], spends=[dict(what="Clips: Apple HomeView review.mp4", amount=17, refunded=0, created_at="2026-12-23T09:00:00Z"), dict(what="Clips: Studio tour.mov", amount=6, refunded=1, created_at="2026-12-23T11:00:00Z")], links_on=True, waits=False)
 
     def answer(r):
         u = r.request.url
@@ -43,6 +67,9 @@ def run(browser, who, w, h, theme="dark"):
         if "/goclip/file" in u: return r.fulfill(body=STILLS[int(u.split("key=t")[1][0]) % len(STILLS)].read_bytes(), content_type="image/jpeg") if STILLS and "key=t" in u else r.fulfill(status=404, body="")
         if u.endswith("/goclip/state"): return r.fulfill(json=state)
         if u.endswith("/goclip/account"): return r.fulfill(json=acct)
+        if "/goclip/length" in u: return r.fulfill(json=dict(seconds=5400))
+        if "/connect/instagram" in u: sent.append(("connect/instagram", "")); return r.fulfill(body="instagram", content_type="text/html")
+        if u.endswith("/upload/start") and acct["plan"] == "free" and r.request.post_data and "big.mp4" in r.request.post_data: return r.fulfill(status=413, json=dict(error="Free takes files up to 1 GB.", upgrade="size"))
         if "/api/" in u:
             sent.append((u.split("/api/goclip/")[1].split("?")[0], r.request.post_data if "upload/part" not in u else "bytes"))
             return r.fulfill(json=dict(ok=True, kit=state["kit"], check=CHECK, queued=1, skipped=0, blocked=[], key="k", upload_id="u", part_size=90 << 20, rewritten=1, clips=1, rules=dict(hashtags=["#A"], must=[], mentions=[], extra="", creator="")))
@@ -86,12 +113,12 @@ def run(browser, who, w, h, theme="dark"):
     pg.click('.tile a[href$="/c0"]'); pg.wait_for_timeout(400); pg.keyboard.press("Escape"); pg.wait_for_timeout(450); assert pg.locator("#sheet").is_hidden()
     pg.click("#video .more summary"); look("more"); pg.click('[data-rules="j1"]'); look("rules"); pg.fill("[data-rulebox] [data-camp]", "https://c"); pg.click("[data-rulebox] [data-readcamp]"); pg.wait_for_timeout(150); pg.click('[data-saverules="j1"]'); want |= {"campaign", "jobs/j1/rules"}
     pg.wait_for_timeout(150); pg.click("#video .more summary"); pg.click('[data-rerun="j1"]'); want.add("jobs/j1/run")
-    if not saas:
-        pg.click('.pick:has([data-pick="c0"])'); pg.click(".chip"); look("post"); pg.click("#post"); pg.wait_for_timeout(200); want.add("post")
-    for v in ["results", "brand"] + (["minutes"] if saas else ["accounts", "used"]):
+    pg.click('.pick:has([data-pick="c0"])'); pg.click("#targets .chip"); look("post"); pg.click("#post"); pg.wait_for_timeout(200); want.add("post")
+    for v in ["results", "brand"] + (["minutes", "accounts"] if saas else ["accounts", "used"]):
         pg.evaluate(f"location.hash='{v}'"); look(v)
         if v == "brand": pg.fill("[data-k=name]", "Mine"); pg.click("#kitsave"); pg.wait_for_timeout(100); want.add("kit")
     pg.evaluate("location.hash=''"); pg.wait_for_timeout(100)
+    if saas: customer(pg, look, sent, acct, want)
     pg.set_input_files("#file", files=[dict(name="talk.mp4", mimeType="video/mp4", buffer=b"0" * 300000)]); look("picked")
     if saas:
         pg.click("#go"); pg.wait_for_timeout(100); assert not any(x[0] == "jobs" for x in sent), "started without the terms"
@@ -101,6 +128,8 @@ def run(browser, who, w, h, theme="dark"):
     pg.evaluate("location.hash='v/j1/c6'"); pg.wait_for_selector("#sheet h2"); pg.wait_for_timeout(350); pg.click('[data-drop="c6"]'); pg.wait_for_timeout(500); want.add("clips/c6/delete")
     assert pg.locator("#sheet").is_hidden()
     pg.click("#video .more summary"); pg.click('[data-del="j1"]'); pg.wait_for_timeout(200); want.add("jobs/j1/delete"); assert pg.locator("#drop").is_visible()
+    if saas:
+        pg.evaluate("location.hash='accounts'"); pg.click('[data-unlink="youtube"]'); want.add("connect/youtube"); pg.wait_for_timeout(150); pg.check("#accterms"); pg.click('[data-connect="instagram"]'); pg.wait_for_timeout(300); assert "/goclip/api/goclip/connect/instagram" in pg.url
     missing = want - {x[0] for x in sent}
     assert not missing and not errors, (who, w, missing, errors)
     if small: print("low buttons:", who, w, set(small))

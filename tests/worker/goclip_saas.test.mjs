@@ -78,7 +78,7 @@ test("Nothing of the owner's shows, and the owner's routes stay shut", async () 
   raw.prepare("INSERT INTO goclip_jobs (id,status,created_at,updated_at) VALUES ('ownerjob','done','2026-12-23','2026-12-23')").run();
   const state = (await as("ann", "GET", "/api/goclip/state")).body;
   assert.deepEqual([state.jobs, state.accounts, state.used, state.usage], [[], [], null, null]);
-  for (const [m, p] of [["POST", "/api/goclip/post"], ["GET", "/api/goclip/oauth/youtube"], ["POST", "/api/goclip/accounts/remove"], ["POST", "/api/goclip/jobs/ownerjob/delete"], ["GET", "/api/goclip-saas"], ["GET", "/api/goclip/file?key=temp/goclip/ownerjob/goclip-01.mp4"], ["GET", "/api/goclip/file?key=temp/goclip/source/u-bob-1/a.mp4"]])
+  for (const [m, p] of [["GET", "/api/goclip/oauth/youtube"], ["POST", "/api/goclip/accounts/remove"], ["POST", "/api/goclip/jobs/ownerjob/delete"], ["GET", "/api/goclip-saas"], ["GET", "/api/goclip/file?key=temp/goclip/ownerjob/goclip-01.mp4"], ["GET", "/api/goclip/file?key=temp/goclip/source/u-bob-1/a.mp4"]])
     assert.equal((await as("ann", m, p, m === "POST" ? {} : undefined)).status, 404, p);
   assert.ok(q("SELECT 1 x FROM goclip_jobs WHERE id='ownerjob'"));
 });
@@ -89,7 +89,7 @@ test("A free account: 20 minutes, terms first, uploads only, one video at a time
   assert.equal((await as("ann", "GET", "/api/goclip/account")).body.left.minutes, 20, "a page load never pays out twice");
   assert.equal((await as("ann", "POST", "/api/goclip/jobs", { upload_key: upload("ann") })).status, 428);
   await as("ann", "POST", "/api/goclip/account/terms", {});
-  assert.match((await as("ann", "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/x" })).body.error, /Links open soon/);
+  assert.match((await as("ann", "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/x" })).body.error, /Links are paused/);
   assert.equal((await as("ann", "POST", "/api/goclip/jobs", { upload_key: upload("bob") })).status, 400);
   const before = github.length, made = await newJob("ann");
   assert.equal(made.status, 200);
@@ -99,7 +99,7 @@ test("A free account: 20 minutes, terms first, uploads only, one video at a time
   // the container takes it; the video turns out longer than what is left: stopped, nothing taken
   const { task } = (await runner("POST", CLAIM, {})).body;
   assert.equal(task.job_id, made.body.id);
-  assert.match((await machine(task.token, "POST", "/api/engine/goclip/charge", { id: task.job_id, seconds: 75 * 60 })).body.error, /75 minutes long/);
+  assert.match((await machine(task.token, "POST", "/api/engine/goclip/charge", { id: task.job_id, seconds: 75 * 60 })).body.error, /75 minutes/);
   await machine(task.token, "POST", "/api/engine/goclip/status", { id: task.job_id, status: "failed", note: "This video is 75 minutes long" });
   await runner("POST", "/api/runner/done", { ok: false, note: "x" }, task.token);
   assert.equal((await saas.balance(env, "ann-1")).minutes, 20);
@@ -229,7 +229,7 @@ test("Delete my data removes the work and files, and keeps what was paid", async
 test("Your cockpit: what is missing, switches, credits as a gift, block", async () => {
   const call = async (m, p, b) => { const url = new URL("https://studio.golidee.com" + p); const r = await saas.handleCockpit(new Request(url, { method: m, body: b && JSON.stringify(b) }), env, url); return r.json(); };
   const c = await call("GET", "/api/goclip-saas");
-  assert.equal(c.need.length, 4); assert.ok(c.users.some((u) => u.email === "bob@x.com")); assert.equal(c.plans.starter.price, 15);
+  assert.equal(c.need.length, 7); assert.ok(c.users.some((u) => u.email === "bob@x.com")); assert.equal(c.plans.starter.price, 15);
   assert.equal((await call("POST", "/api/goclip-saas/switches", { mode: "everyone", links: "on" })).switches.links, "on");
   const had = (await saas.balance(env, "ann-1")).minutes;
   await call("POST", "/api/goclip-saas/users/ann-1/credit", { minutes: 20 });
@@ -241,7 +241,7 @@ test("Your cockpit: what is missing, switches, credits as a gift, block", async 
 test("a video over the plan's length never starts: not sent, not queued, not charged", async () => {
   PEOPLE.lou = { user: { id: "lou-1", email: "lou@x.com", displayName: "Lou" }, plans: [], payments: [] };
   const r = await as("lou", "POST", "/api/goclip/upload/start", { filename: "a.mp4", type: "video/mp4", size: 5e8, seconds: 45 * 60 });
-  assert.equal(r.status, 413); assert.match(r.body.error, /45 minutes long.*up to 20/);
+  assert.equal(r.status, 413); assert.match(r.body.error, /45 minutes.*up to 20.*Pick a part/);
   assert.equal((await as("lou", "POST", "/api/goclip/upload/start", { filename: "a.mp4", size: 1.5 * 1024 ** 3, seconds: 60 })).status, 413);
   assert.equal((await as("lou", "POST", "/api/goclip/upload/start", { filename: "a.mp4", size: 5e8, seconds: 20 * 60 })).status, 200);
   // a file nobody could measure is stopped by the engine's own measure, before it is transcribed
@@ -273,4 +273,96 @@ test("the app asks golidee.com on the direct line, and a line that is down never
   const open = await page({ SITE, ASSETS }, "golide-session-v1=direct"); assert.equal(open.status, 200); assert.equal(asked, 1); assert.match(await open.text(), /GOCLIP/);
   const down = await page({ SITE: { fetch: async () => new Response("", { status: 522 }) }, ASSETS }, "golide-session-v1=down"); assert.equal(down.status, 503);
   const out = await page({ SITE: { fetch: async () => Response.json({ user: null }) }, ASSETS }, "golide-session-v1=old"); assert.equal(out.status, 302); assert.match(out.headers.get("location"), /login/);
+});
+
+// ---- 25 Dec 2026: links, a part of a long video, own social accounts, the upgrade card
+const person = (k, plans = []) => { PEOPLE[k] = { user: { id: k + "-1", email: k + "@x.com", displayName: k }, plans, payments: [] }; return k; };
+const cockpit = async (p, b) => { const url = new URL("https://studio.golidee.com/api/goclip-saas" + p); return (await saas.handleCockpit(new Request(url, { method: "POST", body: JSON.stringify(b) }), env, url)).json(); };
+const LINK = "https://www.youtube.com/watch?v=abcdefghijk";
+// YouTube, Google, Instagram and TikTok as they answer
+const world = { seconds: 3600, calls: [], privacy: "public", igReady: true };
+const before = globalThis.fetch;
+globalThis.fetch = async (url, init = {}) => {
+  const u = String(url), body = init.body instanceof URLSearchParams ? Object.fromEntries(init.body) : init.body; 
+  if (u.includes("youtubei")) return Response.json({ videoDetails: { lengthSeconds: String(world.seconds) } });
+  if (/oauth2.googleapis|googleapis.com|instagram.com|tiktokapis/.test(u)) world.calls.push([u, body]);
+  if (u.includes("oauth2.googleapis.com/token")) return Response.json({ access_token: "yt-" + (body.code || "fresh"), refresh_token: "r-" + (body.code || "x"), expires_in: 3600, scope: "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly" });
+  if (u.includes("youtube/v3/channels")) return Response.json({ items: [{ id: "UC" + init.headers.authorization.slice(-3), snippet: { title: "Channel " + init.headers.authorization.slice(-3) } }] });
+  if (u.includes("uploadType=resumable")) return new Response(null, { status: 200, headers: { location: "https://upload.googleapis.com/put" } });
+  if (u.includes("upload.googleapis.com/put")) return Response.json({ id: "vid123", status: { privacyStatus: world.privacy } });
+  return before(url, init);
+};
+Object.assign(env, { STUDIO_ENCRYPTION_KEY: "k".repeat(43) + "=", GOOGLE_OAUTH_CLIENT_ID: "g", GOOGLE_OAUTH_CLIENT_SECRET: "s" });
+const social = await import("../../worker/goclip-social.js");
+const back = async (state, cookie, code = "ann") => (await social.customerCallback(env, "youtube", new URL(`https://studio.golidee.com/api/oauth/youtube/callback?state=${state}&code=${code}`), new Request("https://x", { headers: { cookie } }), (o) => saas.mayPostSocial(env, o))).headers.get("location");
+
+test("A link: its length first, a part of a long video, counted a month, the card's reason when they are used up, given back when it fails", async () => {
+  raw.exec("DELETE FROM goclip_tasks"); await saas.saveSwitches(env, { mode: "open", links: "on", day_usd: "1000" });
+  const k = person("lin"); await as(k, "POST", "/api/goclip/account/terms", {});
+  assert.equal((await as(k, "GET", "/api/goclip/length?link=" + encodeURIComponent(LINK))).body.seconds, 3600);
+  const whole = await as(k, "POST", "/api/goclip/jobs", { source_url: LINK });
+  assert.equal(whole.status, 413); assert.equal(whole.body.upgrade, "minutes");       // an hour on a plan with 20 minutes
+  assert.equal((await as(k, "GET", "/api/goclip/account")).body.links_left, 2, "a refused link is not counted");
+  const made = await as(k, "POST", "/api/goclip/jobs", { source_url: LINK, part: { from: 600, to: 1500 } });
+  assert.equal(made.status, 200, made.text);
+  const row = q("SELECT part_start a, part_end b, source_url u FROM goclip_jobs WHERE id=?", made.body.id); assert.deepEqual([row.a, row.b], [600, 1500]);
+  assert.equal((await as(k, "GET", "/api/goclip/account")).body.links_left, 1);
+  // a machine without the download key never takes it; one with it charges the part only
+  assert.equal((await runner("POST", "/api/runner/claim?edit=1&links=0", {})).body.task, null);
+  const t = (await runner("POST", CLAIM, {})).body.task; assert.equal(t.job_id, made.body.id);
+  await runner("POST", "/api/runner/done", { ok: false, note: "YouTube refused" }, t.token);
+  const again = (await runner("POST", CLAIM, {})).body.task;
+  if (again) await runner("POST", "/api/runner/done", { ok: false, note: "YouTube refused" }, again.token);
+  assert.equal((await as(k, "GET", "/api/goclip/account")).body.links_left, 2, "a link that failed is given back");
+  raw.exec("DELETE FROM goclip_tasks");
+  raw.prepare("INSERT OR REPLACE INTO goclip_settings (k,v) VALUES (?,?)").run(`links:lin-1:${new Date().toISOString().slice(0, 7)}`, "2");
+  const out = await as(k, "POST", "/api/goclip/jobs", { source_url: LINK, part: { from: 0, to: 600 } });
+  assert.deepEqual([out.status, out.body.upgrade], [402, "links"]);
+  await as(k, "POST", "/api/goclip/account/delete", {});
+  assert.equal((await as(k, "GET", "/api/goclip/account")).body.links_left, 0, "deleting the videos does not start the count again");
+});
+
+test("Social accounts: paid only, one a platform, bound to the browser that asked, two customers never mixed, the owner's never touched", async () => {
+  await saas.saveSwitches(env, { mode: "open", socials: "youtube,facebook" });
+  for (const k of ["fay", "pia", "rob"]) { person(k); await as(k, "POST", "/api/goclip/account/terms", {}); }
+  assert.match((await as("fay", "GET", "/api/goclip/connect/youtube")).headers.get("location"), /oauth=plan/);
+  assert.equal((await as("fay", "POST", "/api/goclip/post", { clip_ids: ["x"], account_ids: ["mine:youtube"] })).body.upgrade, "social");
+  await cockpit("/users/pia-1/plan", { plan: "pro" }); await cockpit("/users/rob-1/plan", { plan: "starter" });
+  const a = (await as("pia", "GET", "/api/goclip/account")).body;
+  assert.deepEqual([a.plan, a.left.minutes >= 300, a.social, a.socials.map((s) => s.id).join()], ["pro", true, true, "youtube"]);
+  const go = await as("pia", "GET", "/api/goclip/connect/youtube"), state = new URL(go.headers.get("location")).searchParams.get("state"), cookie = go.headers.get("set-cookie").split(";")[0];
+  assert.match(go.headers.get("location"), /accounts\.google\.com/); assert.match(go.headers.get("set-cookie"), /HttpOnly/);
+  assert.match(await back(state, "goclip-connect=" + "0".repeat(48)), /oauth=expired/, "another browser cannot finish it");
+  assert.match(await back(state, cookie), /oauth=expired/, "and the state is spent");
+  const two = await as("pia", "GET", "/api/goclip/connect/youtube");
+  assert.match(await back(new URL(two.headers.get("location")).searchParams.get("state"), two.headers.get("set-cookie").split(";")[0], "pia"), /oauth=connected/);
+  const three = await as("pia", "GET", "/api/goclip/connect/youtube");
+  await back(new URL(three.headers.get("location")).searchParams.get("state"), three.headers.get("set-cookie").split(";")[0], "new");
+  assert.equal(q("SELECT COUNT(*) n FROM goclip_user_accounts WHERE owner_id='pia-1'").n, 1, "a second channel takes the place of the first");
+  assert.ok(!JSON.stringify(q("SELECT * FROM goclip_user_accounts")).includes("yt-new"), "the token is sealed");
+  assert.deepEqual((await as("rob", "GET", "/api/goclip/state")).body.accounts, []);
+  assert.equal((await as("pia", "GET", "/api/goclip/state")).body.accounts[0].id, "mine:youtube");
+  assert.equal(await social.customerCallback(env, "youtube", new URL("https://x/?state=studio-own"), new Request("https://x"), async () => true), null, "Studio's own sign-in goes its own way");
+});
+
+test("Posting: only their own clips, sent once from here, never the owner's queue, kept off GitHub; disconnecting ends it", async () => {
+  const { sendCustomerPosts } = await import("../../worker/goclip.js");
+  raw.exec("DELETE FROM goclip_tasks");
+  const job = await newJob("pia"); const t = (await runner("POST", CLAIM, {})).body.task; await cutDone(job.body.id, t.token); await editAll();
+  const clips = raw.prepare("SELECT id,video_key FROM goclip_clips WHERE job_id=?").all(job.body.id); for (const c of clips) files.set(c.video_key, "movie");
+  env.MEDIA.get = async (k) => files.has(k) ? { body: "movie", size: 5, arrayBuffer: async () => new ArrayBuffer(5) } : null;
+  await cockpit("/users/rob-1/plan", { plan: "starter" });
+  assert.equal((await as("rob", "POST", "/api/goclip/post", { clip_ids: [clips[0].id], account_ids: ["mine:youtube"] })).status, 404);
+  const was = github.length, r = await as("pia", "POST", "/api/goclip/post", { clip_ids: [clips[0].id], account_ids: ["mine:youtube", "main:youtube"], force: true });
+  assert.equal(r.body.queued, 1, r.text); assert.equal(github.length, was);
+  const next = await handleGoclipMachine(new Request("https://studio.golidee.com/api/engine/goclip/publish/next", { method: "POST" }), env, new URL("https://studio.golidee.com/api/engine/goclip/publish/next")).then((x) => x.json());
+  assert.ok(!next.post, "the owner's poster never sees it");
+  await Promise.all([sendCustomerPosts(env), sendCustomerPosts(env)]);
+  const p = q("SELECT status,url,error FROM goclip_posts WHERE owner_id='pia-1'"); assert.deepEqual([p.status, p.url], ["posted", "https://youtube.com/shorts/vid123"], p.error);
+  assert.equal(world.calls.filter(([u]) => u.includes("googleapis.com/put")).length, 1, "two visits at once send it once");
+  assert.equal(q("SELECT owner_id o FROM goclip_results WHERE content_id='vid123'").o, "pia-1");
+  assert.equal((await as("pia", "POST", "/api/goclip/post", { clip_ids: [clips[0].id], account_ids: ["mine:youtube"], force: true })).body.error, "This clip is already posted there", "never twice to one place");
+  await as("pia", "DELETE", "/api/goclip/connect/youtube");
+  assert.ok(world.calls.some(([u]) => u.includes("oauth2.googleapis.com/revoke")));
+  assert.deepEqual((await as("pia", "GET", "/api/goclip/state")).body.accounts, []);
 });

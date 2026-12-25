@@ -249,9 +249,13 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).
   His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
 - Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).
-- One video's longest length and size per plan (owner 2026-12-24): Free 20 min / 1 GB, Starter and Pro 60 / 2 GB, Studio 90 / 2 GB (PLANS longest, gb; the site's
+- What is clipped of one video at a time and file size per plan (owner 2026-12-24): Free 20 min / 1 GB, Starter and Pro 60 / 2 GB, Studio 90 / 2 GB (PLANS longest, gb; the site's
   app/goclip/page.tsx says the same). Checked on the phone, before the upload, before the job (`worker/video-length.js`: a few bytes of the file, or YouTube's own answer
   for a link, before any download) and by the engine before it transcribes. His own GoClip keeps 4 hours.
+- Links, parts, accounts, the upgrade card (owner 2026-12-25): a customer pastes a YouTube link (Free 2, Starter 15, Pro 30, Studio 90 a month; 10 cents at
+  most a link, `APIFY_LINK_CAP_USD`) or uploads, up to 3 hours, and picks the PART to clip (at most `longest` minutes; only the part is counted). Every limit answers
+  with `upgrade:<what>` and the app opens the plans card. Paid plans connect ONE YouTube, Instagram and TikTok each by signing in there (`worker/goclip-social.js`,
+  sent from the Worker, never GitHub); a platform is shown to customers only after it approved our app (cockpit switch), he sees every one that has its keys.
 - Paid minutes are paid before they are used and always go first; free users share one small daily budget (`freeMayStart`): a free video is counted in full when it starts, what started is finished. A new look takes 1 minute.
 - Free is 20 minutes a month, 60 was "a lot" (owner 2026-12-24). Up to 400 machines at once (`runner/cloudflare`), an idle one costs nothing.
 - The ready edit's mistakes are fixed as rules in `auto_edit.py`, tried on the kept readings (`tests/fixtures/goclip_readings.json`, `goclip-auto.yml`) without paying for a new one.

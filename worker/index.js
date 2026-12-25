@@ -6,8 +6,9 @@ import { restartStuckProduction } from "./watchdog.js";
 import { buildExternalSpec, cleanLooks } from "./external.js";
 import { handleContact } from "./contact.js";
 import { sweepMedia } from "./storage.js";
-import { ensureGoclipSchema, handleGoclipApi, handleGoclipMachine, refreshGoclipResults, removeJob } from "./goclip.js";
-import { handleCockpit, handleRunner, handleSaas, sweepTasks, taskFromToken, taskMay } from "./goclip-saas.js";
+import { ensureGoclipSchema, handleGoclipApi, handleGoclipMachine, refreshGoclipResults, removeJob, sendCustomerPosts } from "./goclip.js";
+import { handleCockpit, handleRunner, handleSaas, mayPostSocial, sweepTasks, taskFromToken, taskMay } from "./goclip-saas.js";
+import { customerCallback, publicClip } from "./goclip-social.js";
 import { handleFilms } from "./films.js";
 import { collectHealth,renderHealth, sendHealthEmail } from "./health.js";
 import { emailScript } from "./mail.js";
@@ -1599,7 +1600,7 @@ export default {
       ctx.waitUntil(sweep.then((storage)=>sendHealthEmail(env,new Date(),storage)).catch((e)=>console.log(JSON.stringify({health_email:"error",error:String(e?.message||e)}))));
     }else ctx.waitUntil(sweep);
   },
-  async fetch(request,env){
+  async fetch(request,env,ctx){
     const url=new URL(request.url);
     if(["/favicon.ico","/favicon.png","/apple-touch-icon.png"].includes(url.pathname)){
       if(!env.ASSETS) return new Response("Not found",{status:404});
@@ -1628,20 +1629,31 @@ export default {
     if(url.pathname==="/api/x/callback"&&request.method==="GET"){
       try{return await xHandleCallback(env,url);}catch{return xCallbackRedirect("error");}
     }
-    const socialCallback=url.pathname.match(/^\/api\/oauth\/(instagram|facebook|linkedin|youtube)\/callback$/);
+    // 2026-12-25 (owner): a GoClip customer connects their own YouTube, Instagram or TikTok; Studio's own sign-ins go on as before.
+    if(url.pathname.startsWith("/api/public/goclip-clip/")){await ensureGoclipSchema(env.DB);return publicClip(env,url,request);}
+    const socialCallback=url.pathname.match(/^\/api\/oauth\/(instagram|facebook|linkedin|youtube|tiktok)\/callback$/);
     if(socialCallback&&request.method==="GET"){
       await ensureSchema(env.DB);
+      await ensureGoclipSchema(env.DB);
+      const theirs=await customerCallback(env,socialCallback[1],url,request,(owner)=>mayPostSocial(env,owner));
+      if(theirs) return theirs;
       return handleSocialOauthCallback(env,socialCallback[1],url);
     }
     // 2026-12-23 (owner): GoClip as a service. /saas/* is the customers' door (golidee.com/goclip/app sends people here,
     // each one signed in with their golidee.com account); /api/runner/* is the container that does their jobs.
+    const movePosts=()=>ctx?.waitUntil(sendCustomerPosts(env).catch((e)=>console.log(JSON.stringify({goclip_posts:"error",error:String(e?.message||e)}))));
     if(url.pathname.startsWith("/saas/")){
       await ensureSchema(env.DB);
-      return handleSaas(request,env,url,{api:handleGoclipApi,remove:removeJob,ensure:ensureGoclipSchema});
+      const answer=await handleSaas(request,env,url,{api:handleGoclipApi,remove:removeJob,ensure:ensureGoclipSchema});
+      if(url.pathname==="/saas/api/goclip/post"&&answer.ok) movePosts();
+      return answer;
     }
     if(url.pathname.startsWith("/api/runner/")){
       await ensureGoclipSchema(env.DB);
-      return handleRunner(request,env,url);
+      const answer=await handleRunner(request,env,url);
+      // the runner asks for work every minute: the same minute moves customers' posts on (Instagram needs a second visit)
+      if(url.pathname==="/api/runner/queue"&&answer.ok) movePosts();
+      return answer;
     }
     if(url.pathname.startsWith("/api/engine/")){
       if(/^Bearer gct_/i.test(request.headers.get("authorization")||"")){

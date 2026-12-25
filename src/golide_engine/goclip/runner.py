@@ -57,7 +57,8 @@ def pro(task: dict, env: dict[str, str], *args: str) -> None:
 
 
 def cut(task: dict, work: Path) -> None:
-    env = base_env(GOCLIP_TASK_TOKEN=task["token"], APIFY_TOKEN=os.getenv("APIFY_TOKEN", ""))
+    env = base_env(GOCLIP_TASK_TOKEN=task["token"], APIFY_TOKEN=os.getenv("APIFY_TOKEN", ""),
+                   APIFY_LINK_CAP_USD="0.10")          # one customer link, at most (owner 2026-12-25)
     step([sys.executable, "-m", "golide_engine.goclip.clip", task["job_id"], str(work / "cut")], env)
 
 

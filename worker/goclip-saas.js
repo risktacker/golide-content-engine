@@ -8,6 +8,8 @@
 // The owner's own clips (owner_id = '') keep their plan and GitHub exactly as before.
 
 import {linkedSeconds, uploadedSeconds} from "./video-length.js";
+import {SOCIALS, customerAccounts, disconnectCustomer, ensureCustomerSocial, postRefused, startCustomerOauth} from "./goclip-social.js";
+import {socialOAuthConfigured} from "./social-oauth.js";
 
 const text = (v) => String(v ?? "").trim();
 const now = () => new Date().toISOString();
@@ -18,18 +20,19 @@ const fail = (message, status = 400) => json({error:message}, status);
 // What a plan gives each month (owner 2026-12-23: "we can't be doing 5 edits... this is users"). Like OpusClip, the minutes of
 // video that go IN are counted; the clips that come out are not, and every one of them is edited. The prices are on
 // golidee.com (app/offers.ts, ids goclip-*); keep the two lists equal.
-// longest = minutes ONE video may have, gb = its size (owner 2026-12-24: "the length that can't cause lagging or storage issues and
+// longest = minutes clipped from ONE video (a longer one is welcome: the person picks which part, owner 2026-12-25), gb = its size (owner 2026-12-24: "the length that can't cause lagging or storage issues and
 // makes the process fast"): cutting takes about as long as the video is, so these are also the longest wait for the cut.
 export const PLANS = {
-  free:    {name:"Free", price:0, minutes:20, active:1, longest:20, gb:1},
-  starter: {name:"Starter", price:15, minutes:150, active:2, longest:60, gb:2},
-  pro:     {name:"Pro", price:29, minutes:300, active:3, longest:60, gb:2},
-  studio:  {name:"Studio", price:79, minutes:900, active:5, longest:90, gb:2},
+  free:    {name:"Free", price:0, minutes:20, active:1, longest:20, gb:1, links:2, social:false},
+  starter: {name:"Starter", price:15, minutes:150, active:2, longest:60, gb:2, links:15, social:true},
+  pro:     {name:"Pro", price:29, minutes:300, active:3, longest:60, gb:2, links:30, social:true},
+  studio:  {name:"Studio", price:79, minutes:900, active:5, longest:90, gb:2, links:90, social:true},
 };
 export const PACKS = {"goclip-minutes-100":{name:"100 more minutes", price:10, minutes:100}};
 export const NEW_LOOKS = 5;  // how often the look of one clip can be changed; each takes 1 minute, about what it costs us
 // Our machine on Cloudflare: 4 CPUs, 12 GB and 20 GB of disk, per second (their price list, 2026-12-23)
 const MACHINE_USD = 4 * 0.000020 + 12 * 0.0000025 + 20 * 0.00000007;
+const SOURCE_MAX = 180;      // minutes a whole video may have, whatever part of it is clipped
 const ROLL_DAYS = 62;        // unused credits of a paid month stay one more month
 const LEASE = {cut:4 * 3600e3, auto:3600e3, edit:3 * 3600e3, fix:3 * 3600e3, brand:3600e3};
 const PART_MB = 90;          // goclip.js PART_LIMIT
@@ -38,9 +41,17 @@ const tooBig = (plan) => `The video is over ${PLANS[plan].gb} GB. Export a small
 export function tooLong(plan, seconds) {
   const p = PLANS[plan] || PLANS.free, minutes = Math.ceil(Number(seconds) / 60 - 0.05);      // 3 seconds over is not over
   if (!(minutes > p.longest)) return "";
-  const next = Object.values(PLANS).find((x) => x.longest >= minutes);
-  return `This video is ${minutes} minutes long. ${p.name} takes videos up to ${p.longest} minutes. ${next ? `${next.name} takes up to ${next.longest}, or cut it in parts.` : "Cut it in parts first."}`;
+  return `That is ${minutes} minutes. ${p.name} clips up to ${p.longest} minutes of one video at a time. Pick a part of it.`;
 }
+/** Which seconds of a video to clip: the part the person picked, or all of it. seconds = 0 when its length is not known. */
+export function partOf(part, seconds) {
+  const end = Number(seconds) > 0 ? Number(seconds) : Infinity;
+  const from = Math.max(0, Number(part?.from) || 0), to = Math.min(end, Number(part?.to) || 0);
+  if (!(to > from) || (from < 1 && to > end - 1)) return {from:0, to:0, seconds:Number(seconds) || 0};
+  return {from:Math.round(from), to:Math.round(to), seconds:Math.round(to) - Math.round(from)};
+}
+// A limit was reached: the page shows its upgrade card with this reason (owner 2026-12-25: "the pop up card should come for upgrade")
+const limit = (message, what, status = 402) => json({error:message, upgrade:what}, status);
 
 let ready = false;
 export async function ensureSaasSchema(db) {
@@ -61,6 +72,7 @@ export async function ensureSaasSchema(db) {
     "CREATE INDEX IF NOT EXISTS goclip_tasks_status ON goclip_tasks (status, created_at)",
   ]) await db.prepare(sql).run();
   try { await db.prepare("ALTER TABLE goclip_tasks ADD COLUMN usd REAL NOT NULL DEFAULT 0").run(); } catch {}
+  try { await db.prepare("ALTER TABLE goclip_users ADD COLUMN gift_plan TEXT NOT NULL DEFAULT ''").run(); } catch {}
   ready = true;
 }
 
@@ -70,6 +82,7 @@ export const SWITCHES = {
   invites:"",             // emails, one per line
   edits:"on",             // customers' pro edits (each one costs API money)
   links:"off",            // customers may paste YouTube links (uploads always work)
+  socials:"",             // platforms customers may connect, after that platform approved our app: "youtube,instagram,tiktok"
   mail:"off",             // "your clips are ready" emails
   day_usd:"3",            // what FREE users together may cost in a day; paid minutes are paid before they are used, so they never wait for this
 };
@@ -82,6 +95,7 @@ export async function saveSwitches(env, raw) {
   if (["off", "invite", "open"].includes(raw.mode)) clean.mode = raw.mode;
   if (raw.invites !== undefined) clean.invites = [...new Set(text(raw.invites).toLowerCase().split(/[\s,;]+/).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))].join("\n");
   for (const k of ["edits", "links", "mail"]) if (["on", "off"].includes(raw[k])) clean[k] = raw[k];
+  if (raw.socials !== undefined) clean.socials = SOCIALS.filter((p) => text(raw.socials).split(",").includes(p)).join(",");
   if (raw.day_usd !== undefined && Number(raw.day_usd) >= 0) clean.day_usd = String(Math.min(1000, Number(raw.day_usd)));
   for (const [k, v] of Object.entries(clean)) {
     await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("saas:" + k, v).run();
@@ -92,6 +106,18 @@ export function mayEnter(switches, user) {
   if (user.isAdmin) return true;
   if (switches.mode === "open") return true;
   return switches.mode === "invite" && switches.invites.split("\n").includes(text(user.email).toLowerCase());
+}
+
+/** The platforms this person may connect: the ones that approved our app; the owner may try every one that has its keys. */
+export const openSocials = (env, switches, admin) => SOCIALS.filter((p) => socialOAuthConfigured(env, p) && (admin || switches.socials.split(",").includes(p)));
+export async function mayPostSocial(env, owner) {
+  return Boolean(PLANS[(await env.DB.prepare("SELECT plan FROM goclip_users WHERE id=? AND blocked=0").bind(owner).first())?.plan]?.social);
+}
+// YouTube links this month. Kept apart from the person's own settings, so deleting their videos does not start the count again.
+const linkKey = (owner) => `links:${owner}:${now().slice(0, 7)}`;
+async function linksUsed(env, owner) { return Number((await env.DB.prepare("SELECT v FROM goclip_settings WHERE k=?").bind(linkKey(owner)).first())?.v || 0); }
+async function countLink(env, owner, by) {
+  await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=MAX(0,CAST(v AS INTEGER)+?)").bind(linkKey(owner), String(Math.max(0, by)), by).run();
 }
 
 // ------------------------------------------------------------------------------------------------ credits
@@ -174,7 +200,8 @@ export function planOf(paid) {
   return ["studio", "pro", "starter"].find((p) => live.includes(p)) || "free";
 }
 export async function syncAccount(env, who) {
-  const u = who.user, plan = planOf(who.plans);
+  const u = who.user, rank = Object.keys(PLANS), gift = text((await env.DB.prepare("SELECT gift_plan FROM goclip_users WHERE id=?").bind(u.id).first())?.gift_plan);
+  const bought = planOf(who.plans), plan = rank.indexOf(gift) > rank.indexOf(bought) ? gift : bought;       // a plan given in the cockpit
   await env.DB.prepare(`INSERT INTO goclip_users (id,email,name,plan,created_at,seen_at) VALUES (?,?,?,?,?,?)
     ON CONFLICT(id) DO UPDATE SET email=excluded.email, name=excluded.name, plan=excluded.plan, seen_at=excluded.seen_at`)
     .bind(u.id, text(u.email).toLowerCase(), text(u.displayName).slice(0, 80), plan, now(), now()).run();
@@ -185,9 +212,9 @@ export async function syncAccount(env, who) {
     else if (paid?.price) await grant(env, u.id, "pay:" + ref, {minutes:paid.minutes, source:`${paid.name} plan`,
       expires:new Date(Number(p.at || Date.now()) + ROLL_DAYS * DAY).toISOString()});
   }
-  if (plan === "free") {
-    const d = new Date(), month = d.toISOString().slice(0, 7);
-    await grant(env, u.id, `free:${u.id}:${month}`, {minutes:PLANS.free.minutes, source:"Free plan",
+  if (plan === "free" || plan !== bought) {
+    const d = new Date(), month = d.toISOString().slice(0, 7), given = plan !== "free";
+    await grant(env, u.id, given ? `gift:${u.id}:${plan}:${month}` : `free:${u.id}:${month}`, {minutes:PLANS[plan].minutes, source:given ? `${PLANS[plan].name}, from GOLIDE` : "Free plan",
       expires:new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString()});
   }
   return env.DB.prepare("SELECT * FROM goclip_users WHERE id=?").bind(u.id).first();
@@ -210,6 +237,7 @@ async function taskFailed(env, task, note) {
     if (job && job.status !== "done") {
       await env.DB.prepare("UPDATE goclip_jobs SET status='failed', note=?, updated_at=? WHERE id=?").bind(job.status === "failed" && job.note ? job.note : why, now(), job.id).run();
       await refund(env, job.spend);
+      if (job.source_url) await countLink(env, task.owner_id, -1);      // a video YouTube refused does not count
     }
     return;
   }
@@ -251,10 +279,11 @@ async function mayStart(env, can) {
   const s = await readSwitches(env);
   return ["cut", "brand", ...(s.edits === "on" ? ["auto", ...(can.edit ? ["edit", "fix"] : [])] : [])];
 }
-async function nextTask(env, kinds, free) {
+const REACH = (t, can) => can.links ? "" : `AND NOT (${t}.kind='cut' AND EXISTS (SELECT 1 FROM goclip_jobs j WHERE j.id=${t}.job_id AND j.source_url<>''))`;     // a machine without the download key leaves links alone
+async function nextTask(env, kinds, free, can) {
   // paying customers first; then one customer never fills the line: the ones with the fewest jobs running go first, then the oldest
   return env.DB.prepare(`SELECT t.* FROM goclip_tasks t WHERE t.status='queued' AND t.kind IN (${kinds.map(() => "?").join(",")})
-    ${free ? "" : "AND " + STARTED("t")}
+    ${free ? "" : "AND " + STARTED("t")} ${REACH("t", can)}
     ORDER BY CASE WHEN ${PAYS("t.owner_id")} THEN 0 ELSE 1 END, (SELECT COUNT(*) FROM goclip_tasks r WHERE r.owner_id=t.owner_id AND r.status='running'), t.created_at LIMIT 1`).bind(...kinds).first();
 }
 
@@ -318,13 +347,13 @@ export async function handleRunner(request, env, url) {
   await sweepTasks(env);
   const kinds = await mayStart(env, can), free = await freeMayStart(env);
   if (path === "/api/runner/queue" && method === "GET") {
-    const r = await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_tasks WHERE status='queued' AND kind IN (${kinds.map(() => "?").join(",")}) ${free ? "" : "AND " + STARTED("goclip_tasks")}`).bind(...kinds).first();
+    const r = await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_tasks WHERE status='queued' AND kind IN (${kinds.map(() => "?").join(",")}) ${free ? "" : "AND " + STARTED("goclip_tasks")} ${REACH("goclip_tasks", can)}`).bind(...kinds).first();
     const running = await env.DB.prepare("SELECT COUNT(*) n FROM goclip_tasks WHERE status='running'").first();
     return json({waiting:Number(r?.n || 0), running:Number(running?.n || 0)});
   }
   if (path === "/api/runner/claim" && method === "POST") {
     for (let i = 0; i < 5; i++) {
-      const task = await nextTask(env, kinds, free);
+      const task = await nextTask(env, kinds, free, can);
       if (!task) return json({task:null});
       const token = "gct_" + [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
       const got = await env.DB.prepare("UPDATE goclip_tasks SET status='running', attempts=attempts+1, token_hash=?, lease_until=?, updated_at=? WHERE id=? AND status='queued'")
@@ -339,7 +368,7 @@ export async function handleRunner(request, env, url) {
 // ------------------------------------------------------------------------------------------------ the customer's door
 // golidee.com/goclip/app shows this page; golidee.com/goclip/api/* lands on /saas/api/*. Everything a customer can touch
 // is checked against their own jobs first; then the same GoClip code answers, for them only.
-const OPEN_PATHS = [/^\/api\/goclip\/state$/, /^\/api\/goclip\/upload\/(start|part|complete)$/, /^\/api\/goclip\/jobs$/, /^\/api\/goclip\/campaign$/,
+const OPEN_PATHS = [/^\/api\/goclip\/(state|post)$/, /^\/api\/goclip\/upload\/(start|part|complete)$/, /^\/api\/goclip\/jobs$/, /^\/api\/goclip\/campaign$/,
   /^\/api\/goclip\/(kit|kit\/logo|branding|file)$/];
 async function owns(env, owner, url) {
   const p = url.pathname;
@@ -354,11 +383,14 @@ async function owns(env, owner, url) {
   if (clip) return Boolean(await env.DB.prepare("SELECT 1 FROM goclip_clips c JOIN goclip_jobs j ON j.id=c.job_id WHERE c.id=? AND j.owner_id=?").bind(clip[1], owner).first());
   return false;
 }
-export async function accountView(env, user, switches) {
+export async function accountView(env, user, switches, admin = false) {
   const spends = (await env.DB.prepare("SELECT kind,amount,what,refunded,created_at FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all()).results || [];
   const grants = (await env.DB.prepare("SELECT source,minutes_left,edits_left,expires_at FROM goclip_grants WHERE owner_id=? AND expires_at>? AND (minutes_left>0 OR edits_left>0) ORDER BY expires_at").bind(user.id, now()).all()).results || [];
+  const p = PLANS[user.plan] || PLANS.free, open = openSocials(env, switches, admin), mine = await customerAccounts(env, user.id);
   return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", terms:Boolean(user.terms_at),
-    left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, longest:(PLANS[user.plan] || PLANS.free).longest, gb:(PLANS[user.plan] || PLANS.free).gb, waits:!await freeMayStart(env) && !(await env.DB.prepare(`SELECT ${PAYS("?1")} yes`).bind(user.id).first())?.yes};
+    left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, longest:p.longest, gb:p.gb, source_max:SOURCE_MAX,
+    links:p.links, links_left:Math.max(0, p.links - await linksUsed(env, user.id)), social:p.social, socials:open.map((id) => ({id, label:mine.find((a) => a.platform === id)?.label || ""})),
+    plans:Object.entries(PLANS).filter(([, x]) => x.price).map(([id, x]) => ({id, name:x.name, price:x.price, minutes:x.minutes, longest:x.longest, links:x.links, social:x.social})), waits:!await freeMayStart(env) && !(await env.DB.prepare(`SELECT ${PAYS("?1")} yes`).bind(user.id).first())?.yes};
 }
 // handlers = {api: handleGoclipApi, remove: removes one job and its files}; passed in so the two modules stay apart
 export async function handleSaas(request, env, url, handlers) {
@@ -367,7 +399,7 @@ export async function handleSaas(request, env, url, handlers) {
   const path = inner.pathname, method = request.method;
   if (path === "/api/public" && method === "GET") {
     const s = await readSwitches(env);
-    return new Response(JSON.stringify({mode:s.mode, links:s.links === "on"}), {headers:{"content-type":"application/json", "cache-control":"public, max-age=60"}});
+    return new Response(JSON.stringify({mode:s.mode, links:s.links === "on", socials:s.socials ? s.socials.split(",") : []}), {headers:{"content-type":"application/json", "cache-control":"public, max-age=60"}});
   }
   // a form on another site can never act for a signed-in customer
   const origin = request.headers.get("origin");
@@ -391,7 +423,7 @@ export async function handleSaas(request, env, url, handlers) {
       .replace('href="/favicon.png" type="image/png"', 'href="/favicon.ico"');
     return new Response(html, {status:res.status, headers:{"content-type":"text/html; charset=utf-8", "cache-control":"no-store", "x-frame-options":"DENY"}});
   }
-  if (path === "/api/goclip/account" && method === "GET") return json(await accountView(env, user, switches));
+  if (path === "/api/goclip/account" && method === "GET") return json(await accountView(env, user, switches, who.user.isAdmin));
   if (path === "/api/goclip/account/terms" && method === "POST") {
     await env.DB.prepare("UPDATE goclip_users SET terms_at=? WHERE id=? AND terms_at=''").bind(now(), user.id).run();
     return json({ok:true});
@@ -400,33 +432,69 @@ export async function handleSaas(request, env, url, handlers) {
     const jobs = (await env.DB.prepare("SELECT id FROM goclip_jobs WHERE owner_id=?").bind(user.id).all()).results || [];
     for (const j of jobs) await handlers.remove(env, j.id);
     for (const t of ["goclip_results", "goclip_ledger", "goclip_tasks"]) await env.DB.prepare(`DELETE FROM ${t} WHERE owner_id=?`).bind(user.id).run();
+    await disconnectCustomer(env, user.id);
     await env.DB.prepare("DELETE FROM goclip_settings WHERE k LIKE ?").bind(`u:${user.id}:%`).run();
     if (env.MEDIA) await env.MEDIA.delete(`goclip-kit/${user.id}/logo.png`);
     // paid credits stay with the account: deleting the work is not giving up what was bought
     return json({deleted:jobs.length});
   }
+  // their own YouTube, Instagram and TikTok (goclip-social.js): paid plans, one account each
+  const social = path.match(/^\/api\/goclip\/connect\/(youtube|instagram|tiktok)$/);
+  if (social) {
+    if (method === "DELETE") { await disconnectCustomer(env, user.id, social[1]); return json({ok:true}); }
+    const home = (how) => Response.redirect(`https://golidee.com/goclip/app?provider=${social[1]}&oauth=${how}`, 302);
+    if (!PLANS[user.plan].social) return home("plan");
+    if (!user.terms_at) return home("terms");
+    if (!openSocials(env, switches, who.user.isAdmin).includes(social[1])) return home("error");
+    return startCustomerOauth(env, user.id, social[1]);
+  }
+  if (path === "/api/goclip/length" && method === "GET") {
+    if (switches.links !== "on") return fail("Links are paused right now. Upload the video file.");
+    const seconds = await linkedSeconds(inner.searchParams.get("link"));
+    return seconds ? json({seconds}) : fail("YouTube did not tell us how long this video is. Upload the file instead.");
+  }
   if (!await owns(env, user.id, inner)) return fail("not found", 404);
   let body = null;
+  if (path === "/api/goclip/post" && method === "POST") {
+    if (!PLANS[user.plan].social) return limit("Posting from GoClip comes with a paid plan.", "social");
+    const b = await request.clone().json().catch(() => ({})), ids = [...new Set((b.clip_ids || []).map(text))].slice(0, 40);
+    if (!ids.length) return fail("Pick a clip");
+    const own = await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_clips c JOIN goclip_jobs j ON j.id=c.job_id WHERE j.owner_id=? AND c.id IN (${ids.map(() => "?").join(",")})`).bind(user.id, ...ids).first();
+    if (Number(own?.n) !== ids.length) return fail("not found", 404);
+    for (const id of new Set((b.account_ids || []).map(text))) { const why = await postRefused(env, user.id, id.replace(/^mine:/, ""), ids.length); if (why) return fail(why, 429); }
+  }
   if (path === "/api/goclip/jobs" && method === "POST") {
     if (!user.terms_at) return fail("Accept the terms first: you may only clip videos you have the right to use", 428);
     body = await request.clone().json().catch(() => ({}));
-    if (text(body.source_url) && switches.links !== "on") return fail("Links open soon. Upload the video file for now.");
+    const isLink = Boolean(text(body.source_url)) && !text(body.upload_key);
+    if (isLink && switches.links !== "on") return fail("Links are paused right now. Upload the video file.");
+    if (isLink && await linksUsed(env, user.id) >= PLANS[user.plan].links) return limit(`You used your ${PLANS[user.plan].links} YouTube links this month. You can still upload the video file.`, "links");
     if (text(body.upload_key) && !text(body.upload_key).startsWith(uploadPrefix(user.id))) return fail("bad upload");
     const live = await env.DB.prepare("SELECT COUNT(*) n FROM goclip_jobs WHERE owner_id=? AND status NOT IN ('done','failed')").bind(user.id).first();
-    if (Number(live?.n || 0) >= PLANS[user.plan].active) return fail(`Your plan runs ${PLANS[user.plan].active} video${PLANS[user.plan].active > 1 ? "s" : ""} at a time. Wait for one to finish.`, 429);
+    if (Number(live?.n || 0) >= PLANS[user.plan].active) return limit(`Your plan runs ${PLANS[user.plan].active} video${PLANS[user.plan].active > 1 ? "s" : ""} at a time. Wait for one to finish.`, "active", 429);
     const left = (await balance(env, user.id)).minutes;
-    if (left < 1) return fail("You have no minutes left this month. Get more on golidee.com/goclip.", 402);
+    if (left < 1) return limit("You have no minutes left this month.", "minutes");
     // the length is known before a machine starts, and before a link is downloaded
     const key = text(body.upload_key), seconds = key ? await uploadedSeconds(env.MEDIA, key) : await linkedSeconds(body.source_url);
     if (!key && !seconds) return fail("YouTube did not tell us how long this video is. Upload the file instead.");
-    const why = tooLong(user.plan, seconds) || (Math.ceil(seconds / 60) > left ? `This video is ${Math.ceil(seconds / 60)} minutes long and you have ${left} left.` : "");
-    if (why) { if (key) await env.MEDIA.delete(key); return fail(why, 413); }
+    const part = partOf(body.part, seconds), need = Math.ceil(part.seconds / 60 - 0.05);
+    const why = seconds > SOURCE_MAX * 60 + 60 ? `GoClip takes videos up to ${SOURCE_MAX / 60} hours. Cut this one first.` : "";
+    const much = why ? "" : tooLong(user.plan, part.seconds) || (need > left ? `That is ${need} minutes and you have ${left} left. Pick a shorter part.` : "");
+    if (why || much) { if (key) await env.MEDIA.delete(key); return why ? fail(why, 413) : limit(much, need > left ? "minutes" : "length", 413); }
+    const made = await handlers.api(new Request(inner, request), env, inner, user.id);
+    if (made.ok && isLink) await countLink(env, user.id, 1);
+    return made;
+  }
+  const again = method === "POST" && path.match(/^\/api\/goclip\/jobs\/([A-Za-z0-9-]+)\/run$/);
+  if (again && (await env.DB.prepare("SELECT source_url FROM goclip_jobs WHERE id=?").bind(again[1]).first())?.source_url) {      // the link is downloaded once more
+    if (await linksUsed(env, user.id) >= PLANS[user.plan].links) return limit(`You used your ${PLANS[user.plan].links} YouTube links this month. You can still upload the video file.`, "links");
+    await countLink(env, user.id, 1);
   }
   // refused before a single byte is sent
   if (path === "/api/goclip/upload/start" && method === "POST") {
     const f = await request.clone().json().catch(() => ({}));
-    if (Number(f.size) > PLANS[user.plan].gb * 1073741824) return fail(tooBig(user.plan), 413);
-    const why = tooLong(user.plan, f.seconds); if (why) return fail(why, 413);
+    if (Number(f.size) > PLANS[user.plan].gb * 1073741824) return limit(tooBig(user.plan), "size", 413);
+    const why = tooLong(user.plan, partOf(f.part, f.seconds).seconds); if (why) return limit(why, "length", 413);
   }
   if (/\/upload\/(part|complete)$/.test(path)) {
     const key = path.endsWith("part") ? text(inner.searchParams.get("key")) : text((await request.clone().json().catch(() => ({}))).key);
@@ -445,7 +513,7 @@ export async function handleCockpit(request, env, url) {
     const s = await readSwitches(env);
     let seen = null; try { seen = JSON.parse((await env.DB.prepare("SELECT v FROM goclip_settings WHERE k='runner:seen'").first())?.v || "null"); } catch {}
     const alive = Boolean(seen && Date.now() - Date.parse(seen.at) < 10 * 60e3);
-    const users = (await env.DB.prepare(`SELECT u.id,u.email,u.name,u.plan,u.blocked,u.created_at,u.seen_at,
+    const users = (await env.DB.prepare(`SELECT u.id,u.email,u.name,u.plan,u.gift_plan,u.blocked,u.created_at,u.seen_at,
       (SELECT COUNT(*) FROM goclip_jobs j WHERE j.owner_id=u.id) jobs,
       (SELECT COALESCE(SUM(minutes_left),0) FROM goclip_grants g WHERE g.owner_id=u.id AND g.expires_at>?1) minutes,
       (SELECT COALESCE(SUM(edits_left),0) FROM goclip_grants g WHERE g.owner_id=u.id AND g.expires_at>?1) edits,
@@ -459,17 +527,24 @@ export async function handleCockpit(request, env, url) {
       {what:"Whop checkout", ok:true, say:"Live on golidee.com. GoClip's plans are on it."},
       {what:"Runner key", ok:Boolean(text(env.GOCLIP_RUNNER_KEY)), say:"Made by itself when the GoClip runner is deployed. Nothing to do."},
       {what:"Runner machine", ok:alive, say:alive ? `Seen ${seen.at.slice(11, 16)} UTC.` : "Cloudflare Workers Paid, then run the workflow \"GoClip runner\" with deploy."},
-      {what:"Link downloads", ok:Boolean(alive && seen.links), say:"Optional. In GitHub, repository secret GOCLIP_APIFY_TOKEN; then deploy the runner. Only for the links switch."},
+      {what:"Link downloads", ok:Boolean(alive && seen.links), say:alive && seen.links ? "On the same Apify account as your own videos. One link costs 10 cents at most." : "Deploy the GoClip runner again: it takes your Apify key by itself."},
+      ...SOCIALS.map((p) => ({what:{youtube:"YouTube login", instagram:"Instagram login", tiktok:"TikTok login"}[p], ok:openSocials(env, s, false).includes(p),
+        say:!socialOAuthConfigured(env, p) ? "Needs our TikTok app: secrets TIKTOK_OAUTH_CLIENT_KEY and TIKTOK_OAUTH_CLIENT_SECRET." : openSocials(env, s, false).includes(p) ? "Open for paying customers." : "Works for you. Open it for customers after the platform approves our app."})),
     ];
     return json({switches:s, need, users, plans:PLANS, packs:PACKS, tasks, cost, usd_today:await customerUsdToday(env)});
   }
   if (path === "/api/goclip-saas/switches" && method === "POST") return json({switches:await saveSwitches(env, await request.json().catch(() => ({})))});
-  const act = path.match(/^\/api\/goclip-saas\/users\/([A-Za-z0-9-]+)\/(block|credit)$/);
+  const act = path.match(/^\/api\/goclip-saas\/users\/([A-Za-z0-9-]+)\/(block|credit|plan)$/);
   if (act && method === "POST") {
     const body = await request.json().catch(() => ({}));
     const user = await env.DB.prepare("SELECT id FROM goclip_users WHERE id=?").bind(act[1]).first();
     if (!user) return fail("no such customer", 404);
     if (act[2] === "block") { await env.DB.prepare("UPDATE goclip_users SET blocked=? WHERE id=?").bind(body.on ? 1 : 0, user.id).run(); return json({ok:true}); }
+    if (act[2] === "plan") {            // a plan as a gift, also how the owner sees GoClip as a paying customer
+      const plan = PLANS[body.plan]?.price ? body.plan : "";
+      await env.DB.prepare("UPDATE goclip_users SET gift_plan=? WHERE id=?").bind(plan, user.id).run();
+      return json({ok:true, plan});
+    }
     const minutes = Math.min(5000, Math.max(0, Math.round(Number(body.minutes) || 0)));
     if (!minutes) return fail("Give minutes");
     await grant(env, user.id, "gift:" + crypto.randomUUID(), {minutes, source:"From GOLIDE"});

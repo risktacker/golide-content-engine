@@ -7,7 +7,8 @@ import {startSocialOauth, goclipAccountRows, goclipStudioAccounts, removeGoclipA
   goclipCredential} from "./social-oauth.js";
 import { ensurePlusSchema, readKit, saveKit, saveLogo, kitLogo, measuredRules, readRules, storedCheck, checkKey, settingKey, placeOf, recordResult,
   listResults, learned, learnedNote, shotsOf, cleanShots, fixOrder, logUse, usedLately } from "./goclip-plus.js";
-import { ensureSaasSchema, queueTask, spend, refund, uploadPrefix, readSwitches, tooLong, NEW_LOOKS } from "./goclip-saas.js";
+import { ensureSaasSchema, queueTask, spend, refund, uploadPrefix, readSwitches, tooLong, partOf, NEW_LOOKS } from "./goclip-saas.js";
+import { customerAccounts, ensureCustomerSocial, runCustomerPosts } from "./goclip-social.js";
 import { sendMail } from "./mail.js";
 
 const ENGINE_REPO = "risktacker/golide-content-engine";
@@ -51,9 +52,10 @@ export async function ensureGoclipSchema(db) {
   }
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, bytes INTEGER NOT NULL)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)").run();
+  await ensureCustomerSocial(db);
   await ensurePlusSchema(db);
   // owner_id: '' = the owner himself; else the GoClip customer the row belongs to (goclip-saas.js)
-  for (const [t, c] of [["goclip_jobs", "owner_id TEXT NOT NULL DEFAULT ''"], ["goclip_jobs", "auto_edits INTEGER NOT NULL DEFAULT -1"], ["goclip_jobs", "spend TEXT NOT NULL DEFAULT ''"],
+  for (const [t, c] of [["goclip_jobs", "owner_id TEXT NOT NULL DEFAULT ''"], ["goclip_jobs", "auto_edits INTEGER NOT NULL DEFAULT -1"], ["goclip_jobs", "part_start REAL NOT NULL DEFAULT 0"], ["goclip_jobs", "part_end REAL NOT NULL DEFAULT 0"], ["goclip_jobs", "spend TEXT NOT NULL DEFAULT ''"],
     ["goclip_clips", "spend TEXT NOT NULL DEFAULT ''"], ["goclip_clips", "changes INTEGER NOT NULL DEFAULT 0"], ["goclip_usage", "owner_id TEXT NOT NULL DEFAULT ''"]]) {
     try { await db.prepare(`ALTER TABLE ${t} ADD COLUMN ${c}`).run(); } catch {}
   }
@@ -212,9 +214,9 @@ export async function goclipUsage(env) {
 let lastExpire = 0;
 async function state(env, who = "") {
   if (Date.now() - lastExpire > 10 * 60e3) { await expire(env); lastExpire = Date.now(); }
-  // a customer posts by hand: the linked accounts are the owner's and are never shown to anyone else
+  // a customer sees only the accounts they connected themselves; the owner's are never shown to anyone else
   const studio = who ? [] : await goclipStudioAccounts(env);
-  const accounts = who ? [] : await goclipAccountRows(env, studio);
+  const accounts = who ? await customerAccounts(env, who) : await goclipAccountRows(env, studio);
   let jobs = (await env.DB.prepare("SELECT * FROM goclip_jobs WHERE owner_id=? ORDER BY created_at DESC LIMIT 25").bind(who).all()).results || [];
   jobs = await Promise.all(jobs.map((j) => findCreator(env, j)));
   const byJob = new Map(jobs.map((j) => [j.id, j]));
@@ -329,7 +331,8 @@ export async function handleGoclipApi(request, env, url, who = "") {
       VALUES (?,?,?,?,'queued','',?,?,?,?)`).bind(id, text(body.title).slice(0, 120) || (link || uploadKey.split("/").pop()),
       link, uploadKey, maxClips, minScore, at, at).run();
     const auto = body.auto_edits === undefined || body.auto_edits === null ? -1 : Math.max(0, Math.min(PRO_PER_LINK, Math.round(Number(body.auto_edits) || 0)));
-    await env.DB.prepare("UPDATE goclip_jobs SET rules=?, owner_id=?, auto_edits=? WHERE id=?").bind(rules, who, auto, id).run();
+    const part = partOf(body.part, 0);
+    await env.DB.prepare("UPDATE goclip_jobs SET rules=?, owner_id=?, auto_edits=?, part_start=?, part_end=? WHERE id=?").bind(rules, who, auto, part.from, part.to, id).run();
     if (link) {
       // the pasted link wins: rules written for another creator (a campaign left over from the last video) are dropped
       const found = await findCreator(env, {id, source_url:link, creator_checked:0});
@@ -514,7 +517,7 @@ export async function handleGoclipApi(request, env, url, who = "") {
     const clipIds = (body.clip_ids || []).map(text).filter(Boolean);
     const accountIds = (body.account_ids || []).map(text).filter(Boolean);
     if (!clipIds.length || !accountIds.length) return fail("Pick at least one clip and one account");
-    const accounts = new Map((await goclipAccountRows(env)).map((a) => [a.id, a]));
+    const accounts = new Map((who ? await customerAccounts(env, who) : await goclipAccountRows(env)).map((a) => [a.id, a]));
 
     const at = nowIso();
     let queued = 0, skipped = 0;
@@ -548,16 +551,17 @@ export async function handleGoclipApi(request, env, url, who = "") {
         if (account.platform === "tiktok") caption = caption.replace(/\s*\|\s*https?:\/\/\S+/g, "").replace(/https?:\/\/\S+/g, "").trim().slice(0, 2000);
         // Instagram goes out as a trial reel unless he switches it off (owner 2026-12-09: trials reach new viewers;
         // he shares the good ones to his profile himself)
-        const trial = account.platform === "instagram" && body.ig_trial !== false ? 1 : 0;
-        await env.DB.prepare(`INSERT INTO goclip_posts (id,clip_id,account_id,platform,account_label,title,caption,status,created_at,updated_at,trial)
-          VALUES (?,?,?,?,?,?,?,'queued',?,?,?)`).bind(crypto.randomUUID(), clipId, accountId, account.platform, account.label,
-          text(clip.title).slice(0, 100), caption, at, at, trial).run();
+        const trial = !who && account.platform === "instagram" && body.ig_trial !== false ? 1 : 0;
+        await env.DB.prepare(`INSERT INTO goclip_posts (id,clip_id,account_id,platform,account_label,title,caption,status,created_at,updated_at,trial,owner_id)
+          VALUES (?,?,?,?,?,?,?,'queued',?,?,?,?)`).bind(crypto.randomUUID(), clipId, accountId, account.platform, account.label,
+          text((who && clipMeta(clip).title) || clip.title).slice(0, 100), caption, at, at, trial, who).run();
         queued += 1;
       }
       await env.DB.prepare("UPDATE goclip_clips SET mark='keep' WHERE id=?").bind(clipId).run();
     }
     if (!queued && blocked.length) return json({queued, skipped, blocked});
-    if (!queued) return fail(skipped ? "Already posted there: campaigns reject reposts of the same clip" : "Nothing to post");
+    if (!queued) return fail(skipped ? who ? "This clip is already posted there" : "Already posted there: campaigns reject reposts of the same clip" : "Nothing to post");
+    if (who) return json({queued, skipped, blocked});       // a customer's posts go out from here (goclip-social.js), never from GitHub
     try { await dispatch(env, "goclip-post.yml"); } catch (e) { return fail(e.message, 503); }
     return json({queued, skipped, blocked});
   }
@@ -1059,6 +1063,15 @@ async function findMoments(env, transcript, want, who = "") {
   return aiJson(env, MOMENT_PROMPT.replace("WANT", String(want)) + note, transcript.slice(0, 60000), 2500, MOMENTS_SCHEMA);
 }
 
+/** Customers' waiting posts, and what went out written in their Results. */
+export async function sendCustomerPosts(env) {
+  return runCustomerPosts(env, async (post, out) => {
+    const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE id=?").bind(post.clip_id).first();
+    const job = clip && await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(clip.job_id).first();
+    if (job) await recordResult(env, "post:" + post.id, creditedClip(clip, job), job, {...post, url:out.url, content_id:out.content_id});
+  });
+}
+
 // task: set when the call comes from the container working on one customer's job (goclip-saas.js taskFromToken)
 export async function handleGoclipMachine(request, env, url, task = null) {
   await ensureGoclipSchema(env.DB);
@@ -1223,7 +1236,7 @@ export async function handleGoclipMachine(request, env, url, task = null) {
   }
   if (path === "/api/engine/goclip/publish/next" && method === "POST") {
     const found = await env.DB.prepare(`SELECT p.*, c.video_key, c.meta, c.job_id FROM goclip_posts p JOIN goclip_clips c ON c.id=p.clip_id
-      WHERE p.status='queued' ORDER BY p.created_at LIMIT 1`).first();
+      WHERE p.status='queued' AND p.owner_id='' ORDER BY p.created_at LIMIT 1`).first();
     if (!found) return json({post:null});
     const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(found.job_id).first();
     const row = creditedClip(found, job);
@@ -1267,7 +1280,7 @@ export async function handleGoclipMachine(request, env, url, task = null) {
   // Published YouTube clips with their current post text (creator credit and campaign rules) for the update run
   if (path === "/api/engine/goclip/credit/list" && method === "GET") {
     const rows = (await env.DB.prepare(`SELECT p.id, p.account_id, p.url, c.meta, c.title, c.job_id FROM goclip_posts p
-      JOIN goclip_clips c ON c.id=p.clip_id WHERE p.status='posted' AND p.platform='youtube' AND p.url<>''`).all()).results || [];
+      JOIN goclip_clips c ON c.id=p.clip_id WHERE p.status='posted' AND p.platform='youtube' AND p.url<>'' AND p.owner_id=''`).all()).results || [];
     const jobs = new Map();
     const out = [];
     for (const r of rows) {

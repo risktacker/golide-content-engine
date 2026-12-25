@@ -27,7 +27,8 @@ const YOUTUBE_SCOPES = [
 function text(value) { return String(value ?? "").trim(); }
 function nowIso() { return new Date().toISOString(); }
 
-function clientId(env, platform) {
+export function clientId(env, platform) {
+  if (platform === "tiktok") return text(env.TIKTOK_OAUTH_CLIENT_KEY);          // GoClip customers only; Studio's own TikTok goes through Buffer
   if (platform === "instagram") return text(env.INSTAGRAM_OAUTH_CLIENT_ID);
   if (platform === "facebook") return text(env.FACEBOOK_OAUTH_CLIENT_ID);
   if (platform === "linkedin") return text(env.LINKEDIN_OAUTH_CLIENT_ID);
@@ -35,7 +36,8 @@ function clientId(env, platform) {
   return "";
 }
 
-function clientSecret(env, platform) {
+export function clientSecret(env, platform) {
+  if (platform === "tiktok") return text(env.TIKTOK_OAUTH_CLIENT_SECRET);
   if (platform === "instagram") return text(env.INSTAGRAM_OAUTH_CLIENT_SECRET);
   if (platform === "facebook") return text(env.FACEBOOK_OAUTH_CLIENT_SECRET);
   if (platform === "linkedin") return text(env.LINKEDIN_OAUTH_CLIENT_SECRET);
@@ -299,7 +301,7 @@ export async function startSocialOauth(env, platform, purpose = "main") {
   return "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
 }
 
-async function instagramCallback(env, code) {
+export async function instagramCallback(env, code) {
   const tokenResponse = await fetch("https://api.instagram.com/oauth/access_token", {
     method:"POST",
     headers:{"content-type":"application/x-www-form-urlencoded", accept:"application/json"},
@@ -439,7 +441,7 @@ async function linkedinCallback(env, code) {
   });
 }
 
-async function youtubeCallback(env, code, purpose = "main") {
+export async function youtubeCallback(env, code, purpose = "main") {
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method:"POST",
     headers:{"content-type":"application/x-www-form-urlencoded", accept:"application/json"},
@@ -649,7 +651,7 @@ async function readToken(env, platform) {
   return row;
 }
 
-async function refreshInstagram(env, row, store = mainStore("instagram")) {
+export async function refreshInstagram(env, row, store = mainStore("instagram")) {
   const expiry = new Date(row.expires_at).valueOf();
   const current = await openToken(env, "instagram", row.access_token_enc);
   if (Number.isFinite(expiry) && expiry > Date.now()+7*24*3600*1000) {
@@ -673,7 +675,7 @@ async function refreshInstagram(env, row, store = mainStore("instagram")) {
   return {row,access};
 }
 
-async function refreshYouTube(env, row, store = mainStore("youtube")) {
+export async function refreshYouTube(env, row, store = mainStore("youtube")) {
   const expiry = new Date(row.expires_at).valueOf();
   let access = await openToken(env, "youtube", row.access_token_enc);
   const refresh = await openToken(env, "youtube", row.refresh_token_enc);

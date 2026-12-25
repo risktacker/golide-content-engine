@@ -105,6 +105,17 @@ def fetch_source(job: dict[str, Any], folder: Path, resolve_r2: Callable[[str], 
 from ..apify_video import apify_download  # noqa: E402  (shared with the engine's model-video reader)
 
 
+def take_part(source: Path, job: dict[str, Any], folder: Path) -> Path:
+    """Only the part of a long video the customer picked (owner 2026-12-25); nothing is encoded again."""
+    start, end = float(job.get("part_start") or 0), float(job.get("part_end") or 0)
+    if end <= start:
+        return source
+    part = folder / "part.mkv"                  # takes any codec as it is
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.2f}", "-t", f"{end - start:.2f}", "-i", str(source),
+                    "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy", str(part)], check=True)
+    return part
+
+
 def probe(path: Path) -> dict[str, float]:
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -868,10 +879,12 @@ def run(job_id: str, work: Path) -> None:
                 _put(source, f"{cache}/source.mp4", "video/mp4")
             cached_meta.write_text(json.dumps({"origin": origin, "words": []}), encoding="utf-8")
             _put(cached_meta, f"{cache}/cache.json", "application/json")
+        source = take_part(source, job, work)
         info = probe(source)
         if info["duration"] > 4 * 3600:
             raise RuntimeError("the video is longer than 4 hours")
-        paid = call("POST", "/api/engine/goclip/charge", {"id": job_id, "seconds": info["duration"]})
+        picked = float(job.get("part_end") or 0) - float(job.get("part_start") or 0)     # the cut lands a moment early: that is not charged
+        paid = call("POST", "/api/engine/goclip/charge", {"id": job_id, "seconds": min(info["duration"], picked) if picked > 0 else info["duration"]})
         if not paid.get("ok"):
             raise RuntimeError(paid.get("error") or "not enough minutes left")
         if not words:

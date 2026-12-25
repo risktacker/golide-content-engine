@@ -26,7 +26,7 @@ export async function ensurePlusSchema(db) {
     await db.prepare(`INSERT OR IGNORE INTO goclip_results (id,clip_id,platform,account_id,account_label,url,title,hook,creator,score,duration,edited,posted_at)
       SELECT 'post:'||p.id, c.id, p.platform, p.account_id, p.account_label, p.url, c.title, c.hook, COALESCE(j.creator,''), c.score, c.duration,
         CASE WHEN c.pro='done' AND c.video_key<>c.cut_key THEN 1 ELSE 0 END, p.updated_at
-      FROM goclip_posts p JOIN goclip_clips c ON c.id=p.clip_id LEFT JOIN goclip_jobs j ON j.id=c.job_id WHERE p.status='posted'`).run();
+      FROM goclip_posts p JOIN goclip_clips c ON c.id=p.clip_id LEFT JOIN goclip_jobs j ON j.id=c.job_id WHERE p.status='posted' AND p.owner_id=''`).run();
   } catch {}
 }
 

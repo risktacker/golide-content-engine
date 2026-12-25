@@ -34,6 +34,8 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
     # is free; each run has its own cap (owner 2026-12-11: $1.50 a video).
     ways = [("first", _one_run, 0), ("first, new address", _one_run, 15), ("home address", _home_run, 0),
             ("backup", _smaller, 0), ("first, after a pause", _one_run, 60)]
+    if link_cap():        # a customer's link: the expensive backup is never asked, and a big file is taken smaller
+        ways = [w for w in ways if w[1] is not _smaller]
     row, why = None, []
     for say, way, wait in ways:
         if wait:
@@ -58,10 +60,15 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
 HOME_ACTOR = "memo23~youtube-video-downloader"
 
 
+def link_cap() -> float:
+    """The most one download may cost, for a GoClip customer's link (0 = the owner's own limits)."""
+    return float(os.getenv("APIFY_LINK_CAP_USD") or 0)
+
+
 def _home_run(req, url: str, quality: str) -> dict:
     """memo23's downloader: home internet addresses for every video, included in its price ($0.02-0.05 a video, $0.008
     per 10 MB on large files, failed downloads free). Returns a row shaped like the main downloader's."""
-    row = _items(req, HOME_ACTOR, 1.5, {"videoUrls": [url], "quality": quality, "format": "mp4", "perVideoTimeoutSecs": 1800}, 2048)
+    row = _items(req, HOME_ACTOR, link_cap() or 1.5, {"videoUrls": [url], "quality": "720p" if link_cap() else quality, "format": "mp4", "perVideoTimeoutSecs": 1800}, 2048)
     good = next((i for i in row if i.get("downloadUrl") and not i.get("error")), None)
     if not good:
         raise RuntimeError(str(next((i.get("error") for i in row if i.get("error")), "no file came back")))
@@ -123,7 +130,7 @@ class _TooBig(RuntimeError):
 
 
 def _one_run(req, url: str, quality: str) -> dict:
-    items = _items(req, APIFY_ACTOR, 0.5, {"videoUrls": [url], "format": "video", "quality": quality, "videoCodec": "smallest"})
+    items = _items(req, APIFY_ACTOR, link_cap() or 0.5, {"videoUrls": [url], "format": "video", "quality": quality, "videoCodec": "smallest"})
     row = next((i for i in items if i.get("fileUrl")), None)
     if not row:
         raise RuntimeError(str(next((i.get("error") or i.get("errorCode") or i.get("status") for i in items), "no file came back")))

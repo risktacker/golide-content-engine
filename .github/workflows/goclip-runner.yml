@@ -39,7 +39,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GOCLIP_RUNNER_KEY: ${{ secrets.GOCLIP_RUNNER_KEY }}
           GOCLIP_ANTHROPIC_API_KEY: ${{ secrets.GOCLIP_ANTHROPIC_API_KEY }}
-          APIFY_TOKEN: ${{ secrets.GOCLIP_APIFY_TOKEN }}
+          APIFY_TOKEN: ${{ secrets.GOCLIP_APIFY_TOKEN || secrets.APIFY_TOKEN }}   # his own Apify account until customers need a bigger one
         run: |
           # the key Studio and the machines share: made here when none is saved, a new one at every deploy
           [ -n "$GOCLIP_RUNNER_KEY" ] || GOCLIP_RUNNER_KEY=$(openssl rand -hex 32)
