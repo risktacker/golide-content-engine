@@ -743,6 +743,8 @@ def main() -> int:
         report_studio("running", "production-started")
         from .orchestration import kept
         try:
+            if spec.get("recut"):
+                kept.recut(spec, spec_path, Path.cwd(), database)
             if kept.is_kept(spec):         # made earlier, its day has come: only the release is left
                 kept.restore(spec, Path.cwd())
             else:

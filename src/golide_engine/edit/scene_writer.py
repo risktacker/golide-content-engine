@@ -64,6 +64,50 @@ def rows(edit: dict[str, Any]) -> set[int]:
             and not (s.get("type") == "host" and (s.get("data") or {}).get("place") in ("corner", "side"))}
 
 
+PAGES = {"browser_shot", "photo", "walkthrough", "steps_on_page"}
+PAGE_MOST = 2                # the same page at most twice a video
+KEY_SAID = re.compile(r"\b(press|hit|keys?|keyboard|shortcut|escape|esc|enter|tab|arrow|control|ctrl|shift|slash|backspace)\b", re.I)
+
+
+def drop_misfit_pages(edit: dict[str, Any], words: list[dict[str, Any]], sources: list[dict[str, Any]]) -> list[str]:
+    """A real page or photo stays only where its own subject is said (2026-12-25: the App Store's front page played over
+    seven lines, "go to golidee.com" too, only because it was the one page captured). A site's front page needs its name said;
+    an article shares two words with the line, or its subject is named. The same page twice at most. Keycaps only where a key
+    is said. What is dropped is written as a scene of what is said."""
+    from urllib.parse import urlparse
+    from .editor import _words_of
+    pages = {str(p.get("url") or ""): p for p in sources}
+    used: dict[str, int] = {}
+    dropped = []
+    for s in edit["scenes"]:
+        kind = s.get("type")
+        if kind not in PAGES and kind != "keys_card":
+            continue
+        a, b = float(s["start"]), float(s["start"]) + float(s["duration"])
+        said = " ".join(str(w.get("word", w.get("text", ""))) for w in words if a - 0.3 <= float(w["start"]) < b)
+        if kind == "keys_card":
+            fits, name = bool(KEY_SAID.search(said)), "keys"
+        else:
+            url = str((s.get("data") or {}).get("url") or "")
+            page, at = pages.get(url) or {}, urlparse(url)
+            name, spoken, flat = at.netloc + at.path, _words_of(said), re.sub(r"[^a-z0-9]", "", said.lower())
+            names = [_words_of(page.get(k) or "") for k in ("product", "subject")]
+            site = re.sub(r"[^a-z0-9]", "", at.netloc.lower().removeprefix("www.").rsplit(".", 1)[0].split(".")[-1])
+            fits = any(n and n <= spoken for n in names) or (len(site) > 3 and site in flat)
+            if not fits and at.path.strip("/"):
+                fits = len(_words_of(page.get("title") or "") & spoken) >= 2
+            if fits and kind == "browser_shot":
+                used[url] = used.get(url, 0) + 1
+                fits = used[url] <= PAGE_MOST
+        if not fits:
+            dropped.append(f"{a:.1f}s {kind} {name}")
+            s["type"], s["data"] = "kinetic_title", {}
+            s.pop("_teach", None)
+    if dropped:
+        print(json.dumps({"status": "misfit_pages_written_instead", "scenes": dropped}))
+    return dropped
+
+
 SIGNATURE = (2.0, 3.3)       # Goli's studio, once a long video (owner 2026-12-24: "his signature, just few seconds, 2-3")
 TURN = re.compile(r"^(but|so|now|and|wait|here's|that's|think|imagine|why|how|what|because|yet|still)\b", re.I)
 
@@ -343,6 +387,8 @@ def make(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]], vo
     from .shotcraft import pick_look
     fmt = edit["format"]
     look = edit.setdefault("look_scheme", pick_look(edit))
+    log = folder / "sources" / "sources.json"
+    drop_misfit_pages(edit, words, json.loads(log.read_text(encoding="utf-8")) if log.exists() else [])
     signature(edit, lines, cues, title)
     todo = beats(edit, lines, words)
     if until:

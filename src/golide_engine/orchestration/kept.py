@@ -46,7 +46,7 @@ def _store():
 def _files(root: Path, pid: str) -> list[Path]:
     work = root / "productions" / pid
     return [p for p in (root / "release-packages" / pid).rglob("*") if p.is_file()] + \
-        [p for p in [root / "build" / pid / "video-cover.jpg", *work.glob("*.json"), *(work / "edit").glob("*.json")] if p.is_file()]
+        [p for p in [root / "build" / pid / "video-cover.jpg", work / "narration-ai.mp3", *work.glob("*.json"), *(work / "edit").glob("*.json")] if p.is_file()]
 
 
 def keep(spec: dict[str, Any], spec_path: Path, root: Path, store: Any = None) -> str:
@@ -102,3 +102,21 @@ def show(pid: str, key: str) -> bool:
     except Exception as error:  # noqa: BLE001
         print(f"::warning title=No watching page::{str(error)[:200]}")
         return False
+
+
+def recut(spec: dict[str, Any], spec_path: Path, root: Path, database: Any) -> None:
+    """Made again before its day (`recut` in its spec): the same script and voice, never read or paid twice; the pages, the
+    storyboard, the pictures and the description are new. Its thumbnail stays."""
+    from .rebuild import Rebuild
+    pid = str(spec["id"])
+    job = Rebuild(root, database, pid)
+    job.spec_path = spec_path
+    os.environ["GOLIDE_NEW_STORYBOARD"] = "1"
+    job.prepare()
+    for name in ("research.json", "upload-metadata.json"):
+        (job.work / name).unlink(missing_ok=True)
+    shutil.rmtree(job.work / "edit" / "sources", ignore_errors=True)
+    database.execute("DELETE FROM stage_runs WHERE production_id=? AND stage IN ('sources-capture-v1','metadata')", (pid,))
+    for key in ("recut", "kept"):
+        spec.pop(key, None)
+    spec_path.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")

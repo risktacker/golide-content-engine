@@ -77,10 +77,20 @@ def owner_script_plan(script: str, title: str) -> dict[str, Any]:
 
 def external_research(spec: dict[str, Any]) -> dict[str, Any]:
     """Nothing to research: the facts are the owner's own words."""
-    link = str(external_info(spec).get("link", ""))
+    # 2026-12-25: his links are the real pages of the story (captured and shown where they are said); without them the only
+    # page was the App Store's front page, on screen seven times
+    info = external_info(spec)
+    pages = [(str(info.get("link", "")), "Owner"), (str(info.get("reference_link", "")), "The real thing the video is about")]
+    pages += [(str(x.get("url", "")), str(x.get("label", ""))) for x in info.get("links") or []]
+    seen, claims = set(), []
+    for url, label in pages:
+        if url and url not in seen:
+            seen.add(url)
+            claims.append({"claim": label if label != "Owner" else "The owner's own script.", "source_title": label,
+                           "source_url": url, "published_or_updated": ""})
     return {"summary": "Video built from the owner's own script and recording.",
-            "claims": [{"claim": "The owner's own script.", "source_title": "Owner",
-                        "source_url": link, "published_or_updated": ""}]}
+            "claims": claims or [{"claim": "The owner's own script.", "source_title": "Owner", "source_url": "",
+                                  "published_or_updated": ""}]}
 
 
 # ---------------------------------------------------------------------------

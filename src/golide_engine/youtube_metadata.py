@@ -59,9 +59,9 @@ def validate_upload_metadata(metadata: dict[str, Any], policy: dict[str, Any]) -
         # owner 2026-12-15: hashtags in titles are wanted. The owner's own hashtags are kept for the upload title
         # (title_with_hashtags puts them back) and taken out of the title that covers and thumbnails read.
         import re as _re
-        own = _re.findall(r"#\w+", title)
+        own = _re.findall(r"#(?!\d+\b)\w+", title)        # "#1" is a rank, not a hashtag (2026-12-25)
         metadata["title_tags"] = list(dict.fromkeys(list(metadata.get("title_tags") or []) + own))
-        title = " ".join(_re.sub(r"#\w+", " ", title).split())
+        title = " ".join(_re.sub(r"#(?!\d+\b)\w+", " ", title).split())
         metadata["title"] = title
         if not title:
             raise YouTubeMetadataError("title has no words besides hashtags")
@@ -224,9 +224,9 @@ def title_with_hashtags(title: str, metadata: dict, fmt: str | None = None, limi
     own words stay as written; the hashtags follow it, within the platform's 100 characters (the words are shortened
     at a word only when two hashtags would not fit). A title that already has 2 is left as it is."""
     title = " ".join(str(title or "").split())
-    if title.count("#") >= 2:
+    if len(re.findall(r"#(?!\d+\b)\w", title)) >= 2:
         return title[:limit]
-    have = {w.casefold() for w in title.split() if w.startswith("#")}
+    have = {w.casefold() for w in title.split() if re.match(r"#(?!\d+\b)\w", w)}
     tags = [h for h in title_hashtags(metadata, fmt) if h.casefold() not in have]
     need = max(0, 2 - len(have))
     if not tags or need == 0:

@@ -2734,7 +2734,7 @@ class ProductionService:
                     extra.append(f"The 3D blocks from our videos, free and playing live: {offer['free_library_url']}")
                 # owner 2026-12-15: links straight to the promised thing: the golidee.com page of each tool it names
                 from ..youtube_metadata import deep_links
-                links = deep_links(f"{metadata.get('title', '')}\n{script}", self.root)
+                links = [] if external and external_info(spec).get("links") else deep_links(f"{metadata.get('title', '')}\n{script}", self.root)
                 for label, url in reversed(links):
                     if url not in metadata["description"]:
                         extra.insert(0, f"{label} on GOLIDE: {url}")
