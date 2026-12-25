@@ -1,0 +1,22 @@
+name: Take a film's page off golidee.com
+# 2026-12-25 (owner: "delete the old one and all its page"): one named film, its cover, facts and captions. Type the name twice.
+on:
+  workflow_dispatch:
+    inputs:
+      name: { description: "the page's name", required: true }
+      again: { description: "the same name again", required: true }
+permissions: { contents: read }
+jobs:
+  remove:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      N: ${{ inputs.name }}
+      AGAIN: ${{ inputs.again }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - run: |
+          [[ "$N" =~ ^[a-z0-9-]{1,60}$ ]] && [ "$N" = "$AGAIN" ] || { echo "::error::the two names differ"; exit 1; }
+          for x in mp4 jpg json srt; do npx -y wrangler@4 r2 object delete "golide-paid/films/$N.$x" --remote 2>&1 | tail -1; done
+          sleep 5; echo "page: $(curl -s -o /dev/null -w '%{http_code}' -A Mozilla/5.0 "https://golidee.com/films/$N")  film: $(curl -s -o /dev/null -w '%{http_code}' -r 0-9 -A Mozilla/5.0 "https://golidee.com/films/$N.mp4?gone=1")"
