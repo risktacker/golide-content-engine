@@ -211,6 +211,11 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - NEVER YouTube, not even private: films and trial clips are watched at golidee.com/films/<name> (`film-to-site.yml`, storage golide-paid/films/,
   unlisted, noindex). Nothing is sent to a client by itself.
 
+## His own script, the AI voice, a day to publish (owner 2026-12-25), Studio's "Your own video"
+- The AI voice can read a script he pastes (the voice director adds the tags, never a word), with his links one a line and his hashtags first.
+- With a date the finished video is kept in storage (`orchestration/kept.py`, kept-videos/, never swept), watched at golidee.com/films/<id>, and
+  uploaded only on its day; that day's automatic slot of the same format stays empty.
+
 ## Company email (owner 2026-12-23): Studio's Inbox is the mailbox, no Zoho, no Gmail
 - `worker/mailbox.js` (receive, store, folders, drafts, send), `app/mail.js` + `app/mail.css` (the screen, worked like Gmail), `worker/triage.js`
   (Primary, Updates, Sales pitches, Spam; Workers AI, free), `worker/mail.js` (the look and Resend). Tests: `tests/worker/mailbox.test.mjs`.

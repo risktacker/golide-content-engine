@@ -64,6 +64,7 @@ async function sync(env, now) {
       const at = new Date(o.uploaded).toISOString();
       if (known.get(name) === at) return;
       const f = await (await env.PAID.get(o.key))?.json().catch(() => null) || {};
+      if (f.format === "own") return;                     // our own videos waiting for their day (kept.py): not a client's
       await db.prepare(`INSERT INTO client_films (name,product,site,about,kind,week,ready_at,created_at,format,minutes,seconds,bytes,captions) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
         ON CONFLICT(name) DO UPDATE SET product=CASE WHEN product='' THEN excluded.product ELSE product END, site=CASE WHEN site='' THEN excluded.site ELSE site END,
           about=CASE WHEN excluded.about='' THEN about ELSE excluded.about END, kind=CASE WHEN excluded.kind='' THEN kind ELSE excluded.kind END,

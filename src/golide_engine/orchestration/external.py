@@ -87,6 +87,11 @@ def external_research(spec: dict[str, Any]) -> dict[str, Any]:
 # The optional link
 # ---------------------------------------------------------------------------
 
+def link_lines(links: list[dict[str, str]]) -> list[str]:
+    """2026-12-25 (owner: "separated direct specific links"): what it is, then its address, one line each."""
+    return [f"{str(x.get('label') or 'Link').strip()}: {str(x['url']).strip()}" for x in links or [] if str(x.get("url") or "").startswith("https://")]
+
+
 def with_link(text: str, link: str, lead: str = "Link") -> str:
     """The link at the top of a description or caption (once)."""
     text = str(text or "").strip()

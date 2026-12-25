@@ -558,6 +558,9 @@ function renderJobList() {
     const remove = finished
       ? '<button class="ghost archive-job" data-job="' + escAttr(job.job_id) + '" title="Remove from this list">Remove</button>'
       : "";
+    // 2026-12-25 (owner): made now, published on its day: he watches it here meanwhile
+    const watch = job.stage === "kept-until-date" && jobStatus(job) === "scheduled"
+      ? '<a class="ghost" target="_blank" rel="noopener" href="https://golidee.com/films/' + escAttr(job.job_id) + '">Watch it</a>' : "";
     // 2026-11-21 (owner): real spend only: OpenAI in dollars, the voice in characters of the monthly plan
     const spent = [];
     // 2026-12-22 (owner): which model answered is shown, and Claude's cost next to OpenAI's
@@ -572,7 +575,7 @@ function renderJobList() {
       madeWithLine(job) + '</div>' +
       stageBars(job) +
       '<div><span class="status-pill ' + escAttr(jobStatus(job)) + '">' + workingMark(jobStatus(job)) +
-      esc(statusLabel(jobStatus(job))) + '</span>' + retry + skip + remove + '</div></div>';
+      esc(statusLabel(jobStatus(job))) + '</span>' + watch + retry + skip + remove + '</div></div>';
   }).join("");
 
   $$(".archive-job").forEach((button) => {
@@ -1393,39 +1396,47 @@ function syncExtLooks() {
 document.querySelectorAll('input[name="ext-style"]').forEach((input) => { input.addEventListener("change", syncExtLooks); });
 syncExtLooks();
 
+// owner 2026-12-25: the AI voice for his own script (the recording is not asked for then), and a day to publish
+function extVoice() { return document.querySelector('input[name="ext-voice-kind"]:checked')?.value || "own"; }
+function syncExtVoice() { $("#ext-voice-pick").hidden = extVoice() === "ai"; }
+document.querySelectorAll('input[name="ext-voice-kind"]').forEach((input) => { input.onchange = syncExtVoice; });
+syncExtVoice();
+
 $("#external-form").onsubmit = async (event) => {
   event.preventDefault();
   const status = $("#ext-status");
   const button = $("#ext-submit");
   const say = (text, bad = false) => { status.textContent = text; status.classList.toggle("bad", bad); };
   const script = $("#ext-script").value.trim();
-  const voice = $("#ext-voice").files?.[0];
+  const ai = extVoice() === "ai", date = $("#ext-date").value;
+  const voice = ai ? null : $("#ext-voice").files?.[0];
   const picture = $("#ext-ref").files?.[0];
-  if (script.split(/\s+/).filter(Boolean).length < 8) return say("Paste the script you recorded.", true);
-  if (!voice) return say("Choose your recording.", true);
+  if (script.split(/\s+/).filter(Boolean).length < 8) return say("Paste the script.", true);
+  if (!ai && !voice) return say("Choose your recording.", true);
   if (!extFormat()) return say("Choose the format: Short or Long video.", true);
   try {
-    const problem = recordingLengthProblem(extFormat(), await audioDuration(voice));
+    const problem = ai ? "" : recordingLengthProblem(extFormat(), await audioDuration(voice));
     if (problem) return say(problem, true);
   } catch {}
   button.disabled = true;
   try {
-    say("Uploading your recording...");
-    const voiceRef = await prepareUpload(voice);
+    if (!ai) say("Uploading your recording...");
+    const voiceRef = ai ? "" : await prepareUpload(voice);
     let referenceRef = "";
     if (picture) { say("Uploading the picture..."); referenceRef = await prepareImageUpload(picture); }
     say("Starting the build...");
     await api("/api/external-videos", {
       method: "POST",
       body: JSON.stringify({
-        title: $("#ext-title").value.trim(), script, voice_ref: voiceRef, reference_ref: referenceRef,
+        title: $("#ext-title").value.trim(), script, voice: extVoice(), voice_ref: voiceRef, publish_at: date,
+        links: $("#ext-links").value.trim(), hashtags: $("#ext-hashtags").value.trim(), reference_ref: referenceRef,
         link: $("#ext-link").value.trim(), reference_link: $("#ext-ref-link").value.trim(),
         platforms: pickedPlatforms($("#ext-post-to")),
         format: extFormat(), video_style: document.querySelector('input[name="ext-style"]:checked')?.value || "goli",
       }),
     });
-    say("Building now. It publishes when it is ready; follow it under Production below.");
-    $("#external-form").reset();
+    say(date ? "Building now. When it is ready it is kept and goes out on the day you chose." : "Building now. It publishes when it is ready; follow it under Production below.");
+    $("#external-form").reset(); syncExtVoice();
     delete $("#ext-post-to").dataset.touched;   // the next video starts fresh: LinkedIn empty again
     refreshPostTo();
     showPicked($("#ext-voice"), "#ext-voice-name");

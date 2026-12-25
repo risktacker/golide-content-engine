@@ -1367,7 +1367,22 @@ class ProductionService:
         if external:
             # The owner's own words, exactly as recorded, split into screen lines.
             if not script_path.exists():
-                plan = owner_script_plan(str(external_info(spec).get("script", "")), "")
+                own_words = str(external_info(spec).get("script", ""))
+                plan = owner_script_plan(own_words, "")
+                if spec.get("voice_choice") == "ai" and not spec.get("owner_voice_media_ref"):
+                    # 2026-12-25 (owner: "the AI voice was missing, add it"): the voice director puts its tags in his
+                    # script; a word is never changed (checked), and the screen and captions keep the plain one
+                    from ..engine.story import DIRECTION_SCHEMA, apply_direction, direction_instructions
+                    try:
+                        directed = self.providers.text(live=True).generate_json(
+                            direction_instructions(str(spec["format"])), own_words, DIRECTION_SCHEMA,
+                            max_output_tokens=len(own_words) // 2 + 6000)
+                        self._record_text(production_id, "script-voice-direction", directed)
+                        plan["voice_script"], why = apply_direction(own_words, str(directed.value.get("script") or ""))
+                    except Exception as error:  # noqa: BLE001 - read plainly, never held back
+                        plan["voice_script"], why = own_words, f"direction failed: {str(error)[:120]}"
+                    print(json.dumps({"status": "voice_direction", "result": why,
+                                      "tags": len(re.findall(r"\[[a-z ]+\]", plan["voice_script"]))}))
                 scene_plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
                 script_path.write_text(script_text(plan) + "\n", encoding="utf-8")
         else:
@@ -1421,10 +1436,10 @@ class ProductionService:
 
         owner_voice_ref = str(spec.get("owner_voice_media_ref", "")).strip()
         # 2026-11-06 (owner): scheduled videos are read by the AI voice (Bradford, ElevenLabs).
-        # An uploaded recording always wins; own (external) videos always need the recording.
+        # An uploaded recording always wins; own (external) videos too (2026-12-25).
         voice_cfg = self.providers.config.get("voice", {})
         # Owner direction (same day): he chooses each video in Studio, "AI voice" or his recording.
-        ai_voice = (not owner_voice_ref and not external and spec.get("voice_choice") == "ai"
+        ai_voice = (not owner_voice_ref and spec.get("voice_choice") == "ai"
                     and voice_cfg.get("provider") == "elevenlabs" and bool(voice_cfg.get("ai_voice_allowed")))
         if not owner_voice_ref and not ai_voice:
             plan_for_display = json.loads(scene_plan_path.read_text(encoding="utf-8")) if scene_plan_path.exists() else None
@@ -2612,6 +2627,11 @@ class ProductionService:
             metadata["description"] = compose_description(
                 metadata["seo_body"], metadata.get("keywords") or [], metadata.get("hashtags") or [])
             metadata["tags"] = fit_tags(metadata.get("tags") or [], metadata.get("keywords") or [])
+            own_tags = [str(t).strip().lstrip("#") for t in external_info(spec).get("hashtags") or [] if str(t).strip()] if external else []
+            if own_tags:         # his hashtags lead, on the title and under the description
+                rest = [h for h in metadata.get("hashtags") or [] if h.lstrip("#").lower() not in {t.lower() for t in own_tags}]
+                metadata["hashtags"] = ["#" + t for t in own_tags] + rest
+                metadata["description"] = compose_description(metadata["seo_body"], metadata.get("keywords") or [], metadata["hashtags"])
             chapters_path = work / "chapters.json"
             if spec["format"] == "long" and chapters_path.exists():
                 # Real chapter times from the recording replace anything guessed.
@@ -2667,6 +2687,10 @@ class ProductionService:
                         extra.insert(0, f"{prod.get('line') or 'Get it here'}: {prod['url']}")
                 if offer.get("community_url") and offer["community_url"] not in metadata["description"]:
                     extra.append(f"Join the GOLIDE community for updates and all these stories: {offer['community_url']}")
+                if external and external_info(spec).get("links"):
+                    from .external import link_lines
+                    rows = link_lines(external_info(spec)["links"])          # his own links, each on its own line, first
+                    extra = [*rows, *([""] if rows else []), *[e for e in extra if e.rsplit(" ", 1)[-1] not in {r.rsplit(" ", 1)[-1] for r in rows}]]
                 if extra:
                     # owner 2026-11-22: the first lines are what search and the feed read, so they stay the
                     # viewer's sentence; the guide and community links come after the first paragraph

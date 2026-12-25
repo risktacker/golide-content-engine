@@ -42,6 +42,26 @@ function lusakaStamp(date) {
   return iso.slice(0, 10) + "-" + iso.slice(11, 13) + iso.slice(14, 16);
 }
 
+// "2027-01-02T19:30" from the form is Lusaka time (UTC+2, no summer time).
+function publishTime(value, now) {
+  const v = text(value, 40);
+  if (!v) return null;
+  const at = new Date(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v) ? v + ":00+02:00" : v);
+  if (Number.isNaN(at.getTime())) throw new Error("Choose the publish date again.");
+  if (at.getTime() < now.getTime() + 12 * 3600e3) throw new Error("Choose a time at least 12 hours from now, or leave the date empty to publish when it is ready.");
+  if (at.getTime() > now.getTime() + 180 * 86400e3) throw new Error("Choose a date within the next 6 months.");
+  return at;
+}
+
+// One link a line: "Claude: https://claude.ai", or only the address.
+export function cleanLinks(value) {
+  return text(value, 4000).split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 12).map((line) => {
+    const url = line.match(/https:\/\/\S+$/)?.[0];
+    if (!url) throw new Error(`This line needs a link that starts with https:// at its end: ${line.slice(0, 60)}`);
+    return { label: line.slice(0, -url.length).replace(/[\s:\-]+$/, "").slice(0, 80) || "Link", url };
+  });
+}
+
 export function buildExternalSpec(payload, now = new Date()) {
   const title = text(payload.title, 100);
   const script = text(payload.script);
@@ -50,7 +70,11 @@ export function buildExternalSpec(payload, now = new Date()) {
   const referenceRef = text(payload.reference_ref);
   const referenceLink = text(payload.reference_link, 600);
   if (script.split(/\s+/).filter(Boolean).length < 8) throw new Error("Paste the script you recorded.");
-  if (!voice.startsWith("r2://")) throw new Error("Upload your recording first.");
+  const ai = payload.voice === "ai";                      // owner 2026-12-25: the AI voice reads the pasted script
+  if (!ai && !voice.startsWith("r2://")) throw new Error("Upload your recording first.");
+  if (ai && script.split(/\s+/).length > 1200) throw new Error("The script is too long for one read. Keep it under 1,200 words.");
+  const at = publishTime(payload.publish_at, now), links = cleanLinks(payload.links);
+  const hashtags = text(payload.hashtags, 300).split(/[\s,]+/).map((t) => t.replace(/[^\p{L}\p{N}_]/gu, "")).filter(Boolean).slice(0, 8);
   for (const value of [link, referenceLink]) {
     if (value && !/^https?:\/\/\S+$/.test(value)) throw new Error("Links must start with https://");
   }
@@ -73,8 +97,8 @@ export function buildExternalSpec(payload, now = new Date()) {
     purpose: "external-video",
     title: title || "External video · " + lusakaStamp(now).slice(0, 10),
     brief: "A video built from the owner's own script and recording.",
-    external: { title, script, link, reference_ref: referenceRef, reference_link: referenceLink },
-    owner_voice_media_ref: voice,
+    external: { title, script, link, reference_ref: referenceRef, reference_link: referenceLink, links, hashtags },
+    ...(ai ? { voice_choice: "ai" } : { owner_voice_media_ref: voice }),
     owner_voice_required: true,
     budget_class: "scheduled",   // the engine accepts scheduled or independent only; this uses the normal short allocation
     generate_at: now.toISOString(),
@@ -84,13 +108,14 @@ export function buildExternalSpec(payload, now = new Date()) {
     concept: { family: "owner-video", promise: "The owner's own script, illustrated", scores: format === "long" ? LONG_SCORES : SHORT_SCORES },
     platform_demand: { verdict: "pass", reason: "owner-started external video" },
     generation_parameters: {
-      brand_preset: "golide-editorial", voice: "owner-recording-only", pacing: "fast", visual_density: 4,
+      brand_preset: "golide-editorial", voice: ai ? "owner-choice" : "owner-recording-only", pacing: "fast", visual_density: 4,
       motion_intensity: 4, annotation_density: 3, avatar_frequency: 2, sound_design: 3, image_change_bias: 4,
       editorial_manifest: "beat-motion-audio-v1", schedule_rule: "studio-external-video",
     },
     music: { mood: "curious-tension" },
     avatar_reference_images: [],
-    // Published as soon as it is built: a time already passed means "now" to the uploader.
-    release: { approved: true, channel_id: CHANNEL_ID, scheduled_at: now.toISOString().replace(/\.\d{3}Z$/, "Z") },
+    // No date: published as soon as it is built (a time already passed means "now" to the uploader). With a date the finished video is
+    // kept in our storage and goes to YouTube on that day (orchestration/kept.py).
+    release: { approved: true, channel_id: CHANNEL_ID, scheduled_at: (at || now).toISOString().replace(/\.\d{3}Z$/, "Z"), ...(at ? { keep: true } : {}) },
   };
 }

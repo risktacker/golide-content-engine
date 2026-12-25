@@ -13,7 +13,7 @@
     // Theme before first paint: dark by default, the owner's choice remembered per device.
     try { var t = (document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1]||localStorage.getItem("golide-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
   document.addEventListener("visibilitychange",()=>{const t=(document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1];if(t&&document.visibilityState==="visible")document.documentElement.dataset.theme=t;});</script>
-  <link rel="stylesheet" href="/styles.css?v=20261224w">
+  <link rel="stylesheet" href="/styles.css?v=20261225c">
   <link rel="stylesheet" href="/mail.css?v=20261223a">
   <link rel="stylesheet" href="/films.css?v=20261225b">
 </head>
@@ -194,12 +194,16 @@
           <form id="external-form" hidden class="sales-form" novalidate>
             <div class="sales-grid">
               <label class="wide"><span>Title <em class="opt">(optional, the engine writes one if empty)</em></span><input id="ext-title" maxlength="100"></label>
-              <label class="wide">Script you recorded<textarea id="ext-script" rows="7" placeholder="Paste the words you read, so the engine can check them against the audio." required></textarea></label>
-              <label><span>Link <em class="opt">(optional, for the description)</em></span><input id="ext-link" type="url" inputmode="url" placeholder="https://"></label>
+              <label class="wide">Script<textarea id="ext-script" rows="7" placeholder="Paste the words, exactly as they are said." required></textarea></label>
+              <label class="wide"><span>Links under the video <em class="opt">(optional, one a line)</em></span><textarea id="ext-links" rows="3" placeholder="Claude: https://claude.ai"></textarea></label>
+              <label><span>Hashtags <em class="opt">(optional)</em></span><input id="ext-hashtags" maxlength="300" placeholder="#Name #Tool"></label>
+              <label><span>Publish on <em class="opt">(empty: when it is ready)</em></span><input id="ext-date" type="datetime-local"></label>
+              <label><span>Main link <em class="opt">(optional, first in the description)</em></span><input id="ext-link" type="url" inputmode="url" placeholder="https://"></label>
               <label><span>Reference link <em class="opt">(optional, what the video is about)</em></span><input id="ext-ref-link" type="url" inputmode="url" placeholder="https://"></label>
             </div>
+            <div class="post-to choice-row" id="ext-voice-kind"><span class="post-to-label">Voice</span><label class="post-chip"><input type="radio" name="ext-voice-kind" value="ai"><span>AI voice</span></label><label class="post-chip"><input type="radio" name="ext-voice-kind" value="own" checked><span>My recording</span></label></div>
             <div class="sales-files two">
-              <label class="file-pick"><span class="file-title">Your recording</span><span class="file-name" id="ext-voice-name">No file yet</span><input id="ext-voice" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.caf,.ogg,.opus,.webm,.mp4,.mov"></label>
+              <label class="file-pick" id="ext-voice-pick"><span class="file-title">Your recording</span><span class="file-name" id="ext-voice-name">No file yet</span><input id="ext-voice" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.caf,.ogg,.opus,.webm,.mp4,.mov"></label>
               <label class="file-pick"><span class="file-title">Reference picture <em>(optional, shown as the real thing)</em></span><span class="file-name" id="ext-ref-name">No file yet</span><input id="ext-ref" type="file" accept="image/*"></label>
             </div>
             <div class="post-to choice-row" id="ext-format"><span class="post-to-label">Format <em class="opt">(choose one)</em></span><label class="post-chip"><input type="radio" name="ext-format" value="short"><span>Short</span></label><label class="post-chip"><input type="radio" name="ext-format" value="long"><span>Long video</span></label></div>
@@ -207,7 +211,7 @@
             <div class="style-ask ext-looks" id="ext-looks"></div>
             <div class="post-to" id="ext-post-to"><span class="post-to-label">Post to</span><label class="post-chip"><input type="checkbox" value="youtube" checked><span>YouTube</span></label><label class="post-chip"><input type="checkbox" value="instagram" checked><span>Instagram</span></label><label class="post-chip"><input type="checkbox" value="facebook" checked><span>Facebook</span></label><label class="post-chip"><input type="checkbox" value="linkedin"><span>LinkedIn</span></label></div>
             <div class="sales-foot">
-              <p class="micro">Publishes as soon as it is built, about 30 minutes. Nothing ticked: it is emailed to you instead.</p>
+              <p class="micro">Without a date it publishes when it is ready. With a date it is kept and goes out on that day. Nothing ticked: it is emailed to you instead.</p>
               <button class="btn btn-gold" id="ext-submit" type="submit">Make the video</button>
             </div>
             <p class="sale-status" id="ext-status" role="status"></p>
@@ -273,6 +277,6 @@
   <script src="/loader.js?v=20261201a"></script>
   <script src="/mail.js?v=20261223a"></script>
   <script src="/films.js?v=20261225b"></script>
-  <script src="/app.js?v=20261224zz"></script>
+  <script src="/app.js?v=20261225c"></script>
 </body>
 </html>

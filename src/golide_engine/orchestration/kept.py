@@ -1,0 +1,104 @@
+"""Made now, published on its own day (owner 2026-12-25: "these videos can be kept to us without being uploaded").
+
+A video with `release.keep` is rendered, checked and packed as always, then the whole package waits in our storage (kept-videos/,
+which no cleanup touches: the 72 h sweep reads temp/ only) and he watches it at golidee.com/films/<id>. Its spec stays in the
+queue with `kept`; 8 hours before its release time a scheduler run takes the package back out and the normal release goes on:
+YouTube (with the release time), the social copies, Studio.
+"""
+from __future__ import annotations
+
+import io
+import json
+import os
+import shutil
+import urllib.request
+import zipfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+PREFIX = "kept-videos"
+BEFORE = timedelta(hours=8)
+
+
+def _time(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def should_keep(spec: dict[str, Any], now: datetime | None = None) -> bool:
+    release = spec.get("release") or {}
+    return bool(release.get("keep")) and not spec.get("kept") and \
+        _time(str(release["scheduled_at"])) - BEFORE > (now or datetime.now(timezone.utc))
+
+
+def is_kept(spec: dict[str, Any]) -> bool:
+    return bool(spec.get("kept"))
+
+
+def _store():
+    from ..storage.r2 import r2_store_from_environment
+    store = r2_store_from_environment()
+    if store is None:
+        raise RuntimeError("the finished video cannot be kept: R2 storage is not configured")
+    return store
+
+
+def _files(root: Path, pid: str) -> list[Path]:
+    work = root / "productions" / pid
+    return [p for p in (root / "release-packages" / pid).rglob("*") if p.is_file()] + \
+        [p for p in [root / "build" / pid / "video-cover.jpg", *work.glob("*.json"), *(work / "edit").glob("*.json")] if p.is_file()]
+
+
+def keep(spec: dict[str, Any], spec_path: Path, root: Path, store: Any = None) -> str:
+    """Pack it into storage, read it back, and only then clear the heavy files. Returns the key of the watching copy."""
+    pid, store = str(spec["id"]), store or _store()
+    folder = root / "release-packages" / pid
+    package = json.loads((folder / "package-manifest.json").read_text(encoding="utf-8"))["files"]
+    meta = json.loads((folder / package["metadata"]["file"]).read_text(encoding="utf-8"))
+    files = _files(root, pid)
+    box = io.BytesIO()
+    with zipfile.ZipFile(box, "w", zipfile.ZIP_STORED) as z:
+        for p in files:
+            z.write(p, p.relative_to(root))
+    store.put_object(f"{PREFIX}/{pid}.zip", box.getvalue(), "application/zip")
+    if _fetch(store, pid) != box.getvalue():
+        raise RuntimeError("the kept copy does not match the finished video")
+    watch = f"{PREFIX}/{pid}.mp4"
+    store.put_object(watch, (folder / package["video"]["file"]).read_bytes(), "video/mp4")
+    store.put_object(f"{PREFIX}/{pid}.jpg", (folder / package["thumbnail"]["file"]).read_bytes(), "image/jpeg")
+    if "spoken_captions" in package:
+        store.put_object(f"{PREFIX}/{pid}.srt", (folder / package["spoken_captions"]["file"]).read_bytes(), "application/x-subrip")
+    store.put_object(f"{PREFIX}/{pid}.json", json.dumps({"product": meta["title"], "format": "own"}).encode(), "application/json")
+    spec["kept"] = {"key": f"{PREFIX}/{pid}.zip", "at": datetime.now(timezone.utc).isoformat()}
+    spec["generate_at"] = (_time(str(spec["release"]["scheduled_at"])) - BEFORE).isoformat().replace("+00:00", "Z")
+    spec_path.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
+    for heavy in (folder, root / "build" / pid):         # the saved work of many waiting videos would fill the run's 10 GB
+        shutil.rmtree(heavy, ignore_errors=True)
+    folder.with_suffix(".zip").unlink(missing_ok=True)
+    return watch
+
+
+def _fetch(store: Any, pid: str) -> bytes:
+    with urllib.request.urlopen(store.resolve(f"r2://{PREFIX}/{pid}.zip", expires_seconds=1800), timeout=600) as r:
+        return r.read()
+
+
+def restore(spec: dict[str, Any], root: Path, store: Any = None) -> None:
+    with zipfile.ZipFile(io.BytesIO(_fetch(store or _store(), str(spec["id"])))) as z:
+        z.extractall(root)
+
+
+def show(pid: str, key: str) -> bool:
+    """Its watching page, golidee.com/films/<id> (film-to-site.yml); a video is never held back by its page."""
+    repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
+    if not repo or not token:
+        return False
+    body = json.dumps({"ref": os.environ.get("GITHUB_REF_NAME") or "main", "inputs": {"name": pid, "r2": key}}).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(
+                f"https://api.github.com/repos/{repo}/actions/workflows/film-to-site.yml/dispatches", data=body, method="POST",
+                headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}), timeout=30):
+            return True
+    except Exception as error:  # noqa: BLE001
+        print(f"::warning title=No watching page::{str(error)[:200]}")
+        return False

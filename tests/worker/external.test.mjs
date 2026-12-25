@@ -61,3 +61,15 @@ test("a Goli video carries its style switches; paid counts are whole numbers 0-2
   assert.deepEqual(spec.looks, { free: ["blueprint"], paid: {} });
   assert.equal(buildExternalSpec({ ...base, format: "long", video_style: "stickman", looks: { paid: { blueprint: 1 } } }).looks, undefined);
 });
+
+test("2026-12-25: the AI voice, a day to publish, links and hashtags for his own script", () => {
+  const now = new Date("2026-12-25T07:00:00Z"), ai = { script: base.script, voice: "ai", format: "long" };
+  const spec = buildExternalSpec({ ...ai, publish_at: "2027-01-02T19:30", links: "Claude: https://claude.ai\nhttps://golidee.com", hashtags: "#DerrickDowneyJr, #Claude" }, now);
+  assert.deepEqual([spec.voice_choice, spec.owner_voice_media_ref, spec.release.scheduled_at, spec.release.keep], ["ai", undefined, "2027-01-02T17:30:00Z", true]);
+  assert.deepEqual(spec.external.links, [{ label: "Claude", url: "https://claude.ai" }, { label: "Link", url: "https://golidee.com" }]);
+  assert.deepEqual(spec.external.hashtags, ["DerrickDowneyJr", "Claude"]);
+  assert.equal(buildExternalSpec(ai, now).release.keep, undefined);
+  assert.throws(() => buildExternalSpec({ ...ai, publish_at: "2026-12-25T10:00" }, now), /12 hours/);
+  assert.throws(() => buildExternalSpec({ ...ai, links: "Claude claude.ai" }, now), /https/);
+  assert.throws(() => buildExternalSpec({ script: base.script }, now), /recording/);
+});

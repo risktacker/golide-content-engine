@@ -106,6 +106,16 @@ def build_spec(rule: dict[str, Any], day, timezone_name: str, channel_id: str) -
     }
 
 
+def _has_kept(queue: Path, format: str, day, zone) -> bool:
+    for path in queue.glob("golide-external-*.json"):
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        release = spec.get("release") or {}
+        if ".skipped." not in path.name and spec.get("format") == format and release.get("keep") and \
+                datetime.fromisoformat(release["scheduled_at"].replace("Z", "+00:00")).astimezone(zone).date() == day:
+            return True
+    return False
+
+
 def materialize_due(
     queue_directory: str | Path,
     config_path: str | Path,
@@ -133,6 +143,8 @@ def materialize_due(
         if now < generate_at or now >= publish_at:
             continue
         if list(queue.glob(f"{spec['id']}*.json")):
+            continue
+        if _has_kept(queue, rule["format"], day, zone):      # 2026-12-25: a video made earlier has this slot
             continue
         path = queue / f"{spec['id']}.json"
         path.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")

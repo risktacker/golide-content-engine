@@ -741,8 +741,12 @@ def main() -> int:
             Path.cwd(), database, youtube=youtube, stage_listener=stage_listener
         )
         report_studio("running", "production-started")
+        from .orchestration import kept
         try:
-            service.run(spec_path)
+            if kept.is_kept(spec):         # made earlier, its day has come: only the release is left
+                kept.restore(spec, Path.cwd())
+            else:
+                service.run(spec_path)
         except WaitingOwnerVoice as exc:
             refreshed = json.loads(spec_path.read_text(encoding="utf-8"))
             report_studio(
@@ -850,6 +854,16 @@ def main() -> int:
         package_root = Path("release-packages") / spec["id"]
         package = json.loads((package_root / "package-manifest.json").read_text(encoding="utf-8"))
         files = package["files"]
+        if kept.should_keep(spec):
+            from .orchestration.made_with import made_with
+            from .orchestration.reels import chosen_platforms
+            made = made_with(spec, Path("productions") / spec["id"], chosen_platforms(spec), None, None)
+            fresh = json.loads(spec_path.read_text(encoding="utf-8"))
+            watch = kept.keep(fresh, spec_path, Path.cwd())
+            page = kept.show(spec["id"], watch)
+            report_studio("scheduled", "kept-until-date", made_with=made)
+            print(json.dumps({"status": "kept", "production_id": spec["id"], "publishes": fresh["release"]["scheduled_at"], "page": page}))
+            return 0
         metadata = json.loads((package_root / files["metadata"]["file"]).read_text(encoding="utf-8"))
         release = package["release"]
         from .orchestration.reels import chosen_platforms

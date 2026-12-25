@@ -69,9 +69,12 @@ jobs:
               urllib.request.urlretrieve(s().resolve("r2://" + os.environ["KEY"].rsplit(".", 1)[0] + ".srt", expires_seconds=3600), "film.srt")
           except Exception:
               Path("film.srt").unlink(missing_ok=True)
+          if spec.get("format") == "own":      # our own video: its real YouTube thumbnail is the cover
+              urllib.request.urlretrieve(s().resolve("r2://" + os.environ["KEY"].rsplit(".", 1)[0] + ".jpg", expires_seconds=3600), "film.jpg")
           PY
       - name: The cover, from the film's best moments
         run: |        # 2026-12-25 (owner: the plain logo card "sucked"); a film is never held back by its cover
+          [ ! -s film.jpg ] || exit 0
           python -m pip install -q opencv-python-headless numpy
           python tools/film_cover.py film.mp4 film.json film.jpg || { echo "::warning::no cover, a frame of the film instead"; ffmpeg -v error -y -ss 5 -i film.mp4 -frames:v 1 -vf "scale='min(1280,iw)':-2" -q:v 3 film.jpg; }
       - name: To golidee.com's storage
