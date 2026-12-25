@@ -235,7 +235,7 @@ def problems(raw: dict[str, Any], lines, fmt: str, looks: dict[str, Any], source
             except (KeyError, TypeError, ValueError):
                 continue
             i = next((j for j, r in enumerate(rows) if int(r.get("first_line", -1)) <= line <= int(r.get("last_line", -2))), None)
-            if i is None or rows[i].get("type") in ("follow", "chapter"):
+            if i is None or rows[i].get("type") in ("follow", "chapter") or rows[i].get("_person") is True:
                 continue
             bad(i, f"your picture plan says this sentence shows \"{miss.get('named')}\", but its scene does not show "
                    f"it: build the scene from the plan row")

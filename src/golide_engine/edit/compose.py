@@ -30,7 +30,7 @@ SIZES = {"long": (1920, 1080), "short": (1080, 1920)}
 
 GOLD, TEXT, CYAN, RED, HL = "#E8C268", "#F4F1EA", "#38BDF8", "#EF4444", "rgba(250,204,21,.38)"
 
-LIGHT_BLOCKS = {"browser_shot", "photo", "chapter_card", "recipe_clip"}     # drawn on cards of their own: they read on light
+LIGHT_BLOCKS = {"browser_shot", "photo", "chapter_card", "recipe_clip", "walkthrough"}     # drawn on cards of their own: they read on light
 
 CSS = """
 @font-face{font-family:Poppins;font-weight:800;src:url(fonts/poppins-latin-800-normal.woff)}
@@ -585,10 +585,12 @@ class Composer:
         with Image.open(data["image"]) as im:
             ratio = im.height / im.width
         fw = 940 if self.fmt == "short" else 1300
+        if ratio > .8:                         # a portrait or a square is shown whole, never as a band cut from its middle
+            fw = min(fw, round(760 / ratio))
         fh = min(fw * ratio, 760 if self.fmt == "short" else 760)
         fx, fy = (self.w - fw) / 2, (self.cy - fh / 2 - 20)
         if self.zone and self.fmt == "long":     # Goli beside it: the card keeps to the left, clear of his arm
-            fx = 90
+            fx = 90 if fw > 1000 else 90 + (1210 - fw) // 2
         img = self.asset(data["image"])
         domain = re.sub(r"^https?://(www\.)?", "", str(data.get("url", ""))).split("/")[0]
         inner = (f'<div class="frame" id="{sid}-f" style="left:{fx:.0f}px;top:{fy:.0f}px;width:{fw}px;height:{fh:.0f}px;'
@@ -851,15 +853,16 @@ class Composer:
         setting, the cursor glides there and clicks, everything else dims, and a numbered badge names the step."""
         sid = self._id("walk")
         steps = data["steps"]
-        fw = 1500 if self.fmt == "long" else 940
+        beside = getattr(self, "light", False) and self.fmt == "long"      # 2026-12-25: Goli stands at the right of the light stage
+        fw = (1230 if beside else 1500) if self.fmt == "long" else 940
         page_w = float(data.get("page_width", 1440))
         k = fw / page_w
         with Image.open(data["image"]) as im:
             img_h = fw * im.height / im.width
         bar, head = 44, 70 if data.get("heading") else 0
         ph = min(img_h, fw * (0.62 if self.fmt == "long" else 1.1), self.h - 160 - bar - head)
-        fx = (self.w - fw) // 2
-        fy = (self.h - ph - bar + head) / 2 if self.fmt == "long" else 170 + head
+        fx = 80 if beside else (self.w - fw) // 2
+        fy = (max(70 + head, (900 - ph - bar + head) / 2) if beside else (self.h - ph - bar + head) / 2) if self.fmt == "long" else 170 + head
         z = 2.5 if self.fmt == "long" else 2.2       # close enough to read the button itself
         cur = 46 / z
         marks = ""

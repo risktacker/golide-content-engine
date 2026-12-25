@@ -29,7 +29,9 @@ Every scene
 2. Lands on the words: each thing appears, moves or changes on the word that names it, from the times in `scenes.json`.
    Something new happens at least every 2 seconds, and the last idea holds still for at least 0.7 s before the scene ends.
    No empty boxes waiting to be filled: a card, a row or a panel arrives together with what is in it.
-   A movement is never cut off by the end of the scene. The frame is never empty, not even in the first half second.
+   A movement is never cut off by the end of the scene. The frame is never empty, not even in the first half second, and never
+   down to one small tile or an empty search bar while a sentence is being said: the picture fills at least a third of `content_box`.
+   The same person looks the same in every scene that draws him (skin, hair, clothes, a face).
 3. On-screen words are few and large (heading 90 px or more, nothing under 34 px), taken from what is said. No number, name or
    claim that is not said in the scene or given in its `storyboard`. Digits for numbers. A named product or company gets its real
    logo or real page, from its official site; never a made-up look-alike, never an invented quote.

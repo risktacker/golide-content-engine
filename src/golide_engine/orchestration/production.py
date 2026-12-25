@@ -2773,6 +2773,11 @@ class ProductionService:
                         extra.insert(0, f"{prod.get('line') or 'Get it here'}: {prod['url']}")
                 if offer.get("community_url") and offer["community_url"] not in metadata["description"]:
                     extra.append(f"Join the GOLIDE community for updates and all these stories: {offer['community_url']}")
+                people_log = work / "edit" / "people.json"        # 2026-12-25: whose real pictures it shows, and where they are from
+                if people_log.exists():
+                    for person in json.loads(people_log.read_text(encoding="utf-8")):
+                        if person.get("kind") == "page" and person["url"] not in metadata["description"]:
+                            extra.insert(0, f"{person['person']} on YouTube: {person['url']}")
                 if external and external_info(spec).get("links"):
                     from .external import link_lines
                     rows = link_lines(external_info(spec)["links"])          # his own links, each on its own line, first

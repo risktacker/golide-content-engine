@@ -90,6 +90,7 @@ def drop_misfit_pages(edit: dict[str, Any], words: list[dict[str, Any]], sources
     from urllib.parse import urlparse
     from .editor import _words_of
     pages = {str(p.get("url") or ""): p for p in sources}
+    name_of = {Path(str(p.get(k) or "")).name: True for p in sources if p.get("person") for k in ("photo", "top", "full") if p.get(k)}
     used: dict[str, int] = {}
     failed = plan_rows(edit, lines or [], missed=True)
     dropped = []
@@ -110,6 +111,8 @@ def drop_misfit_pages(edit: dict[str, Any], words: list[dict[str, Any]], sources
             fits = any(n and n <= spoken for n in names) or (len(site) > 3 and site in flat)
             if not fits and at.path.strip("/"):
                 fits = len(_words_of(page.get("title") or "") & spoken) >= 2
+            if page.get("person") or name_of.get(Path(str((s.get("data") or {}).get("image") or "")).name):
+                continue                                   # the real person, placed by engine/people.py where he is spoken of
             if fits and kind == "browser_shot":
                 used[url] = used.get(url, 0) + 1
                 fits = used[url] <= PAGE_MOST
@@ -322,6 +325,20 @@ def write(production_id: str, payload: dict[str, Any], voice: Path, folder: Path
     return clips
 
 
+def reuse(production_id: str, payload: dict[str, Any], folder: Path) -> int:
+    """The approved cut's own scenes for the lines that did not change: same moment, same length, same words."""
+    log = folder / "beats.json"
+    if not log.exists():
+        return 0
+    job, same = job_of(production_id, payload), lambda b: (b["id"], b["frames"], b["said"])
+    before = {same(b) for b in json.loads(log.read_text(encoding="utf-8")).get("beats") or []}
+    kept = [b["id"] for b in payload["beats"] if same(b) in before and (folder / f"{b['id']}.mp4").exists()]
+    for i in kept:
+        put(job, f"{i}.mp4", (folder / f"{i}.mp4").read_bytes(), "video/mp4")
+    print(json.dumps({"status": "approved_scenes_kept", "kept": len(kept), "to_write": len(payload["beats"]) - len(kept)}))
+    return len(kept)
+
+
 def frames_of(clip: Path) -> int:
     raw = subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries",
                           "stream=nb_read_packets", "-of", "csv=p=0", str(clip)], capture_output=True, text=True).stdout
@@ -407,7 +424,8 @@ def make(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]], vo
     fmt = edit["format"]
     look = edit.setdefault("look_scheme", pick_look(edit))
     log = folder / "sources" / "sources.json"
-    drop_misfit_pages(edit, words, json.loads(log.read_text(encoding="utf-8")) if log.exists() else [], lines)
+    pages = [p for f in (log, folder / "people.json") if f.exists() for p in json.loads(f.read_text(encoding="utf-8"))]
+    drop_misfit_pages(edit, words, pages, lines)
     signature(edit, lines, cues, title)
     todo = beats(edit, lines, words)
     if until:
@@ -417,6 +435,8 @@ def make(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]], vo
     payload = {"title": title, "format": fmt, "size": SIZE[fmt], "content_box": CONTENT[fmt], "fps": FPS, "look": look,
                "beats": todo}
     (folder / "written").mkdir(parents=True, exist_ok=True)
+    if (folder / "keep-scenes").exists():            # a touch of an approved cut (kept.recut): only the changed lines are written
+        reuse(production_id, payload, folder / "written")
     (folder / "written" / "beats.json").write_text(json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")
     mp3 = folder / "written" / "voice.mp3"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(voice), "-ac", "1", "-b:a", "96k", str(mp3)], check=True)

@@ -221,6 +221,12 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   says, never a word changed. Then the same board, storyboard, scenes. A line still failing the storyboard check after its repairs is never
   shown on a page: the scene writer draws it from the picture plan (`scene_writer.drop_misfit_pages`, all videos).
 
+## The real person (owner 2026-12-25: "he is famous and his channel is public, why is he missing... we need real stuff there too"): all videos
+- `engine/people.py`, stage people-v1: one small question names the real people; YouTube's API finds each one's own channel (every word of his name, 10,000+
+  subscribers). Its page, his picture and stills of his 2 most watched videos go where he is spoken of (`place`), whatever the storyboard chose; the source is named.
+- Touching an approved cut: `"recut": "touch"` in a kept video's spec keeps the storyboard, the voice and every approved scene; only changed lines are written.
+- A run of a long video is looked at every 30 minutes at most, never an hour.
+
 ## His own video, edited (owner 2026-12-25: "No goli. Lightroom editing should be on. And professionally YouTuber edited"), Studio's "My video"
 - He uploads only the video (the GoClip upload, in parts), picks Short or Long. `edit/footage.py`: cut (repeated takes, false starts, silences over 0.55 s; then
   whole points, weakest first, until it fits: Short 1:30, Long 8:00), graded per light (never on a screen recording; no skin is lightened), framed (a Short follows his

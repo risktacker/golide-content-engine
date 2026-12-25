@@ -106,17 +106,26 @@ def show(pid: str, key: str) -> bool:
 
 def recut(spec: dict[str, Any], spec_path: Path, root: Path, database: Any) -> None:
     """Made again before its day (`recut` in its spec): the same script and voice, never read or paid twice; the pages, the
-    storyboard, the pictures and the description are new. Its thumbnail stays."""
+    storyboard, the pictures and the description are new. Its thumbnail stays.
+    `recut: "touch"` (owner 2026-12-25: "keep this new one", only the real person was missing): the storyboard and every scene he
+    approved stay; only the lines that change are written."""
     from .rebuild import Rebuild
     pid = str(spec["id"])
     job = Rebuild(root, database, pid)
     job.spec_path = spec_path
-    os.environ["GOLIDE_NEW_STORYBOARD"] = "1"
+    touch = spec["recut"] == "touch"
+    os.environ["GOLIDE_NEW_STORYBOARD"] = "0" if touch else "1"
     job.prepare()
-    for name in ("research.json", "upload-metadata.json"):
-        (job.work / name).unlink(missing_ok=True)
-    shutil.rmtree(job.work / "edit" / "sources", ignore_errors=True)
-    database.execute("DELETE FROM stage_runs WHERE production_id=? AND stage IN ('research','sources-capture-v1','metadata')", (pid,))
+    (job.work / "upload-metadata.json").unlink(missing_ok=True)
+    (job.work / "edit" / "people.json").unlink(missing_ok=True)
+    if touch:
+        (job.work / "edit" / "keep-scenes").write_text("yes\n", encoding="utf-8")
+    else:
+        (job.work / "edit" / "keep-scenes").unlink(missing_ok=True)
+        (job.work / "research.json").unlink(missing_ok=True)
+        shutil.rmtree(job.work / "edit" / "sources", ignore_errors=True)
+        database.execute("DELETE FROM stage_runs WHERE production_id=? AND stage IN ('research','sources-capture-v1')", (pid,))
+    database.execute("DELETE FROM stage_runs WHERE production_id=? AND stage IN ('metadata','people-v1')", (pid,))
     for key in ("recut", "kept"):
         spec.pop(key, None)
     spec_path.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")

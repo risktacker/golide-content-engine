@@ -257,6 +257,28 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
     production.runner.run(production_id, "sources-capture-v1", capture_stage, attempts=1)
     sources = json.loads(sources_log.read_text(encoding="utf-8")) if sources_log.exists() else []
 
+    # owner 2026-12-25: a video about a real person shows the real person (engine/people.py). Kept apart from the pages above and
+    # added after them, so a storyboard already written keeps its page numbers
+    people_path = folder / "people.json"
+
+    def people_stage():
+        from ..engine import people
+        said = f"TITLE: {spec.get('title') or ''}\n\nSCRIPT\n" + " ".join(str(x.get("text") or "") for x in plan.get("lines") or [])
+        production._reserve(spec, text_model, Usage(input_tokens=len(said) // 3 + 400, output_tokens=1500))
+        output = text.generate_json(people.WHO, said, people.SCHEMA, max_output_tokens=1500)
+        production._record_text(production_id, "people", output)
+        found = people.find(list(output.value.get("people") or []), production.youtube, capture_dir) if production.youtube else []
+        people.capture_pages(found, capture_dir)
+        people_path.write_text(json.dumps(found, indent=2) + "\n", encoding="utf-8")
+
+    try:
+        production.runner.run(production_id, "people-v1", people_stage, attempts=1)
+    except Exception as error:  # noqa: BLE001 - said loudly, the video goes on with its other pages
+        print(json.dumps({"status": "people_failed", "error": str(error)[:300]}))
+        print(f"::warning title=The real person was not found::{str(error)[:300]}")
+    if people_path.exists():
+        sources = sources + json.loads(people_path.read_text(encoding="utf-8"))
+
     # 2026-11-13 (owner, modelled on Outskill): the tool the story is about, really run and shown in a terminal
     demos_path = folder / "demos.json"
 
@@ -365,6 +387,7 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
     # after the drawing; a row that cannot be made goes back to the model with its exact reasons (only those rows),
     # then it is built and made again. Stand-ins only after the last round, and they are always pictures.
     from . import board_check
+    from ..engine.people import place as place_people
 
     def build_edit():
         return editor.build(raw, beat_lines, narration_seconds, fmt, sources, capture_dir, cues, marks,
@@ -404,9 +427,10 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
     static_left, made_left, r = board_check.REPAIR_ROUNDS, board_check.MADE_ROUNDS, 0
     while True:
         board_check.free_fix(raw, board_notes)
+        people_placed = place_people(raw, beat_lines, sources, board_notes)
         edit = build_edit()
         found = board_check.problems(raw, beat_lines, fmt, looks, sources, capture_dir, edit)
-        print(json.dumps({"status": "board_check", "round": r, "rows": {str(k): v for k, v in found.items()}}))
+        print(json.dumps({"status": "board_check", "round": r, "rows": {str(k): v for k, v in found.items()}, "real_people": people_placed}))
         if found and static_left > 0:
             if repair(found, r):
                 static_left -= 1
