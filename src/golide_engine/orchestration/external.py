@@ -75,8 +75,26 @@ def owner_script_plan(script: str, title: str) -> dict[str, Any]:
     return {"title": title, "chapters": [], "lines": lines}
 
 
+SCRIPT_RESEARCH = (
+    "The script below is finished and approved by its owner: it is never changed, corrected or judged for style. Research it so "
+    "that a storyboard can show the real things it talks about. Find the person or company it is about, the product, and every "
+    "fact, number, place and tool it names. For each, give a claim in the script's own meaning with the direct URL of the page "
+    "that shows it best: first the official page (the product's own site, its App Store page, the person's own channel or "
+    "profile), then a news article about this very story that carries real photos of the person and the product. At least 6 "
+    "different pages when they exist, each one about this story: never a site's general front page, never a page about another "
+    "person or product with the same name. core_fact is the script's main fact with its best source and date; verified is true "
+    "only when you read it there. Every claim requires a direct source URL that you opened.")
+
+
+def merge_research(own: dict[str, Any], found: dict[str, Any]) -> dict[str, Any]:
+    """The owner's own links first, then what research found; one page once."""
+    claims = [c for c in own["claims"] if c.get("source_url")]
+    have = {str(c["source_url"]).rstrip("/") for c in claims}
+    return {**found, "claims": claims + [c for c in found.get("claims") or [] if str(c.get("source_url") or "").rstrip("/") not in have]}
+
+
 def external_research(spec: dict[str, Any]) -> dict[str, Any]:
-    """Nothing to research: the facts are the owner's own words."""
+    """What is known before any research: the owner's own links."""
     # 2026-12-25: his links are the real pages of the story (captured and shown where they are said); without them the only
     # page was the App Store's front page, on screen seven times
     info = external_info(spec)

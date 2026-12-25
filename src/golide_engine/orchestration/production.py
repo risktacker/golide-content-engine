@@ -1132,9 +1132,26 @@ class ProductionService:
             research_path.write_text(json.dumps(output.value, indent=2) + "\n", encoding="utf-8")
             self._record_text(production_id, "research", output)
             self.costs.record(production_id, "research-search", "openai", "web-search", Usage(tool_calls=1))
-        if external:
+        def own_script_research():
+            # owner 2026-12-25: a pasted script is only another way in, "after that the pipeline was to be same". The daily
+            # research runs before the script is written, so it was lost here and the storyboard had no real pages to show
+            from .external import SCRIPT_RESEARCH, merge_research
+            self._require_absent(research_path, "research")
+            words = str(external_info(spec).get("script", ""))
+            self._reserve(spec, text_model, Usage(input_tokens=len(words) // 3 + 2000, output_tokens=12000))
+            output = text.generate_json(SCRIPT_RESEARCH, f"TITLE: {external_info(spec).get('title') or ''}\n\nTHE FINISHED SCRIPT\n{words}",
+                                        RESEARCH_SCHEMA, web_search=True)
+            found = merge_research(external_research(spec), dict(output.value))
+            research_path.write_text(json.dumps(found, indent=2) + "\n", encoding="utf-8")
+            self._record_text(production_id, "research", output)
+            self.costs.record(production_id, "research-search", "openai", "web-search", Usage(tool_calls=1))
+            print(json.dumps({"status": "own_script_research", "pages": sorted({c["source_url"] for c in found["claims"] if c.get("source_url")})}))
+        if external and own_video:             # his own footage has its own pipeline (edit/footage.py)
             if not research_path.exists():
                 research_path.write_text(json.dumps(external_research(spec), indent=2) + "\n", encoding="utf-8")
+        elif external:
+            if not research_path.exists():
+                self.runner.run(production_id, "research", own_script_research)
         else:
             self.runner.run(production_id, "research", research_stage)
         # An owner-approved topic change ships its own research next to the
@@ -1148,7 +1165,7 @@ class ProductionService:
             # 2026-11-17 (owner, after the Nvidia link stopped with no script): a video HE pasted is his call. The
             # script is written from what the research did verify, and he reads and edits it in Studio before any
             # voice; only a topic the engine picked itself stops here.
-            if not (spec.get("replace_model") or {}).get("url"):
+            if not external and not (spec.get("replace_model") or {}).get("url"):
                 raise RuntimeError(f"research did not find this video's topic, stopped before the script: {problem}")
             print(json.dumps({"status": "core_fact_unverified_owner_link", "problem": problem[:300]}))
             print(f"::warning title=Check the script::{problem[:300]}")
@@ -1413,6 +1430,16 @@ class ProductionService:
                         plan["voice_script"], why = own_words, f"direction failed: {str(error)[:120]}"
                     print(json.dumps({"status": "voice_direction", "result": why,
                                       "tags": len(re.findall(r"\[[a-z ]+\]", plan["voice_script"]))}))
+                if not own_video:              # the daily script's own step: gold words, pictures and the follow line per line
+                    from ..engine.story import BOARD_SCHEMA, apply_board, board_input, board_instructions
+                    try:
+                        self._reserve(spec, text_model, Usage(input_tokens=len(board_input(plan)) // 3 + 1500, output_tokens=6000))
+                        board = text.generate_json(board_instructions(), board_input(plan), BOARD_SCHEMA, max_output_tokens=8000)
+                        self._record_text(production_id, "script-board", board)
+                        plan = apply_board(plan, dict(board.value))
+                    except Exception as error:  # noqa: BLE001 - as the daily one: the words stand, the storyboard still plans the pictures
+                        print(json.dumps({"status": "storyboard_failed", "error": str(error)[:300]}))
+                        plan = apply_board(plan, {})
                 scene_plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
                 script_path.write_text(script_text(plan) + "\n", encoding="utf-8")
         else:

@@ -216,6 +216,11 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - With a date the finished video is kept in storage (`orchestration/kept.py`, kept-videos/, never swept), watched at golidee.com/films/<id>, and
   uploaded only on its day; that day's automatic slot of the same format stays empty.
 
+- Same pipeline as the daily videos (owner 2026-12-25: "after that the pipeline was to be same"): only the way in differs. The daily research runs
+  before its script is written, so a pasted script gets the same research after it (`external.SCRIPT_RESEARCH`): real pages and photos of what it
+  says, never a word changed. Then the same board, storyboard, scenes. A line still failing the storyboard check after its repairs is never
+  shown on a page: the scene writer draws it from the picture plan (`scene_writer.drop_misfit_pages`, all videos).
+
 ## His own video, edited (owner 2026-12-25: "No goli. Lightroom editing should be on. And professionally YouTuber edited"), Studio's "My video"
 - He uploads only the video (the GoClip upload, in parts), picks Short or Long. `edit/footage.py`: cut (repeated takes, false starts, silences over 0.55 s; then
   whole points, weakest first, until it fits: Short 1:30, Long 8:00), graded per light (never on a screen recording; no skin is lightened), framed (a Short follows his

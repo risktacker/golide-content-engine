@@ -46,3 +46,22 @@ def test_number_one_is_not_a_hashtag():
 def test_his_links_are_the_pages():
     r = external_research({"external": {"links": [{"label": "Claude", "url": "https://claude.ai"}], "reference_link": "https://apps.apple.com/app/id1"}})
     assert [c["source_url"] for c in r["claims"]] == ["https://apps.apple.com/app/id1", "https://claude.ai"]
+
+
+def test_a_line_that_fails_the_storyboard_check_is_drawn():
+    from types import SimpleNamespace as N
+    lines = [N(start=0.0, end=4.0, text="Then he put it on the App Store")]
+    words = [{"word": w, "start": i * 0.4} for i, w in enumerate(lines[0].text.split())]
+    page = lambda: {"scenes": [{"type": "browser_shot", "start": 0.0, "duration": 4.0, "data": {"url": STORE["url"]}}]}
+    fine, bad = page(), page() | {"plan_misses": [{"first_line": 0, "last_line": 0, "named": "his own app"}]}
+    assert drop_misfit_pages(fine, words, [STORE], lines) == [] and fine["scenes"][0]["type"] == "browser_shot"
+    assert drop_misfit_pages(bad, words, [STORE], lines) and bad["scenes"][0]["type"] == "kinetic_title"
+
+
+def test_research_for_a_pasted_script_keeps_his_links_first():
+    from golide_engine.orchestration.external import merge_research
+    own = external_research({"external": {"links": [{"label": "Claude", "url": "https://claude.ai"}]}})
+    got = merge_research(own, {"core_fact": {"fact": "x"}, "claims": [{"claim": "a", "source_url": "https://claude.ai/"},
+                                                                    {"claim": "b", "source_url": "https://news.com/derrick"}]})
+    assert [c["source_url"] for c in got["claims"]] == ["https://claude.ai", "https://news.com/derrick"] and got["core_fact"]
+    assert merge_research(external_research({"external": {}}), {"claims": []})["claims"] == []

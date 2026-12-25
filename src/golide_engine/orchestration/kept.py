@@ -116,7 +116,7 @@ def recut(spec: dict[str, Any], spec_path: Path, root: Path, database: Any) -> N
     for name in ("research.json", "upload-metadata.json"):
         (job.work / name).unlink(missing_ok=True)
     shutil.rmtree(job.work / "edit" / "sources", ignore_errors=True)
-    database.execute("DELETE FROM stage_runs WHERE production_id=? AND stage IN ('sources-capture-v1','metadata')", (pid,))
+    database.execute("DELETE FROM stage_runs WHERE production_id=? AND stage IN ('research','sources-capture-v1','metadata')", (pid,))
     for key in ("recut", "kept"):
         spec.pop(key, None)
     spec_path.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")

@@ -69,15 +69,29 @@ PAGE_MOST = 2                # the same page at most twice a video
 KEY_SAID = re.compile(r"\b(press|hit|keys?|keyboard|shortcut|escape|esc|enter|tab|arrow|control|ctrl|shift|slash|backspace)\b", re.I)
 
 
-def drop_misfit_pages(edit: dict[str, Any], words: list[dict[str, Any]], sources: list[dict[str, Any]]) -> list[str]:
+def plan_rows(edit: dict[str, Any], lines: list[Any], missed: bool = False) -> list[tuple[float, float, dict[str, Any]]]:
+    """The storyboard's picture plan with its times (missed: only the rows whose scene never came to show them)."""
+    out = []
+    for row in edit.get("plan_misses" if missed else "plan") or []:
+        try:
+            out.append((float(lines[int(row["first_line"])].start), float(lines[int(row["last_line"])].end), row))
+        except (KeyError, IndexError, TypeError, ValueError):
+            continue
+    return out
+
+
+def drop_misfit_pages(edit: dict[str, Any], words: list[dict[str, Any]], sources: list[dict[str, Any]],
+                      lines: list[Any] | None = None) -> list[str]:
     """A real page or photo stays only where its own subject is said (2026-12-25: the App Store's front page played over
     seven lines, "go to golidee.com" too, only because it was the one page captured). A site's front page needs its name said;
     an article shares two words with the line, or its subject is named. The same page twice at most. Keycaps only where a key
-    is said. What is dropped is written as a scene of what is said."""
+    is said. A page on a line that still fails the storyboard check after its repairs goes too (owner 2026-12-25: a caught mistake
+    never passes). What is dropped is written as a scene of what the picture plan asked for."""
     from urllib.parse import urlparse
     from .editor import _words_of
     pages = {str(p.get("url") or ""): p for p in sources}
     used: dict[str, int] = {}
+    failed = plan_rows(edit, lines or [], missed=True)
     dropped = []
     for s in edit["scenes"]:
         kind = s.get("type")
@@ -99,6 +113,8 @@ def drop_misfit_pages(edit: dict[str, Any], words: list[dict[str, Any]], sources
             if fits and kind == "browser_shot":
                 used[url] = used.get(url, 0) + 1
                 fits = used[url] <= PAGE_MOST
+        if kind in PAGES and any(min(b, y) - max(a, x) > 0.3 for x, y, _ in failed):
+            fits = False
         if not fits:
             dropped.append(f"{a:.1f}s {kind} {name}")
             s["type"], s["data"] = "kinetic_title", {}
@@ -179,6 +195,7 @@ def beats(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]]) -
                 {k: v for k, v in (edit["scenes"][i].get("data") or {}).items() if k in PLANNED and v})
                for i in sorted(todo) if edit["scenes"][i]["type"] != "host"]
     left = shotkit.merge_beats(edit, lines, todo)
+    asked = plan_rows(edit, lines)
     out = []
     for s in left:
         a, b = float(s["start"]), float(s["start"]) + float(s["duration"])
@@ -187,7 +204,9 @@ def beats(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]]) -
         s["_beat"] = f"b{int(round(a * 100)):06d}"
         out.append({"id": s["_beat"], "start": round(a, 3), "seconds": round(b - a, 3),
                     "frames": max(1, round((b - a) * FPS)), "said": " ".join(w["w"] for w in said), "words": said,
-                    "storyboard": [{"type": t, **d} for at, t, d in planned if a - 0.05 <= at < b - 0.05]})
+                    "storyboard": [{"type": t, **d} for at, t, d in planned if a - 0.05 <= at < b - 0.05],
+                    "plan": [{"named": r.get("named"), "show": r.get("proof")} for x, y, r in asked
+                             if min(b, y) - max(a, x) > 0.3]})
     from .shotkit import story_ends
     if out and story_ends(edit):
         end = max(float(s["start"]) + float(s["duration"]) for s in edit["scenes"])
@@ -388,7 +407,7 @@ def make(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]], vo
     fmt = edit["format"]
     look = edit.setdefault("look_scheme", pick_look(edit))
     log = folder / "sources" / "sources.json"
-    drop_misfit_pages(edit, words, json.loads(log.read_text(encoding="utf-8")) if log.exists() else [])
+    drop_misfit_pages(edit, words, json.loads(log.read_text(encoding="utf-8")) if log.exists() else [], lines)
     signature(edit, lines, cues, title)
     todo = beats(edit, lines, words)
     if until:
