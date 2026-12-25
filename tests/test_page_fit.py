@@ -75,3 +75,13 @@ def test_the_whole_sentence_counts_not_two_seconds_of_it():
     edit = {"scenes": [at(4.2, 1.8), at(6.2, 1.8), at(9.0, 1.5)]}      # the end of the sentence, the one after it, a new subject
     drop_misfit_pages(edit, words, [page])
     assert [s["type"] for s in edit["scenes"]] == ["browser_shot", "browser_shot", "kinetic_title"]
+
+
+def test_real_pages_stay_few():
+    pages = [{"url": f"https://news{n}.com/a", "title": "Starship lands today" if n < 5 else "Starship lands", "product": "Starship" if n == 9 else ""} for n in range(12)]
+    said = "Starship finally lands today."
+    words = [{"word": w, "start": n * 8 + i * 0.4, "end": n * 8 + i * 0.4 + 0.3} for n in range(12) for i, w in enumerate(said.split())]
+    edit = {"scenes": [{"type": "browser_shot", "start": n * 8.0, "duration": 4.0, "data": {"url": p["url"]}} for n, p in enumerate(pages)]}
+    drop_misfit_pages(edit, words, pages)
+    kept = [i for i, s in enumerate(edit["scenes"]) if s["type"] == "browser_shot"]
+    assert len(kept) == 4 and 9 in kept                       # 92 seconds: 4 at most, the one whose name is said stays

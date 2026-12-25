@@ -65,7 +65,8 @@ def rows(edit: dict[str, Any]) -> set[int]:
 
 
 PAGES = {"browser_shot", "photo", "walkthrough", "steps_on_page"}
-PAGE_MOST = 2                # the same page at most twice a video
+PAGE_MOST = 2                # the same page at most twice a video, whatever block shows it
+PAGE_EVERY = 25.0            # real pages: one for every 25 s of the video at most (2026-12-25: 15 small pages in 4 minutes, too small to read)
 KEY_SAID = re.compile(r"\b(press|hit|keys?|keyboard|shortcut|escape|esc|enter|tab|arrow|control|ctrl|shift|slash|backspace)\b", re.I)
 
 
@@ -107,6 +108,7 @@ def drop_misfit_pages(edit: dict[str, Any], words: list[dict[str, Any]], sources
     pages = {str(p.get("url") or ""): p for p in sources}
     name_of = {Path(str(p.get(k) or "")).name: True for p in sources if p.get("person") for k in ("photo", "top", "full") if p.get(k)}
     used: dict[str, int] = {}
+    shown: list[tuple[int, float, dict[str, Any], str]] = []
     failed = plan_rows(edit, lines or [], missed=True)
     dropped = []
     for s in edit["scenes"]:
@@ -127,19 +129,27 @@ def drop_misfit_pages(edit: dict[str, Any], words: list[dict[str, Any]], sources
             names = [_words_of(page.get(k) or "") for k in ("product", "subject")]
             site = re.sub(r"[^a-z0-9]", "", at.netloc.lower().removeprefix("www.").rsplit(".", 1)[0].split(".")[-1])
             fits = any(n and n <= spoken for n in names) or (len(site) > 3 and site in flat)
+            close = 9 if fits else len(_words_of(page.get("title") or "") & _words_of(whole[1]))       # how near the page is to the line
             if not fits and at.path.strip("/"):
-                fits = len(_words_of(page.get("title") or "") & _words_of(whole[1])) >= 2
+                fits = close >= 2
             if page.get("person") or name_of.get(Path(str((s.get("data") or {}).get("image") or "")).name):
                 continue                                   # the real person, placed by engine/people.py where he is spoken of
-            if fits and kind == "browser_shot":
+            if fits and kind != "photo":
                 used[url] = used.get(url, 0) + 1
                 fits = used[url] <= PAGE_MOST
         if kind in PAGES and any(min(b, y) - max(a, x) > 0.3 for x, y, _ in failed):
             fits = False
+        if fits and kind in PAGES and kind != "photo":
+            shown.append((close, a, s, f"{a:.1f}s {kind} {name}"))
         if not fits:
             dropped.append(f"{a:.1f}s {kind} {name}")
             s["type"], s["data"] = "kinetic_title", {}
             s.pop("_teach", None)
+    length = max((float(s["start"]) + float(s["duration"]) for s in edit["scenes"]), default=0.0)
+    for _, _, s, label in sorted(shown, key=lambda x: (x[0], -x[1]))[:max(0, len(shown) - max(4, int(length / PAGE_EVERY)))]:
+        dropped.append(label + " (one page too many)")        # the ones furthest from their line go, the latest first
+        s["type"], s["data"] = "kinetic_title", {}
+        s.pop("_teach", None)
     if dropped:
         print(json.dumps({"status": "misfit_pages_written_instead", "scenes": dropped}))
     return dropped
