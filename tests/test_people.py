@@ -71,3 +71,16 @@ def test_only_the_changed_lines_are_written_again(tmp_path, monkeypatch):
     for i in ("b1", "b2"):
         (tmp_path / f"{i}.mp4").write_bytes(b"x")
     assert w.reuse("v", {"beats": [old[0], {"id": "b2", "frames": 60, "said": "b"}]}, tmp_path) == 1 and sent == ["b1.mp4"]
+
+
+def test_a_founder_without_a_channel_keeps_his_wikipedia_picture(tmp_path, monkeypatch):
+    from golide_engine.engine import source_capture
+    page = lambda slug: [{"ok": True, "photo": "901-photo.png", "photos": ["901-photo.png"], "subject": "x", "url": f"https://en.wikipedia.org/wiki/{slug}", "picture_only": True}]
+    class Nobody(YouTube):
+        def list(self, **k): return Call({"items": []})
+    ask = [{"name": "Dario Amodei", "main": True}]
+    monkeypatch.setattr(source_capture, "subject_pictures", lambda names, folder, start: page("Dario_Amodei"))
+    got = people.find(ask, Nobody(), tmp_path)
+    assert [(e["person"], e["kind"]) for e in got] == [("Dario Amodei", "face")]
+    monkeypatch.setattr(source_capture, "subject_pictures", lambda names, folder, start: page("Amodei"))
+    assert people.find(ask, Nobody(), tmp_path) == []

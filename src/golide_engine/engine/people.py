@@ -71,6 +71,15 @@ def _still(video: str, path: Path, get: Callable[[str], bytes]) -> bool:
     return False
 
 
+def _wikipedia(name: str, n: int, main: bool, folder: Path) -> list[dict[str, Any]]:
+    from .source_capture import subject_pictures
+    got = next((p for p in subject_pictures([name], folder, 900 + n) if p.get("ok") and p.get("photo")), None)
+    slug = re.sub(r"[^a-z0-9]", "", str((got or {}).get("url") or "").rsplit("/", 1)[-1].lower())
+    if not got or not all(w in slug for w in _key(name)):          # the first page found may be somebody else's
+        return []
+    return [{**got, "person": name, "main": main, "kind": "face"}]
+
+
 def find(people: list[dict[str, Any]], youtube: Any, folder: Path, get: Callable[[str], bytes] = _get) -> list[dict[str, Any]]:
     """The pictures and the channel page of each person: entries as the storyboard's other pages. The page itself is captured
     after this by the engine's own capture (`capture`: his channel's address)."""
@@ -80,7 +89,8 @@ def find(people: list[dict[str, Any]], youtube: Any, folder: Path, get: Callable
         name = str(person["name"]).strip()
         channel = channel_of(youtube, name)
         if not channel:
-            print(json.dumps({"status": "person_without_channel", "name": name}))
+            out += _wikipedia(name, n, bool(person.get("main")), folder)      # a founder, a president: no channel of his own
+            print(json.dumps({"status": "person_without_channel", "name": name, "picture": bool(out and out[-1]["person"] == name)}))
             continue
         who = channel["snippet"]
         url = "https://www.youtube.com/" + (who.get("customUrl") or "channel/" + channel["id"])

@@ -65,3 +65,13 @@ def test_research_for_a_pasted_script_keeps_his_links_first():
                                                                     {"claim": "b", "source_url": "https://news.com/derrick"}]})
     assert [c["source_url"] for c in got["claims"]] == ["https://claude.ai", "https://news.com/derrick"] and got["core_fact"]
     assert merge_research(external_research({"external": {}}), {"claims": []})["claims"] == []
+
+
+def test_the_whole_sentence_counts_not_two_seconds_of_it():
+    page = {"url": "https://law.com/a/risk", "title": "Pentagon designates Anthropic a supply chain risk"}
+    text = "And the Pentagon labeled you a supply chain risk, a label usually saved for enemies. So, the president banned you. Now something else is told."
+    words = [{"word": w, "start": i * 0.4, "end": i * 0.4 + 0.3} for i, w in enumerate(text.split())]
+    at = lambda s, d: {"type": "browser_shot", "start": s, "duration": d, "data": {"url": page["url"]}}
+    edit = {"scenes": [at(4.2, 1.8), at(6.2, 1.8), at(9.0, 1.5)]}      # the end of the sentence, the one after it, a new subject
+    drop_misfit_pages(edit, words, [page])
+    assert [s["type"] for s in edit["scenes"]] == ["browser_shot", "browser_shot", "kinetic_title"]

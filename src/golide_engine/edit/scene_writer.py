@@ -80,6 +80,21 @@ def plan_rows(edit: dict[str, Any], lines: list[Any], missed: bool = False) -> l
     return out
 
 
+def _around(words: list[dict[str, Any]], a: float, b: float) -> tuple[str, str]:
+    """(the whole sentences spoken from a to b, the same with the sentence before them)."""
+    sentences: list[list[dict[str, Any]]] = [[]]
+    for w in words:
+        sentences[-1].append(w)
+        if re.search(r"[.!?][\"')\u201d]*$", str(w.get("word", w.get("text", "")))):
+            sentences.append([])
+    sentences = [s for s in sentences if s]
+    hit = [i for i, s in enumerate(sentences) if float(s[0]["start"]) < b and float(s[-1].get("end", s[-1]["start"])) > a - 0.3]
+    say = lambda some: " ".join(str(w.get("word", w.get("text", ""))) for i in some for w in sentences[i])
+    if not hit:
+        return "", ""
+    return say(hit), say(([hit[0] - 1] if hit[0] else []) + hit)
+
+
 def drop_misfit_pages(edit: dict[str, Any], words: list[dict[str, Any]], sources: list[dict[str, Any]],
                       lines: list[Any] | None = None) -> list[str]:
     """A real page or photo stays only where its own subject is said (2026-12-25: the App Store's front page played over
@@ -100,17 +115,20 @@ def drop_misfit_pages(edit: dict[str, Any], words: list[dict[str, Any]], sources
             continue
         a, b = float(s["start"]), float(s["start"]) + float(s["duration"])
         said = " ".join(str(w.get("word", w.get("text", ""))) for w in words if a - 0.3 <= float(w["start"]) < b)
+        # 2026-12-25 (the Dario Amodei Short lost 13 real pages): a block is only 2 seconds of a sentence. What counts is the whole
+        # sentence it stands in, and for an article the sentence before it too ("the Pentagon ... So, you were banned")
+        whole = _around(words, a, b)
         if kind == "keys_card":
             fits, name = bool(KEY_SAID.search(said)), "keys"
         else:
             url = str((s.get("data") or {}).get("url") or "")
             page, at = pages.get(url) or {}, urlparse(url)
-            name, spoken, flat = at.netloc + at.path, _words_of(said), re.sub(r"[^a-z0-9]", "", said.lower())
+            name, spoken, flat = at.netloc + at.path, _words_of(whole[0]), re.sub(r"[^a-z0-9]", "", whole[0].lower())
             names = [_words_of(page.get(k) or "") for k in ("product", "subject")]
             site = re.sub(r"[^a-z0-9]", "", at.netloc.lower().removeprefix("www.").rsplit(".", 1)[0].split(".")[-1])
             fits = any(n and n <= spoken for n in names) or (len(site) > 3 and site in flat)
             if not fits and at.path.strip("/"):
-                fits = len(_words_of(page.get("title") or "") & spoken) >= 2
+                fits = len(_words_of(page.get("title") or "") & _words_of(whole[1])) >= 2
             if page.get("person") or name_of.get(Path(str((s.get("data") or {}).get("image") or "")).name):
                 continue                                   # the real person, placed by engine/people.py where he is spoken of
             if fits and kind == "browser_shot":
