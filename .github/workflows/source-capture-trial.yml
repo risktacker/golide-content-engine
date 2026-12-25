@@ -77,5 +77,5 @@ jobs:
           git checkout -B source-capture-trial
           mkdir -p trial-results/$PID
           cp trial/$PID/contact-sheet.jpg trial/$PID/sources.json trial-results/$PID/
-          for f in trial/$PID/*-top.png; do python -c "from PIL import Image; import sys; Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=85)" "$f" "trial-results/$PID/$(basename ${f%.png}).jpg"; done
+          for f in trial/$PID/*-top.png trial/$PID/*-photo*.png; do python -c "from PIL import Image; import sys; Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2], quality=85)" "$f" "trial-results/$PID/$(basename ${f%.png}).jpg"; done
           git add trial-results && git commit -m "Source capture trial: $PID" && git push -f origin source-capture-trial

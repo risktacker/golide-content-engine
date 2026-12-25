@@ -632,7 +632,7 @@ def contact_sheet(folder: Path, out: Path) -> Path:
     sheet = Image.new("RGB", (cols * w + (cols + 1) * 16, max(1, -(-len(ok) // cols)) * (h + 16) + 16), (24, 24, 28))
     font = ImageFont.load_default()
     for k, e in enumerate(ok):
-        top = Image.open(folder / e["top"]).convert("RGB")
+        top = Image.open(folder / (e.get("top") or e["photo"])).convert("RGB")
         d = ImageDraw.Draw(top)
         for spot in e.get("highlights", []):
             for (x, y, rw, rh) in spot["rects"]:
