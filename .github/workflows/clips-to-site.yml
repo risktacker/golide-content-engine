@@ -31,6 +31,9 @@ jobs:
               name = "-".join(key.split("/")[-2:]).removesuffix(".mp4")
               got = subprocess.run(["curl", "-sSfL", "-o", "c.mp4", store._presign("GET", key, 900)])
               if got.returncode: print("gone:", key); continue
+              if key.endswith('-src.mp4'):      # trial of the ready edit: its word times
+                  subprocess.run(['curl', '-sSfL', '-o', f'out/{name}.json', store._presign('GET', key.replace('-src.mp4', '-edit.json'), 900)])
+                  subprocess.run(['cp', 'c.mp4', f'out/{name}.mp4']); continue
               subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "c.mp4", "-vf", "scale=540:-2,fps=30", "-c:v", "libx264", "-crf", "27", "-preset", "slow",
                               "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "80k", "-movflags", "+faststart", f"out/{name}.mp4"], check=True)
               subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "c.mp4", "-vf", "fps=1/3,scale=180:-2,tile=8x2", "-frames:v", "1", f"out/{name}-sheet.jpg"], check=True)
