@@ -291,7 +291,7 @@ const PLACES = {
   inbox: "t.status='open'", starred: "t.starred=1 AND t.status NOT IN ('trash','spam')", snoozed: "t.status='snoozed'", sent: "t.has_out=1 AND t.status<>'trash'",
   archive: "t.status='closed'", spam: "t.status='spam'", trash: "t.status='trash'", all: "t.status NOT IN ('trash','spam')",
 };
-const TABS = { primary: "t.label IN ('','opportunity','message')", updates: "t.label IN ('update','spam')", pitches: "t.label='pitch'" };
+const TABS = { primary: "t.label IN ('','opportunity','message')", updates: "t.label IN ('update','spam','scam')", pitches: "t.label='pitch'" };
 const ROW = "t.id,t.mailbox,t.participant_ref,t.sender_name,t.subject,t.snippet,t.status,t.unread,t.starred,t.label,t.label_reason,t.msg_count,t.has_files,t.last_dir,t.last_message_at,t.snooze_until,t.unsubscribe";
 
 /** from:, to:, subject:, has:attachment, is:unread, is:starred and plain words, as in Gmail. */
@@ -568,7 +568,7 @@ export async function handleMail(request, env, url) {
     if (get && path === "people") {
       const q = low(url.searchParams.get("q")).slice(0, 60);
       if (!q) return json({ people: [] });
-      return json({ people: (await db.prepare(`SELECT participant_ref email, MAX(sender_name) name, COUNT(*) n FROM inbox_threads WHERE status NOT IN ('trash','spam') AND label NOT IN ('update','spam','pitch')
+      return json({ people: (await db.prepare(`SELECT participant_ref email, MAX(sender_name) name, COUNT(*) n FROM inbox_threads WHERE status NOT IN ('trash','spam') AND label NOT IN ('update','spam','scam','pitch')
         AND (instr(lower(participant_ref),?)>0 OR instr(lower(sender_name),?)>0) GROUP BY participant_ref ORDER BY MAX(has_out) DESC, n DESC LIMIT 6`).bind(q, q).all()).results || [] });
     }
     if (post && path === "empty") {

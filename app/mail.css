@@ -14,6 +14,7 @@ body[data-view="inbox"] main{max-width:none;padding-bottom:0}
 .mx-gap{flex:1}
 .mx-tag{flex:none;max-width:140px;padding:1px 7px;border-radius:6px;background:var(--raised);color:var(--muted);font-size:.6875rem;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mx-tag.gold{background:var(--gold-soft);color:var(--gold)}
+.mx-tag.scam{background:var(--danger);color:#fff;font-weight:600}
 .mx-face{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:hsl(var(--h) 38% 34%);color:#fff;font-size:.9375rem;font-weight:500}
 [data-theme="light"] .mx-face{background:hsl(var(--h) 42% 46%)}
 .mx-face.draft{background:var(--raised);color:var(--muted)}
@@ -171,6 +172,7 @@ body[data-view="inbox"] main{max-width:none;padding-bottom:0}
 .mx-ed p{margin:0 0 12px}
 .mx-ed blockquote{margin:0 0 12px;padding-left:12px;border-left:3px solid var(--line-strong);color:var(--muted)}
 .mx-ed a{color:var(--gold)}
+.mx-scam{border:1px solid var(--danger);font-size:.9375rem;line-height:1.5}.mx-scam strong{display:block;color:var(--danger)}
 .mx-w>.mx-warn{margin:0 16px 10px}
 .mx-atts{display:flex;flex-wrap:wrap;gap:6px;max-height:110px;overflow:auto;padding:0 16px}
 .mx-att{display:flex;align-items:center;gap:6px;max-width:100%;margin-bottom:8px;padding:4px 4px 4px 8px;border-radius:9px;background:var(--raised);font-size:.8125rem}

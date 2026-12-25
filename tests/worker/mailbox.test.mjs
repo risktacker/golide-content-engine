@@ -221,3 +221,15 @@ test("what leaves has our look: who writes, the film itself, the sites that list
   assert.match(outgoing({ ...esiah, name: "support", display: "GOLIDE Support", look: "brand" }, { subject: "x", html: "<p>Hi</p>" }).html, /wordmark-dark/);
   assert.match(outgoing({ ...esiah, signature: "Esiah\nLusaka" }, { subject: "x", html: "<p>Hi</p>" }).html, /Lusaka/);
 });
+
+test("a scam goes to Spam in red with its reason; Not spam is his word and stays", async () => {
+  const env = world(), fake = (id, more = "") => `From: "Namecheap" <x1@hinome-japan.com>\nTo: hello@golidee.com\nSubject: Your domain is suspended\nMessage-ID: <${id}@h.example>\n${more}\nPayment failed for golidee.com. Log in and pay the open invoice.\n`;
+  await arrive(env, "hello@golidee.com", fake("s1"));
+  assert.equal((await inbox(env)).length, 0);
+  const [t] = await inbox(env, "place=spam");
+  assert.equal(t.label, "scam");
+  assert.match(t.label_reason, /came from hinome-japan\.com/);
+  await call(env, "POST", "act", { ids: [t.id], action: "notspam" });
+  await arrive(env, "hello@golidee.com", fake("s2", "References: <s1@h.example>\n"));
+  assert.equal((await inbox(env)).length, 1);
+});

@@ -229,6 +229,8 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   (Primary, Updates, Sales pitches, Spam; Workers AI, free), `worker/mail.js` (the look and Resend). Tests: `tests/worker/mailbox.test.mjs`.
 - Cloudflare's catch-all sends every golidee.com address to the Worker; the ones that exist are the table mail_boxes (hello, esiah, studio, support,
   billing, partners, legal, news, admin). A new one is added in Studio (Addresses), never in Cloudflare; the rest are refused.
+- Scams (owner 2026-12-25, a fake Namecheap): `worker/scam.js` compares the sender's name with its address before anything else; a company name on
+  another domain that asks to pay or sign in goes to Spam as Scam, red, with the reason and its links off. New company: one line in REAL.
 - People get an address, jobs get an address; a reply always leaves from the address they wrote to, never from Gmail. The person is the From/Reply-To
   header, never the envelope (that is a bounce address).
 - Emails and files live in the private bucket golide-mail; never swept. Received html is shown only in the sealed frame (`framePage`).

@@ -39,7 +39,7 @@
   const nameOf = (t) => t.sender_name || String(t.participant_ref || "").split("@")[0] || "Unknown";
   const hue = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   const face = (name, mail) => `<span class="mx-face" style="--h:${hue(mail || name)}" aria-hidden="true">${E(([...String(name).replace(/[^\p{L}\p{N}]/gu, "")][0] || "?").toUpperCase())}</span>`;
-  const linked = (text) => E(text).replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"&]/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`).replace(/\n/g, "<br>");
+  const links = (text) => E(text).replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"&]/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`).replace(/\n/g, "<br>");
 
   // ------------------------------------------------------------------ frame ---
   function build() {
@@ -145,7 +145,7 @@
         <button type="button" class="mx-pick" data-do="pick" aria-label="Select this conversation">${face(nameOf(t), t.participant_ref)}<span class="mx-tick">${icon("check")}</span></button>
         <div class="mx-main"><div class="mx-l1"><strong>${out ? "To: " : ""}${E(nameOf(t))}</strong>${t.msg_count > 1 ? `<em>${t.msg_count}</em>` : ""}${t.draft ? '<i class="mx-d">Draft</i>' : ""}<time>${E(t.status === "snoozed" ? "until " + short(t.snooze_until) : short(t.last_message_at))}</time></div>
           <div class="mx-l2"><span class="mx-sub">${E(t.subject)}</span>${t.has_files ? icon("clip") : ""}</div>
-          <div class="mx-l3"><span class="mx-snip">${t.last_dir === "outbound" ? "You: " : ""}${E(t.snippet)}</span>${t.label === "opportunity" ? '<span class="mx-tag gold">Opportunity</span>' : ""}${S.box ? "" : `<span class="mx-tag">${E(t.mailbox)}@</span>`}</div></div>
+          <div class="mx-l3"><span class="mx-snip">${t.last_dir === "outbound" ? "You: " : ""}${E(t.snippet)}</span>${t.label === "scam" ? '<span class="mx-tag scam">Scam</span>' : t.label === "opportunity" ? '<span class="mx-tag gold">Opportunity</span>' : ""}${S.box ? "" : `<span class="mx-tag">${E(t.mailbox)}@</span>`}</div></div>
         <button type="button" class="mx-star${t.starred ? " on" : ""}" data-do="star" aria-label="${t.starred ? "Remove star" : "Star"}">${icon("star")}</button>
         <div class="mx-quick">${S.place === "trash" || S.place === "spam" ? btn("one", "inbox", "Move to Inbox", "k-" + (S.place === "spam" ? "notspam" : "inbox")) : btn("one", "archive", "Archive", "k-archive") + btn("one", "trash", "Delete", "k-trash") + btn("one", t.unread ? "check" : "unread", t.unread ? "Mark read" : "Mark unread", "k-" + (t.unread ? "read" : "unread"))}</div></div>`;
     }).join("") + (S.more ? '<button type="button" class="btn btn-quiet mx-more" data-do="more">Show older</button>' : "");
@@ -213,8 +213,8 @@
     if (!d) { if (!S.open) el.innerHTML = `<div class="mx-none mx-idle">${icon("all")}<p>Choose a conversation</p><small>Keys: C compose, / search, J and K move, E archive, R reply</small></div>`; return; }
     const t = d.thread, last = d.messages.length - 1;
     el.innerHTML = tools(t) + `<div class="mx-scroll"><h2 class="mx-subject">${E(t.subject)}</h2>
-      <p class="mx-meta"><span class="mx-tag">${E(t.mailbox)}@golidee.com</span>${t.label === "opportunity" ? '<span class="mx-tag gold">Opportunity</span>' : t.label === "pitch" ? '<span class="mx-tag">Sales pitch</span>' : ""}${t.label_reason ? `<small>${E(t.label_reason)}</small>` : ""}${t.unsubscribe ? `<a href="${E(t.unsubscribe)}" target="_blank" rel="noopener noreferrer">Unsubscribe</a>` : ""}</p>
-      ${t.status === "spam" ? '<p class="mx-warn">This is in Spam. Pictures are off, and links may not be safe.</p>' : ""}
+      <p class="mx-meta"><span class="mx-tag">${E(t.mailbox)}@golidee.com</span>${t.label === "scam" ? '<span class="mx-tag scam">Scam</span>' : t.label === "opportunity" ? '<span class="mx-tag gold">Opportunity</span>' : t.label === "pitch" ? '<span class="mx-tag">Sales pitch</span>' : ""}${t.label_reason && t.label !== "scam" ? `<small>${E(t.label_reason)}</small>` : ""}${t.unsubscribe ? `<a href="${E(t.unsubscribe)}" target="_blank" rel="noopener noreferrer">Unsubscribe</a>` : ""}</p>
+      ${t.label === "scam" ? `<p class="mx-warn mx-scam"><strong>This is a scam.</strong> ${E(t.label_reason)} Its links are switched off.</p>` : t.status === "spam" ? '<p class="mx-warn">This is in Spam. Pictures are off, and links may not be safe.</p>' : ""}
       <div class="mx-msgs">${d.messages.map((m, i) => message(m, i === last || (i === last - 1 && d.messages[last].direction === "outbound"), t)).join("")}</div>
       ${d.draft ? `<button type="button" class="mx-resume" data-do="resume">${icon("draft")}<span><b>Draft</b> ${E(words(d.draft.html).slice(0, 90) || "Unfinished reply")}</span></button>` : ""}</div>
       <div class="mx-answer"><button type="button" class="btn btn-gold" data-do="reply">${icon("reply")}Reply</button>${others(d).length ? `<button type="button" class="btn btn-quiet" data-do="replyall">${icon("replyall")}<span>Reply all</span></button>` : ""}<button type="button" class="btn btn-quiet" data-do="forward">${icon("forward")}<span>Forward</span></button></div>`;
@@ -237,16 +237,19 @@
     body.dataset.done = 1;
     if (!body.dataset.html) {
       const cut = m.body.search(/\n\s*(On .{5,200}wrote:\s*\n|>|-{2,}\s*(Original|Forwarded) Message)/s), main = cut > 0 ? m.body.slice(0, cut) : m.body;
+      const linked = S.data.thread.label === "scam" ? E : links;        // a scam's addresses are words, never links
       body.innerHTML = `<div class="mx-text">${linked(main.trim())}</div>${cut > 0 ? `<details class="mx-q"><summary>Earlier messages</summary><div class="mx-text">${linked(m.body.slice(cut).trim())}</div></details>` : ""}`;
       return;
     }
     // his browser shows the sender's own design inside a sealed frame: no scripts, no forms, no way out of it
     const f = document.createElement("iframe");
-    f.setAttribute("sandbox", "allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+    const fake = S.data.thread.label === "scam";
+    f.setAttribute("sandbox", fake ? "allow-same-origin" : "allow-same-origin allow-popups allow-popups-to-escape-sandbox");
     f.title = "Message"; f.src = "/api/mail/body/" + m.id;
     f.onload = () => {
       const d = f.contentDocument;
       if (!d?.body) return;
+      if (fake) d.querySelectorAll("a,area").forEach((x) => { x.removeAttribute("href"); x.style.cursor = "not-allowed"; });
       const fit = () => {
         d.body.style.zoom = 1;
         const wide = d.body.scrollWidth, room = f.clientWidth;

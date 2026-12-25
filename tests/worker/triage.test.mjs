@@ -35,3 +35,27 @@ test("the model alone never sends a person to Spam (2026-12-23: it did, to a pla
   assert.equal((await classify(env, { from: "client@gmail.com", subject: "A film", body: "Can you make one for our shop?" })).label, "message");
   assert.equal((await classify(env, { from: "x@prize.top", subject: "You won", body: "Send your seed phrase" })).label, "spam");
 });
+
+const FAKE = { name: "Namecheap", from: "0df29ac49a21db4a2e1fe2c9d38af784@hinome-japan.com", subject: "Warning regarding service suspension for the domain golidee.com",
+  body: "Action required: payment failed for golidee.com. Your domain has been suspended. Log in, update your payment method and pay the open invoice. The domain comes back as soon as the payment clears." };
+
+test("the fake Namecheap of 2026-12-25 is a scam, whatever the model says, and the reason names where it came from", async () => {
+  const env = { AI: { run: async () => ({ response: { label: "message", reason: "A person." } }) } };
+  const got = await classify(env, FAKE);
+  assert.equal(got.label, "scam");
+  assert.match(got.reason, /Namecheap.*hinome-japan\.com/);
+  for (const other of [{ name: "PayPal Support", from: "noreply@paypal-billing.com" }, { name: "Billing Dept", from: "a@mail.example" }, { name: "", from: "service@namecheap.account-help.net" }, { name: "GOLIDE Admin", from: "x@gmail.com" }]) {
+    assert.equal((await classify({}, { ...FAKE, ...other })).label, "scam", other.name + other.from);
+  }
+});
+
+test("the real companies, people who mention them and ordinary notices are never called scams", async () => {
+  const label = async (m) => (await classify({}, { ...FAKE, ...m })).label;
+  assert.notEqual(await label({ from: "support@namecheap.com" }), "scam");
+  assert.notEqual(await label({ from: "billing@mail.namecheap.com" }), "scam");
+  assert.notEqual(await label({ name: "Buffer", from: "hello@buffer.com", subject: "Payment failed", body: "We could not charge your card. Update your payment method." }), "scam");
+  assert.notEqual(await label({ name: "Loom", from: "billing@loom.com", subject: "Payment failed", body: "Your subscription has expired. Update your payment method." }), "scam");
+  assert.notEqual(await label({ name: "Ann from Stripe Tees", from: "ann@tees.example", subject: "A film", body: "Can you make one? Sign in to our shop to see it." }), "scam");
+  assert.notEqual(await label({ name: "Derrick", from: "d@gmail.com", subject: "Fwd: " + FAKE.subject }), "scam");
+  assert.notEqual(await label({ name: "Google", from: "", body: "Your account expired, log in" }), "scam");      // no address kept: nothing to compare
+});
