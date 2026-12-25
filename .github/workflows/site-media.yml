@@ -1,0 +1,41 @@
+name: Pictures and moving previews for golidee.com
+# 2026-12-25: a phone in Low Power Mode never starts a video by itself; it does move an animated picture. This makes that picture
+# from a film, and takes real screens of our own pages and moments of our own films for the site's cards. Only a review branch.
+on:
+  workflow_dispatch:
+    inputs:
+      loops: { description: "films to make a moving picture of (names)", default: "little-guard" }
+      pages: { description: "pages of golidee.com to photograph", default: "" }
+      stills: { description: "name:seconds,seconds of films to take moments from (spaces between films)", default: "" }
+permissions: { contents: write }
+jobs:
+  media:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env: { LOOPS: "${{ inputs.loops }}", PAGES: "${{ inputs.pages }}", STILLS: "${{ inputs.stills }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg >/dev/null; mkdir -p f out
+          film() { [[ "$1" =~ ^[a-z0-9-]{1,60}$ ]] || exit 1; [ -s "f/$1.mp4" ] || curl -sfL -A Mozilla/5.0 -o "f/$1.mp4" "https://golidee.com/films/$1.mp4"; }
+          for n in $LOOPS; do film "$n"; ls -la "f/$n.mp4"
+            ffmpeg -v error -i "f/$n.mp4" -an -vf "fps=10,scale=720:-2:flags=lanczos" -c:v libwebp_anim -q:v 48 -compression_level 6 -loop 0 "out/$n-loop.webp"; done
+          for s in $STILLS; do n="${s%%:*}"; film "$n"; ffprobe -v error -show_entries format=duration -of csv=p=0 "f/$n.mp4"
+            if [ "${s#*:}" = all ]; then ffmpeg -v error -i "f/$n.mp4" -vf "fps=1/2,scale=480:-1,drawtext=text='%{eif\:t\:d}s':x=6:y=6:fontsize=20:fontcolor=white:box=1:boxcolor=black,tile=4x8" -frames:v 1 -q:v 4 "out/$n-all.jpg"
+            else for t in $(echo "${s#*:}" | tr ',' ' '); do ffmpeg -v error -ss "$t" -i "f/$n.mp4" -frames:v 1 -vf scale=1280:-2 -q:v 2 "out/$n-$t.jpg"; done; fi; done
+          if [ -n "$PAGES" ]; then pip install -q playwright; python -m playwright install --with-deps chromium >/dev/null
+          python - <<'PY'
+          import os
+          from playwright.sync_api import sync_playwright as P
+          with P() as p:
+              b = p.chromium.launch()
+              for kind, w, h, dpr in (("pc", 1440, 900, 1.5), ("phone", 390, 844, 3)):
+                  c = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=dpr, user_agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36")
+                  for path in os.environ["PAGES"].split():
+                      g = c.new_page(); g.goto("https://golidee.com" + path, wait_until="load", timeout=45000); g.wait_for_timeout(3500)
+                      name = path.strip("/").replace("/", "_") or "home"
+                      g.screenshot(path=f"out/{kind}-{name}.png"); print(kind, path, g.title()); g.close()
+          PY
+          fi
+          ls -la out; git config user.name golide-bot; git config user.email bot@golidee.com
+          git checkout -q --orphan review-site-media; git rm -rfq --cached .; mkdir -p review; cp -r out review/site; git add -f review/site; git commit -qm "Site media"; git push -qf origin review-site-media
