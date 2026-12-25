@@ -1,0 +1,660 @@
+{
+  "production_id": "golide-short-2026-12-25",
+  "youtube_video_id": "Zn8VmV5XhoM",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "Zn8VmV5XhoM",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-25T11:18:48.023817+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "Dario Amodei: Why Claude’s Creator Fears AI",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-25T11:00:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"platform_demand_gate\": \"youtube-wide-proxy-v1\", \"schedule_rule\": \"golide-shorts-mon-wed-fri\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "You are Dario Amodei, the founder of the world's best AI company, Anthropic,\nmaker of Claude.\nIn February, the Pentagon, now called the Department of War,\nwanted your AI without any guard rails.\nFor war, you said no.\nSo, the president banned you from the entire US government.\nAnd the Pentagon labeled you a supply chain risk,\na label usually saved for America's enemies.\nSo,\nhow does a man this scared of AI end up building the best one?\nIt starts with a funeral.\nYour father dies of an illness.\nSo, you chase the one thing that could speed up time, AI.\nYou work at the top labs, then OpenAI.\nBut in 2021,\nyou leave OpenAI because you think AI is moving\ntoo fast and nobody is building the brakes.\nNow over 80% of Anthropic's own code is written by Claude itself.\nYour AI is now helping build the next AI.\nThat's called recursive self-improvement.\nThink of a robot that builds a smarter robot.\nNow the question is, will you go fast to achieve super intelligence,\nAI smarter than any human,\nor will you slam the brakes so you can build responsible AI safely?\nFollow the channel for more.\nMore from us, free, on golidee.com, link in the description.\n",
+  "research": {
+    "summary": "The source video (Afterhour Theory, \"Dario Amodei: Why Claude's Creator Fears AI\") is not verified as a whole, and several of its specifics are wrong or out of date. I did not read its transcript; my checks come from other outlets. Corrections: the newest models are Claude Opus 5.6 and Sonnet 5.6 (released Dec 21, 2026), not Opus 5.5; the IPO already happened (priced Nov 18, trading Nov 19, 2026), with $81.3B raised per NPR and CNBC; the \"pause\" call was a Sept 12, 2026 essay, not June; Anthropic's figure is \"over 80%\" of merged code written by Claude, not 90%. The Pentagon supply-chain-risk designation, the Mythos/Project Glasswing story, and the Claude Code source leak check out. The personal biography (Princeton PhD, father's death, GPT-2/3 work), the \"$41M to $33.2B, 800x\" figures, and the \"Model 4\" report were not verified and should not be used.",
+    "claims": [
+      {
+        "claim": "Anthropic released Claude Opus 5.6 and Sonnet 5.6 on December 21, 2026. Opus 5.6 is now the default recommendation for most work, while Fable 5.2 is still described as the most capable widely released model. The video's 'Opus 5.5' is outdated.",
+        "source_title": "Claude Release Timeline: Every Claude Model and Release Date",
+        "source_url": "https://www.claudemarketplace.net/claude-release-timeline",
+        "published_or_updated": "Released Dec 21, 2026; page indexed about 2 days before Dec 25, 2026"
+      },
+      {
+        "claim": "Claude Fable 5.2 and Mythos 5.2 arrived on November 9, 2026, with Mythos 5.2 limited to restricted-access programs.",
+        "source_title": "Claude Mythos (Wikipedia)",
+        "source_url": "https://en.wikipedia.org/wiki/Claude_Mythos",
+        "published_or_updated": "Stable release listed as Nov 9, 2026; page indexed about 1 day before Dec 25, 2026"
+      },
+      {
+        "claim": "Anthropic priced its IPO at $83 per share on Nov 18, 2026, above its marketed range. NPR and CNBC put the total haul at $81.3 billion, with shares trading on Nasdaq under ANT from Nov 19.",
+        "source_title": "Anthropic IPO raises record $81.3 billion on strong AI demand (NPR)",
+        "source_url": "https://www.npr.org/2026/11/18/nx-s1-6046212/anthropic-record-ipo-price",
+        "published_or_updated": "November 18, 2026"
+      },
+      {
+        "claim": "Bloomberg reported a larger combined figure of $107.3 billion when counting the IPO and a private placement, while CNBC reported $93.5 billion from the IPO plus a further $26 billion from tech companies buying at the offer price. Sources differ on the total, so the video's $81 billion is only one of several reported figures.",
+        "source_title": "Anthropic Raises $107.3 Billion to Top SpaceX's Record Debut (Bloomberg)",
+        "source_url": "https://www.bloomberg.com/news/articles/2026-11-18/anthropic-is-said-to-price-ipo-at-83-per-share",
+        "published_or_updated": "November 18, 2026"
+      },
+      {
+        "claim": "Anthropic's Nov 2026 IPO came after its shares opened at $111.50 on Nov 19, dipped below the IPO price on Nov 24, and later rose to a record close, pushing market value above $2 trillion according to Ynet.",
+        "source_title": "From IPO slump to $2 trillion: Anthropic's wild ride on Wall Street (Ynet)",
+        "source_url": "https://www.ynetnews.com/business/article/r1xiav8zme",
+        "published_or_updated": "Reported about 4 days before Dec 25, 2026 (exact date not shown in source)"
+      },
+      {
+        "claim": "Anthropic's private valuation before the IPO was set by a $65 billion Series H round at $965 billion announced May 28, 2026. That was up from $380 billion in February 2026, when a $30 billion round closed.",
+        "source_title": "Anthropic tops OpenAI as most valuable AI startup, nears $1 trillion valuation in latest round (CNBC)",
+        "source_url": "https://www.cnbc.com/2026/05/28/anthropic-open-ai-startup-value.html",
+        "published_or_updated": "May 28, 2026"
+      },
+      {
+        "claim": "On Feb 27, 2026, President Trump directed federal agencies to stop using Anthropic's AI, and Defense Secretary Pete Hegseth designated the company a supply chain risk after negotiations over military use of Claude failed.",
+        "source_title": "Pentagon Designates Anthropic a Supply Chain Risk (Mayer Brown)",
+        "source_url": "https://www.mayerbrown.com/en/insights/publications/2026/03/pentagon-designates-anthropic-a-supply-chain-risk-what-government-contractors-need-to-know",
+        "published_or_updated": "March 2026"
+      },
+      {
+        "claim": "The Pentagon formally notified Anthropic on March 5, 2026 that it was designated a supply chain risk. Anthropic is the only American company ever publicly named this way, because the label has traditionally been used against foreign adversaries.",
+        "source_title": "Anthropic officially told by DOD that it's a supply chain risk (CNBC)",
+        "source_url": "https://www.cnbc.com/2026/03/05/anthropic-pentagon-ai-claude-iran.html",
+        "published_or_updated": "March 5, 2026"
+      },
+      {
+        "claim": "A federal appeals court (D.C. Circuit) upheld the Pentagon's supply chain risk designation in a 2-1 decision. A district judge had earlier called the government's actions an attempt to make a public example of Anthropic, and Anthropic said it disagreed with the appellate ruling.",
+        "source_title": "Federal appeals court upholds Pentagon designation of Anthropic as supply chain risk (ABC News)",
+        "source_url": "https://abcnews.com/Business/anthropic-appeals-court-declines-block-pentagon-blacklisting/story?id=136755690",
+        "published_or_updated": "About 90 days before Dec 25, 2026 (date not shown in extracted text)"
+      },
+      {
+        "claim": "Anthropic announced Project Glasswing on April 7, 2026, built around Claude Mythos Preview, and did not release the model to the public because of its ability to find software vulnerabilities.",
+        "source_title": "Project Glasswing \\ Anthropic",
+        "source_url": "https://www.anthropic.com/project/glasswing",
+        "published_or_updated": "April 7, 2026"
+      },
+      {
+        "claim": "Glasswing partners include Amazon Web Services, Apple, Google, Microsoft and Nvidia, among others, and they use the model to find and patch vulnerabilities before attackers can exploit them.",
+        "source_title": "Anthropic Project Glasswing Hands Claude Mythos to 12 Tech Giants (AI Learning Guides)",
+        "source_url": "https://ailearningguides.com/anthropic-project-glasswing-claude-mythos-tech-giants-2026/",
+        "published_or_updated": "Covers April–May 2026; page indexed about 181 days before Dec 25, 2026"
+      },
+      {
+        "claim": "Anthropic reported that Glasswing partners found at least 129,000 verified vulnerabilities between April and July 2026, and that its own open-source scanning found 5,500 more through October. This is the scale behind the video's 'thousands of holes' claim, which understates it.",
+        "source_title": "Mythos and Project Glasswing explained (October 2026 update) (SIG)",
+        "source_url": "https://www.softwareimprovementgroup.com/blog/mythos-project-glasswing-security/",
+        "published_or_updated": "October 2026 update; page indexed about 70 days before Dec 25, 2026"
+      },
+      {
+        "claim": "On Sept 12, 2026, Dario Amodei published the essay 'We Must Pace the Frontier', calling for AI capability development to slow. Sam Altman agreed on X to 'pace the frontier', and Elon Musk replied 'Dario is right'. Amodei has not called for researchers to halt work.",
+        "source_title": "Musk, Altman, And Amodei Agree On Need To Pace AI (iHeart)",
+        "source_url": "https://z100.iheart.com/content/2026-09-13-musk-altman-and-amodei-agree-on-need-to-pace-ai/",
+        "published_or_updated": "September 13, 2026"
+      },
+      {
+        "claim": "Musk replied to Amodei's post on X that he agreed, and Altman said on X that he agreed with Amodei that the frontier should be paced. The statements do not show an industry-wide pause in June 2026, as the video claims.",
+        "source_title": "Sam Altman and Elon Musk back Dario Amodei's call to slow down the frontier of AI development (SiliconANGLE)",
+        "source_url": "https://siliconangle.com/2026/09/13/sam-altman-and-elon-musk-back-dario-amodeis-call-to-slow-down-the-frontier-of-ai-development/",
+        "published_or_updated": "September 13, 2026"
+      },
+      {
+        "claim": "On March 31, 2026, Anthropic accidentally published a source map in version 2.1.88 of its Claude Code npm package, exposing about 512,000 lines of TypeScript across roughly 1,900 files. Anthropic called it a packaging error caused by human error and said no sensitive customer data or credentials were exposed.",
+        "source_title": "In the wake of Claude Code's source code leak (VentureBeat)",
+        "source_url": "https://venturebeat.com/ai/claude-code-512000-line-source-leak-attack-paths-audit-security-leaders",
+        "published_or_updated": "March 31, 2026 event; page indexed about 266 days before Dec 25, 2026"
+      },
+      {
+        "claim": "Anthropic's Claude Code statement said no sensitive customer data or credentials were involved and that it was a release packaging issue caused by human error, not a security breach.",
+        "source_title": "512,000 lines of Claude Code's own CLI source code have leaked (PC Gamer)",
+        "source_url": "https://www.pcgamer.com/software/ai/512-000-lines-of-claude-codes-own-cli-source-code-have-leaked-due-to-human-error-but-the-company-says-no-sensitive-customer-data-or-credentials-were-exposed/",
+        "published_or_updated": "March 31, 2026 event; page indexed about 267 days before Dec 25, 2026"
+      },
+      {
+        "claim": "Anthropic's 'When AI builds itself' report says that as of May 2026, more than 80% of code merged into its production codebase was written by Claude, up from low single digits before Claude Code launched in February 2025. The video's '90%' figure is not what the report states.",
+        "source_title": "Anthropic says Claude writes 80% of its own code and the world needs a plan to hit the brakes (The Next Web)",
+        "source_url": "https://thenextweb.com/news/anthropic-claude-recursive-self-improvement-code",
+        "published_or_updated": "June 5, 2026 (other outlets date the report to June 11 or Sept 18, 2026)"
+      },
+      {
+        "claim": "Anthropic states full recursive self-improvement has not been reached. It defines that as the point where AI systems can autonomously design their own successors without human direction.",
+        "source_title": "Anthropic Publishes Internal Metrics Showing Claude Now Writes Over 80 Percent of Its Production Code (Pondero)",
+        "source_url": "https://pondero.ai/news/2026-09-20-anthropic-recursive-improvement-metrics/",
+        "published_or_updated": "September 20, 2026 (report dated Sept 18, 2026 per source)"
+      },
+      {
+        "claim": "METR estimated that Anthropic's internal benchmark scores have grown about 1.9 times faster than before since October 2025, with a 95% confidence interval of 1.5 to 2.8 times. METR attributes much of this to AI assistance. This matches the video's 'two times' claim only roughly, and it does not prove full recursive self-improvement.",
+        "source_title": "Has AI Recursive Self-Improvement Started? METR's Anthropic Report",
+        "source_url": "https://www.ai.joaoqueiros.com/blog/anthropic-metr-rd-acceleration-rsi-matthew-berman",
+        "published_or_updated": "About 46 days before Dec 25, 2026 (date not shown in source)"
+      },
+      {
+        "claim": "Anthropic was founded in 2021 by former researchers from OpenAI, which is consistent with the video's account that Amodei left OpenAI to start his own company.",
+        "source_title": "Anthropic raises $81.3bn in biggest IPO of all time (Al Jazeera)",
+        "source_url": "https://www.aljazeera.com/economy/2026/11/19/anthropic-raises-81-3bn-in-biggest-ipo-of-all-time",
+        "published_or_updated": "November 19, 2026"
+      }
+    ],
+    "core_fact": {
+      "fact": "Per the topic source, the video 'Dario Amodei: Why Claude's Creator Fears AI' (Afterhour Theory) tells a story of Anthropic's rise, its Pentagon dispute, Claude Mythos and Project Glasswing, and recursive self-improvement. The video's specific figures and dates are not confirmed by the sources checked: its model names, IPO timing, June 'pause' date and '90%' code figure are wrong or out of date. The verified core facts are that Anthropic priced its IPO at $83 on Nov 18, 2026 and that the Pentagon designated it a supply chain risk in Feb–March 2026.",
+      "source_url": "https://www.youtube.com/watch?v=foR4BWiUd4g",
+      "published_or_updated": "Video date not confirmed; corroborating sources dated Nov 18, 2026 and March 5, 2026",
+      "verified": false
+    }
+  },
+  "metadata": {
+    "main_name": "Dario Amodei",
+    "title": "Why Dario Amodei Said No to the Pentagon's AI Demands",
+    "description": "Dario Amodei, the Anthropic CEO behind Claude AI, refused the Pentagon's demand for unrestricted military use, and this video explains why and what it means for AI safety. It is an animated story about the man who builds powerful AI and still wants brakes on it.\n\nClaude on GOLIDE: https://golidee.com/ai-tools/claude\nBuild your first app with Claude Code on GOLIDE: https://golidee.com/workflows/build-an-app-with-claude-code\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nThe story covers the clash over surveillance and autonomous weapons, the government's response, and his personal path from a family loss to leaving OpenAI to found Anthropic. It also looks at recursive self-improvement and the race toward superintelligence, and asks when AI should speed up and when it should slow down.\n\nAnimated scenes and character portrayals are dramatized for commentary and entertainment.\n\n#DarioAmodei #Anthropic #ClaudeAI #AISafety #ArtificialIntelligence #Pentagon #AGI\n\nInspired by Afterhour Theory: https://youtu.be/foR4BWiUd4g",
+    "tags": [
+      "Dario Amodei",
+      "Anthropic",
+      "Claude AI",
+      "Claude Code",
+      "Anthropic CEO",
+      "AI safety",
+      "artificial intelligence",
+      "AGI",
+      "superintelligence",
+      "Pentagon AI",
+      "Anthropic Pentagon",
+      "AI race",
+      "what is Claude AI",
+      "who is Dario Amodei",
+      "Claude creator",
+      "Anthropic vs Pentagon",
+      "supply chain risk",
+      "AI animation",
+      "recursive self improvement",
+      "AI explained",
+      "what is AGI",
+      "AI risks",
+      "should AI be slowed down",
+      "OpenAI vs Anthropic",
+      "Pentagon Anthropic dispute",
+      "AI military use"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": true,
+    "chapters": [],
+    "keywords": [
+      "Dario Amodei",
+      "Anthropic CEO",
+      "Claude AI",
+      "Anthropic Pentagon",
+      "AI safety",
+      "Claude creator",
+      "Pentagon AI",
+      "superintelligence",
+      "AGI explained",
+      "Claude Code",
+      "OpenAI vs Anthropic",
+      "supply chain risk",
+      "recursive self improvement",
+      "should AI be slowed down"
+    ],
+    "hashtags": [
+      "#DarioAmodei",
+      "#Anthropic",
+      "#ClaudeAI",
+      "#AISafety",
+      "#ArtificialIntelligence",
+      "#Pentagon",
+      "#AGI"
+    ],
+    "format": "short",
+    "title_tags": [
+      "#DarioAmodei"
+    ],
+    "title_description_language": "en",
+    "seo_body": "Dario Amodei, the Anthropic CEO behind Claude AI, refused the Pentagon's demand for unrestricted military use, and this video explains why and what it means for AI safety. It is an animated story about the man who builds powerful AI and still wants brakes on it.\n\nThe story covers the clash over surveillance and autonomous weapons, the government's response, and his personal path from a family loss to leaving OpenAI to found Anthropic. It also looks at recursive self-improvement and the race toward superintelligence, and asks when AI should speed up and when it should slow down.\n\nAnimated scenes and character portrayals are dramatized for commentary and entertainment.",
+    "link": "https://golidee.com/ai-tools/claude",
+    "title_checked": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "Anthropic released Claude Opus 5.6 and Sonnet 5.6 on December 21, 2026. Opus 5.6 is now the default recommendation for most work, while Fable 5.2 is still described as the most capable widely released model. The video's 'Opus 5.5' is outdated.",
+        "source_title": "Claude Release Timeline: Every Claude Model and Release Date",
+        "source_url": "https://www.claudemarketplace.net/claude-release-timeline",
+        "published_or_updated": "Released Dec 21, 2026; page indexed about 2 days before Dec 25, 2026"
+      },
+      {
+        "claim": "Claude Fable 5.2 and Mythos 5.2 arrived on November 9, 2026, with Mythos 5.2 limited to restricted-access programs.",
+        "source_title": "Claude Mythos (Wikipedia)",
+        "source_url": "https://en.wikipedia.org/wiki/Claude_Mythos",
+        "published_or_updated": "Stable release listed as Nov 9, 2026; page indexed about 1 day before Dec 25, 2026"
+      },
+      {
+        "claim": "Anthropic priced its IPO at $83 per share on Nov 18, 2026, above its marketed range. NPR and CNBC put the total haul at $81.3 billion, with shares trading on Nasdaq under ANT from Nov 19.",
+        "source_title": "Anthropic IPO raises record $81.3 billion on strong AI demand (NPR)",
+        "source_url": "https://www.npr.org/2026/11/18/nx-s1-6046212/anthropic-record-ipo-price",
+        "published_or_updated": "November 18, 2026"
+      },
+      {
+        "claim": "Bloomberg reported a larger combined figure of $107.3 billion when counting the IPO and a private placement, while CNBC reported $93.5 billion from the IPO plus a further $26 billion from tech companies buying at the offer price. Sources differ on the total, so the video's $81 billion is only one of several reported figures.",
+        "source_title": "Anthropic Raises $107.3 Billion to Top SpaceX's Record Debut (Bloomberg)",
+        "source_url": "https://www.bloomberg.com/news/articles/2026-11-18/anthropic-is-said-to-price-ipo-at-83-per-share",
+        "published_or_updated": "November 18, 2026"
+      },
+      {
+        "claim": "Anthropic's Nov 2026 IPO came after its shares opened at $111.50 on Nov 19, dipped below the IPO price on Nov 24, and later rose to a record close, pushing market value above $2 trillion according to Ynet.",
+        "source_title": "From IPO slump to $2 trillion: Anthropic's wild ride on Wall Street (Ynet)",
+        "source_url": "https://www.ynetnews.com/business/article/r1xiav8zme",
+        "published_or_updated": "Reported about 4 days before Dec 25, 2026 (exact date not shown in source)"
+      },
+      {
+        "claim": "Anthropic's private valuation before the IPO was set by a $65 billion Series H round at $965 billion announced May 28, 2026. That was up from $380 billion in February 2026, when a $30 billion round closed.",
+        "source_title": "Anthropic tops OpenAI as most valuable AI startup, nears $1 trillion valuation in latest round (CNBC)",
+        "source_url": "https://www.cnbc.com/2026/05/28/anthropic-open-ai-startup-value.html",
+        "published_or_updated": "May 28, 2026"
+      },
+      {
+        "claim": "On Feb 27, 2026, President Trump directed federal agencies to stop using Anthropic's AI, and Defense Secretary Pete Hegseth designated the company a supply chain risk after negotiations over military use of Claude failed.",
+        "source_title": "Pentagon Designates Anthropic a Supply Chain Risk (Mayer Brown)",
+        "source_url": "https://www.mayerbrown.com/en/insights/publications/2026/03/pentagon-designates-anthropic-a-supply-chain-risk-what-government-contractors-need-to-know",
+        "published_or_updated": "March 2026"
+      },
+      {
+        "claim": "The Pentagon formally notified Anthropic on March 5, 2026 that it was designated a supply chain risk. Anthropic is the only American company ever publicly named this way, because the label has traditionally been used against foreign adversaries.",
+        "source_title": "Anthropic officially told by DOD that it's a supply chain risk (CNBC)",
+        "source_url": "https://www.cnbc.com/2026/03/05/anthropic-pentagon-ai-claude-iran.html",
+        "published_or_updated": "March 5, 2026"
+      },
+      {
+        "claim": "A federal appeals court (D.C. Circuit) upheld the Pentagon's supply chain risk designation in a 2-1 decision. A district judge had earlier called the government's actions an attempt to make a public example of Anthropic, and Anthropic said it disagreed with the appellate ruling.",
+        "source_title": "Federal appeals court upholds Pentagon designation of Anthropic as supply chain risk (ABC News)",
+        "source_url": "https://abcnews.com/Business/anthropic-appeals-court-declines-block-pentagon-blacklisting/story?id=136755690",
+        "published_or_updated": "About 90 days before Dec 25, 2026 (date not shown in extracted text)"
+      },
+      {
+        "claim": "Anthropic announced Project Glasswing on April 7, 2026, built around Claude Mythos Preview, and did not release the model to the public because of its ability to find software vulnerabilities.",
+        "source_title": "Project Glasswing \\ Anthropic",
+        "source_url": "https://www.anthropic.com/project/glasswing",
+        "published_or_updated": "April 7, 2026"
+      },
+      {
+        "claim": "Glasswing partners include Amazon Web Services, Apple, Google, Microsoft and Nvidia, among others, and they use the model to find and patch vulnerabilities before attackers can exploit them.",
+        "source_title": "Anthropic Project Glasswing Hands Claude Mythos to 12 Tech Giants (AI Learning Guides)",
+        "source_url": "https://ailearningguides.com/anthropic-project-glasswing-claude-mythos-tech-giants-2026/",
+        "published_or_updated": "Covers April–May 2026; page indexed about 181 days before Dec 25, 2026"
+      },
+      {
+        "claim": "Anthropic reported that Glasswing partners found at least 129,000 verified vulnerabilities between April and July 2026, and that its own open-source scanning found 5,500 more through October. This is the scale behind the video's 'thousands of holes' claim, which understates it.",
+        "source_title": "Mythos and Project Glasswing explained (October 2026 update) (SIG)",
+        "source_url": "https://www.softwareimprovementgroup.com/blog/mythos-project-glasswing-security/",
+        "published_or_updated": "October 2026 update; page indexed about 70 days before Dec 25, 2026"
+      },
+      {
+        "claim": "On Sept 12, 2026, Dario Amodei published the essay 'We Must Pace the Frontier', calling for AI capability development to slow. Sam Altman agreed on X to 'pace the frontier', and Elon Musk replied 'Dario is right'. Amodei has not called for researchers to halt work.",
+        "source_title": "Musk, Altman, And Amodei Agree On Need To Pace AI (iHeart)",
+        "source_url": "https://z100.iheart.com/content/2026-09-13-musk-altman-and-amodei-agree-on-need-to-pace-ai/",
+        "published_or_updated": "September 13, 2026"
+      },
+      {
+        "claim": "Musk replied to Amodei's post on X that he agreed, and Altman said on X that he agreed with Amodei that the frontier should be paced. The statements do not show an industry-wide pause in June 2026, as the video claims.",
+        "source_title": "Sam Altman and Elon Musk back Dario Amodei's call to slow down the frontier of AI development (SiliconANGLE)",
+        "source_url": "https://siliconangle.com/2026/09/13/sam-altman-and-elon-musk-back-dario-amodeis-call-to-slow-down-the-frontier-of-ai-development/",
+        "published_or_updated": "September 13, 2026"
+      },
+      {
+        "claim": "On March 31, 2026, Anthropic accidentally published a source map in version 2.1.88 of its Claude Code npm package, exposing about 512,000 lines of TypeScript across roughly 1,900 files. Anthropic called it a packaging error caused by human error and said no sensitive customer data or credentials were exposed.",
+        "source_title": "In the wake of Claude Code's source code leak (VentureBeat)",
+        "source_url": "https://venturebeat.com/ai/claude-code-512000-line-source-leak-attack-paths-audit-security-leaders",
+        "published_or_updated": "March 31, 2026 event; page indexed about 266 days before Dec 25, 2026"
+      },
+      {
+        "claim": "Anthropic's Claude Code statement said no sensitive customer data or credentials were involved and that it was a release packaging issue caused by human error, not a security breach.",
+        "source_title": "512,000 lines of Claude Code's own CLI source code have leaked (PC Gamer)",
+        "source_url": "https://www.pcgamer.com/software/ai/512-000-lines-of-claude-codes-own-cli-source-code-have-leaked-due-to-human-error-but-the-company-says-no-sensitive-customer-data-or-credentials-were-exposed/",
+        "published_or_updated": "March 31, 2026 event; page indexed about 267 days before Dec 25, 2026"
+      },
+      {
+        "claim": "Anthropic's 'When AI builds itself' report says that as of May 2026, more than 80% of code merged into its production codebase was written by Claude, up from low single digits before Claude Code launched in February 2025. The video's '90%' figure is not what the report states.",
+        "source_title": "Anthropic says Claude writes 80% of its own code and the world needs a plan to hit the brakes (The Next Web)",
+        "source_url": "https://thenextweb.com/news/anthropic-claude-recursive-self-improvement-code",
+        "published_or_updated": "June 5, 2026 (other outlets date the report to June 11 or Sept 18, 2026)"
+      },
+      {
+        "claim": "Anthropic states full recursive self-improvement has not been reached. It defines that as the point where AI systems can autonomously design their own successors without human direction.",
+        "source_title": "Anthropic Publishes Internal Metrics Showing Claude Now Writes Over 80 Percent of Its Production Code (Pondero)",
+        "source_url": "https://pondero.ai/news/2026-09-20-anthropic-recursive-improvement-metrics/",
+        "published_or_updated": "September 20, 2026 (report dated Sept 18, 2026 per source)"
+      },
+      {
+        "claim": "METR estimated that Anthropic's internal benchmark scores have grown about 1.9 times faster than before since October 2025, with a 95% confidence interval of 1.5 to 2.8 times. METR attributes much of this to AI assistance. This matches the video's 'two times' claim only roughly, and it does not prove full recursive self-improvement.",
+        "source_title": "Has AI Recursive Self-Improvement Started? METR's Anthropic Report",
+        "source_url": "https://www.ai.joaoqueiros.com/blog/anthropic-metr-rd-acceleration-rsi-matthew-berman",
+        "published_or_updated": "About 46 days before Dec 25, 2026 (date not shown in source)"
+      },
+      {
+        "claim": "Anthropic was founded in 2021 by former researchers from OpenAI, which is consistent with the video's account that Amodei left OpenAI to start his own company.",
+        "source_title": "Anthropic raises $81.3bn in biggest IPO of all time (Al Jazeera)",
+        "source_url": "https://www.aljazeera.com/economy/2026/11/19/anthropic-raises-81-3bn-in-biggest-ipo-of-all-time",
+        "published_or_updated": "November 19, 2026"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "signal_type": "owner-replace",
+      "query": "Dario Amodei: Why Claude’s Creator Fears AI"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.72,
+      "true_peak_dbtp": -1.52,
+      "loudness_range": 3.0
+    },
+    "editorial": {
+      "beats": 16,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-25T11:18:43.112354+00:00",
+    "warnings": [
+      "possible misspelling: superintelligence"
+    ]
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "platform_demand_gate": "youtube-wide-proxy-v1",
+    "schedule_rule": "golide-shorts-mon-wed-fri",
+    "look3d": "white",
+    "kit": "midnight"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-short-2026-12-25",
+    "created_at": "2026-12-25T11:18:44.519033+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-25T11:00:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "988236a6f902e239d3d361897c641c18a68841f2169e5c295c9bcaabf11eee6a",
+        "bytes": 25101558
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "88ea71f8d0a0f62ddb19dacfebea1b3e9db2bb23be627da85403a1aff86d43ff",
+        "bytes": 137365
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "95c3d6fe6d0785fe365b6ba268ee6a3e17d7e8caa3887f0944b606cbff195f4f",
+        "bytes": 3332
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "46b0fe6017defabb32770fbc9ba18e564cd51850e92c11021d64a5f2983e6b3b",
+        "bytes": 2907
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "174bebaee090f9a4e4b90b21ef1e8e8ba25b71a6b6a8a7caa492d79cfdecfb0a",
+        "bytes": 421
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "20807de05e0fde923610b8be0280288a7e0f0b0541004e48addc384216e2ce37",
+        "bytes": 11498
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "66aa19553056908c61f62afaa6653dffdc1683814f1ba3a8a5a1d4c9d899721a",
+        "bytes": 424
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "c1fb4031406c963717730f9dd580d627ce1a418f908ee48114d6ae9e289b1774",
+        "bytes": 326
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "script-told",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1682.0,
+      "cached_input_units": 0.0,
+      "output_units": 405.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000371,
+      "created_at": "2026-12-25T10:02:33.148567+00:00"
+    },
+    {
+      "stage": "research",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 130905.0,
+      "cached_input_units": 0.0,
+      "output_units": 9062.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.017621,
+      "created_at": "2026-12-25T10:03:11.014785+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-25T10:03:11.016548+00:00"
+    },
+    {
+      "stage": "script-story",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_units": 6175.0,
+      "cached_input_units": 0.0,
+      "output_units": 5412.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.06647,
+      "created_at": "2026-12-25T10:05:09.286597+00:00"
+    },
+    {
+      "stage": "script-listener",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1170.0,
+      "cached_input_units": 0.0,
+      "output_units": 2020.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001127,
+      "created_at": "2026-12-25T10:05:18.696399+00:00"
+    },
+    {
+      "stage": "script-story-clear",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_units": 7483.0,
+      "cached_input_units": 0.0,
+      "output_units": 6613.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.081096,
+      "created_at": "2026-12-25T10:06:03.503088+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1505.0,
+      "cached_input_units": 0.0,
+      "output_units": 1525.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000913,
+      "created_at": "2026-12-25T10:06:09.695882+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1436.0,
+      "cached_input_units": 0.0,
+      "output_units": 4155.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002221,
+      "created_at": "2026-12-25T10:06:24.532406+00:00"
+    },
+    {
+      "stage": "script",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "input_units": 7483.0,
+      "cached_input_units": 0.0,
+      "output_units": 6613.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.081096,
+      "created_at": "2026-12-25T10:06:24.534621+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 1195,
+      "cost_usd": 0.239,
+      "created_at": "2026-12-25T10:25:28.551477+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 62026.0,
+      "cached_input_units": 0.0,
+      "output_units": 52988.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.032697,
+      "created_at": "2026-12-25T10:32:16.790961+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 34404.0,
+      "cached_input_units": 0.0,
+      "output_units": 12862.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009871,
+      "created_at": "2026-12-25T10:33:21.181991+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 34067.0,
+      "cached_input_units": 0.0,
+      "output_units": 4505.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005659,
+      "created_at": "2026-12-25T10:33:43.872819+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 33917.0,
+      "cached_input_units": 0.0,
+      "output_units": 5098.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005941,
+      "created_at": "2026-12-25T10:34:09.811296+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 26168.0,
+      "cached_input_units": 0.0,
+      "output_units": 2412.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003823,
+      "created_at": "2026-12-25T11:18:29.138356+00:00"
+    },
+    {
+      "stage": "title-check",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1139.0,
+      "cached_input_units": 0.0,
+      "output_units": 646.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000437,
+      "created_at": "2026-12-25T11:18:33.354968+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-25T11:18:48.027608+00:00"
+}

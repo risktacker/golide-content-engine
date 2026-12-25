@@ -87,5 +87,13 @@
     "signal_type": "owner-replace",
     "query": "Dario Amodei: Why Claude\u2019s Creator Fears AI"
   },
-  "selected_topic_source": "https://www.youtube.com/watch?v=foR4BWiUd4g"
+  "selected_topic_source": "https://www.youtube.com/watch?v=foR4BWiUd4g",
+  "voice_choice": "ai",
+  "platforms": [
+    "youtube",
+    "instagram",
+    "facebook",
+    "tiktok"
+  ],
+  "video_style": "goli"
 }
