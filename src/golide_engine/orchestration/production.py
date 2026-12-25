@@ -624,6 +624,31 @@ class ProductionService:
             return dict(out.value)
         return ask
 
+    def _footage_source(self, ref: str, production_id: str) -> Path:
+        """His upload on this machine, outside the folders kept between runs (it can be gigabytes)."""
+        from ..edit.footage import fetch
+        return fetch(ref, self.root / ".footage" / production_id / "source.mov")
+
+    def _own_footage(self, spec: dict[str, Any], ref: str, work: Path, production_id: str, text: Any, text_model: str) -> dict[str, Any]:
+        """The cut of his own video, once; its words, sound and plan take the places a script and a recording have."""
+        from ..edit import footage
+        from .external import owner_script_plan
+        kept = work / "footage"
+        if not ((kept / "cut.json").exists() and (kept / "voice.wav").exists()):
+            footage.plan_cut(self._footage_source(ref, production_id), kept, str(spec["format"]),
+                             self._small_ask(spec, production_id, text, text_model))
+        cut = json.loads((kept / "cut.json").read_text(encoding="utf-8"))
+        voice = kept / "voice.wav"
+        if not (work / "timed-words-owner.json").exists():
+            plan = owner_script_plan(cut["script"], "")
+            (work / "scene-plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+            (work / "script.txt").write_text(cut["script"] + "\n", encoding="utf-8")
+            (work / "owner-voice-ref.txt").write_text(str(voice) + "\n", encoding="utf-8")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(voice), "-ac", "1", "-ar", "44100", str(work / "narration-owner.wav")], check=True)
+            shutil.copyfile(kept / "words.json", work / "timed-words-owner.json")
+        return {**spec, "owner_voice_media_ref": str(voice), "video_style": "footage",
+                "external": {**spec["external"], "script": cut["script"]}}
+
     @staticmethod
     def _duration(audio: Path) -> float:
         result = subprocess.run(
@@ -855,6 +880,11 @@ class ProductionService:
         # research and script writing; the owner's script and recording drive it.
         from .external import is_external, owner_script_plan, external_info, external_research
         external = is_external(spec)
+        # 2026-12-25 (owner): "My video": he uploads only the video; it is cut here, and what he says in the cut is the
+        # script, the voice and the captions of everything that follows
+        own_video = str(external_info(spec).get("video_ref") or "") if external else ""
+        if own_video:
+            spec = self._own_footage(spec, own_video, work, production_id, text, text_model)
         # 2026-11-10 (owner): "Replace script" in Studio: the pasted video becomes today's model.
         from .owner_changes import apply_new_topic, apply_replace, keep_replaced
         if not external:
@@ -1694,11 +1724,12 @@ class ProductionService:
         narration_seconds = self._duration(narration)
         # 2026-12-24 (owner): a Short is 45 seconds to 1:30 (it was 45-75 s). Outside that it stops here,
         # before the paid picture work, with the reason (the 2:55 Elon Short cost an hour of drawing and $1)
-        if str(spec.get("format")) == "short" and owner_voice_ref and not 44.5 <= narration_seconds <= 91.5:
+        if str(spec.get("format")) == "short" and owner_voice_ref and not own_video and not 44.5 <= narration_seconds <= 91.5:
             raise RuntimeError(f"This Short's recording is {narration_seconds:.0f} s; a Short must be 45 seconds to 1:30. "
                                "Re-record it in that length and upload again.")
         # The owner recording is the master timeline: never retime the voice.
-        check_recording_length(str(spec["format"]), narration_seconds)
+        if not own_video:                  # his own video is already cut to its limit; it may be shorter than a script's
+            check_recording_length(str(spec["format"]), narration_seconds)
 
         raw_timed_words = json.loads(timed_words_path.read_text(encoding="utf-8"))
         authoritative_words_path = work / "timed-words-authoritative-v3.json"
@@ -1788,7 +1819,35 @@ class ProductionService:
                 # storyboard Sol wrote is kept; the engine is fixed and the same storyboard re-renders.
                 raise RuntimeError("Stickman Short: the page could not load the saved storyboard; it is kept, "
                                    "re-render after the engine fix (no new storyboard is paid for)")
-        if stickman_made:
+        if own_video:
+            music = MusicRegistry(self.root / "config/music-registry.json").select(
+                spec["music"]["mood"], spec["music"].get("track_id")
+            )
+
+            def footage_stage():
+                from ..edit import footage
+                footage.picture(production_id, str(spec.get("title") or script[:80]), str(spec["format"]),
+                                self._footage_source(own_video, production_id), work / "footage",
+                                self.root / ".footage" / production_id / "work", video_path)
+                self._limit_peaks(video_path)
+                shutil.rmtree(self.root / ".footage" / production_id, ignore_errors=True)
+
+            # the first ones wait private on YouTube until he has watched them (edit-engine.json footage.hold_private);
+            # one with a date is kept and watched before its day anyway
+            if (edit_pipeline.settings().get("footage") or {}).get("hold_private") and not (spec.get("release") or {}).get("keep"):
+                self._hold_private = getattr(self, "_hold_private", set()) | {production_id}
+            if not video_path.exists():
+                self.database.execute("DELETE FROM stage_runs WHERE production_id=? AND stage='render-footage-v1'", (production_id,))
+            self.runner.run(production_id, "render-footage-v1", footage_stage, attempts=1)
+            made = json.loads((work / "footage" / "edit.json").read_text(encoding="utf-8"))
+            storyboard = {"renderer": "footage", "scenes": [
+                {"id": f"scene-{k:03d}", "start": b["start"], "end": b["start"] + b["seconds"], "duration": b["seconds"],
+                 "visual": "footage", "visual_caption": "his own video"} for k, b in enumerate(made["beats"])]}
+            (work / "storyboard-vector.json").write_text(json.dumps(storyboard, indent=2) + "\n", encoding="utf-8")
+            rendered_seconds = self._duration(video_path)
+            if abs(rendered_seconds - narration_seconds) > max(0.75, narration_seconds * 0.01):
+                raise RuntimeError(f"render duration {rendered_seconds:.2f}s does not match narration {narration_seconds:.2f}s")
+        elif stickman_made:
             # the kit makes its own music bed; the registry entry keeps the ledger's shape
             music = MusicRegistry(self.root / "config/music-registry.json").select(
                 spec["music"]["mood"], spec["music"].get("track_id")
@@ -2805,11 +2864,16 @@ class ProductionService:
                 from ..vector.thumb_engine import recent_designs
                 model = spec.get("source_breakout") or {}
                 sources = work / "edit" / "sources"
+                him: list[Path] = []
+                if own_video:              # his own video: he is on his thumbnail, not Goli
+                    from ..edit.footage import cut_out
+                    him = cut_out(sorted((work / "footage" / "stills").glob("him-?.png")))
                 style = thumb_writer.make(production_id, {
+                    **({"presenter": True} if own_video else {}),
                     "title": metadata["title"], "kit": outfit_today(work / "edit"), "recent": recent_designs(self.root),
                     "script": (work / "script.txt").read_text(encoding="utf-8") if (work / "script.txt").exists() else "",
                     "model_title": str(model.get("title") or ""), "model_url": str(model.get("url") or "")},
-                    sorted(sources.glob("*-photo.png"))[:3] + sorted(sources.glob("*-top.png"))[:5], thumbnail)
+                    him or sorted(sources.glob("*-photo.png"))[:3] + sorted(sources.glob("*-top.png"))[:5], thumbnail)
                 (work / "thumbnail-style.json").write_text(json.dumps({"thumbnail_style": style}) + "\n", encoding="utf-8")
                 print(json.dumps({"status": "thumbnail_styled", "style": style}))
                 return

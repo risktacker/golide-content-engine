@@ -73,3 +73,15 @@ test("2026-12-25: the AI voice, a day to publish, links and hashtags for his own
   assert.throws(() => buildExternalSpec({ ...ai, links: "Claude claude.ai" }, now), /https/);
   assert.throws(() => buildExternalSpec({ script: base.script }, now), /recording/);
 });
+
+test("My video: only the uploaded video is needed, Goli is never its style, a wrong file or no format is refused", () => {
+  const video_ref = "r2://temp/goclip/source/abc-phone.mov";
+  const spec = buildExternalSpec({ voice: "video", video_ref, format: "long", video_style: "goli", looks: { free: ["glass"] } });
+  assert.equal(spec.external.video_ref, video_ref);
+  assert.equal(spec.owner_voice_media_ref, video_ref);
+  assert.deepEqual([spec.format, spec.video_style, spec.external.script, spec.looks], ["long", "footage", "", undefined]);
+  assert.throws(() => buildExternalSpec({ voice: "video", format: "short" }), /Upload your video/);
+  assert.throws(() => buildExternalSpec({ voice: "video", format: "short", video_ref: "r2://temp/goclip/source/../x.mov" }), /Upload your video/);
+  assert.throws(() => buildExternalSpec({ voice: "video", video_ref }), /Choose the format/);
+  assert.equal(buildExternalSpec({ ...base, video_ref }).external.video_ref, undefined);   // only when he chose My video
+});

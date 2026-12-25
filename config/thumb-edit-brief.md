@@ -51,6 +51,11 @@ The rules (the owner's own)
    (150 x 50 px) stays free of words, YouTube puts the length there. No large empty area, no pale washed-out background.
 7. Not the layout of the last two in `recent`.
 
+When `story.json` has `presenter: true` the video is the creator's own, filmed by him. Then every rule here that names Goli is about HIM and Goli is not in the
+picture: `pages/*-him-*` are real stills of him (a `cutout` png has no background). Use the one whose face and hands fit the story best, large, as he is: never
+redrawn, never another face, body or expression, his skin never lightened. A thin light edge and a soft shadow may lift him off the background; the objects and the words act around him. `goli` in
+`out/thumb.json` is then an empty list.
+
 How to work
 - `PLAN.md` first: 3 different ideas in one line each (the small story, what is seen, why one clicks, which words), then the one you make and why.
 - Goli's pictures: `goli/<pose>/<face>.png` here. Copy the ones you use to `public/goli/<pose>-<face>.png`.

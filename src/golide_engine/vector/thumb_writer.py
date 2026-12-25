@@ -66,11 +66,13 @@ def bundle(story: dict[str, Any], pictures: list[Path]) -> bytes:
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(zipfile.ZipInfo("story.json"), json.dumps(story, indent=1, ensure_ascii=False, sort_keys=True))
         for k, path in enumerate(pictures[:8]):
-            im = Image.open(path).convert("RGB")
+            im = Image.open(path)
+            clear = im.mode == "RGBA" and im.getextrema()[3][0] < 255      # a cut-out keeps its see-through ground
+            im = im.convert("RGBA" if clear else "RGB")
             im.thumbnail((1600, 1600))
             buf = io.BytesIO()
-            im.save(buf, "JPEG", quality=88)
-            z.writestr(zipfile.ZipInfo(f"pages/{k + 1:02d}-{re.sub(r'[^a-z0-9]+', '-', path.stem.lower())}.jpg"), buf.getvalue())
+            im.save(buf, "PNG") if clear else im.save(buf, "JPEG", quality=88)
+            z.writestr(zipfile.ZipInfo(f"pages/{k + 1:02d}-{re.sub(r'[^a-z0-9]+', '-', path.stem.lower())}.{'png' if clear else 'jpg'}"), buf.getvalue())
     return out.getvalue()
 
 

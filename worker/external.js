@@ -69,9 +69,13 @@ export function buildExternalSpec(payload, now = new Date()) {
   const link = text(payload.link, 600);
   const referenceRef = text(payload.reference_ref);
   const referenceLink = text(payload.reference_link, 600);
-  if (script.split(/\s+/).filter(Boolean).length < 8) throw new Error("Paste the script you recorded.");
+  // owner 2026-12-25: "My video": only the video is uploaded; the engine cuts, grades and edits it (edit/footage.py)
+  const footage = payload.voice === "video", video = text(payload.video_ref);
+  if (footage && !/^r2:\/\/temp\/goclip\/source\/[^/]+$/.test(video)) throw new Error("Upload your video first.");
+  if (footage && !["short", "long"].includes(payload.format)) throw new Error("Choose the format: Short or Long video.");
+  if (!footage && script.split(/\s+/).filter(Boolean).length < 8) throw new Error("Paste the script you recorded.");
   const ai = payload.voice === "ai";                      // owner 2026-12-25: the AI voice reads the pasted script
-  if (!ai && !voice.startsWith("r2://")) throw new Error("Upload your recording first.");
+  if (!ai && !footage && !voice.startsWith("r2://")) throw new Error("Upload your recording first.");
   if (ai && script.split(/\s+/).length > 1200) throw new Error("The script is too long for one read. Keep it under 1,200 words.");
   const at = publishTime(payload.publish_at, now), links = cleanLinks(payload.links);
   const hashtags = text(payload.hashtags, 300).split(/[\s,]+/).map((t) => t.replace(/[^\p{L}\p{N}_]/gu, "")).filter(Boolean).slice(0, 8);
@@ -84,6 +88,7 @@ export function buildExternalSpec(payload, now = new Date()) {
   // Stickman (owner 2026-11-17): the third style, for Shorts (3D Shorts engine, 2026-11-22) and long videos (ReachMora)
   // "stickman_goli": Goli beside the Stickman scene as the explainer (owner's channel), chosen per video
   let style = ["goli", "illustration", "stickman", "stickman_goli"].includes(payload.video_style) ? payload.video_style : "goli";
+  if (footage) style = "footage";
   // Stickman is on Shorts again (owner 2026-11-18, after the fast-cut Elon test); Stickman + Goli stays long only
   if (style === "stickman_goli" && format !== "long") style = "stickman";
   const id = "golide-external-" + lusakaStamp(now);
@@ -96,9 +101,9 @@ export function buildExternalSpec(payload, now = new Date()) {
     video_style: style,
     purpose: "external-video",
     title: title || "External video · " + lusakaStamp(now).slice(0, 10),
-    brief: "A video built from the owner's own script and recording.",
-    external: { title, script, link, reference_ref: referenceRef, reference_link: referenceLink, links, hashtags },
-    ...(ai ? { voice_choice: "ai" } : { owner_voice_media_ref: voice }),
+    brief: footage ? "The owner's own video, edited." : "A video built from the owner's own script and recording.",
+    external: { title, script: footage ? "" : script, ...(footage ? { video_ref: video } : {}), link, reference_ref: referenceRef, reference_link: referenceLink, links, hashtags },
+    ...(ai ? { voice_choice: "ai" } : { owner_voice_media_ref: footage ? video : voice }),
     owner_voice_required: true,
     budget_class: "scheduled",   // the engine accepts scheduled or independent only; this uses the normal short allocation
     generate_at: now.toISOString(),

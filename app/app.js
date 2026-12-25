@@ -520,7 +520,7 @@ function jobSecondary(job) {
 // 2026-11-25 (owner: "these buttons have to correspond with the backend"): a finished video says what the engine
 // REALLY used, next to what he chose, so a button that did nothing shows the same day
 const PLATFORM_NAMES = { youtube: "YouTube", instagram: "Instagram", facebook: "Facebook", linkedin: "LinkedIn", tiktok: "TikTok" };
-const STYLE_NAMES = { goli: "Goli", illustration: "Illustration", stickman: "Stickman", stickman_goli: "Stickman + Goli" };
+const STYLE_NAMES = { goli: "Goli", illustration: "Illustration", stickman: "Stickman", stickman_goli: "Stickman + Goli", footage: "Your own video" };
 function madeWithLine(job) {
   let m = job.made_with;
   try { m = typeof m === "string" ? JSON.parse(m) : m; } catch { m = null; }
@@ -1398,7 +1398,48 @@ syncExtLooks();
 
 // owner 2026-12-25: the AI voice for his own script (the recording is not asked for then), and a day to publish
 function extVoice() { return document.querySelector('input[name="ext-voice-kind"]:checked')?.value || "own"; }
-function syncExtVoice() { $("#ext-voice-pick").hidden = extVoice() === "ai"; }
+// owner 2026-12-25: "My video": only the video is needed; script, reference and visual style are not asked for then
+function syncExtVoice() {
+  const kind = extVoice(), video = kind === "video";
+  $("#ext-voice-pick").hidden = kind !== "own";
+  $("#ext-video-pick").hidden = !video;
+  $("#ext-video-note").hidden = !video;
+  for (const id of ["#ext-script-row", "#ext-ref-pick", "#ext-ref-link-row", "#ext-style"]) $(id).hidden = video;
+  if (video) $("#ext-looks").hidden = true; else syncExtLooks();
+}
+$("#ext-video").onchange = (e) => showPicked(e.target, "#ext-video-name");
+
+// A phone video is large: it goes up in parts, each part tried again when the connection drops.
+function putPart(url, blob, sent) {
+  return new Promise((done) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", url);
+    x.upload.onprogress = (e) => sent(e.loaded);
+    x.onload = () => { let got = {}; try { got = JSON.parse(x.responseText); } catch {} done(x.status >= 200 && x.status < 300 ? { got } : { error: got.error || "upload failed" }); };
+    x.onerror = x.onabort = () => done({ error: "connection dropped" });
+    x.send(blob);
+  });
+}
+async function uploadVideo(file, show) {
+  const start = await api("/api/goclip/upload/start", { method: "POST", body: JSON.stringify({ filename: file.name, type: file.type, size: file.size }) });
+  const size = start.part_size, total = Math.ceil(file.size / size), parts = [];
+  const progress = (n) => show(Math.min(100, Math.round(n / file.size * 100)));
+  for (let i = 0; i < total; i++) {
+    const blob = file.slice(i * size, Math.min(file.size, (i + 1) * size));
+    let got = null, last = "";
+    for (let tries = 0; tries < 4 && !got; tries++) {
+      if (tries) await new Promise((r) => setTimeout(r, 3000 * tries));
+      const r = await putPart("/api/goclip/upload/part?key=" + encodeURIComponent(start.key) + "&upload_id=" + encodeURIComponent(start.upload_id) + "&part=" + (i + 1), blob, (n) => progress(i * size + n));
+      if (r.got) got = r.got; else last = r.error;
+    }
+    if (!got) throw new Error("The upload stopped: " + last + ". Check your connection and try again.");
+    parts.push(got);
+  }
+  await api("/api/goclip/upload/complete", { method: "POST", body: JSON.stringify({ key: start.key, upload_id: start.upload_id, parts }) });
+  return "r2://" + start.key;
+}
+let extUploading = false;
+addEventListener("beforeunload", (e) => { if (extUploading) e.preventDefault(); });
 document.querySelectorAll('input[name="ext-voice-kind"]').forEach((input) => { input.onchange = syncExtVoice; });
 syncExtVoice();
 
@@ -1408,27 +1449,36 @@ $("#external-form").onsubmit = async (event) => {
   const button = $("#ext-submit");
   const say = (text, bad = false) => { status.textContent = text; status.classList.toggle("bad", bad); };
   const script = $("#ext-script").value.trim();
-  const ai = extVoice() === "ai", date = $("#ext-date").value;
-  const voice = ai ? null : $("#ext-voice").files?.[0];
-  const picture = $("#ext-ref").files?.[0];
-  if (script.split(/\s+/).filter(Boolean).length < 8) return say("Paste the script.", true);
-  if (!ai && !voice) return say("Choose your recording.", true);
+  const ai = extVoice() === "ai", footage = extVoice() === "video", date = $("#ext-date").value;
+  const voice = ai || footage ? null : $("#ext-voice").files?.[0];
+  const video = footage ? $("#ext-video").files?.[0] : null;
+  const picture = footage ? null : $("#ext-ref").files?.[0];
+  if (footage && !video) return say("Choose your video.", true);
+  if (footage && !/^video\//.test(video.type) && !/\.(mp4|mov|m4v|mkv|webm)$/i.test(video.name)) return say("That is not a video. Pick an MP4 or MOV file.", true);
+  if (!footage && script.split(/\s+/).filter(Boolean).length < 8) return say("Paste the script.", true);
+  if (!ai && !footage && !voice) return say("Choose your recording.", true);
   if (!extFormat()) return say("Choose the format: Short or Long video.", true);
   try {
-    const problem = ai ? "" : recordingLengthProblem(extFormat(), await audioDuration(voice));
+    const problem = ai || footage ? "" : recordingLengthProblem(extFormat(), await audioDuration(voice));
     if (problem) return say(problem, true);
   } catch {}
   button.disabled = true;
   try {
-    if (!ai) say("Uploading your recording...");
-    const voiceRef = ai ? "" : await prepareUpload(voice);
+    let videoRef = "";
+    if (footage) {
+      extUploading = true;
+      videoRef = await uploadVideo(video, (p) => say("Uploading your video: " + p + "%. Keep this page open."));
+      extUploading = false;
+    }
+    if (voice) say("Uploading your recording...");
+    const voiceRef = !voice ? "" : await prepareUpload(voice);
     let referenceRef = "";
     if (picture) { say("Uploading the picture..."); referenceRef = await prepareImageUpload(picture); }
     say("Starting the build...");
     await api("/api/external-videos", {
       method: "POST",
       body: JSON.stringify({
-        title: $("#ext-title").value.trim(), script, voice: extVoice(), voice_ref: voiceRef, publish_at: date,
+        title: $("#ext-title").value.trim(), script, voice: extVoice(), voice_ref: voiceRef, video_ref: videoRef, publish_at: date,
         links: $("#ext-links").value.trim(), hashtags: $("#ext-hashtags").value.trim(), reference_ref: referenceRef,
         link: $("#ext-link").value.trim(), reference_link: $("#ext-ref-link").value.trim(),
         platforms: pickedPlatforms($("#ext-post-to")),
@@ -1441,10 +1491,12 @@ $("#external-form").onsubmit = async (event) => {
     refreshPostTo();
     showPicked($("#ext-voice"), "#ext-voice-name");
     showPicked($("#ext-ref"), "#ext-ref-name");
+    showPicked($("#ext-video"), "#ext-video-name");
     await loadProductionJobs();
   } catch (error) {
     say(error.message, true);
   } finally {
+    extUploading = false;
     button.disabled = false;
   }
 };

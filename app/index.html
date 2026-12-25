@@ -13,7 +13,7 @@
     // Theme before first paint: dark by default, the owner's choice remembered per device.
     try { var t = (document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1]||localStorage.getItem("golide-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
   document.addEventListener("visibilitychange",()=>{const t=(document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1];if(t&&document.visibilityState==="visible")document.documentElement.dataset.theme=t;});</script>
-  <link rel="stylesheet" href="/styles.css?v=20261225c">
+  <link rel="stylesheet" href="/styles.css?v=20261225d">
   <link rel="stylesheet" href="/mail.css?v=20261223a">
   <link rel="stylesheet" href="/films.css?v=20261225b">
 </head>
@@ -192,19 +192,21 @@
         <article class="panel" id="external-panel">
           <button class="panel-head fold-head" id="external-toggle" type="button" aria-expanded="false" aria-controls="external-form"><h3>Your own video</h3><span class="micro">Any time, outside the schedule <span class="fold-chev" aria-hidden="true"></span></span></button>
           <form id="external-form" hidden class="sales-form" novalidate>
+            <div class="post-to choice-row" id="ext-voice-kind"><span class="post-to-label">Made from</span><label class="post-chip"><input type="radio" name="ext-voice-kind" value="ai"><span>AI voice</span></label><label class="post-chip"><input type="radio" name="ext-voice-kind" value="own" checked><span>My recording</span></label><label class="post-chip"><input type="radio" name="ext-voice-kind" value="video"><span>My video</span></label></div>
+            <p class="micro" id="ext-video-note" hidden>Upload it as you filmed it. Mistakes, repeats and silences are cut out, the colour is graded, graphics, music and sounds are added. A Short ends up at 1:30 at most, a long video at 8 minutes.</p>
             <div class="sales-grid">
               <label class="wide"><span>Title <em class="opt">(optional, the engine writes one if empty)</em></span><input id="ext-title" maxlength="100"></label>
-              <label class="wide">Script<textarea id="ext-script" rows="7" placeholder="Paste the words, exactly as they are said." required></textarea></label>
+              <label class="wide" id="ext-script-row">Script<textarea id="ext-script" rows="7" placeholder="Paste the words, exactly as they are said." required></textarea></label>
               <label class="wide"><span>Links under the video <em class="opt">(optional, one a line)</em></span><textarea id="ext-links" rows="3" placeholder="Claude: https://claude.ai"></textarea></label>
               <label><span>Hashtags <em class="opt">(optional)</em></span><input id="ext-hashtags" maxlength="300" placeholder="#Name #Tool"></label>
               <label><span>Publish on <em class="opt">(empty: when it is ready)</em></span><input id="ext-date" type="datetime-local"></label>
               <label><span>Main link <em class="opt">(optional, first in the description)</em></span><input id="ext-link" type="url" inputmode="url" placeholder="https://"></label>
-              <label><span>Reference link <em class="opt">(optional, what the video is about)</em></span><input id="ext-ref-link" type="url" inputmode="url" placeholder="https://"></label>
+              <label id="ext-ref-link-row"><span>Reference link <em class="opt">(optional, what the video is about)</em></span><input id="ext-ref-link" type="url" inputmode="url" placeholder="https://"></label>
             </div>
-            <div class="post-to choice-row" id="ext-voice-kind"><span class="post-to-label">Voice</span><label class="post-chip"><input type="radio" name="ext-voice-kind" value="ai"><span>AI voice</span></label><label class="post-chip"><input type="radio" name="ext-voice-kind" value="own" checked><span>My recording</span></label></div>
             <div class="sales-files two">
               <label class="file-pick" id="ext-voice-pick"><span class="file-title">Your recording</span><span class="file-name" id="ext-voice-name">No file yet</span><input id="ext-voice" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.caf,.ogg,.opus,.webm,.mp4,.mov"></label>
-              <label class="file-pick"><span class="file-title">Reference picture <em>(optional, shown as the real thing)</em></span><span class="file-name" id="ext-ref-name">No file yet</span><input id="ext-ref" type="file" accept="image/*"></label>
+              <label class="file-pick" id="ext-video-pick" hidden><span class="file-title">Your video</span><span class="file-name" id="ext-video-name">No file yet</span><input id="ext-video" type="file" accept="video/*,.mp4,.mov,.m4v,.mkv,.webm"></label>
+              <label class="file-pick" id="ext-ref-pick"><span class="file-title">Reference picture <em>(optional, shown as the real thing)</em></span><span class="file-name" id="ext-ref-name">No file yet</span><input id="ext-ref" type="file" accept="image/*"></label>
             </div>
             <div class="post-to choice-row" id="ext-format"><span class="post-to-label">Format <em class="opt">(choose one)</em></span><label class="post-chip"><input type="radio" name="ext-format" value="short"><span>Short</span></label><label class="post-chip"><input type="radio" name="ext-format" value="long"><span>Long video</span></label></div>
             <div class="post-to choice-row" id="ext-style"><span class="post-to-label">Visual</span><label class="post-chip"><input type="radio" name="ext-style" value="goli" checked><span>Goli</span></label><label class="post-chip"><input type="radio" name="ext-style" value="illustration"><span>Inkee</span></label><label class="post-chip"><input type="radio" name="ext-style" value="stickman"><span>Stickman</span></label><label class="post-chip"><input type="radio" name="ext-style" value="stickman_goli"><span>Stickman + Goli</span></label></div>
@@ -277,6 +279,6 @@
   <script src="/loader.js?v=20261201a"></script>
   <script src="/mail.js?v=20261223a"></script>
   <script src="/films.js?v=20261225b"></script>
-  <script src="/app.js?v=20261225c"></script>
+  <script src="/app.js?v=20261225d"></script>
 </body>
 </html>

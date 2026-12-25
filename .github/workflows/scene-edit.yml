@@ -76,6 +76,11 @@ jobs:
           cp -r remotion/node_modules "$WS/node_modules"
           cp in/scenes.json "$WS/"; cp in/voice.mp3 "$WS/public/"; cp tools/check_scenes.py "$WS/"
           BRIEF=scene-edit-brief; [ "$(jq -r '.brief // ""' in/scenes.json)" = client-video-brief ] && BRIEF=client-video-brief
+          if [ "$(jq -r '.brief // ""' in/scenes.json)" = footage-edit-brief ]; then      # his own video (owner 2026-12-25)
+            BRIEF=footage-edit-brief; mkdir -p "$WS/public/footage" "$WS/src/kit"
+            for f in in/footage-*.mp4; do cp "$f" "$WS/public/footage/$(basename "${f#in/footage-}")"; done
+            cp remotion/footage/*.tsx "$WS/src/kit/"; cp assets/goclip/*.onnx "$WS/"
+          fi
           [ "$(jq -r '.plan_only // false' in/scenes.json)" = true ] && echo "PLAN_ONLY=1" >> "$GITHUB_ENV"      # a client's video never spends API money
           cp "config/$BRIEF.md" "$WS/BRIEF.md"; cp -r remotion/trials/full-duplex "$WS/example"
           for r in remotion video-shotcraft librosa manim pixelfx react-three-rapier; do cp -r ".cache/video-repos/$r" "$WS/repos/$r"; done

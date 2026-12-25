@@ -25,6 +25,28 @@ def unsaid(seen: str, said: str) -> list[str]:
                    if len(n.replace(".", "")) >= 2 and n not in allowed})
 
 
+def plain(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def his_words(ocr, beat: dict, frames: int) -> str:
+    """Every word that is already in his own picture (a screen he shows, a sign behind him): those are not ours to judge."""
+    cap, out = cv2.VideoCapture(f"public/footage/{beat['id']}.mp4"), []
+    for f in (0.05, 0.35, 0.65, 0.96):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(f * frames))
+        ok, frame = cap.read()
+        out += [str(r[1]) for r in (ocr(frame)[0] or [])] if ok else []
+    cap.release()
+    return plain(" ".join(out))
+
+
+def on_face(face, l: float, t: float, r: float, u: float) -> bool:
+    """Words over more than a sliver of a face (its box a little smaller: chins and hair may touch)."""
+    x, y, w, h = face
+    x, y, w, h = x + .12 * w, y + .1 * h, .76 * w, .8 * h
+    return (min(r, x + w) - max(l, x)) > 0.06 * w and (min(u, y + h) - max(t, y)) > 0.06 * h
+
+
 def main() -> int:
     data = json.loads(Path("scenes.json").read_text(encoding="utf-8"))
     (w, h), (x0, y0, x1, y1) = data["size"], data["content_box"]
@@ -35,6 +57,11 @@ def main() -> int:
         ocr = None
         print("note: no text reader on this machine, the words are not checked")
     wrong, tiles = [], []
+    footage = data.get("brief") == "footage-edit-brief"      # the owner's own video (2026-12-25)
+    find = cv2.FaceDetectorYN.create("face_detection_yunet_2023mar.onnx", "", (w, h), 0.7, 0.3, 50) if footage else None
+    for f in sorted(Path("src/scenes").glob("*.tsx")) if footage else ():
+        if re.search(r"<(OffthreadVideo|Video|Html5Video)\b", f.read_text(encoding="utf-8")):
+            wrong.append(f"{f.stem}: his picture is played outside the kit's Footage, his lips can leave his words")
     for b in data["beats"]:
         clip = Path("out") / f"{b['id']}.mp4"
         if not clip.exists():
@@ -73,14 +100,18 @@ def main() -> int:
                 longest, at = still, looked[a]
         if longest > 105:
             wrong.append(f"{b['id']}: nothing moves for {longest / 30:.1f} s (until {at / 30:.1f}s)")
+        own = his_words(ocr, b, n) if footage and ocr else ""
         said = b["said"] + " " + json.dumps(b.get("storyboard") or [], ensure_ascii=False)
         for f in (0.35, 0.65, 0.96) if ocr else ():
             k = min(looked, key=lambda q: abs(q - f * n))
+            faces = find.detect(frames[k])[1] if footage else None
             for box, text, sure in ocr(frames[k])[0] or []:
                 bx = np.array(box)
-                if float(sure) < 0.75 or len(text.strip()) < 2:
+                if float(sure) < 0.75 or len(text.strip()) < 2 or (own and plain(text) in own and plain(text) not in plain(b["said"])):
                     continue
                 l, t, r, u = bx[:, 0].min(), bx[:, 1].min(), bx[:, 0].max(), bx[:, 1].max()
+                if faces is not None and any(on_face(f[:4], l, t, r, u) for f in faces if f[3] > .08 * h):
+                    wrong.append(f"{b['id']}: the words {text!r} at {k / 30:.1f}s stand on a face")
                 if l < x0 - 25 or t < y0 - 25 or r > x1 + 25 or u > y1 + 25:
                     wrong.append(f"{b['id']}: the words {text!r} at {k / 30:.1f}s leave the content box {data['content_box']}")
                 for bad in () if data.get("brief") == "client-video-brief" else unsaid(text, said):      # a client's own screens show sample figures

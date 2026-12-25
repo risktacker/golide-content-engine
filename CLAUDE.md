@@ -216,6 +216,14 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - With a date the finished video is kept in storage (`orchestration/kept.py`, kept-videos/, never swept), watched at golidee.com/films/<id>, and
   uploaded only on its day; that day's automatic slot of the same format stays empty.
 
+## His own video, edited (owner 2026-12-25: "No goli. Lightroom editing should be on. And professionally YouTuber edited"), Studio's "My video"
+- He uploads only the video (the GoClip upload, in parts), picks Short or Long. `edit/footage.py`: cut (repeated takes, false starts, silences over 0.55 s; then
+  whole points, weakest first, until it fits: Short 1:30, Long 8:00), graded per light (never on a screen recording; no skin is lightened), framed (a Short follows his
+  face), then the scene writers over HIS picture (`config/footage-edit-brief.md`, kit `remotion/footage/`), ReachMora mix with the writers' own sound notes.
+- Never Goli in it, on its thumbnail neither (thumb writer `presenter`: real cut-outs of him). No word he says is changed or moved.
+- The cut and the scene list are kept (`productions/<id>/footage/`); the heavy files are made again on a re-run (`.footage/`, never in the cache).
+- `edit-engine.json` footage.hold_private: private on YouTube, nowhere else, until he approves the first one. Tests: `tests/test_footage.py`.
+
 ## Company email (owner 2026-12-23): Studio's Inbox is the mailbox, no Zoho, no Gmail
 - `worker/mailbox.js` (receive, store, folders, drafts, send), `app/mail.js` + `app/mail.css` (the screen, worked like Gmail), `worker/triage.js`
   (Primary, Updates, Sales pitches, Spam; Workers AI, free), `worker/mail.js` (the look and Resend). Tests: `tests/worker/mailbox.test.mjs`.

@@ -188,6 +188,16 @@ def get(job: str, name: str) -> bytes | None:
         raise
 
 
+def drop(job: str, names: list[str]) -> None:
+    """Hand-over files nobody needs any more; a file that is already gone is fine."""
+    store = _store()
+    for name in names:
+        try:
+            store.delete(f"r2://scene-edit/{job}/{name}")
+        except (OSError, RuntimeError) as error:
+            print(json.dumps({"status": "handover_not_deleted", "name": name, "error": str(error)[:120]}))
+
+
 def job_of(production_id: str, payload: dict[str, Any]) -> str:
     raw = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()
     return f"{production_id}-{hashlib.sha256(raw).hexdigest()[:10]}"
@@ -207,8 +217,9 @@ def start(job: str, parts: int) -> None:
 
 
 def write(production_id: str, payload: dict[str, Any], voice: Path, folder: Path, wait_minutes: int = WAIT_MINUTES,
-          poll_seconds: int = 60) -> dict[str, Path]:
-    """Hand the beats to the writer and wait for every scene. Scenes already made for these same beats are kept."""
+          poll_seconds: int = 60, extra: dict[str, Path] | None = None) -> dict[str, Path]:
+    """Hand the beats to the writer and wait for every scene. Scenes already made for these same beats are kept.
+    `extra`: files the writers need by name (his own footage, one clip a scene)."""
     job = job_of(production_id, payload)
     folder.mkdir(parents=True, exist_ok=True)
     clips: dict[str, Path] = {}
@@ -226,6 +237,9 @@ def write(production_id: str, payload: dict[str, Any], voice: Path, folder: Path
     if missing:
         put(job, "failed.json", b"{}", "application/json")
         put(job, "voice.mp3", voice.read_bytes(), "audio/mpeg")
+        for name, path in (extra or {}).items():
+            if any(name == f"footage-{i}.mp4" for i in missing):
+                put(job, name, path.read_bytes(), "video/mp4")
         put(job, "job.json", json.dumps({**payload, "todo": missing}, ensure_ascii=False).encode(), "application/json")
         parts = max(1, -(-len(missing) // PER_PART))
         start(job, parts)
@@ -364,6 +378,13 @@ def main(argv: list[str] | None = None) -> int:
             if not data:
                 raise SystemExit(f"{name} of {a.job} is not in storage")
             (a.folder / name).write_bytes(data)
+        job = json.loads((a.folder / "job.json").read_text(encoding="utf-8"))
+        if job.get("brief") == "footage-edit-brief":       # his own video: one clip for every scene to write
+            for i in job["todo"]:
+                data = get(a.job, f"footage-{i}.mp4")
+                if not data:
+                    raise SystemExit(f"footage-{i}.mp4 of {a.job} is not in storage")
+                (a.folder / f"footage-{i}.mp4").write_bytes(data)
     elif a.action == "split":                  # one writer's share, no storage needed
         data = json.loads((a.folder / "job.json").read_text(encoding="utf-8"))
         todo = data.pop("todo")
@@ -374,11 +395,21 @@ def main(argv: list[str] | None = None) -> int:
         data["whole_script"] = [{"id": b["id"], "said": b["said"]} for b in everything]
         data["your_cards"] = cards(a.parts, a.repo)[a.part]
         (a.folder / "scenes.json").write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+        for clip in a.folder.glob("footage-*.mp4"):        # the other writers' clips are not this one's
+            if clip.stem.removeprefix("footage-") not in mine:
+                clip.unlink()
         print(json.dumps({"part": a.part, "scenes": len(data["beats"]), "cards": len(data["your_cards"])}))
     elif a.action == "deliver":                # finished scenes -> storage (also when the writer stopped half way)
         made = sorted(a.folder.glob("b*.mp4"))
         for clip in made:
             put(a.job, clip.name, clip.read_bytes(), "video/mp4")
+        try:                                   # each scene's own sound notes, kept with the scene
+            notes = json.loads((a.folder / "report.json").read_text(encoding="utf-8")).get("scenes") or []
+        except (OSError, ValueError, AttributeError):
+            notes = []
+        for n in notes:
+            if isinstance(n, dict) and n.get("sounds") and re.fullmatch(r"b\d+", str(n.get("id"))):
+                put(a.job, f"{n['id']}.json", json.dumps(n["sounds"]).encode(), "application/json")
         for extra in ("report.json", "sheet.jpg"):
             if (a.folder / extra).exists():
                 put(a.job, f"part-{a.part}-{extra}", (a.folder / extra).read_bytes())

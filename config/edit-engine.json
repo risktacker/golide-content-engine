@@ -73,5 +73,9 @@
     "middle_max": 1,
     "beside_shots": true,
     "_note": "owner 2026-12-22: long videos like the Shorts: Goli in the full studio only for the opening, the close and at most middle_max beats in between; every other beat is a repo shot in a large frame with Goli standing beside it (beside_shots)"
+  },
+  "footage": {
+    "_note": "2026-12-25 (owner): 'My video' in Studio (edit/footage.py). hold_private: the finished video goes to YouTube private and nowhere else until he has watched the first one and approves; then false.",
+    "hold_private": true
   }
 }
