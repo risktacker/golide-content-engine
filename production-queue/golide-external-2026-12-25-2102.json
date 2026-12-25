@@ -58,7 +58,7 @@
   "voice_choice": "ai",
   "owner_voice_required": true,
   "budget_class": "scheduled",
-  "generate_at": "2026-12-25T18:01:00Z",
+  "generate_at": "2027-01-09T09:30:00Z",
   "max_cost_usd": 6,
   "production_authorized": true,
   "output_destination": "render-and-upload",
@@ -109,5 +109,9 @@
     "instagram",
     "facebook"
   ],
-  "_studio_job_id": "golide-external-2026-12-25-2102"
+  "_studio_job_id": "golide-external-2026-12-25-2102",
+  "kept": {
+    "key": "kept-videos/golide-external-2026-12-25-2102.zip",
+    "at": "2026-12-25T22:57:30.354320+00:00"
+  }
 }
