@@ -1,0 +1,121 @@
+{
+  "id": "golide-external-2026-12-25-2101",
+  "studio_managed": true,
+  "format": "long",
+  "video_style": "goli",
+  "purpose": "external-video",
+  "title": "Alex Finn's $300K App: How to Make Money With Claude Code in 2027",
+  "brief": "A video built from the owner's own script and recording.",
+  "external": {
+    "title": "Alex Finn's $300K App: How to Make Money With Claude Code in 2027",
+    "script": "15 minutes. That's how long it took Alex Finn's app to reach a rate of $100,000 a year. 2 weeks later, he says, it was at $300,000. He has no team. And he says he didn't write 1 line of the code by hand.\n\nToday you'll see how he did it, 5 steps you can copy with Claude Code, and 1 thing most videos leave out about him.\n\nThe app is called Creator Buddy. It reads what you post on X, and it coaches you to write better posts.\n\nBut it didn't start as an app. It started as a spreadsheet. Every night, Alex wrote down his posts and looked at which ones worked. It was slow, boring work. But it worked.\n\nThen, in August 2024, he found an AI coding tool called Cursor. You tell it what you want in normal words, and it writes the code. So he took his own spreadsheet and turned it into software. Later he moved to Claude Code, and that's the tool he teaches today.\n\nBefore he launched, about 150 people tested it. And he says he met every single one of them, just to watch how they used it.\n\nThen he opened it. Nearly 500 people paid.\n\nSo how do you do it? 5 steps.\n\nStep 1. Find your spreadsheet. What do you do every day by hand that annoys you? Write it in 1 sentence. \"Every day I do this, and it takes me this long.\" That is your app.\n\nStep 2. Start Claude Code. You need a paid Claude plan, and the cheapest one is enough to begin. Make a new folder on your computer, open your terminal in that folder, and type claude. Then press Enter.\n\nStep 3. Let it plan before it builds. Type: \"I'm not a developer. I do this job by hand every day. Ask me 10 questions about it, then write a simple plan. Don't write any code yet.\" Answer the questions. Read the plan. If you don't understand a line, ask what it means.\n\nStep 4. Build it in very small pieces. This is the real secret. Alex doesn't ask for an app. He breaks everything into the smallest step he can. So type: \"Build only the first step of the plan. Tell me how to test it. Then stop.\" Test it. If it works, go to the next piece. If it breaks, you know exactly where.\n\nStep 5. Show it to 10 people before you sell it. Not 150. 10. Sit with them, and don't explain anything. Just watch where they get stuck. Then type: \"3 people got stuck here. Make this part simpler.\" After that, ask them 1 question. \"Would you pay for this?\"\n\nAnd be ready. Some of them will be very polite, and never open it again. That's an answer too.\n\nNow, the part most videos leave out. Alex says he didn't write the code, and that may be true. But he wasn't a complete beginner. He led a team of technical consultants at a big software company. And when he launched, a lot of people already followed him on X. They were his first customers.\n\nAlso, the $300,000 is his own number. And it's a yearly rate, not money already in the bank.\n\nSo don't expect $100,000 in 15 minutes. That was years of posting, paid back in 1 day.\n\nBut look at what you can copy. He solved his own problem first. He built it in small pieces. He watched real people use it. And only then did he ask for money. None of that needs an audience.\n\nIf you have no followers, start smaller. 10 people who pay you $20 a month is $200 a month. That's real, and you can find 10 people by hand.\n\nSo here's what you do today. Don't open Claude Code yet. Write that 1 sentence first. The thing you do by hand, that you wish did itself. Then give it to Claude, and let it ask you the questions.\n\nFollow for the next one. And if you're not sure which AI tool fits your job, go to golidee.com. Every tool there has its real price and its limits.",
+    "voice_script": "[curious] 15 minutes. That's how long it took Alex Finn's app to reach a rate of $100,000 a year. 2 weeks later, he says, it was at $300,000. He has no team. And he says he didn't write 1 line of the code by hand.\n\nToday you'll see how he did it, 5 steps you can copy with Claude Code, and 1 thing most videos leave out about him.\n\nThe app is called Creator Buddy. It reads what you post on X, and it coaches you to write better posts.\n\nBut it didn't start as an app. It started as a spreadsheet. Every night, Alex wrote down his posts and looked at which ones worked. It was slow, boring work. But it worked.\n\nThen, in August 2024, he found an AI coding tool called Cursor. You tell it what you want in normal words, and it writes the code. So he took his own spreadsheet and turned it into software. Later he moved to Claude Code, and that's the tool he teaches today.\n\nBefore he launched, about 150 people tested it. And he says he met every single one of them, just to watch how they used it.\n\nThen he opened it. Nearly 500 people paid.\n\n[warmly] So how do you do it? 5 steps.\n\nStep 1. Find your spreadsheet. What do you do every day by hand that annoys you? Write it in 1 sentence. \"Every day I do this, and it takes me this long.\" That is your app.\n\nStep 2. Start Claude Code. You need a paid Claude plan, and the cheapest one is enough to begin. Make a new folder on your computer, open your terminal in that folder, and type claude. Then press Enter.\n\nStep 3. Let it plan before it builds. Type: \"I'm not a developer. I do this job by hand every day. Ask me 10 questions about it, then write a simple plan. Don't write any code yet.\" Answer the questions. Read the plan. If you don't understand a line, ask what it means.\n\nStep 4. Build it in very small pieces. This is the real secret. Alex doesn't ask for an app. He breaks everything into the smallest step he can. So type: \"Build only the first step of the plan. Tell me how to test it. Then stop.\" Test it. If it works, go to the next piece. If it breaks, you know exactly where.\n\nStep 5. Show it to 10 people before you sell it. Not 150. 10. Sit with them, and don't explain anything. Just watch where they get stuck. Then type: \"3 people got stuck here. Make this part simpler.\" After that, ask them 1 question. \"Would you pay for this?\"\n\n[amused] And be ready. Some of them will be very polite, and never open it again. That's an answer too.\n\n[serious] Now, the part most videos leave out. Alex says he didn't write the code, and that may be true. But he wasn't a complete beginner. He led a team of technical consultants at a big software company. And when he launched, a lot of people already followed him on X. They were his first customers.\n\nAlso, the $300,000 is his own number. And it's a yearly rate, not money already in the bank.\n\nSo don't expect $100,000 in 15 minutes. That was years of posting, paid back in 1 day.\n\n[thoughtful] But look at what you can copy. He solved his own problem first. He built it in small pieces. He watched real people use it. And only then did he ask for money. None of that needs an audience.\n\nIf you have no followers, start smaller. 10 people who pay you $20 a month is $200 a month. That's real, and you can find 10 people by hand.\n\n[confidently] So here's what you do today. Don't open Claude Code yet. Write that 1 sentence first. The thing you do by hand, that you wish did itself. Then give it to Claude, and let it ask you the questions.\n\nFollow for the next one. And if you're not sure which AI tool fits your job, go to golidee.com. Every tool there has its real price and its limits.",
+    "link": "",
+    "reference_ref": "",
+    "reference_link": "",
+    "links": [
+      {
+        "label": "Claude Code, real price and limits",
+        "url": "https://golidee.com/ai-tools/claude-code"
+      },
+      {
+        "label": "Claude, real price and limits",
+        "url": "https://golidee.com/ai-tools/claude"
+      },
+      {
+        "label": "Cursor, real price and limits",
+        "url": "https://golidee.com/ai-tools/cursor"
+      },
+      {
+        "label": "Every AI tool with its real price",
+        "url": "https://golidee.com/ai-tools"
+      }
+    ],
+    "pages": [
+      {
+        "title": "Alex Finn, founder of Creator Buddy",
+        "url": "https://yespress.io/alex-finn"
+      },
+      {
+        "title": "Creator Buddy",
+        "url": "https://www.creatorbuddy.io"
+      },
+      {
+        "title": "Alex Finn: how to build your first app with Claude Code",
+        "url": "https://www.alexfinn.ai/p/how-to-build-your-first-app-with-877"
+      },
+      {
+        "title": "How I Build: Alex Finn (Starter Story)",
+        "url": "https://build.starterstory.com/build/alex-finn"
+      },
+      {
+        "title": "Claude Code",
+        "url": "https://claude.com/product/claude-code"
+      }
+    ],
+    "hashtags": [
+      "AlexFinn",
+      "ClaudeCode",
+      "CreatorBuddy"
+    ]
+  },
+  "voice_choice": "ai",
+  "owner_voice_required": true,
+  "budget_class": "scheduled",
+  "generate_at": "2027-01-07T09:30:00Z",
+  "max_cost_usd": 6,
+  "production_authorized": true,
+  "output_destination": "render-and-upload",
+  "concept": {
+    "family": "owner-video",
+    "promise": "The owner's own script, illustrated",
+    "scores": {
+      "click_promise": 9,
+      "thumbnail_title_fit": 9,
+      "narrative_engine": 9,
+      "visual_depth": 9,
+      "evidence_strength": 8,
+      "retention_design": 9,
+      "broad_relevance": 8,
+      "novelty": 8,
+      "revenue_fit": 7
+    }
+  },
+  "platform_demand": {
+    "verdict": "pass",
+    "reason": "owner-started external video"
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video"
+  },
+  "music": {
+    "mood": "curious-tension"
+  },
+  "avatar_reference_images": [],
+  "release": {
+    "approved": true,
+    "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+    "scheduled_at": "2027-01-07T17:30:00Z",
+    "keep": true
+  },
+  "platforms": [
+    "youtube",
+    "instagram",
+    "facebook"
+  ],
+  "_studio_job_id": "golide-external-2026-12-25-2101",
+  "kept": {
+    "key": "kept-videos/golide-external-2026-12-25-2101.zip",
+    "at": "2026-12-25T20:14:33.636697+00:00"
+  }
+}
