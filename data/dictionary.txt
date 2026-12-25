@@ -76,3 +76,5 @@ timestamps  # seen in your recording
 overthinking  # seen in your recording
 passcode  # seen in your recording and the research sources
 passcodes  # seen in your recording and the research sources
+bot  # seen in your recording and the research sources
+midjourney  # seen in your recording and the research sources
