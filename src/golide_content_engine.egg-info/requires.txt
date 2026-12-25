@@ -6,6 +6,8 @@ google-auth-oauthlib<2,>=1.2
 openai<3,>=2
 pillow<13,>=11
 pyspellchecker<1,>=0.8
+yt-dlp[default]>=2025.11
+rapidocr-onnxruntime<2,>=1.3
 
 [test]
 
@@ -16,3 +18,13 @@ svgelements<2,>=1.9
 scipy<2,>=1.11
 youtube-transcript-api<2,>=1.0
 scikit-image<1,>=0.22
+numba<1,>=0.60
+build123d<1,>=0.9
+trimesh<5,>=4
+skia-python>=138
+soundfile<1,>=0.12
+cairosvg<3,>=2.7
+reportlab<5,>=4
+fast-simplification<1,>=0.1
+playwright<2,>=1.40
+opencv-python-headless<5,>=4.8

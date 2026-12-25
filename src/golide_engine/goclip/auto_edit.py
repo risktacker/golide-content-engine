@@ -1,6 +1,6 @@
 """GoClip's ready edit (owner 2026-12-23: "we can't be doing 5 edits... this is users"). Every clip gets one.
 
-The motion graphics are made once (remotion/auto/Auto.tsx). For a clip, one small model call proposes which graphic belongs to
+The motion graphics are made once, on Video ShotCraft's own motions (remotion/auto/Scenes.tsx, owner 2026-12-25). For a clip, one small model call proposes which graphic belongs to
 which words; this file keeps only what the speaker really says, puts every part on the moment it is said, and Remotion renders
 it. No model writes code, so an edit costs cents. The owner's own "Edit like a pro" (Claude writes the scenes) is another thing.
 """
@@ -19,10 +19,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 LOOKS = ("sky", "paper", "night")
+TURN = ("night", "sky", "night", "paper")      # the looks over the clips of one video
 HOOK_FREE = 3.2                      # the hook owns the first seconds
-SHOW = {"number": 3.2, "trend": 3.0, "picture": 2.7, "phrase": 2.4, "versus": 4.2, "change": 4.0, "list": 3.5}
-BIG = {"phrase", "trend"}            # these fill the frame; the others share it with the speaker
-GAP = 1.4                            # seconds of the speaker alone between two graphics
+SHOW = {"number": 2.8, "trend": 2.8, "picture": 2.5, "phrase": 2.4, "versus": 3.6, "change": 3.4, "things": 2.6, "quote": 2.8, "footage": 2.4}
+GAP = 1.1                            # seconds of the speaker alone between two graphics
 SMALL = set("a an the of in on at to for and or but is are was were be it its this that i you we they he she my your so very just like with".split())
 NUMBERS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
                                       "seventeen eighteen nineteen twenty".split())}
@@ -41,7 +41,7 @@ def same(a: str, b: str) -> bool:
     return a == b or (min(len(a), len(b)) > 3 and a.rstrip("s") == b.rstrip("s"))
 
 
-UNITS = set("inch inches hour hours day days year years minute minutes second seconds month months week weeks gigabytes megapixels watts degrees miles feet pounds kilos meters".split())
+UNITS = set("hertz hz milliamp mah millimeter millimeters mm inch inches hour hours day days year years minute minutes second seconds month months week weeks gigabytes megapixels watts degrees miles feet pounds kilos meters".split())
 
 
 def find(words: list[dict], phrase: str, after: int = 0) -> tuple[int, int] | None:
@@ -215,11 +215,71 @@ def free_photo(title: str, said_as: str, folder: Path, k: int) -> dict | None:
         return None
 
 
+# what a word is drawn with when the icon set's own name is not the word people use
+DRAWN = {"edge": "square", "edges": "square", "curve": "spline", "curved": "spline", "swipe": "pointer", "hand swipe": "pointer", "notification": "bell", "notifications": "bell", "press release": "newspaper", "case": "smartphone",
+         "concept": "lightbulb", "hole": "circle-dot", "price tag": "tag", "phone": "smartphone", "money": "banknote", "cash": "banknote", "price": "tag", "finger": "pointer", "fingers": "pointer", "bezel": "smartphone", "display": "monitor", "speaker": "volume-2", "fast": "zap",
+         "speed": "gauge", "strong": "biceps-flexed", "love": "heart", "idea": "lightbulb", "question": "circle-question-mark", "people": "users", "person": "user", "video": "clapperboard", "warning": "triangle-alert",
+         "danger": "triangle-alert", "robot": "bot", "ai": "sparkles", "house": "house", "home": "house", "shop": "store", "growth": "trending-up", "goal": "target", "size": "ruler", "time": "clock", "talk": "message-circle",
+         "search": "search", "internet": "globe", "world": "globe", "email": "mail", "write": "pen-line", "broken": "heart-crack", "sleep": "moon", "win": "trophy", "food": "utensils", "work": "briefcase", "school": "graduation-cap"}
+_ICONS: dict = {}
+
+
+def icon(draw: str) -> dict | None:
+    """The Lucide icon (ISC) for a plain word: its name first, then the words its makers filed it under. None when nothing really fits."""
+    if not _ICONS:
+        base = ROOT / "remotion/node_modules/lucide-static"
+        try:
+            _ICONS.update(nodes=json.loads((base / "icon-nodes.json").read_text(encoding="utf-8")), tags=json.loads((base / "tags.json").read_text(encoding="utf-8")))
+        except OSError:
+            return None
+    text = " ".join(re.findall(r"[a-z0-9]+", str(draw or "").lower()))[:40]
+    if not text:
+        return None
+    one = lambda t: t[:-1] if len(t) > 3 and t.endswith("s") and not t.endswith("ss") else t
+    tries = [text] + ([" ".join(map(one, text.split()))] if " ".join(map(one, text.split())) != text else [])
+    for t in list(tries):
+        tries += [w for w in reversed(t.split()) if w not in tries and w not in SMALL | {"off", "up", "down", "on"}]     # "phone case": the case, then the phone
+    for t in tries:
+        for name in (DRAWN.get(t, ""), t.replace(" ", "-")):
+            if name in _ICONS["nodes"]:
+                return {"nodes": _ICONS["nodes"][name], "id": name}
+        want, best = t.split(), None
+        for name, tags in _ICONS["tags"].items():
+            if name not in _ICONS["nodes"]:
+                continue
+            parts = name.split("-")
+            score = (6 if set(want) <= set(parts) else 0) + (5 if t in [str(x).lower() for x in tags] else 0) - .4 * len(parts)
+            if score > 3 and (best is None or score > best[0]):
+                best = (score, name)
+        if best:
+            return {"nodes": _ICONS["nodes"][best[1]], "id": best[1]}
+    return None
+
+
+REJECTS = set("less downside downsides problem problems gone away remove removed removing removes breaks broke broken ridiculous unacceptable unfortunately worse annoying lose loses lost hate hating hates without weird rough".split())
+
+
+def state_of(item: dict, words: list[dict], i: int) -> str:
+    """Struck out or approved only where the sentence itself says so: a cross on something he praises would turn his words round."""
+    a, z = sentence(words, i)
+    line = words[a:z + 1]
+    denies = any(NOT.match(w["text"].strip(".,!?;:\"")) for w in line)
+    if item.get("no") and (denies or REJECTS & {t for w in line for t in tokens(w["text"])}):
+        return "no"
+    return "yes" if item.get("yes") and not item.get("no") and not denies else ""
+
+
+STYLES = (("battery", {"mah", "milliamp", "battery", "charge", "charging"}), ("gauge", {"hz", "hertz", "fps", "mph", "rpm", "watts", "speed", "kmh"}),
+          ("clock", {"minutes", "minute", "hours", "hour", "seconds", "second", "days", "day"}), ("size", {"inch", "inches", "mm", "millimeter", "millimeters", "feet", "miles", "cm", "meters"}))
+SHORT_UNIT = {"hertz": "Hz", "hz": "Hz", "milliamp": "mAh", "mah": "mAh", "millimeter": "mm", "millimeters": "mm", "inches": "inch", "watts": "W", "gigabytes": "GB"}
+
+
 # ------------------------------------------------------------------------------------------------ from proposals to blocks
 
 def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
     """One proposal as a block with times, or None when it says something the speaker does not."""
     kind, where = p.get("type"), find(words, p.get("quote", ""))
+    kind = "things" if kind == "list" else kind
     if kind not in SHOW or where is None:
         return None
     a, z = where
@@ -239,11 +299,13 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
     at = lambda i: round(words[i]["start"], 3)
     label = short(p.get("label", ""), 38)
     label = label if label and spoken(words, label) else ""
-    parts = [t for t in (short(t, 30) for t in (p.get("items") or [])) if bare(t) not in VAGUE]
+    given = [i if isinstance(i, dict) else {"text": i} for i in (p.get("items") or [])]
+    about = {short(i.get("text", ""), 30): i for i in given}
+    parts = [t for t in about if bare(t) not in VAGUE]
 
     def placed(least: int, most: int) -> list[dict] | None:
-        out, seek = [], sentence(words, a)[0] if kind == "list" else a
-        loose = kind == "list"                           # one item that cannot be placed costs that item, not the list
+        out, seek = [], sentence(words, a)[0] if kind == "things" else a
+        loose = kind == "things"                           # one item that cannot be placed costs that item, not the list
         for t in parts[:most]:
             if not t or not spoken(words, t):
                 if loose:
@@ -262,8 +324,18 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
                 if not longer:
                     continue
                 t, hit = longer, (hit[0], stop)
-            out.append({"text": t[0].upper() + t[1:], "at": at(hit[0])})
+            told = about.get(t) or next((v for k, v in about.items() if k and k.casefold() in t.casefold()), {})
+            art, mood = icon(told.get("draw", "")) or icon(t), state_of(told, words, hit[0]) if kind == "things" else ""
+            out.append({"text": t[0].upper() + t[1:], "at": at(hit[0]), **({"art": art} if art else {}), **({"state": mood} if mood else {})})
             seek = hit[1] + 1
+        used = set()
+        for i in out:                                    # the same picture twice says nothing the second time
+            if i.get("art") and i["art"]["id"] in used:
+                other = icon(i["text"])
+                i.pop("art")
+                if other and other["id"] not in used:
+                    i["art"] = other
+            used.add((i.get("art") or {}).get("id"))
         return out if len(out) >= least and len({i["text"].casefold() for i in out}) == len(out) else None
 
     if kind == "number":
@@ -276,26 +348,46 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
                     continue                             # "Gen 6" is a name; a 6 alone on screen says nothing
                 if not sign and not unit and n["value"] < 100:
                     continue
-                if unit or not label or bare(label) in {bare(words[i]["text"]), ""} or any(ch.isdigit() for ch in label):
-                    after = []
-                    both = unit and last + 3 < len(words) and bare(words[last + 2]["text"]) == "and" and number_said(words, last + 3)
-                    for w in words[last + 1:last + (5 if both else 3 if unit and not words[last + 1]["text"].startswith("-") else 4)]:      # "7 minutes and 46 seconds" is one figure
-                        after.append(w["text"])
-                        if re.search(r"[.,!?;:]$", w["text"]):
-                            break
-                    while after and bare(after[-1]) in SMALL:
-                        after.pop()                      # "minutes and" ends nowhere
-                    label = short(" ".join(after).lstrip("- "), 38) if after and bare(after[0]) not in SMALL else ""
-                if not label and not sign:
+                if i and bare(words[i - 1]["text"]) in {"to", "or"} and i > 1 and number_said(words, i - 2) is not None or i > 1 and bare(words[i - 1]["text"]) == "to" and bare(words[i - 2]["text"]) in NUMBERS:
+                    continue                             # "one to two millimeters" is a range: its end alone is a wrong figure
+                said_unit = bare(words[last + 1]["text"]) if unit else ""
+                shown = SHORT_UNIT.get(said_unit, said_unit)
+                if said_unit in {"minutes", "minute"} and last + 4 < len(words) and bare(words[last + 2]["text"]) == "and" and number_said(words, last + 3) and bare(words[last + 4]["text"]).startswith("second"):
+                    tail = int(number_said(words, last + 3)["value"])      # "7 minutes and 46 seconds" is one figure
+                    n, shown = {**n, "suffix": f":{tail:02d}", "decimals": 0}, "min : sec"
+                if label and (any(ch.isdigit() for ch in label) or set(tokens(label)) <= {said_unit, "hour", "hours"} or bare(label) == bare(words[i]["text"])):
+                    label = ""
+                if not label and not sign and not unit:
                     return None                          # a bare figure that says of what nothing
-                return {"type": kind, "items": [{"text": "", "at": at(i)}], "label": label, **n}
+                near = {t for w in words[i:last + 5] for t in tokens(w["text"])} | set(tokens(label))
+                year = not sign and not unit and 1900 <= n["value"] <= 2100
+                style = "price" if n["prefix"] else "ring" if n["suffix"] == "%" and n["value"] <= 100 else "year" if year else next((k for k, own in STYLES if ({said_unit} | (near if k == "battery" else set())) & own), "roll")
+                art = icon(p.get("draw", "")) or (icon(label) if label else None)
+                return {"type": kind, "items": [{"text": "", "at": at(i)}], "label": "" if year else label, **n, "style": style, **({"unit": shown} if shown else {}), **({"art": art} if art else {})}
         return None
-    if kind == "list":
-        items = placed(2, 4)
-        return {"type": kind, "items": items, "label": label} if items else None
+    if kind == "quote":                                  # somebody else's words: only where he says that they are
+        first = sentence(words, a)[0]
+        lead = {t for w in words[max(first, a - 9):a] for t in tokens(w["text"])}
+        if not 3 <= z - a + 1 <= 14 or not lead & {"says", "say", "said", "saying", "comment", "comments", "asked", "asking", "ask", "wrote", "told", "tells", "like", "thinking", "called"}:
+            return None
+        from .clip import clean_word
+        return {"type": kind, "items": [{"text": clean_word(w["text"]), "at": round(w["start"], 3)} for w in words[a:z + 1]]}
+    if kind == "things":
+        items = placed(1, 4)
+        if not items or (len(items) == 1 and not items[0].get("art")) or sum("art" not in i for i in items) > len(items) / 2:
+            return None                                  # words alone are the captions' work
+        title = short(p.get("title", ""), 26)
+        title = title if title and len(items) > 1 and spoken(words, title) and title.casefold() not in {i["text"].casefold() for i in items} else ""
+        return {"type": kind, "items": items, **({"title": title} if title else {})}
     if kind in ("versus", "change"):
         items = placed(2, 2)
-        return {"type": kind, "items": items} if items and len(parts) == 2 else None
+        if not items or len(parts) != 2:
+            return None
+        verdict, line = short(p.get("verdict", ""), 22), words[sentence(words, a)[0]:sentence(words, z)[1] + 1]
+        hit = find(line, verdict) if kind == "versus" and verdict else None
+        verdict = verdict if hit and not turned(line, *hit) else ""
+        win = p.get("win") if kind == "versus" and p.get("win") in (0, 1) else None
+        return {"type": kind, "items": items, **({"verdict": verdict} if verdict else {}), **({"win": win} if win is not None else {})}
     if kind == "trend":
         up = str(p.get("direction", "")).lower()
         return {"type": kind, "items": [{"text": "", "at": at(z)}], "label": label, "up": up == "up"} if label and up in ("up", "down") else None
@@ -307,7 +399,8 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
         if not any(ch.isupper() for i in range(hit[0], hit[1] + 1) for ch in words[i]["text"]) or (hit[0] == 0 and hit[1] == 0):
             return None                                  # an ordinary word is not a thing with a picture ("calendar" showed a jewel)
         first = name.split()[0]
-        found = brand_mark(name) or free_photo(p.get("wikipedia") or name, name, folder, k) or (brand_mark(first) if first != name else None)
+        photo = lambda: free_photo(p.get("wikipedia") or name, name, folder, k)
+        found = (photo() or brand_mark(name) or brand_mark(first)) if first != name else (brand_mark(name) or photo())      # the thing itself before its maker's logo
         until = next_name(words, hit[1], name)
         if until is not None and until - words[hit[0]]["start"] < 1.65:
             return None                                  # two names in one breath: Google's mark while he says Amazon is the wrong picture
@@ -331,33 +424,34 @@ def own_numbers(words: list[dict]) -> list[dict]:
     return out
 
 
-def schedule(blocks: list[dict], words: list[dict], length: float, wide: bool = False) -> list[dict]:
+def schedule(blocks: list[dict], words: list[dict], length: float, faces: list | None = None) -> list[dict]:
     """Blocks in time order, never on the hook, never on each other, each long enough to read; the speaker returns between."""
-    worth = {"list": 5, "versus": 5, "change": 5, "number": 4, "picture": 4, "trend": 2, "phrase": 1.5}
-    value = lambda b: 1 if b["type"] == "list" and len(b["items"]) < 3 else worth[b["type"]]      # two things in a row are hardly a list
+    worth = {"picture": 5, "number": 5, "versus": 5, "change": 4.6, "quote": 4.4, "things": 4, "trend": 3.5, "phrase": 2}
+    value = lambda b: worth[b["type"]] + (.3 * (len(b["items"]) - 1) if b["type"] == "things" else 0)
     timed = []
     for b in blocks:
         start = max(0.0, b["items"][0]["at"] - (0.15 if b["type"] != "number" else 0.35))
         end = max(start + SHOW[b["type"]], b["items"][-1]["at"] + 1.6)
         ends = [w["end"] for w in words if start + 1.8 <= w["end"] <= end + 0.5]
         end = min(max([e for e in ends if e >= end - 1.0], default=end), length - 0.6, b.get("until") or length)
-        if start >= HOOK_FREE and 1.8 <= end - start <= 9 and b["items"][-1]["at"] <= end - 0.8:      # its last part is seen too
+        if start >= HOOK_FREE and 1.8 <= end - start <= 7.5 and b["items"][-1]["at"] <= end - 0.8:      # its last part is seen too
             timed.append({**b, "from": round(start, 3), "to": round(end, 3)})
     kept: list[dict] = []
     for b in sorted(timed, key=lambda b: -value(b)):
         if b["type"] == "phrase" and sum(o["type"] == "phrase" for o in kept) >= 2:
             continue                                     # captions already carry the words; graphics carry the rest
+        if sum(o["to"] - o["from"] for o in kept) + b["to"] - b["from"] > .62 * length:
+            continue                                     # he carries the clip
         if all(b["from"] >= o["to"] + GAP or b["to"] + GAP <= o["from"] for o in kept):
             kept.append(b)
     kept.sort(key=lambda b: b["from"])
-    out = []
-    for i, b in enumerate(kept):
-        if wide:                                         # a wide picture on a tall frame: the graphic fills the empty half
-            b["view"] = "under"
-        else:
-            b["view"] = "full" if b["type"] in BIG or (i % 4 == 3 and b["to"] - b["from"] <= 3 and b["type"] == "number") else "split"
-        out.append(b)
-    return out
+    for b in kept:
+        b["view"] = "full"
+        seen = [f is None for i, f in enumerate(faces or []) if b["from"] <= i * .5 <= b["to"]]
+        # while the clip shows a thing and not his face, that stays on screen, framed under the graphic
+        if seen and sum(seen) >= .8 * len(seen) and b["type"] in ("number", "things", "phrase") and len(b["items"]) <= (12 if b["type"] == "phrase" else 2):
+            b["live"] = True
+    return kept
 
 
 def loud_words(clip: Path, words: list[dict]) -> list[float]:
@@ -447,10 +541,10 @@ def face_at_start(clip: Path) -> dict | None:
     return {"x": round(seen[0][0]), "y": round(sum(f[1] for f in seen) / len(seen)), "h": round(max(f[2] for f in seen))}
 
 
-def face_of(clip: Path) -> dict | None:
+def face_of(clip: Path, raw: list | None = None) -> dict | None:
     """The speaker's face in the finished 9:16 picture; None when he is not the picture (a screen recording, a split)."""
     from .clip import face_samples, probe
-    raw = face_samples(clip, probe(clip), 0.5)
+    raw = raw if raw is not None else face_samples(clip, probe(clip), 0.5)
     seen = sorted((f for f in raw if f), key=lambda f: f[2])
     if len(seen) < max(3, 0.45 * len(raw)):
         return None
@@ -459,26 +553,35 @@ def face_of(clip: Path) -> dict | None:
     return face if face["h"] >= 150 else None
 
 
-def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int = 0) -> dict:
+def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: str = "") -> dict:
     words, length = [w for w in sheet["words"] if w["end"] > w["start"]], float(sheet["duration"])
     wide = is_wide(clip)
-    face = None if wide else face_of(clip)
+    from .clip import face_samples, probe
+    faces = face_samples(clip, probe(clip), 0.5)
+    face = None if wide else face_of(clip, faces)
     made, why = [], []
     for k, p in enumerate((proposals + own_numbers(words))[:36]):
         b = block_from(p, words, folder, k)
         (made if b else why).append(b or {"type": p.get("type"), "quote": str(p.get("quote"))[:60], "items": p.get("items"), "name": p.get("name")})
     seen, single = set(), []
+    pair = lambda b: tuple(i["text"].casefold() for i in b["items"])
+    for b in [b for b in made if b["type"] == "versus"]:  # the one he prefers is lit only when both readings heard the same one
+        heard = [o.get("win") for o in made if o["type"] == "versus" and pair(o) == pair(b)]
+        b["sure"] = len(heard) > 1 and len(set(heard)) == 1
+    for b in made:
+        if not b.pop("sure", True):
+            b.pop("win", None)
     for b in made:                                       # the same figure, logo or list once
-        mark = (b["type"], b.get("value"), b["items"][0]["text"], b["items"][0]["at"] if b["type"] != "picture" else 0)
+        mark = (b["type"], b.get("value"), b.get("mark") or b["items"][0]["text"], b["items"][0]["at"] if b["type"] != "picture" else 0)
         if mark not in seen:
             seen.add(mark); single.append(b)
-    blocks = schedule(single, words, length, wide)
+    blocks = schedule(single, words, length, [None] * 999 if wide else faces)
     style = sheet.get("style") or {}
     if not os.getenv("GOCLIP_TASK_TOKEN"):
         print(json.dumps({"auto_edit": {"proposed": len(proposals), "valid": len(single), "shown": [[b["type"], b["view"], b["from"], b["to"]] for b in blocks],
                                     "refused": why, "face": face, "wide": wide}}, ensure_ascii=False), flush=True)
-    return {"duration": length, "look": LOOKS[look % 3], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "",
-            "hook": sheet.get("hook_text") or "", "face": face, "hookFace": face_at_start(clip), "wide": wide, "scenes": scenes(blocks, words, loud_words(clip, words), length, bool(face)),
+    return {"duration": length, "look": look if look in LOOKS else TURN[0], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "",
+            "hook": sheet.get("hook_text") or "", "face": face, "hookFace": face_at_start(clip), "wide": wide, "wideTop": max(0, wide - 608) if wide else 0, "scenes": scenes(blocks, words, loud_words(clip, words), length, bool(face)),
             "captions": captions(words, length)}
 
 
@@ -530,7 +633,7 @@ def lines_for_model(words: list[dict]) -> str:
     return "\n".join(out + ([" ".join(line)] if line else []))
 
 
-def auto(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0) -> dict:
+def auto(clip: Path, sheet: dict, ask, work: Path, out: Path, look: str = "") -> dict:
     """The whole ready edit of one clip. ask(text) -> the model's proposals."""
     folder = work / "public"
     shutil.rmtree(work, ignore_errors=True); folder.mkdir(parents=True)
@@ -563,7 +666,7 @@ def asker(job: str):
     bridge = patient_bridge()
 
     def ask(text: str) -> list[dict]:
-        code, body = bridge._request("POST", "/api/engine/goclip/plan", {"id": job, "transcript": text})
+        code, body = bridge._request("POST", "/api/engine/goclip/plan", {"id": job, "transcript": text, "v": 2})
         if code >= 400:
             raise RuntimeError(f"Studio did not give a plan ({code}): {body[:200]!r}")
         got = json.loads(body)
@@ -593,7 +696,7 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
     sheet, kit = json.loads((folder / "clip.json").read_text(encoding="utf-8")), json.loads(body).get("kit") or {}
     sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
     final = folder / "final.mp4"
-    took = auto(folder / "clip.mp4", sheet, asker(job), folder / "work", final, LOOKS.index(look) if look in LOOKS else n - 1)
+    took = auto(folder / "clip.mp4", sheet, asker(job), folder / "work", final, look if look in LOOKS else TURN[(n - 1) % 4])
     if tag:                                              # the free plan's small "Made with GoClip"
         brand(final, folder / "tagged.mp4", FREE_TAG).replace(final)
     (folder / "report.json").write_text(json.dumps({"shots": []}), encoding="utf-8")
@@ -615,7 +718,7 @@ def trial(job: str, numbers: list[int], work: Path) -> None:
         sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
 
         out = src / "auto.mp4"
-        took = auto(src / "clip.mp4", sheet, kept_readings(job, n) or asker(job), work / f"w{n}", out, k)
+        took = auto(src / "clip.mp4", sheet, kept_readings(job, n) or asker(job), work / f"w{n}", out, TURN[(n - 1) % 4])
         _put(store, out, base + "-auto.mp4", "video/mp4")
         print(json.dumps({"goclip_auto": f"{job}/{n}", "seconds": sheet["duration"], "cpus": os.cpu_count(), **took}), flush=True)
         data = base64.b64encode((work / f"w{n}" / "sheet.jpg").read_bytes()).decode()

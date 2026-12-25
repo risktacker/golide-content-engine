@@ -13,6 +13,8 @@
     "@remotion/media-utils": "4.0.550",
     "@remotion/motion-blur": "4.0.550",
     "@remotion/three": "4.0.550",
+    "flag-icons": "7.10.0",
+    "lucide-static": "1.96.0",
     "puppeteer": "24.43.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
