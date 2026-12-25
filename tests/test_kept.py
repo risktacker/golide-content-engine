@@ -69,3 +69,18 @@ def test_its_day_gets_no_second_video(tmp_path):
     (tmp_path / "b").mkdir()
     (tmp_path / "b/golide-external-x.json").write_text(json.dumps({"format": "long", "release": {"keep": True, "scheduled_at": "2027-01-02T17:30:00Z"}}))
     assert not [p for p in materialize_due(tmp_path / "b", config, now) if "-long-" in p.name]
+
+
+def test_links_he_took_out_leave_only_the_description(tmp_path):
+    from golide_engine.release.package import sha256
+    pack, work = tmp_path / "release-packages/v1", tmp_path / "productions/v1"
+    pack.mkdir(parents=True); work.mkdir(parents=True)
+    meta = {"title": "T", "description": "First line\n\nClaude: https://claude.ai\nOur Claude page: https://golidee.com/ai-tools/claude\n\nMore", "link": "https://claude.ai"}
+    for p in (pack / "m.json", work / "upload-metadata.json"):
+        p.write_text(json.dumps(meta))
+    (pack / "package-manifest.json").write_text(json.dumps({"files": {"metadata": {"file": "m.json", "sha256": "old", "bytes": 1}}}))
+    kept.unlink({"id": "v1", "external": {"drop_links": ["https://claude.ai"]}}, tmp_path)
+    for p in (pack / "m.json", work / "upload-metadata.json"):
+        got = json.loads(p.read_text())
+        assert "https://claude.ai" not in got["description"] and "golidee.com/ai-tools/claude" in got["description"] and got["link"] == "https://golidee.com"
+    assert json.loads((pack / "package-manifest.json").read_text())["files"]["metadata"]["sha256"] == sha256(pack / "m.json")

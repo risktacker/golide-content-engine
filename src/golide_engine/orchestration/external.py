@@ -106,6 +106,11 @@ def external_research(spec: dict[str, Any]) -> dict[str, Any]:
             seen.add(url)
             claims.append({"claim": label if label != "Owner" else "The owner's own script.", "source_title": label,
                            "source_url": url, "published_or_updated": ""})
+    for x in info.get("pages") or []:        # real pages to show, never in the description (owner 2026-12-25: "everything leads to Golide")
+        if str(x.get("url") or "") and x["url"] not in seen:
+            seen.add(x["url"])
+            claims.append({"claim": str(x.get("claim") or x.get("title") or ""), "source_title": str(x.get("title") or ""),
+                           "source_url": x["url"], "published_or_updated": ""})
     return {"summary": "Video built from the owner's own script and recording.",
             "claims": claims or [{"claim": "The owner's own script.", "source_title": "Owner", "source_url": "",
                                   "published_or_updated": ""}]}

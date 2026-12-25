@@ -84,3 +84,18 @@ def test_a_founder_without_a_channel_keeps_his_wikipedia_picture(tmp_path, monke
     assert [(e["person"], e["kind"]) for e in got] == [("Dario Amodei", "face")]
     monkeypatch.setattr(source_capture, "subject_pictures", lambda names, folder, start: page("Amodei"))
     assert people.find(ask, Nobody(), tmp_path) == []
+
+
+def test_a_namesake_is_never_shown(tmp_path, monkeypatch):
+    import json
+    from golide_engine.engine import source_capture
+    wiki = {"ok": True, "photo": "901-photo.png", "photos": ["901-photo.png"], "subject": "x", "url": "https://en.wikipedia.org/wiki/Derrick_Downey_Jr", "picture_only": True}
+    monkeypatch.setattr(source_capture, "subject_pictures", lambda names, folder, start: [dict(wiki)])
+    news = {"ok": True, "url": "https://gvwire.com/a", "title": "How AI helped", "lead": "Derrick Downey Jr., founder", "photo": "02-photo.png", "photos": ["02-photo.png"]}
+    ask = [{"name": "Derrick Downey Jr.", "main": True}]
+    no = lambda name, about: False
+    got = people.find(ask, YouTube(), tmp_path, get=lambda u: json.dumps({"extract": "A snowboarder."}).encode(), same=no, pages=[news])
+    assert [(e["kind"], e["photo"], e["url"]) for e in got] == [("face", "02-photo.png", "https://gvwire.com/a")]
+    pages = [dict(wiki, subject="Derrick Downey Jr.")]
+    assert people.strangers(pages, ask, got) == 1 and pages[0]["ok"] is False
+    assert people.find(ask, YouTube(), tmp_path, get=lambda u: json.dumps({"extract": "x"}).encode(), same=no, pages=[]) == []

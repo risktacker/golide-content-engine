@@ -8,6 +8,9 @@ on:
       production_id:
         description: "Production id whose research to capture, e.g. golide-long-2026-11-10"
         required: true
+      pages:
+        description: "Instead of a finished video: pages to try, as JSON [{title, url}]"
+        default: ""
 
 permissions:
   contents: write
@@ -33,6 +36,7 @@ jobs:
       - name: Capture
         env:
           PID: ${{ inputs.production_id }}
+          PAGES: ${{ inputs.pages }}
         run: |
           python - <<'PY'
           import json, os
@@ -40,7 +44,9 @@ jobs:
           from golide_engine.engine.source_capture import capture, contact_sheet
           pid = os.environ["PID"]
           path = Path("productions") / pid / "research.json"
-          if path.exists():
+          if os.environ.get("PAGES"):
+              research = {"claims": [{"claim": x["title"], "source_title": x["title"], "source_url": x["url"]} for x in json.loads(os.environ["PAGES"])]}
+          elif path.exists():
               research = json.loads(path.read_text())
           else:   # the run's working files are cleared after upload: use the record's claims and links
               record = json.loads((Path("data/production-records") / f"{pid}.json").read_text())

@@ -23,6 +23,11 @@ WHO = ("Which REAL, publicly known people is this video about or named in it? On
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["people"], "properties": {"people": {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "main"],
                                "properties": {"name": {"type": "string"}, "main": {"type": "boolean"}}}}}}
+SAME = ("A video's script names a person. Below is a public page or channel found by that name. Is it the SAME person as in the script? "
+        "`same` is true only when the page itself fits who the script says he or she is (work, company, story). Another person with "
+        "the same name, or a page that does not say enough: false.")
+SAME_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["same", "why"],
+               "properties": {"same": {"type": "boolean"}, "why": {"type": "string"}}}
 # a line of these is about the person even when it only says "he"
 ABOUT = re.compile(r"\b(follow|follows|followers|subscribers?|channel|fans|famous|known|videos?|creator|youtuber)\b", re.I)
 KEEP = {"prompt", "command", "keys", "stat", "quote", "logos", "walkthrough", "steps", "chapter", "follow", "photo", "source"}
@@ -80,7 +85,28 @@ def _wikipedia(name: str, n: int, main: bool, folder: Path) -> list[dict[str, An
     return [{**got, "person": name, "main": main, "kind": "face"}]
 
 
-def find(people: list[dict[str, Any]], youtube: Any, folder: Path, get: Callable[[str], bytes] = _get) -> list[dict[str, Any]]:
+def _news(name: str, main: bool, pages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The picture of a news page whose own title names him (search order: official, Wikipedia, then the news)."""
+    for p in pages:
+        if p.get("ok") and p.get("photo") and not p.get("picture_only") and set(_key(name)) <= set(_key(f"{p.get('lead') or ''} {p.get('title') or ''} {p.get('headline') or ''}")):
+            return [{**{k: p[k] for k in ("url", "title", "photo")}, "photos": [p["photo"]], "claims": [], "ok": True, "picture_only": True,
+                     "subject": name, "person": name, "main": main, "kind": "face"}]
+    return []
+
+
+def strangers(sources: list[dict[str, Any]], asked: list[dict[str, Any]], found: list[dict[str, Any]]) -> int:
+    """A picture the page capture found by his bare name is only kept when he was confirmed: otherwise it is a namesake's."""
+    sure = {str(f["person"]).lower() for f in found if "wikipedia.org" in str(f.get("url"))}
+    gone = 0
+    for s in sources:
+        if s.get("ok") and s.get("picture_only") and any(_key(s.get("subject") or "") == _key(a["name"]) and str(a["name"]).lower() not in sure for a in asked):
+            s.update(ok=False, error="a person with the same name, not confirmed")
+            gone += 1
+    return gone
+
+
+def find(people: list[dict[str, Any]], youtube: Any, folder: Path, get: Callable[[str], bytes] = _get,
+         same: Callable[[str, str], bool] | None = None, pages: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """The pictures and the channel page of each person: entries as the storyboard's other pages. The page itself is captured
     after this by the engine's own capture (`capture`: his channel's address)."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -88,8 +114,19 @@ def find(people: list[dict[str, Any]], youtube: Any, folder: Path, get: Callable
     for n, person in enumerate(people[:3], 1):
         name = str(person["name"]).strip()
         channel = channel_of(youtube, name)
+        if channel and same and not same(name, f"YouTube channel \"{channel['snippet'].get('title')}\": {str(channel['snippet'].get('description') or '')[:900]}"):
+            channel = None
         if not channel:
-            out += _wikipedia(name, n, bool(person.get("main")), folder)      # a founder, a president: no channel of his own
+            wiki = _wikipedia(name, n, bool(person.get("main")), folder)      # a founder, a president: no channel of his own
+            if wiki and same:
+                slug = wiki[0]["url"].rsplit("/", 1)[-1]
+                try:
+                    about = str(json.loads(get(f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}")).get("extract") or "")
+                except Exception:  # noqa: BLE001 - a page that cannot be read confirms nobody
+                    about = ""
+                if not about or not same(name, f"Wikipedia, {slug}: {about[:900]}"):
+                    wiki = []
+            out += wiki or _news(name, bool(person.get("main")), pages or [])
             print(json.dumps({"status": "person_without_channel", "name": name, "picture": bool(out and out[-1]["person"] == name)}))
             continue
         who = channel["snippet"]

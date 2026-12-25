@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -267,7 +268,19 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
         production._reserve(spec, text_model, Usage(input_tokens=len(said) // 3 + 400, output_tokens=1500))
         output = text.generate_json(people.WHO, said, people.SCHEMA, max_output_tokens=1500)
         production._record_text(production_id, "people", output)
-        found = people.find(list(output.value.get("people") or []), production.youtube, capture_dir) if production.youtube else []
+        asked = list(output.value.get("people") or [])
+
+        def same(name: str, about: str) -> bool:
+            got = text.generate_json(people.SAME, f"PERSON: {name}\n\n{said}\n\nFOUND\n{about}", people.SAME_SCHEMA, max_output_tokens=1200)
+            production._record_text(production_id, f"people-same-{re.sub(r'[^a-z0-9]+', '-', name.lower())}", got)
+            print(json.dumps({"status": "same_person", "name": name, "found": about[:80], **dict(got.value)}))
+            return got.value.get("same") is True
+
+        leads = {str(c.get("source_url")): str(c.get("source_title") or "") for c in research.get("claims") or []}
+        found = people.find(asked, production.youtube, capture_dir, same=same,
+                            pages=[{**s, "lead": leads.get(str(s.get("url")), "")} for s in sources]) if production.youtube else []
+        if people.strangers(sources, asked, found):
+            sources_log.write_text(json.dumps(sources, indent=2) + "\n", encoding="utf-8")
         people.capture_pages(found, capture_dir)
         people_path.write_text(json.dumps(found, indent=2) + "\n", encoding="utf-8")
 

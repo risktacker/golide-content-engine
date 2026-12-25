@@ -1421,11 +1421,14 @@ class ProductionService:
                     # script; a word is never changed (checked), and the screen and captions keep the plain one
                     from ..engine.story import DIRECTION_SCHEMA, apply_direction, direction_instructions
                     try:
-                        directed = self.providers.text(live=True).generate_json(
-                            direction_instructions(str(spec["format"])), own_words, DIRECTION_SCHEMA,
-                            max_output_tokens=len(own_words) // 2 + 6000)
-                        self._record_text(production_id, "script-voice-direction", directed)
-                        plan["voice_script"], why = apply_direction(own_words, str(directed.value.get("script") or ""))
+                        tagged = str(external_info(spec).get("voice_script") or "")      # its tags are placed already: only checked
+                        if not tagged:
+                            directed = self.providers.text(live=True).generate_json(
+                                direction_instructions(str(spec["format"])), own_words, DIRECTION_SCHEMA,
+                                max_output_tokens=len(own_words) // 2 + 6000)
+                            self._record_text(production_id, "script-voice-direction", directed)
+                            tagged = str(directed.value.get("script") or "")
+                        plan["voice_script"], why = apply_direction(own_words, tagged)
                     except Exception as error:  # noqa: BLE001 - read plainly, never held back
                         plan["voice_script"], why = own_words, f"direction failed: {str(error)[:120]}"
                     print(json.dumps({"status": "voice_direction", "result": why,
