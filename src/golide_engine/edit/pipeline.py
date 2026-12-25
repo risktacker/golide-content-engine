@@ -291,6 +291,8 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
         print(f"::warning title=The real person was not found::{str(error)[:300]}")
     if people_path.exists():
         sources = sources + json.loads(people_path.read_text(encoding="utf-8"))
+    from ..providers.openai_text import whole_text
+    sources = whole_text(sources)
 
     # 2026-11-13 (owner, modelled on Outskill): the tool the story is about, really run and shown in a terminal
     demos_path = folder / "demos.json"

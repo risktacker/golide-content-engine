@@ -85,3 +85,10 @@ def test_real_pages_stay_few():
     drop_misfit_pages(edit, words, pages)
     kept = [i for i, s in enumerate(edit["scenes"]) if s["type"] == "browser_shot"]
     assert len(kept) == 4 and 9 in kept                       # 92 seconds: 4 at most, the one whose name is said stays
+
+
+def test_half_a_character_never_reaches_the_writer():
+    from golide_engine.providers.openai_text import whole_text
+    cut = "Bold \ud835\uddd5 then \ud835"                      # one whole fancy letter, one cut in half
+    got = whole_text({"a": [cut, 3], "b": None})
+    assert got == {"a": ["Bold \U0001d5d5 then ", 3], "b": None} and got["a"][0].encode("utf-8")

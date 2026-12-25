@@ -52,6 +52,16 @@ def _anthropic_model(effort: str | None = None) -> str:
         return ""
 
 
+def whole_text(value):
+    """Text with no half characters (2026-12-25, Tony Dinh's video stopped here: a page's text was cut in the middle of a fancy
+    letter, and a request with half a character is refused). Halves that belong together are joined, a lone one goes."""
+    if isinstance(value, str):
+        return value.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "ignore")
+    if isinstance(value, dict):
+        return {k: whole_text(v) for k, v in value.items()}
+    return [whole_text(v) for v in value] if isinstance(value, list) else value
+
+
 def _with_fallback(openai_call, anthropic_call, effort: str | None = None):
     from . import anthropic_text
     if _prefer_anthropic() and anthropic_text.available():
@@ -116,6 +126,7 @@ class OpenAITextProvider:
                       max_output_tokens: int = 12000, reasoning_effort: str | None = None,
                       images: list[str] | None = None, grow: bool = True) -> ProviderOutput:
         """``images``: image URLs or data URLs the model looks at with the text (2026-11-01)."""
+        instructions, content = whole_text(instructions), whole_text(content)
         payload = content
         if images:
             payload = [{"role": "user", "content": [{"type": "input_text", "text": content}]
