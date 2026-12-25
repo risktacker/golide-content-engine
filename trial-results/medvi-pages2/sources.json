@@ -1,0 +1,2680 @@
+[
+  {
+    "url": "https://www.techdirt.com/2026/04/07/the-new-york-times-got-played-by-a-telehealth-scam-and-called-it-the-future-of-ai/",
+    "title": "Checking your browser...",
+    "claims": [
+      "p0"
+    ],
+    "ok": true,
+    "top": "01-top.png",
+    "full": "01-full.png",
+    "full_height": 900,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      552.8125,
+      323.6875,
+      334.375,
+      53
+    ],
+    "blocks": [],
+    "controls": [],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2026-12-25T16:30:46+00:00"
+  },
+  {
+    "url": "https://futurism.com/artificial-intelligence/ai-drug-marketer-medvi-responds",
+    "title": "AI-Powered Drug Marketer Medvi Responds After Allegations About Fake Doctors and Patients",
+    "claims": [
+      "p1"
+    ],
+    "ok": true,
+    "top": "02-top.png",
+    "full": "02-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      76,
+      358,
+      1288,
+      96
+    ],
+    "blocks": [
+      {
+        "text": "Published Apr 9, 2026 6:07 PM EDT",
+        "rect": [
+          245.546875,
+          506,
+          204.359375,
+          20
+        ]
+      },
+      {
+        "text": "Illustration by Tag Hartman-Simkins / Futurism. Source: Getty Images",
+        "rect": [
+          76,
+          1216.828125,
+          968,
+          31
+        ]
+      },
+      {
+        "text": "Last week, the New York Times published a rapturous profile of a drug marketing company called Medvi, which the paper declared to be the first one-ish man ventu",
+        "rect": [
+          195,
+          1426.828125,
+          730,
+          196
+        ]
+      },
+      {
+        "text": "Medvi is a company that Futurism has been aware of for some time now. It effectively operates as a marketing wrapper for telehealth companies that prescribe and",
+        "rect": [
+          195,
+          1640.828125,
+          730,
+          280
+        ]
+      },
+      {
+        "text": "The NYT\u2019s profile either downplayed or omitted all of these glaring ethical red flags. The article also definitively stated that Medvi had ceased its practice o",
+        "rect": [
+          195,
+          1938.828125,
+          730,
+          112
+        ]
+      },
+      {
+        "text": "We weren\u2019t the only ones with qualms. As folks from across the health, tech, and business worlds were quick to point out online, at the time the NYT article was",
+        "rect": [
+          195,
+          2068.828125,
+          730,
+          336
+        ]
+      },
+      {
+        "text": "Yesterday, in response to public backlash and new reporting from outlets including Futurism, Techdirt, Business Insider, and the pharma-focused outlet Drug Disc",
+        "rect": [
+          195,
+          2422.828125,
+          730,
+          140
+        ]
+      },
+      {
+        "text": "The statement Medvi provided focuses heavily on the context surrounding the FDA warning, noting that \u201cin September 2025 and February 2026, the FDA sent an unpre",
+        "rect": [
+          195,
+          2580.828125,
+          730,
+          196
+        ]
+      },
+      {
+        "text": "But while the FDA letter is addressed to Medvi LLC, Medvi is insisting that it was an affiliate \u2014 basically, another marketer that funnels patients to Medvi in ",
+        "rect": [
+          195,
+          2794.828125,
+          730,
+          112
+        ]
+      },
+      {
+        "text": "\u201cIn one of the FDA\u2019s letters, the URL mentioned is medvi.io \u2014 not MEDVi\u2019s actual address of medvi.org,\u201d reads the statement, which is attributed to Gallagher. \u201c",
+        "rect": [
+          195,
+          2924.828125,
+          730,
+          168
+        ]
+      },
+      {
+        "text": "\u201cMy company MEDVi has never received a letter from the FDA,\u201d the statement continues. \u201cIf we were to receive such a communication from any regulatory authority,",
+        "rect": [
+          195,
+          3110.828125,
+          730,
+          84
+        ]
+      },
+      {
+        "text": "In response, we asked whether Medvi LLC \u2014 the company the FDA letter was addressed to \u2014 is Gallagher\u2019s company that was featured in the NYT. We haven\u2019t received",
+        "rect": [
+          195,
+          3212.828125,
+          730,
+          84
+        ]
+      },
+      {
+        "text": "When we first reported on the stolen before-and-after images on Medvi.io, the site had no affiliate disclaimers, and directed us to contact help@medvi.org with ",
+        "rect": [
+          195,
+          3314.828125,
+          730,
+          112
+        ]
+      },
+      {
+        "text": "We asked Medvi when Medvi.io changed hands to an affiliate, and who this affiliate was, which also went unanswered.",
+        "rect": [
+          195,
+          3444.828125,
+          730,
+          56
+        ]
+      },
+      {
+        "text": "Further, at the time the letter said Medvi.io was in violation of FDA guidelines \u2014 December 2025 \u2014 Medvi.org\u2019s homepage featured the same AI-generated Medvi-bra",
+        "rect": [
+          195,
+          3518.828125,
+          730,
+          168
+        ]
+      },
+      {
+        "text": "And yet, as of publishing this article, a functioning \u201cwelcome\u201d page hosted by Medvi.org continues to prominently feature images of Medvi-labeled drugs \u2014 includ",
+        "rect": [
+          195,
+          3704.828125,
+          730,
+          140
+        ]
+      },
+      {
+        "text": "But oral tirzepatide isn\u2019t FDA-approved for weight loss. In fact, while injectable tirzepatide is FDA-approved \u2014 tirzepatide is the active ingredient found in E",
+        "rect": [
+          195,
+          3862.828125,
+          730,
+          112
+        ]
+      },
+      {
+        "text": "\u201cWhy don\u2019t I just compound a little piece of cardboard and give it to you?\u201d Dr. Jon Slotkin, a neurosurgeon and hospital executive at a large hospital system in",
+        "rect": [
+          195,
+          3992.828125,
+          730,
+          168
+        ]
+      },
+      {
+        "text": "The same page also features images of AI-generated doctors in Medvi-branded lab coats. A label of one bottle reads \u201cMedvi Pharmacy\u201d and features instructions ur",
+        "rect": [
+          195,
+          4663.625,
+          730,
+          84
+        ]
+      },
+      {
+        "text": "The page directs to a Medvi patient portal, and there are no affiliate caveats or disclaimers about FDA approval.",
+        "rect": [
+          195,
+          4765.625,
+          730,
+          56
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "SOCIETY",
+        "rect": [
+          250.40625,
+          83.5,
+          61,
+          21
+        ]
+      },
+      {
+        "text": "HEALTH",
+        "rect": [
+          384.09375,
+          83.5,
+          54,
+          21
+        ]
+      },
+      {
+        "text": "MACHINES",
+        "rect": [
+          510.796875,
+          83.5,
+          72,
+          21
+        ]
+      },
+      {
+        "text": "SCIENCE",
+        "rect": [
+          655.5,
+          83.5,
+          60,
+          21
+        ]
+      },
+      {
+        "text": "SPACE",
+        "rect": [
+          788.203125,
+          83.5,
+          45,
+          21
+        ]
+      },
+      {
+        "text": "TRANSPORT",
+        "rect": [
+          905.90625,
+          83.5,
+          86,
+          21
+        ]
+      },
+      {
+        "text": "LATEST",
+        "rect": [
+          1064.59375,
+          83.5,
+          54,
+          21
+        ]
+      },
+      {
+        "text": "NEWSLETTER",
+        "rect": [
+          1191.296875,
+          83.5,
+          96,
+          21
+        ]
+      },
+      {
+        "text": "Maggie Harrison Dupr\u00e9",
+        "rect": [
+          91.953125,
+          508,
+          141.59375,
+          16
+        ]
+      },
+      {
+        "text": "Add Futurism (opens Google in a new window or tab)",
+        "rect": [
+          477.90625,
+          506,
+          84.765625,
+          20
+        ]
+      },
+      {
+        "text": "field: Enter your email",
+        "rect": [
+          195,
+          1348.828125,
+          478.671875,
+          46
+        ]
+      },
+      {
+        "text": "SIGN UP",
+        "rect": [
+          681.671875,
+          1348.828125,
+          243.328125,
+          46
+        ]
+      }
+    ],
+    "photo": "02-photo.png",
+    "photos": [
+      "02-photo.png",
+      "02-photo2.png",
+      "02-photo3.png",
+      "02-photo4.png"
+    ],
+    "captured_at": "2026-12-25T16:30:59+00:00"
+  },
+  {
+    "url": "https://usreporter.com/matthew-gallagher-built-a-400-million-company-with-two-people-and-a-stack-of-ai-tools/",
+    "title": "Matthew Gallagher Built a $400 Million Company With Two People and a Stack of AI Tools - US Reporter",
+    "claims": [
+      "p2"
+    ],
+    "ok": true,
+    "top": "03-top.png",
+    "full": "03-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      126.5,
+      558.5,
+      868.34375,
+      123
+    ],
+    "blocks": [
+      {
+        "text": "NASA-Funded LOXSAT Mission Launches to Test Refueling Technology in Space",
+        "rect": [
+          1043.84375,
+          1379.375,
+          289.09375,
+          64.78125
+        ]
+      },
+      {
+        "text": "The LOXSAT mission launched on December 23, 2026, to test technology that could one day let spacecraft refuel in orbit. The nine-month, NASA-funded demonstratio",
+        "rect": [
+          1043.84375,
+          1449.15625,
+          289.09375,
+          48
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Consent Preferences",
+        "rect": [
+          31.5,
+          838.5,
+          30,
+          30
+        ]
+      },
+      {
+        "text": "News",
+        "rect": [
+          371.65625,
+          68.5,
+          62.40625,
+          46
+        ]
+      },
+      {
+        "text": "Opinion",
+        "rect": [
+          436.0625,
+          68.5,
+          78.703125,
+          46
+        ]
+      },
+      {
+        "text": "Business",
+        "rect": [
+          516.765625,
+          68.5,
+          88.8125,
+          46
+        ]
+      },
+      {
+        "text": "Entertainment",
+        "rect": [
+          607.578125,
+          68.5,
+          128.3125,
+          46
+        ]
+      },
+      {
+        "text": "Lifestyle",
+        "rect": [
+          737.890625,
+          68.5,
+          85.90625,
+          46
+        ]
+      },
+      {
+        "text": "Sports",
+        "rect": [
+          825.796875,
+          68.5,
+          70.609375,
+          46
+        ]
+      },
+      {
+        "text": "Technology",
+        "rect": [
+          898.40625,
+          68.5,
+          105,
+          46
+        ]
+      },
+      {
+        "text": "Contact",
+        "rect": [
+          1005.40625,
+          68.5,
+          79.703125,
+          46
+        ]
+      },
+      {
+        "text": "field: Search...",
+        "rect": [
+          1165.875,
+          75.5,
+          139.0625,
+          32
+        ]
+      },
+      {
+        "text": "Linkedin",
+        "rect": [
+          206.5,
+          4838.796875,
+          35,
+          35
+        ]
+      },
+      {
+        "text": "Pinterest",
+        "rect": [
+          245.5,
+          4838.796875,
+          35,
+          35
+        ]
+      },
+      {
+        "text": "Instagram",
+        "rect": [
+          284.5,
+          4838.796875,
+          35,
+          35
+        ]
+      }
+    ],
+    "photo": "03-photo.png",
+    "photos": [
+      "03-photo.png"
+    ],
+    "captured_at": "2026-12-25T16:31:07+00:00"
+  },
+  {
+    "url": "https://theusaleaders.com/?p=29918",
+    "title": "Matthew Gallagher Turns $20K AI Startup Into $1.8B MedVi",
+    "claims": [
+      "p3"
+    ],
+    "ok": true,
+    "top": "04-top.png",
+    "full": "04-full.png",
+    "full_height": 2302,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": null,
+    "blocks": [],
+    "controls": [
+      {
+        "text": "Home",
+        "rect": [
+          406.359375,
+          19.53125,
+          77,
+          54
+        ]
+      },
+      {
+        "text": "About Us",
+        "rect": [
+          483.359375,
+          19.53125,
+          101,
+          54
+        ]
+      },
+      {
+        "text": "Magazines",
+        "rect": [
+          584.359375,
+          19.53125,
+          113,
+          54
+        ]
+      },
+      {
+        "text": "News",
+        "rect": [
+          697.359375,
+          19.53125,
+          72,
+          54
+        ]
+      },
+      {
+        "text": "Blogs",
+        "rect": [
+          769.359375,
+          19.53125,
+          72,
+          54
+        ]
+      },
+      {
+        "text": "Quotes",
+        "rect": [
+          841.359375,
+          19.53125,
+          87,
+          54
+        ]
+      },
+      {
+        "text": "Articles",
+        "rect": [
+          928.359375,
+          19.53125,
+          90,
+          54
+        ]
+      },
+      {
+        "text": "Subscribe Now",
+        "rect": [
+          1103.78125,
+          27.53125,
+          157,
+          38
+        ]
+      },
+      {
+        "text": "Search",
+        "rect": [
+          1319.84375,
+          30.03125,
+          33,
+          33
+        ]
+      },
+      {
+        "text": "Read More",
+        "rect": [
+          648,
+          780.40625,
+          144,
+          43
+        ]
+      },
+      {
+        "text": "field: Email",
+        "rect": [
+          292,
+          1392.890625,
+          505.109375,
+          40.390625
+        ]
+      },
+      {
+        "text": "Send",
+        "rect": [
+          807.109375,
+          1389.59375,
+          333.40625,
+          47
+        ]
+      },
+      {
+        "text": "About",
+        "rect": [
+          100,
+          1749.40625,
+          199,
+          46
+        ]
+      },
+      {
+        "text": "Contact Us",
+        "rect": [
+          100,
+          1795.40625,
+          199,
+          46
+        ]
+      },
+      {
+        "text": "Guest Post",
+        "rect": [
+          360,
+          1749.40625,
+          209,
+          46
+        ]
+      }
+    ],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2026-12-25T16:31:18+00:00"
+  },
+  {
+    "url": "https://www.eweek.com/news/ai-telehealth-startup-one-person-1-8b-revenue-neuron/",
+    "title": "Man Turns $20K and AI Tools Into a $1.8B Telehealth Business | eWeek",
+    "claims": [
+      "p4"
+    ],
+    "ok": true,
+    "top": "05-top.png",
+    "full": "05-full.png",
+    "full_height": 4871,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      92,
+      197,
+      625,
+      149.71875
+    ],
+    "blocks": [
+      {
+        "text": "A solo founder used AI tools to build a telehealth startup that is now nearing $1.8 billion in revenue, proving that speed, grit, and iteration beat perfection.",
+        "rect": [
+          92,
+          366.71875,
+          625,
+          90
+        ]
+      },
+      {
+        "text": "In September 2024, Matthew Gallagher launched a telehealth startup from his LA home with $20,000, a dozen AI tools, and zero employees. Eighteen months later, M",
+        "rect": [
+          92,
+          664.40625,
+          752,
+          99
+        ]
+      },
+      {
+        "text": "His only hire? His younger brother.",
+        "rect": [
+          92,
+          787.40625,
+          752,
+          33
+        ]
+      },
+      {
+        "text": "Gallagher used AI to write the code, produce website copy, generate ad images and videos, handle customer service, and analyze business performance. He stitched",
+        "rect": [
+          92,
+          844.40625,
+          752,
+          132
+        ]
+      },
+      {
+        "text": "Here\u2019s how it actually worked",
+        "rect": [
+          92,
+          1486.40625,
+          752,
+          33.59375
+        ]
+      },
+      {
+        "text": "He used CareValidate and OpenLoop Health (two \u201ctelehealth-in-a-box\u201d platforms) to handle the doctors, pharmacies, prescriptions, and shipping. That freed him up",
+        "rect": [
+          92,
+          1544,
+          752,
+          99
+        ]
+      },
+      {
+        "text": "He built AI agents to get his software systems to communicate automatically.",
+        "rect": [
+          92,
+          1651,
+          752,
+          33
+        ]
+      },
+      {
+        "text": "He tested AI voice tools for customer calls. He even made an AI clone of his own voice to handle personal scheduling so he could stay focused on the business.",
+        "rect": [
+          92,
+          1692,
+          752,
+          66
+        ]
+      },
+      {
+        "text": "The initial website had AI-generated model photos and before-and-after images with AI-swapped faces. Some of the ads were, by his own admission, \u201cAI slop.\u201d He l",
+        "rect": [
+          92,
+          1782,
+          752,
+          132
+        ]
+      },
+      {
+        "text": "The business model itself wasn\u2019t revolutionary because Medvi is simply a middleman for GLP-1 weight-loss drugs, plugging into existing telehealth platforms for ",
+        "rect": [
+          92,
+          1938,
+          752,
+          99
+        ]
+      },
+      {
+        "text": "$20,000 to launch the whole thing",
+        "rect": [
+          92,
+          2157.59375,
+          752,
+          33
+        ]
+      },
+      {
+        "text": "300 customers in month one, 1,000 more in month two",
+        "rect": [
+          92,
+          2198.59375,
+          752,
+          33
+        ]
+      },
+      {
+        "text": "$401 million in revenue in 2025, its first full year",
+        "rect": [
+          92,
+          2239.59375,
+          752,
+          33
+        ]
+      },
+      {
+        "text": "16.2% net profit margin (Hims & Hers, a public competitor with 2,400+ employees, hit 5.5%)",
+        "rect": [
+          92,
+          2280.59375,
+          752,
+          66
+        ]
+      },
+      {
+        "text": "250,000 customers by the end of 2025",
+        "rect": [
+          92,
+          2354.59375,
+          752,
+          33
+        ]
+      },
+      {
+        "text": "It wasn\u2019t all smooth sailing. His customer service chatbot made up drug prices and hallucinated products that Medvi didn\u2019t sell. A minor website update once bro",
+        "rect": [
+          92,
+          2411.59375,
+          752,
+          99
+        ]
+      },
+      {
+        "text": "Sam Altman predicted this moment in 2024 that a one-person $1 billion business \u201cwould have been unimaginable without AI.\u201d He told the NYT he thinks he won a bet",
+        "rect": [
+          92,
+          2817.578125,
+          752,
+          99
+        ]
+      },
+      {
+        "text": "Gallagher launched with AI slop ads, LegalZoom, and AI accounting software.",
+        "rect": [
+          92,
+          3037.171875,
+          752,
+          33
+        ]
+      },
+      {
+        "text": "It didn\u2019t matter initially but upgraded all of it later once the money was there to do so. The lesson here isn\u2019t \u201cstart perfect.\u201d It\u2019s that good enough gets you",
+        "rect": [
+          92,
+          3094.171875,
+          752,
+          165
+        ]
+      },
+      {
+        "text": "The combination of grit and AI fluency is the real unlock. The tools are available to anyone, and figuring it out is the part only you can bring. All it takes i",
+        "rect": [
+          92,
+          3283.171875,
+          752,
+          99
+        ]
+      },
+      {
+        "text": "Editor\u2019s note: This content originally ran in the newsletter of our sister publication, The Neuron. To read more from The Neuron, sign up for its newsletter her",
+        "rect": [
+          92,
+          3406.171875,
+          752,
+          66
+        ]
+      },
+      {
+        "text": "Two employees can attend the same Teams meeting but have different access to its AI recap. Licensing, permissions and retention policies determine who gets acce",
+        "rect": [
+          92,
+          4543.5,
+          733.59375,
+          90
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Video",
+        "rect": [
+          256.5,
+          4018,
+          36.4375,
+          20
+        ]
+      },
+      {
+        "text": "Blogs",
+        "rect": [
+          312.9375,
+          4018,
+          35.515625,
+          20
+        ]
+      },
+      {
+        "text": "Events",
+        "rect": [
+          368.453125,
+          4018,
+          44.015625,
+          20
+        ]
+      },
+      {
+        "text": "EN",
+        "rect": [
+          1088.96875,
+          4006,
+          66.28125,
+          40
+        ]
+      },
+      {
+        "text": "Toggle search",
+        "rect": [
+          1159.25,
+          4006,
+          40,
+          40
+        ]
+      },
+      {
+        "text": "Newsletter",
+        "rect": [
+          1215.25,
+          4006,
+          148.75,
+          40
+        ]
+      },
+      {
+        "text": "Latest News",
+        "rect": [
+          64,
+          4059,
+          151.859375,
+          48
+        ]
+      },
+      {
+        "text": "Resources",
+        "rect": [
+          215.859375,
+          4059,
+          124.609375,
+          48
+        ]
+      },
+      {
+        "text": "Artificial Intelligence",
+        "rect": [
+          340.46875,
+          4059,
+          201.75,
+          48
+        ]
+      },
+      {
+        "text": "Big Data & Analytics",
+        "rect": [
+          542.21875,
+          4059,
+          201.921875,
+          48
+        ]
+      },
+      {
+        "text": "Cloud",
+        "rect": [
+          744.140625,
+          4059,
+          90.859375,
+          48
+        ]
+      },
+      {
+        "text": "Networking",
+        "rect": [
+          835,
+          4059,
+          133.828125,
+          48
+        ]
+      },
+      {
+        "text": "Cybersecurity",
+        "rect": [
+          968.828125,
+          4059,
+          128.171875,
+          48
+        ]
+      },
+      {
+        "text": "Applications",
+        "rect": [
+          1097,
+          4059,
+          115.640625,
+          48
+        ]
+      },
+      {
+        "text": "More",
+        "rect": [
+          1212.640625,
+          4059,
+          85.1875,
+          48
+        ]
+      },
+      {
+        "text": "Listen to this article",
+        "rect": [
+          333.859375,
+          503.71875,
+          81.96875,
+          24
+        ]
+      },
+      {
+        "text": "field: Enter your email",
+        "rect": [
+          1076,
+          1793.203125,
+          244,
+          44
+        ]
+      },
+      {
+        "text": "Join for free",
+        "rect": [
+          1076,
+          1845.203125,
+          244,
+          44
+        ]
+      },
+      {
+        "text": "Close",
+        "rect": [
+          331,
+          4702.921875,
+          32,
+          32
+        ]
+      },
+      {
+        "text": "Back to top",
+        "rect": [
+          1376,
+          4853,
+          48,
+          48
+        ]
+      },
+      {
+        "text": "Hide ad",
+        "rect": [
+          32,
+          4886,
+          48,
+          32
+        ]
+      }
+    ],
+    "photo": "05-photo.png",
+    "photos": [
+      "05-photo.png",
+      "05-photo3.png"
+    ],
+    "captured_at": "2026-12-25T16:31:26+00:00"
+  },
+  {
+    "url": "https://www.thestar.com.my/tech/tech-news/2026/04/11/how-ai-helped-1-man-and-his-brother-build-a-us18-billion-company",
+    "title": "How AI helped 1 man (and his brother) build a US$1.8 billion company | The Star",
+    "claims": [
+      "p5"
+    ],
+    "ok": true,
+    "top": "06-top.png",
+    "full": "06-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      100,
+      659.984375,
+      820,
+      80
+    ],
+    "blocks": [
+      {
+        "text": "What is the singularity? AI leaders say it may have already begun",
+        "rect": [
+          100,
+          1110.578125,
+          180,
+          56.625
+        ]
+      },
+      {
+        "text": "Global credit outlook stable despite mounting AI spending risks",
+        "rect": [
+          100,
+          1230.203125,
+          180,
+          56.625
+        ]
+      },
+      {
+        "text": "Tech star Elon Musk expects AI to surpass humans at everything...",
+        "rect": [
+          100,
+          1349.828125,
+          180,
+          56.625
+        ]
+      },
+      {
+        "text": "A US$1.8bil (RM7.15bil) company with just two employees? In the age of AI, it\u2019s increasingly possible. \u2014 Photo by Irena Jovanovska on Unsplash",
+        "rect": [
+          310,
+          1239.0625,
+          610,
+          59
+        ]
+      },
+      {
+        "text": "LOS ANGELES: Matthew Gallagher took just two months, US$20,000 (RM79,626) and more than a dozen artificial intelligence tools to get his startup off the ground.",
+        "rect": [
+          310,
+          1326.0625,
+          610,
+          84
+        ]
+      },
+      {
+        "text": "From his house in Los Angeles, Gallagher, 41, used AI to write the code for the software that powers his company, produce the website copy, generate the images ",
+        "rect": [
+          310,
+          1430.0625,
+          610,
+          140
+        ]
+      },
+      {
+        "text": "His startup, Medvi, a telehealth provider of GLP-1 weight-loss drugs, got 300 customers in its first month. In its second month, it gained 1,000 more. In 2025, ",
+        "rect": [
+          310,
+          1590.0625,
+          610,
+          112
+        ]
+      },
+      {
+        "text": "Gallagher then hired his only employee, his younger brother, Elliot. This year, they are on track to do US$1.8bil (RM7.15bil) in sales.",
+        "rect": [
+          310,
+          1722.0625,
+          610,
+          56
+        ]
+      },
+      {
+        "text": "A US$1.8bil (RM7.15bil) company with just two employees? In the age of AI, it\u2019s increasingly possible.",
+        "rect": [
+          310,
+          2186.0625,
+          610,
+          56
+        ]
+      },
+      {
+        "text": "Sam Altman, CEO of OpenAI, predicted the rise of a new breed of superefficient company in 2024. A one-person business worth US$1bil (RM3.97bil) \u201cwould have been",
+        "rect": [
+          310,
+          2262.0625,
+          610,
+          112
+        ]
+      },
+      {
+        "text": "Now, as AI tools spread, entrepreneurs are harnessing the technology to expand their startups to an enormous scale at breathtaking speed with very few humans. B",
+        "rect": [
+          310,
+          2394.0625,
+          610,
+          140
+        ]
+      },
+      {
+        "text": "Energy Asia Awards: Recognising impactful ideas",
+        "rect": [
+          474,
+          2598.0625,
+          430,
+          18.875
+        ]
+      },
+      {
+        "text": "Gallagher, who formerly ran a startup that sold wristwatches, said he thought Altman\u2019s prophecy of a one-person US$1bil (RM3.97bil) company would be a firm that",
+        "rect": [
+          310,
+          2687.5,
+          610,
+          140
+        ]
+      },
+      {
+        "text": "\u201cIt\u2019s not an AI company, but I did it with AI,\u201d he said.",
+        "rect": [
+          310,
+          2847.5,
+          610,
+          28
+        ]
+      },
+      {
+        "text": "In an email, Altman said that it appeared he had won a bet with his tech CEO friends over when such a company would appear, and that he \u201cwould like to meet the ",
+        "rect": [
+          310,
+          2895.5,
+          610,
+          84
+        ]
+      },
+      {
+        "text": "Medvi is technically not a one-person US$1bil (RM3.97bil) company, since Gallagher hired his brother and has some contractors. The startup, which has not raised",
+        "rect": [
+          310,
+          2999.5,
+          610,
+          140
+        ]
+      },
+      {
+        "text": "The New York Times was given access to Medvi\u2019s financials to verify its revenue and profits and interviewed Gallagher\u2019s business partners.",
+        "rect": [
+          310,
+          3159.5,
+          610,
+          56
+        ]
+      },
+      {
+        "text": "On a recent afternoon at the Soho House club in Los Angeles, Gallagher, sporting unkempt curly hair, a baggy T-shirt and tattoos on his arms and hands, said the",
+        "rect": [
+          310,
+          3235.5,
+          610,
+          84
+        ]
+      },
+      {
+        "text": "He works on Medvi from his house basically anytime he\u2019s not showering, sleeping or spending time with his two children, he said during a two-hour conversation. ",
+        "rect": [
+          310,
+          3339.5,
+          610,
+          140
+        ]
+      },
+      {
+        "text": "Not everyone can build such an AI-enabled company, though many may try. Gallagher is suited to the moment because he knows marketing and how to use cutting-edge",
+        "rect": [
+          310,
+          3499.5,
+          610,
+          112
+        ]
+      },
+      {
+        "text": "\u201cThose folks that have those skills, it\u2019s kind of like their superpower,\u201d Fuller said. \u201cThis is an extreme example, but I don\u2019t think it\u2019s going to be the last ",
+        "rect": [
+          310,
+          3631.5,
+          610,
+          84
+        ]
+      },
+      {
+        "text": "Gallagher has told hardly anyone about his company, which he said was raking in more than US$3mil (RM11.9mil) a day. He was nervous to talk publicly about it, h",
+        "rect": [
+          310,
+          3735.5,
+          610,
+          84
+        ]
+      },
+      {
+        "text": "\u201cI mean, it\u2019s crazy, right?\u201d he asked, before answering himself. \u201cIt\u2019s crazy.\u201d",
+        "rect": [
+          310,
+          3839.5,
+          610,
+          28
+        ]
+      },
+      {
+        "text": "Gallagher had an itinerant childhood, living out of motels and cars for a time before landing in Cincinnati when he was 12. That was where his uncle gave him a ",
+        "rect": [
+          310,
+          3935.5,
+          610,
+          112
+        ]
+      },
+      {
+        "text": "As a teenager, Gallagher began building websites for local businesses. He always had a hustle, including selling candles and Samurai swords on eBay. At 18, afte",
+        "rect": [
+          310,
+          4067.5,
+          610,
+          84
+        ]
+      },
+      {
+        "text": "Gallagher briefly attended the University of Cincinnati and Northern Kentucky University but did not graduate. In 2010, he moved to Los Angeles to become an act",
+        "rect": [
+          310,
+          4171.5,
+          610,
+          84
+        ]
+      },
+      {
+        "text": "In 2016, he built Watch Gang, a startup that sold wristwatches via subscription. It had fans but never turned a profit, even as Gallagher chased revenue growth ",
+        "rect": [
+          310,
+          4275.5,
+          610,
+          84
+        ]
+      },
+      {
+        "text": "OpenAI\u2019s release of ChatGPT in 2022 inspired Gallagher to start tinkering with AI. Two years later, he met Jiten Chhabra, a co-founder of CareValidate, a medica",
+        "rect": [
+          310,
+          4379.5,
+          610,
+          84
+        ]
+      },
+      {
+        "text": "CareValidate offers what is essentially a telehealth-in-a-box kit. Companies, employers or retailers that want to sell customers prescription drugs can use Care",
+        "rect": [
+          310,
+          4483.5,
+          610,
+          168
+        ]
+      },
+      {
+        "text": "Gallagher saw an opportunity for his own telehealth business. He could use AI to do the branding and marketing and let CareValidate and a similar platform, Open",
+        "rect": [
+          310,
+          4671.5,
+          610,
+          112
+        ]
+      },
+      {
+        "text": "He was entering an established market. For nearly a decade, Hims & Hers Health, Ro and other companies have sold drugs for erectile dysfunction and hair loss on",
+        "rect": [
+          310,
+          4803.5,
+          610,
+          140
+        ]
+      },
+      {
+        "text": "Hims and Ro had already expanded into GLP-1 drugs, but Gallagher thought he could do the same thing faster and more efficiently with AI and the doctor-on-demand",
+        "rect": [
+          310,
+          4963.5,
+          610,
+          84
+        ]
+      },
+      {
+        "text": "He used many AI tools to build Medvi\u2019s website, including ChatGPT, Claude and Grok. He created custom tools, including AI agents, or bots that perform tasks on ",
+        "rect": [
+          310,
+          5067.5,
+          610,
+          168
+        ]
+      },
+      {
+        "text": "1 AI15h ago What is the singularity? AI leaders say it may have...",
+        "rect": [
+          955,
+          966,
+          370,
+          100
+        ]
+      },
+      {
+        "text": "What is the singularity? AI leaders say it may have...",
+        "rect": [
+          1032.890625,
+          988,
+          187.109375,
+          40
+        ]
+      },
+      {
+        "text": "2 TECHNOLOGY10h ago South Korea says suspected AI hack...",
+        "rect": [
+          955,
+          1078,
+          370,
+          100
+        ]
+      },
+      {
+        "text": "South Korea says suspected AI hack...",
+        "rect": [
+          1032.890625,
+          1100,
+          187.109375,
+          40
+        ]
+      },
+      {
+        "text": "3 INTERNET1d ago Alliance Bank's BizSmart Web, allianceonline...",
+        "rect": [
+          955,
+          1190,
+          370,
+          100
+        ]
+      },
+      {
+        "text": "Alliance Bank's BizSmart Web, allianceonline...",
+        "rect": [
+          1032.890625,
+          1212,
+          187.109375,
+          40
+        ]
+      },
+      {
+        "text": "4 SOCIAL MEDIA1d ago YouTube, Facebook, Instagram, TikTok to roll...",
+        "rect": [
+          955,
+          1302,
+          370,
+          100
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Subscriptions",
+        "rect": [
+          1130,
+          102.984375,
+          100,
+          32
+        ]
+      },
+      {
+        "text": "person",
+        "rect": [
+          1238,
+          98.984375,
+          38,
+          40
+        ]
+      },
+      {
+        "text": "Toggle navigation",
+        "rect": [
+          92,
+          153.984375,
+          32,
+          27
+        ]
+      },
+      {
+        "text": "StarPlus",
+        "rect": [
+          161,
+          153.984375,
+          73,
+          42
+        ]
+      },
+      {
+        "text": "News",
+        "rect": [
+          234,
+          153.984375,
+          55,
+          42
+        ]
+      },
+      {
+        "text": "Asean+",
+        "rect": [
+          289,
+          153.984375,
+          66,
+          42
+        ]
+      },
+      {
+        "text": "ESG",
+        "rect": [
+          355,
+          153.984375,
+          46,
+          42
+        ]
+      },
+      {
+        "text": "Business",
+        "rect": [
+          401,
+          153.984375,
+          74,
+          42
+        ]
+      },
+      {
+        "text": "Sport",
+        "rect": [
+          475,
+          153.984375,
+          55,
+          42
+        ]
+      },
+      {
+        "text": "Metro",
+        "rect": [
+          530,
+          153.984375,
+          59,
+          42
+        ]
+      },
+      {
+        "text": "Lifestyle",
+        "rect": [
+          589,
+          153.984375,
+          72,
+          42
+        ]
+      },
+      {
+        "text": "Food",
+        "rect": [
+          661,
+          153.984375,
+          52,
+          42
+        ]
+      },
+      {
+        "text": "Tech",
+        "rect": [
+          713,
+          153.984375,
+          49,
+          42
+        ]
+      },
+      {
+        "text": "Education",
+        "rect": [
+          762,
+          153.984375,
+          83,
+          42
+        ]
+      },
+      {
+        "text": "Opinion",
+        "rect": [
+          845,
+          153.984375,
+          71,
+          42
+        ]
+      },
+      {
+        "text": "Videos",
+        "rect": [
+          916,
+          153.984375,
+          63,
+          42
+        ]
+      },
+      {
+        "text": "Photos",
+        "rect": [
+          979,
+          153.984375,
+          64,
+          42
+        ]
+      },
+      {
+        "text": "StarPicks",
+        "rect": [
+          1043,
+          153.984375,
+          80,
+          42
+        ]
+      },
+      {
+        "text": "1 pts chevron_right",
+        "rect": [
+          1194.84375,
+          203.984375,
+          121.15625,
+          20
+        ]
+      },
+      {
+        "text": "field: Select Location",
+        "rect": [
+          971,
+          2731.1875,
+          338,
+          43
+        ]
+      },
+      {
+        "text": "Home",
+        "rect": [
+          186.796875,
+          846,
+          74.390625,
+          54
+        ]
+      },
+      {
+        "text": "For You",
+        "rect": [
+          434.78125,
+          846,
+          74.390625,
+          54
+        ]
+      },
+      {
+        "text": "Bookmark",
+        "rect": [
+          682.765625,
+          846,
+          74.390625,
+          54
+        ]
+      },
+      {
+        "text": "Next",
+        "rect": [
+          674.5,
+          609.265625,
+          95,
+          38.1875
+        ]
+      }
+    ],
+    "photo": "06-photo.png",
+    "photos": [
+      "06-photo.png",
+      "06-photo2.png",
+      "06-photo3.png",
+      "06-photo4.png"
+    ],
+    "captured_at": "2026-12-25T16:31:44+00:00"
+  },
+  {
+    "url": "https://healthapiguy.substack.com/p/the-medvi-files",
+    "title": "Just a moment...",
+    "claims": [
+      "p6"
+    ],
+    "ok": false,
+    "error": "broken screen: an error, block or bot-check page",
+    "captured_at": "2026-12-25T16:31:48+00:00"
+  },
+  {
+    "url": "https://www.weightlossrankings.org/fda-warning-letters/medvi-llc-dba-medvi-721455",
+    "title": "MEDVi FDA Warning Letter #721455 | Weight Loss Rankings",
+    "claims": [
+      "p7"
+    ],
+    "ok": true,
+    "top": "08-top.png",
+    "full": "08-full.png",
+    "full_height": 3783,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      352,
+      120,
+      736,
+      82.78125
+    ],
+    "blocks": [
+      {
+        "text": "FDA WARNING LETTER \u00b7 #721455",
+        "rect": [
+          352,
+          92,
+          736,
+          16
+        ]
+      },
+      {
+        "text": "FDA\u2019s letter to MEDVi cites false or misleading claims about semaglutide and tirzepatide products, which FDA says made them misbranded. The letter on fda.gov li",
+        "rect": [
+          381,
+          377.78125,
+          678,
+          84
+        ]
+      },
+      {
+        "text": "This letter is about how the products were advertised. It is not a finding that a specific product or batch was contaminated or unsafe. Compounded GLP-1s are no",
+        "rect": [
+          397,
+          516.28125,
+          646,
+          72
+        ]
+      },
+      {
+        "text": "View the original FDA letter on fda.gov \u2192",
+        "rect": [
+          378,
+          749.78125,
+          684,
+          28
+        ]
+      },
+      {
+        "text": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/medvi-llc-dba-medvi-721455-02202026",
+        "rect": [
+          378,
+          781.78125,
+          684,
+          32
+        ]
+      },
+      {
+        "text": "False & Misleading Claims/Misbranded",
+        "rect": [
+          728,
+          1036.78125,
+          327,
+          20
+        ]
+      },
+      {
+        "text": "What FDA warning letters mean",
+        "rect": [
+          385,
+          1154.78125,
+          670,
+          32
+        ]
+      },
+      {
+        "text": "A warning letter is FDA's principal means of telling a company that the agency considers something it's doing \u2014 a marketing claim, a manufacturing practice, a l",
+        "rect": [
+          385,
+          1202.78125,
+          670,
+          104
+        ]
+      },
+      {
+        "text": "A warning letter is not a recall, a criminal charge, or a finding that the company has broken the law. It is the start of a regulatory conversation. FDA may iss",
+        "rect": [
+          385,
+          1318.78125,
+          670,
+          78
+        ]
+      },
+      {
+        "text": "For compounded GLP-1 telehealth providers, the most common citations involve unapproved new drug claims, misbranding, and the use of bulk drug substances not on",
+        "rect": [
+          385,
+          1408.78125,
+          670,
+          78
+        ]
+      },
+      {
+        "text": "What this letter means if you use compounded GLP-1s",
+        "rect": [
+          385,
+          1584.78125,
+          670,
+          32
+        ]
+      },
+      {
+        "text": "A warning letter is not a recall, and it does not by itself mean a product you already have is unsafe, but it does mean the FDA found problems it expects MEDVi ",
+        "rect": [
+          385,
+          1628.78125,
+          670,
+          130
+        ]
+      },
+      {
+        "text": "Advertising is the subject of this letter, so it helps to know what the approved products are. Our semaglutide overview and tirzepatide overview pages list the ",
+        "rect": [
+          385,
+          1770.78125,
+          670,
+          104
+        ]
+      },
+      {
+        "text": "Other warning letters in our database",
+        "rect": [
+          385,
+          1972.78125,
+          670,
+          32
+        ]
+      },
+      {
+        "text": "Zeuss \u2014 February 20, 2026",
+        "rect": [
+          385,
+          2020.78125,
+          670,
+          20
+        ]
+      },
+      {
+        "text": "WeightCare \u2014 February 20, 2026",
+        "rect": [
+          385,
+          2048.78125,
+          670,
+          20
+        ]
+      },
+      {
+        "text": "VIV RX \u2014 February 20, 2026",
+        "rect": [
+          385,
+          2076.78125,
+          670,
+          20
+        ]
+      },
+      {
+        "text": "Strut \u2014 February 20, 2026",
+        "rect": [
+          385,
+          2104.78125,
+          670,
+          20
+        ]
+      },
+      {
+        "text": "Refills Health \u2014 February 20, 2026",
+        "rect": [
+          385,
+          2132.78125,
+          670,
+          20
+        ]
+      },
+      {
+        "text": "FDA warning letters are public regulatory communications and do not, on their own, indicate that a company has done anything illegal. Companies often respond to",
+        "rect": [
+          376,
+          2293.78125,
+          692,
+          68.25
+        ]
+      },
+      {
+        "text": "New to GLP-1s? Tap any term for a quick, plain-English definition.",
+        "rect": [
+          352,
+          2644.53125,
+          736,
+          20
+        ]
+      },
+      {
+        "text": "Compounded GLP-1 \u00b7 Pharmacy and drug forms",
+        "rect": [
+          352,
+          2680.53125,
+          360,
+          20
+        ]
+      },
+      {
+        "text": "503A pharmacy \u00b7 Pharmacy and drug forms",
+        "rect": [
+          728,
+          2680.53125,
+          360,
+          20
+        ]
+      },
+      {
+        "text": "503B outsourcing facility \u00b7 Pharmacy and drug forms",
+        "rect": [
+          352,
+          2708.53125,
+          360,
+          20
+        ]
+      },
+      {
+        "text": "PCAB accreditation \u00b7 Pharmacy and drug forms",
+        "rect": [
+          728,
+          2708.53125,
+          360,
+          20
+        ]
+      },
+      {
+        "text": "FDA Warning Letter \u00b7 Insurance and regulatory",
+        "rect": [
+          352,
+          2736.53125,
+          360,
+          20
+        ]
+      },
+      {
+        "text": "Off-label use \u00b7 Insurance and regulatory",
+        "rect": [
+          728,
+          2736.53125,
+          360,
+          20
+        ]
+      },
+      {
+        "text": "FDA Drug Shortage List \u00b7 Insurance and regulatory",
+        "rect": [
+          352,
+          2764.53125,
+          360,
+          20
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Featured partners",
+        "rect": [
+          1400,
+          363.0234375,
+          40,
+          173.953125
+        ]
+      }
+    ],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2026-12-25T16:31:53+00:00"
+  },
+  {
+    "url": "https://www.kucoin.com/news/flash/ai-powered-startup-medvi-hits-180m-revenue-with-just-two-employees",
+    "title": "AI-powered startup Medvi reaches $180M in revenue with just two employees | KuCoin",
+    "claims": [
+      "p8"
+    ],
+    "ok": true,
+    "top": "09-top.png",
+    "full": "09-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      117,
+      164,
+      768,
+      93.59375
+    ],
+    "blocks": [
+      {
+        "text": "At this stage, the only reason he wants to hire someone is because he feels lonely.",
+        "rect": [
+          117,
+          645.390625,
+          768,
+          27
+        ]
+      },
+      {
+        "text": "Over the past year, the concept of a \"one-person company\" has gained momentum on both sides of the Pacific.",
+        "rect": [
+          117,
+          742.390625,
+          768,
+          54
+        ]
+      },
+      {
+        "text": "In China, OPC (One Person Company) has become a hot topic at the National Two Sessions, with Beijing, Shanghai, Shenzhen, and other cities competing to designat",
+        "rect": [
+          117,
+          796.390625,
+          768,
+          108
+        ]
+      },
+      {
+        "text": "Across the ocean, OpenAI\u2019s Sam Altman predicted on a podcast in 2024 that AI would give rise to billion-dollar companies run by a single person, revealing that ",
+        "rect": [
+          117,
+          904.390625,
+          768,
+          135
+        ]
+      },
+      {
+        "text": "So far, the OPC craze has sparked some interesting developments, but most people may never have imagined that someone could turn a one-person company into a bus",
+        "rect": [
+          117,
+          1039.390625,
+          768,
+          162
+        ]
+      },
+      {
+        "text": "Then Matthew Gallagher appeared.",
+        "rect": [
+          117,
+          1201.390625,
+          768,
+          27
+        ]
+      },
+      {
+        "text": "On April 2, 2026, New York Times reporter Erin Griffith reported on Gallagher\u2019s telemedicine startup, Medvi. The company launched in September 2024, generated $",
+        "rect": [
+          117,
+          1228.390625,
+          768,
+          162
+        ]
+      },
+      {
+        "text": "Image | Matthew Gallagher (Source: Medvi)",
+        "rect": [
+          117,
+          2463.234375,
+          768,
+          27
+        ]
+      },
+      {
+        "text": "Altman wrote in an email to The New York Times that it appeared he had won a bet with his tech industry CEO friends, and he \u201cwould really like to meet the perso",
+        "rect": [
+          117,
+          2490.234375,
+          768,
+          54
+        ]
+      },
+      {
+        "text": "Strictly speaking, Medvi is not a \u201cone-person company.\u201d Gallagher hired his brother and several freelance contractors. But even counting them, having only two f",
+        "rect": [
+          117,
+          2544.234375,
+          768,
+          216
+        ]
+      },
+      {
+        "text": "Gallagher is 41 years old and had a turbulent childhood, living at motels and in his car at one point. After moving to Cincinnati at age 12, he received a lapto",
+        "rect": [
+          117,
+          2760.234375,
+          768,
+          81
+        ]
+      },
+      {
+        "text": "He once sold candles and samurai swords on eBay, sold his self-built website hosting business for $6,000 at age 18, briefly attended college without graduating,",
+        "rect": [
+          117,
+          2841.234375,
+          768,
+          135
+        ]
+      },
+      {
+        "text": "After the release of ChatGPT at the end of 2022, Gallagher began intensely researching AI tools. Two years later, he met Jiten Chhabra, co-founder of the Atlant",
+        "rect": [
+          117,
+          2976.234375,
+          768,
+          189
+        ]
+      },
+      {
+        "text": "Gallagher saw a clearly defined division of labor: he used AI to handle branding, marketing, the website, customer service, and data analysis, while leaving all",
+        "rect": [
+          117,
+          3165.234375,
+          768,
+          216
+        ]
+      },
+      {
+        "text": "He used ChatGPT, Claude, and Grok to write code and website copy, Midjourney and Runway to generate advertising images and videos, ElevenLabs\u2019 voice tools for c",
+        "rect": [
+          117,
+          3809.890625,
+          768,
+          108
+        ]
+      },
+      {
+        "text": "In September 2024, Medvi launched. It acquired 300 customers in its first month, 1,000 in the second, and growth surged thereafter. GLP-1 started at $179 per mo",
+        "rect": [
+          117,
+          3917.890625,
+          768,
+          189
+        ]
+      },
+      {
+        "text": "However, the process was not without challenges. Medvi\u2019s AI customer service chatbot sometimes fabricated drug prices, and Gallagher chose to honor the incorrec",
+        "rect": [
+          117,
+          4106.890625,
+          768,
+          270
+        ]
+      },
+      {
+        "text": "The early website also featured many unorthodox methods. Medvi initially used AI-generated model photos and weight-loss before-and-after images sourced from the",
+        "rect": [
+          117,
+          4376.890625,
+          768,
+          189
+        ]
+      },
+      {
+        "text": "Changing a few photos is a minor issue; the bigger concern is regulatory compliance.",
+        "rect": [
+          117,
+          5041.5,
+          768,
+          27
+        ]
+      },
+      {
+        "text": "In March 2026, the U.S. Food and Drug Administration (FDA) issued warning letters to more than 70 telemedicine companies, including Medvi, citing the sale of co",
+        "rect": [
+          117,
+          5068.5,
+          768,
+          162
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Kucoin logo (header)",
+        "rect": [
+          16,
+          19.375,
+          103.703125,
+          24.25
+        ]
+      },
+      {
+        "text": "Markets",
+        "rect": [
+          413.703125,
+          11.5,
+          58,
+          40
+        ]
+      },
+      {
+        "text": "Log In",
+        "rect": [
+          1131,
+          22.40625,
+          39,
+          18.1875
+        ]
+      },
+      {
+        "text": "Sign Up",
+        "rect": [
+          1194,
+          15.5,
+          79,
+          32
+        ]
+      },
+      {
+        "text": "Home",
+        "rect": [
+          117,
+          104.90625,
+          39,
+          18.203125
+        ]
+      },
+      {
+        "text": "News",
+        "rect": [
+          173,
+          104.90625,
+          35,
+          18.203125
+        ]
+      },
+      {
+        "text": "Details",
+        "rect": [
+          225,
+          104.90625,
+          45,
+          18.203125
+        ]
+      },
+      {
+        "text": "like",
+        "rect": [
+          24,
+          688,
+          48,
+          48
+        ]
+      },
+      {
+        "text": "share",
+        "rect": [
+          24,
+          752,
+          48,
+          48
+        ]
+      }
+    ],
+    "photo": "09-photo.png",
+    "photos": [
+      "09-photo.png",
+      "09-photo2.png",
+      "09-photo3.png"
+    ],
+    "captured_at": "2026-12-25T16:32:01+00:00"
+  },
+  {
+    "url": "https://moneywise.com/news/top-stories/a-18-billion-startup-with-just-2-employees-was-hailed-as-the-future-now-the-negative-allegations-are-piling-up",
+    "title": "Allegations against $1.8 billion Medvi piling up",
+    "claims": [
+      "p9"
+    ],
+    "ok": true,
+    "top": "10-top.png",
+    "full": "10-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      249,
+      660.875,
+      942,
+      115.171875
+    ],
+    "blocks": [
+      {
+        "text": "Money news moves fast. See more Moneywise on Google",
+        "rect": [
+          74,
+          947.046875,
+          266,
+          36.40625
+        ]
+      },
+      {
+        "text": "The New York Times ran a story on April 2, 2026 (1), about how AI helped Los Angeles-based Matthew Gallagher build a startup that is on track to do $1.8 billion",
+        "rect": [
+          405,
+          840.046875,
+          630,
+          160
+        ]
+      },
+      {
+        "text": "Interestingly, Medvi only has two employees, Matthew and his brother Elliot, making the sales figures they\u2019ve achieved almost hard to believe.",
+        "rect": [
+          405,
+          1020.046875,
+          630,
+          96
+        ]
+      },
+      {
+        "text": "The money news that actually matters.",
+        "rect": [
+          81,
+          1376.046875,
+          252,
+          39.59375
+        ]
+      },
+      {
+        "text": "By signing up, you accept Moneywise Terms of Use, Subscription Agreement, and Privacy Policy.",
+        "rect": [
+          81,
+          1539.84375,
+          252,
+          46.78125
+        ]
+      },
+      {
+        "text": "Matthew admits that he outsources a lot of the work he cannot do himself (or with the help of AI), including working with CareValidate and OpenLoop Health to he",
+        "rect": [
+          405,
+          1352.046875,
+          630,
+          128
+        ]
+      },
+      {
+        "text": "Matthew\u2019s brother Elliot was only recently brought on to help with communication so Matthew can focus where his energy is most needed.",
+        "rect": [
+          405,
+          1500.046875,
+          630,
+          96
+        ]
+      },
+      {
+        "text": "\u201cI just helped take a lot of the weight off of him,\u201d Elliot Gallagher said in an interview (1).",
+        "rect": [
+          405,
+          1616.046875,
+          630,
+          64
+        ]
+      },
+      {
+        "text": "In 2024, Sam Altman, chief executive of OpenAI, shared on a podcast (2) that he felt there would soon be a new breed of company \u2014 one that used AI to get starte",
+        "rect": [
+          405,
+          1700.046875,
+          630,
+          160
+        ]
+      },
+      {
+        "text": "Although Medvi has two employees (not just one as Altman predicted), Gallagher\u2019s idea of becoming a middleman for weight-loss drugs and using AI to ramp it up s",
+        "rect": [
+          405,
+          1880.046875,
+          630,
+          128
+        ]
+      },
+      {
+        "text": "The New York Times outlines that Altman shared in an email that he had won the bet with his tech CEO friends about when such a company would appear and that he ",
+        "rect": [
+          405,
+          2028.046875,
+          630,
+          128
+        ]
+      },
+      {
+        "text": "What the New York Times profile fails to include are the allegations of deepfake images and misleading advertisements, the FDA warning letter, and the class act",
+        "rect": [
+          405,
+          2176.046875,
+          630,
+          96
+        ]
+      },
+      {
+        "text": "Allegations against Medvi",
+        "rect": [
+          405,
+          2320.046875,
+          630,
+          38.40625
+        ]
+      },
+      {
+        "text": "A 2025 article from Futurism (3) delves into concerns over deepfake before-and-after weight loss photos. It flags that Medvi\u2019s website has lots of images of peo",
+        "rect": [
+          405,
+          2382.453125,
+          630,
+          256
+        ]
+      },
+      {
+        "text": "Gallagher admits he used AI to \u201cwrite the code for the software that powers his company, produce the website copy, generate the images and videos for ads and ha",
+        "rect": [
+          405,
+          2658.453125,
+          630,
+          288
+        ]
+      },
+      {
+        "text": "Florida dad fined for loading daughter on boat",
+        "rect": [
+          1116,
+          1612.546875,
+          267,
+          42
+        ]
+      },
+      {
+        "text": "Warren eyes 10% credit card rate cap",
+        "rect": [
+          1116,
+          1732.546875,
+          267,
+          21
+        ]
+      },
+      {
+        "text": "Elon Musk joins Trump's former AI czar in slamming Buffett",
+        "rect": [
+          1115,
+          1831.546875,
+          268,
+          42
+        ]
+      },
+      {
+        "text": "Crypto founder's $1.1B estate split 50-50",
+        "rect": [
+          1116,
+          1951.546875,
+          267,
+          42
+        ]
+      },
+      {
+        "text": "Royal Caribbean's new $50 dining penalty",
+        "rect": [
+          1116,
+          2071.546875,
+          267,
+          42
+        ]
+      },
+      {
+        "text": "Even with this admission and seeming transparency around how AI is used to help market Medvi, it serves as a cautionary tale for consumers to be skeptical of wh",
+        "rect": [
+          405,
+          3182.453125,
+          630,
+          160
+        ]
+      },
+      {
+        "text": "On February 20, 2026 (nearly six weeks before the NYT profile), the FDA issued a warning letter #721455 (4) to Medvi outlining its misbranding allegations again",
+        "rect": [
+          405,
+          3362.453125,
+          630,
+          384
+        ]
+      },
+      {
+        "text": "Beyond the deepfake and misbranding allegations, there is also concern about how Medvi allegedly advertises to consumers. It is alleged that there are over 800 ",
+        "rect": [
+          405,
+          3766.453125,
+          630,
+          288
+        ]
+      },
+      {
+        "text": "As of April 6, Dr. Matthew Anderson, MD (8) appears across Medvi ads (8) but the Facebook account seems to at one time have been for a gospel band and Dr. Spenc",
+        "rect": [
+          405,
+          4074.453125,
+          630,
+          160
+        ]
+      },
+      {
+        "text": "With this allegation, Medvi could be in violation of the FTC\u2019s truth in advertising requirements. The requirement states that when consumers see or hear an adve",
+        "rect": [
+          405,
+          4470.453125,
+          630,
+          256
+        ]
+      },
+      {
+        "text": "In September 2025, the National Consumers League and other organizations named Medvi and five other telehealth companies in an investigation request to the FTC.",
+        "rect": [
+          405,
+          4746.453125,
+          630,
+          416
+        ]
+      },
+      {
+        "text": "Drug Discovery & Development reports (7) that after the New York Times profile, Gallagher took to social media to defend Medvi\u2019s business model in a now-deleted",
+        "rect": [
+          405,
+          5182.453125,
+          630,
+          320
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Cookie Preferences",
+        "rect": [
+          10,
+          846,
+          44,
+          44
+        ]
+      },
+      {
+        "text": "Live a richer life.",
+        "rect": [
+          24,
+          51,
+          226.09375,
+          28
+        ]
+      },
+      {
+        "text": "Latest",
+        "rect": [
+          393.546875,
+          46.890625,
+          76,
+          34.203125
+        ]
+      },
+      {
+        "text": "Investing",
+        "rect": [
+          473.546875,
+          46.890625,
+          95,
+          34.203125
+        ]
+      },
+      {
+        "text": "Retirement",
+        "rect": [
+          572.546875,
+          46.890625,
+          110,
+          34.203125
+        ]
+      },
+      {
+        "text": "Real Estate",
+        "rect": [
+          686.546875,
+          46.890625,
+          109,
+          34.203125
+        ]
+      },
+      {
+        "text": "Economy",
+        "rect": [
+          799.546875,
+          46.890625,
+          96,
+          34.203125
+        ]
+      },
+      {
+        "text": "Your Money",
+        "rect": [
+          899.546875,
+          46.890625,
+          112,
+          34.203125
+        ]
+      },
+      {
+        "text": "Newsletter",
+        "rect": [
+          1015.546875,
+          46.890625,
+          110,
+          34.203125
+        ]
+      },
+      {
+        "text": "Search",
+        "rect": [
+          1269,
+          45,
+          40,
+          40
+        ]
+      },
+      {
+        "text": "Subscribe",
+        "rect": [
+          1325,
+          49.203125,
+          91,
+          31.59375
+        ]
+      },
+      {
+        "text": "Open comments drawer",
+        "rect": [
+          57,
+          880.046875,
+          98.015625,
+          36
+        ]
+      },
+      {
+        "text": "Open share links panel",
+        "rect": [
+          159.015625,
+          880.046875,
+          96.984375,
+          36
+        ]
+      },
+      {
+        "text": "Open follow us panel",
+        "rect": [
+          260,
+          880.046875,
+          97,
+          36
+        ]
+      },
+      {
+        "text": "field: Email",
+        "rect": [
+          81,
+          1431.640625,
+          252,
+          42
+        ]
+      }
+    ],
+    "photo": "10-photo.png",
+    "photos": [
+      "10-photo.png"
+    ],
+    "captured_at": "2026-12-25T16:32:14+00:00"
+  }
+]
