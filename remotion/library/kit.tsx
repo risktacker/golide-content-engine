@@ -7,7 +7,7 @@ export type Item = { text: string; at: number };                        // at = 
 export type Block = { type: string; items: Item[]; label?: string; value?: number; prefix?: string; suffix?: string; decimals?: number; group?: boolean;
   src?: string; credit?: string; mark?: string; ink?: string; up?: boolean; key?: number };
 export type Face = { x: number; y: number; h: number };
-export type Scene = { from: number; to: number; shot: string; zoom?: number; push?: number; face?: Face | null; path?: number[][]; block?: Block };       // face = where he stands in THIS scene
+export type Scene = { two?: boolean; from: number; to: number; shot: string; zoom?: number; push?: number; face?: Face | null; path?: number[][]; block?: Block };       // face = where he stands in THIS scene
 export type Cap = { from: number; to: number; size: number; words: { text: string; at: number; key?: boolean }[] };
 export type Plan = { tier?: string; duration: number; look: string; accent: string; captionLook: string; hook: string; face: Face | null; hookFace?: Face | null; wide?: number; brand?: { colour?: string; logo?: string } | null; scenes: Scene[]; captions: Cap[] };
 export type ShotProps = { b: Block; s: Scene; plan: Plan; L: Look };

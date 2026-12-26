@@ -1,7 +1,7 @@
 // Shots made of the speaker's own footage. Recipes: ShotCraft crash-zoom-punch, shot-transitions (whip brake), beat-cut-moves (paparazzi flash),
 // speed-ramp-freeze (freeze and annotate), panel-grid-moves (comic panels), text-as-mask.
 import React from 'react';
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { BOX, Blur, Brackets, EASE, Flash, Foot, H, Rise, ShotProps, W, alpha, fit, focus, follow, len, mix, on, ramp, reach, shake, spr, type, useF, wrap } from './kit';
 
 /** The plain speaker between the shots: a new framing each time, slowly closer. */
@@ -96,3 +96,8 @@ export const Halo: React.FC<ShotProps> = ({ s, plan, L }) => {
       <div style={{ position: 'absolute', left: -X, top: -T, width: W, height: H }}><Foot s={s} zoom={z} cx={a.x} cy={a.y} tx={plan.face ? W / 2 : a.x} ty={plan.face ? 690 : a.y} filter="contrast(1.05) saturate(1.1)" /></div>
       <div style={{ position: 'absolute', inset: 0, borderRadius: 64 * p, boxShadow: `inset 0 0 90px ${alpha(L.accent, .28)}, inset 0 3px 0 rgba(255,255,255,.5)` }} /></div></AbsoluteFill>;
 };
+
+/** Two frames in one picture (goclip/talkers.py): the glow round the talker and round what he talks about, in the customer's colour. */
+export const Frames: React.FC<{ L: Look }> = ({ L }) => { const f = useCurrentFrame(), inn = Math.min(1, f / 6), k = .5 + .5 * Math.sin(f / 30);
+  const box = (y: number, h: number, lit: number) => <div style={{ position: 'absolute', left: 40, top: y, width: 1000, height: h, borderRadius: 46, boxSizing: 'border-box', border: `${4 + lit * 2}px solid ${alpha(L.accent, .55 + .45 * lit)}`, boxShadow: `0 0 ${26 + 20 * lit + 10 * k * lit}px ${alpha(L.accent, .38 + .3 * lit)}, 0 0 ${90 + 40 * lit}px ${alpha(L.accent, .22 + .16 * lit)}, inset 0 0 34px ${alpha(L.accent, .16 + .1 * lit)}` }} />;
+  return <AbsoluteFill style={{ opacity: inn, pointerEvents: 'none' }}>{box(1050, 660, .15)}{box(150, 760, 1)}</AbsoluteFill>; };

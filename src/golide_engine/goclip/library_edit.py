@@ -222,6 +222,30 @@ def speaker(a: float, z: float, words: list[dict], loud: list[float], track: lis
     return out
 
 
+def in_frames(made: list[dict], frames: list[dict]) -> list[dict]:
+    """The scenes over a clip that talkers.py framed: a stretch of footage changes where the frames change, and where two frames stand the
+    camera keeps still and the scene says so (the glow round them, the captions between them)."""
+    out = []
+    for s in made:
+        if s["shot"] != "plain":
+            g = next((g for g in frames if g["from"] - .01 <= s["from"] < g["to"]), None)
+            out.append(s if s.get("block") or not g or g["kind"] == "one" else {**s, "shot": "plain", "zoom": 1.0, "push": 0.0, "face": None, "two": g["kind"] == "two"})
+            continue
+        for g in frames:
+            a, z = max(s["from"], g["from"]), min(s["to"], g["to"])
+            if z - a > 0.04:
+                out.append({**s, "from": round(a, 3), "to": round(z, 3), **({} if g["kind"] == "one" else {"zoom": 1.0, "push": 0.0, "face": None, "two": g["kind"] == "two"})})
+    for a, b in zip(out, out[1:]):
+        a["to"] = b["from"]
+    joined: list[dict] = []
+    for s in out:
+        if joined and s.get("two") and joined[-1].get("two") and s["shot"] == joined[-1]["shot"] == "plain" and not any(abs(g["from"] - s["from"]) < .05 for g in frames):
+            joined[-1]["to"] = s["to"]                   # one still picture is one scene
+        else:
+            joined.append(s)
+    return joined
+
+
 def scenes(blocks: list[dict], words: list[dict], loud: list[float], length: float, track: list, turn: int, plan: str = "pro") -> list[dict]:
     out, t, used, state = [], 0.0, [], {"since": 0, "turn": turn}
     for b in blocks:
@@ -316,7 +340,9 @@ def sounds(made: list[dict], length: float, out: Path) -> Path:
 def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int = 0, tier: str = "pro", brand: dict | None = None) -> dict:
     words, length = [w for w in sheet["words"] if w["end"] > w["start"]], float(sheet["duration"])
     wide = A.is_wide(clip)
-    track, loud = [] if wide else faces(clip), A.loud_words(clip, words)
+    track, loud, frames = [] if wide else faces(clip), A.loud_words(clip, words), sheet.get("frames") if tier in PRO else None
+    if frames:                                           # where two frames stand no shot may crop to a face
+        track = [(t, f if any(g["kind"] == "one" and g["from"] <= t < g["to"] for g in frames) else None) for t, f in track]
     single, seen, refused = [], set(), []
     for k, p in enumerate((proposals + A.own_numbers(words))[:36]):
         b = A.block_from(p, words, folder, k)
@@ -331,6 +357,8 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
             seen.add(mark); single.append(b)
     blocks, style = own_lines(schedule(single, words, length, A.HOOK_FREE if sheet.get("hook_text") else 0.0), words, loud, length, track, A.HOOK_FREE if sheet.get("hook_text") else 0.0), sheet.get("style") or {}
     made = scenes(blocks, words, loud, length, track, look, tier)
+    if frames:
+        made = in_frames(made, frames)
     if tier in PRO:
         for s in made:
             s["path"] = path_in(track, s["from"], s["to"], s.get("face")) or []

@@ -51,3 +51,11 @@ def test_a_tile_that_was_misread_gets_the_size_of_its_neighbours():
     cams[3].room, cams[3].window = (12, 368, 1264, 348), True
     T.rooms([*cams], {}, 1280, 720)
     assert all(q.window and q.room[2:] == (218, 172) for q in cams) and [round(q.room[1]) for q in cams] == [4, 184, 364, 544]
+
+
+def test_where_two_frames_stand_the_camera_is_still_and_the_scene_says_so():
+    from golide_engine.goclip import library_edit as L
+    frames = [{"from": 0, "to": 5.0, "kind": "two"}, {"from": 5.0, "to": 12.0, "kind": "one"}]
+    made = L.in_frames([{"from": 0, "to": 3, "shot": "plain", "zoom": 1.2, "push": .1, "face": None}, {"from": 3, "to": 8, "shot": "plain", "zoom": 1.2, "push": .1, "face": None},
+                        {"from": 8, "to": 12, "shot": "slam", "block": {"type": "number"}, "face": None}], frames)
+    assert [(s["from"], s["to"], bool(s.get("two")), s.get("zoom")) for s in made] == [(0, 5.0, True, 1.0), (5.0, 8, False, 1.2), (8, 12, False, None)]
