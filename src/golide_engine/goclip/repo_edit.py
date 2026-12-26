@@ -403,6 +403,10 @@ def key_words(write, words: list[dict], bill: dict, public: Path) -> dict[int, s
             elif photo:
                 file = photo["src"]
         there = have.get(str(k.get("object") or "").replace("\ufe0f", "").strip())
+        word = tokens(words[i]["text"])[0]
+        if there and word not in there[1].lower().split():        # an object that carries the very word is the better picture of it (a mobile phone for "phone")
+            exact = [v for v in have.values() if word in v[1].lower().split()]
+            there = min(exact, key=lambda v: len(v[1])) if exact else there
         if not file and there and not (there[0] == last[0]) and words[i]["start"] - last[1] > 1.1:
             file = f"obj-{there[0]}.webp"
             shutil.copy(OBJECTS / f"{there[0]}.webp", public / file)
@@ -507,6 +511,11 @@ def as_made(write, ws: Path, words: list[dict], length: float, bill: dict, tries
                     texts = []
                 texts = (texts + [""] * len(spans))[:len(spans)]
                 off = [t for t in texts if t and not as_said(t, words, shot["from"] - .6, shot["to"] + .8)]
+                long = [t for t, x in zip(texts, spans) if len(t) > max(16, 1.35 * len(x["text"]))]
+                if long and not off:
+                    wrong = ["too long for its place, take a shorter phrase, about as long as the sample: " + "; ".join(long)]
+                    shot.setdefault("log", []).append(wrong)
+                    continue
                 if off or not any(texts):
                     wrong = ["each text must be a phrase exactly as he says it during this shot, word after word, with nothing left out that changes it: " + "; ".join(off)]
                     shot.setdefault("log", []).append(wrong)
