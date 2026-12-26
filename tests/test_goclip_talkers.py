@@ -1,0 +1,53 @@
+"""Pro's talker frames (goclip/talkers.py): who talks, whose window, and the cuts of the source."""
+from golide_engine.goclip import talkers as T
+
+
+def person(shot, x, y, size, a, b, room=None, talks=()):
+    q = T.Track(shot, room=room, window=bool(room))
+    c = a
+    while c < b:
+        q.seen.append((c, x, y, size))
+        on = any(u <= c < v for u, v in talks)
+        q.stir.append((c, (.5 if int(c * 5) % 3 else .05) if on else .02)); c = round(c + .2, 2)
+    return q
+
+
+def voice(length):
+    return [(1.0 if int(i / 10 * 5) % 3 else .1) for i in range(int(length * 10) + 1)]
+
+
+def test_the_one_whose_mouth_goes_with_the_voice_is_on_top():
+    a, b = person(0, 400, 400, 200, 0, 20, talks=[(0, 10)]), person(0, 1500, 400, 200, 0, 20, talks=[(10, 20)])
+    T.rooms([a, b], {}, 1920, 1080)
+    talk = T.talker_at([a, b], voice(20), 20.0, [0.0])
+    assert talk[20] is a and talk[85] is b
+    plan = T.direct([a, b], [0.0], [], talk, 1920, 1080, 20.0)
+    assert [g["row"][0] for g in plan] == ["two", "two"] and plan[0]["row"][2] is b and plan[1]["row"][2] is a
+
+
+def test_nobody_is_shown_after_his_own_shot_and_the_frame_changes_on_the_cut():
+    a, b = person(0, 400, 400, 180, 0, 5.1, talks=[(0, 5)]), person(1, 900, 400, 420, 5.13, 12, talks=[(5, 12)])
+    T.rooms([a, b], {}, 1920, 1080)
+    plan = T.direct([a, b], [0.0, 5.13], [], T.talker_at([a, b], voice(12), 12.0, [0.0, 5.13]), 1920, 1080, 12.0)
+    assert plan[1]["from"] == 5.13 and plan[1]["row"][:2] == ("one", b) and plan[0]["row"][1] is a
+
+
+def test_a_neighbour_does_not_show_in_his_frame():
+    a, b = person(0, 700, 400, 200, 0, 4), person(0, 1200, 400, 200, 0, 4)
+    T.rooms([a, b], {}, 1920, 1080)
+    x, _, bw, _ = T.head(a.at(1), T.TOP, a.room)
+    assert x + bw <= 951
+
+
+def test_beside_webcams_the_shared_picture_stands_below():
+    cams = [person(0, 120, 100 + 180 * i, 90, 0, 6, room=(12, 4 + 180 * i, 218, 172), talks=[(0, 6)] if i == 1 else ()) for i in range(4)]
+    plan = T.direct(cams, [0.0], [], T.talker_at(cams, voice(6), 6.0, [0.0]), 1280, 720, 6.0)
+    assert len(plan) == 1 and plan[0]["row"][1] is cams[1] and plan[0]["row"][2] == "shared" and plan[0]["screen"][0] >= 235
+
+
+def test_a_tile_that_was_misread_gets_the_size_of_its_neighbours():
+    cams = [person(0, 120, 100 + 180 * i, 90, 0, 6) for i in range(4)]
+    cams[0].room, cams[0].window = (12, 4, 218, 172), True
+    cams[3].room, cams[3].window = (12, 368, 1264, 348), True
+    T.rooms([*cams], {}, 1280, 720)
+    assert all(q.window and q.room[2:] == (218, 172) for q in cams) and [round(q.room[1]) for q in cams] == [4, 184, 364, 544]

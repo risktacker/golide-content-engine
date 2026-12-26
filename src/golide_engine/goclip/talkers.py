@@ -159,20 +159,27 @@ def rooms(tracks: list[Track], lines: dict, w: int, h: int) -> None:
             true = whole(gx.T, left, y0, y1) and whole(gx.T, right, y0, y1) and whole(gy, top, x0, x1) and whole(gy, low, x0, x1)
             if ends >= 2 and (left or right) and (top or low) and true and (x1 - x0) * (y1 - y0) < .55 * W * H and x1 - x0 > 1.2 * F and y1 - y0 > 1.2 * F:
                 q.room, q.window = ((x0 + 2) / k, (y0 + 2) / k, (x1 - x0 - 4) / k, (y1 - y0 - 4) / k), True
-    for shot in {q.shot for q in tracks}:                   # the tiles of a call are all one size, in a row: one that was not read gets its neighbours'
-        got = [q for q in tracks if q.shot == shot and q.window]
-        if len(got) < 2:
-            continue
-        bw, bh = (float(np.median([q.room[j] for q in got])) for j in (2, 3))
-        same = [q for q in got if abs(q.room[2] - bw) < .12 * bw and abs(q.room[3] - bh) < .12 * bh]
-        if len(same) < 2:
-            continue
-        dx, dy = (float(np.median([q.seen[0][j + 1] - q.room[j] for q in same])) for j in (0, 1))
-        for q in tracks:
-            if q.shot == shot and q not in same and .5 < q.size / same[0].size < 2:
-                x, y = q.seen[0][1] - dx, q.seen[0][2] - dy
-                x = next((o.room[0] for o in same if abs(o.room[0] - x) < .3 * bw), x); y = next((o.room[1] for o in same if abs(o.room[1] - y) < .3 * bh), y)
-                q.room, q.window = _box(x + bw / 2, y + bh / 2, bw, bh, w, h), True
+    mid = lambda q: tuple(float(np.median([s[j] for s in q.seen])) for j in (1, 2))
+    for shot in {q.shot for q in tracks}:                   # the tiles of a call are all one size, in a row or a column: one well read window gives the others theirs
+        got = [q for q in tracks if q.shot == shot and len(q.seen) >= 5]
+        read = [q for q in got if q.window]
+        for along, across in ((1, 0), (0, 1)):              # a column, a row
+            line = max(([o for o in got if abs(mid(o)[across] - mid(q)[across]) < .45 * q.room[2 + across]] for q in read), key=len, default=[])
+            at = sorted(mid(q)[along] for q in line)
+            if len(line) < 2:
+                continue
+            pitch = min(b - a for a, b in zip(at, at[1:]))
+            pitch = float(np.median([b - a for a, b in zip(at, at[1:]) if b - a < 1.5 * pitch]))
+            true = [q for q in line if q.window and .8 * pitch <= q.room[2 + along] <= 1.02 * pitch and .6 < q.room[2] / q.room[3] < 2]
+            if not true:
+                continue
+            ref = true[0]
+            for q in line:
+                if q not in true:
+                    steps = round((mid(q)[along] - mid(ref)[along]) / pitch) * pitch
+                    room = list(ref.room); room[along] = min(max(0, room[along] + steps), (w, h)[along] - room[2 + along])
+                    q.room, q.window = tuple(room), True
+            break
     for q in tracks:
         if q.room:
             continue
