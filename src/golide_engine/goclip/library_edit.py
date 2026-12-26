@@ -78,18 +78,18 @@ def face_in(track: list, a: float, z: float, share: float = 0.6) -> dict | None:
 
 
 def own_lines(blocks: list[dict], words: list[dict], loud: list[float], length: float, track: list) -> list[dict]:
-    """A stretch over QUIET seconds with nothing on it takes one of his own lines: a whole clause of 3 to 8 words, the one he says hardest,
-    where he is in the picture. A line that means something else on its own is left out (auto_edit.turned)."""
+    """A stretch over QUIET seconds with nothing on it takes one of his own lines: a whole clause of 3 to 11 words, the one he says
+    hardest, that a shot can hold. A line that means something else on its own is left out (auto_edit.turned)."""
     lines, a = [], 0
     for i, w in enumerate(words):
         if not re.search(r"[.,!?;:]$", w["text"]):
             continue
-        if 3 <= i - a + 1 <= 8 and w["end"] - words[a]["start"] >= 0.8 and not A.turned(words, a, i) and len([1 for x in words[a:i + 1] if A.bare(x["text"]) not in A.SMALL]) >= 2:
+        if 3 <= i - a + 1 <= 11 and w["end"] - words[a]["start"] >= 0.8 and not A.turned(words, a, i) and len([1 for x in words[a:i + 1] if A.bare(x["text"]) not in A.SMALL]) >= 2:
             b = A.block_from({"type": "phrase", "quote": " ".join(x["text"] for x in words[a:i + 1])}, words, Path("."), 0)
             if b and abs(b["items"][0]["at"] - words[a]["start"]) < 0.01:
                 start = max(0.0, words[a]["start"] - 0.1)
                 end = min(length - 0.6, max(start + 2.1, w["end"] + 0.7))
-                if start >= A.HOOK_FREE and end - start >= 2 and face_in(track, start, end, 0.85):
+                if start >= A.HOOK_FREE and end - start >= 2 and end - start <= 5 and any(fits(n, b, end - start, face_in(track, start, end, 0.85)) for n in CATALOG):
                     lines.append((sum(loud[a:i + 1]) / (i - a + 1), {**b, "from": round(start, 3), "to": round(end, 3), "view": "full"}))
         a = i + 1
     out = sorted(blocks, key=lambda b: b["from"])

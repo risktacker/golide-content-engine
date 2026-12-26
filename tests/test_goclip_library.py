@@ -81,4 +81,5 @@ def test_a_long_quiet_stretch_takes_one_of_his_own_lines():
         words.append({"text": text, "start": round(t, 2), "end": round(t + .3, 2)}); t += .38
     got = L.own_lines([], words, [1.0] * len(words), t, TRACK)
     assert got and all(b["type"] == "phrase" and b["from"] >= 3.2 for b in got) and all(b["from"] - a["to"] >= 1.4 for a, b in zip(got, got[1:]))
-    assert L.own_lines([], words, [1.0] * len(words), t, []) == []       # he is not in the picture: nothing
+    alone = L.own_lines([], words, [1.0] * len(words), t, [])               # he is not in the picture: only a line that a shot without a face can hold
+    assert all(L.pick(b, b["to"] - b["from"], None, [], 0) for b in alone)

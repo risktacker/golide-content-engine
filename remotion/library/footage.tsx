@@ -11,7 +11,7 @@ export const Plain: React.FC<ShotProps> = ({ s, plan }) => {
 };
 /** Corners lock on the face, a breath back, then a 6-frame push with one overshoot. The scene starts 12 frames before the word that is hit. */
 export const Crash: React.FC<ShotProps> = ({ s, plan, L }) => {
-  const f = useF(), a = focus(plan), HIT = 18, lock = ramp(f, 0, 10), wind = ramp(f, 8, 4, EASE.smooth), rest = 1.62, peak = 1.76;
+  const f = useF(), a = focus(plan), HIT = 18, lock = ramp(f, 0, 10), wind = ramp(f, 8, 4, EASE.smooth), rest = Math.max(1.22, Math.min(1.62, 860 / a.h)), peak = rest * 1.09;
   const wide = mix(1.06, 1.0, wind); let z = wide;
   if (f >= 12 && f < HIT) z = Math.exp(mix(Math.log(wide), Math.log(peak), ramp(f, 12, HIT - 12, EASE.exit)));
   if (f >= HIT) { const t = f - HIT; z = (rest + (peak - rest) * Math.exp(-t / 2.4) * Math.cos(Math.PI * t / 5.2)) * (1 + .03 * Math.min(1, t / 90)); }
@@ -32,7 +32,7 @@ export const Whip: React.FC<ShotProps> = ({ s, plan }) => {
 /** Three camera flashes, each a frozen closer crop, the line's words landing with them. */
 export const Paparazzi: React.FC<ShotProps> = ({ b, s, plan, L }) => {
   const f = useF(), a = focus(plan), n = len(s), step = Math.min(14, Math.floor(n / 5)), F = [4, 4 + step, 4 + 2 * step], seg = F.filter((k) => f >= k).length - 1;
-  const zs = [1.08, 1.45, 1.95], live = seg < 0, z = live ? 1 : zs[seg] * (1 + .03 * (1 - ramp(f, F[seg], 6, EASE.out))) * (1 + .015 * (seg === 2 ? ramp(f, F[2], 60, EASE.linear) : 0));
+  const close = Math.max(1.3, Math.min(1.95, 880 / a.h)), zs = [1.04, 1 + (close - 1) * .5, close], live = seg < 0, z = live ? 1 : zs[seg] * (1 + .03 * (1 - ramp(f, F[seg], 6, EASE.out))) * (1 + .015 * (seg === 2 ? ramp(f, F[2], 60, EASE.linear) : 0));
   const next = seg < 2 ? F[seg + 1] : 999, near = f >= next - 7, words = b.items.map((i) => i.text).join(' '), t = wrap(words, BOX.w, 330, 128);
   return <AbsoluteFill style={{ background: '#000' }}>
     <Foot s={s} still={live ? undefined : F[seg]} zoom={z} cx={a.x} cy={a.y} tx={mix(a.x, W / 2, seg / 2)} ty={mix(a.y, 660, Math.max(0, seg) / 2)} filter={live ? undefined : `saturate(.72) contrast(1.1) brightness(${1 + .25 * (1 - ramp(f, F[seg], 8, EASE.out))})`} />
