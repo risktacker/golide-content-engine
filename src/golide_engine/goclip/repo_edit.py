@@ -373,13 +373,14 @@ Return JSON only: {"keys":[{"i":12,"word":"swipe","means":"a finger moving over 
 NEVER = {"1f595", "1f346", "1f351", "1f4a9", "1f52b", "1f489", "1f6ac", "1f922", "1f92e", "1f445", "1f4a6", "1f608", "1f47f", "1fae6"}
 CHECK = """A speaker says a word and a small picture pops up beside it. For each row you get the word, what it means there, and what the picture shows.
 Keep a row only if a viewer sees at once why this picture stands with this word in this meaning: the same thing, the same action or the same feeling.
-A picture of another meaning of the word is wrong (a knife for the edge of a phone, a handset for a smartphone).
+Be strict: the picture must BE the thing or the action named, in this clip. Wrong are: another meaning of the word (a knife or a ruler for the edge of a phone,
+a handset for a smartphone), a picture standing for a describing word (a mammoth for "big", a mirror for "smooth"), a sign for a small word (a stop sign for "no"). In doubt it is wrong.
 For a wrong row give the one emoji that does show it (a smartphone for a phone), or "" when none does.
 Return JSON only: {"wrong":[{"i":12,"object":"📱"}]}"""
 OBJECTS = ROOT / "assets/objects"        # Microsoft's Fluent 3D emoji (MIT): every emoji there is, so nothing is chosen beforehand
 
 
-def key_words(write, words: list[dict], bill: dict, public: Path) -> dict[int, str]:
+def key_words(write, words: list[dict], bill: dict, public: Path, judge=None) -> dict[int, str]:
     """{number of the word: the file that pops up with it, or ""}; only words he says, only objects that exist."""
     listed = " ".join(f"{i}:{w['text']}" for i, w in enumerate(words))
     def once(effort: str) -> list[dict]:
@@ -431,7 +432,7 @@ def key_words(write, words: list[dict], bill: dict, public: Path) -> dict[int, s
     shown = [f"{i}: \"{words[i]['text']}\" = {means.get(i) or 'as said'} -> {title[i]}" for i in title if out.get(i)]
     if shown:
         try:
-            wrong = as_json(ask_model(write, CHECK, "THE CLIP\n" + " ".join(w["text"] for w in words) + "\n\nTHE ROWS\n" + "\n".join(shown), 5000, "medium", bill)).get("wrong") or []
+            wrong = as_json(ask_model(judge or write, CHECK, "THE CLIP\n" + " ".join(w["text"] for w in words) + "\n\nTHE ROWS\n" + "\n".join(shown), 5000, "medium", bill)).get("wrong") or []
         except (ValueError, AttributeError):
             wrong = []
         for row in (x for x in wrong if isinstance(x, dict) and str(x.get("i", "")).isdigit()):
@@ -502,7 +503,7 @@ def as_said(text: str, words: list[dict], a: float, z: float) -> bool:
     return False
 
 
-def as_made(write, ws: Path, words: list[dict], length: float, bill: dict, tries: Path, build) -> tuple[dict, list[bool]]:
+def as_made(write, ws: Path, words: list[dict], length: float, bill: dict, tries: Path, build, keys: dict[int, str]) -> tuple[dict, list[bool]]:
     from ..edit import shotkit
     scripts = ROOT / "remotion/scripts/shot_texts.cjs"
     offer = {s["id"]: s for s in shotkit.catalog() if s["component"] in ANY_STORY}
@@ -542,6 +543,9 @@ def as_made(write, ws: Path, words: list[dict], length: float, bill: dict, tries
                     wrong = ["too long for its place, take a shorter phrase, about as long as the sample: " + "; ".join(long)]
                     shot.setdefault("log", []).append(wrong)
                     continue
+                heavy = {t for i in keys if shot["from"] - .6 <= words[i]["start"] < shot["to"] + .8 for t in tokens(words[i]["text"])}
+                if not off and heavy and not any(set(tokens(t)) & heavy for t in texts):
+                    off = ["at least one text must hold one of the words that matter here (" + ", ".join(sorted(heavy)) + ")"]
                 if off or not any(texts):
                     wrong = ["each text must be a phrase exactly as he says it during this shot, word after word, with nothing left out that changes it, and it ends where the thought ends: " + "; ".join(off)]
                     shot.setdefault("log", []).append(wrong)
@@ -584,7 +588,7 @@ def make(clip: Path, sheet: dict, write, work: Path, out: Path, way: str = "") -
     all_cards, ws, tries = cards(), work / "ws", work / "tries"
     workspace(ws); tries.mkdir(parents=True, exist_ok=True)
     shutil.copy(graded(clip, work), ws / "public/clip.mp4")
-    keys = key_words(write, words, bill, ws / "public")
+    keys = key_words(write, words, bill, ws / "public", getattr(write, "judge", None))
     from threading import Lock
     one = Lock()
 
@@ -595,7 +599,7 @@ def make(clip: Path, sheet: dict, write, work: Path, out: Path, way: str = "") -
             return (not shot.get("split") and compiled(ws, n)) or filmed(ws, n, shot, words, tries)
 
     if way == "made":
-        plan, good = as_made(write, ws, words, length, bill, tries, build)
+        plan, good = as_made(write, ws, words, length, bill, tries, build, keys)
         shots = plan["shots"]
     else:
         plan = direct(write, words, length, all_cards, bill)
@@ -655,8 +659,8 @@ def director(job: str, n: int, work: Path) -> None:
     sheet = json.loads((work / "clip.json").read_text(encoding="utf-8"))
     write, words, bill, ws = writer(job), sheet["words"], {"calls": 0, "in": 0, "out": 0, "usd": 0.0}, work / "ws"
     workspace(ws); (work / "tries").mkdir()
-    keys = key_words(write, words, bill, ws / "public")
-    plan, good = as_made(write, ws, words, float(sheet["duration"]), bill, work / "tries", lambda *_: [])
+    keys = key_words(write, words, bill, ws / "public", writer(job, "gemma"))
+    plan, good = as_made(write, ws, words, float(sheet["duration"]), bill, work / "tries", lambda *_: [], keys)
     print(json.dumps({"keys": keys, "said": {i: words[i]["text"] for i in keys}, **bill, "shots": [{k: s.get(k) for k in ("from", "to", "recipe", "texts", "log")} | {"kept": ok} for s, ok in zip(plan["shots"], good)]}, ensure_ascii=False), flush=True)
 
 
@@ -676,8 +680,10 @@ def trial(job: str, numbers: list[int], work: Path, way: str = "") -> None:
         sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
         w = work / f"w{n}"
         w.mkdir(parents=True, exist_ok=True)
+        w_ = writer(job, way if way in MODELS else "")
+        w_.judge = writer(job, "gemma")
         try:
-            report = make(src / "clip.mp4", sheet, writer(job, way if way in MODELS else ""), w, src / "repo.mp4", way)
+            report = make(src / "clip.mp4", sheet, w_, w, src / "repo.mp4", way)
             _put(store, src / "repo.mp4", base + f"-repo{"-" + way if way else ""}.mp4", "video/mp4")
             print(json.dumps({"repo_edit": f"{job}/{n}", **{k: v for k, v in report.items() if k != "shots"}, "shots": [(s["from"], s["kept"], len(s["log"])) for s in report["shots"]]}, ensure_ascii=False), flush=True)
         except Exception as error:  # noqa: BLE001 - the next clip still runs; what was made is printed either way
