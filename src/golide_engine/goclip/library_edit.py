@@ -20,6 +20,8 @@ from . import auto_edit as A
 ROOT = A.ROOT
 CATALOG = {k: v for k, v in json.loads((ROOT / "remotion/library/catalog.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
 PRO = ("pro", "studio")
+WEAK = set("what that's thats there theres here about think little lot basically honestly really actually like not all some thing things stuff kind got get going have has had would could should will can cant "
+           "then than when where which who why how also even still much many more most been being them their our from into over out off up down one because yeah okay well im its dont didnt".split())
 QUIET = 5.0                          # seconds without a shot of the library before one of his own lines gets one
 HIT = 0.6                            # crash: seconds from the start of the scene to the hit (18 frames)
 
@@ -104,7 +106,7 @@ def captions_pro(words: list[dict], length: float, loud: list[float]) -> list[di
     groups: list[list[int]] = []
     for i, w in enumerate(words):
         g = groups[-1] if groups else None
-        if g and len(g) < 5 and w["start"] - words[g[-1]]["end"] < 0.5 and not re.search(r"[.!?,;:]$", words[g[-1]]["text"]) and sum(len(words[j]["text"]) + 1 for j in g) + len(w["text"]) <= 24:
+        if g and len(g) < 4 and w["start"] - words[g[-1]]["end"] < 0.5 and not re.search(r"[.!?,;:]$", words[g[-1]]["text"]) and sum(len(words[j]["text"]) + 1 for j in g) + len(w["text"]) <= 19:
             g.append(i)
         else:
             groups.append([i])
@@ -113,7 +115,7 @@ def captions_pro(words: list[dict], length: float, loud: list[float]) -> list[di
         def weight(i: int) -> float:
             text = words[i]["text"]
             bare = A.bare(text)
-            if not bare or bare in A.SMALL or len(bare) < 3 and not bare.isdigit():
+            if not bare or bare in A.SMALL or bare in WEAK or len(bare) < 3 and not bare.isdigit():
                 return -1
             return min(loud[i], 2.0) + 0.09 * min(len(bare), 9) + (0.8 if any(c.isdigit() for c in text) else 0.5 if text[0].isupper() and i and not re.search(r"[.!?]$", words[i - 1]["text"]) else 0)
         best = max(g, key=weight)
