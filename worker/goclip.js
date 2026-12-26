@@ -1218,6 +1218,21 @@ export async function handleGoclipMachine(request, env, url, task = null) {
     try { return json({...await aiJson(env, PLAN_PROMPT, ask, 1800, PLAN_SCHEMA), model:MOMENT_MODEL}); }
     catch (e) { return fail(e?.message || String(e), 502); }
   }
+  // 2026-12-26 (owner: "make sure the system uses repos"): the editor's own calls. The machine that holds the repos sends their
+  // recipes with the clip's words (goclip/repo_edit.py); the answer goes back as it is, with the tokens it took.
+  if (path === "/api/engine/goclip/write" && method === "POST") {
+    const b = await request.json(), system = text(b.system), user = text(b.user);
+    if (!user || system.length + user.length > 260000) return fail("nothing to write, or too much");
+    if (task) {                        // one clip can never keep the model busy without end
+      const k = `write:${task.id}`, n = Number((await env.DB.prepare("SELECT v FROM goclip_settings WHERE k=?").bind(k).first())?.v || 0);
+      if (n >= 60) return fail("this clip used all its calls", 429);
+      await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, String(n + 1)).run();
+    }
+    const got = await env.AI.run(PLAN_MODEL, {messages:[{role:"system", content:system}, {role:"user", content:user}],
+      max_tokens:Math.max(500, Math.min(16000, Number(b.max) || 9000)), temperature:0.3, reasoning_effort:["low", "medium", "high"].includes(b.effort) ? b.effort : "medium"});
+    const out = got?.response ?? got?.choices?.[0]?.message?.content ?? (got?.output || []).flatMap((o) => o.content || []).map((c) => c.text || "").join("");
+    return json({text:typeof out === "string" ? out : JSON.stringify(out || ""), usage:got?.usage || {}, model:PLAN_MODEL});
+  }
   if (path === "/api/engine/goclip/clips" && method === "POST") {
     const body = await request.json();
     const jobId = text(body.job_id), owner = await ownerOf(env, jobId);

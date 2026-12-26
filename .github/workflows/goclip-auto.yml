@@ -1,7 +1,7 @@
-name: GoClip - ready edit trial
+name: GoClip - customer edit trial
 
-# 2026-12-23 (owner): the edit customers get (remotion/auto, goclip/auto_edit.py) on the owner's own clips, to judge it and to
-# measure what one really costs. Kept beside the clip as -auto.mp4; nothing is replaced or posted.
+# 2026-12-26 (owner: "make sure the system uses repos"): the edit customers get (goclip/repo_edit.py) on the owner's own clips, to judge it and to
+# measure what one really costs. Kept beside the clip as -repo.mp4; nothing is replaced or posted.
 on:
   workflow_dispatch:
     inputs:
@@ -22,7 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fonts-jetbrains-mono >/dev/null
+          VIDEO_REPOS_SKIP="remotion lemo-opuscar manim pixelfx librosa mcp-for-blender react-three-rapier" bash tools/setup_video_repos.sh >/dev/null
           python -m pip install -q -e . 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10,<13'
           cd remotion && npm ci --no-audit --no-fund --loglevel=error && npx remotion browser ensure >/dev/null
       - env:
@@ -32,4 +33,4 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           JOB: ${{ inputs.job_id }}
           N: ${{ inputs.n }}
-        run: python -m golide_engine.goclip.auto_edit "$JOB" "$N" "$RUNNER_TEMP/auto"
+        run: python -m golide_engine.goclip.repo_edit "$JOB" "$N" "$RUNNER_TEMP/auto"

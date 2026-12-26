@@ -290,7 +290,7 @@ async function nextTask(env, kinds, free, can) {
 // ------------------------------------------------------------------------------------------------ the runner's door
 // The container signs in with one key to take a task. From then on it holds only that task's own token, which opens
 // that job's files and nothing else, and dies with the task. It never sees Studio's storage keys.
-const TASK_PATHS = new Set(["job", "status", "pro", "charge", "budget", "meta", "moments", "clips", "kit", "plan"]);
+const TASK_PATHS = new Set(["job", "status", "pro", "charge", "budget", "meta", "moments", "clips", "kit", "plan", "write"]);
 export async function taskFromToken(request, env, url) {
   const token = text(url.searchParams.get("t")) || text((request.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""));
   if (!token.startsWith("gct_")) return null;

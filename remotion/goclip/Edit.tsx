@@ -1,0 +1,82 @@
+// GoClip's edit for customers (owner 2026-12-26): the pictures are the shots the model wrote from the repo's recipes (shots.ts, made per clip);
+// this file only lays them over the clip, with the speaker between them, the captions and the hook. It draws no graphic of its own.
+import React from 'react';
+import { AbsoluteFill, Composition, Easing, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { SHOTS } from './shots';
+
+type Scene = { from: number; to: number; view: 'speaker' | 'shot'; zoom?: number; push?: number; block?: { n: number } };
+type Cap = { from: number; to: number; size: number; words: { text: string; at: number }[] };
+type Face = { x: number; y: number; h: number } | null;
+export type Plan = { duration: number; accent: string; captionLook: string; hook: string; face: Face; hookFace?: Face; wide?: number; scenes: Scene[]; captions: Cap[] };
+const W = 1080, H = 1920, clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+
+const Speaker: React.FC<{ s: Scene; plan: Plan }> = ({ s, plan }) => {
+  const f = useCurrentFrame(), { fps } = useVideoConfig(), face = plan.face || { x: W / 2, y: plan.wide ? (400 + plan.wide) / 2 : H * .4, h: 300 };
+  const start = Math.round(s.from * fps);
+  let scale = 1, x = 0, y = 0;
+  {
+    scale = (s.zoom || 1) + (s.push || 0) * f / Math.max(1, (s.to - s.from) * fps);
+    const pop = interpolate(f, [0, 5], [.965, 1], { ...clamp, easing: Easing.out(Easing.quad) });
+    scale = Math.max(1, scale * ((s.zoom || 1) > 1 ? pop : 1));
+    x = -(face.x * (scale - 1)); y = -(face.y * (scale - 1));  // the push-in lands on the face, never past the clip's edge
+  }
+  return <OffthreadVideo muted src={staticFile('clip.mp4')} startFrom={start} style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `translate(${x}px,${y}px) scale(${scale})` }} />;
+};
+
+const Captions: React.FC<{ plan: Plan }> = ({ plan }) => {
+  const f = useCurrentFrame(), { fps } = useVideoConfig(), t = f / fps;
+  const c = plan.captions.find((k) => t >= k.from && t < k.to); if (!c) return null;
+  const pop = interpolate(t - c.from, [0, .1], [.86, 1], { ...clamp, easing: Easing.out(Easing.back(2)) });
+  const now = c.words.reduce((a, w, i) => (t >= w.at ? i : a), 0), clean = plan.captionLook === 'clean', box = plan.captionLook === 'box';
+  return <div style={{ position: 'absolute', left: 60, width: W - 120, top: 1262, height: 148, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: c.size * .26,
+    transform: `scale(${pop})`, fontFamily: 'Cap', fontWeight: 800, fontSize: c.size, whiteSpace: 'nowrap', lineHeight: 1 }}>
+    {c.words.map((w, i) => <span key={i} style={{ color: i === now && !box ? plan.accent : '#fff', background: i === now && box ? plan.accent : undefined, borderRadius: 18, padding: box ? '10px 16px' : 0,
+      WebkitTextStroke: clean ? undefined : `${c.size * .15}px #000`, paintOrder: 'stroke fill', textShadow: clean ? '0 4px 22px rgba(0,0,0,.75), 0 2px 5px rgba(0,0,0,.6)' : '0 6px 14px rgba(0,0,0,.45)' }}>{w.text}</span>)}</div>;
+};
+
+const HookCard: React.FC<{ plan: Plan }> = ({ plan }) => {
+  const f = useCurrentFrame(), { fps } = useVideoConfig(), inn = spring({ frame: f, fps, config: { damping: 16, stiffness: 170 } });
+  const out = interpolate(f / fps, [2.8, 3.2], [1, 0], clamp), size = plan.hook.length > 44 ? 60 : 70;
+  const face = plan.hookFace, high = face && face.y - face.h * .75 < 480;     // a face that sits high: the hook goes under the chin
+  return <div style={{ position: 'absolute', left: 90, width: W - 180, display: 'flex', justifyContent: 'center', ...(high ? { top: Math.min(1010, face!.y + face!.h * .8) } : { top: 240 }) }}>
+    <div style={{ background: '#fff', color: '#121212', borderRadius: 26, padding: '24px 38px', fontWeight: 700, fontSize: size, lineHeight: 1.14, textAlign: 'center', textWrap: 'balance' as any,
+      boxShadow: '0 18px 50px rgba(0,0,0,.28)', opacity: Math.min(inn * 2, out), transform: `translateY(${(1 - inn) * -60}px) scale(${.88 + .12 * inn})` }}>{plan.hook}</div></div>;
+};
+
+const Edit: React.FC<Plan> = (plan) => {
+  const { fps } = useVideoConfig(), fr = (s: number) => Math.round(s * fps);
+  return <AbsoluteFill style={{ background: '#000', fontFamily: 'Inter, sans-serif' }}>
+    <style>{`@font-face{font-family:Cap;src:url(${staticFile('Cap.ttf')});font-weight:800}`}</style>
+    {plan.scenes.map((s, i) => { const Shot = s.block ? SHOTS[s.block.n] : null;
+      return <Sequence key={i} from={fr(s.from)} durationInFrames={Math.max(1, fr(s.to) - fr(s.from))}>{Shot ? <Shot /> : <Speaker s={s} plan={plan} />}</Sequence>; })}
+    <Captions plan={plan} />
+    {plan.hook && <Sequence durationInFrames={fr(3.2)}><HookCard plan={plan} /></Sequence>}
+  </AbsoluteFill>;
+};
+
+// Where every text of a shot stands, told to the machine that films it: it checks what is cut, covered, too small or never said.
+const Measure: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const f = useCurrentFrame(), { durationInFrames: n } = useVideoConfig(), box = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    if (!box.current || ![.15, .4, .65, .92].some((k) => Math.round(k * n) === f)) return;
+    const root = box.current.getBoundingClientRect(), k = 1080 / root.width, out: object[] = [], walk = document.createTreeWalker(box.current, NodeFilter.SHOW_TEXT);
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+      const s = (t.textContent || '').trim(), el = t.parentElement; if (!s || !el || /^(STYLE|SCRIPT|TITLE)$/i.test(el.tagName)) continue;
+      let o = 1; for (let e: Element | null = el; e && e !== box.current; e = e.parentElement) { const c = getComputedStyle(e); o *= Number(c.opacity); if (c.visibility === 'hidden' || c.display === 'none') o = 0; }
+      const r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect();
+      if (o < .25 || b.width < 2) continue;
+      out.push({ s: s.slice(0, 80), x: Math.round((b.left - root.left) * k), y: Math.round((b.top - root.top) * k), r: Math.round((b.right - root.left) * k), b: Math.round((b.bottom - root.top) * k), h: Math.round(b.height * k) });
+    }
+    console.log('GATE' + JSON.stringify({ f, t: out.slice(0, 60) }) + 'ENDGATE');
+  });
+  return <div ref={box} style={{ position: 'absolute', inset: 0 }}>{children}</div>;
+};
+const Probe: React.FC<{ n: number; frames: number }> = ({ n }) => { const Shot = SHOTS[n]; return <Measure>{Shot && <Shot />}</Measure>; };
+
+export const Root: React.FC = () => <>
+  <Composition id="edit" component={Edit as any} fps={30} width={W} height={H} durationInFrames={30}
+    defaultProps={{ duration: 1, accent: '#ffd60a', captionLook: '', hook: '', face: null, scenes: [], captions: [] } as any}
+    calculateMetadata={({ props }: any) => ({ durationInFrames: Math.max(1, Math.round(props.duration * 30)) })} />
+  <Composition id="probe" component={Probe as any} fps={30} width={W} height={H} durationInFrames={30} defaultProps={{ n: 0, frames: 30 } as any}
+    calculateMetadata={({ props }: any) => ({ durationInFrames: props.frames })} />
+</>;
