@@ -2,12 +2,12 @@
 // speed-ramp-freeze (freeze and annotate), panel-grid-moves (comic panels), text-as-mask.
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
-import { BOX, Blur, Brackets, EASE, Flash, Foot, H, Rise, ShotProps, W, alpha, fit, focus, len, mix, on, ramp, reach, shake, spr, type, useF, wrap } from './kit';
+import { BOX, Blur, Brackets, EASE, Flash, Foot, H, Rise, ShotProps, W, alpha, fit, focus, follow, len, mix, on, ramp, reach, shake, spr, type, useF, wrap } from './kit';
 
 /** The plain speaker between the shots: a new framing each time, slowly closer. */
 export const Plain: React.FC<ShotProps> = ({ s, plan }) => {
-  const f = useF(), a = focus(plan), z = (s.zoom || 1) + (s.push || 0) * f / Math.max(1, len(s)), pop = (s.zoom || 1) > 1 ? mix(.965, 1, ramp(f, 0, 6, EASE.out)) : 1;
-  return <Foot s={s} zoom={z * pop} cx={a.x} cy={a.y} />;
+  const f = useF(), a = follow(s, f, focus(plan)), pro = !!plan.tier && plan.tier !== 'starter' && plan.tier !== 'free', z = (s.zoom || 1) + (s.push || 0) * (pro ? 1.5 * EASE.smooth(f / Math.max(1, len(s))) : f / Math.max(1, len(s))), pop = (s.zoom || 1) > 1 ? mix(.965, 1, ramp(f, 0, 6, EASE.out)) : 1;
+  return <Foot s={s} zoom={z * pop} cx={a.x} cy={a.y} tx={pro && plan.face ? mix(a.x, W / 2, .8) : a.x} ty={pro && plan.face ? mix(a.y, 690, .5) : a.y} />;
 };
 /** Corners lock on the face, a breath back, then a 6-frame push with one overshoot. The scene starts 12 frames before the word that is hit. */
 export const Crash: React.FC<ShotProps> = ({ s, plan, L }) => {
@@ -87,4 +87,13 @@ export const Mask: React.FC<Omit<ShotProps, 'b'> & { text: string; top?: string;
       <linearGradient id={id + 'g'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={L.paper} /><stop offset="1" stopColor={L.paper2} /></linearGradient></defs><rect width={W} height={H} fill={`url(#${id}g)`} mask={`url(#${id})`} /></svg>}
     <div style={{ opacity: gone }}>{top && <div style={{ position: 'absolute', left: BOX.x, top: Y - half - 270, height: 240, width: BOX.w, display: 'flex', alignItems: 'flex-end' }}><Rise text={top} f={f} at={4} size={words ? 112 : 80} colour={L.ink} /></div>}
       {bottom && <div style={{ position: 'absolute', left: BOX.x, top: Y + half + 34 }}><Rise text={bottom} f={f} at={9} size={words ? 112 : 80} colour={L.ink} /></div>}</div></AbsoluteFill>;
+};
+/** Pro: the picture stands in a frame of light over its own blurred ground, the camera follows him inside it. */
+export const Halo: React.FC<ShotProps> = ({ s, plan, L }) => {
+  const f = useF(), n = len(s), p = ramp(f, 0, 13), a = follow(s, f, focus(plan)), g = f / Math.max(1, n), X = 70 * p, T = 150 * p, w = W - 2 * X, h = H - T - 330 * p, beat = .8 + .2 * Math.sin(f / 7), z = 1.06 + .07 * EASE.smooth(g);
+  return <AbsoluteFill style={{ background: L.deep }}><Foot s={s} zoom={1.35} cx={a.x} cy={a.y} filter="blur(34px) brightness(.5) saturate(1.35)" />
+    <div style={{ position: 'absolute', left: X - 60, top: T - 60, width: w + 120, height: h + 120, borderRadius: 140, background: `radial-gradient(closest-side, ${alpha(L.accent, .0)} 82%, ${alpha(L.accent, .0)})`, boxShadow: `0 0 ${150 * beat}px 10px ${alpha(L.accent, .5 * p)}` }} />
+    <div style={{ position: 'absolute', left: X, top: T, width: w, height: h, borderRadius: 64 * p, overflow: 'hidden', boxShadow: `0 0 0 ${7 * p}px ${L.accent}, 0 0 ${46 * beat}px ${10 * p}px ${alpha(L.accent, .85)}, 0 60px 120px rgba(0,0,0,.55)` }}>
+      <div style={{ position: 'absolute', left: -X, top: -T, width: W, height: H }}><Foot s={s} zoom={z} cx={a.x} cy={a.y} tx={plan.face ? W / 2 : a.x} ty={plan.face ? 690 : a.y} filter="contrast(1.05) saturate(1.1)" /></div>
+      <div style={{ position: 'absolute', inset: 0, borderRadius: 64 * p, boxShadow: `inset 0 0 90px ${alpha(L.accent, .28)}, inset 0 3px 0 rgba(255,255,255,.5)` }} /></div></AbsoluteFill>;
 };

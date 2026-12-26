@@ -18,7 +18,7 @@ SAMPLES = {
     "trend": [dict(label="graphics performance", up=True), dict(label="price", up=False)],
     "two": [["OnePlus 15", "OnePlus 16"], ["99 dollars", "The older Snapdragon chip"]],
 }
-KIND = {**dict.fromkeys(("chips", "tiles", "drum"), "list"), **dict.fromkeys(("climb", "bars"), "trend"), **dict.fromkeys(("stack", "marker", "outline"), "words"), "card": None, "lock": None, "strips": None, "crash": None, "whip": None, **dict.fromkeys(("paparazzi", "freeze", "comic", "wordmask"), "words"), **dict.fromkeys(("slam", "nummask", "wheel", "tape"), "number"), **dict.fromkeys(("needle", "dots"), "percent"),
+KIND = {**dict.fromkeys(("chips", "tiles", "drum"), "list"), **dict.fromkeys(("climb", "bars"), "trend"), **dict.fromkeys(("stack", "marker", "outline"), "words"), "card": None, "halo": None, "lock": None, "strips": None, "crash": None, "whip": None, **dict.fromkeys(("paparazzi", "freeze", "comic", "wordmask"), "words"), **dict.fromkeys(("slam", "nummask", "wheel", "tape"), "number"), **dict.fromkeys(("needle", "dots"), "percent"),
         **dict.fromkeys(("spotlight", "tilt", "snap"), "name"), "flashphoto": "photo", **dict.fromkeys(("versusslam", "versusframe", "slider", "shove"), "two")}
 FACES = [(540, 560, 420), (700, 860, 330)] if not os.getenv("MIDDLE") else [(540, 700, 400), (430, 760, 360)] if os.environ["MIDDLE"] == "1" else [(520, 640, 775), (560, 700, 700)]
 CAPS = [("HE SAYS", 118), ("THESE WORDS", 104)]
@@ -54,7 +54,7 @@ def main(folder: Path, only: list[str]) -> None:
     for v, face in enumerate(FACES):
         public = folder / f"public{v}"
         shutil.rmtree(public, ignore_errors=True); public.mkdir(parents=True)
-        shutil.copy(ROOT / "assets/fonts/captions/Poppins-ExtraBold.ttf", public / "Cap.ttf")
+        shutil.copy(ROOT / "assets/fonts/captions/Poppins-ExtraBold.ttf", public / "Cap.ttf"); shutil.copy(ROOT / "assets/fonts/captions/InstrumentSerif-Italic.woff2", public / "Serif.woff2")
         long = 2.6
         speaker(public / "clip.mp4", face, len(shots) * long + 1)
         pic = np.full((900, 1200, 3), (150, 120, 70), np.uint8); cv2.circle(pic, (600, 330), 170, (120, 160, 210), -1); cv2.ellipse(pic, (600, 900), (330, 380), 0, 180, 360, (60, 50, 40), -1); cv2.imwrite(str(public / "photo.jpg"), pic)
@@ -75,8 +75,8 @@ def main(folder: Path, only: list[str]) -> None:
             elif kind:
                 b = {"type": "number", "items": [{"text": "", "at": t0 + .35}], **SAMPLES[kind][v]}
             scenes.append({"from": round(t0, 3), "to": round(t0 + long, 3), "shot": shot, "zoom": 1.2, "push": .04, **({"block": b} if b else {})})
-            text, size = CAPS[v]; caps.append({"from": t0, "to": t0 + long, "size": size, "words": [{"text": w, "at": t0 + k * .3} for k, w in enumerate(text.split())]})
-        plan = {"duration": round(len(shots) * long, 3), "look": ("sky", "paper")[v] if not os.getenv("LOOK") else os.environ["LOOK"], "accent": "#ffd60a", "captionLook": "", "hook": "", "face": dict(zip("xyh", face)), "scenes": scenes, "captions": caps}
+            text, size = CAPS[v]; caps.append({"from": t0, "to": t0 + long, "size": size, "words": [{"text": w, "at": t0 + k * .3, "key": k == 1} for k, w in enumerate((text if not os.getenv("TIER") else "this is what nobody saw" if v else "the biggest flaw").split())]})
+        plan = {"duration": round(len(shots) * long, 3), "look": ("sky", "paper")[v] if not os.getenv("LOOK") else os.environ["LOOK"], "tier": os.getenv("TIER", "starter"), "accent": "#ffd60a", "captionLook": "", "hook": "", "face": dict(zip("xyh", face)), "scenes": scenes, "captions": caps}
         (folder / f"plan{v}.json").write_text(json.dumps(plan))
         want = [[int((i + m) * long * 30) for m in moments] for i in range(len(shots))]
         shot_dir = folder / f"frames{v}"; shot_dir.mkdir(exist_ok=True)

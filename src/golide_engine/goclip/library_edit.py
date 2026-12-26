@@ -19,6 +19,7 @@ from . import auto_edit as A
 
 ROOT = A.ROOT
 CATALOG = {k: v for k, v in json.loads((ROOT / "remotion/library/catalog.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
+PRO = ("pro", "studio")
 QUIET = 5.0                          # seconds without a shot of the library before one of his own lines gets one
 HIT = 0.6                            # crash: seconds from the start of the scene to the hit (18 frames)
 
@@ -34,8 +35,9 @@ def kinds_of(b: dict) -> list[str]:
 
 
 def may(name: str, plan: str) -> bool:
-    """Free has the small set; Starter and Pro have every shot (owner 2026-12-26)."""
-    return plan != "free" or bool(CATALOG[name].get("free"))
+    """Free has the small set, Starter the working ones, Pro all of them and its own (owner 2026-12-26: "we need to have a notable difference")."""
+    shot = CATALOG[name]
+    return bool(shot.get("free")) if plan == "free" else plan in PRO or not shot.get("pro")
 
 
 def fits(name: str, b: dict, seconds: float, face: dict | None) -> bool:
@@ -82,6 +84,43 @@ def face_in(track: list, a: float, z: float, share: float = 0.6) -> dict | None:
     face = {"x": round(mid(0)), "y": round(mid(1)), "h": round(mid(2))}
     near = sum(abs(f[0] - face["x"]) + abs(f[1] - face["y"]) < 0.8 * face["h"] for f in seen)
     return face if near >= 0.75 * len(seen) else None
+
+
+def path_in(track: list, a: float, z: float, face: dict | None) -> list | None:
+    """His face through a scene as [second, x, y], eased like a camera operator: still for small moves, after him for real ones."""
+    if not face:
+        return None
+    from .clip import _camera
+    seen = [(t, f) for t, f in track if a - 0.4 <= t <= z + 0.4 and f and f[2] >= 150 and abs(f[0] - face["x"]) + abs(f[1] - face["y"]) < 0.9 * face["h"]]
+    if len(seen) < 3:
+        return None
+    xs, ys = _camera([f[0] for _, f in seen], 700), _camera([f[1] for _, f in seen], 900)
+    return [[round(t, 2), round(x), round(y)] for (t, _), x, y in zip(seen, xs, ys)]
+
+
+def captions_pro(words: list[dict], length: float, loud: list[float]) -> list[dict]:
+    """Pro's captions: 2 to 5 words the way he says them, one of them the word that carries the line (a name, a figure, the hardest)."""
+    from .clip import clean_word
+    groups: list[list[int]] = []
+    for i, w in enumerate(words):
+        g = groups[-1] if groups else None
+        if g and len(g) < 5 and w["start"] - words[g[-1]]["end"] < 0.5 and not re.search(r"[.!?,;:]$", words[g[-1]]["text"]) and sum(len(words[j]["text"]) + 1 for j in g) + len(w["text"]) <= 24:
+            g.append(i)
+        else:
+            groups.append([i])
+    out = []
+    for n, g in enumerate(groups):
+        def weight(i: int) -> float:
+            text = words[i]["text"]
+            bare = A.bare(text)
+            if not bare or bare in A.SMALL or len(bare) < 3 and not bare.isdigit():
+                return -1
+            return min(loud[i], 2.0) + 0.09 * min(len(bare), 9) + (0.8 if any(c.isdigit() for c in text) else 0.5 if text[0].isupper() and i and not re.search(r"[.!?]$", words[i - 1]["text"]) else 0)
+        best = max(g, key=weight)
+        end = min(words[groups[n + 1][0]]["start"] if n + 1 < len(groups) else length, words[g[-1]]["end"] + 0.6)
+        out.append({"from": words[g[0]]["start"], "to": round(max(end, words[g[0]]["start"] + 0.05), 3), "size": 0,
+                    "words": [{"text": clean_word(words[i]["text"]).rstrip(",.;:"), "at": words[i]["start"], **({"key": True} if i == best and weight(best) > 0 else {})} for i in g]})
+    return out
 
 
 def whole_range(b: dict, words: list[dict]) -> dict:
@@ -146,7 +185,7 @@ def alone(state: dict, seconds: float, face: dict | None, plan: str) -> str:
         return "plain"
     can = [n for n, c in CATALOG.items() if "speaker" in c["kinds"] and n != "crash" and may(n, plan) and seconds >= c["least"] and c.get("needs") != ("noface" if face else "face") and n != state.get("last")]
     if face:
-        can = [n for n in can if n in ("whip", "strips")]
+        can = [n for n in can if n in ("whip", "strips", "halo")]
     seen = state.setdefault("seen", [])
     if not can:
         return "plain"
@@ -290,16 +329,20 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
             seen.add(mark); single.append(b)
     blocks, style = own_lines(schedule(single, words, length, A.HOOK_FREE if sheet.get("hook_text") else 0.0), words, loud, length, track, A.HOOK_FREE if sheet.get("hook_text") else 0.0), sheet.get("style") or {}
     made = scenes(blocks, words, loud, length, track, look, tier)
+    if tier in PRO:
+        for s in made:
+            s["path"] = path_in(track, s["from"], s["to"], s.get("face")) or []
     if not os.getenv("GOCLIP_TASK_TOKEN"):
         print(json.dumps({"library_edit": {"valid": len(single), "shown": [[s["shot"], s["from"], s["to"]] for s in made], "refused": refused, "face_seen": round(sum(bool(f) for _, f in track) / max(1, len(track)), 2), "wide": wide}}, ensure_ascii=False), flush=True)
     return {"duration": length, "look": A.LOOKS[look % 3], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "", "hook": sheet.get("hook_text") or "",
-            "face": None, "hookFace": A.face_at_start(clip), "wide": wide, "brand": brand if tier in ("pro", "studio") else None, "scenes": made, "captions": A.captions(words, length)}
+            "face": None, "hookFace": A.face_at_start(clip), "wide": wide, "brand": brand if tier in PRO else None, "tier": tier, "scenes": made, "captions": captions_pro(words, length, loud) if tier in PRO else A.captions(words, length)}
 
 
 def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
     """Remotion draws the picture; the clip's own sound goes back under it, a soft swish added where a shot comes in."""
     from .pro_edit import probe
     shutil.copy(ROOT / "assets/fonts/captions/Poppins-ExtraBold.ttf", folder / "Cap.ttf")
+    shutil.copy(ROOT / "assets/fonts/captions/InstrumentSerif-Italic.woff2", folder / "Serif.woff2")
     shutil.copy(clip, folder / "clip.mp4")
     props, silent, browser, began = folder.parent / "plan.json", folder.parent / "silent.mp4", os.getenv("REMOTION_BROWSER"), time.time()
     props.write_text(json.dumps(the_plan, ensure_ascii=False), encoding="utf-8")

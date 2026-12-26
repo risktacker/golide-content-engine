@@ -120,3 +120,24 @@ def test_a_range_is_never_shown_as_one_figure():
     got = L.whole_range({"type": "number", "items": [{"text": "", "at": words[4]["start"]}], "value": 60, "prefix": ""}, words)
     assert got["prefix"] == "55\u2013" and got["items"][0]["at"] == words[2]["start"]
     assert L.whole_range({"type": "number", "items": [{"text": "", "at": words[11]["start"]}], "value": 349, "prefix": "$"}, words)["prefix"] == "$"
+
+
+def test_pro_has_shots_and_captions_of_its_own():
+    pro = {n for n, v in CATALOG.items() if v.get("pro")}
+    assert len(pro) >= 8 and not any(CATALOG[n].get("free") for n in pro)
+    made = L.scenes([number(5), number(12, 40), number(20, 77)], said(100), [1.0] * 100, 35, TRACK, 0, "starter")
+    assert not {s["shot"] for s in made} & pro
+    for kind in ("list", "trend", "phrase", "number", "logo", "photo", "versus", "change"):
+        assert any(kind in v["kinds"] and L.may(n, "starter") for n, v in CATALOG.items()), kind
+    words = [{"text": t, "start": i * .3, "end": i * .3 + .25} for i, t in enumerate("So the Vision Pro costs 3500 dollars, and nobody wants it.".split())]
+    caps = L.captions_pro(words, 4, [1.0] * len(words))
+    assert [w["text"] for c in caps for w in c["words"]][0] == "So" and all(sum(bool(w.get("key")) for w in c["words"]) <= 1 for c in caps)
+    assert any(w.get("key") and w["text"] in ("3500", "Vision") for c in caps for w in c["words"])
+
+
+def test_the_camera_follows_him_only_when_he_moves():
+    still = L.path_in(TRACK, 2, 6, FACE)
+    assert len({(x, y) for _, x, y in still}) == 1
+    walks = [(i * .4, (300 + 40 * i, 700, 380)) for i in range(12)]
+    got = L.path_in(walks, 0, 4, {"x": 500, "y": 700, "h": 380})
+    assert got[-1][1] - got[0][1] > 150 and L.path_in(walks, 0, 4, None) is None

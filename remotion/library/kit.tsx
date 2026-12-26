@@ -7,9 +7,9 @@ export type Item = { text: string; at: number };                        // at = 
 export type Block = { type: string; items: Item[]; label?: string; value?: number; prefix?: string; suffix?: string; decimals?: number; group?: boolean;
   src?: string; credit?: string; mark?: string; ink?: string; up?: boolean; key?: number };
 export type Face = { x: number; y: number; h: number };
-export type Scene = { from: number; to: number; shot: string; zoom?: number; push?: number; face?: Face | null; block?: Block };       // face = where he stands in THIS scene
-export type Cap = { from: number; to: number; size: number; words: { text: string; at: number }[] };
-export type Plan = { duration: number; look: string; accent: string; captionLook: string; hook: string; face: Face | null; hookFace?: Face | null; wide?: number; brand?: { colour?: string; logo?: string } | null; scenes: Scene[]; captions: Cap[] };
+export type Scene = { from: number; to: number; shot: string; zoom?: number; push?: number; face?: Face | null; path?: number[][]; block?: Block };       // face = where he stands in THIS scene
+export type Cap = { from: number; to: number; size: number; words: { text: string; at: number; key?: boolean }[] };
+export type Plan = { tier?: string; duration: number; look: string; accent: string; captionLook: string; hook: string; face: Face | null; hookFace?: Face | null; wide?: number; brand?: { colour?: string; logo?: string } | null; scenes: Scene[]; captions: Cap[] };
 export type ShotProps = { b: Block; s: Scene; plan: Plan; L: Look };
 
 export const W = 1080, H = 1920, FPS = 30;
@@ -44,7 +44,7 @@ export const len = (s: Scene) => Math.round(s.to * FPS) - Math.round(s.from * FP
 
 export const SANS = '"Inter Display", Inter, Cap, sans-serif';
 let pen: CanvasRenderingContext2D | null = null;
-const measure = (text: string, weight: number) => {
+export const measure = (text: string, weight: number) => {
   pen = pen || document.createElement('canvas').getContext('2d')!;
   pen.font = `${weight} 200px ${SANS}`;
   return pen.measureText(text).width / 200;
@@ -77,6 +77,8 @@ export const Foot: React.FC<FootProps> = ({ s, zoom = 1, cx = W / 2, cy = H / 2,
     <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${z.toFixed(5)})`, filter }}>
       {still === undefined ? video : <Freeze frame={Math.max(0, Math.round(still))}>{video}</Freeze>}</div></div>;
 };
+/** Where his face is at this frame of the scene: the camera follows it (Pro), eased by the picker. */
+export const follow = (s: Scene, f: number, a: Face): Face => { const p = s.path; if (!p || p.length < 2) return a; const t = s.from + f / FPS; let i = 0; while (i < p.length - 2 && p[i + 1][0] <= t) i++; const [t0, x0, y0] = p[i], [t1, x1, y1] = p[i + 1], k = c01((t - t0) / Math.max(.01, t1 - t0)); return { x: mix(x0, x1, k), y: mix(y0, y1, k), h: a.h }; };
 /** Footage as a stage: darkened and coloured so that a graphic on it is read at once. */
 export const Dim: React.FC<{ L: Look; k: number; from?: number }> = ({ L, k, from = 0 }) => <div style={{ position: 'absolute', inset: 0, opacity: k,
   background: `linear-gradient(180deg, ${alpha(L.deep, .93)} ${from}%, ${alpha(L.deep, .80)} 52%, ${alpha(L.deep, .42)} 100%)` }} />;
