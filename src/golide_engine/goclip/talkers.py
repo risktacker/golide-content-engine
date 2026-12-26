@@ -10,6 +10,7 @@ No model is asked and nothing is paid: OpenCV's face finder (YuNet), the sound's
 """
 from __future__ import annotations
 
+import os
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -30,6 +31,7 @@ class Track:
     shot: int
     seen: list = field(default_factory=list)       # (time, x, y, height)
     stir: list = field(default_factory=list)       # (time, mouth movement less forehead movement)
+    marks: tuple | None = None
     life: list = field(default_factory=list)       # how much the face moves at all
     room: tuple | None = None                      # his own window (a webcam, a call tile), or the part of the picture that is his: x, y, w, h
     window: bool = False                           # a real window with straight edges, not just his side of a table
@@ -44,11 +46,43 @@ class Track:
 
 
 def _patch(grey, cx, cy, w, h):
+    """His face as 96 x 96 greys."""
     import cv2
-    x0, y0, x1, y1 = int(max(0, cx - w / 2)), int(max(0, cy - h / 2)), int(min(grey.shape[1], cx + w / 2)), int(min(grey.shape[0], cy + h / 2))
-    if x1 - x0 < 4 or y1 - y0 < 3:
+    if w < 12 or h < 12:
         return None
-    return cv2.resize(grey[y0:y1, x0:x1], (24, 14), interpolation=cv2.INTER_AREA).astype("float32")
+    m = np_float([[96 / w, 0, 48 - cx * 96 / w], [0, 96 / h, 48 - cy * 96 / h]])
+    return cv2.warpAffine(grey, m, (96, 96), flags=cv2.INTER_AREA if h > 96 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype("float32")
+
+
+def np_float(rows):
+    import numpy as np
+    return np.array(rows, np.float32)
+
+
+def _mouth(was, now, marks) -> float:
+    """How much the mouth itself changed. The whole head is laid over the one before first (moved, turned, nearer), read from the eyes and
+    nose only: a nod, a laugh of the shoulders or a camera that shakes is not speech."""
+    import cv2
+    import numpy as np
+    (mx, my), (ex, ey), _ = marks
+    y0, y1 = int(max(4, (ey - .16) * 96)), int(min(92, (my - .13) * 96))                       # brows to under the nose
+    m = np.float32([[1, 0, 0], [0, 1, 0]])
+    mask = np.zeros((96, 96), np.uint8); mask[y0:y1, 12:84] = 255
+    pts = cv2.goodFeaturesToTrack(was.astype(np.uint8), 40, .02, 5, mask=mask)
+    if pts is not None and len(pts) >= 5:
+        to, ok, _ = cv2.calcOpticalFlowPyrLK(was.astype(np.uint8), now.astype(np.uint8), pts, None, winSize=(15, 15), maxLevel=2)
+        keep = ok.ravel() == 1
+        if keep.sum() >= 5:
+            got, _ = cv2.estimateAffinePartial2D(pts[keep], to[keep], ransacReprojThreshold=1.2)
+            if got is not None and np.abs(got[:, 2]).max() < 24:
+                m = got.astype(np.float32)
+    over = cv2.warpAffine(was, m, (96, 96), borderMode=cv2.BORDER_REPLICATE)
+    soft = [cv2.GaussianBlur(p, (0, 0), 1.5) for p in (over, now)]
+    gap = np.abs(soft[1] - soft[0])
+    part = lambda cx, cy, w, h: gap[int(max(0, (cy - h / 2) * 96)):int((cy + h / 2) * 96), int(max(0, (cx - w / 2) * 96)):int((cx + w / 2) * 96)]
+    mouth, rest = part(mx, my + .02, .42, .22), part(ex, (ey + my) / 2 - .04, .5, .28)
+    contrast = 12 + float(soft[1][int((my - .12) * 96):int((my + .14) * 96), 24:72].std())
+    return max(0.0, float(mouth.mean() if mouth.size else 0) - 1.1 * float(rest.mean() if rest.size else 0)) / contrast
 
 
 def follow(segment: Path) -> tuple[list[Track], list[float], list, dict]:
@@ -100,7 +134,13 @@ def follow(segment: Path) -> tuple[list[Track], list[float], list, dict]:
                     q = Track(shot); tracks.append(q); live.append(q)
                 q.seen.append((t, x, y, fh))
                 eyes, mouth = ((f[4] + f[6]) / 2, (f[5] + f[7]) / 2), ((f[10] + f[12]) / 2, (f[11] + f[13]) / 2)
-                q.marks = (mouth, eyes, f[3]); patches.pop(id(q), None)
+                bw, bh = f[2] * 1.1, f[3] * 1.1
+                if q.marks and abs(q.marks[2][0] - (f[0] + f[2] / 2)) + abs(q.marks[2][1] - (f[1] + f[3] / 2)) < .10 * f[3] and abs(q.marks[2][3] / bh - 1) < .12:
+                    pass                               # the window stands still while he does: a window that jumps looks like movement
+                else:
+                    cx_, cy_ = f[0] + f[2] / 2, f[1] + f[3] / 2
+                    q.marks = ((mouth[0] - cx_) / bw + .5, (mouth[1] - cy_) / bh + .5), ((eyes[0] - cx_) / bw + .5, (eyes[1] - cy_) / bh + .5), (cx_, cy_, bw, bh)
+                    patches.pop(id(q), None)
             heats.append((t, heat.copy()))
             if i % (look * 5) == 0 and len(lines.setdefault(shot, [])) < 14:
                 flat = cv2.resize(grey, (640, round(640 * h / w)), interpolation=cv2.INTER_AREA).astype(np.int16)
@@ -108,12 +148,11 @@ def follow(segment: Path) -> tuple[list[Track], list[float], list, dict]:
         for q in live:
             if t - q.seen[-1][0] > 0.5:
                 continue
-            (mx, my), (ex, ey), fh = q.marks
-            now = (_patch(grey, mx, my + .04 * fh, .46 * fh, .30 * fh), _patch(grey, ex, ey - .12 * fh, .5 * fh, .30 * fh))
+            now = _patch(grey, q.marks[2][0], q.marks[2][1], q.marks[2][2], q.marks[2][3])
             was = patches.get(id(q))
-            if was and all(p is not None for p in (*now, *was)):
-                gap = [float(np.abs((a - a.mean()) - (b - b.mean())).mean()) / (12 + float(b.std())) for a, b in zip(now, was)]
-                q.life.append(max(gap)); q.stir.append((t, max(0.0, gap[0] - 0.8 * gap[1])))
+            if was is not None and now is not None:
+                q.life.append(float(np.abs(now - was).mean()) / 10)
+                q.stir.append((t, _mouth(was, now, q.marks)))
             patches[id(q)] = now
         i += 1
     cap.release()
@@ -354,6 +393,14 @@ def direct(tracks: list[Track], cuts: list[float], heats: list, talking: list, w
             rows.append(("two", q, "all"))                 # one small person in a wide picture: he, and the picture he stands in
         else:
             rows.append(("one", q, None))
+    c = 0
+    while c < n:                                            # while he talks in one shot, what stands below him stays the same
+        z = c
+        while z < n and rows[z][1] is rows[c][1] and rows[z][0] == rows[c][0] and shot_at(cuts, z * step) == shot_at(cuts, c * step):
+            z += 1
+        lows = [r[2] for r in rows[c:z]]
+        most = max(lows, key=lambda v: sum(v is o for o in lows))
+        rows[c:z] = [(r[0], r[1], most) for r in rows[c:z]]; c = z
     out: list[dict] = []
     for c, row in enumerate(rows):
         t = c * step
@@ -423,7 +470,8 @@ def frame(segment: Path, out: Path) -> list[dict]:
     tracks, cuts, heats, info = follow(segment)
     w, h, fps, length = int(info["width"]), int(info["height"]), info["fps"], info["duration"]
     talking = talker_at(tracks, loudness(segment), length, cuts)
-    print("ROOMS", [(n, q.shot, len(q.seen), round(q.size), q.window, [round(v) for v in q.room]) for n, q in enumerate(tracks)], "CUTS", [round(c, 2) for c in cuts], flush=True)
+    if not os.getenv("GOCLIP_TASK_TOKEN"):
+        print("ROOMS", [(n, q.shot, len(q.seen), round(q.size), q.window, [round(v) for v in q.room]) for n, q in enumerate(tracks)], "CUTS", [round(c, 2) for c in cuts], flush=True)
     plan = direct(tracks, cuts, heats, talking, w, h, length)
     step = 0.1
     for g in plan:

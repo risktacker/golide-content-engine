@@ -61,3 +61,18 @@ def test_where_two_frames_stand_the_camera_is_still_and_the_scene_says_so():
     assert [(s["from"], s["to"], bool(s.get("two")), s.get("zoom")) for s in made] == [(0, 5.0, True, 1.0), (5.0, 8, False, 1.2), (8, 12, False, None)]
     cut = L.in_frames([{"from": 2.0, "to": 4.3, "shot": "strips", "zoom": 1, "push": 0, "face": None}], [{"from": 0, "to": 4.0, "kind": "one"}, {"from": 4.0, "to": 9, "kind": "two"}])
     assert [(s["shot"], s["from"], s["to"], bool(s.get("two"))) for s in cut] == [("strips", 2.0, 4.0, False), ("plain", 4.0, 4.3, True)]
+
+
+def test_a_nod_is_not_speech_and_an_opening_mouth_is():
+    import cv2
+    import numpy as np
+    def face(mouth, dx=0, dy=0):
+        rng = np.random.default_rng(3); f = np.full((96, 96), 150, np.uint8)
+        for x, y in ((32, 38), (64, 38)):
+            cv2.ellipse(f, (x, y), (8, 4), 0, 0, 360, 30, -1); cv2.line(f, (x - 9, y - 9), (x + 9, y - 10), 60, 3)
+        cv2.line(f, (48, 42), (45, 56), 110, 2); cv2.line(f, (43, 58), (53, 58), 90, 2); cv2.ellipse(f, (48, 74), (13, mouth), 0, 0, 360, 40, -1)
+        f = np.clip(f + rng.normal(0, 3, f.shape), 0, 255).astype(np.uint8)
+        return cv2.warpAffine(f, np.float32([[1, 0, dx], [0, 1, dy]]), (96, 96), borderMode=cv2.BORDER_REPLICATE).astype("float32")
+    marks = ((.5, .77), (.5, .40), None)
+    nod, speech = T._mouth(face(3), face(3, 2, 3), marks), T._mouth(face(3), face(8), marks)
+    assert speech > 5 * nod
