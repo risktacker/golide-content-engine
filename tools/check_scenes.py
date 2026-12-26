@@ -40,6 +40,16 @@ def his_words(ocr, beat: dict, frames: int) -> str:
     return plain(" ".join(out))
 
 
+def picture_words(ocr, beat: dict) -> str:
+    """What is written inside the scene's own real pictures (2026-12-26): a score on a chess stream is real, not made up by us."""
+    out = []
+    for p in beat.get("real") or []:
+        im = cv2.imread(f"public/real/{p['file']}")
+        for size in (1.0, 1.6) if im is not None else ():
+            out += [str(r[1]) for r in (ocr(cv2.resize(im, None, fx=size, fy=size))[0] or [])]
+    return " ".join(out)
+
+
 def on_face(face, l: float, t: float, r: float, u: float) -> bool:
     """Words over more than a sliver of a face (its box a little smaller: chins and hair may touch)."""
     x, y, w, h = face
@@ -102,6 +112,7 @@ def main() -> int:
             wrong.append(f"{b['id']}: nothing moves for {longest / 30:.1f} s (until {at / 30:.1f}s)")
         own = his_words(ocr, b, n) if footage and ocr else ""
         said = b["said"] + " " + json.dumps(b.get("storyboard") or [], ensure_ascii=False)
+        said += " " + picture_words(ocr, b) if ocr else ""
         for f in (0.35, 0.65, 0.96) if ocr else ():
             k = min(looked, key=lambda q: abs(q - f * n))
             faces = find.detect(frames[k])[1] if footage else None

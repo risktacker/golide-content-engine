@@ -146,3 +146,14 @@ def test_the_doctor_never_swaps_a_real_page_for_goli_in_a_written_video():
     assert [f["kind"] for f in doctor.examine(e, None, [], sources)]            # the old set: it still reads them
     e["scenes"][2]["data"]["written"] = True
     assert doctor.examine(e, None, [], sources) == []
+
+
+def test_a_number_inside_a_real_picture_is_not_ours(tmp_path, monkeypatch):
+    import cv2
+    import numpy as np
+    from tools import check_scenes
+    (tmp_path / "public" / "real").mkdir(parents=True)
+    cv2.imwrite(str(tmp_path / "public" / "real" / "r01.jpg"), np.zeros((40, 40, 3), np.uint8))
+    monkeypatch.chdir(tmp_path)
+    words = check_scenes.picture_words(lambda im: ([[None, "Rating 1349", 0.9]], None), {"real": [{"file": "r01.jpg"}]})
+    assert check_scenes.unsaid("1349", words) == [] and check_scenes.unsaid("77", words) == ["77"]
