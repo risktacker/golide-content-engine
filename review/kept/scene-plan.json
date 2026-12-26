@@ -1,0 +1,1237 @@
+{
+  "title": "",
+  "chapters": [],
+  "lines": [
+    {
+      "chapter": 0,
+      "section": "claim",
+      "text": "A grandmother.",
+      "emphasis": "grandmother",
+      "visual": "icon_hero",
+      "subjects": [
+        "elderly grandmother"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "A wasp.",
+      "emphasis": "wasp",
+      "visual": "icon_hero",
+      "subjects": [
+        "wasp"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "2 minutes of the most serious fight you've ever seen.",
+      "emphasis": "2 minutes",
+      "visual": "clock",
+      "subjects": [
+        "stopwatch",
+        "fight scene"
+      ],
+      "label": "Two minutes",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And it won $150,000.",
+      "emphasis": "$150,000",
+      "visual": "icon_pair",
+      "subjects": [
+        "trophy",
+        "cash prize"
+      ],
+      "label": "$150,000 prize",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "No cameras.",
+      "emphasis": "No cameras",
+      "visual": "cross_out",
+      "subjects": [
+        "camera"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "No actors.",
+      "emphasis": "No actors",
+      "visual": "cross_out",
+      "subjects": [
+        "actor silhouette"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "No film set.",
+      "emphasis": "No film set",
+      "visual": "cross_out",
+      "subjects": [
+        "film set"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "2 men made it with AI, and they had never even met each other.",
+      "emphasis": "with AI",
+      "visual": "icon_pair",
+      "subjects": [
+        "two men",
+        "laptop"
+      ],
+      "label": "Made with AI",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Today you'll see how they did it,",
+      "emphasis": "how they did it",
+      "visual": "icon_flow",
+      "subjects": [
+        "laptop",
+        "screen"
+      ],
+      "label": "How it's done",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and 5 steps to make your first AI scene with Higgsfield.",
+      "emphasis": "5 steps",
+      "visual": "ladder",
+      "subjects": [
+        "numbered steps",
+        "Higgsfield logo"
+      ],
+      "label": "5 steps",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Higgsfield is a website where you make AI video.",
+      "emphasis": "Higgsfield",
+      "visual": "icon_pair",
+      "subjects": [
+        "website browser",
+        "video clip"
+      ],
+      "label": "Higgsfield",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "In 2026 it ran a contest with 1 simple idea.",
+      "emphasis": "contest",
+      "visual": "icon_hero",
+      "subjects": [
+        "trophy",
+        "lightbulb"
+      ],
+      "label": "2026 contest",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Make your action scene.",
+      "emphasis": "action scene",
+      "visual": "icon_hero",
+      "subjects": [
+        "clapperboard",
+        "fight"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Almost 8,800 films came in, from 139 countries.",
+      "emphasis": "8,800 films",
+      "visual": "bar_chart",
+      "subjects": [
+        "film reels",
+        "world map"
+      ],
+      "label": "8,800 entries",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "First place went to Muhannad Nassar from Detroit and Simon Meyer from Germany.",
+      "emphasis": "First place",
+      "visual": "icon_pair",
+      "subjects": [
+        "gold trophy",
+        "two men"
+      ],
+      "label": "First place",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "1 worked while the other slept.",
+      "emphasis": "1 worked",
+      "visual": "split_compare",
+      "subjects": [
+        "man at laptop",
+        "man sleeping in bed"
+      ],
+      "label": "Around the clock",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Their film is called Grandma vs Wasp.",
+      "emphasis": "Grandma",
+      "visual": "icon_pair",
+      "subjects": [
+        "film title card",
+        "grandmother",
+        "wasp"
+      ],
+      "label": "Grandma vs Wasp",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Now think about that.",
+      "emphasis": "think about",
+      "visual": "icon_hero",
+      "subjects": [
+        "thought bubble",
+        "question mark"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Thousands of people sent in explosions, and robots, and car chases.",
+      "emphasis": "explosions",
+      "visual": "icon_grid",
+      "subjects": [
+        "explosion",
+        "robot",
+        "car chase"
+      ],
+      "label": "Big action ideas",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And the winner was an old lady who",
+      "emphasis": "old lady",
+      "visual": "icon_hero",
+      "subjects": [
+        "elderly woman"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "wanted 1 insect out of her house.",
+      "emphasis": "insect",
+      "visual": "icon_pair",
+      "subjects": [
+        "wasp",
+        "house"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Why did it win?",
+      "emphasis": "win",
+      "visual": "icon_hero",
+      "subjects": [
+        "trophy",
+        "question mark"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The judges said they put the story first, and the technical polish second.",
+      "emphasis": "story first",
+      "visual": "staircase",
+      "subjects": [
+        "judges panel",
+        "storybook",
+        "film lens"
+      ],
+      "label": "Story first",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And everybody on earth understands a grandmother and a wasp.",
+      "emphasis": "understands",
+      "visual": "icon_orbit",
+      "subjects": [
+        "globe",
+        "grandmother",
+        "wasp"
+      ],
+      "label": "Universal story",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So what did they do differently?",
+      "emphasis": "differently",
+      "visual": "split_compare",
+      "subjects": [
+        "two men at desks",
+        "computer screen"
+      ],
+      "label": "Different approach",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "They didn't type 1 big prompt and pray.",
+      "emphasis": "big prompt",
+      "visual": "cross_out",
+      "subjects": [
+        "keyboard",
+        "praying hands"
+      ],
+      "label": "No big prompt",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Higgsfield shared how they worked.",
+      "emphasis": "shared",
+      "visual": "icon_pair",
+      "subjects": [
+        "website",
+        "notebook"
+      ],
+      "label": "Process shared",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "They tested the mood first.",
+      "emphasis": "mood first",
+      "visual": "icon_flow",
+      "subjects": [
+        "mood board",
+        "film light"
+      ],
+      "label": "Test the mood",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "They designed the grandmother until she looked right.",
+      "emphasis": "grandmother",
+      "visual": "icon_hero",
+      "subjects": [
+        "grandmother portrait",
+        "sketch pad"
+      ],
+      "label": "Design the character",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "They planned the pictures.",
+      "emphasis": "planned",
+      "visual": "icon_grid",
+      "subjects": [
+        "storyboard frames",
+        "film grid"
+      ],
+      "label": "Storyboard shots",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And only then did they make anything move.",
+      "emphasis": "move",
+      "visual": "icon_flow",
+      "subjects": [
+        "play button",
+        "still photo"
+      ],
+      "label": "Then animate",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Here are the 5 steps, so you can do the same.",
+      "emphasis": "5 steps",
+      "visual": "checklist",
+      "subjects": [
+        "numbered checklist",
+        "hand"
+      ],
+      "label": "Five steps",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Step 1.",
+      "emphasis": "Step 1",
+      "visual": "icon_hero",
+      "subjects": [
+        "number 1 sign"
+      ],
+      "label": "Step 1: Story",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Write your fight in 1 sentence.",
+      "emphasis": "1 sentence",
+      "visual": "icon_hero",
+      "subjects": [
+        "notebook",
+        "pen"
+      ],
+      "label": "One sentence",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Somebody wants something, and something small is in the way.",
+      "emphasis": "something small",
+      "visual": "icon_pair",
+      "subjects": [
+        "person reaching",
+        "cup"
+      ],
+      "label": "Want vs obstacle",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Open ChatGPT and type: \"Give me 10 action scenes about normal life.",
+      "emphasis": "action scenes",
+      "visual": "icon_pair",
+      "subjects": [
+        "laptop",
+        "chat window"
+      ],
+      "label": "ChatGPT prompt",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "1 person, 1 room,",
+      "emphasis": "1 room",
+      "visual": "icon_pair",
+      "subjects": [
+        "single person",
+        "room interior"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "1 small problem that they treat like a",
+      "emphasis": "small problem",
+      "visual": "icon_hero",
+      "subjects": [
+        "tiny crumb",
+        "magnifying glass"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "war.\" Pick the 1 that makes you smile.",
+      "emphasis": "smile",
+      "visual": "icon_hero",
+      "subjects": [
+        "smiling face"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Step 2.",
+      "emphasis": "Step 2",
+      "visual": "icon_hero",
+      "subjects": [
+        "number 2 sign",
+        "character portrait"
+      ],
+      "label": "Step 2: Character",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Make your character first, as a picture.",
+      "emphasis": "character first",
+      "visual": "icon_pair",
+      "subjects": [
+        "portrait photo",
+        "painter canvas"
+      ],
+      "label": "Picture first",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Not a video.",
+      "emphasis": "video",
+      "visual": "cross_out",
+      "subjects": [
+        "still photo",
+        "film camera"
+      ],
+      "label": "Not video",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "In Higgsfield, open the image tool and describe the person.",
+      "emphasis": "image tool",
+      "visual": "icon_hero",
+      "subjects": [
+        "laptop",
+        "image tool window"
+      ],
+      "label": "Image tool",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The age, the face, the clothes, the light.",
+      "emphasis": "face",
+      "visual": "icon_grid",
+      "subjects": [
+        "face close-up",
+        "clothes rack",
+        "lamp"
+      ],
+      "label": "Describe her",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Keep trying until you love her.",
+      "emphasis": "Keep trying",
+      "visual": "icon_hero",
+      "subjects": [
+        "refresh arrows",
+        "portrait"
+      ],
+      "label": "Try again",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Then save that picture.",
+      "emphasis": "save",
+      "visual": "icon_hero",
+      "subjects": [
+        "save icon",
+        "photo"
+      ],
+      "label": "Save picture",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "You'll use it in every shot.",
+      "emphasis": "every shot",
+      "visual": "icon_grid",
+      "subjects": [
+        "film frames",
+        "character portrait"
+      ],
+      "label": "Same character",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Step 3.",
+      "emphasis": "Step 3",
+      "visual": "icon_hero",
+      "subjects": [
+        "number 3 sign"
+      ],
+      "label": "Step 3: Plan",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Plan the shots before you spend.",
+      "emphasis": "spend",
+      "visual": "icon_pair",
+      "subjects": [
+        "storyboard",
+        "credit coins"
+      ],
+      "label": "Plan before paying",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Ask for 1 picture with 9 small frames, 3 across and 3 down,",
+      "emphasis": "9 small frames",
+      "visual": "icon_grid",
+      "subjects": [
+        "3x3 grid",
+        "film frames"
+      ],
+      "label": "3 by 3 grid",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "all from the same scene.",
+      "emphasis": "same scene",
+      "visual": "icon_hero",
+      "subjects": [
+        "single scene",
+        "kitchen"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Type: \"A 3 by 3 grid of 9 film frames.",
+      "emphasis": "3 by 3",
+      "visual": "icon_grid",
+      "subjects": [
+        "keyboard",
+        "film frame grid"
+      ],
+      "label": "Grid prompt",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Same woman, same kitchen.",
+      "emphasis": "same kitchen",
+      "visual": "icon_pair",
+      "subjects": [
+        "woman",
+        "kitchen"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Wide shot, close-up, her eyes, her hand,",
+      "emphasis": "close-up",
+      "visual": "icon_grid",
+      "subjects": [
+        "camera lens",
+        "eyes",
+        "hand"
+      ],
+      "label": "Shot types",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "the wasp.\" Now you can see your film before you pay for it.",
+      "emphasis": "before you pay",
+      "visual": "icon_pair",
+      "subjects": [
+        "wasp",
+        "film strip preview"
+      ],
+      "label": "Preview before paying",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Step 4.",
+      "emphasis": "Step 4",
+      "visual": "icon_hero",
+      "subjects": [
+        "number 4 sign"
+      ],
+      "label": "Step 4: Animate",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Move 1 picture at a time.",
+      "emphasis": "1 picture",
+      "visual": "icon_hero",
+      "subjects": [
+        "single still photo",
+        "play button"
+      ],
+      "label": "One picture",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Pick your best frame, turn it into a video, and describe only 1 movement.",
+      "emphasis": "only 1 movement",
+      "visual": "icon_flow",
+      "subjects": [
+        "best frame",
+        "video play button"
+      ],
+      "label": "One movement",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "\"She slowly lifts the newspaper.",
+      "emphasis": "slowly lifts",
+      "visual": "icon_hero",
+      "subjects": [
+        "grandmother",
+        "newspaper"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The camera moves closer.\" 1 shot, 1 action.",
+      "emphasis": "moves closer",
+      "visual": "icon_flow",
+      "subjects": [
+        "camera",
+        "zoom lens"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "If you ask for 3 things, you'll get a mess.",
+      "emphasis": "3",
+      "visual": "icon_hero",
+      "subjects": [
+        "single shot",
+        "one arrow"
+      ],
+      "label": "One action",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Step 5.",
+      "emphasis": "5",
+      "visual": "cross_out",
+      "subjects": [
+        "tangled cables",
+        "mess"
+      ],
+      "label": "Mess",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Use the right model for the right shot.",
+      "emphasis": "right",
+      "visual": "icon_hero",
+      "subjects": [
+        "number 5 sign"
+      ],
+      "label": "Step 5: Models",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Higgsfield has many video models inside 1 website.",
+      "emphasis": "1",
+      "visual": "icon_grid",
+      "subjects": [
+        "model cards",
+        "film shot"
+      ],
+      "label": "Right model",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The winners used Kling for most of the movement,",
+      "emphasis": "movement",
+      "visual": "icon_orbit",
+      "subjects": [
+        "model cards",
+        "Higgsfield website"
+      ],
+      "label": "Many models",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and Seedance for the fast parts.",
+      "emphasis": "Seedance",
+      "visual": "icon_pair",
+      "subjects": [
+        "film strip",
+        "movement arrows"
+      ],
+      "label": "Kling model",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So test the same shot on 2 models and keep the better one.",
+      "emphasis": "2",
+      "visual": "icon_flow",
+      "subjects": [
+        "running figure",
+        "speed lines"
+      ],
+      "label": "Seedance for speed",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Then cut it together and add sound.",
+      "emphasis": "together",
+      "visual": "icon_pair",
+      "subjects": [
+        "two screens",
+        "same shot"
+      ],
+      "label": "Test two models",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Sound is half of the fight.",
+      "emphasis": "Sound",
+      "visual": "icon_flow",
+      "subjects": [
+        "video timeline",
+        "headphones"
+      ],
+      "label": "Edit and sound",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Now let me be honest.",
+      "emphasis": "honest",
+      "visual": "icon_hero",
+      "subjects": [
+        "headphones",
+        "sound waves"
+      ],
+      "label": "Sound matters",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The numbers in this story come from Higgsfield, and it was their own contest.",
+      "emphasis": "Higgsfield",
+      "visual": "icon_hero",
+      "subjects": [
+        "person speaking",
+        "magnifying glass"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The winners were not beginners either.",
+      "emphasis": "beginners",
+      "visual": "icon_pair",
+      "subjects": [
+        "Higgsfield logo",
+        "contest banner"
+      ],
+      "label": "Their own contest",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "They already knew how to tell a story with pictures.",
+      "emphasis": "pictures",
+      "visual": "icon_pair",
+      "subjects": [
+        "director chair",
+        "clapperboard"
+      ],
+      "label": "Not beginners",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And it's not free.",
+      "emphasis": "it's",
+      "visual": "icon_grid",
+      "subjects": [
+        "storybook",
+        "picture frames"
+      ],
+      "label": "Storytelling skills",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Every video costs credits, and bad prompts cost the same as good ones.",
+      "emphasis": "credits",
+      "visual": "icon_hero",
+      "subjects": [
+        "price tag",
+        "coins"
+      ],
+      "label": "Not free",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "That's why steps 2 and 3 matter so much.",
+      "emphasis": "2",
+      "visual": "icon_pair",
+      "subjects": [
+        "credit coins",
+        "video clip"
+      ],
+      "label": "Credits per video",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Pictures are cheap.",
+      "emphasis": "Pictures",
+      "visual": "icon_pair",
+      "subjects": [
+        "Step 2 portrait",
+        "Step 3 storyboard"
+      ],
+      "label": "Pictures first",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Video is expensive.",
+      "emphasis": "expensive",
+      "visual": "icon_pair",
+      "subjects": [
+        "photo prints",
+        "coins"
+      ],
+      "label": "Cheap pictures",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So make your mistakes in pictures.",
+      "emphasis": "mistakes",
+      "visual": "icon_pair",
+      "subjects": [
+        "video film reel",
+        "price tag"
+      ],
+      "label": "Video costs more",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Before you pay for any plan, look at how many credits 1 video takes,",
+      "emphasis": "1",
+      "visual": "icon_hero",
+      "subjects": [
+        "eraser",
+        "photo frame"
+      ],
+      "label": "Fail in pictures",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and count how many tries you really get.",
+      "emphasis": "really",
+      "visual": "gauge",
+      "subjects": [
+        "pricing card",
+        "credit coins"
+      ],
+      "label": "Check credit cost",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "But here's what I like about this story.",
+      "emphasis": "here's",
+      "visual": "checklist",
+      "subjects": [
+        "tally marks",
+        "retry arrows"
+      ],
+      "label": "Count your tries",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The best film in that contest didn't need a big idea.",
+      "emphasis": "contest",
+      "visual": "icon_hero",
+      "subjects": [
+        "thumbs up",
+        "lightbulb"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "It needed a small idea that was taken very seriously.",
+      "emphasis": "seriously",
+      "visual": "cross_out",
+      "subjects": [
+        "lightbulb",
+        "trophy"
+      ],
+      "label": "No big idea",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "You have those at home.",
+      "emphasis": "those",
+      "visual": "icon_hero",
+      "subjects": [
+        "tiny insect",
+        "magnifying glass"
+      ],
+      "label": "Small idea, serious",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The neighbor's goat.",
+      "emphasis": "neighbor's",
+      "visual": "icon_hero",
+      "subjects": [
+        "house interior",
+        "kitchen"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The last piece of chicken.",
+      "emphasis": "chicken",
+      "visual": "icon_hero",
+      "subjects": [
+        "goat",
+        "fence"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Your father and the TV remote.",
+      "emphasis": "father",
+      "visual": "icon_hero",
+      "subjects": [
+        "chicken drumstick",
+        "plate"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So today, don't open any video tool.",
+      "emphasis": "today",
+      "visual": "icon_pair",
+      "subjects": [
+        "father",
+        "TV remote"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Write the 1 sentence.",
+      "emphasis": "1",
+      "visual": "cross_out",
+      "subjects": [
+        "closed laptop",
+        "video tool icon"
+      ],
+      "label": "Not today",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Who is fighting, and what is the small thing they're fighting over?",
+      "emphasis": "fighting",
+      "visual": "icon_hero",
+      "subjects": [
+        "notebook",
+        "pen"
+      ],
+      "label": "Write one sentence",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "When you laugh at your own sentence, you're ready for step 2.",
+      "emphasis": "2",
+      "visual": "icon_pair",
+      "subjects": [
+        "two people",
+        "small object"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Follow for the next one.",
+      "emphasis": "Follow",
+      "visual": "icon_hero",
+      "subjects": [
+        "laughing face",
+        "checkmark"
+      ],
+      "label": "Ready for Step 2",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "cta",
+      "text": "And if you're not sure which AI tool fits your job, go to golidee.com.",
+      "emphasis": "golidee.com",
+      "visual": "icon_hero",
+      "subjects": [
+        "follow button",
+        "phone"
+      ],
+      "label": "Follow along",
+      "follow": true
+    },
+    {
+      "chapter": 0,
+      "section": "cta",
+      "text": "Every tool there has its real price and its limits.",
+      "emphasis": "limits",
+      "visual": "icon_grid",
+      "subjects": [
+        "website browser",
+        "AI tool icons"
+      ],
+      "label": "golidee.com",
+      "follow": false
+    }
+  ],
+  "voice_script": "[curious] A grandmother. A wasp. 2 minutes of the most serious fight you've ever seen. And it won $150,000.\n\nNo cameras. No actors. No film set. 2 men made it with AI, and they had never even met each other. Today you'll see how they did it, and 5 steps to make your first AI scene with Higgsfield.\n\nHiggsfield is a website where you make AI video. In 2026 it ran a contest with 1 simple idea. Make your action scene. Almost 8,800 films came in, from 139 countries.\n\nFirst place went to Muhannad Nassar from Detroit and Simon Meyer from Germany. 1 worked while the other slept. Their film is called Grandma vs Wasp.\n\n[amused] Now think about that. Thousands of people sent in explosions, and robots, and car chases. And the winner was an old lady who wanted 1 insect out of her house.\n\nWhy did it win? The judges said they put the story first, and the technical polish second. And everybody on earth understands a grandmother and a wasp.\n\nSo what did they do differently? They didn't type 1 big prompt and pray. Higgsfield shared how they worked. They tested the mood first. They designed the grandmother until she looked right. They planned the pictures. And only then did they make anything move.\n\n[warmly] Here are the 5 steps, so you can do the same.\n\nStep 1. Write your fight in 1 sentence. Somebody wants something, and something small is in the way. Open ChatGPT and type: \"Give me 10 action scenes about normal life. 1 person, 1 room, 1 small problem that they treat like a war.\" Pick the 1 that makes you smile.\n\nStep 2. Make your character first, as a picture. Not a video. In Higgsfield, open the image tool and describe the person. The age, the face, the clothes, the light. Keep trying until you love her. Then save that picture. You'll use it in every shot.\n\nStep 3. Plan the shots before you spend. Ask for 1 picture with 9 small frames, 3 across and 3 down, all from the same scene. Type: \"A 3 by 3 grid of 9 film frames. Same woman, same kitchen. Wide shot, close-up, her eyes, her hand, the wasp.\" Now you can see your film before you pay for it.\n\nStep 4. Move 1 picture at a time. Pick your best frame, turn it into a video, and describe only 1 movement. \"She slowly lifts the newspaper. The camera moves closer.\" 1 shot, 1 action. If you ask for 3 things, you'll get a mess.\n\nStep 5. Use the right model for the right shot. Higgsfield has many video models inside 1 website. The winners used Kling for most of the movement, and Seedance for the fast parts. So test the same shot on 2 models and keep the better one. Then cut it together and add sound. Sound is half of the fight.\n\n[serious] Now let me be honest. The numbers in this story come from Higgsfield, and it was their own contest. The winners were not beginners either. They already knew how to tell a story with pictures.\n\nAnd it's not free. Every video costs credits, and bad prompts cost the same as good ones. That's why steps 2 and 3 matter so much. Pictures are cheap. Video is expensive. So make your mistakes in pictures.\n\nBefore you pay for any plan, look at how many credits 1 video takes, and count how many tries you really get.\n\n[thoughtful] But here's what I like about this story. The best film in that contest didn't need a big idea. It needed a small idea that was taken very seriously.\n\nYou have those at home. The neighbor's goat. The last piece of chicken. Your father and the TV remote.\n\n[confidently] So today, don't open any video tool. Write the 1 sentence. Who is fighting, and what is the small thing they're fighting over? When you laugh at your own sentence, you're ready for step 2.\n\nFollow for the next one. And if you're not sure which AI tool fits your job, go to golidee.com. Every tool there has its real price and its limits."
+}
