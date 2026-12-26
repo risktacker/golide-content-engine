@@ -23,7 +23,8 @@ jobs:
         with: { node-version: "22" }
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fonts-jetbrains-mono >/dev/null
-          VIDEO_REPOS_SKIP="remotion lemo-opuscar manim pixelfx librosa mcp-for-blender react-three-rapier" bash tools/setup_video_repos.sh >/dev/null
+          C=$(python -c "import json;print(next(r['commit'] for r in json.load(open('config/video-repos.json'))['repos'] if r['name']=='video-shotcraft'))")
+          git init -q .cache/video-repos/video-shotcraft && cd .cache/video-repos/video-shotcraft && git fetch -q --depth 1 https://github.com/Vincentwei1021/video-shotcraft "$C" && git checkout -q FETCH_HEAD && cd -
           python -m pip install -q -e . 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10,<13'
           cd remotion && npm ci --no-audit --no-fund --loglevel=error && npx remotion browser ensure >/dev/null
       - env:
