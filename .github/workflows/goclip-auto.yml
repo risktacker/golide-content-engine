@@ -7,6 +7,7 @@ on:
     inputs:
       job_id: { description: "GoClip job id", required: true }
       n: { description: "clip numbers, e.g. 1,3,4", required: true }
+      way: { description: "glm | gemma (they see their frames) | made (the repo's shots as made) | empty (gpt-oss)", default: "" }
 
 permissions: { contents: read, id-token: write }
 
@@ -34,4 +35,5 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           JOB: ${{ inputs.job_id }}
           N: ${{ inputs.n }}
-        run: python -m golide_engine.goclip.repo_edit "$JOB" "$N" "$RUNNER_TEMP/auto"
+          WAY: ${{ inputs.way }}
+        run: python -m golide_engine.goclip.repo_edit "$JOB" "$N" "$RUNNER_TEMP/auto" "$WAY"

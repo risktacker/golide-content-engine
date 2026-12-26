@@ -1022,6 +1022,8 @@ the score say how good they are.`;
 
 // The ready edit of a clip (owner 2026-12-23): which of the made graphics belongs to which words. Everything it proposes is
 // checked against the spoken words in goclip/auto_edit.py; what was not said never reaches the screen.
+// the models of the owner's trials (2026-12-26, "try all and we pick what works"); a customer's clip only ever gets PLAN_MODEL
+const TRIAL_MODELS = {glm:"@cf/zai-org/glm-5.3-flash", gemma:"@cf/google/gemma-4-26b-a4b-it"};
 const PLAN_MODEL = "@cf/openai/gpt-oss-120b";       // reads the clip better than the moment finder, at a third of its price for words out
 const PLAN_SCHEMA = {type:"object", properties:{blocks:{type:"array", items:{type:"object", properties:{
   type:{type:"string", enum:["number","list","versus","change","trend","picture","phrase"]}, quote:{type:"string"}, label:{type:"string"},
@@ -1228,10 +1230,22 @@ export async function handleGoclipMachine(request, env, url, task = null) {
       if (n >= 60) return fail("this clip used all its calls", 429);
       await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, String(n + 1)).run();
     }
-    const got = await env.AI.run(PLAN_MODEL, {messages:[{role:"system", content:system}, {role:"user", content:user}],
-      max_tokens:Math.max(500, Math.min(16000, Number(b.max) || 9000)), temperature:0.3, reasoning_effort:["low", "medium", "high"].includes(b.effort) ? b.effort : "medium"});
+    const model = (!task && TRIAL_MODELS[text(b.model)]) || PLAN_MODEL, most = Math.max(500, Math.min(24000, Number(b.max) || 9000));
+    const messages = [{role:"system", content:system}, {role:"user", content:user}];
+    for (const m of (Array.isArray(b.more) ? b.more : []).slice(-3)) {      // its own files since, and what was said about them, with a picture of the frames
+      const picture = text(m.picture), said = text(m.said).slice(0, 8000);
+      if (picture && (picture.length > 900000 || !/^[A-Za-z0-9+/=]+$/.test(picture))) return fail("the picture is too big");
+      messages.push({role:"assistant", content:text(m.file).slice(0, 80000)},
+        {role:"user", content:picture ? [{type:"text", text:said}, {type:"image_url", image_url:{url:`data:image/jpeg;base64,${picture}`}}] : said});
+    }
+    const effort = ["low", "medium", "high"].includes(b.effort) ? b.effort : "medium";
+    let got;
+    try {
+      got = await env.AI.run(model, {messages, temperature:0.3, ...(model === PLAN_MODEL ? {max_tokens:Math.min(16000, most), reasoning_effort:effort}
+        : {max_completion_tokens:most, ...(model === TRIAL_MODELS.glm ? {reasoning_effort:effort === "high" ? "high" : "low"} : {})})});
+    } catch (e) { return fail(`${model}: ${e?.message || e}`.slice(0, 300), 502); }
     const out = got?.response ?? got?.choices?.[0]?.message?.content ?? (got?.output || []).flatMap((o) => o.content || []).map((c) => c.text || "").join("");
-    return json({text:typeof out === "string" ? out : JSON.stringify(out || ""), usage:got?.usage || {}, model:PLAN_MODEL});
+    return json({text:typeof out === "string" ? out : JSON.stringify(out || ""), usage:got?.usage || {}, model});
   }
   if (path === "/api/engine/goclip/clips" && method === "POST") {
     const body = await request.json();

@@ -4,7 +4,7 @@ import React from 'react';
 import { AbsoluteFill, Composition, Easing, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { SHOTS } from './shots';
 
-type Scene = { from: number; to: number; view: 'speaker' | 'shot'; zoom?: number; push?: number; block?: { n: number } };
+type Scene = { from: number; to: number; view: 'speaker' | 'shot'; zoom?: number; push?: number; block?: { n: number; split?: boolean } };
 type Cap = { from: number; to: number; size: number; words: { text: string; at: number }[] };
 type Face = { x: number; y: number; h: number } | null;
 export type Plan = { duration: number; accent: string; captionLook: string; hook: string; face: Face; hookFace?: Face; wide?: number; scenes: Scene[]; captions: Cap[] };
@@ -23,12 +23,20 @@ const Speaker: React.FC<{ s: Scene; plan: Plan }> = ({ s, plan }) => {
   return <OffthreadVideo muted src={staticFile('clip.mp4')} startFrom={start} style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `translate(${x}px,${y}px) scale(${scale})` }} />;
 };
 
+// a shot on the upper part and the speaker under it, his face in the middle of what is left
+const Under: React.FC<{ s: Scene; plan: Plan }> = ({ s, plan }) => {
+  const { fps } = useVideoConfig(), top = Math.max(0, Math.min(H - 1312, (plan.face ? plan.face.y : H * .4) - 620));
+  return <div style={{ position: 'absolute', left: 0, top: 608, width: W, height: 1312, overflow: 'hidden' }}>
+    <OffthreadVideo muted src={staticFile('clip.mp4')} startFrom={Math.round(s.from * fps)} style={{ position: 'absolute', left: 0, top: -top, width: W, height: H }} /></div>;
+};
+
 const Captions: React.FC<{ plan: Plan }> = ({ plan }) => {
   const f = useCurrentFrame(), { fps } = useVideoConfig(), t = f / fps;
   const c = plan.captions.find((k) => t >= k.from && t < k.to); if (!c) return null;
+  const split = plan.scenes.some((s) => s.block?.split && t >= s.from && t < s.to);      // on the line between the two
   const pop = interpolate(t - c.from, [0, .1], [.86, 1], { ...clamp, easing: Easing.out(Easing.back(2)) });
   const now = c.words.reduce((a, w, i) => (t >= w.at ? i : a), 0), clean = plan.captionLook === 'clean', box = plan.captionLook === 'box';
-  return <div style={{ position: 'absolute', left: 60, width: W - 120, top: 1262, height: 148, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: c.size * .26,
+  return <div style={{ position: 'absolute', left: 60, width: W - 120, top: split ? 560 : 1262, height: 148, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: c.size * .26,
     transform: `scale(${pop})`, fontFamily: 'Cap', fontWeight: 800, fontSize: c.size, whiteSpace: 'nowrap', lineHeight: 1 }}>
     {c.words.map((w, i) => <span key={i} style={{ color: i === now && !box ? plan.accent : '#fff', background: i === now && box ? plan.accent : undefined, borderRadius: 18, padding: box ? '10px 16px' : 0,
       WebkitTextStroke: clean ? undefined : `${c.size * .15}px #000`, paintOrder: 'stroke fill', textShadow: clean ? '0 4px 22px rgba(0,0,0,.75), 0 2px 5px rgba(0,0,0,.6)' : '0 6px 14px rgba(0,0,0,.45)' }}>{w.text}</span>)}</div>;
@@ -48,7 +56,7 @@ const Edit: React.FC<Plan> = (plan) => {
   return <AbsoluteFill style={{ background: '#000', fontFamily: 'Inter, sans-serif' }}>
     <style>{`@font-face{font-family:Cap;src:url(${staticFile('Cap.ttf')});font-weight:800}`}</style>
     {plan.scenes.map((s, i) => { const Shot = s.block ? SHOTS[s.block.n] : null;
-      return <Sequence key={i} from={fr(s.from)} durationInFrames={Math.max(1, fr(s.to) - fr(s.from))}>{Shot ? <Shot /> : <Speaker s={s} plan={plan} />}</Sequence>; })}
+      return <Sequence key={i} from={fr(s.from)} durationInFrames={Math.max(1, fr(s.to) - fr(s.from))}>{Shot ? <>{s.block!.split && <Under s={s} plan={plan} />}<Shot /></> : <Speaker s={s} plan={plan} />}</Sequence>; })}
     <Captions plan={plan} />
     {plan.hook && <Sequence durationInFrames={fr(3.2)}><HookCard plan={plan} /></Sequence>}
   </AbsoluteFill>;
