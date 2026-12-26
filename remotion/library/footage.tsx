@@ -2,7 +2,7 @@
 // speed-ramp-freeze (freeze and annotate), panel-grid-moves (comic panels), text-as-mask.
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
-import { BOX, Blur, Brackets, EASE, Flash, Foot, H, Rise, ShotProps, W, alpha, fit, focus, len, mix, on, ramp, shake, spr, type, useF, wrap } from './kit';
+import { BOX, Blur, Brackets, EASE, Flash, Foot, H, Rise, ShotProps, W, alpha, fit, focus, len, mix, on, ramp, reach, shake, spr, type, useF, wrap } from './kit';
 
 /** The plain speaker between the shots: a new framing each time, slowly closer. */
 export const Plain: React.FC<ShotProps> = ({ s, plan }) => {
@@ -32,14 +32,14 @@ export const Whip: React.FC<ShotProps> = ({ s, plan }) => {
 /** Three camera flashes, each a frozen closer crop, the line's words landing with them. */
 export const Paparazzi: React.FC<ShotProps> = ({ b, s, plan, L }) => {
   const f = useF(), a = focus(plan), n = len(s), step = Math.min(14, Math.floor(n / 5)), F = [4, 4 + step, 4 + 2 * step], seg = F.filter((k) => f >= k).length - 1;
-  const close = Math.max(1.3, Math.min(1.95, 880 / a.h)), zs = [1.04, 1 + (close - 1) * .5, close], live = seg < 0, z = live ? 1 : zs[seg] * (1 + .03 * (1 - ramp(f, F[seg], 6, EASE.out))) * (1 + .015 * (seg === 2 ? ramp(f, F[2], 60, EASE.linear) : 0));
+  const close = Math.max(1.06, Math.min(1.95, 880 / a.h)), up = Math.max(430, Math.min(660, 1010 - .56 * a.h * close)), zs = [1.04, 1 + (close - 1) * .5, close], live = seg < 0, z = live ? 1 : zs[seg] * (1 + .03 * (1 - ramp(f, F[seg], 6, EASE.out))) * (1 + .015 * (seg === 2 ? ramp(f, F[2], 60, EASE.linear) : 0));
   const next = seg < 2 ? F[seg + 1] : 999, near = f >= next - 7, words = b.items.map((i) => i.text).join(' '), t = wrap(words, BOX.w, 330, 128);
   return <AbsoluteFill style={{ background: '#000' }}>
-    <Foot s={s} still={live ? undefined : F[seg]} zoom={z} cx={a.x} cy={a.y} tx={mix(a.x, W / 2, seg / 2)} ty={mix(a.y, 660, Math.max(0, seg) / 2)} filter={live ? undefined : `saturate(.72) contrast(1.1) brightness(${1 + .25 * (1 - ramp(f, F[seg], 8, EASE.out))})`} />
+    <Foot s={s} still={live ? undefined : F[seg]} zoom={live ? 1 : Math.max(z, reach(a, mix(a.y, up, seg / 2), 1))} cx={a.x} cy={a.y} tx={mix(a.x, W / 2, seg / 2)} ty={live ? a.y : mix(a.y, up, seg / 2)} filter={live ? undefined : `saturate(.72) contrast(1.1) brightness(${1 + .25 * (1 - ramp(f, F[seg], 8, EASE.out))})`} />
     <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, transparent 42%, ${alpha(L.deep, .88)} 64%, ${alpha(L.deep, .5)} 100%)`, opacity: ramp(f, F[0], 8, EASE.out) }} />
     <Brackets x={90} y={210} w={900} h={1230} colour="#ffffff" o={.75} width={5} arm={90} />
     {near && <Brackets x={W / 2 - 260 * mix(1.5, 1, ramp(f, next - 7, 6))} y={690 - 330 * mix(1.4, 1, ramp(f, next - 7, 6))} w={520 * mix(1.5, 1, ramp(f, next - 7, 6))} h={660 * mix(1.4, 1, ramp(f, next - 7, 6))} colour={f > next - 3 ? L.accent : '#fff'} width={7} />}
-    <div style={{ position: 'absolute', left: BOX.x, top: 1330 - t.lines.length * t.size * 1.03, width: BOX.w, textAlign: 'center' }}>{t.lines.map((l, i) => <div key={i} style={{ ...type(t.size, 850), color: i === t.lines.length - 1 ? L.accent : '#fff', opacity: f >= F[Math.min(2, i)] ? 1 : 0,
+    <div style={{ position: 'absolute', left: BOX.x, top: 1400 - t.lines.length * t.size * 1.03, width: BOX.w, textAlign: 'center' }}>{t.lines.map((l, i) => <div key={i} style={{ ...type(t.size, 850), color: i === t.lines.length - 1 ? L.accent : '#fff', opacity: f >= F[Math.min(2, i)] ? 1 : 0,
       transform: `scale(${mix(1.18, 1, ramp(f, F[Math.min(2, i)], 8))})`, textShadow: '0 6px 30px rgba(0,0,0,.5)' }}>{l}</div>)}</div>
     {F.map((k) => <Flash key={k} f={f} at={k} k={.95} dur={5} />)}</AbsoluteFill>;
 };
@@ -76,15 +76,15 @@ export const Comic: React.FC<ShotProps> = ({ b, s, plan, L }) => {
 /** The key word is a window: the speaker is seen through its letters, then the letters open and he takes the frame back. */
 export const WordMask: React.FC<ShotProps> = ({ b, s, plan, L }) => {
   const k = b.key ?? b.items.length - 1, word = (b.items[k]?.text || '').replace(/[.,!?]$/, ''), rest = b.items.filter((_, i) => i < k).map((i) => i.text).join(' '), after = b.items.filter((_, i) => i > k).map((i) => i.text).join(' ');
-  return <Mask text={word.toUpperCase()} top={rest} bottom={after} s={s} plan={plan} L={L} />;
+  return <Mask words text={word.toUpperCase()} top={rest} bottom={after} s={s} plan={plan} L={L} />;
 };
-export const Mask: React.FC<Omit<ShotProps, 'b'> & { text: string; top?: string; bottom?: string }> = ({ text, top, bottom, s, plan, L }) => {
-  const f = useF(), a = focus(plan), n = len(s), id = 'm' + React.useId().replace(/[^a-zA-Z0-9]/g, ''), size = fit(text, 960, 620, 900), RUSH = n - 13, wipe = ramp(f, 0, 14), settle = mix(1.06, 1, ramp(f, 0, 18, EASE.out));
-  const breath = 1 - .04 * ramp(f, RUSH - 7, 7, EASE.smooth), go = ramp(f, RUSH, 13, EASE.linear), tall = Math.max(1, Math.min(2.4, 470 / (size * .73))), half = size * .365 * tall, S = settle * breath * Math.exp(Math.log(40) * Math.pow(go, 1.9)), base = 700 + size * .365, gone = 1 - ramp(f, RUSH - 6, 6, EASE.exit);
-  return <AbsoluteFill><Foot s={s} zoom={mix(1.25, 1.04, ramp(f, RUSH, 13, EASE.out))} cx={a.x} cy={a.y} tx={W / 2} ty={mix(700, a.y, ramp(f, RUSH, 13, EASE.out))} filter="contrast(1.06) saturate(1.1)" />
-    {go < 1 && <svg width={W} height={H} style={{ position: 'absolute', inset: 0, opacity: 1 - ramp(f, n - 5, 5, EASE.linear) }}><defs><mask id={id}><rect width={W} height={H} fill="#fff" /><g transform={`translate(${W / 2} 700) scale(${S} ${S * tall}) translate(${-W / 2} -700)`}><clipPath id={id + 'c'}><rect x={0} y={base + size * .1 - (size * 1.1) * wipe} width={W} height={size * 1.1} /></clipPath>
+export const Mask: React.FC<Omit<ShotProps, 'b'> & { text: string; top?: string; bottom?: string; words?: boolean }> = ({ text, top, bottom, words, s, plan, L }) => {
+  const f = useF(), a = focus(plan), n = len(s), id = 'm' + React.useId().replace(/[^a-zA-Z0-9]/g, ''), Y = words ? 820 : 690, size = fit(text, 960, 620, 900), RUSH = n - 13, wipe = ramp(f, 0, 14), settle = mix(1.06, 1, ramp(f, 0, 18, EASE.out));
+  const breath = 1 - .04 * ramp(f, RUSH - 7, 7, EASE.smooth), go = ramp(f, RUSH, 13, EASE.linear), tall = Math.max(1, Math.min(2.9, (words ? 640 : 520) / (size * .73))), half = size * .365 * tall, S = settle * breath * Math.exp(Math.log(40) * Math.pow(go, 1.9)), base = Y + size * .365, gone = 1 - ramp(f, RUSH - 6, 6, EASE.exit);
+  return <AbsoluteFill><Foot s={s} zoom={mix(1.25, 1.04, ramp(f, RUSH, 13, EASE.out))} cx={a.x} cy={a.y} tx={W / 2} ty={mix(Y, a.y, ramp(f, RUSH, 13, EASE.out))} filter="contrast(1.06) saturate(1.1)" />
+    {go < 1 && <svg width={W} height={H} style={{ position: 'absolute', inset: 0, opacity: 1 - ramp(f, n - 5, 5, EASE.linear) }}><defs><mask id={id}><rect width={W} height={H} fill="#fff" /><g transform={`translate(${W / 2} ${Y}) scale(${S} ${S * tall}) translate(${-W / 2} ${-Y})`}><clipPath id={id + 'c'}><rect x={0} y={base + size * .1 - (size * 1.1) * wipe} width={W} height={size * 1.1} /></clipPath>
       <text x={W / 2} y={base} textAnchor="middle" fontFamily={'"Inter Display", Inter, Cap, sans-serif'} fontWeight={900} fontSize={size} letterSpacing={-size * .035} fill="#000" clipPath={`url(#${id}c)`}>{text}</text></g></mask>
       <linearGradient id={id + 'g'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={L.paper} /><stop offset="1" stopColor={L.paper2} /></linearGradient></defs><rect width={W} height={H} fill={`url(#${id}g)`} mask={`url(#${id})`} /></svg>}
-    <div style={{ opacity: gone }}>{top && <div style={{ position: 'absolute', left: BOX.x, top: 700 - half - 210, height: 170, width: BOX.w, display: 'flex', alignItems: 'flex-end' }}><Rise text={top} f={f} at={4} size={76} colour={L.ink} /></div>}
-      {bottom && <div style={{ position: 'absolute', left: BOX.x, top: 700 + half + 34 }}><Rise text={bottom} f={f} at={9} size={76} colour={L.ink} /></div>}</div></AbsoluteFill>;
+    <div style={{ opacity: gone }}>{top && <div style={{ position: 'absolute', left: BOX.x, top: Y - half - 270, height: 240, width: BOX.w, display: 'flex', alignItems: 'flex-end' }}><Rise text={top} f={f} at={4} size={words ? 112 : 80} colour={L.ink} /></div>}
+      {bottom && <div style={{ position: 'absolute', left: BOX.x, top: Y + half + 34 }}><Rise text={bottom} f={f} at={9} size={words ? 112 : 80} colour={L.ink} /></div>}</div></AbsoluteFill>;
 };

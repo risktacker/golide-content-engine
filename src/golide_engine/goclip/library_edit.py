@@ -19,7 +19,7 @@ from . import auto_edit as A
 
 ROOT = A.ROOT
 CATALOG = {k: v for k, v in json.loads((ROOT / "remotion/library/catalog.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
-QUIET = 7.0                          # seconds without a shot of the library before one of his own lines gets one
+QUIET = 5.0                          # seconds without a shot of the library before one of his own lines gets one
 HIT = 0.6                            # crash: seconds from the start of the scene to the hit (18 frames)
 
 
@@ -33,8 +33,15 @@ def kinds_of(b: dict) -> list[str]:
     return [b["type"]]
 
 
+def may(name: str, plan: str) -> bool:
+    """Free has the small set; Starter and Pro have every shot (owner 2026-12-26)."""
+    return plan != "free" or bool(CATALOG[name].get("free"))
+
+
 def fits(name: str, b: dict, seconds: float, face: dict | None) -> bool:
     shot = CATALOG[name]
+    if face and face["h"] > shot.get("max", 9999):
+        return False                                     # a face this close leaves no room for it
     if not set(shot["kinds"]) & set(kinds_of(b)) or seconds + 0.02 < shot["least"]:
         return False
     if shot.get("needs") == "face" and not face:
@@ -46,9 +53,9 @@ def fits(name: str, b: dict, seconds: float, face: dict | None) -> bool:
     return b["type"] != "number" or b["value"] >= shot.get("over", 0)
 
 
-def pick(b: dict, seconds: float, face: dict | None, used: list[str], turn: int) -> str | None:
+def pick(b: dict, seconds: float, face: dict | None, used: list[str], turn: int, plan: str = "pro") -> str | None:
     """The shot for a block: one this clip has not shown, else the one shown longest ago; never the last one again."""
-    can = [n for n in CATALOG if fits(n, b, seconds, face)]
+    can = [n for n in CATALOG if may(n, plan) and fits(n, b, seconds, face)]
     if not can:
         return None
     first = [n for n in can if CATALOG[n]["kinds"][0] == kinds_of(b)[0]] or can
@@ -77,7 +84,7 @@ def face_in(track: list, a: float, z: float, share: float = 0.6) -> dict | None:
     return face if near >= 0.75 * len(seen) else None
 
 
-def own_lines(blocks: list[dict], words: list[dict], loud: list[float], length: float, track: list) -> list[dict]:
+def own_lines(blocks: list[dict], words: list[dict], loud: list[float], length: float, track: list, first: float = A.HOOK_FREE) -> list[dict]:
     """A stretch over QUIET seconds with nothing on it takes one of his own lines: a whole clause of 3 to 11 words, the one he says
     hardest, that a shot can hold. A line that means something else on its own is left out (auto_edit.turned)."""
     lines, a = [], 0
@@ -89,7 +96,7 @@ def own_lines(blocks: list[dict], words: list[dict], loud: list[float], length: 
             if b and abs(b["items"][0]["at"] - words[a]["start"]) < 0.01:
                 start = max(0.0, words[a]["start"] - 0.1)
                 end = min(length - 0.6, max(start + 2.1, w["end"] + 0.7))
-                if start >= A.HOOK_FREE and end - start >= 2 and end - start <= 5 and any(fits(n, b, end - start, face_in(track, start, end, 0.85)) for n in CATALOG):
+                if start >= first and end - start >= 1.9 and end - start <= 5 and any(fits(n, b, end - start, face_in(track, start, end, 0.85)) for n in CATALOG):
                     lines.append((sum(loud[a:i + 1]) / (i - a + 1), {**b, "from": round(start, 3), "to": round(end, 3), "view": "full"}))
         a = i + 1
     out = sorted(blocks, key=lambda b: b["from"])
@@ -100,7 +107,7 @@ def own_lines(blocks: list[dict], words: list[dict], loud: list[float], length: 
             if h - g < QUIET:
                 continue
             for hard, b in lines:
-                if b["from"] >= g + A.GAP and b["to"] <= h - A.GAP:
+                if b["from"] >= g + 1.2 * (g > 0) and b["to"] <= h - 1.2:
                     value = hard + min(b["from"] - g, h - b["to"]) / 10        # hard, and not against another shot
                     if best is None or value > best[0]:
                         best = (value, b)
@@ -109,23 +116,35 @@ def own_lines(blocks: list[dict], words: list[dict], loud: list[float], length: 
         out = sorted(out + [best[1]], key=lambda b: b["from"])
 
 
-def speaker(a: float, z: float, words: list[dict], loud: list[float], track: list, state: dict) -> list[dict]:
+def alone(state: dict, seconds: float, face: dict | None, plan: str) -> str:
+    """How a stretch of footage without a graphic is shown. Him: mostly plain, a whip now and then. The product: taken as a picture
+    of its own (card, lock, strips), turn by turn, plain between two."""
+    if state["since"] < 1 or (face and state["since"] < 3):
+        return "plain"
+    can = [n for n, c in CATALOG.items() if "speaker" in c["kinds"] and n != "crash" and may(n, plan) and seconds >= c["least"] and c.get("needs") != ("noface" if face else "face") and n != state.get("last")]
+    if face:
+        can = [n for n in can if n in ("whip", "strips")]
+    return can[state["turn"] % len(can)] if can else "plain"
+
+
+def speaker(a: float, z: float, words: list[dict], loud: list[float], track: list, state: dict, plan: str = "pro") -> list[dict]:
     """The speaker alone from a to z: a new framing about every 3 seconds, cut where a sentence starts or a word is hit hard;
     a crash zoom on the hardest word now and then, a whip after it. One strong cut in three at most."""
     frames, out = ((1.0, .05), (1.16, .04), (1.06, .05), (1.26, .03)), []
     while z - a > 0.02:
         stop, crash = z, False
-        if z - a > 3.4:
+        if z - a > 3.2:
             spots = [(loud[i] + (0.7 if i and re.search(r"[.!?]$", words[i - 1]["text"]) else 0), w["start"], loud[i]) for i, w in enumerate(words)
-                     if a + 1.7 <= w["start"] <= min(a + 3.9, z - 1.3)]
+                     if a + 1.6 <= w["start"] <= min(a + 3.1, z - 1.3)]
             if spots:
                 best = max(spots)
                 stop = best[1]
                 crash = best[2] > 1.2 and state["since"] >= 2 and best[1] - HIT - a >= 1.1 and z - best[1] >= 1.3 and bool(face_in(track, best[1] - HIT, best[1] + 1.4, 0.85))
                 stop -= HIT if crash else 0
         face = face_in(track, a, stop)
-        shot = state.pop("next", None) or ("whip" if state["since"] >= 3 and z - a >= 1.2 and out else "plain")
+        shot = state.pop("next", None) or alone(state, stop - a, face, plan)
         state["since"] = 0 if shot != "plain" else state["since"] + 1
+        state["last"] = shot if shot != "plain" else state.get("last")
         zoom, push = frames[state["turn"] % 4] if face else (1.0, .03) if state["turn"] % 2 else (1.09, .03)
         out.append({"from": round(a, 3), "to": round(stop, 3), "shot": shot, "zoom": zoom, "push": push, "face": face})
         if crash:
@@ -134,21 +153,98 @@ def speaker(a: float, z: float, words: list[dict], loud: list[float], track: lis
     return out
 
 
-def scenes(blocks: list[dict], words: list[dict], loud: list[float], length: float, track: list, turn: int) -> list[dict]:
+def scenes(blocks: list[dict], words: list[dict], loud: list[float], length: float, track: list, turn: int, plan: str = "pro") -> list[dict]:
     out, t, used, state = [], 0.0, [], {"since": 0, "turn": turn}
     for b in blocks:
         face = face_in(track, b["from"], b["to"], 0.85)
-        name = pick(b, b["to"] - b["from"], face, used, turn + len(used))
+        name = pick(b, b["to"] - b["from"], face, used, turn + len(used), plan)
         if name is None:
             continue                                     # nothing in the library shows this yet: he stays on screen
         state.pop("next", None)
-        out += speaker(t, b["from"], words, loud, track, state)
+        out += speaker(t, b["from"], words, loud, track, state, plan)
         out.append({"from": b["from"], "to": b["to"], "shot": name, "face": face, "block": {k: v for k, v in b.items() if k not in ("from", "to", "view", "until")}})
         used.append(name); state["since"] = 0; t = b["to"]
-    return out + speaker(t, length, words, loud, track, state)
+    return out + speaker(t, length, words, loud, track, state, plan)
 
 
-def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int = 0) -> dict:
+def schedule(blocks: list[dict], words: list[dict], length: float, first: float) -> list[dict]:
+    """Which graphics stand, and from when to when: the most telling first, half a second of footage between two at least. auto_edit's
+    own schedule keeps 1.4 s and the hook's 3.2 s free; here a clip without a hook opens on its first graphic."""
+    worth, timed = {"list": 5, "versus": 5, "change": 5, "number": 4, "picture": 4, "trend": 3, "phrase": 2}, []
+    for b in blocks:
+        start = max(0.0, b["items"][0]["at"] - (0.15 if b["type"] != "number" else 0.35))
+        end = max(start + A.SHOW[b["type"]], b["items"][-1]["at"] + 1.3)
+        ends = [w["end"] for w in words if start + 1.8 <= w["end"] <= end + 0.4]
+        end = min(max([e for e in ends if e >= end - 0.9], default=end), length - 0.6, b.get("until") or length)
+        if start >= first and 1.6 <= end - start <= 7 and b["items"][-1]["at"] <= end - 0.6:
+            timed.append({**b, "from": round(start, 3), "to": round(end, 3)})
+    kept: list[dict] = []
+    for b in sorted(timed, key=lambda b: (-worth[b["type"]], b["from"])):
+        clash = [o for o in kept if not (b["from"] >= o["to"] + 0.5 or b["to"] + 0.5 <= o["from"])]
+        if len(clash) == 1 and clash[0]["from"] + 1.6 <= b["from"] - 0.0 and b["from"] > clash[0]["items"][-1]["at"] + 0.6:
+            clash[0]["to"] = b["from"]; clash = []       # the one before has been read: straight cut to the next
+        if not clash:
+            kept.append(b)
+    return sorted(kept, key=lambda b: b["from"])
+
+
+HITS = {"slam": .07, "snap": .07, "spotlight": .1, "outline": 0.0, "bars": .17, "climb": .33}
+
+
+def sounds(made: list[dict], length: float, out: Path) -> Path:
+    """The edit's own sounds, made here from noise and sine (no sample of anyone's), under the voice: a swish where a shot comes in, a low
+    hit where something lands, a shutter on a flash."""
+    import wave
+
+    import numpy as np
+    rate, rng = 48000, np.random.default_rng(7)
+    track = np.zeros(int(length * rate) + rate, dtype=np.float32)
+
+    def put(sound, t: float, gain: float) -> None:
+        at = max(0, int(t * rate))
+        room = track[at:at + len(sound)]
+        room += (sound[:len(room)] * gain).astype(np.float32)
+    n = int(.34 * rate)
+    noise = np.convolve(rng.standard_normal(n + 64), np.hanning(26) / 13, mode="same")[:n]
+    swish = noise * np.sin(np.pi * np.linspace(0, 1, n) ** .7) ** 2
+    swish = swish - np.convolve(swish, np.ones(240) / 240, mode="same")
+    swish /= np.abs(swish).max()
+    t = np.arange(int(.42 * rate)) / rate
+    hit = np.sin(2 * np.pi * (52 * t + 60 * (1 - np.exp(-t * 26)) / 26)) * np.exp(-t * 11) + .25 * rng.standard_normal(len(t)) * np.exp(-t * 90)
+    c = np.arange(int(.09 * rate)) / rate
+    click = rng.standard_normal(len(c)) * (np.exp(-c * 160) + .7 * np.exp(-np.abs(c - .045) * 260))
+    click = np.diff(click, prepend=0); click /= np.abs(click).max()
+    for s in made:
+        shot, a, items = s["shot"], s["from"], (s.get("block") or {}).get("items") or []
+        if shot == "plain":
+            continue
+        seconds = s["to"] - a
+        if shot == "paparazzi":
+            step = min(14, int(seconds * 30 / 5)) / 30
+            [put(click, a + .133 + k * step, .16) for k in range(3)]
+        elif shot == "flashphoto":
+            [put(click, a + k / 30, .16) for k in (2, 13, 24)]
+        elif shot == "freeze":
+            put(click, a + .1, .18)
+        elif shot == "lock":
+            put(click, a + .333, .07)
+        else:
+            put(swish, a - .1, .075)
+        if shot == "crash":
+            put(hit, a + HIT, .2)
+        elif shot in ("versusslam", "shove") and len(items) > 1:
+            put(hit, max(a + .5, items[1]["at"] + .1), .24)
+        elif shot == "tiles":
+            [put(hit, i["at"], .13) for i in items]
+        elif shot in HITS and items:
+            put(hit, max(a + .3, items[(s["block"].get("key") or 0) if shot == "outline" else 0]["at"] + HITS[shot]), .24 if shot == "slam" else .15)
+    with wave.open(str(out), "wb") as f:
+        f.setnchannels(1); f.setsampwidth(2); f.setframerate(rate)
+        f.writeframes((np.clip(track, -1, 1) * 32767).astype("<i2").tobytes())
+    return out
+
+
+def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int = 0, tier: str = "pro", brand: dict | None = None) -> dict:
     words, length = [w for w in sheet["words"] if w["end"] > w["start"]], float(sheet["duration"])
     wide = A.is_wide(clip)
     track, loud = [] if wide else faces(clip), A.loud_words(clip, words)
@@ -160,12 +256,12 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
         mark = (b["type"], b.get("value"), b["items"][0]["text"], b["items"][0]["at"] if b["type"] != "picture" else 0)
         if mark not in seen and any(set(kinds_of(b)) & set(s["kinds"]) for s in CATALOG.values()):
             seen.add(mark); single.append(b)
-    blocks, style = own_lines([b for b in A.schedule(single, words, length, bool(wide))], words, loud, length, track), sheet.get("style") or {}
-    made = scenes(blocks, words, loud, length, track, look)
+    blocks, style = own_lines(schedule(single, words, length, A.HOOK_FREE if sheet.get("hook_text") else 0.0), words, loud, length, track, A.HOOK_FREE if sheet.get("hook_text") else 0.0), sheet.get("style") or {}
+    made = scenes(blocks, words, loud, length, track, look, tier)
     if not os.getenv("GOCLIP_TASK_TOKEN"):
         print(json.dumps({"library_edit": {"valid": len(single), "shown": [[s["shot"], s["from"], s["to"]] for s in made], "refused": refused, "face_seen": round(sum(bool(f) for _, f in track) / max(1, len(track)), 2), "wide": wide}}, ensure_ascii=False), flush=True)
     return {"duration": length, "look": A.LOOKS[look % 3], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "", "hook": sheet.get("hook_text") or "",
-            "face": None, "hookFace": A.face_at_start(clip), "wide": wide, "scenes": made, "captions": A.captions(words, length)}
+            "face": None, "hookFace": A.face_at_start(clip), "wide": wide, "brand": brand if tier in ("pro", "studio") else None, "scenes": made, "captions": A.captions(words, length)}
 
 
 def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
@@ -177,23 +273,25 @@ def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
     props.write_text(json.dumps(the_plan, ensure_ascii=False), encoding="utf-8")
     subprocess.run(["npx", "remotion", "render", "library/index.ts", "library", str(silent.resolve()), f"--props={props.resolve()}", f"--public-dir={folder.resolve()}", "--muted", "--codec=h264", "--crf=19",
                     "--x264-preset=veryfast", "--jpeg-quality=88", "--bundle-cache=false", "--log=error", f"--concurrency={os.cpu_count() or 2}", *([f"--browser-executable={browser}"] if browser else [])], cwd=ROOT / "remotion", check=True)
-    swish = A.swishes([s["from"] for s in the_plan["scenes"] if s["shot"] != "plain"], the_plan["duration"], folder.parent / "swish.wav")
+    swish = sounds(the_plan["scenes"], the_plan["duration"], folder.parent / "sounds.wav")
     mixed = ["-filter_complex", "[1:a][2:a]amix=inputs=2:duration=first:normalize=0[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k"] if probe(clip)["sound"] else ["-map", "0:v", "-map", "2:a", "-c:v", "copy", "-c:a", "aac"]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(silent), "-i", str(clip), "-i", str(swish), *mixed, "-movflags", "+faststart", "-map_metadata", "-1", str(out)], check=True)
     return {"render_s": round(time.time() - began, 1)}
 
 
-def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0) -> dict:
+def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0, tier: str = "pro", brand: dict | None = None) -> dict:
     """The whole library edit of one clip. ask(text) -> the reading's proposals."""
     from concurrent.futures import ThreadPoolExecutor
 
     from .pro_edit import probe, problems, read_frames
     folder = work / "public"
     shutil.rmtree(work, ignore_errors=True); folder.mkdir(parents=True)
+    if brand and brand.get("file"):
+        shutil.copy(brand["file"], folder / "logo.png"); brand = {"colour": brand.get("colour"), "logo": "logo.png"}
     said = A.lines_for_model(sheet["words"])
     with ThreadPoolExecutor(2) as both:
         first, second = both.map(ask, (said, said))
-    the_plan = plan(clip, sheet, first + second, folder, look)
+    the_plan = plan(clip, sheet, first + second, folder, look, tier, brand)
     took = {**render(clip, the_plan, folder, out), "shots": [s["shot"] for s in the_plan["scenes"]]}
     info = probe(out)
     found = problems(info, probe(clip), read_frames(out, info["duration"], work / "sheet.jpg", 1.0))
@@ -205,6 +303,7 @@ def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0) -> 
 def trial(job: str, numbers: list[int], work: Path) -> None:
     """Library edits of clips already in storage, kept beside them as -library.mp4; nothing is replaced or posted. The stills go to <work>/stills."""
     from .pro_edit import _put, _store, brand_kit
+    tier = os.getenv("TIER") or "pro"
     store, stills = _store(), work / "stills"
     stills.mkdir(parents=True, exist_ok=True)
     for k, n in enumerate(numbers):
@@ -212,15 +311,15 @@ def trial(job: str, numbers: list[int], work: Path) -> None:
         src.mkdir(parents=True, exist_ok=True)
         for key, name in ((base + "-src.mp4", "clip.mp4"), (base + "-edit.json", "clip.json")):
             subprocess.run(["curl", "-sSfL", "-o", str(src / name), store._presign("GET", key, 900)], check=True)
-        sheet, (kit, _) = json.loads((src / "clip.json").read_text(encoding="utf-8")), brand_kit(src, job)
+        sheet, (kit, logo) = json.loads((src / "clip.json").read_text(encoding="utf-8")), brand_kit(src, job)
         sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
         ask = A.kept_readings(job, n)
         if ask is None and not os.getenv("NEW_READING"):
             raise RuntimeError(f"clip {n} has no kept reading; NEW_READING=1 pays for one")
-        took = edit(src / "clip.mp4", sheet, ask or A.asker(job), work / f"w{n}", src / "library.mp4", k)
-        _put(store, src / "library.mp4", base + "-library.mp4", "video/mp4")
-        shutil.copy(work / f"w{n}" / "sheet.jpg", stills / f"{job}-{n}.jpg")
-        print(json.dumps({"goclip_library": f"{job}/{n}", "seconds": sheet["duration"], "cpus": os.cpu_count(), **took}), flush=True)
+        took = edit(src / "clip.mp4", sheet, ask or A.asker(job), work / f"w{n}", src / "library.mp4", k, tier, {"colour": kit.get("color"), "file": logo})
+        _put(store, src / "library.mp4", base + f"-library-{tier}.mp4", "video/mp4")
+        shutil.copy(work / f"w{n}" / "sheet.jpg", stills / f"{job}-{n}-{tier}.jpg")
+        print(json.dumps({"goclip_library": f"{job}/{n}", "plan": tier, "seconds": sheet["duration"], "cpus": os.cpu_count(), **took}), flush=True)
 
 
 if __name__ == "__main__":

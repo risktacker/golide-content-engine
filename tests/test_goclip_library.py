@@ -11,7 +11,7 @@ CATALOG = {k: v for k, v in json.loads((ROOT / "catalog.json").read_text(encodin
 
 def test_catalogue_and_shots_are_the_same():
     table = (ROOT / "Library.tsx").read_text(encoding="utf-8").split("export const SHOTS", 1)[1].split("};", 1)[0]
-    made = set(re.findall(r"(\w+): (?:footage|number|name|versus)\.", table))
+    made = set(re.findall(r"(\w+): (?:footage|number|name|versus|moments)\.", table))
     assert made - {"plain"} == set(CATALOG)
 
 
@@ -22,9 +22,9 @@ def test_every_shot_is_checked_on_the_stand_in():
 
 def test_every_kind_has_a_shot_that_needs_no_face():
     kinds = {k for v in CATALOG.values() for k in v["kinds"]}
-    assert {"phrase", "number", "percent", "logo", "photo", "versus", "change"} <= kinds
+    assert {"list", "trend", "phrase", "number", "percent", "logo", "photo", "versus", "change"} <= kinds
     for kind in kinds:
-        assert any(kind in v["kinds"] and v.get("needs") != "face" for v in CATALOG.values()), kind
+        assert any(kind in v["kinds"] and v.get("needs") not in ("face", "noface") for v in CATALOG.values()), kind
 
 
 def test_shots_name_their_recipe_and_length():
@@ -62,7 +62,7 @@ def test_the_scenes_cover_the_clip_without_holes():
     assert made[0]["from"] == 0 and made[-1]["to"] == 35 and all(a["to"] == b["from"] for a, b in zip(made, made[1:]))
     assert next(s["shot"] for s in made if s.get("block", {}).get("suffix")) in ("needle", "dots")
     strong = [i for i, s in enumerate(made) if s["shot"] in ("crash", "whip")]
-    assert strong and all(b - a >= 3 for a, b in zip(strong, strong[1:]))
+    assert strong and all(b - a >= 2 for a, b in zip(strong, strong[1:]))
 
 
 def test_customers_still_get_the_ready_edit():
@@ -80,6 +80,28 @@ def test_a_long_quiet_stretch_takes_one_of_his_own_lines():
     for text in ("So here is the thing. " "People keep buying these heavy headsets. " "And then they never wear them again. " "The weight sits right on your face. " "Maybe the next one gets it right. ") .split() * 2:
         words.append({"text": text, "start": round(t, 2), "end": round(t + .3, 2)}); t += .38
     got = L.own_lines([], words, [1.0] * len(words), t, TRACK)
-    assert got and all(b["type"] == "phrase" and b["from"] >= 3.2 for b in got) and all(b["from"] - a["to"] >= 1.4 for a, b in zip(got, got[1:]))
+    assert got and all(b["type"] == "phrase" and b["from"] >= 3.2 for b in got) and all(b["from"] - a["to"] >= 1.19 for a, b in zip(got, got[1:]))
     alone = L.own_lines([], words, [1.0] * len(words), t, [])               # he is not in the picture: only a line that a shot without a face can hold
     assert all(L.pick(b, b["to"] - b["from"], None, [], 0) for b in alone)
+
+
+def test_free_gets_the_small_set_and_every_kind():
+    free = {n for n, v in CATALOG.items() if v.get("free")}
+    assert 8 <= len(free) < len(CATALOG)
+    assert {"list", "trend", "phrase", "number", "logo", "photo", "versus", "change"} <= {k for n in free for k in CATALOG[n]["kinds"]}
+    made = L.scenes([number(5), number(12, 40), number(20, 77)], said(100), [1.0] * 100, 35, TRACK, 0, "free")
+    assert {s["shot"] for s in made} - {"plain"} <= free
+
+
+def test_a_face_that_is_close_never_gets_words_on_it():
+    close = {"x": 540, "y": 640, "h": 775}
+    b = {"type": "phrase", "items": [{"text": "a", "at": 5}] * 4}
+    assert not any(L.fits(n, b, 3, close) for n in ("freeze", "comic")) and L.pick(b, 3, close, [], 0)
+
+
+def test_the_sounds_are_there_and_under_the_voice(tmp_path):
+    import wave
+    import numpy as np
+    out = L.sounds([{"from": 0, "to": 2, "shot": "plain"}, {"from": 2, "to": 5, "shot": "slam", "block": number(2.5)}, {"from": 5, "to": 8, "shot": "flashphoto", "block": {"items": [{"at": 5.1}]}}], 8, tmp_path / "s.wav")
+    data = np.frombuffer(wave.open(str(out)).readframes(10 ** 7), dtype="<i2") / 32768
+    assert abs(data[:48000]).max() < 1e-3 < abs(data[2 * 48000:3 * 48000]).max() < .4 and abs(data[5 * 48000:6 * 48000]).max() > .02

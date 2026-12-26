@@ -9,7 +9,7 @@ export type Block = { type: string; items: Item[]; label?: string; value?: numbe
 export type Face = { x: number; y: number; h: number };
 export type Scene = { from: number; to: number; shot: string; zoom?: number; push?: number; face?: Face | null; block?: Block };       // face = where he stands in THIS scene
 export type Cap = { from: number; to: number; size: number; words: { text: string; at: number }[] };
-export type Plan = { duration: number; look: string; accent: string; captionLook: string; hook: string; face: Face | null; hookFace?: Face | null; wide?: number; scenes: Scene[]; captions: Cap[] };
+export type Plan = { duration: number; look: string; accent: string; captionLook: string; hook: string; face: Face | null; hookFace?: Face | null; wide?: number; brand?: { colour?: string; logo?: string } | null; scenes: Scene[]; captions: Cap[] };
 export type ShotProps = { b: Block; s: Scene; plan: Plan; L: Look };
 
 export const W = 1080, H = 1920, FPS = 30;
@@ -20,6 +20,10 @@ export const LOOKS: Record<string, Look> = {
   paper: { deep: '#1a120c', deep2: '#4a2a1c', accent: '#f0442a', onAccent: '#fff8ee', paper: '#f8f1e3', paper2: '#e6d6ba', ink: '#1d1710', soft: '#756752' },
   night: { deep: '#090b10', deep2: '#262b38', accent: '#ffc83d', onAccent: '#15120a', paper: '#f4f4f6', paper2: '#cfd2da', ink: '#101218', soft: '#5d6371' },
 };
+
+/** The look in the customer's own colour (Pro): the colour itself, and black or white on it, whichever is read. */
+export const branded = (L: Look, colour?: string): Look => { if (!colour || !/^#[0-9a-f]{6}$/i.test(colour)) return L; const n = parseInt(colour.slice(1), 16), v = (((n >> 16) & 255) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) / 255;
+  return { ...L, accent: colour, onAccent: v > .6 ? '#101010' : '#ffffff' }; };
 
 const c01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const bezier = (x1: number, y1: number, x2: number, y2: number) => (t: number) => {

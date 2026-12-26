@@ -14,11 +14,13 @@ SAMPLES = {
     "percent": [dict(value=41, suffix="%", label="faster charging"), dict(value=99, suffix="%", label="screen to body ratio")],
     "name": [dict(name="Apple", mark=MARK, ink="#111111"), dict(name="Google Nest Hub Max", src="photo.jpg", credit="Photo: A Name / CC BY 4.0")],
     "photo": [dict(name="Tim Cook", src="photo.jpg", credit="Photo: A Name / CC BY 4.0"), dict(name="Google Nest Hub Max", src="photo.jpg", credit="Photo: A Name / CC BY 4.0")],
+    "list": [["Cameras", "Sensors", "Displays", "Computers"], ["The same bezels", "The very same resolution", "Size"]],
+    "trend": [dict(label="graphics performance", up=True), dict(label="price", up=False)],
     "two": [["OnePlus 15", "OnePlus 16"], ["99 dollars", "The older Snapdragon chip"]],
 }
-KIND = {"crash": None, "whip": None, **dict.fromkeys(("paparazzi", "freeze", "comic", "wordmask"), "words"), **dict.fromkeys(("slam", "nummask", "wheel", "tape"), "number"), **dict.fromkeys(("needle", "dots"), "percent"),
+KIND = {**dict.fromkeys(("chips", "tiles", "drum"), "list"), **dict.fromkeys(("climb", "bars"), "trend"), **dict.fromkeys(("stack", "marker", "outline"), "words"), "card": None, "lock": None, "strips": None, "crash": None, "whip": None, **dict.fromkeys(("paparazzi", "freeze", "comic", "wordmask"), "words"), **dict.fromkeys(("slam", "nummask", "wheel", "tape"), "number"), **dict.fromkeys(("needle", "dots"), "percent"),
         **dict.fromkeys(("spotlight", "tilt", "snap"), "name"), "flashphoto": "photo", **dict.fromkeys(("versusslam", "versusframe", "slider", "shove"), "two")}
-FACES = [(540, 560, 420), (700, 860, 330)] if not os.getenv("MIDDLE") else [(540, 700, 400), (430, 760, 360)]
+FACES = [(540, 560, 420), (700, 860, 330)] if not os.getenv("MIDDLE") else [(540, 700, 400), (430, 760, 360)] if os.environ["MIDDLE"] == "1" else [(520, 640, 775), (560, 700, 700)]
 CAPS = [("HE SAYS", 118), ("THESE WORDS", 104)]
 
 
@@ -62,6 +64,10 @@ def main(folder: Path, only: list[str]) -> None:
             b = None
             if kind == "words":
                 words = SAMPLES[kind][v]; b = {"type": "phrase", "items": [{"text": w, "at": t0 + .15 + .22 * k} for k, w in enumerate(words)], "key": 1 if v == 0 else 5}
+            elif kind == "list":
+                b = {"type": "list", "items": [{"text": w, "at": t0 + .15 + .5 * k} for k, w in enumerate(SAMPLES[kind][v])]}
+            elif kind == "trend":
+                b = {"type": "trend", "items": [{"text": "", "at": t0 + .5}], **SAMPLES[kind][v]}
             elif kind == "two":
                 b = {"type": "versus", "items": [{"text": w, "at": t0 + .15 + .8 * k} for k, w in enumerate(SAMPLES[kind][v])]}
             elif kind in ("name", "photo"):

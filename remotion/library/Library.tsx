@@ -1,19 +1,23 @@
 // The library edit: goclip/library_edit.py says which finished shot stands on which spoken words; no model ever writes code for a clip.
 import React from 'react';
-import { AbsoluteFill, Composition, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame } from 'remotion';
-import { Block, FPS, H, LOOKS, Plan, ShotProps, W } from './kit';
+import { AbsoluteFill, Composition, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame } from 'remotion';
+import { Block, FPS, H, LOOKS, branded, Plan, ShotProps, W } from './kit';
 import * as footage from './footage';
 import * as number from './number';
 import * as name from './name';
 import * as versus from './versus';
+import * as moments from './moments';
 
 export const SHOTS: Record<string, React.FC<ShotProps>> = {
   plain: footage.Plain, crash: footage.Crash, whip: footage.Whip, paparazzi: footage.Paparazzi, freeze: footage.FreezeNote, comic: footage.Comic, wordmask: footage.WordMask,
   slam: number.Slam, nummask: number.NumMask, wheel: number.Wheel, needle: number.Needle, dots: number.Dots, tape: number.Tape,
   spotlight: name.Spotlight, flashphoto: name.FlashPhoto, tilt: name.Tilt, snap: name.Snap,
   versusslam: versus.VersusSlam, versusframe: versus.VersusFrame, slider: versus.Slider, shove: versus.Shove,
+  chips: moments.Chips, tiles: moments.Tiles, drum: moments.Drum, climb: moments.Climb, bars: moments.Bars, stack: moments.Stack, marker: moments.Marker, outline: moments.Outline,
+  card: moments.Card, lock: moments.Lock, strips: moments.Strips,
 };
-const OWN_WORDS = new Set(['paparazzi', 'freeze', 'comic', 'wordmask']);         // the line itself stands in the shot: no captions over it
+const OWN_WORDS = new Set(['paparazzi', 'freeze', 'comic', 'wordmask', 'stack', 'marker', 'outline']);         // the line itself stands in the shot: no captions over it
+const LOGO = new Set(['spotlight', 'snap', 'flashphoto', 'versusslam', 'shove', 'bars', 'tiles', 'wordmask', 'nummask']);         // graphics that fill the frame carry his logo (Pro)
 const NOTHING: Block = { type: 'none', items: [{ text: '', at: 0 }] }, clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 const Captions: React.FC<{ plan: Plan }> = ({ plan }) => {
@@ -27,9 +31,9 @@ const Hook: React.FC<{ plan: Plan }> = ({ plan }) => {
   const f = useCurrentFrame(), inn = spring({ frame: f, fps: FPS, config: { damping: 16, stiffness: 170 } }), out = interpolate(f / FPS, [2.8, 3.2], [1, 0], clamp), size = plan.hook.length > 44 ? 60 : 70, face = plan.hookFace, high = face && face.y - face.h * .75 < 480;
   return <div style={{ position: 'absolute', left: 90, width: W - 180, display: 'flex', justifyContent: 'center', top: high ? Math.min(1010, face!.y + face!.h * .8) : 240 }}><div style={{ background: '#fff', color: '#121212', borderRadius: 26, padding: '24px 38px', fontWeight: 700, fontSize: size, lineHeight: 1.14, textAlign: 'center', textWrap: 'balance' as any, boxShadow: '0 18px 50px rgba(0,0,0,.28)', opacity: Math.min(inn * 2, out), transform: `translateY(${(1 - inn) * -60}px) scale(${.88 + .12 * inn})` }}>{plan.hook}</div></div>;
 };
-const Library: React.FC<Plan> = (plan) => { const fr = (t: number) => Math.round(t * FPS), L = LOOKS[plan.look] || LOOKS.sky;
+const Library: React.FC<Plan> = (plan) => { const fr = (t: number) => Math.round(t * FPS), L = branded(LOOKS[plan.look] || LOOKS.sky, plan.brand?.colour);
   return <AbsoluteFill style={{ background: '#000', fontFamily: 'Inter, Cap, sans-serif' }}><style>{`@font-face{font-family:Cap;src:url(${staticFile('Cap.ttf')});font-weight:800}`}</style>
-    {plan.scenes.map((s, i) => { const Shot = SHOTS[s.shot]; if (!Shot) throw new Error(`no shot called ${s.shot}`); return <Sequence key={i} from={fr(s.from)} durationInFrames={Math.max(1, fr(s.to) - fr(s.from))}><AbsoluteFill style={{ overflow: 'hidden' }}><Shot b={s.block || NOTHING} s={s} plan={s.face === undefined ? plan : { ...plan, face: s.face }} L={L} /></AbsoluteFill></Sequence>; })}
+    {plan.scenes.map((s, i) => { const Shot = SHOTS[s.shot]; if (!Shot) throw new Error(`no shot called ${s.shot}`); return <Sequence key={i} from={fr(s.from)} durationInFrames={Math.max(1, fr(s.to) - fr(s.from))}><AbsoluteFill style={{ overflow: 'hidden' }}><Shot b={s.block || NOTHING} s={s} plan={s.face === undefined ? plan : { ...plan, face: s.face }} L={L} />{plan.brand?.logo && LOGO.has(s.shot) && <Img src={staticFile(plan.brand.logo)} style={{ position: 'absolute', left: 0, right: 0, margin: '0 auto', bottom: H - 1512, height: 76, maxWidth: 420, objectFit: 'contain' }} />}</AbsoluteFill></Sequence>; })}
     <Captions plan={plan} />{plan.hook && <Sequence durationInFrames={fr(3.2)}><Hook plan={plan} /></Sequence>}</AbsoluteFill>; };
 export const Root: React.FC = () => <Composition id="library" component={Library as any} fps={FPS} width={W} height={H} durationInFrames={30} defaultProps={{ duration: 1, look: 'sky', accent: '#ffd60a', captionLook: '', hook: '', face: null, scenes: [], captions: [] } as any}
   calculateMetadata={({ props }: any) => ({ durationInFrames: Math.max(1, Math.round(props.duration * FPS)) })} />;
