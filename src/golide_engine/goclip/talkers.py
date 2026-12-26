@@ -30,6 +30,7 @@ class Track:
     shot: int
     seen: list = field(default_factory=list)       # (time, x, y, height)
     stir: list = field(default_factory=list)       # (time, mouth movement less forehead movement)
+    life: list = field(default_factory=list)       # how much the face moves at all
     room: tuple | None = None                      # his own window (a webcam, a call tile), or the part of the picture that is his: x, y, w, h
     window: bool = False                           # a real window with straight edges, not just his side of a table
 
@@ -109,11 +110,13 @@ def follow(segment: Path) -> tuple[list[Track], list[float], list, dict]:
             was = patches.get(id(q))
             if was and all(p is not None for p in (*now, *was)):
                 gap = [float(np.abs((a - a.mean()) - (b - b.mean())).mean()) / (12 + float(b.std())) for a, b in zip(now, was)]
-                q.stir.append((t, max(0.0, gap[0] - 0.8 * gap[1])))
+                q.life.append(max(gap)); q.stir.append((t, max(0.0, gap[0] - 0.8 * gap[1])))
             patches[id(q)] = now
         i += 1
     cap.release()
     tracks = [q for q in tracks if len(q.seen) >= 3]
+    alive = [q for q in tracks if q.life and np.percentile(q.life, 80) > 0.02]        # a face in a photo or on a page never moves
+    tracks = alive or tracks
     rooms(tracks, lines, w, h)
     return tracks, cuts, heats, info
 
@@ -131,18 +134,23 @@ def rooms(tracks: list[Track], lines: dict, w: int, h: int) -> None:
             X, Y, F = x * k, y * k, fh * k
 
             def out(grid, start, stop, a, b):
-                """The first straight line outward from him."""
+                """The straight lines outward from him, nearest first."""
+                found = []
                 for c in range(int(start), int(stop), 1 if stop > start else -1):
                     near = grid[max(0, c - 1):c + 2, int(max(0, a)):int(b) + 1].any(axis=0)
                     if near.size and near.mean() > 0.85:
-                        return c + 1
-                return None
+                        if not found or abs(found[-1] - c - 1) > 3:
+                            found.append(c + 1)
+                return found
             H, W = gy.shape[0] + 1, gx.shape[1] + 1
             top = out(gy, max(0, Y - .55 * F), 0, X - .7 * F, X + .7 * F)
             low = out(gy, min(H - 2, Y + .75 * F), H - 1, X - .7 * F, X + .7 * F)
             left = out(gx.T, max(0, X - .6 * F), 0, Y - .5 * F, Y + .8 * F)
             right = out(gx.T, min(W - 2, X + .6 * F), W - 1, Y - .5 * F, Y + .8 * F)
-            y0, y1, x0, x1 = top or 0, low or H, left or 0, right or W
+            # the smallest window that still holds a head with its shoulders: a shelf or a microphone beside a face is no border
+            near = lambda a, b, end, least: min(((v - u, u, v) for u in [*a, None] for v in [*b, None] for u, v in [(u or 0, v or end)] if v - u >= least), default=(0, 0, end))[1:]
+            (x0, x1), (y0, y1) = near(left, right, W, 2.3 * F), near(top, low, H, 1.8 * F)
+            left, right, top, low = x0 or None, x1 if x1 < W else None, y0 or None, y1 if y1 < H else None
             whole = lambda grid, c, a, b: c is None or grid[max(0, c - 2):c + 2, int(a):int(b)].any(axis=0).mean() > .7
             ends = sum(v is not None for v in (top, low, left, right))
             true = whole(gx.T, left, y0, y1) and whole(gx.T, right, y0, y1) and whole(gy, top, x0, x1) and whole(gy, low, x0, x1)
@@ -209,13 +217,22 @@ def talker_at(tracks: list[Track], loud: list[float], length: float, step: float
     marks = np.zeros((len(tracks), n), np.float32)
     for r, q in enumerate(tracks):
         usual = float(np.median([v for _, v in q.stir])) if q.stir else 0.0
+        still = float(np.percentile([v for _, v in q.stir], 25)) if q.stir else 0.0        # a noisy webcam flickers all the time: that is not speech
         total, count = np.zeros(n), np.zeros(n)
         for t, v in q.stir:
             c = int(t / step)
             if c < n:
                 voice = loud[min(len(loud) - 1, int(t / 0.1))]
-                total[c] += v * (0.25 + voice); count[c] += 1
+                total[c] += max(0.0, v - still) * (0.25 + voice); count[c] += 1
         row = np.divide(total, np.maximum(count, 1))
+        beat = np.array([np.mean(loud[c * 2:c * 2 + 2] or [0.0]) for c in range(n)])       # his mouth goes with the voice: open on the loud, shut in the pause
+        for c in range(n):
+            a, b = max(0, c - 8), min(n, c + 9)
+            if b - a > 8 and row[a:b].std() > 1e-6 and beat[a:b].std() > 1e-3:
+                total[c] = 0.6 + 0.9 * max(0.0, float(np.corrcoef(row[a:b], beat[a:b])[0, 1]))
+            else:
+                total[c] = 0.6
+        row = row * total
         row = np.convolve(row, np.hanning(9) / np.hanning(9).sum(), mode="same")      # about 0.8 s each way
         here = np.zeros(n, bool)
         for s in q.seen:
