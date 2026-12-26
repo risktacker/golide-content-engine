@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .auto_edit import (NUMBERS, SMALL, brand_mark, breaks, face_at_start, face_of, free_photo, is_wide, loud_words, scenes, sentence, spoken, swishes, tokens, turned)
+from .auto_edit import (NUMBERS, SMALL, brand_mark, face_at_start, face_of, free_photo, is_wide, loud_words, scenes, sentence, spoken, swishes, tokens, turned)
 
 ROOT = Path(__file__).resolve().parents[3]
 REPO = Path(os.getenv("VIDEO_REPOS_DIR", ROOT / ".cache/video-repos")) / "video-shotcraft"
@@ -382,15 +382,23 @@ OBJECTS = ROOT / "assets/objects"        # Microsoft's Fluent 3D emoji (MIT): ev
 def key_words(write, words: list[dict], bill: dict, public: Path) -> dict[int, str]:
     """{number of the word: the file that pops up with it, or ""}; only words he says, only objects that exist."""
     listed = " ".join(f"{i}:{w['text']}" for i, w in enumerate(words))
-    found: list = []
-    for effort in ("low", "medium", "low"):
-        answer = ask_model(write, CAPTIONS, f"THE WORDS\n{listed}", 12000, effort, bill)
+    def once(effort: str) -> list[dict]:
         try:
-            found = as_json(answer).get("keys") or []
-        except (ValueError, AttributeError):
-            print(json.dumps({"captions_not_read": answer[:300]}), flush=True)
-        if len(found) >= len(words) / 14:
-            break
+            answer = ask_model(write, CAPTIONS, f"THE WORDS\n{listed}", 12000, effort, bill)
+            return [k for k in as_json(answer).get("keys") or [] if isinstance(k, dict) and str(k.get("i", "")).isdigit()]
+        except (ValueError, AttributeError, RuntimeError):
+            return []
+    with ThreadPoolExecutor(3) as pool:                  # asked 3 times: a key word or an object stands only when he says it twice
+        votes = [v for v in pool.map(once, ("low", "low", "medium")) if v]
+    need, found = 2 if len(votes) > 1 else 1, []
+    for i in sorted({int(k["i"]) for v in votes for k in v}):
+        said = [next((k for k in v if int(k["i"]) == i), None) for v in votes]
+        said = [k for k in said if k]
+        if len(said) < need:
+            continue
+        things = [str(k.get("object") or "").replace("\ufe0f", "").strip() for k in said]
+        best = max(set(things), key=things.count)
+        found.append({**next(k for k, t in zip(said, things) if t == best), "object": best if things.count(best) >= need else ""})
     have, out, last = {k: v for k, v in json.loads((OBJECTS / "names.json").read_text(encoding="utf-8")).items() if v[0] not in NEVER and not re.search(r"arrow|button", v[1])}, {}, ("", -9)
     means, title = {}, {}
     for k in sorted((k for k in found if isinstance(k, dict) and str(k.get("i", "")).isdigit()), key=lambda k: int(k["i"])):
@@ -406,6 +414,8 @@ def key_words(write, words: list[dict], bill: dict, public: Path) -> dict[int, s
             elif photo:
                 file = photo["src"]
         there = have.get(str(k.get("object") or "").replace("\ufe0f", "").strip())
+        if any(c.isdigit() for c in words[i]["text"]):
+            there = None                                 # a figure is its own picture
         if not file and there and not (there[0] == last[0]) and words[i]["start"] - last[1] > 1.1:
             file = f"obj-{there[0]}.webp"
             shutil.copy(OBJECTS / f"{there[0]}.webp", public / file)
@@ -470,11 +480,17 @@ ANY_STORY = {"AuroraBloomBgFlip", "SpotlightSweepReveal", "GlassPillDictationTyp
 CODE = re.compile(r"serif|monospace|system-ui|rgba?\(|^\s*<|slice$|^'.*'$|\dpx|measure line|^(text|from|scale|pulse|hue|canvas)$", re.I)
 
 
+def whole(words: list[dict], z: int) -> bool:
+    """A phrase may end here: not on a small word, nor just before the thing it speaks of ("that answers | the big question")."""
+    after = tokens(words[z + 1]["text"])[:1] if z + 1 < len(words) and not re.search(r"[.,!?;:]$", words[z]["text"]) else []
+    return tokens(words[z]["text"])[-1] not in SMALL and not set(after) & {"the", "a", "an", "my", "your", "our", "his", "her", "their", "its"}
+
+
 def as_said(text: str, words: list[dict], a: float, z: float) -> bool:
     """The words stand in the clip in this very order, one after the other, said between a and z, and no "not" or "if" before them is lost."""
     want, have = tokens(text), [(t, k) for k, w in enumerate(words) if a <= w["start"] < z for t in tokens(w["text"])]
     for i in range(len(have) - len(want) + 1):
-        if want and [t for t, _ in have[i:i + len(want)]] == want and not turned(words, have[i][1], have[i + len(want) - 1][1]) and breaks(words, have[i + len(want) - 1][1]):
+        if want and [t for t, _ in have[i:i + len(want)]] == want and not turned(words, have[i][1], have[i + len(want) - 1][1]) and whole(words, have[i + len(want) - 1][1]):
             return True
     return False
 
@@ -580,7 +596,7 @@ def make(clip: Path, sheet: dict, write, work: Path, out: Path, way: str = "") -
         with ThreadPoolExecutor(4) as pool:
             good = list(pool.map(lambda p: write_shot(write, ws, p[0], p[1], plan["look"], words, all_cards, bill, tries, build), enumerate(shots)))
     kept = [(n, s) for n, (s, ok) in enumerate(zip(shots, good)) if ok]
-    if len(kept) < 3:
+    if len(kept) < 3 and way != "made":                  # the free edit stands on its captions; a shot is added where it fits
         raise RuntimeError(f"only {len(kept)} of {len(shots)} shots passed (${bill['usd']:.4f}, {bill['calls']} calls): " + json.dumps([s.get("log", [])[-1:] for s in shots])[:600])
     registry(ws, [n for n, _ in kept])
     wide = is_wide(clip); face = None if wide else face_of(clip); style = sheet.get("style") or {}
