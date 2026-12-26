@@ -62,28 +62,31 @@ def follow(segment: Path) -> tuple[list[Track], list[float], list, dict]:
     finder = cv2.FaceDetectorYN.create(str(FACE_MODEL), "", (dw, dh), 0.6, 0.3, 5000)
     cap, look, stir = cv2.VideoCapture(str(segment)), max(1, round(fps * LOOK)), max(1, round(fps / 12.5))
     tracks: list[Track] = []
-    cuts, live, shot, small_was, i = [0.0], [], 0, None, 0
+    cuts, live, shot, small_was, tiny_was, fresh, i = [0.0], [], 0, None, None, False, 0
     patches: dict[int, tuple] = {}
     heat, heats = np.zeros((36, 64), np.float32), []
     lines: dict[int, list] = {}
     while cap.grab():
-        if i % stir and i % look:
-            i += 1
-            continue
         ok, frame = cap.retrieve()
         if not ok:
             break
         t = i / fps
+        tiny = cv2.resize(frame, (64, 36), interpolation=cv2.INTER_NEAREST).astype(np.float32).mean(axis=2)       # every frame, so a cut is found on its own frame
+        cut = tiny_was is not None and (np.abs(tiny - tiny_was).mean() > 26 or (tiny.std() > 4 and np.corrcoef(tiny.ravel(), tiny_was.ravel())[0, 1] < 0.5))
+        tiny_was = tiny
+        if cut:
+            cuts.append(t); shot += 1; live = []; patches = {}; small_was = None; fresh = True       # the source cut to another picture
+        if i % stir and i % look and not fresh:
+            i += 1
+            continue
         grey = cv2.cvtColor(cv2.resize(frame, (dw, dh), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
         small = cv2.resize(grey, (64, 36), interpolation=cv2.INTER_AREA).astype(np.float32)
         if small_was is not None:
             moved = np.abs(small - small_was)
-            if moved.mean() > 26 or np.corrcoef(small.ravel(), small_was.ravel())[0, 1] < 0.55:
-                cuts.append(t); shot += 1; live = []; patches = {}          # the source cut to another picture
-            else:
-                heat = heat * .97 + np.clip(moved - 3, 0, 40)
+            heat = heat * .97 + np.clip(moved - 3, 0, 40)
         small_was = small
-        if i % look == 0:
+        if i % look == 0 or fresh:
+            fresh = False
             _, found = finder.detect(cv2.resize(frame, (dw, dh), interpolation=cv2.INTER_AREA))
             free = list(live)
             for f in sorted(found if found is not None else [], key=lambda f: -f[3]):
@@ -156,6 +159,20 @@ def rooms(tracks: list[Track], lines: dict, w: int, h: int) -> None:
             true = whole(gx.T, left, y0, y1) and whole(gx.T, right, y0, y1) and whole(gy, top, x0, x1) and whole(gy, low, x0, x1)
             if ends >= 2 and (left or right) and (top or low) and true and (x1 - x0) * (y1 - y0) < .55 * W * H and x1 - x0 > 1.2 * F and y1 - y0 > 1.2 * F:
                 q.room, q.window = ((x0 + 2) / k, (y0 + 2) / k, (x1 - x0 - 4) / k, (y1 - y0 - 4) / k), True
+    for shot in {q.shot for q in tracks}:                   # the tiles of a call are all one size, in a row: one that was not read gets its neighbours'
+        got = [q for q in tracks if q.shot == shot and q.window]
+        if len(got) < 2:
+            continue
+        bw, bh = (float(np.median([q.room[j] for q in got])) for j in (2, 3))
+        same = [q for q in got if abs(q.room[2] - bw) < .12 * bw and abs(q.room[3] - bh) < .12 * bh]
+        if len(same) < 2:
+            continue
+        dx, dy = (float(np.median([q.seen[0][j + 1] - q.room[j] for q in same])) for j in (0, 1))
+        for q in tracks:
+            if q.shot == shot and q not in same and .5 < q.size / same[0].size < 2:
+                x, y = q.seen[0][1] - dx, q.seen[0][2] - dy
+                x = next((o.room[0] for o in same if abs(o.room[0] - x) < .3 * bw), x); y = next((o.room[1] for o in same if abs(o.room[1] - y) < .3 * bh), y)
+                q.room, q.window = _box(x + bw / 2, y + bh / 2, bw, bh, w, h), True
     for q in tracks:
         if q.room:
             continue
@@ -210,7 +227,11 @@ def loudness(segment: Path, step: float = 0.1) -> list[float]:
     return [float(min(1.0, v / top)) for v in level]
 
 
-def talker_at(tracks: list[Track], loud: list[float], length: float, step: float = 0.2) -> list[Track | None]:
+def shot_at(cuts: list[float], t: float) -> int:
+    return sum(1 for x in cuts if x <= t + .1) - 1
+
+
+def talker_at(tracks: list[Track], loud: list[float], length: float, cuts: list[float], step: float = 0.2) -> list[Track | None]:
     """The one who talks, every 0.2 s: his mouth moves while there is a voice. He keeps the frame until another is clearly the one."""
     import numpy as np
     n = int(length / step) + 1
@@ -237,6 +258,7 @@ def talker_at(tracks: list[Track], loud: list[float], length: float, step: float
         here = np.zeros(n, bool)
         for s in q.seen:
             c = int(s[0] / step); here[max(0, c - 2):c + 3] = True
+        here &= np.array([shot_at(cuts, c * step) == q.shot for c in range(n)])           # nobody is seen before or after his own shot
         weigh = 0.15 if not q.window and any(o.window and o.shot == q.shot for o in tracks) else 1.0      # a face in the film is not the one who watches it
         marks[r] = weigh * np.where(here, row + 0.15 * usual + 1e-4 * q.size / 100, 0)
     out: list[Track | None] = []
@@ -302,7 +324,7 @@ def direct(tracks: list[Track], cuts: list[float], heats: list, talking: list, w
     n, rows = len(talking), []
     for c in range(n):
         t = c * step
-        shot = sum(1 for x in cuts if x <= t + .01) - 1
+        shot = shot_at(cuts, t)
         faces = [(q, q.at(t)) for q in tracks if q.shot == shot and q.at(t)]
         q = talking[c]
         if not faces or q is None:
@@ -328,13 +350,13 @@ def direct(tracks: list[Track], cuts: list[float], heats: list, talking: list, w
     out: list[dict] = []
     for c, row in enumerate(rows):
         t = c * step
-        new_shot = any(abs(x - t) < step / 2 + .01 for x in cuts[1:])
+        shot = shot_at(cuts, t); new_shot = c > 0 and shot != shot_at(cuts, t - step)
         if out and not new_shot and out[-1]["row"][0] == row[0] and out[-1]["row"][1] is row[1] and (out[-1]["row"][2] is row[2] or out[-1]["row"][2] == row[2]):
             out[-1]["to"] = t + step
         elif out and not new_shot and (t - out[-1]["from"] < HOLD or not any(r[0] == row[0] and r[1] is row[1] for r in rows[c + 1:c + 4])):
             out[-1]["to"] = t + step                       # a blink is not a change
         else:
-            out.append({"from": t, "to": t + step, "row": row})
+            out.append({"from": cuts[shot] if new_shot else t, "to": t + step, "row": row})
     out[-1]["to"] = length
     for a, b in zip(out, out[1:]):
         a["to"] = b["from"]
@@ -393,7 +415,8 @@ def frame(segment: Path, out: Path) -> list[dict]:
     import numpy as np
     tracks, cuts, heats, info = follow(segment)
     w, h, fps, length = int(info["width"]), int(info["height"]), info["fps"], info["duration"]
-    talking = talker_at(tracks, loudness(segment), length)
+    talking = talker_at(tracks, loudness(segment), length, cuts)
+    print("ROOMS", [(n, q.shot, len(q.seen), round(q.size), q.window, [round(v) for v in q.room]) for n, q in enumerate(tracks)], "CUTS", [round(c, 2) for c in cuts], flush=True)
     plan = direct(tracks, cuts, heats, talking, w, h, length)
     step = 0.1
     for g in plan:
