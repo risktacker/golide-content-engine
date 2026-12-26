@@ -114,7 +114,7 @@ def unlink(spec: dict[str, Any], root: Path) -> None:
     for path in (folder / item["file"], root / "productions" / pid / "upload-metadata.json"):
         if path.exists():
             meta = json.loads(path.read_text(encoding="utf-8"))
-            meta["description"] = credits_last("\n".join(swap.get(x, x) for x in str(meta["description"]).split("\n")
+            meta["description"] = credits_last("\n".join(swap.get(x, x) for x in str(meta.get("description") or "").split("\n")
                                                          if x.rsplit(" ", 1)[-1] not in drop))
             if meta.get("link") in drop:
                 meta["link"] = "https://golidee.com"
