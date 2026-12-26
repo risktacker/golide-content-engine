@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+from golide_engine.goclip import library_edit as L
+
 ROOT = Path(__file__).resolve().parents[1] / "remotion/library"
 CATALOG = {k: v for k, v in json.loads((ROOT / "catalog.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
 
@@ -27,3 +29,41 @@ def test_every_kind_has_a_shot_that_needs_no_face():
 
 def test_shots_name_their_recipe_and_length():
     assert all(v["least"] >= 1.2 and "/" in v["from"] for v in CATALOG.values())
+
+
+FACE = {"x": 540, "y": 700, "h": 380}
+
+
+def number(at, value=900, **more):
+    return {"type": "number", "items": [{"text": "", "at": at}], "value": value, "prefix": "$", "from": at - .3, "to": at + 2.7, "view": "split", **more}
+
+
+def said(n):
+    return [{"text": "word" + ("." if i % 9 == 8 else ""), "start": i * .35, "end": i * .35 + .3} for i in range(n)]
+
+
+def test_no_shot_comes_twice_while_another_can_show_it():
+    blocks = [number(5 + 6 * i, 900 + i) for i in range(4)]
+    made = [s["shot"] for s in L.scenes(blocks, said(100), [1.0] * 100, 35, FACE, 0) if s.get("block")]
+    assert len(made) == 4 == len(set(made))
+    more = [s["shot"] for s in L.scenes([number(4 + 4 * i, 900 + i) for i in range(7)], said(100), [1.0] * 100, 35, FACE, 0) if s.get("block")]
+    assert all(a != b for a, b in zip(more, more[1:]))
+
+
+def test_without_a_face_only_shots_that_need_none():
+    for b in (number(5), {"type": "phrase", "items": [{"text": "a", "at": 5}] * 4}, {"type": "picture", "items": [{"text": "Apple", "at": 5}], "mark": "M0"}):
+        assert not any(CATALOG[n].get("needs") == "face" for n in CATALOG if L.fits(n, b, 3, None))
+
+
+def test_the_scenes_cover_the_clip_without_holes():
+    loud = [2.0 if i % 11 == 10 else 1.0 for i in range(100)]
+    made = L.scenes([number(8), number(20, 41, prefix="", suffix="%")], said(100), loud, 35, FACE, 0)
+    assert made[0]["from"] == 0 and made[-1]["to"] == 35 and all(a["to"] == b["from"] for a, b in zip(made, made[1:]))
+    assert next(s["shot"] for s in made if s.get("block", {}).get("suffix")) in ("needle", "dots")
+    strong = [i for i, s in enumerate(made) if s["shot"] in ("crash", "whip")]
+    assert strong and all(b - a >= 3 for a, b in zip(strong, strong[1:]))
+
+
+def test_customers_still_get_the_ready_edit():
+    runner = (ROOT.parents[1] / "src/golide_engine/goclip/runner.py").read_text(encoding="utf-8")
+    assert "library" not in runner and "auto_edit" in runner
