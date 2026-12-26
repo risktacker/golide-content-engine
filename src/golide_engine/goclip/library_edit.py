@@ -84,6 +84,16 @@ def face_in(track: list, a: float, z: float, share: float = 0.6) -> dict | None:
     return face if near >= 0.75 * len(seen) else None
 
 
+def whole_range(b: dict, words: list[dict]) -> dict:
+    """"55 to 60 degrees" is shown as 55\u201360, never as 60: half a range is a wrong figure."""
+    at = min(range(len(words)), key=lambda i: abs(words[i]["start"] - b["items"][0]["at"]))
+    before = A.number_said(words, at - 2) if at >= 2 and A.bare(words[at - 1]["text"]) == "to" else None
+    if not before or before["value"] >= b["value"] or (at >= 3 and A.bare(words[at - 3]["text"]) == "from"):
+        return b                                         # "from 99 to 349" is a change, not a range
+    low = f"{before['value']:,.{before.get('decimals') or 0}f}"
+    return {**b, "prefix": f"{b.get('prefix') or ''}{low}\u2013", "items": [{**b["items"][0], "at": round(words[at - 2]["start"], 3)}]}
+
+
 def whole_line(b: dict, words: list[dict]) -> dict | None:
     """A line of his is shown to its end: the reading sometimes stops in the middle ("not all the weight has to be in the part")."""
     first = min(range(len(words)), key=lambda i: abs(words[i]["start"] - b["items"][0]["at"]))
@@ -137,7 +147,12 @@ def alone(state: dict, seconds: float, face: dict | None, plan: str) -> str:
     can = [n for n, c in CATALOG.items() if "speaker" in c["kinds"] and n != "crash" and may(n, plan) and seconds >= c["least"] and c.get("needs") != ("noface" if face else "face") and n != state.get("last")]
     if face:
         can = [n for n in can if n in ("whip", "strips")]
-    return can[state["turn"] % len(can)] if can else "plain"
+    seen = state.setdefault("seen", [])
+    if not can:
+        return "plain"
+    shot = min(can, key=lambda n: (seen.count(n), (can.index(n) - state["turn"]) % len(can)))
+    seen.append(shot)
+    return shot
 
 
 def speaker(a: float, z: float, words: list[dict], loud: list[float], track: list, state: dict, plan: str = "pro") -> list[dict]:
@@ -266,6 +281,8 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
         b = A.block_from(p, words, folder, k)
         if not b:
             refused.append([p.get("type"), str(p.get("quote"))[:60]]); continue
+        if b["type"] == "number":
+            b = whole_range(b, words)
         if b["type"] == "phrase" and not (b := whole_line(b, words)):
             refused.append(["phrase", "too long to its end"]); continue
         mark = (b["type"], b.get("value"), b["items"][0]["text"], b["items"][0]["at"] if b["type"] != "picture" else 0)

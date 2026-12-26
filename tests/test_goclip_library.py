@@ -113,3 +113,10 @@ def test_a_line_is_shown_to_its_end():
     assert L.whole_line(cut, words) is None                            # 14 words to its end: more than a shot holds
     short = {"type": "phrase", "items": [{"text": w["text"], "at": w["start"]} for w in words[12:14]], "key": 0}
     assert L.whole_line(short, words) is None or L.whole_line(short, words)["items"][-1]["text"] == "face"
+
+
+def test_a_range_is_never_shown_as_one_figure():
+    words = [{"text": t, "start": i * .3, "end": i * .3 + .25} for i, t in enumerate("They are 55 to 60 degrees wide. It went from 99 to 349 dollars.".split())]
+    got = L.whole_range({"type": "number", "items": [{"text": "", "at": words[4]["start"]}], "value": 60, "prefix": ""}, words)
+    assert got["prefix"] == "55\u2013" and got["items"][0]["at"] == words[2]["start"]
+    assert L.whole_range({"type": "number", "items": [{"text": "", "at": words[11]["start"]}], "value": 349, "prefix": "$"}, words)["prefix"] == "$"
