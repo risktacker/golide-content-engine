@@ -258,14 +258,24 @@ def _ease(path: list, still: float, k: float = 0.12) -> list:
     return out
 
 
-def _corners(panel):
-    import cv2
+def _corner(r: int = RADIUS):
+    """How much of the picture shows in its top left corner (a quarter circle), 0 to 1."""
     import numpy as np
-    m, (_, _, pw, ph), r = np.zeros((panel[3], panel[2]), np.uint8), panel, RADIUS
-    cv2.rectangle(m, (r, 0), (pw - r, ph), 255, -1); cv2.rectangle(m, (0, r), (pw, ph - r), 255, -1)
-    for x, y in ((r, r), (pw - r - 1, r), (r, ph - r - 1), (pw - r - 1, ph - r - 1)):
-        cv2.circle(m, (x, y), r, 255, -1, cv2.LINE_AA)
-    return (m[..., None].astype(np.float32) / 255)
+    y, x = np.mgrid[0:r, 0:r] + 0.5
+    return np.clip(r - np.hypot(r - x, r - y) + 0.5, 0, 1)[..., None].astype(np.float32)
+
+
+def _set(canvas, picture, panel, corner):
+    """The picture into its frame with round corners; only the four corners are mixed, the rest is copied."""
+    import numpy as np
+    x, y, pw, ph = panel
+    under, r = canvas[y:y + ph, x:x + pw], len(corner)
+    for rows, flip in ((slice(0, r), False), (slice(ph - r, ph), True)):
+        for cols, turn in ((slice(0, r), False), (slice(pw - r, pw), True)):
+            m = corner[::-1] if flip else corner
+            m = m[:, ::-1] if turn else m
+            picture[rows, cols] = (picture[rows, cols] * m + under[rows, cols] * (1 - m)).astype(np.uint8)
+    canvas[y:y + ph, x:x + pw] = picture
 
 
 def frame(segment: Path, out: Path) -> list[dict]:
@@ -292,9 +302,9 @@ def frame(segment: Path, out: Path) -> list[dict]:
                 g["b"] = [_box(w / 2, h / 2, h * LOW[2] / LOW[3], h, w, h)] * len(ts)
             else:
                 g["b"] = _ease([head(where(low, t), LOW, w, h) for t in ts], 0.10 * low.size)
-    sink = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OUT_W}x{OUT_H}", "-r", f"{fps:.3f}", "-i", "-", "-i", str(segment), "-map", "0:v", "-map", "1:a?", "-shortest",
+    sink = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OUT_W}x{OUT_H}", "-r", f"{fps:.3f}", "-i", "-", "-i", str(segment), "-map", "0:v", "-map", "1:a?", "-shortest",
                              "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
-    masks, cap, i, at = {p: _corners(p) for p in (TOP, LOW)}, cv2.VideoCapture(str(segment)), 0, 0
+    corner, cap, i, at = _corner(), cv2.VideoCapture(str(segment)), 0, 0
 
     def cut(picture, box, size):
         x, y, bw, bh = box
@@ -316,12 +326,10 @@ def frame(segment: Path, out: Path) -> list[dict]:
             canvas = backdrop(picture)
             if g["row"][0] == "two":
                 for panel, path in ((TOP, g["a"]), (LOW, g["b"])):
-                    x, y, pw, ph = panel
-                    under = canvas[y:y + ph, x:x + pw]
-                    canvas[y:y + ph, x:x + pw] = (cut(picture, path[j], (pw, ph)) * masks[panel] + under * (1 - masks[panel])).astype(np.uint8)
+                    _set(canvas, cut(picture, path[j], panel[2:]), panel, corner)
             else:
                 ph = round(h * OUT_W / w); canvas[420:420 + ph] = cv2.resize(picture, (OUT_W, ph), interpolation=cv2.INTER_AREA)
-        sink.stdin.write(canvas.tobytes()); i += 1
+        sink.stdin.write(cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB).tobytes()); i += 1
     cap.release(); sink.stdin.close()
     if sink.wait():
         raise RuntimeError("the framed clip failed to encode")
