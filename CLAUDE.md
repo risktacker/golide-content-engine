@@ -282,6 +282,10 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   keeps only what was said. No Claude, no API key; about 2 cents a clip. The Claude-written edit is his own only.
 - On-screen words never change the speaker's meaning (`auto_edit.turned`: "don't think ... is convincing" never shows as "is convincing"); "vs" only
   where he compares; a picture only for a proper name; a photo only with a free licence, its author named. Try changes with `goclip-auto.yml`.
+- The shot library (owner 2026-12-26: "beat Opus Clip in edit", approved as a plan; TRIAL until he approves the trial clips, customers still get the ready edit):
+  `remotion/library/` (kit, footage, number, name, versus, `catalog.json`: what each shot can show, what it needs, its ShotCraft recipe). Claude makes a shot ONCE
+  from the repos' recipes; a clip only picks finished shots, so no model writes code for a customer. The repos are never edited. Every shot is looked at on a
+  stand-in speaker with short and long words and the face high, middle and low before it may be used: `tools/library_stills.py` (free).
 - A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).
   His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
 - Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).

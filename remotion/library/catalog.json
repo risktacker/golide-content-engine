@@ -1,0 +1,23 @@
+{
+  "_note": "GoClip's shot library (owner 2026-12-26). kind = what he says that it can show; face = where his face must stand (y from, y to, biggest height); from = the ShotCraft recipe card it was made from (Apache-2.0, never edited). least = seconds it needs.",
+  "crash":       {"kinds": ["speaker"], "needs": "face", "least": 1.6, "from": "camera/crash-zoom-punch"},
+  "whip":        {"kinds": ["speaker"], "least": 1.2, "from": "transition/shot-transitions"},
+  "paparazzi":   {"kinds": ["phrase"], "needs": "face", "words": 9, "least": 1.8, "from": "rhythm/beat-cut-moves"},
+  "freeze":      {"kinds": ["phrase"], "needs": "face", "words": 8, "least": 1.8, "from": "rhythm/speed-ramp-freeze"},
+  "comic":       {"kinds": ["phrase"], "needs": "face", "words": 9, "least": 2.0, "from": "rhythm/panel-grid-moves"},
+  "wordmask":    {"kinds": ["phrase"], "words": 9, "least": 2.0, "from": "opening/text-as-mask"},
+  "slam":        {"kinds": ["number"], "least": 1.8, "from": "effects/slam-entrance-moves"},
+  "nummask":     {"kinds": ["number"], "least": 2.0, "from": "opening/text-as-mask"},
+  "wheel":       {"kinds": ["number"], "least": 1.8, "from": "transition/shot-transitions"},
+  "tape":        {"kinds": ["number"], "needs": "face", "over": 20, "least": 2.0, "from": "data/gauge-readout-moves"},
+  "needle":      {"kinds": ["percent"], "least": 1.8, "from": "data/gauge-readout-moves"},
+  "dots":        {"kinds": ["percent"], "least": 1.8, "from": "data/chart-live-moves"},
+  "spotlight":   {"kinds": ["logo", "photo"], "least": 1.6, "from": "effects/light-play-moves"},
+  "tilt":        {"kinds": ["logo", "photo"], "needs": "face", "least": 1.6, "from": "camera/graze-face-tour"},
+  "snap":        {"kinds": ["logo", "photo"], "least": 1.6, "from": "effects/brand-frame-snap"},
+  "flashphoto":  {"kinds": ["photo"], "least": 1.8, "from": "rhythm/beat-cut-moves"},
+  "versusslam":  {"kinds": ["versus"], "least": 2.2, "from": "transition/transition-hidden-cut"},
+  "versusframe": {"kinds": ["versus"], "needs": "face", "face": [640, 800, 430], "least": 2.0, "from": "rhythm/quad-split-parallel-scenes"},
+  "slider":      {"kinds": ["change"], "needs": "face", "least": 2.2, "from": "data/before-after-slider-scrub"},
+  "shove":       {"kinds": ["change"], "least": 2.0, "from": "effects/slam-entrance-moves"}
+}
