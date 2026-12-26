@@ -147,6 +147,10 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   A new button gets a test there. Each finished video reports "Made with" (`orchestration/made_with.py`: type, blocks,
   styles, platforms, kit, doctor fixes), shown on its card. Platform ticks are read again when the posts are queued.
 - Don't poll or babysit long runs; it burns the owner's usage.
+- WORK BY SCHEDULE, NEVER WAIT (owner 2026-12-26, after 1 hour 9 minutes in one run with nothing to show: "no uselessly waiting"): when something runs
+  without you (a GitHub run, a render, a deploy), start it, set a scheduled task for when it should be done (`send_later`, even 10 minutes) and END the
+  run. No sleep, no loop that checks a run, no watching. The scheduled run reads the result once: done = next piece; still running = schedule again and
+  leave. One piece of work a run, one test round a run; a second failed try = stop and tell him. Every run ends with something finished or started.
 - Never start with limits. Build the general capability the owner asks for, not a fixed short list.
 
 ## Written scenes (owner 2026-12-22, "never thought it could get this good"): how every long video and Short is drawn now

@@ -49,8 +49,8 @@ jobs:
           from golide_engine.goclip.pro_edit import _put, _store
           _put(_store(), pathlib.Path(os.environ['RUNNER_TEMP']) / 't/pro.mp4', 'trials/' + os.environ['NAME'] + '.mp4', 'video/mp4')"
       - if: always() && inputs.do != 'find'
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ github.token }}", NAME: "${{ inputs.name }}" }
         run: |
           [ -d "$RUNNER_TEMP/t/stills" ] || exit 0
-          cd "$RUNNER_TEMP/t/stills" && git init -q && git checkout -q -b talkers-stills && git add . && git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "Talkers trial stills"
-          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" talkers-stills
+          cd "$RUNNER_TEMP/t/stills" && git init -q && git checkout -q -b "stills-$NAME" && git add . && git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "Talkers trial stills"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "stills-$NAME"
