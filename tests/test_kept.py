@@ -84,3 +84,10 @@ def test_links_he_took_out_leave_only_the_description(tmp_path):
         got = json.loads(p.read_text())
         assert got["description"].startswith("Better line\n") and "https://claude.ai" not in got["description"] and "golidee.com/ai-tools/claude" in got["description"] and got["link"] == "https://golidee.com"
     assert json.loads((pack / "package-manifest.json").read_text())["files"]["metadata"]["sha256"] == sha256(pack / "m.json")
+
+
+def test_a_waiting_video_gets_our_pages_first_and_the_credit_last():
+    from golide_engine.orchestration.kept import credits_last
+    text = "What it is.\n\nNate Herk on YouTube: https://www.youtube.com/@nateherk\nClaude on GOLIDE: https://golidee.com/x\n\nMusic: a"
+    assert credits_last(text) == "What it is.\n\nClaude on GOLIDE: https://golidee.com/x\n\nMusic: a\n\nNate Herk on YouTube: https://www.youtube.com/@nateherk"
+    assert credits_last("Nothing here") == "Nothing here"
