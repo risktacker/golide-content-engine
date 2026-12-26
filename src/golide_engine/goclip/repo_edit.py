@@ -449,10 +449,13 @@ ANY_STORY = {"AuroraBloomBgFlip", "SpotlightSweepReveal", "GlassPillDictationTyp
 CODE = re.compile(r"serif|monospace|system-ui|rgba?\(|^\s*<|slice$|^'.*'$|\dpx|measure line|^(text|from|scale|pulse|hue|canvas)$", re.I)
 
 
-def as_said(text: str, during: list[dict]) -> bool:
-    """The words stand in the clip in this very order, one after the other."""
-    want, have = tokens(text), [t for w in during for t in tokens(w["text"])]
-    return bool(want) and any(have[i:i + len(want)] == want for i in range(len(have) - len(want) + 1))
+def as_said(text: str, words: list[dict], a: float, z: float) -> bool:
+    """The words stand in the clip in this very order, one after the other, said between a and z, and no "not" or "if" before them is lost."""
+    want, have = tokens(text), [(t, k) for k, w in enumerate(words) if a <= w["start"] < z for t in tokens(w["text"])]
+    for i in range(len(have) - len(want) + 1):
+        if want and [t for t, _ in have[i:i + len(want)]] == want and not turned(words, have[i][1], have[i + len(want) - 1][1]):
+            return True
+    return False
 
 
 def as_made(write, ws: Path, words: list[dict], length: float, bill: dict, tries: Path, build) -> tuple[dict, list[bool]]:
@@ -489,8 +492,7 @@ def as_made(write, ws: Path, words: list[dict], length: float, bill: dict, tries
                 except (ValueError, KeyError):
                     texts = []
                 texts = (texts + [""] * len(spans))[:len(spans)]
-                during = [w for w in words if shot["from"] - .6 <= w["start"] < shot["to"] + .8]
-                off = [t for t in texts if t and (not as_said(t, during) or turned(during, t))]
+                off = [t for t in texts if t and not as_said(t, words, shot["from"] - .6, shot["to"] + .8)]
                 if off or not any(texts):
                     wrong = ["each text must be a phrase exactly as he says it during this shot, word after word, with nothing left out that changes it: " + "; ".join(off)]
                     shot.setdefault("log", []).append(wrong)
