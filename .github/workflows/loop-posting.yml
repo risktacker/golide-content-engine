@@ -78,12 +78,18 @@ jobs:
           fi
       - if: steps.automation.outputs.enabled == 'true' || inputs.news_only == 'true'
         uses: actions/checkout@v4
-      - if: steps.automation.outputs.enabled == 'true' || inputs.news_only == 'true'
+      - id: loop        # owner 2026-12-26: the 7-second posts are switched off in config/distribution.json ("on")
+        if: steps.automation.outputs.enabled == 'true' || inputs.news_only == 'true'
+        run: |
+          ON="$(jq -r '.on != false' config/distribution.json)"
+          echo "on=$ON" >> "$GITHUB_OUTPUT"
+          echo "Posting loop on: $ON"
+      - if: steps.loop.outputs.on == 'true' || inputs.news_only == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - if: steps.automation.outputs.enabled == 'true' || inputs.news_only == 'true'
+      - if: steps.loop.outputs.on == 'true' || inputs.news_only == 'true'
         run: |
           sudo apt-get install -y -qq fonts-inter >/dev/null || true
           python -m pip install -q -e '.[production]'
@@ -96,7 +102,7 @@ jobs:
           echo "CHROME=$(command -v google-chrome || command -v google-chrome-stable)" >> "$GITHUB_ENV"
       - if: inputs.news_only == 'true'
         run: golide loop-news
-      - if: steps.automation.outputs.enabled == 'true' && inputs.news_only != 'true'
+      - if: steps.loop.outputs.on == 'true' && inputs.news_only != 'true'
         run: golide loop-run
 
   announce:

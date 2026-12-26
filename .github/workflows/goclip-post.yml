@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "post = queued posts; credit = add the creator credit to published YouTube clips; stats = read the views of posted clips; names = config/title-updates.json"
+        description: "post = queued posts; credit = add the creator credit to published YouTube clips; stats = read the views of posted clips; names = config/title-updates.json; trials = list the last Instagram posts and whether each is a trial (read only)"
         required: false
         default: "post"
 

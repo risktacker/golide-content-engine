@@ -549,9 +549,9 @@ export async function handleGoclipApi(request, env, url, who = "") {
           : [text(clipMeta(clip).title || clip.title), postText(clip)].filter(Boolean).join("\n\n")).slice(0, 2200);
         // no links on TikTok (they are not tappable and read as spam); the creator's name stays
         if (account.platform === "tiktok") caption = caption.replace(/\s*\|\s*https?:\/\/\S+/g, "").replace(/https?:\/\/\S+/g, "").trim().slice(0, 2000);
-        // Instagram goes out as a trial reel unless he switches it off (owner 2026-12-09: trials reach new viewers;
-        // he shares the good ones to his profile himself)
-        const trial = !who && account.platform === "instagram" && body.ig_trial !== false ? 1 : 0;
+        // his Instagram clips are ALWAYS trial reels (owner 2026-12-26: "they should only go as trial"); he shares the good
+        // ones to his profile himself
+        const trial = !who && account.platform === "instagram" ? 1 : 0;
         await env.DB.prepare(`INSERT INTO goclip_posts (id,clip_id,account_id,platform,account_label,title,caption,status,created_at,updated_at,trial,owner_id)
           VALUES (?,?,?,?,?,?,?,'queued',?,?,?,?)`).bind(crypto.randomUUID(), clipId, accountId, account.platform, account.label,
           text((who && clipMeta(clip).title) || clip.title).slice(0, 100), caption, at, at, trial, who).run();

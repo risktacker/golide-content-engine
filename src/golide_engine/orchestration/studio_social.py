@@ -166,13 +166,14 @@ class StudioSocialPublisher:
 
 def _instagram_trial() -> str | None:
     """Owner 2026-12-09: Instagram reels go out as trial reels (non-followers first); he shares the good ones to his
-    profile in the app. config/edit-engine.json "instagram_trial": "MANUAL" | "SS_PERFORMANCE" | "" (off)."""
+    profile in the app. config/edit-engine.json "instagram_trial": "MANUAL" | "SS_PERFORMANCE". Owner 2026-12-26: "they
+    should only go as trial": an unreadable or empty setting is a trial too, never a public reel."""
     import json
     from pathlib import Path
 
     try:
         cfg = json.loads((Path(__file__).resolve().parents[3] / "config" / "edit-engine.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return None
+        return "MANUAL"
     value = str(cfg.get("instagram_trial") or "").strip().upper()
-    return value if value in {"MANUAL", "SS_PERFORMANCE"} else None
+    return value if value in {"MANUAL", "SS_PERFORMANCE"} else "MANUAL"

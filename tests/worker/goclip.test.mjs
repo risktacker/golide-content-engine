@@ -135,7 +135,7 @@ test("Daily storage limit: near 3 GB in 24 hours no job starts and the page says
   assert.equal((await call(handleGoclipMachine, "GET", "/api/engine/goclip/budget")).body.full, false);
 });
 
-test("Instagram posts go out as trial reels unless switched off", async () => {
+test("his Instagram clips are always trial reels, whatever the page sends (owner 2026-12-26)", async () => {
   const { id } = (await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/t" })).body;
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [{ n: 1, start: 0, end: 40, duration: 40,
     score: 80, video_key: "temp/goclip/t.mp4", thumb_key: "temp/goclip/t.jpg" }] });
@@ -146,7 +146,7 @@ test("Instagram posts go out as trial reels unless switched off", async () => {
   DB.raw.prepare("UPDATE goclip_posts SET status='failed' WHERE clip_id=?").run(clip.id); // a failed post may be tried again
   await call(handleGoclipApi, "POST", "/api/goclip/post", { clip_ids: [clip.id], account_ids: ["acct:ig1"], ig_trial: false });
   const rows = DB.raw.prepare("SELECT trial FROM goclip_posts WHERE clip_id=? ORDER BY created_at, rowid").all(clip.id);
-  assert.deepEqual(rows.map((r) => r.trial), [1, 0]);
+  assert.deepEqual(rows.map((r) => r.trial), [1, 1]);
 });
 
 test("Post text names the creator of the pasted video: credit line with the link, creator hashtag and tag", async () => {

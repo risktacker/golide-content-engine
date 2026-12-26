@@ -300,6 +300,9 @@ def main() -> int:
 
     if args.command == "loop-run":
         from .distribution import loop as posting
+        if not posting.config().get("on", True):
+            print(json.dumps({"status": "loop_off", "why": "switched off by the owner (config/distribution.json on)"}))
+            return 0
         from .storage.r2 import r2_store_from_environment
         from .providers.anthropic_text import AnthropicTextProvider
         from .distribution import drafts

@@ -201,6 +201,13 @@ def run(work: Path, mode: str = "post") -> None:
     if mode == "stats":
         read_stats(call)
         return
+    if mode == "trials":                  # read only: what Instagram made of the last Reels (trial or on the profile)
+        provider = provider_from_studio_credentials("instagram", bridge.social_credentials("instagram"))
+        rows = provider.graph.get(f"{provider.instagram_user_id}/media", limit=40,
+                                  fields="id,media_product_type,media_type,is_shared_to_feed,timestamp,permalink,caption")
+        for r in rows.get("data") or []:
+            print(json.dumps({**r, "caption": str(r.get("caption") or "")[:60]}, ensure_ascii=False))
+        return
     if mode == "names":
         if add_names(call, json.loads(Path("config/title-updates.json").read_text(encoding="utf-8"))["videos"]):
             sys.exit(1)
@@ -235,7 +242,7 @@ def run(work: Path, mode: str = "post") -> None:
             else:
                 provider = provider_from_studio_credentials(platform, cred)
                 media = store._presign("GET", post["video_key"], 3 * 3600)
-                trial = "MANUAL" if platform == "instagram" and int(post.get("trial") or 0) else None
+                trial = "MANUAL" if platform == "instagram" else None      # always (owner 2026-12-26)
                 done = provider.publish(PublishRequest(post_id=pid, variant_id=pid, platform=platform,
                                                        body=caption, title=post.get("title") or "", media_ref=media,
                                                        trial=trial))

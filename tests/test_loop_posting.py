@@ -128,3 +128,23 @@ def test_an_empty_draft_waits_hours_not_minutes():
 def test_linkedin_is_never_on_the_loop():
     """Owner 2026-12-22: he chooses what goes to LinkedIn."""
     assert loop.config()["platforms"]["linkedin"]["loop"] is False
+
+
+def test_the_owners_off_switch_stops_everything_before_any_spend(monkeypatch):
+    """Owner 2026-12-26: "off them completely, don't delete the code"."""
+    import datetime as dt
+    noon = dt.datetime(2026, 12, 26, 10, tzinfo=dt.timezone.utc)
+    from golide_engine.distribution import loop
+    assert loop.config()["on"] is False
+    assert loop.due(CFG, {}, noon) and loop.due({**CFG, "on": False}, {}, noon) == []
+    from golide_engine.cli import main
+    monkeypatch.setattr("sys.argv", ["golide", "loop-run"])
+    assert main() == 0            # no storage, no key needed: it stops at the switch
+
+
+def test_an_instagram_video_is_a_trial_even_when_the_setting_is_empty(monkeypatch):
+    import json
+    from golide_engine.orchestration import studio_social
+    for value in ("", "off", "MANUAL"):
+        monkeypatch.setattr(json, "loads", lambda s, v=value: {"instagram_trial": v})
+        assert studio_social._instagram_trial() == "MANUAL"

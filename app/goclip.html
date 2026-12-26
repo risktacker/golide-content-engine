@@ -257,7 +257,7 @@ body.saas:not(.posts) .pick{display:none}
 <div class="dock" id="dock"><div class="wrap">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b id="selcount" style="font-weight:500"></b><div class="grow"></div><button class="btn sm" id="clear" type="button">Clear</button></div>
   <div class="acc" id="targets"></div>
-  <label class="tick own"><input type="checkbox" id="igtrial" checked> <span>Instagram as a trial reel</span></label>
+  <p class="note own" style="margin:8px 0">Instagram: always a trial reel.</p>
   <div style="display:flex;justify-content:flex-end"><button class="btn main" id="post" type="button">Post</button></div>
 </div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Clip" hidden></div>
@@ -709,7 +709,7 @@ $("#clear").onclick=()=>{picked.clear();render();};
 let shared={};
 async function sendPosts(ids){
   if(![...targets].some((id)=>data.accounts.some((a)=>a.id===id))){toast("Pick at least one account");return false;}
-  const send=(clip_ids,force)=>api("/api/goclip/post",{method:"POST",body:JSON.stringify({clip_ids,force,account_ids:[...targets],ig_trial:$("#igtrial").checked})});
+  const send=(clip_ids,force)=>api("/api/goclip/post",{method:"POST",body:JSON.stringify({clip_ids,force,account_ids:[...targets]})});
   const r=await send(ids,false);
     if((r.blocked||[]).length){
       const say=r.blocked.map((b)=>b.title+"\n- "+b.why.join("\n- ")).join("\n\n");

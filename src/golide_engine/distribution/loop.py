@@ -32,6 +32,8 @@ def in_hours(now: datetime, hours: list[int]) -> bool:
 
 def due(cfg: dict[str, Any], state: dict[str, Any], now: datetime) -> list[str]:
     """Platforms whose turn it is: on the loop, inside hours, under the day's cap, past their next time."""
+    if not cfg.get("on", True):           # the owner's switch (2026-12-26): nothing is drafted, drawn or posted
+        return []
     if not in_hours(now, cfg.get("hours_lusaka", [7, 23])):
         return []
     day = now.astimezone(LUSAKA).date().isoformat()

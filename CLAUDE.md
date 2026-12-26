@@ -99,10 +99,12 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   `edit-engine.json` live_studio (off until the owner approves a TRIAL video) or spec.live_studio per video; long studio
   scenes and the standing Goli on Shorts. About 1 s a frame at 1080p on 2 CPUs.
 - Off for good (owner 2026-12-22 and 23): the emailed reel cover, and the old daily static post (GPT picture and 7 slides): code,
-  tests, command and workflow deleted. The posting loop's 7-second design Reels are another thing and stay on (approved);
+  tests, command and workflow deleted. The posting loop's 7-second design Reels and its still posts are OFF since 2026-12-26 (`config/distribution.json` on: false, code kept);
   the loop follows Studio's master switch only.
 - A new long video is announced (owner 2026-12-23, `distribution/announce.py`): once per platform, thumbnail, what it is about, link.
   On top of the video itself. LinkedIn only when he ticks it.
+- Instagram videos are ALWAYS trial reels (owner 2026-12-26): Shorts, long videos and his GoClip clips, no switch to turn it off. Check what Instagram made of them:
+  `goclip-post.yml` mode trials.
 - TikTok (owner 2026-12-23): through Buffer's free plan (`providers/tiktok.py`, key on Connections). A choice on every Short, long video
   and GoClip clip once the key is saved; a video goes there only when it is ticked. ONLY VIDEOS go to TikTok: no picture announcements, not on the 7-second loop.
 - No style list in Studio (owner 2026-12-22, "we are not going back"): the ticks for Puppets, White Model, Layer Stack,

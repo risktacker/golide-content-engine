@@ -207,8 +207,10 @@ ${button("Open Studio", "https://studio.golidee.com/")}`;
 
 // The loop writes loop/log-<day>.json to the media bucket (src/golide_engine/distribution/loop.py).
 const LOOP_PLATFORMS = ["instagram", "facebook", "threads", "bluesky", "telegram", "whop"];
+// Owner 2026-12-26: the loop is off (config/distribution.json "on"), so silent platforms are not problems.
+export const LOOP_ON = false;
 export async function readLoop(env, now = new Date()) {
-  if (!env.MEDIA) return null;
+  if (!LOOP_ON || !env.MEDIA) return null;
   const file = await env.MEDIA.get(`loop/log-${lusakaDay(now).date}.json`);
   return { platforms: LOOP_PLATFORMS, log: file ? await file.json() : [] };
 }

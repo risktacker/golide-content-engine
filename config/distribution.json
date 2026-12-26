@@ -1,4 +1,6 @@
 {
+  "on": false,
+  "_on": "Owner 2026-12-26: the 7-second design Reels and the loop's still posts are OFF completely ('don't delete the code just switch them off'). false = nothing is drafted, drawn or posted, no model call. Back on: true here AND LOOP_ON in worker/health.js. The long video announcements (announce) are another thing.",
   "live": true,
   "_live": "Owner 2026-12-16: the loop is approved once and runs on its own; every connected platform posts (no per-post approval).",
   "_note": "Owner 2026-12-15, step 2: a consistency run. Every platform posts on its own random loop (30-40 minutes between posts), only inside posting hours, up to its daily cap. Posts are drafted by Claude (Anthropic) from our real material: the latest videos, the golidee.com tools and workflows, the Whop offers; every post carries 2+ hashtags and a link straight to the promised thing. A platform posts only when its keys are set (secrets listed per platform); until then it is skipped and reported. Engine: src/golide_engine/distribution/, workflow loop-posting.yml (every 15 min, public repo = free minutes).",
