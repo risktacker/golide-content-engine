@@ -22,7 +22,7 @@ LOW = (40, 1050, 1000, 660)      # the point of attention
 SEAM = (910, 1050)               # the captions' own band between them
 RADIUS = 46
 FULL = 0.30                      # a face this high (of the picture) fills it
-HOLD = 1.4                       # seconds a talker keeps the frame at least
+HOLD = 2.0                       # seconds a talker keeps the frame at least
 
 
 @dataclass
@@ -30,6 +30,8 @@ class Track:
     shot: int
     seen: list = field(default_factory=list)       # (time, x, y, height)
     stir: list = field(default_factory=list)       # (time, mouth movement less forehead movement)
+    room: tuple | None = None                      # his own window (a webcam, a call tile), or the part of the picture that is his: x, y, w, h
+    window: bool = False                           # a real window with straight edges, not just his side of a table
 
     def at(self, t: float):
         near = min(self.seen, key=lambda s: abs(s[0] - t))
@@ -62,6 +64,7 @@ def follow(segment: Path) -> tuple[list[Track], list[float], list, dict]:
     cuts, live, shot, small_was, i = [0.0], [], 0, None, 0
     patches: dict[int, tuple] = {}
     heat, heats = np.zeros((36, 64), np.float32), []
+    lines: dict[int, list] = {}
     while cap.grab():
         if i % stir and i % look:
             i += 1
@@ -95,6 +98,9 @@ def follow(segment: Path) -> tuple[list[Track], list[float], list, dict]:
                 eyes, mouth = ((f[4] + f[6]) / 2, (f[5] + f[7]) / 2), ((f[10] + f[12]) / 2, (f[11] + f[13]) / 2)
                 q.marks = (mouth, eyes, f[3]); patches.pop(id(q), None)
             heats.append((t, heat.copy()))
+            if i % (look * 5) == 0 and len(lines.setdefault(shot, [])) < 14:
+                flat = cv2.resize(grey, (640, round(640 * h / w)), interpolation=cv2.INTER_AREA).astype(np.int16)
+                lines[shot].append((np.abs(np.diff(flat, axis=1)).clip(0, 255).astype(np.uint8), np.abs(np.diff(flat, axis=0)).clip(0, 255).astype(np.uint8)))
         for q in live:
             if t - q.seen[-1][0] > 0.5:
                 continue
@@ -107,7 +113,80 @@ def follow(segment: Path) -> tuple[list[Track], list[float], list, dict]:
             patches[id(q)] = now
         i += 1
     cap.release()
-    return [q for q in tracks if len(q.seen) >= 3], cuts, heats, info
+    tracks = [q for q in tracks if len(q.seen) >= 3]
+    rooms(tracks, lines, w, h)
+    return tracks, cuts, heats, info
+
+
+def rooms(tracks: list[Track], lines: dict, w: int, h: int) -> None:
+    """Whose part of the picture is whose. A webcam or a call tile has straight edges that never move: its frame ends there, so no neighbour
+    shows in it. People at one table share the picture: each one's part ends halfway to the next."""
+    import numpy as np
+    k = 640 / w
+    for q in tracks:
+        x, y, fh = (sorted(s[j] for s in q.seen)[len(q.seen) // 2] for j in (1, 2, 3))
+        got = lines.get(q.shot) or []
+        if len(got) >= 2:
+            gx, gy = (np.median(np.stack([g[j] for g in got]), axis=0) > 7 for j in (0, 1))
+            X, Y, F = x * k, y * k, fh * k
+
+            def out(grid, start, stop, a, b):
+                """The first straight line outward from him."""
+                for c in range(int(start), int(stop), 1 if stop > start else -1):
+                    near = grid[max(0, c - 1):c + 2, int(max(0, a)):int(b) + 1].any(axis=0)
+                    if near.size and near.mean() > 0.85:
+                        return c + 1
+                return None
+            H, W = gy.shape[0] + 1, gx.shape[1] + 1
+            top = out(gy, max(0, Y - .55 * F), 0, X - .7 * F, X + .7 * F)
+            low = out(gy, min(H - 2, Y + .75 * F), H - 1, X - .7 * F, X + .7 * F)
+            left = out(gx.T, max(0, X - .6 * F), 0, Y - .5 * F, Y + .8 * F)
+            right = out(gx.T, min(W - 2, X + .6 * F), W - 1, Y - .5 * F, Y + .8 * F)
+            y0, y1, x0, x1 = top or 0, low or H, left or 0, right or W
+            whole = lambda grid, c, a, b: c is None or grid[max(0, c - 2):c + 2, int(a):int(b)].any(axis=0).mean() > .7
+            ends = sum(v is not None for v in (top, low, left, right))
+            true = whole(gx.T, left, y0, y1) and whole(gx.T, right, y0, y1) and whole(gy, top, x0, x1) and whole(gy, low, x0, x1)
+            if ends >= 2 and (left or right) and (top or low) and true and (x1 - x0) * (y1 - y0) < .55 * W * H and x1 - x0 > 1.2 * F and y1 - y0 > 1.2 * F:
+                q.room, q.window = ((x0 + 2) / k, (y0 + 2) / k, (x1 - x0 - 4) / k, (y1 - y0 - 4) / k), True
+    for q in tracks:
+        if q.room:
+            continue
+        x, y, fh = (sorted(s[j] for s in q.seen)[len(q.seen) // 2] for j in (1, 2, 3))
+        x0, x1 = 0.0, float(w)
+        for o in tracks:
+            if o is q or o.shot != q.shot or o.size < .4 * q.size:
+                continue
+            ox, oy = (sorted(s[j] for s in o.seen)[len(o.seen) // 2] for j in (1, 2))
+            if abs(ox - x) < 1.2 * fh or abs(oy - y) > 2.5 * fh:
+                continue
+            if ox < x:
+                x0 = max(x0, (ox + x) / 2)
+            else:
+                x1 = min(x1, (ox + x) / 2)
+        q.room = (x0, 0.0, x1 - x0, float(h))
+
+
+def free_part(windows: list, w: int, h: int):
+    """The biggest part of the picture no webcam stands on: the film, the game, the shared page. None when it is under a third of it."""
+    import numpy as np
+    taken = np.zeros((36, 64), bool)
+    for x, y, bw, bh in windows:
+        taken[int(y / h * 36 + .3):int(np.ceil((y + bh) / h * 36 - .3)), int(x / w * 64 + .3):int(np.ceil((x + bw) / w * 64 - .3))] = True
+    best, tall = (0, None), np.zeros(64, int)
+    for r in range(36):
+        tall = np.where(taken[r], 0, tall + 1)
+        for a in range(64):
+            low = tall[a]
+            for b in range(a, 64):
+                low = min(low, tall[b])
+                if not low:
+                    break
+                if low * (b - a + 1) > best[0]:
+                    best = (low * (b - a + 1), (a, r - low + 1, b + 1, r + 1))
+    if best[0] < .33 * 64 * 36:
+        return None
+    a, b, c, d = best[1]
+    return a / 64 * w, b / 36 * h, (c - a) / 64 * w, (d - b) / 36 * h
 
 
 def loudness(segment: Path, step: float = 0.1) -> list[float]:
@@ -141,7 +220,8 @@ def talker_at(tracks: list[Track], loud: list[float], length: float, step: float
         here = np.zeros(n, bool)
         for s in q.seen:
             c = int(s[0] / step); here[max(0, c - 2):c + 3] = True
-        marks[r] = np.where(here, row + 0.15 * usual + 1e-4 * q.size / 100, 0)
+        weigh = 0.15 if not q.window and any(o.window and o.shot == q.shot for o in tracks) else 1.0      # a face in the film is not the one who watches it
+        marks[r] = weigh * np.where(here, row + 0.15 * usual + 1e-4 * q.size / 100, 0)
     out: list[Track | None] = []
     now, since = None, 0.0
     for c in range(n):
@@ -151,8 +231,8 @@ def talker_at(tracks: list[Track], loud: list[float], length: float, step: float
         elif now is None or marks[now, c] <= 0:
             now, since = best, c * step
         elif best != now and c * step - since >= HOLD:
-            ahead = marks[:, c:c + int(0.8 / step)].mean(axis=1)
-            if ahead[best] > 1.3 * ahead[now]:
+            ahead = marks[:, c:c + int(1.4 / step)].mean(axis=1)
+            if ahead[best] > 1.5 * ahead[now]:
                 now, since = best, c * step
         out.append(tracks[now] if now is not None else None)
     return out
@@ -163,13 +243,15 @@ def _box(cx, cy, bw, bh, w, h):
     return (float(min(max(cx - bw / 2, 0), w - bw)), float(min(max(cy - bh / 2, 0), h - bh)), float(bw), float(bh))
 
 
-def head(face, panel, w, h):
+def head(face, panel, room):
     """The talker in his frame: head in the upper half, shoulders in, never tighter than the picture can carry."""
     _, x, y, fh = face
-    bh = min(h, max(2.7 * fh, 0.20 * h)); bw = bh * panel[2] / panel[3]
-    if bw > w:
-        bw = w; bh = bw * panel[3] / panel[2]
-    return _box(x, y + 0.22 * bh, bw, bh, w, h)
+    rx, ry, rw, rh = room
+    bh = min(rh, 2.7 * fh); bw = bh * panel[2] / panel[3]
+    if bw > rw:
+        bw = rw; bh = bw * panel[3] / panel[2]
+    bx, by, bw, bh = _box(x - rx, y - ry + 0.20 * bh, bw, bh, rw, rh)
+    return bx + rx, by + ry, bw, bh
 
 
 def attention(heat, faces: list, talker, w: int, h: int):
@@ -212,7 +294,11 @@ def direct(tracks: list[Track], cuts: list[float], heats: list, talking: list, w
         size = q.size / h
         heat = min(heats, key=lambda e: abs(e[0] - t))[1] if heats else np.zeros((36, 64), np.float32)
         screen = attention(heat, [s for _, s in faces], q, w, h) if size < FULL else None
-        if screen:
+        windows = [o.room for o, _ in faces if o.window]
+        shared = free_part(windows, w, h) if q.window else None
+        if shared:
+            rows.append(("two", q, "shared"))
+        elif screen:
             rows.append(("two", q, "screen"))
         elif others and max(o.size for o, _ in others) > 0.4 * q.size:
             last = [talking[j] for j in range(c, max(-1, c - 60), -1) if talking[j] is not None and talking[j] is not q and talking[j].shot == shot]
@@ -237,6 +323,12 @@ def direct(tracks: list[Track], cuts: list[float], heats: list, talking: list, w
         a["to"] = b["from"]
     screens = {}
     for g in out:
+        if g["row"][2] == "shared":                         # everything beside the webcams
+            t = (g["from"] + g["to"]) / 2
+            x, y, bw, bh = free_part([q.room for q in tracks if q.window and q.at(t)], w, h) or free_part([g["row"][1].room], w, h) or (0, 0, w, h)
+            aspect = LOW[2] / LOW[3]
+            tw, th = min(bw, bh * aspect), min(bh, bw / aspect)
+            g["screen"] = (x + (bw - tw) / 2, y + (bh - th) / 2, tw, th)
         if g["row"][2] == "screen":                         # one steady window on the screen for the whole stretch
             ts = np.arange(g["from"], g["to"], 0.6)
             found = [b for b in (attention(min(heats, key=lambda e: abs(e[0] - t))[1], [q.at(t) for q in tracks if q.at(t)], None, w, h) for t in ts) if b]
@@ -295,13 +387,13 @@ def frame(segment: Path, out: Path) -> list[dict]:
             cw = h * OUT_W / OUT_H
             g["a"] = _ease([_box(where(q, t)[1], h / 2, cw, h, w, h) for t in ts], 0.06 * cw)
         elif kind == "two":
-            g["a"] = _ease([head(where(q, t), TOP, w, h) for t in ts], 0.10 * q.size)
-            if low == "screen":
+            g["a"] = _ease([head(where(q, t), TOP, q.room) for t in ts], 0.10 * q.size)
+            if low in ("screen", "shared"):
                 g["b"] = [g["screen"]] * len(ts)
             elif low == "all":
                 g["b"] = [_box(w / 2, h / 2, h * LOW[2] / LOW[3], h, w, h)] * len(ts)
             else:
-                g["b"] = _ease([head(where(low, t), LOW, w, h) for t in ts], 0.10 * low.size)
+                g["b"] = _ease([head(where(low, t), LOW, low.room) for t in ts], 0.10 * low.size)
     sink = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OUT_W}x{OUT_H}", "-r", f"{fps:.3f}", "-i", "-", "-i", str(segment), "-map", "0:v", "-map", "1:a?", "-shortest",
                              "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     corner, cap, i, at = _corner(), cv2.VideoCapture(str(segment)), 0, 0
