@@ -229,9 +229,6 @@ def queue_long_social(*, bridge, store, production_id: str, video: Path, metadat
     """Upload the long video and queue Instagram, Facebook and LinkedIn for the release time."""
     if platforms is not None and not (platforms - {"youtube"}):
         return {"social_post_id": None, "status": "skipped_by_owner", "publish_at": publish_at}
-    # 2026-12-26: the same 30 minutes to look at it first as on YouTube (his own videos have no slot: they went out at once)
-    from ..youtube.uploader import release_time as youtube_time
-    publish_at = youtube_time(publish_at or datetime.now(timezone.utc).isoformat()).isoformat().replace("+00:00", "Z")
     video_ref = upload_media(store, video, f"{production_id}.mp4", "video/mp4", bridge)
     cover_ref = None
     if cover is not None and Path(cover).exists():
