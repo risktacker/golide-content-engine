@@ -59,3 +59,5 @@ def test_where_two_frames_stand_the_camera_is_still_and_the_scene_says_so():
     made = L.in_frames([{"from": 0, "to": 3, "shot": "plain", "zoom": 1.2, "push": .1, "face": None}, {"from": 3, "to": 8, "shot": "plain", "zoom": 1.2, "push": .1, "face": None},
                         {"from": 8, "to": 12, "shot": "slam", "block": {"type": "number"}, "face": None}], frames)
     assert [(s["from"], s["to"], bool(s.get("two")), s.get("zoom")) for s in made] == [(0, 5.0, True, 1.0), (5.0, 8, False, 1.2), (8, 12, False, None)]
+    cut = L.in_frames([{"from": 2.0, "to": 4.3, "shot": "strips", "zoom": 1, "push": 0, "face": None}], [{"from": 0, "to": 4.0, "kind": "one"}, {"from": 4.0, "to": 9, "kind": "two"}])
+    assert [(s["shot"], s["from"], s["to"], bool(s.get("two"))) for s in cut] == [("strips", 2.0, 4.0, False), ("plain", 4.0, 4.3, True)]

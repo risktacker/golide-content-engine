@@ -229,8 +229,14 @@ def in_frames(made: list[dict], frames: list[dict]) -> list[dict]:
     for s in made:
         if s["shot"] != "plain":
             g = next((g for g in frames if g["from"] - .01 <= s["from"] < g["to"]), None)
-            out.append(s if s.get("block") or not g or g["kind"] == "one" else {**s, "shot": "plain", "zoom": 1.0, "push": 0.0, "face": None, "two": g["kind"] == "two"})
-            continue
+            if s.get("block") or not g:
+                out.append(s); continue
+            if g["kind"] == "one" and g["to"] - s["from"] >= 1.2:
+                out.append({**s, "to": min(s["to"], g["to"])})       # never over a cut of the source
+                if s["to"] - g["to"] <= 0.04:
+                    continue
+                s = {**s, "from": g["to"]}
+            s = {**s, "shot": "plain"}
         for g in frames:
             a, z = max(s["from"], g["from"]), min(s["to"], g["to"])
             if z - a > 0.04:
