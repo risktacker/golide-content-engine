@@ -603,7 +603,7 @@ def trial(job: str, numbers: list[int], work: Path, way: str = "") -> None:
             print(json.dumps({"repo_edit": f"{job}/{n}", "failed": str(error)[:900]}), flush=True)
         pack = io.BytesIO()
         with tarfile.open(fileobj=pack, mode="w:gz") as tar:
-            for f in [*sorted((w / "tries").glob("*.tsx")), *sorted((w / "tries").glob("*.jpg")), w / "sheet.jpg", w / "report.json"]:
+            for f in [*sorted((w / "tries").glob("*.tsx")), *sorted((w / "tries").glob("*.jpg")), *sorted((w / "tries").glob("*.json")), w / "ws/edit.json", w / "sheet.jpg", w / "report.json"]:
                 if f.exists():
                     tar.add(f, arcname=f"{n}/{f.name}")
         data = base64.b64encode(pack.getvalue()).decode()
