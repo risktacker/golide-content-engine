@@ -93,7 +93,8 @@ def unlink(spec: dict[str, Any], root: Path) -> None:
     """Description lines he took out after the video was made (`external.drop_links`): only the words under the video change."""
     from ..release.package import sha256
     drop = set((spec.get("external") or {}).get("drop_links") or [])
-    if not drop:
+    swap = (spec.get("external") or {}).get("swap_lines") or {}          # {a line of the description: the corrected line}
+    if not drop and not swap:
         return
     pid = str(spec["id"])
     folder = root / "release-packages" / pid
@@ -103,7 +104,7 @@ def unlink(spec: dict[str, Any], root: Path) -> None:
     for path in (folder / item["file"], root / "productions" / pid / "upload-metadata.json"):
         if path.exists():
             meta = json.loads(path.read_text(encoding="utf-8"))
-            meta["description"] = "\n".join(x for x in str(meta["description"]).split("\n") if x.rsplit(" ", 1)[-1] not in drop)
+            meta["description"] = "\n".join(swap.get(x, x) for x in str(meta["description"]).split("\n") if x.rsplit(" ", 1)[-1] not in drop)
             if meta.get("link") in drop:
                 meta["link"] = "https://golidee.com"
             path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")

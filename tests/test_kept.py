@@ -79,8 +79,8 @@ def test_links_he_took_out_leave_only_the_description(tmp_path):
     for p in (pack / "m.json", work / "upload-metadata.json"):
         p.write_text(json.dumps(meta))
     (pack / "package-manifest.json").write_text(json.dumps({"files": {"metadata": {"file": "m.json", "sha256": "old", "bytes": 1}}}))
-    kept.unlink({"id": "v1", "external": {"drop_links": ["https://claude.ai"]}}, tmp_path)
+    kept.unlink({"id": "v1", "external": {"drop_links": ["https://claude.ai"], "swap_lines": {"First line": "Better line"}}}, tmp_path)
     for p in (pack / "m.json", work / "upload-metadata.json"):
         got = json.loads(p.read_text())
-        assert "https://claude.ai" not in got["description"] and "golidee.com/ai-tools/claude" in got["description"] and got["link"] == "https://golidee.com"
+        assert got["description"].startswith("Better line\n") and "https://claude.ai" not in got["description"] and "golidee.com/ai-tools/claude" in got["description"] and got["link"] == "https://golidee.com"
     assert json.loads((pack / "package-manifest.json").read_text())["files"]["metadata"]["sha256"] == sha256(pack / "m.json")

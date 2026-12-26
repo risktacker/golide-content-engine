@@ -38,6 +38,11 @@
       "DerrickDowneyJr",
       "Claude",
       "DualShotRecorder"
+    ],
+    "drop_links": [
+      "https://claude.ai",
+      "https://apps.apple.com/app/id6761159805",
+      "https://developer.apple.com/programs/"
     ]
   },
   "voice_choice": "ai",
