@@ -122,16 +122,19 @@ def model_video_metadata(youtube: Any, spec: dict[str, Any]) -> str:
     url = str((spec.get("replace_model") or {}).get("url") or (spec.get("source_breakout") or {}).get("url") or "")
     import re as _re
     m = _re.search(r"(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})", url)
+    pick = spec.get("suggested_model") or {}               # the title he saw on the card (2026-12-26), for this same video
+    shown = (f"OUR PLANNED TITLE (the owner saw it; keep it unless the script does not back it): {pick['our_title']}\n\n"
+             if m and pick.get("our_title") and m.group(1) in str(pick.get("url")) else "")
     if not m or youtube is None:
-        return ""
+        return shown
     try:
         item = (youtube.videos().list(part="snippet", id=m.group(1)).execute().get("items") or [{}])[0]
     except Exception:  # noqa: BLE001 - the metadata is written from the script alone
-        return ""
+        return shown
     sn = item.get("snippet") or {}
     if not sn:
-        return ""
-    return ("MODEL VIDEO (the video we modelled; copy what makes viewers find and click it)\n"
+        return shown
+    return (shown + "MODEL VIDEO (the video we modelled; copy what makes viewers find and click it)\n"
             f"title: {sn.get('title', '')}\n"
             f"tags: {', '.join((sn.get('tags') or [])[:40])}\n"
             f"description (start): {str(sn.get('description', ''))[:900]}\n\n")
@@ -2687,6 +2690,11 @@ class ProductionService:
                 "main_name: the ONE name in this story most people search for, spelled as the script says it (a famous "
                 "person first, else the company or product, else the topic's own searched word, e.g. 'ChatGPT', "
                 "'Elon Musk', 'COBOL'); never the channel, never a creator the script does not name. "
+                "person: when the story is about what one real person did, said or uses, his FULL real name (the script may "
+                "say only 'Boris': write 'Boris Cherny'; use web search to be sure), else an empty string. "
+                "The title then has his name AND main_name. NEVER a role in place of a name: 'creator', 'founder', "
+                "'CEO', 'expert', 'this guy', 'a company' are generic and nobody searches them (owner 2026-12-26: "
+                "'Claude Code's Creator Revealed How He Uses It' is wrong, 'Boris Cherny Built Claude Code. Here's How He Uses It' is right). "
                 "title: under 65 characters, the promise or the surprise first, ALWAYS with main_name in its words "
                 "(owner 2026-12-24: titles without a name people search get no views); no hashtags. When a MODEL VIDEO is given, model its title closely (same shape and hook "
                 "words) for our topic, but never word for word: with the same title we sit under their video in search. "

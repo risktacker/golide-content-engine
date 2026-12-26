@@ -800,7 +800,8 @@ function pickHtml(job) {
   const views = pick.views ? Number(pick.views).toLocaleString() + " views" : "";
   const style = pick.style === "stickman_goli" ? "Stickman + Goli" : pick.style === "goli" ? "Goli" : "";
   return '<div class="engine-pick"><span class="kicker">Engine\'s pick</span>' +
-    '<p><b>' + esc(pick.title || pick.url) + '</b><br>' + esc(pick.channel || "") + (views ? ' · ' + esc(views) : "") +
+    (pick.our_title ? '<p><b>' + esc(pick.our_title) + '</b><br><small>Our title</small></p><p class="pick-model">Modelled on: ' + esc(pick.title || pick.url) + '<br>'
+      : '<p><b>' + esc(pick.title || pick.url) + '</b><br>') + esc(pick.channel || "") + (views ? ' · ' + esc(views) : "") +
     (style ? ' · suggests ' + esc(style) : "") + '</p>' +
     '<div class="script-tools"><button class="action-button copy-pick" data-job="' + id + '">Copy link</button>' +
     '<button class="action-button use-pick" data-job="' + id + '">Use this link</button>' +

@@ -181,11 +181,37 @@ def main_name(metadata: dict, script: str) -> str:
     return name if len(name) > 1 and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", script, re.I) else ""
 
 
+def person_name(metadata: dict, script: str) -> str:
+    """The person the story is about, by full name; the script may say only a part of it ("Boris")."""
+    name = " ".join(str(metadata.get("person") or "").replace("#", "").split())[:40]
+    parts = [w for w in re.findall(r"[^\W\d_]+", name) if len(w) > 2]
+    return name if any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", script, re.I) for w in parts) else ""
+
+
+def with_person(metadata: dict, script: str) -> dict:
+    """Owner 2026-12-26 ("the words are generic, 'creator' all that"): a story about a person carries his real name in the
+    title, the hashtags and the tags; "Claude Code's Creator" pulls nobody."""
+    name, out = person_name(metadata, script), dict(metadata)
+    if not name:
+        return out
+    squash = lambda v: "".join(ch for ch in str(v) if ch.isalnum()).casefold()
+    title = " ".join(str(out.get("title") or "").split())
+    if squash(name) not in squash(title):
+        room = 100 - len(name) - 2
+        out["title"] = f"{name}: {title if len(title) <= room else title[:room].rsplit(' ', 1)[0].rstrip(',.;:-')}"
+    tag = _clean_hashtags([name])
+    out["title_tags"] = list(dict.fromkeys(list(out.get("title_tags") or []) + tag))
+    out["hashtags"] = list(dict.fromkeys(list(out.get("hashtags") or []) + [t for t in tag if squash(t) not in {squash(h) for h in out.get("hashtags") or []}]))
+    if squash(name) not in {squash(t) for t in out.get("tags") or []}:
+        out["tags"] = [name] + list(out.get("tags") or [])
+    return out
+
+
 def with_main_name(metadata: dict, script: str) -> dict:
     """Owner 2026-12-24 ("every short with no pulling keyword name is not doing us good including long form... it's both
     title and hashtag, this in description and keywords tags"): the story's most searched name stands in the title's
     words, first in the hashtags (so it is in the title's hashtags too), in the description's first line and in the tags."""
-    out = dict(metadata)
+    out = with_person(metadata, script)
     name = main_name(out, script)
     if not name:
         return out

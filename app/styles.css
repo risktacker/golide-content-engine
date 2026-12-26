@@ -483,6 +483,7 @@ main{width:100%;max-width:1320px;margin:0 auto;padding:28px clamp(16px,3.5vw,48p
 /* 2026-11-22 (owner): the engine's morning pick on a slot waiting for his link */
 .engine-pick{margin-top:12px;padding:12px 14px;border:1px solid var(--gold);border-radius:12px;background:var(--surface)}
 .engine-pick p{margin:6px 0}
+.engine-pick small,.engine-pick .pick-model{color:var(--muted);font-size:.8125rem}
 .engine-pick .script-tools{margin:8px 0}
 .engine-pick a.action-button{text-decoration:none;display:inline-flex;align-items:center}
 
