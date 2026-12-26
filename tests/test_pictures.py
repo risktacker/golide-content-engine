@@ -51,7 +51,7 @@ def test_eight_are_reached_by_searching_and_a_namesake_is_not_taken(tmp_path):
     sources = [{"ok": True, "url": "https://news.com/a", "title": "News", "headline": [1, 2, 3, 4], "photos": ["01-photo.png"], "top": "01-top.png"}]
     names = ["OpusClip", "Alexandra Botez", "Andrea Botez", "Content Rewards", "GoClip"]
     tube = Tube([*names, *(f"{n} again" for n in names), "Somebody else"])
-    got = pictures.collect(sources, src, tmp_path / "real", lambda: [{"name": n, "query": n, "also": ""} for n in names], tube, get=_get)
+    got = pictures.collect(sources, src, tmp_path / "real", lambda: [{"name": n, "query": n, "also": "", "kind": "event"} for n in names], tube, get=_get)
     assert len(got) >= pictures.NEED and sum(g["kind"] == "photo" for g in got) >= pictures.NEED
     assert not any("Somebody" in g["shows"] or "Something" in g["shows"] for g in got)
     assert all((tmp_path / "real" / g["file"]).exists() for g in got) and any(g["shows"].endswith("News") for g in got)
@@ -72,3 +72,11 @@ def test_a_picture_goes_to_its_scenes_and_never_a_third_time():
     beats = [{"id": f"b{n}", "said": "x"} for n in range(4)]
     pictures.deal(items, beats, lambda text: [{"id": f"b{n}", "pictures": [1, 1, 9]} for n in range(4)])
     assert [bool(b.get("real")) for b in beats] == [True, True, False, False] and len(beats[0]["real"]) == 1
+
+
+def test_a_stranger_talking_about_a_product_is_not_the_product():
+    video = lambda title, channel, d="": {"title": title, "channelTitle": channel, "description": d}  # noqa: E731
+    opus, botez = {"name": "OpusClip", "kind": "product"}, {"name": "Botez Sisters", "kind": "person"}
+    assert pictures._theirs(opus, video("New editor", "OpusClip")) and not pictures._theirs(opus, video("OpusClip tutorial 2026", "Bob"))
+    assert pictures._theirs(botez, video("We played hustlers", "BotezLive", "the Botez sisters")) and not pictures._theirs(botez, video("Botez Sisters drama", "Bob"))
+    assert pictures._theirs({"name": "Starship", "kind": "event"}, video("Starship lands", "Space fan"))

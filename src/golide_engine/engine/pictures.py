@@ -8,6 +8,7 @@ Nobody is asked and no video waits: the search goes on until there are enough, a
 """
 from __future__ import annotations
 
+import html
 import io
 import json
 import re
@@ -25,10 +26,10 @@ THINGS = ("A video needs REAL pictures of what its script names. List the real t
           "products, companies, films, places and events, the most important first, 6 to 10 of them. `name`: the shortest name every "
           "true result has in its title (\"Botez Sisters\", \"OpusClip\"). `query`: what to type in a video search to see THAT thing in this "
           "story and not a namesake (\"Botez Sisters chess stream\"). `also`: one more word of the story that a true result has in its title or "
-          "description when the name alone may mean something else, else empty. Never an idea, a feeling or a general object.")
+          "description when the name alone may mean something else, else empty. `kind`: person (also a group of people), product (also an app, a site or a company) or event (also a film, a place, a match, a launch). Never an idea, a feeling or a general object.")
 THINGS_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["things"], "properties": {"things": {
-    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "query", "also"],
-                               "properties": {k: {"type": "string"} for k in ("name", "query", "also")}}}}}
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "query", "also", "kind"],
+                               "properties": {**{k: {"type": "string"} for k in ("name", "query", "also")}, "kind": {"type": "string", "enum": ["person", "product", "event"]}}}}}}
 MATCH = ("Real pictures of a video's story, numbered, and the video's scenes with the words said in each. For every scene give the numbers "
          "of the pictures that truly show what is said there (the person, product, company, film, place or event the words are about, also when "
          "they only say he, she or it), the best first, at most 3; an empty list for a scene about an idea, an instruction or the "
@@ -78,13 +79,28 @@ class Album:
         im.thumbnail((1600, 1600))
         name = f"r{len(self.items) + 1:02d}.jpg"
         im.save(self.folder / name, quality=90)
-        self.items.append({"file": name, "shows": re.sub(r"\s+", " ", str(shows)).strip()[:160], "url": url,
+        self.items.append({"file": name, "shows": re.sub(r"\s+", " ", html.unescape(str(shows))).strip()[:160], "url": url,
                            "source": urllib.parse.urlparse(url).netloc.removeprefix("www."), "kind": kind,
                            "size": list(im.size)})
         return True
 
     def real(self) -> int:
         return sum(i["kind"] != "screen" for i in self.items)
+
+
+def _theirs(thing: dict[str, str], snip: dict[str, Any]) -> bool:
+    """Whether a video found by name shows the thing itself. A stranger talking about a product is not the product, and somebody
+    else's video about a person may show anybody: those must come from their own channel. An event is shown by whoever filmed it."""
+    name, title = _key(thing.get("name")), _key(f"{snip.get('title')} {snip.get('channelTitle')}")
+    whole = title | _key(snip.get("description"))
+    if not _key(thing.get("also") or "") <= whole:
+        return False
+    if thing.get("kind") == "event":
+        return name <= title
+    channel = re.sub(r"[^a-z0-9]", "", str(snip.get("channelTitle")).lower())
+    if thing.get("kind") == "product":
+        return re.sub(r"[^a-z0-9]", "", str(thing.get("name")).lower()) in channel
+    return name <= whole and any(len(w) > 4 and w in channel for w in name)
 
 
 def frame_of(video: str, get: Callable[[str], bytes], nth: int = 2) -> bytes | None:
@@ -156,7 +172,7 @@ def collect(sources: list[dict[str, Any]], folder: Path, out: Path, things: Call
                 have(s, file, f"a picture in the article: {about(s)}", "photo")
     asked = 0
     for t in named:                                                        # every real thing the script names, always
-        name, also = str(t.get("name") or "").strip(), _key(t.get("also") or "")
+        name = str(t.get("name") or "").strip()
         if not name:
             continue
         try:
@@ -177,8 +193,7 @@ def collect(sources: list[dict[str, Any]], folder: Path, out: Path, things: Call
             snip = v.get("snippet") or {}
             if not (v.get("id") or {}).get("videoId"):                        # YouTube slips a channel in now and then
                 continue
-            whole = _key(f"{snip.get('title')} {snip.get('description')} {snip.get('channelTitle')}")
-            if kept >= 2 or not _key(name) <= _key(f"{snip.get('title')} {snip.get('channelTitle')}") or not also <= whole:
+            if kept >= (3 if t.get("kind") == "event" else 2) or not _theirs(t, snip):
                 continue
             data = frame_of(v["id"]["videoId"], get)
             if data and album.add(data, f"{name}: a frame of the video \"{snip.get('title')}\"", f"https://www.youtube.com/watch?v={v['id']['videoId']}", "photo"):
