@@ -2743,9 +2743,13 @@ class ProductionService:
                 metadata["title"] = str(external_info(spec)["title"]).strip()[:100]   # the owner's own title
             if external:
                 # 2026-11-03: the owner's optional link leads the description.
-                from .external import with_link
-                metadata["description"] = with_link(str(metadata["description"]), str(external_info(spec).get("link", "")))
-                metadata["link"] = str(external_info(spec).get("link", "")).strip()
+                # 2026-12-26 (owner: "why that link?... our link to golidee gets prioritised"): only a GOLIDE page leads; any
+                # other link in that box is what the video was made from, and is never put on it
+                from .external import ours, with_link
+                lead = str(external_info(spec).get("link", "")).strip()
+                lead = lead if ours(lead) else ""
+                metadata["description"] = with_link(str(metadata["description"]), lead)
+                metadata["link"] = lead
             if music.attribution and music.attribution not in metadata["description"]:
                 metadata["description"] = metadata["description"].rstrip() + f"\n\nMusic: {music.attribution}"
             # 2026-11-10 (owner): the offer: a free guide PDF for this video, and the community link.
@@ -2786,11 +2790,13 @@ class ProductionService:
                         extra.insert(0, f"{prod.get('line') or 'Get it here'}: {prod['url']}")
                 if offer.get("community_url") and offer["community_url"] not in metadata["description"]:
                     extra.append(f"Join the GOLIDE community for updates and all these stories: {offer['community_url']}")
+                extra.sort(key=lambda line: "://golidee.com" not in line)      # golidee.com first, then the rest
+                credits = []
                 people_log = work / "edit" / "people.json"        # 2026-12-25: whose real pictures it shows, and where they are from
                 if people_log.exists():
                     for person in json.loads(people_log.read_text(encoding="utf-8")):
                         if person.get("kind") == "page" and person["url"] not in metadata["description"]:
-                            extra.insert(0, f"{person['person']} on YouTube: {person['url']}")
+                            credits.append(f"{person['person']} on YouTube: {person['url']}")
                 if external and external_info(spec).get("links"):
                     from .external import link_lines
                     rows = link_lines(external_info(spec)["links"])          # his own links, each on its own line, first
@@ -2801,6 +2807,8 @@ class ProductionService:
                     body = str(metadata["description"])
                     first, _, rest = body.partition("\n\n")
                     metadata["description"] = first + "\n\n" + "\n".join(extra) + ("\n\n" + rest if rest else "")
+                if credits:                                  # whose pictures it shows: credited at the end, never above our own pages
+                    metadata["description"] = metadata["description"].rstrip() + "\n\n" + "\n".join(credits)
                 print(json.dumps({"status": "guide", "url": guide_url}))
             except Exception as exc:  # noqa: BLE001 - the video still ships without its guide
                 print(json.dumps({"status": "guide_failed", "error": str(exc)[:300]}))

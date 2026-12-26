@@ -125,6 +125,12 @@ def link_lines(links: list[dict[str, str]]) -> list[str]:
     return [f"{str(x.get('label') or 'Link').strip()}: {str(x['url']).strip()}" for x in links or [] if str(x.get("url") or "").startswith("https://")]
 
 
+def ours(link: str) -> bool:
+    """A page of GOLIDE itself. Owner 2026-12-26: only these may lead a description or a caption."""
+    return bool(re.match(r"https?://(?:[\w-]+\.)*golidee\.com(?:[/?#]|$)|https?://(?:www\.)?whop\.com/easy-with-golide(?:[/?#]|$)",
+                         str(link or "").strip(), re.I))
+
+
 def with_link(text: str, link: str, lead: str = "Link") -> str:
     """The link at the top of a description or caption (once)."""
     text = str(text or "").strip()
