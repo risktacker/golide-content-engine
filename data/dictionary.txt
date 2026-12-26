@@ -81,3 +81,6 @@ midjourney  # seen in your recording and the research sources
 elevenlabs  # seen in the research sources
 suno  # seen in your recording and the research sources
 kling  # seen in your recording and the research sources
+heygen  # seen in your recording and the research sources
+logins  # seen in your recording
+repos  # seen in your recording and the research sources

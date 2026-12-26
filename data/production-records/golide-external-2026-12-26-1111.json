@@ -1,0 +1,624 @@
+{
+  "production_id": "golide-external-2026-12-26-1111",
+  "youtube_video_id": "bitIZzP5O_E",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "bitIZzP5O_E",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-26T10:43:50.231433+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "External video · 2026-12-26",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-26T09:11:07Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "There are over 100,000 GitHub repos built for Claude right now.\nAnd most of them are honestly a waste of time.\nOne creator, Nate Herk, tried and actually used more than 100 of them,\nand a handful kept coming up.\nSome help you finish projects way faster,\nsome save you money on tools you'd otherwise pay for every month.\nSo in this video I'll show you what they are,\nwhat problem each one solves,\nand how to use them to build something businesses will actually pay you for.\nThe first repo is HyperFrames, and this is from HeyGen.\nYou tell Claude what you want in natural language,\nit builds the video out of HTML and animations,\nand HyperFrames renders a real MP4 right on your computer.\nCaptions, motion graphics, title cards, product promos.\nIt's open source and has no per-render fees, so it's completely free.\nAnd pretty much any business that posts videos will pay someone to edit them,\nlike a gym that wants 20 captioned clips a month.\nNumber two is the Google Workspace CLI.\nIt lets Claude work with pretty much anything in your Google account, your Drive,\nGmail, Calendar, Docs, Sheets and Slides.\nBecause it's a command line tool,\nClaude Code or any other agent can use it,\nand it comes with over 40 skills, so Claude already knows how.\nMost small businesses run on Google, so weekly reports,\ninvoices and follow-up emails are easy wins.\nNumber three is the Apify MCP server.\nThere's a ton of data Claude can't reach on its own.\nSites like Instagram and Reddit block it or need JavaScript to load,\nso Claude gets back an empty page.\nApify connects Claude to thousands of ready-made scrapers for Instagram, TikTok, Amazon and more.\nAsk it to find bakeries in Chicago on Instagram with their follower counts,\nand a couple of minutes later you've got a spreadsheet.\nThe connector is open source, but the scrapers run on Apify's cloud,\nand the free plan gives you 5 dollars of credit a month.\nNumber four is Humanizer,\nand it makes whatever Claude writes stop sounding like AI slop.\nIt's built on a guide Wikipedia editors use to catch AI-generated text,\nso it knows the tells.\nNot this, but that.\nEverything in groups of three.\nOver-the-top hype words.\nPaste in your website copy or the cold email you're about to send,\nand it keeps what you meant but drops\nthe stuff that makes people scroll past.\nNumber five is Agent Skills from Addy Osmani,\nwho spent 14 years at Google and now works on Claude Code at Anthropic.\nIf you've ever been two hours into a build\nand Claude starts acting like it forgot everything, this fixes it.\nIt gets the plan out of the chat and into files.\nSlash spec writes a real spec with you,\nslash plan breaks it into small tasks,\nand slash build works through them one at\na time with a check on each.\nWhen a session gets messy,\nyou open a fresh one and it picks up right where you left off.\nNumber six is Expo's official skills for mobile apps.\nYou can go from an idea to a real\napp running on your own iPhone in an afternoon, even on Windows.\nAnd you'll need the 99 dollar a year Apple\ndeveloper account to put it in the App Store.\nNumber seven is Supabase and Stripe's official skills, for logins, databases and payments.\nClaude learns each company's actual security rules,\nlike making sure users only see their own data\nand checking a payment really came from Stripe.\nAnd number eight is what you run before you hand anything over.\nClaude will happily tell you, yeah, this works, without ever clicking the buttons.\nPlaywright CLI from Microsoft opens a real browser,\nclicks through your app like a customer would, and writes tests you can rerun.\nAnd since it's a command line tool instead of an MCP,\nit's a lot lighter on tokens.\nNow, if you're brand new, don't install all of these today.\nIf something breaks, you won't know which repo caused it.\nPick the one that fixes the problem you're running into most.\nAnd remember, nobody pays for a GitHub repo, they're free.\nWhat you're selling is the thing you build around it.\nFollow the channel for more tools that actually earn their place.\nAnd the 3D blocks you see here are free on golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "Partial research for the Claude GitHub repos script. Covered 8 repos: HyperFrames (HeyGen), Google Workspace CLI, Apify MCP server, Humanizer, Addy Osmani's agent-skills, Expo skills, Supabase skills, Playwright CLI. Official or primary pages were found for most; no news articles with photos were retrieved. Not found, so not claimed: Nate Herk's testing of 100+ repos, the 100,000-repo figure, Apify's $5 free credit, the $99 Apple developer fee, Addy Osmani's Google/Anthropic background, Stripe payment-verification skill behavior, and any golidee.com link. Conflict: the script says Google Workspace CLI has over 40 skills, but sources list 90 to 95+ skills. Caveat: the Humanizer result is blader/humanizer, but a sid77ai fork also exists and was not checked.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "https://youtu.be/HhZdNYI4pJs",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "HyperFrames is HeyGen's open-source AI video editor where you write HTML and render an MP4, under the Apache-2.0 license.",
+        "source_title": "GitHub - heygen-com/hyperframes",
+        "source_url": "https://github.com/heygen-com/hyperframes",
+        "published_or_updated": "Undated search excerpt (about 34 days before search); HeyGen org page shows repo updated Dec 25, 2026"
+      },
+      {
+        "claim": "HyperFrames' official site says the engine, CLI, preview and agent skills all run on your machine under Apache 2.0 and that it has over 113,000 GitHub stars.",
+        "source_title": "HyperFrames: The Open-Source AI Video Editor (hyperframes.heygen.com)",
+        "source_url": "https://hyperframes.heygen.com/",
+        "published_or_updated": "Undated search excerpt (about 275 days before search)"
+      },
+      {
+        "claim": "HyperFrames can be added to Claude Code with a single npx skills command, and its repo lists a set of skills that agents load on demand.",
+        "source_title": "GitHub - heygen-com/hyperframes (skills section)",
+        "source_url": "https://github.com/heygen-com/hyperframes?trk=c6a9670e-a495-43a4-85ae-16eae0a1aadc&sc_channel=el",
+        "published_or_updated": "Undated search excerpt (about 215 days before search)"
+      },
+      {
+        "claim": "The Google Workspace CLI (gws) is an open-source command-line tool from Google that lets people work across Gmail, Calendar, Drive, Sheets and other Workspace services, and it ships with a large set of agent skills; the number of skills varies by source (90 to 95+).",
+        "source_title": "Agent Skills Repository by googleworkspace (skills.rest)",
+        "source_url": "https://skills.rest/repo/googleworkspace/cli",
+        "published_or_updated": "Undated search excerpt"
+      },
+      {
+        "claim": "Google's own skill set for the Workspace CLI is installed for Claude Code with one npx skills command that adds all bundled skills globally.",
+        "source_title": "Google Workspace Cli (skills directory listing)",
+        "source_url": "https://www.skillsdirectory.com/skills/bestagentkits-google-workspace-cli",
+        "published_or_updated": "Undated search excerpt (about 110 days before search)"
+      },
+      {
+        "claim": "The Apify MCP server lets Claude and other AI agents pull data from social media, search engines, maps and e-commerce sites by using ready-made scrapers from the Apify Store.",
+        "source_title": "GitHub - apify/apify-mcp-server",
+        "source_url": "https://github.com/apify/apify-mcp-server",
+        "published_or_updated": "Undated search excerpt (about 156 days before search)"
+      },
+      {
+        "claim": "Apify's hosted Instagram Scraper actor can be connected to Claude Code through a .mcp.json configuration, after which you sign in to Apify from inside Claude Code.",
+        "source_title": "Instagram Scraper MCP server (Apify)",
+        "source_url": "https://apify.com/apify/instagram-scraper/api/mcp",
+        "published_or_updated": "Undated search excerpt (about 39 days before search)"
+      },
+      {
+        "claim": "Anthropic-style Claude struggles with JavaScript-rendered pages, and a dedicated MCP scraping server such as Apify's addresses that by giving Claude a marketplace of ready-to-run tools.",
+        "source_title": "Claude web scraping: give Claude live web data with Apify MCP",
+        "source_url": "https://blog.apify.com/claude-web-scraping/",
+        "published_or_updated": "Undated search excerpt (about 14 days before search)"
+      },
+      {
+        "claim": "Humanizer is an agent skill that checks AI-written prose against 26 patterns drawn from Wikipedia's Signs of AI writing guide, maintained by WikiProject AI Cleanup, and rewrites the text without changing its facts.",
+        "source_title": "GitHub - blader/humanizer",
+        "source_url": "https://github.com/blader/humanizer",
+        "published_or_updated": "Undated search excerpt (about 110 days before search)"
+      },
+      {
+        "claim": "Humanizer runs in Claude Code and can be installed with a plugin marketplace command, and it does not run as a plain claude.ai chat-box feature.",
+        "source_title": "Humanizer Skill: Make AI Text Sound Human (Claude Code, Codex)",
+        "source_url": "https://humanizerskill.com/",
+        "published_or_updated": "Undated search excerpt (about 89 days before search)"
+      },
+      {
+        "claim": "Addy Osmani's agent-skills repo runs a lifecycle through commands such as /spec, /plan and /build, with /build able to generate the plan and implement all tasks in one approved pass.",
+        "source_title": "GitHub - addyosmani/agent-skills",
+        "source_url": "https://github.com/addyosmani/agent-skills",
+        "published_or_updated": "Undated search excerpt (about 31 days before search)"
+      },
+      {
+        "claim": "Addy Osmani describes the agent-skills project as organized around six lifecycle phases, and recommends installing it through the Claude Code plugin marketplace.",
+        "source_title": "Agent Skills (addyosmani.com)",
+        "source_url": "https://addyosmani.com/blog/agent-skills/",
+        "published_or_updated": "Undated search excerpt (about 237 days before search)"
+      },
+      {
+        "claim": "Expo publishes official skills that teach Claude Code and other agents which Expo APIs to use, and the official skill set is hosted at expo.dev/skills.",
+        "source_title": "How to build mobile apps with AI: the three tools that actually matter (Expo blog)",
+        "source_url": "https://expo.dev/blog/how-to-build-mobile-apps-with-ai-the-three-tools-that-actually-matter",
+        "published_or_updated": "Undated search excerpt (about 165 days before search)"
+      },
+      {
+        "claim": "Expo's skills can be installed in Claude Code through the expo/skills plugin, and the Claude Code and Codex plugins also connect the Expo MCP server for live docs and EAS build access.",
+        "source_title": "Claude Code Skills for Mobile Apps: How They Work",
+        "source_url": "https://www.native.express/blog/claude-code-skills-for-mobile-apps",
+        "published_or_updated": "Undated search excerpt (about 84 days before search)"
+      },
+      {
+        "claim": "Supabase Agent Skills are open-source instructions that teach coding agents to build on Supabase correctly, including security requirements, and they work in Claude Code and other agents.",
+        "source_title": "AI Agents Know About Supabase. They Don't Always Use It Right. (Supabase blog)",
+        "source_url": "https://supabase.com/blog/supabase-agent-skills",
+        "published_or_updated": "Undated search excerpt (about 261 days before search)"
+      },
+      {
+        "claim": "The Supabase skill warns the agent that database views skip row-level security by default and explains how to make a view follow policies.",
+        "source_title": "Agent Skills (Supabase)",
+        "source_url": "https://supabase.com/features/agent-skills",
+        "published_or_updated": "Undated search excerpt (0 days before search)"
+      },
+      {
+        "claim": "Stripe's official Claude plugin provides a stripe-best-practices skill for picking the right Stripe API for the job.",
+        "source_title": "Claude Code Skills Directory: Every Official Skill Repo I Use (DEV Community)",
+        "source_url": "https://dev.to/shreyvijayvargiya/claude-code-skills-directory-every-official-skill-repo-i-use-from-react-to-rust-42e5",
+        "published_or_updated": "Undated search excerpt (about 72 days before search)"
+      },
+      {
+        "claim": "Microsoft's Playwright CLI is a token-efficient command-line tool built for coding agents such as Claude Code; it does not push page data into the model, and it needs Node.js 20 or newer.",
+        "source_title": "GitHub - microsoft/playwright-cli",
+        "source_url": "https://github.com/microsoft/playwright-cli",
+        "published_or_updated": "Undated search excerpt (about 143 days before search)"
+      },
+      {
+        "claim": "Playwright CLI lets an AI agent open a browser, read the page, click through a flow and write a real Playwright test, using shell commands rather than a long-lived MCP connection.",
+        "source_title": "Playwright CLI: Install, Commands & Skills for Claude Code (2026)",
+        "source_url": "https://playwright.aims-ai.com/blog/playwright-cli-claude-code",
+        "published_or_updated": "Undated search excerpt (about 59 days before search)"
+      }
+    ],
+    "core_fact": "HyperFrames is HeyGen's open-source AI video editor: you write HTML and it renders an MP4, under the Apache-2.0 license, with its GitHub repo at heygen-com/hyperframes."
+  },
+  "metadata": {
+    "main_name": "Claude Code",
+    "person": "",
+    "title": "8 Free GitHub Repos That Make Claude Code Useful for Business",
+    "description": "Link: https://youtu.be/HhZdNYI4pJs\n\nNate Herk on YouTube: https://www.youtube.com/@nateherk\nGet the Claude Code Starter Kit (CLAUDE.md files, 5 skills and every prompt from this course): https://whop.com/easy-with-golide/claude-code-starter-kit-9d/\nClaude on GOLIDE: https://golidee.com/ai-tools/claude\nClaude Code on GOLIDE: https://golidee.com/ai-tools/claude-code\nHeyGen on GOLIDE: https://golidee.com/ai-tools/heygen\nBuild your first app with Claude Code on GOLIDE: https://golidee.com/workflows/build-an-app-with-claude-code\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nEight free GitHub repos for Claude Code that save you time and money, and how to use them to build something a business will pay you for. Claude Code is the AI tool, and these GitHub repos are what make it do real work like video editing, Google Sheets reports, and scraping Instagram.\n\nMost GitHub repos for Claude are a waste of time, so this video tests the ones that keep coming up and shows what problem each one solves. Start with the one that fixes the problem you hit most, not all eight at once.\n\n#ClaudeCode #Claude #GitHub #AITools #AIAutomation #OpenSource #AIForBusiness\n\nMusic: Crock Pot by Diamond Ortiz",
+    "tags": [
+      "Claude Code",
+      "Claude Code GitHub repos",
+      "GitHub repos for Claude",
+      "Claude Code skills",
+      "Claude Code tools",
+      "best Claude Code tools",
+      "free Claude Code tools",
+      "Claude Code MCP",
+      "Apify MCP server",
+      "HyperFrames",
+      "Google Workspace CLI",
+      "Humanizer Claude",
+      "Addy Osmani",
+      "Playwright CLI",
+      "Claude Code tutorial",
+      "what is Claude Code",
+      "what are GitHub repos",
+      "Claude AI tools",
+      "AI automation for business",
+      "make money with Claude",
+      "Claude for small business",
+      "AI news"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude Code",
+      "GitHub repos for Claude",
+      "Claude Code skills",
+      "best Claude Code tools",
+      "Claude Code tutorial",
+      "Claude Code MCP",
+      "free Claude Code tools",
+      "Claude Code for business",
+      "Apify MCP server",
+      "HyperFrames video",
+      "Google Workspace CLI",
+      "Humanizer Claude",
+      "Claude Code automation",
+      "AI tools for small business"
+    ],
+    "hashtags": [
+      "#ClaudeCode",
+      "#Claude",
+      "#GitHub",
+      "#AITools",
+      "#AIAutomation",
+      "#OpenSource",
+      "#AIForBusiness"
+    ],
+    "format": "long",
+    "title_tags": [
+      "#ClaudeCode"
+    ],
+    "title_description_language": "en",
+    "seo_body": "Eight free GitHub repos for Claude Code that save you time and money, and how to use them to build something a business will pay you for. Claude Code is the AI tool, and these GitHub repos are what make it do real work like video editing, Google Sheets reports, and scraping Instagram.\n\nMost GitHub repos for Claude are a waste of time, so this video tests the ones that keep coming up and shows what problem each one solves. Start with the one that fixes the problem you hit most, not all eight at once.",
+    "link": "https://youtu.be/HhZdNYI4pJs"
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "https://youtu.be/HhZdNYI4pJs",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "HyperFrames is HeyGen's open-source AI video editor where you write HTML and render an MP4, under the Apache-2.0 license.",
+        "source_title": "GitHub - heygen-com/hyperframes",
+        "source_url": "https://github.com/heygen-com/hyperframes",
+        "published_or_updated": "Undated search excerpt (about 34 days before search); HeyGen org page shows repo updated Dec 25, 2026"
+      },
+      {
+        "claim": "HyperFrames' official site says the engine, CLI, preview and agent skills all run on your machine under Apache 2.0 and that it has over 113,000 GitHub stars.",
+        "source_title": "HyperFrames: The Open-Source AI Video Editor (hyperframes.heygen.com)",
+        "source_url": "https://hyperframes.heygen.com/",
+        "published_or_updated": "Undated search excerpt (about 275 days before search)"
+      },
+      {
+        "claim": "HyperFrames can be added to Claude Code with a single npx skills command, and its repo lists a set of skills that agents load on demand.",
+        "source_title": "GitHub - heygen-com/hyperframes (skills section)",
+        "source_url": "https://github.com/heygen-com/hyperframes?trk=c6a9670e-a495-43a4-85ae-16eae0a1aadc&sc_channel=el",
+        "published_or_updated": "Undated search excerpt (about 215 days before search)"
+      },
+      {
+        "claim": "The Google Workspace CLI (gws) is an open-source command-line tool from Google that lets people work across Gmail, Calendar, Drive, Sheets and other Workspace services, and it ships with a large set of agent skills; the number of skills varies by source (90 to 95+).",
+        "source_title": "Agent Skills Repository by googleworkspace (skills.rest)",
+        "source_url": "https://skills.rest/repo/googleworkspace/cli",
+        "published_or_updated": "Undated search excerpt"
+      },
+      {
+        "claim": "Google's own skill set for the Workspace CLI is installed for Claude Code with one npx skills command that adds all bundled skills globally.",
+        "source_title": "Google Workspace Cli (skills directory listing)",
+        "source_url": "https://www.skillsdirectory.com/skills/bestagentkits-google-workspace-cli",
+        "published_or_updated": "Undated search excerpt (about 110 days before search)"
+      },
+      {
+        "claim": "The Apify MCP server lets Claude and other AI agents pull data from social media, search engines, maps and e-commerce sites by using ready-made scrapers from the Apify Store.",
+        "source_title": "GitHub - apify/apify-mcp-server",
+        "source_url": "https://github.com/apify/apify-mcp-server",
+        "published_or_updated": "Undated search excerpt (about 156 days before search)"
+      },
+      {
+        "claim": "Apify's hosted Instagram Scraper actor can be connected to Claude Code through a .mcp.json configuration, after which you sign in to Apify from inside Claude Code.",
+        "source_title": "Instagram Scraper MCP server (Apify)",
+        "source_url": "https://apify.com/apify/instagram-scraper/api/mcp",
+        "published_or_updated": "Undated search excerpt (about 39 days before search)"
+      },
+      {
+        "claim": "Anthropic-style Claude struggles with JavaScript-rendered pages, and a dedicated MCP scraping server such as Apify's addresses that by giving Claude a marketplace of ready-to-run tools.",
+        "source_title": "Claude web scraping: give Claude live web data with Apify MCP",
+        "source_url": "https://blog.apify.com/claude-web-scraping/",
+        "published_or_updated": "Undated search excerpt (about 14 days before search)"
+      },
+      {
+        "claim": "Humanizer is an agent skill that checks AI-written prose against 26 patterns drawn from Wikipedia's Signs of AI writing guide, maintained by WikiProject AI Cleanup, and rewrites the text without changing its facts.",
+        "source_title": "GitHub - blader/humanizer",
+        "source_url": "https://github.com/blader/humanizer",
+        "published_or_updated": "Undated search excerpt (about 110 days before search)"
+      },
+      {
+        "claim": "Humanizer runs in Claude Code and can be installed with a plugin marketplace command, and it does not run as a plain claude.ai chat-box feature.",
+        "source_title": "Humanizer Skill: Make AI Text Sound Human (Claude Code, Codex)",
+        "source_url": "https://humanizerskill.com/",
+        "published_or_updated": "Undated search excerpt (about 89 days before search)"
+      },
+      {
+        "claim": "Addy Osmani's agent-skills repo runs a lifecycle through commands such as /spec, /plan and /build, with /build able to generate the plan and implement all tasks in one approved pass.",
+        "source_title": "GitHub - addyosmani/agent-skills",
+        "source_url": "https://github.com/addyosmani/agent-skills",
+        "published_or_updated": "Undated search excerpt (about 31 days before search)"
+      },
+      {
+        "claim": "Addy Osmani describes the agent-skills project as organized around six lifecycle phases, and recommends installing it through the Claude Code plugin marketplace.",
+        "source_title": "Agent Skills (addyosmani.com)",
+        "source_url": "https://addyosmani.com/blog/agent-skills/",
+        "published_or_updated": "Undated search excerpt (about 237 days before search)"
+      },
+      {
+        "claim": "Expo publishes official skills that teach Claude Code and other agents which Expo APIs to use, and the official skill set is hosted at expo.dev/skills.",
+        "source_title": "How to build mobile apps with AI: the three tools that actually matter (Expo blog)",
+        "source_url": "https://expo.dev/blog/how-to-build-mobile-apps-with-ai-the-three-tools-that-actually-matter",
+        "published_or_updated": "Undated search excerpt (about 165 days before search)"
+      },
+      {
+        "claim": "Expo's skills can be installed in Claude Code through the expo/skills plugin, and the Claude Code and Codex plugins also connect the Expo MCP server for live docs and EAS build access.",
+        "source_title": "Claude Code Skills for Mobile Apps: How They Work",
+        "source_url": "https://www.native.express/blog/claude-code-skills-for-mobile-apps",
+        "published_or_updated": "Undated search excerpt (about 84 days before search)"
+      },
+      {
+        "claim": "Supabase Agent Skills are open-source instructions that teach coding agents to build on Supabase correctly, including security requirements, and they work in Claude Code and other agents.",
+        "source_title": "AI Agents Know About Supabase. They Don't Always Use It Right. (Supabase blog)",
+        "source_url": "https://supabase.com/blog/supabase-agent-skills",
+        "published_or_updated": "Undated search excerpt (about 261 days before search)"
+      },
+      {
+        "claim": "The Supabase skill warns the agent that database views skip row-level security by default and explains how to make a view follow policies.",
+        "source_title": "Agent Skills (Supabase)",
+        "source_url": "https://supabase.com/features/agent-skills",
+        "published_or_updated": "Undated search excerpt (0 days before search)"
+      },
+      {
+        "claim": "Stripe's official Claude plugin provides a stripe-best-practices skill for picking the right Stripe API for the job.",
+        "source_title": "Claude Code Skills Directory: Every Official Skill Repo I Use (DEV Community)",
+        "source_url": "https://dev.to/shreyvijayvargiya/claude-code-skills-directory-every-official-skill-repo-i-use-from-react-to-rust-42e5",
+        "published_or_updated": "Undated search excerpt (about 72 days before search)"
+      },
+      {
+        "claim": "Microsoft's Playwright CLI is a token-efficient command-line tool built for coding agents such as Claude Code; it does not push page data into the model, and it needs Node.js 20 or newer.",
+        "source_title": "GitHub - microsoft/playwright-cli",
+        "source_url": "https://github.com/microsoft/playwright-cli",
+        "published_or_updated": "Undated search excerpt (about 143 days before search)"
+      },
+      {
+        "claim": "Playwright CLI lets an AI agent open a browser, read the page, click through a flow and write a real Playwright test, using shell commands rather than a long-lived MCP connection.",
+        "source_title": "Playwright CLI: Install, Commands & Skills for Claude Code (2026)",
+        "source_url": "https://playwright.aims-ai.com/blog/playwright-cli-claude-code",
+        "published_or_updated": "Undated search excerpt (about 59 days before search)"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.98,
+      "true_peak_dbtp": -1.59,
+      "loudness_range": 2.1
+    },
+    "editorial": {
+      "beats": 54,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-26T10:43:32.229655+00:00",
+    "warnings": [
+      "possible misspelling: nateherk"
+    ]
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "thumbnail_style": "scene:junk-or-keep|molten|#2fe07a",
+    "look3d": "glass",
+    "kit": "violet"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-26-1111",
+    "created_at": "2026-12-26T10:43:33.136513+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-26T09:11:07Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "c25194f90994ff8eb015e2496e810293527d288a29b32c7eb76e2574381ffc21",
+        "bytes": 74107238
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "d1da965348dfc862d3b8a6f0cd84a4eea45044c565ff7d26aa0a0e442cfd05cb",
+        "bytes": 816010
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "e1b0e61f140dfcc5e134dd172a172ceea10c9e47e672379085ea90575dcb4e27",
+        "bytes": 3354
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "721b97d014c1b3b4b97ad3db0b967a1f1f5d449e7b19a7277015315fb9f97f15",
+        "bytes": 10192
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "672925c43efed27cd6abe08671e35a5e77da18a182d877b1b85b2a71b6cc8ea3",
+        "bytes": 1471
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "f09d36981bda711ca131b77e6635ff62f19875299ebd5529c0eee2063097eb67",
+        "bytes": 8920
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "7462119786b69bda259fb5b4ba08090745e55db60431056f4a27f940e978dabb",
+        "bytes": 433
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "956c4b7935a39565716a4a8cf3b17414044de35a4df10b9d96897c2a2a8c7074",
+        "bytes": 317
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 80465.0,
+      "cached_input_units": 0.0,
+      "output_units": 6330.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.011211,
+      "created_at": "2026-12-26T09:14:54.941265+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-26T09:14:54.943002+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2551.0,
+      "cached_input_units": 0.0,
+      "output_units": 10444.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005477,
+      "created_at": "2026-12-26T09:15:29.368836+00:00"
+    },
+    {
+      "stage": "people",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1900.0,
+      "cached_input_units": 0.0,
+      "output_units": 556.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000468,
+      "created_at": "2026-12-26T09:25:15.591558+00:00"
+    },
+    {
+      "stage": "people-same-nate-herk",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2053.0,
+      "cached_input_units": 0.0,
+      "output_units": 227.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000319,
+      "created_at": "2026-12-26T09:25:17.135637+00:00"
+    },
+    {
+      "stage": "people-same-addy-osmani",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2000.0,
+      "cached_input_units": 0.0,
+      "output_units": 799.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000599,
+      "created_at": "2026-12-26T09:25:22.183863+00:00"
+    },
+    {
+      "stage": "demo-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2592.0,
+      "cached_input_units": 0.0,
+      "output_units": 800.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000659,
+      "created_at": "2026-12-26T09:25:50.078916+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 76970.0,
+      "cached_input_units": 0.0,
+      "output_units": 100998.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.058196,
+      "created_at": "2026-12-26T09:34:22.438139+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 44020.0,
+      "cached_input_units": 0.0,
+      "output_units": 12053.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.010429,
+      "created_at": "2026-12-26T09:36:34.764015+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 43942.0,
+      "cached_input_units": 0.0,
+      "output_units": 6454.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007621,
+      "created_at": "2026-12-26T09:37:27.379450+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 43915.0,
+      "cached_input_units": 0.0,
+      "output_units": 9408.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009095,
+      "created_at": "2026-12-26T09:38:26.376931+00:00"
+    },
+    {
+      "stage": "picture-subjects",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2089.0,
+      "cached_input_units": 0.0,
+      "output_units": 1625.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001021,
+      "created_at": "2026-12-26T09:41:42.643039+00:00"
+    },
+    {
+      "stage": "picture-scenes",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 3076.0,
+      "cached_input_units": 0.0,
+      "output_units": 3401.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002008,
+      "created_at": "2026-12-26T09:42:11.953974+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 28654.0,
+      "cached_input_units": 0.0,
+      "output_units": 2847.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004289,
+      "created_at": "2026-12-26T10:35:11.130929+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-26T10:43:50.237209+00:00"
+}
