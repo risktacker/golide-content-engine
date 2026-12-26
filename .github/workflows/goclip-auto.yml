@@ -1,13 +1,12 @@
-name: GoClip - customer edit trial
+name: GoClip - ready edit trial
 
-# 2026-12-26 (owner: "make sure the system uses repos"): the edit customers get (goclip/repo_edit.py) on the owner's own clips, to judge it and to
-# measure what one really costs. Kept beside the clip as -repo.mp4; nothing is replaced or posted.
+# 2026-12-23 (owner): the edit customers get (remotion/auto, goclip/auto_edit.py) on the owner's own clips, to judge it and to
+# measure what one really costs. Kept beside the clip as -auto.mp4; nothing is replaced or posted.
 on:
   workflow_dispatch:
     inputs:
       job_id: { description: "GoClip job id", required: true }
       n: { description: "clip numbers, e.g. 1,3,4", required: true }
-      way: { description: "glm | gemma (they see their frames) | made (the repo's shots as made) | director (only his choices, no film) | empty (gpt-oss)", default: "" }
 
 permissions: { contents: read, id-token: write }
 
@@ -23,9 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fonts-jetbrains-mono >/dev/null
-          C=$(python -c "import json;print(next(r['commit'] for r in json.load(open('config/video-repos.json'))['repos'] if r['name']=='video-shotcraft'))")
-          git init -q .cache/video-repos/video-shotcraft && cd .cache/video-repos/video-shotcraft && git fetch -q --depth 1 https://github.com/Vincentwei1021/video-shotcraft "$C" && git checkout -q FETCH_HEAD && cd -
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter >/dev/null
           python -m pip install -q -e . 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10,<13'
           cd remotion && npm ci --no-audit --no-fund --loglevel=error && npx remotion browser ensure >/dev/null
       - env:
@@ -35,5 +32,4 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           JOB: ${{ inputs.job_id }}
           N: ${{ inputs.n }}
-          WAY: ${{ inputs.way }}
-        run: python -m golide_engine.goclip.repo_edit "$JOB" "$N" "$RUNNER_TEMP/auto" "$WAY"
+        run: python -m golide_engine.goclip.auto_edit "$JOB" "$N" "$RUNNER_TEMP/auto"
