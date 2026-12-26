@@ -1,0 +1,56 @@
+name: GoClip - talkers trial
+
+# 2026-12-26 (owner: "pro should also track not just one face"): who talks on top, what they look at below (goclip/talkers.py), tried on a
+# free-to-use video of Wikimedia Commons. Nothing is posted and no model is asked.
+on:
+  workflow_dispatch:
+    inputs:
+      do: { description: "find | cut | plain (frames only)", default: "cut" }
+      what: { description: "search words (a|b) or File:name", required: true }
+      start: { description: "second to start at", default: "0" }
+      seconds: { description: "how long", default: "45" }
+      name: { description: "kept as trials/<name>.mp4", default: "goclip-talkers" }
+permissions: { contents: write }
+jobs:
+  talkers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - if: inputs.do == 'find'
+        env: { WHAT: "${{ inputs.what }}" }
+        run: python tools/talkers_trial.py find "$WHAT"
+      - if: inputs.do != 'find'
+        uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - if: inputs.do != 'find'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter >/dev/null
+          python -m pip install -q -e . faster-whisper 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10,<13'
+          cd remotion && npm ci --no-audit --no-fund --loglevel=error && npx remotion browser ensure >/dev/null
+      - if: inputs.do != 'find'
+        env:
+          WHAT: ${{ inputs.what }}
+          START: ${{ inputs.start }}
+          SECONDS_: ${{ inputs.seconds }}
+          DO: ${{ inputs.do }}
+          NAME: ${{ inputs.name }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          python tools/talkers_trial.py cut "$WHAT" "$START" "$SECONDS_" "$RUNNER_TEMP/t" "$DO"
+          [ ! -f "$RUNNER_TEMP/t/pro.mp4" ] || python -c "
+          import os, pathlib
+          from golide_engine.goclip.pro_edit import _put, _store
+          _put(_store(), pathlib.Path(os.environ['RUNNER_TEMP']) / 't/pro.mp4', 'trials/' + os.environ['NAME'] + '.mp4', 'video/mp4')"
+      - if: always() && inputs.do != 'find'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          [ -d "$RUNNER_TEMP/t/stills" ] || exit 0
+          cd "$RUNNER_TEMP/t/stills" && git init -q && git checkout -q -b talkers-stills && git add . && git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "Talkers trial stills"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" talkers-stills
