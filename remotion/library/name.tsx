@@ -39,7 +39,7 @@ export const Tilt: React.FC<ShotProps> = ({ b, s, plan, L }) => {
 /** A frame snaps shut round it in three hits, the ground takes its colour. */
 export const Snap: React.FC<ShotProps> = ({ b, s, L }) => {
   const f = useF(), at = Math.max(8, on(b.items[0].at, s) + 2), hits = [at - 8, at - 4, at], k = hits.filter((h) => f >= h).length, pad = [330, 210, 110, 44][k] - 8 * (k ? 1 - ramp(f, hits[k - 1], 4) : 0), size = 500, y = 330, c = f >= at, [x, q] = shake(f, at, 16), wave = ramp(f, at, 14, EASE.out);
-  return <AbsoluteFill style={{ background: L.paper }}><div style={{ position: 'absolute', left: W / 2, top: y + size / 2, width: 3200 * wave, height: 3200 * wave, transform: 'translate(-50%,-50%)', borderRadius: '50%', background: `linear-gradient(170deg,${L.accent},${L.deep2})` }} />
+  return <AbsoluteFill style={{ background: L.paper }}><div style={{ position: 'absolute', left: W / 2, top: y + size / 2, width: 3200 * wave, height: 3200 * wave, transform: 'translate(-50%,-50%)', borderRadius: '50%', background: `linear-gradient(170deg,${L.accent} 30%,color-mix(in srgb,${L.accent} 80%,#000))` }} />
     <div style={{ position: 'absolute', inset: 0, transform: `translate(${x}px,${q}px)` }}><div style={{ position: 'absolute', left: W / 2 - size / 2, top: y, transform: `scale(${[.55, .7, .84, mix(1.14, 1, spr(f, at, 12, 260))][k]})` }}><Thing b={b} size={size} L={L} sheen={ramp(f, at + 8, 16, EASE.smooth)} /></div>
       <Brackets x={W / 2 - size / 2 - pad} y={y - pad} w={size + 2 * pad} h={size * (b.mark ? 1 : 1.08) + 2 * pad} colour={c ? '#fff' : L.ink} width={14} arm={110} /></div>
     <Name b={b} f={f} at={at + 2} top={968} colour={c ? L.onAccent : L.ink} /></AbsoluteFill>;

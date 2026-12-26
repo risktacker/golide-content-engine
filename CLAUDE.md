@@ -286,6 +286,8 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   `remotion/library/` (kit, footage, number, name, versus, `catalog.json`: what each shot can show, what it needs, its ShotCraft recipe). Claude makes a shot ONCE
   from the repos' recipes; a clip only picks finished shots, so no model writes code for a customer. The repos are never edited. Every shot is looked at on a
   stand-in speaker with short and long words and the face high, middle and low before it may be used: `tools/library_stills.py` (free).
+  `goclip/library_edit.py` picks and times them (his face read per scene, a face that is close never gets words on it, a line shown to its end); Free has the shots marked
+  `free`, Starter all, Pro all in the customer's colour with his logo. Trial: `goclip-auto.yml` way=library, tier=free|starter|pro; stills on the branch library-stills.
 - A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).
   His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
 - Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).

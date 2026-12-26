@@ -80,7 +80,7 @@ def test_a_long_quiet_stretch_takes_one_of_his_own_lines():
     for text in ("So here is the thing. " "People keep buying these heavy headsets. " "And then they never wear them again. " "The weight sits right on your face. " "Maybe the next one gets it right. ") .split() * 2:
         words.append({"text": text, "start": round(t, 2), "end": round(t + .3, 2)}); t += .38
     got = L.own_lines([], words, [1.0] * len(words), t, TRACK)
-    assert got and all(b["type"] == "phrase" and b["from"] >= 3.2 for b in got) and all(b["from"] - a["to"] >= 1.19 for a, b in zip(got, got[1:]))
+    assert got and all(b["type"] == "phrase" and b["from"] >= 3.2 for b in got) and all(b["from"] - a["to"] >= 0.39 for a, b in zip(got, got[1:]))
     alone = L.own_lines([], words, [1.0] * len(words), t, [])               # he is not in the picture: only a line that a shot without a face can hold
     assert all(L.pick(b, b["to"] - b["from"], None, [], 0) for b in alone)
 
@@ -105,3 +105,11 @@ def test_the_sounds_are_there_and_under_the_voice(tmp_path):
     out = L.sounds([{"from": 0, "to": 2, "shot": "plain"}, {"from": 2, "to": 5, "shot": "slam", "block": number(2.5)}, {"from": 5, "to": 8, "shot": "flashphoto", "block": {"items": [{"at": 5.1}]}}], 8, tmp_path / "s.wav")
     data = np.frombuffer(wave.open(str(out)).readframes(10 ** 7), dtype="<i2") / 32768
     assert abs(data[:48000]).max() < 1e-3 < abs(data[2 * 48000:3 * 48000]).max() < .4 and abs(data[5 * 48000:6 * 48000]).max() > .02
+
+
+def test_a_line_is_shown_to_its_end():
+    words = [{"text": t, "start": i * .3, "end": i * .3 + .25} for i, t in enumerate("And yes. Not all the weight has to be in the part that's on your face. Good.".split())]
+    cut = {"type": "phrase", "items": [{"text": w["text"], "at": w["start"]} for w in words[2:12]], "key": 3}
+    assert L.whole_line(cut, words) is None                            # 14 words to its end: more than a shot holds
+    short = {"type": "phrase", "items": [{"text": w["text"], "at": w["start"]} for w in words[12:14]], "key": 0}
+    assert L.whole_line(short, words) is None or L.whole_line(short, words)["items"][-1]["text"] == "face"

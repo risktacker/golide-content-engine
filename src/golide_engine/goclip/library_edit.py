@@ -84,6 +84,19 @@ def face_in(track: list, a: float, z: float, share: float = 0.6) -> dict | None:
     return face if near >= 0.75 * len(seen) else None
 
 
+def whole_line(b: dict, words: list[dict]) -> dict | None:
+    """A line of his is shown to its end: the reading sometimes stops in the middle ("not all the weight has to be in the part")."""
+    first = min(range(len(words)), key=lambda i: abs(words[i]["start"] - b["items"][0]["at"]))
+    last = first + len(b["items"]) - 1
+    while last < len(words) - 1 and not re.search(r"[.!?,;:]$", words[last]["text"]):
+        last += 1
+    if last - first + 1 == len(b["items"]):
+        return b
+    if last - first + 1 > 12:
+        return None
+    return A.block_from({"type": "phrase", "quote": " ".join(w["text"] for w in words[first:last + 1])}, words, Path("."), 0)
+
+
 def own_lines(blocks: list[dict], words: list[dict], loud: list[float], length: float, track: list, first: float = A.HOOK_FREE) -> list[dict]:
     """A stretch over QUIET seconds with nothing on it takes one of his own lines: a whole clause of 3 to 11 words, the one he says
     hardest, that a shot can hold. A line that means something else on its own is left out (auto_edit.turned)."""
@@ -107,7 +120,7 @@ def own_lines(blocks: list[dict], words: list[dict], loud: list[float], length: 
             if h - g < QUIET:
                 continue
             for hard, b in lines:
-                if b["from"] >= g + 1.2 * (g > 0) and b["to"] <= h - 1.2:
+                if b["from"] >= g + 0.4 * (g > 0) and b["to"] <= h - 0.4:
                     value = hard + min(b["from"] - g, h - b["to"]) / 10        # hard, and not against another shot
                     if best is None or value > best[0]:
                         best = (value, b)
@@ -119,7 +132,7 @@ def own_lines(blocks: list[dict], words: list[dict], loud: list[float], length: 
 def alone(state: dict, seconds: float, face: dict | None, plan: str) -> str:
     """How a stretch of footage without a graphic is shown. Him: mostly plain, a whip now and then. The product: taken as a picture
     of its own (card, lock, strips), turn by turn, plain between two."""
-    if state["since"] < 1 or (face and state["since"] < 3):
+    if state["since"] < 1 or (face and state["since"] < 2):
         return "plain"
     can = [n for n, c in CATALOG.items() if "speaker" in c["kinds"] and n != "crash" and may(n, plan) and seconds >= c["least"] and c.get("needs") != ("noface" if face else "face") and n != state.get("last")]
     if face:
@@ -139,7 +152,7 @@ def speaker(a: float, z: float, words: list[dict], loud: list[float], track: lis
             if spots:
                 best = max(spots)
                 stop = best[1]
-                crash = best[2] > 1.2 and state["since"] >= 2 and best[1] - HIT - a >= 1.1 and z - best[1] >= 1.3 and bool(face_in(track, best[1] - HIT, best[1] + 1.4, 0.85))
+                crash = best[2] > 1.08 and state["since"] >= 2 and best[1] - HIT - a >= 1.1 and z - best[1] >= 1.3 and bool(face_in(track, best[1] - HIT, best[1] + 1.4, 0.85))
                 stop -= HIT if crash else 0
         face = face_in(track, a, stop)
         shot = state.pop("next", None) or alone(state, stop - a, face, plan)
@@ -253,6 +266,8 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
         b = A.block_from(p, words, folder, k)
         if not b:
             refused.append([p.get("type"), str(p.get("quote"))[:60]]); continue
+        if b["type"] == "phrase" and not (b := whole_line(b, words)):
+            refused.append(["phrase", "too long to its end"]); continue
         mark = (b["type"], b.get("value"), b["items"][0]["text"], b["items"][0]["at"] if b["type"] != "picture" else 0)
         if mark not in seen and any(set(kinds_of(b)) & set(s["kinds"]) for s in CATALOG.values()):
             seen.add(mark); single.append(b)
