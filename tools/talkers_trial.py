@@ -32,7 +32,8 @@ def cut(title: str, start: float, seconds: float, work: Path, plain: bool) -> No
     print(json.dumps({"talkers": frames}), flush=True)
     from golide_engine.goclip.pro_edit import read_frames
     read_frames(seg, seconds, work / "stills/source.jpg", 2.0); read_frames(clean, seconds, work / "stills/framed.jpg", 1.0)
-    if plain:
+    if plain:                                             # the piece itself comes along, so the rules can be tuned on it without another run
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(seg), "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac", str(work / "stills/seg.mp4")], check=True)
         return
     words = clip.transcribe(seg, work)
     sheet = {"duration": clip.probe(clean)["duration"], "words": [{"start": round(w.start, 3), "end": round(w.end, 3), "text": clip.clean_word(w.text)} for w in words], "frames": frames, "style": {}}
