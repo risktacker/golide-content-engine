@@ -32,6 +32,7 @@ def test_shots_name_their_recipe_and_length():
 
 
 FACE = {"x": 540, "y": 700, "h": 380}
+TRACK = [(i * .4, (540, 700, 380)) for i in range(120)]
 
 
 def number(at, value=900, **more):
@@ -44,9 +45,9 @@ def said(n):
 
 def test_no_shot_comes_twice_while_another_can_show_it():
     blocks = [number(5 + 6 * i, 900 + i) for i in range(4)]
-    made = [s["shot"] for s in L.scenes(blocks, said(100), [1.0] * 100, 35, FACE, 0) if s.get("block")]
+    made = [s["shot"] for s in L.scenes(blocks, said(100), [1.0] * 100, 35, TRACK, 0) if s.get("block")]
     assert len(made) == 4 == len(set(made))
-    more = [s["shot"] for s in L.scenes([number(4 + 4 * i, 900 + i) for i in range(7)], said(100), [1.0] * 100, 35, FACE, 0) if s.get("block")]
+    more = [s["shot"] for s in L.scenes([number(4 + 4 * i, 900 + i) for i in range(7)], said(100), [1.0] * 100, 35, TRACK, 0) if s.get("block")]
     assert all(a != b for a, b in zip(more, more[1:]))
 
 
@@ -57,7 +58,7 @@ def test_without_a_face_only_shots_that_need_none():
 
 def test_the_scenes_cover_the_clip_without_holes():
     loud = [2.0 if i % 11 == 10 else 1.0 for i in range(100)]
-    made = L.scenes([number(8), number(20, 41, prefix="", suffix="%")], said(100), loud, 35, FACE, 0)
+    made = L.scenes([number(8), number(20, 41, prefix="", suffix="%")], said(100), loud, 35, TRACK, 0)
     assert made[0]["from"] == 0 and made[-1]["to"] == 35 and all(a["to"] == b["from"] for a, b in zip(made, made[1:]))
     assert next(s["shot"] for s in made if s.get("block", {}).get("suffix")) in ("needle", "dots")
     strong = [i for i, s in enumerate(made) if s["shot"] in ("crash", "whip")]
@@ -67,3 +68,17 @@ def test_the_scenes_cover_the_clip_without_holes():
 def test_customers_still_get_the_ready_edit():
     runner = (ROOT.parents[1] / "src/golide_engine/goclip/runner.py").read_text(encoding="utf-8")
     assert "library" not in runner and "auto_edit" in runner
+
+
+def test_his_face_is_read_per_scene():
+    track = [(i * .4, (540, 700, 380) if i < 20 else None) for i in range(60)]
+    assert L.face_in(track, 1, 5) == FACE and L.face_in(track, 12, 16) is None and L.face_in(track, 6, 14) is None
+
+
+def test_a_long_quiet_stretch_takes_one_of_his_own_lines():
+    words, t = [], 0.0
+    for text in ("So here is the thing. " "People keep buying these heavy headsets. " "And then they never wear them again. " "The weight sits right on your face. " "Maybe the next one gets it right. ") .split() * 2:
+        words.append({"text": text, "start": round(t, 2), "end": round(t + .3, 2)}); t += .38
+    got = L.own_lines([], words, [1.0] * len(words), t, TRACK)
+    assert got and all(b["type"] == "phrase" and b["from"] >= 3.2 for b in got) and all(b["from"] - a["to"] >= 1.4 for a, b in zip(got, got[1:]))
+    assert L.own_lines([], words, [1.0] * len(words), t, []) == []       # he is not in the picture: nothing

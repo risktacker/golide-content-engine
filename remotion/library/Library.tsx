@@ -29,7 +29,7 @@ const Hook: React.FC<{ plan: Plan }> = ({ plan }) => {
 };
 const Library: React.FC<Plan> = (plan) => { const fr = (t: number) => Math.round(t * FPS), L = LOOKS[plan.look] || LOOKS.sky;
   return <AbsoluteFill style={{ background: '#000', fontFamily: 'Inter, Cap, sans-serif' }}><style>{`@font-face{font-family:Cap;src:url(${staticFile('Cap.ttf')});font-weight:800}`}</style>
-    {plan.scenes.map((s, i) => { const Shot = SHOTS[s.shot]; if (!Shot) throw new Error(`no shot called ${s.shot}`); return <Sequence key={i} from={fr(s.from)} durationInFrames={Math.max(1, fr(s.to) - fr(s.from))}><AbsoluteFill style={{ overflow: 'hidden' }}><Shot b={s.block || NOTHING} s={s} plan={plan} L={L} /></AbsoluteFill></Sequence>; })}
+    {plan.scenes.map((s, i) => { const Shot = SHOTS[s.shot]; if (!Shot) throw new Error(`no shot called ${s.shot}`); return <Sequence key={i} from={fr(s.from)} durationInFrames={Math.max(1, fr(s.to) - fr(s.from))}><AbsoluteFill style={{ overflow: 'hidden' }}><Shot b={s.block || NOTHING} s={s} plan={s.face === undefined ? plan : { ...plan, face: s.face }} L={L} /></AbsoluteFill></Sequence>; })}
     <Captions plan={plan} />{plan.hook && <Sequence durationInFrames={fr(3.2)}><Hook plan={plan} /></Sequence>}</AbsoluteFill>; };
 export const Root: React.FC = () => <Composition id="library" component={Library as any} fps={FPS} width={W} height={H} durationInFrames={30} defaultProps={{ duration: 1, look: 'sky', accent: '#ffd60a', captionLook: '', hook: '', face: null, scenes: [], captions: [] } as any}
   calculateMetadata={({ props }: any) => ({ durationInFrames: Math.max(1, Math.round(props.duration * FPS)) })} />;

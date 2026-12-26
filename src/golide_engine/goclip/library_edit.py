@@ -19,6 +19,7 @@ from . import auto_edit as A
 
 ROOT = A.ROOT
 CATALOG = {k: v for k, v in json.loads((ROOT / "remotion/library/catalog.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
+QUIET = 7.0                          # seconds without a shot of the library before one of his own lines gets one
 HIT = 0.6                            # crash: seconds from the start of the scene to the hit (18 frames)
 
 
@@ -58,7 +59,57 @@ def pick(b: dict, seconds: float, face: dict | None, used: list[str], turn: int)
     return max(left, key=lambda n: used[::-1].index(n))
 
 
-def speaker(a: float, z: float, words: list[dict], loud: list[float], face: bool, state: dict) -> list[dict]:
+def faces(clip: Path, step: float = 0.4) -> list[tuple[float, tuple | None]]:
+    """His face through the clip. Read per scene, never once for the clip: a creator's video goes from him to the product and back."""
+    from .clip import all_faces, probe
+    return [(i * step, max(f, key=lambda q: q[2]) if f else None) for i, f in enumerate(all_faces(clip, probe(clip), step))]
+
+
+def face_in(track: list, a: float, z: float, share: float = 0.6) -> dict | None:
+    """Where his face stands from a to z; None when he is not the picture there, or it jumps about."""
+    here = [f for t, f in track if a - 0.2 <= t <= z + 0.2]
+    seen = [f for f in here if f and f[2] >= 150]
+    if not here or len(seen) < share * len(here):
+        return None
+    mid = lambda k: sorted(f[k] for f in seen)[len(seen) // 2]
+    face = {"x": round(mid(0)), "y": round(mid(1)), "h": round(mid(2))}
+    near = sum(abs(f[0] - face["x"]) + abs(f[1] - face["y"]) < 0.8 * face["h"] for f in seen)
+    return face if near >= 0.75 * len(seen) else None
+
+
+def own_lines(blocks: list[dict], words: list[dict], loud: list[float], length: float, track: list) -> list[dict]:
+    """A stretch over QUIET seconds with nothing on it takes one of his own lines: a whole clause of 3 to 8 words, the one he says hardest,
+    where he is in the picture. A line that means something else on its own is left out (auto_edit.turned)."""
+    lines, a = [], 0
+    for i, w in enumerate(words):
+        if not re.search(r"[.,!?;:]$", w["text"]):
+            continue
+        if 3 <= i - a + 1 <= 8 and w["end"] - words[a]["start"] >= 0.8 and not A.turned(words, a, i) and len([1 for x in words[a:i + 1] if A.bare(x["text"]) not in A.SMALL]) >= 2:
+            b = A.block_from({"type": "phrase", "quote": " ".join(x["text"] for x in words[a:i + 1])}, words, Path("."), 0)
+            if b and abs(b["items"][0]["at"] - words[a]["start"]) < 0.01:
+                start = max(0.0, words[a]["start"] - 0.1)
+                end = min(length - 0.6, max(start + 2.1, w["end"] + 0.7))
+                if start >= A.HOOK_FREE and end - start >= 2 and face_in(track, start, end, 0.85):
+                    lines.append((sum(loud[a:i + 1]) / (i - a + 1), {**b, "from": round(start, 3), "to": round(end, 3), "view": "full"}))
+        a = i + 1
+    out = sorted(blocks, key=lambda b: b["from"])
+    while True:
+        edges = [0.0] + [t for b in out for t in (b["from"], b["to"])] + [length]
+        best = None
+        for g, h in zip(edges[::2], edges[1::2]):
+            if h - g < QUIET:
+                continue
+            for hard, b in lines:
+                if b["from"] >= g + A.GAP and b["to"] <= h - A.GAP:
+                    value = hard + min(b["from"] - g, h - b["to"]) / 10        # hard, and not against another shot
+                    if best is None or value > best[0]:
+                        best = (value, b)
+        if best is None:
+            return out
+        out = sorted(out + [best[1]], key=lambda b: b["from"])
+
+
+def speaker(a: float, z: float, words: list[dict], loud: list[float], track: list, state: dict) -> list[dict]:
     """The speaker alone from a to z: a new framing about every 3 seconds, cut where a sentence starts or a word is hit hard;
     a crash zoom on the hardest word now and then, a whip after it. One strong cut in three at most."""
     frames, out = ((1.0, .05), (1.16, .04), (1.06, .05), (1.26, .03)), []
@@ -70,35 +121,37 @@ def speaker(a: float, z: float, words: list[dict], loud: list[float], face: bool
             if spots:
                 best = max(spots)
                 stop = best[1]
-                crash = face and best[2] > 1.25 and state["since"] >= 2 and best[1] - HIT - a >= 1.1 and z - best[1] >= 1.3
+                crash = best[2] > 1.2 and state["since"] >= 2 and best[1] - HIT - a >= 1.1 and z - best[1] >= 1.3 and bool(face_in(track, best[1] - HIT, best[1] + 1.4, 0.85))
                 stop -= HIT if crash else 0
+        face = face_in(track, a, stop)
         shot = state.pop("next", None) or ("whip" if state["since"] >= 3 and z - a >= 1.2 and out else "plain")
         state["since"] = 0 if shot != "plain" else state["since"] + 1
         zoom, push = frames[state["turn"] % 4] if face else (1.0, .03) if state["turn"] % 2 else (1.09, .03)
-        out.append({"from": round(a, 3), "to": round(stop, 3), "shot": shot, "zoom": zoom, "push": push})
+        out.append({"from": round(a, 3), "to": round(stop, 3), "shot": shot, "zoom": zoom, "push": push, "face": face})
         if crash:
             state["next"] = "crash"
         a, state["turn"] = stop, state["turn"] + 1
     return out
 
 
-def scenes(blocks: list[dict], words: list[dict], loud: list[float], length: float, face: dict | None, turn: int) -> list[dict]:
+def scenes(blocks: list[dict], words: list[dict], loud: list[float], length: float, track: list, turn: int) -> list[dict]:
     out, t, used, state = [], 0.0, [], {"since": 0, "turn": turn}
     for b in blocks:
+        face = face_in(track, b["from"], b["to"], 0.85)
         name = pick(b, b["to"] - b["from"], face, used, turn + len(used))
         if name is None:
             continue                                     # nothing in the library shows this yet: he stays on screen
         state.pop("next", None)
-        out += speaker(t, b["from"], words, loud, bool(face), state)
-        out.append({"from": b["from"], "to": b["to"], "shot": name, "block": {k: v for k, v in b.items() if k not in ("from", "to", "view", "until")}})
+        out += speaker(t, b["from"], words, loud, track, state)
+        out.append({"from": b["from"], "to": b["to"], "shot": name, "face": face, "block": {k: v for k, v in b.items() if k not in ("from", "to", "view", "until")}})
         used.append(name); state["since"] = 0; t = b["to"]
-    return out + speaker(t, length, words, loud, bool(face), state)
+    return out + speaker(t, length, words, loud, track, state)
 
 
 def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int = 0) -> dict:
     words, length = [w for w in sheet["words"] if w["end"] > w["start"]], float(sheet["duration"])
     wide = A.is_wide(clip)
-    face = None if wide else A.face_of(clip)
+    track, loud = [] if wide else faces(clip), A.loud_words(clip, words)
     single, seen, refused = [], set(), []
     for k, p in enumerate((proposals + A.own_numbers(words))[:36]):
         b = A.block_from(p, words, folder, k)
@@ -107,12 +160,12 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
         mark = (b["type"], b.get("value"), b["items"][0]["text"], b["items"][0]["at"] if b["type"] != "picture" else 0)
         if mark not in seen and any(set(kinds_of(b)) & set(s["kinds"]) for s in CATALOG.values()):
             seen.add(mark); single.append(b)
-    blocks, style = A.schedule(single, words, length, bool(wide)), sheet.get("style") or {}
-    made = scenes(blocks, words, A.loud_words(clip, words), length, face, look)
+    blocks, style = own_lines([b for b in A.schedule(single, words, length, bool(wide))], words, loud, length, track), sheet.get("style") or {}
+    made = scenes(blocks, words, loud, length, track, look)
     if not os.getenv("GOCLIP_TASK_TOKEN"):
-        print(json.dumps({"library_edit": {"valid": len(single), "shown": [[s["shot"], s["from"], s["to"]] for s in made], "refused": refused, "face": face, "wide": wide}}, ensure_ascii=False), flush=True)
+        print(json.dumps({"library_edit": {"valid": len(single), "shown": [[s["shot"], s["from"], s["to"]] for s in made], "refused": refused, "face_seen": round(sum(bool(f) for _, f in track) / max(1, len(track)), 2), "wide": wide}}, ensure_ascii=False), flush=True)
     return {"duration": length, "look": A.LOOKS[look % 3], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "", "hook": sheet.get("hook_text") or "",
-            "face": face, "hookFace": A.face_at_start(clip), "wide": wide, "scenes": made, "captions": A.captions(words, length)}
+            "face": None, "hookFace": A.face_at_start(clip), "wide": wide, "scenes": made, "captions": A.captions(words, length)}
 
 
 def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
