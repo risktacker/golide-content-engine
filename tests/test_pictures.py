@@ -48,13 +48,14 @@ def test_eight_are_reached_by_searching_and_a_namesake_is_not_taken(tmp_path):
     src.mkdir()
     (src / "01-photo.png").write_bytes(_pic("a"))
     (src / "01-top.png").write_bytes(_pic("b"))
-    sources = [{"ok": True, "url": "https://news.com/a", "title": "News", "photos": ["01-photo.png"], "top": "01-top.png"}]
+    sources = [{"ok": True, "url": "https://news.com/a", "title": "News", "headline": [1, 2, 3, 4], "photos": ["01-photo.png"], "top": "01-top.png"}]
     names = ["OpusClip", "Alexandra Botez", "Andrea Botez", "Content Rewards", "GoClip"]
     tube = Tube([*names, *(f"{n} again" for n in names), "Somebody else"])
     got = pictures.collect(sources, src, tmp_path / "real", lambda: [{"name": n, "query": n, "also": ""} for n in names], tube, get=_get)
     assert len(got) >= pictures.NEED and sum(g["kind"] == "photo" for g in got) >= pictures.NEED
     assert not any("Somebody" in g["shows"] or "Something" in g["shows"] for g in got)
-    assert all((tmp_path / "real" / g["file"]).exists() for g in got) and got[0]["source"] == "news.com"
+    assert all((tmp_path / "real" / g["file"]).exists() for g in got) and any(g["shows"].endswith("News") for g in got)
+    assert not any("[1, 2" in g["shows"] for g in got)
     assert tube.asked <= pictures.SEARCHES
 
 

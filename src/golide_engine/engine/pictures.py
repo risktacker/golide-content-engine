@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 NEED = 8               # never fewer than this, when the net has them
-MOST = 16
+MOST = 26
 TWICE = 2              # one picture at most twice a video
 SEARCHES = 6           # YouTube searches a video (100 units each of the 10,000 a day)
 AGENT = {"User-Agent": "GOLIDE-engine/1.0 (https://studio.golidee.com; hello@golidee.com) python-urllib"}
@@ -64,6 +64,8 @@ class Album:
         except Exception:  # noqa: BLE001 - not a picture
             return False
         if min(im.size) < 340 or max(im.size) / min(im.size) > 3.2:
+            return False
+        if sum(im.convert("L").resize((64, 64)).histogram()[:9]) > 0.55 * 64 * 64:  # mostly black: a carousel or a player that had not loaded
             return False
         small = im.resize((9, 8)).convert("L")
         if ImageStat.Stat(im.convert("L").resize((64, 64))).stddev[0] < 12:       # blank, or one flat colour
@@ -137,50 +139,55 @@ def collect(sources: list[dict[str, Any]], folder: Path, out: Path, things: Call
             album.add(path.read_bytes(), shows, str(s.get("url") or ""), kind)
 
     good = [s for s in sources if s.get("ok")]
-    for s in sorted(good, key=lambda s: not s.get("person")):                 # the person first
-        for n, file in enumerate((s.get("photos") or [])[:3]):
-            what = s.get("person") or s.get("subject") or s.get("headline") or s.get("title") or ""
-            if s.get("kind") == "still":
-                what = f"{s['person']}: {s.get('title')}"
-            elif not s.get("person") and n:
-                what = f"a picture in the article: {what}"
-            have(s, file, what, "photo")
-    for s in good:                                                            # more of his own videos
-        for v in (s.get("videos") or [])[:5]:
+    about = lambda s: s.get("title") or s.get("subject") or s.get("url") or ""   # noqa: E731 (`headline` is a place on the page, not words)
+    for s in good:                                                            # the person first, then what was found for a named thing
+        if s.get("person") or (s.get("picture_only") and _key(s.get("subject")) <= _key(s.get("url"))):
+            for file in (s.get("photos") or [])[:1]:
+                have(s, file, f"{s['person']}: {s.get('title')}" if s.get("kind") == "still" else s.get("person") or about(s), "photo")
+    for s in good:                                                            # one more of his own videos
+        for v in (s.get("videos") or [])[:1]:
             data = frame_of(v["id"], get)
             if data:
                 album.add(data, f"{s.get('person')}, in the video: {v['title']}", f"https://www.youtube.com/watch?v={v['id']}", "photo")
+    named = things()
+    for s in good:                                                            # an article about one of them: its own pictures are the story's
+        if not s.get("person") and not s.get("picture_only") and any(_key(t.get("name")) <= _key(about(s)) for t in named if t.get("name")):
+            for file in (s.get("photos") or [])[:3]:
+                have(s, file, f"a picture in the article: {about(s)}", "photo")
     asked = 0
-    if album.real() < NEED + 2:
-        for t in things():
-            name, also = str(t.get("name") or "").strip(), _key(t.get("also") or "")
-            if not name or album.real() >= NEED + 4:
+    for t in named:                                                        # every real thing the script names, always
+        name, also = str(t.get("name") or "").strip(), _key(t.get("also") or "")
+        if not name:
+            continue
+        try:
+            for data, shows, url in commons(name, get, 1):
+                album.add(data, shows, url, "photo")
+        except Exception as error:  # noqa: BLE001 - one place that does not answer: the next one
+            print(json.dumps({"status": "commons_failed", "name": name, "error": str(error)[:120]}))
+        if not youtube or asked >= SEARCHES:
+            continue
+        asked += 1
+        try:
+            found = youtube.search().list(part="snippet", q=str(t.get("query") or name), type="video", maxResults=10).execute().get("items") or []
+        except Exception as error:  # noqa: BLE001
+            print(json.dumps({"status": "video_search_failed", "name": name, "error": str(error)[:160]}))
+            continue
+        kept = 0
+        for v in found:
+            snip = v["snippet"]
+            whole = _key(f"{snip.get('title')} {snip.get('description')} {snip.get('channelTitle')}")
+            if kept >= 2 or not _key(name) <= _key(f"{snip.get('title')} {snip.get('channelTitle')}") or not also <= whole:
                 continue
-            try:
-                for data, shows, url in commons(name, get):
-                    album.add(data, shows, url, "photo")
-            except Exception as error:  # noqa: BLE001 - one place that does not answer: the next one
-                print(json.dumps({"status": "commons_failed", "name": name, "error": str(error)[:120]}))
-            if not youtube or asked >= SEARCHES:
-                continue
-            asked += 1
-            try:
-                found = youtube.search().list(part="snippet", q=str(t.get("query") or name), type="video", maxResults=10).execute().get("items") or []
-            except Exception as error:  # noqa: BLE001
-                print(json.dumps({"status": "video_search_failed", "name": name, "error": str(error)[:160]}))
-                continue
-            kept = 0
-            for v in found:
-                snip = v["snippet"]
-                whole = _key(f"{snip.get('title')} {snip.get('description')} {snip.get('channelTitle')}")
-                if kept >= 2 or not _key(name) <= _key(f"{snip.get('title')} {snip.get('channelTitle')}") or not also <= whole:
-                    continue
-                data = frame_of(v["id"]["videoId"], get)
-                if data and album.add(data, f"{name}: a frame of the video \"{snip.get('title')}\"", f"https://www.youtube.com/watch?v={v['id']['videoId']}", "photo"):
-                    kept += 1
+            data = frame_of(v["id"]["videoId"], get)
+            if data and album.add(data, f"{name}: a frame of the video \"{snip.get('title')}\"", f"https://www.youtube.com/watch?v={v['id']['videoId']}", "photo"):
+                kept += 1
+    for n in range(4):                                                        # the articles' own pictures: each one's first, more only when needed
+        for s in good:
+            if (n == 0 or album.real() < NEED) and not s.get("person") and not s.get("picture_only") and len(s.get("photos") or []) > n:
+                have(s, s["photos"][n], f"a picture in the article: {about(s)}", "photo")
     for s in good:                                                            # the real pages: the product's own screens
         if s.get("top") and not s.get("picture_only"):
-            have(s, s["top"], f"the page {s.get('headline') or s.get('title') or s.get('url')}", "screen")
+            have(s, s["top"], f"the page {about(s)}", "screen")
     print(json.dumps({"status": "real_pictures", "photos": album.real(), "screens": len(album.items) - album.real(), "searched": asked,
                       "shows": [i["shows"][:70] for i in album.items]}))
     if len(album.items) < NEED:
