@@ -26,6 +26,12 @@ Every scene
 1. Shows what is said, so that someone with the sound off understands the point. Ask first: what is the picture of this
    sentence? Draw the thing or the action (a horse sketch that gets erased, a hand with fingers counted, a replay on a screen, a
    chord on a neck), with real shape and detail, not an icon beside a word. Never a card with only words.
+   REAL FIRST: when the scene has `real` (real pictures of the story, in `public/real/`, each with what it `shows`), the picture IS the scene:
+   large (at least half of `content_box`), sharp, moving slowly (a push in, a pan, a cut-out stepping forward, two pictures compared), with
+   the scene's words and drawings built around it. Look at every picture before you use it: leave out one that is blurred, mostly text, or does
+   not show what it says. Crop so no web page's small print or stray figures are read. Name its `source` in small type on the picture's frame.
+   Draw only what no picture shows: an idea, an instruction, a feeling. A drawn stand-in for a real person, product or company that
+   has a picture here is wrong. Never redraw or alter a real person's face or body, never put words in their mouth.
 2. Lands on the words: each thing appears, moves or changes on the word that names it, from the times in `scenes.json`.
    Something new happens at least every 2 seconds, and the last idea holds still for at least 0.7 s before the scene ends.
    No empty boxes waiting to be filled: a card, a row or a panel arrives together with what is in it.
@@ -42,7 +48,7 @@ Every scene
 5. Uses the video's look (`look`): `sky` and `skywhite` are the light porcelain stage of the example with the accent #0ea5e9 or
    the example's blue; `paper` is the repo's `paper` look. Same stage and same type in all your scenes, a different movement and
    layout in each. A label never sits on the thing it names. Fonts: Inter.
-6. No sound, no captions, no mascot, no watermark, no repo or author names, no web address unless it is said.
+6. No sound, no captions, no mascot, no watermark, no repo or author names, no web address unless it is said (a real picture's own `source` is the exception).
 
 A scene with `role` "opening" is the first thing anyone sees: read `whole_script` (or `story` when it is there), find the story's strongest moment and open
 on it, already moving, full of the story's own things (the falling rocket and the open arms, not a title card), and let it

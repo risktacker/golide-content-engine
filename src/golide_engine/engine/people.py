@@ -144,6 +144,9 @@ def find(people: list[dict[str, Any]], youtube: Any, folder: Path, get: Callable
                 kept += 1
                 out.append({**base, "kind": "still", "title": v["snippet"]["title"], "photo": file, "photos": [file],
                             "watch": f"https://www.youtube.com/watch?v={v['id']['videoId']}"})
+        rest = [{"id": v["id"]["videoId"], "title": v["snippet"]["title"]} for v in top[kept:]]        # more of his videos, for the scenes (pictures.py)
+        if out and out[-1]["person"] == name:
+            out[-1]["videos"] = rest
         out.append({**base, "kind": "page", "title": f"{name} on YouTube", "picture_only": False, "ok": False, "product": name})
         print(json.dumps({"status": "person_found", "name": name, "channel": url, "stills": kept}))
     return out

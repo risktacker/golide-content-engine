@@ -334,6 +334,8 @@ def write(production_id: str, payload: dict[str, Any], voice: Path, folder: Path
         for name, path in (extra or {}).items():
             if any(name == f"footage-{i}.mp4" for i in missing):
                 put(job, name, path.read_bytes(), "video/mp4")
+            elif name.startswith("real-"):                       # the story's real pictures (engine/pictures.py)
+                put(job, name, path.read_bytes(), "image/jpeg")
         put(job, "job.json", json.dumps({**payload, "todo": missing}, ensure_ascii=False).encode(), "application/json")
         parts = max(1, -(-len(missing) // PER_PART))
         start(job, parts)
@@ -447,7 +449,7 @@ def cut_at(edit: dict[str, Any], todo: list[dict[str, Any]], seconds: float) -> 
 
 
 def make(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]], voice: Path, folder: Path, title: str,
-         production_id: str, cues: list[dict[str, Any]], until: float | None = None) -> int:
+         production_id: str, cues: list[dict[str, Any]], until: float | None = None, deal: Any = None) -> int:
     from .shotcraft import pick_look
     fmt = edit["format"]
     look = edit.setdefault("look_scheme", pick_look(edit))
@@ -463,12 +465,24 @@ def make(edit: dict[str, Any], lines: list[Any], words: list[dict[str, Any]], vo
     payload = {"title": title, "format": fmt, "size": SIZE[fmt], "content_box": CONTENT[fmt], "fps": FPS, "look": look,
                "beats": todo}
     (folder / "written").mkdir(parents=True, exist_ok=True)
+    if deal:                                  # the real pictures, each on the scenes it shows; asked once, kept for a re-run
+        dealt = folder / "written" / "real.json"
+        known = json.loads(dealt.read_text(encoding="utf-8")) if dealt.exists() else None
+        if known and known["ids"] == [b["id"] for b in todo]:
+            for b in todo:
+                if known["real"].get(b["id"]):
+                    b["real"] = known["real"][b["id"]]
+        else:
+            deal(todo)
+            dealt.write_text(json.dumps({"ids": [b["id"] for b in todo], "real": {b["id"]: b["real"] for b in todo if b.get("real")}},
+                                        indent=1, ensure_ascii=False), encoding="utf-8")
     if (folder / "keep-scenes").exists():            # a touch of an approved cut (kept.recut): only the changed lines are written
         reuse(production_id, payload, folder / "written")
     (folder / "written" / "beats.json").write_text(json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")
     mp3 = folder / "written" / "voice.mp3"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(voice), "-ac", "1", "-b:a", "96k", str(mp3)], check=True)
-    clips = write(production_id, payload, mp3, folder / "written")
+    real = {f"real-{r['file']}": folder / "real" / r["file"] for b in todo for r in b.get("real") or []}
+    clips = write(production_id, payload, mp3, folder / "written", extra=real)
     return apply(edit, todo, clips, cues)
 
 
@@ -498,6 +512,11 @@ def main(argv: list[str] | None = None) -> int:
                 if not data:
                     raise SystemExit(f"footage-{i}.mp4 of {a.job} is not in storage")
                 (a.folder / f"footage-{i}.mp4").write_bytes(data)
+        for name in sorted({r["file"] for b in job["beats"] if b["id"] in job["todo"] for r in b.get("real") or []}):
+            data = get(a.job, f"real-{name}")
+            if not data:
+                raise SystemExit(f"real-{name} of {a.job} is not in storage")
+            (a.folder / f"real-{name}").write_bytes(data)
     elif a.action == "split":                  # one writer's share, no storage needed
         data = json.loads((a.folder / "job.json").read_text(encoding="utf-8"))
         todo = data.pop("todo")
@@ -511,6 +530,10 @@ def main(argv: list[str] | None = None) -> int:
         for clip in a.folder.glob("footage-*.mp4"):        # the other writers' clips are not this one's
             if clip.stem.removeprefix("footage-") not in mine:
                 clip.unlink()
+        ours = {f"real-{r['file']}" for b in data["beats"] for r in b.get("real") or []}
+        for picture in a.folder.glob("real-*.jpg"):
+            if picture.name not in ours:
+                picture.unlink()
         print(json.dumps({"part": a.part, "scenes": len(data["beats"]), "cards": len(data["your_cards"])}))
     elif a.action == "deliver":                # finished scenes -> storage (also when the writer stopped half way)
         made = sorted(a.folder.glob("b*.mp4"))

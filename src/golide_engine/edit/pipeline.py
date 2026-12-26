@@ -521,8 +521,36 @@ def run(production, spec: dict[str, Any], work: Path, production_id: str, plan: 
     if scene_writer.switched_on(fmt, cfg_now):
         # owner 2026-12-22 (approved from stills): the pictures are WRITTEN from the repos' recipes, one scene per whole
         # sentence (edit/scene_writer.py). No fallback: a missing scene stops the video
+        # owner 2026-12-26: real pictures first, at least 8 a video, found by the engine itself (engine/pictures.py)
+        from ..engine import pictures
+        album = folder / "pictures.json"
+        said_all = f"TITLE: {spec.get('title') or ''}\n\nSCRIPT\n" + " ".join(str(x.get("text") or "") for x in plan.get("lines") or [])
+
+        def small(rules, content, schema, most, name):
+            production._reserve(spec, text_model, Usage(input_tokens=len(content) // 3 + 600, output_tokens=most))
+            output = text.generate_json(rules, content, schema, max_output_tokens=most)
+            production._record_text(production_id, name, output)
+            return output.value
+
+        def pictures_stage():
+            got = pictures.collect(sources, capture_dir, folder / "real", lambda: list(small(
+                pictures.THINGS, said_all, pictures.THINGS_SCHEMA, 2500, "picture-subjects").get("things") or []), production.youtube)
+            album.write_text(json.dumps(got, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+        try:
+            production.runner.run(production_id, "pictures-v1", pictures_stage, attempts=1)
+        except Exception as error:  # noqa: BLE001 - said loudly; the scenes are written from the pages and drawings
+            print(json.dumps({"status": "pictures_failed", "error": str(error)[:300]}))
+            print(f"::warning title=Real pictures::{str(error)[:300]}")
+        items = json.loads(album.read_text(encoding="utf-8")) if album.exists() else []
+
+        def deal(todo):
+            pictures.deal(items, todo, lambda content: list(small(
+                pictures.MATCH, content, pictures.MATCH_SCHEMA, 5000, "picture-scenes").get("scenes") or []))
+
         def written_stage():
-            made = scene_writer.make(edit, lines, timed_words, narration, folder, str(spec.get("title", "")), production_id, cues)
+            made = scene_writer.make(edit, lines, timed_words, narration, folder, str(spec.get("title", "")), production_id, cues,
+                                     deal=deal if items else None)
             editor.save(edit, folder / "edit-list.json")
             from . import shotkit
             print(json.dumps({"status": "written_scenes", "scenes": made, "goli_share": round(shotkit.goli_share(edit), 3)}))

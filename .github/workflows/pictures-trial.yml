@@ -1,0 +1,71 @@
+name: Real pictures trial
+
+# 2026-12-26 (owner: "why can't 8 be reached"): the picture search (engine/pictures.py) tried for free on one queued script. No model
+# is asked: the things it names come in by hand. The pictures it keeps go to the branch pictures-trial.
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Name of this trial"
+        required: true
+      people:
+        description: 'JSON [{"name": "...", "main": true}]'
+        default: "[]"
+      pages:
+        description: 'JSON [{"title": "...", "url": "..."}]'
+        default: "[]"
+      things:
+        description: 'JSON [{"name": "...", "query": "...", "also": ""}]'
+        required: true
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+      NAME: ${{ inputs.name }}
+      PEOPLE: ${{ inputs.people }}
+      PAGES: ${{ inputs.pages }}
+      THINGS: ${{ inputs.things }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2-dev pkg-config >/dev/null
+          python -m pip install -q -e '.[production,video]'
+          python -m playwright install --with-deps chromium >/dev/null
+      - run: |
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          from golide_engine.engine import people, pictures
+          from golide_engine.engine.source_capture import capture
+          from golide_engine.youtube.auth import services
+          yt = services()[0]
+          out = Path("trial") / re.sub(r"[^a-z0-9-]+", "-", os.environ["NAME"].lower())
+          pages = json.loads(os.environ["PAGES"])
+          src = capture({"claims": [{"claim": p["title"], "source_title": p["title"], "source_url": p["url"]} for p in pages]}, out / "sources") if pages else []
+          who = json.loads(os.environ["PEOPLE"])
+          found = people.find(who, yt, out / "sources", pages=src) if who else []
+          people.capture_pages(found, out / "sources")
+          got = pictures.collect(src + found, out / "sources", out / "real", lambda: json.loads(os.environ["THINGS"]), yt)
+          (out / "pictures.json").write_text(json.dumps(got, indent=1))
+          sheet = Image.new("RGB", (1600, 250 * -(-len(got) // 4)), "white")
+          for n, g in enumerate(got):
+              im = Image.open(out / "real" / g["file"]); im.thumbnail((390, 215))
+              x, y = n % 4 * 400 + 5, n // 4 * 250
+              sheet.paste(im, (x, y)); ImageDraw.Draw(sheet).text((x, y + 220), f"{n + 1} [{g['kind']}] {g['shows'][:58]}".encode("ascii", "replace").decode(), "black")
+          sheet.save(out / "sheet.jpg", quality=85)
+          PY
+      - run: |
+          git config user.name golide-bot; git config user.email bot@golidee.com
+          git checkout -B pictures-trial
+          find trial -name sources -type d -prune -exec rm -rf {} +
+          git add -f trial && git commit -qm "Real pictures trial" && git push -qf origin pictures-trial

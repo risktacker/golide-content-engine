@@ -166,6 +166,12 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - Finished scenes are kept in storage: a re-run writes only what is missing. Trials: `written-trial.yml` (never published).
 - `config/keep-media.json`: jobs the 48 h cleanup never deletes.
 
+## Real pictures first (owner 2026-12-26: "why can't 8 be reached... not every video you will be monitoring"): every long video and Short
+- `engine/pictures.py`, stage pictures-v1, before any scene is written: at least 8 real pictures of the story, found by the engine itself: the photos on its
+  pages, his own videos, a video search and Wikimedia Commons for every real thing the script names, then the products' own screens. Never a message to him.
+- `deal` gives each picture to the scenes it shows (`real` on the beat), one picture at most twice a video. The writer builds the scene around it; a drawing
+  only for what no picture shows (`config/scene-edit-brief.md`, REAL FIRST). Free try: `pictures-trial.yml`.
+
 ## Goli the presenter (owner 2026-12-24: "gestures like a normal person presenting", "the voice is speaking, he is quiet"): wins over older Goli rules
 - Standing, he is the live rigged Goli on Shorts AND long videos (`compose.live_side`); the flat pictures are only for when live_studio is off.
 - He acts from the words: `presenter` in `goli_live.js` cuts the script into phrases, one gesture each, its stroke on the word that calls for it

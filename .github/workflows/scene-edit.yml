@@ -75,6 +75,7 @@ jobs:
           cp remotion/package.json remotion/package-lock.json remotion/tsconfig.json "$WS/"
           cp -r remotion/node_modules "$WS/node_modules"
           cp in/scenes.json "$WS/"; cp in/voice.mp3 "$WS/public/"; cp tools/check_scenes.py "$WS/"
+          mkdir -p "$WS/public/real"; for f in in/real-*.jpg; do [ -e "$f" ] && cp "$f" "$WS/public/real/$(basename "${f#in/real-}")"; done      # the story's real pictures
           BRIEF=scene-edit-brief; [ "$(jq -r '.brief // ""' in/scenes.json)" = client-video-brief ] && BRIEF=client-video-brief
           if [ "$(jq -r '.brief // ""' in/scenes.json)" = footage-edit-brief ]; then      # his own video (owner 2026-12-25)
             BRIEF=footage-edit-brief; mkdir -p "$WS/public/footage" "$WS/src/kit"
