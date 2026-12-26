@@ -50,7 +50,7 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   story is in the title's WORDS and in its hashtags, in the description and the tags, never only one of them. Shorts and long videos:
   `youtube_metadata.with_main_name` (a name the script says). GoClip: the creator by the name people search (MKBHD), `named` in `worker/goclip.js`.
 - Never a role for a name (owner 2026-12-26: "the words are generic, 'creator' all that"): a story about a person has his real full name in the title next to
-  the product (`with_person`); 'creator', 'founder', 'CEO' alone are refused. The Engine's pick card shows OUR title (`pick.name_it`), theirs small under it.
+  the product (`with_person`); 'creator', 'founder', 'CEO' alone are refused, next to the name they are fine. His favourite shape: "Boris Cherny Built Claude Code. Here's How He Uses It". The Engine's pick card shows OUR title (`pick.name_it`), theirs small under it.
 - Tutorial blocks (owner 2026-12-05, course part 1: "commands should be written down... people need to learn"):
   a sentence that says what to type, run, paste or press shows exactly that, first in line (`edit/tutorial.py`, after
   the room and before the showreel): a typed terminal (`claude --version`, `mkdir my-first-project`, `/help`, typed as
