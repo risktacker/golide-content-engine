@@ -78,3 +78,5 @@ passcode  # seen in your recording and the research sources
 passcodes  # seen in your recording and the research sources
 bot  # seen in your recording and the research sources
 midjourney  # seen in your recording and the research sources
+elevenlabs  # seen in the research sources
+suno  # seen in your recording and the research sources
