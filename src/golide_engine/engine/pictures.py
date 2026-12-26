@@ -174,7 +174,9 @@ def collect(sources: list[dict[str, Any]], folder: Path, out: Path, things: Call
             continue
         kept = 0
         for v in found:
-            snip = v["snippet"]
+            snip = v.get("snippet") or {}
+            if not (v.get("id") or {}).get("videoId"):                        # YouTube slips a channel in now and then
+                continue
             whole = _key(f"{snip.get('title')} {snip.get('description')} {snip.get('channelTitle')}")
             if kept >= 2 or not _key(name) <= _key(f"{snip.get('title')} {snip.get('channelTitle')}") or not also <= whole:
                 continue

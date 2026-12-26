@@ -29,7 +29,7 @@ class Tube:
         return self
 
     def execute(self):
-        return {"items": [{"id": {"videoId": f"{self.asked}v{n}"}, "snippet": {"title": t, "description": "", "channelTitle": "c"}}
+        return {"items": [{"id": {"kind": "youtube#channel"}, "snippet": {"title": self.titles[0]}}] + [{"id": {"videoId": f"{self.asked}v{n}"}, "snippet": {"title": t, "description": "", "channelTitle": "c"}}
                           for n, t in enumerate(self.titles)]}
 
 
