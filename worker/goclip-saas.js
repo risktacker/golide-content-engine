@@ -410,7 +410,7 @@ export async function handleSaas(request, env, url, handlers) {
   const path = inner.pathname, method = request.method;
   if (path === "/api/public" && method === "GET") {
     const s = await readSwitches(env);
-    return new Response(JSON.stringify({mode:s.mode, links:s.links === "on", socials:s.socials ? s.socials.split(",") : []}), {headers:{"content-type":"application/json", "cache-control":"public, max-age=60"}});
+    return new Response(JSON.stringify({mode:s.mode, links:s.links === "on", library:s.library === "on", socials:s.socials ? s.socials.split(",") : []}), {headers:{"content-type":"application/json", "cache-control":"public, max-age=60"}});
   }
   // a form on another site can never act for a signed-in customer
   const origin = request.headers.get("origin");

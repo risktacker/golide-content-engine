@@ -198,3 +198,8 @@ def test_the_customers_machine_gets_every_folder_it_copies():
     ignore = next(p for p in (root / "runner/Dockerfile.dockerignore", root / ".dockerignore") if p.exists()).read_text().split()
     copied = [w for line in (root / "runner/Dockerfile").read_text().splitlines() if line.startswith("COPY ") for w in line.split()[1:-1]]
     assert all(any(c == i[1:] or c.startswith(i[1:] + "/") for i in ignore if i.startswith("!")) for c in copied), "a folder the Dockerfile copies is on the ignore list"
+
+
+def test_the_sales_page_counts_the_shots_right():
+    """golidee.com/goclip says 11, 21 and 32 graphic styles (the site's app/goclip/page.tsx EDIT): change both together."""
+    assert [sum(L.may(n, plan) for n in L.CATALOG) for plan in ("free", "starter", "pro")] == [11, 21, 32]
