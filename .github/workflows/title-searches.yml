@@ -14,6 +14,10 @@ on:
         required: false
         default: ""
 
+      trending:
+        description: "yes = show what is trending in tech in the last 48 hours instead (picks nothing)"
+        required: false
+        default: ""
       title:
         description: "Try: a title to make searchable (nothing is changed)"
         required: false
@@ -43,7 +47,9 @@ jobs:
           SEEDS: ${{ inputs.seeds }}
           TRY_TITLE: ${{ inputs.title }}
           TRY_FACTS: ${{ inputs.facts }}
-          ANTHROPIC_API_KEY: ${{ inputs.title != '' && secrets.ANTHROPIC_API_KEY || '' }}
+          ANTHROPIC_API_KEY: ${{ (inputs.title != '' || inputs.trending != '') && secrets.ANTHROPIC_API_KEY || '' }}
+          TRENDING: ${{ inputs.trending }}
         run: |
+          if [ -n "$TRENDING" ]; then python -m golide_engine.youtube.trending; exit; fi
           IFS='|' read -r -a seeds <<< "$SEEDS"
           python -m golide_engine.youtube.searches "$VID" "${seeds[@]}"
