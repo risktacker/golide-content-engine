@@ -166,7 +166,8 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
 .res{width:100%;border-collapse:collapse;font-size:15px}.res th{text-align:left;font-weight:400;color:var(--faint);font-size:14px;padding:6px 14px 6px 0}.res td{border-top:1px solid var(--line);padding:12px 14px 12px 0;vertical-align:top;overflow-wrap:anywhere}.res .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:620px){.res.flow tr:first-child{display:none}.res.flow tr{display:flex;flex-wrap:wrap;gap:2px 16px;border-top:1px solid var(--line);padding:12px 0}.res.flow td{border:0;padding:0}.res.flow td:first-child{flex-basis:100%}.res.flow td[data-l]:not(:empty):before{content:attr(data-l) " ";color:var(--faint)}}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--text);color:var(--bg);border-radius:8px;padding:12px 16px;font-size:15px;z-index:30;display:none}
-.foot{border-top:1px solid var(--line);padding:22px 0 calc(22px + env(safe-area-inset-bottom));font-size:14px;color:var(--muted)}.foot .wrap{display:flex;gap:6px 22px;flex-wrap:wrap}.foot a{text-decoration:none;padding:6px 0}.foot a:hover{color:var(--text)}
+.foot{border-top:1px solid var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bottom));font-size:14px;color:var(--muted)}.foot .wrap{display:flex;align-items:center;justify-content:space-between;gap:4px 28px;flex-wrap:wrap}.foot nav{display:flex;gap:0 22px}.foot a{text-decoration:none;display:inline-flex;align-items:center;min-height:40px}.foot a:hover{color:var(--text)}.foot .help a{color:var(--text)}
+@media(max-width:719px){.foot .wrap{flex-direction:column;align-items:flex-start}}
 .gl-load{width:16px;height:16px;flex:none;margin-right:7px;overflow:visible}.gl-load circle{fill:currentColor;opacity:.25;animation:glPhase 1.4s ease-in-out infinite}.gl-load .gl-gold{fill:var(--gold)}
 @keyframes glPhase{0%,100%{opacity:.22}45%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.gl-load circle,.strip.run .now{animation:none;opacity:.8}.menu,.menu.open{transition:none}}
@@ -254,7 +255,10 @@ body.saas:not(.posts) .pick{display:none}
   <div class="add own"><a class="btn sm" href="/api/goclip/oauth/youtube">Add YouTube</a><a class="btn sm" href="/api/goclip/oauth/instagram">Add Instagram</a><a class="btn sm" href="/api/goclip/oauth/linkedin">Add LinkedIn</a></div><div class="add" id="studio-back"></div></section>
 <section class="page own" data-view="used" hidden><h1>What your edits used</h1><p class="note">Last 30 days.</p><div id="used"></div></section>
 </main>
-<footer class="foot"><div class="wrap"><span>GoClip by GOLIDE</span><div class="grow"></div><a href="https://golidee.com/goclip">About GoClip</a><a href="https://golidee.com/goclip/terms">Terms</a><a href="mailto:hello@golidee.com">hello@golidee.com</a></div></footer>
+<footer class="foot"><div class="wrap"><a href="https://golidee.com">GoClip by GOLIDE</a>
+  <span class="help cust">Need help?&nbsp; <a href="mailto:support@golidee.com?subject=GoClip%20help">support@golidee.com</a></span>
+  <nav class="cust" aria-label="Footer"><a href="mailto:billing@golidee.com?subject=GoClip%20payment">Payments</a><a href="https://golidee.com/goclip/terms">Terms</a><a href="https://golidee.com/privacy">Privacy</a></nav>
+  <nav class="own" aria-label="Footer"><a href="/">Studio</a><a href="/goclip-saas">Customers</a><a href="https://golidee.com/goclip" target="_blank" rel="noopener">Sales page</a></nav></div></footer>
 <div class="dock" id="dock"><div class="wrap">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b id="selcount" style="font-weight:500"></b><div class="grow"></div><button class="btn sm" id="clear" type="button">Clear</button></div>
   <div class="acc" id="targets"></div>
