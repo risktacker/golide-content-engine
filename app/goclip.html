@@ -203,7 +203,7 @@ body.saas:not(.posts) .pick{display:none}
   <button class="icon" id="menu-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <nav><a href="#" data-nav="home">Your videos</a><a href="#results" data-nav="results">Results</a><a href="#brand" data-nav="brand">Brand kit</a>
     <a class="cust" href="#minutes" data-nav="minutes">Plan and payments</a><a id="accnav" href="#accounts" data-nav="accounts">Accounts</a><a class="own" href="#used" data-nav="used">What your edits used</a></nav>
-  <nav><a class="cust" href="/goclip#plans">Plans</a><a class="cust" href="/account">Account</a><a class="own" href="/goclip-saas">Customers</a><a class="own" href="/">Studio</a>
+  <nav><a class="cust" href="/account">Account</a><a class="own" href="/goclip-saas">Customers</a><a class="own" href="/">Studio</a>
     <button id="theme" type="button">Light or dark</button><a href="https://golidee.com">Back to golidee.com</a></nav>
   <div class="who cust" id="who"></div>
 </aside>
@@ -564,8 +564,8 @@ function renderAccount(){if(acct&&acct.longest)$("#limit").textContent=`Up to ${
   const until=acct.plan==="free"?`${acct.minutes_month} minutes every month`:!acct.bought?"A gift from GOLIDE":`$${acct.price} a month${acct.paid_until?`, paid until ${day(acct.paid_until)}`:""}`;
   $("#acct").innerHTML=`<div><span class="note">Your plan</span><b>${esc(acct.plan_name)}</b><span class="note">${esc(until)}</span></div><div class="${low?"low":""}"><span class="note">Minutes left</span><b>${num(l.minutes)}</b><span class="note">up to ${acct.longest} from one video</span></div><div class="grow"></div><div class="rowx" style="margin:0">${top?"":'<button class="btn main" data-upplan type="button">Upgrade</button>'}<button class="btn ${top?"main":""}" data-more type="button">Get more minutes</button></div>`;
   const pays=acct.payments||[];
-  $("#paid").innerHTML=`<h3 class="sub">Payments</h3>${pays.length?`<table class="res"><tr><th>Paid for</th><th>Amount</th><th>Date</th></tr>${pays.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">$${x.usd}</td><td class="num">${day(x.at)}</td></tr>`).join("")}</table>`:'<p class="note">No payments yet.</p>'}
-    <p class="note" style="margin-top:12px">${pays.length?"To cancel, open the Whop receipt in your email. You keep the plan until the date above. ":""}A wrong charge or a refund: <a href="mailto:billing@golidee.com?subject=GoClip%20payment">billing@golidee.com</a></p>`;
+  $("#paid").innerHTML=`<h3 class="sub">Payments</h3>${pays.length?`<table class="res"><tr><th>Paid for</th><th>Amount</th><th>Date</th></tr>${pays.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">$${x.usd}</td><td class="num">${x.back?"given back":day(x.at)}</td></tr>`).join("")}</table>`:'<p class="note">No payments yet.</p>'}
+    <p class="note" style="margin-top:12px">${acct.bought?acct.manage_url?`<a href="${esc(acct.manage_url)}" target="_blank" rel="noopener">Change your card or cancel</a>. You keep the plan until the date above. `:"To cancel, open the Whop receipt in your email. You keep the plan until the date above. ":""}A wrong charge or a refund: <a href="mailto:billing@golidee.com?subject=GoClip%20payment">billing@golidee.com</a></p>`;
   $("#spends").innerHTML=acct.spends.length?`<h3 class="sub">Minutes used</h3><table class="res"><tr><th>Used for</th><th>Minutes</th><th>Date</th></tr>${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount}</td><td class="num">${x.refunded?"given back":day(x.created_at)}</td></tr>`).join("")}</table>`:"";
   if(acct.waits)$("#setup").textContent="Today's free videos are used up. A new free video starts tomorrow. On a paid plan it starts now.";
   $("#linkbox").hidden=Boolean(picks)||!acct.links_on;if(!$("#link").value.trim())linkSay();ready();
@@ -698,7 +698,7 @@ document.addEventListener("click",async(ev)=>{
     else if(t.dataset.brand){await api(`/api/goclip/clips/${t.dataset.brand}/brand`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.swap){await api(`/api/goclip/clips/${t.dataset.swap}/swap`,{method:"POST",body:JSON.stringify({to:t.dataset.to})});load();}
     else if(t.dataset.restore){await api("/api/goclip/accounts/restore",{method:"POST",body:JSON.stringify({id:t.dataset.restore})});load();}
-    else if(t.dataset.upplan!==undefined)upgrade("plan",acct.bought?`You are on ${acct.plan_name}. Cancel it from its Whop receipt after you upgrade, so you do not pay for both.`:`You are on ${acct.plan_name}.`);
+    else if(t.dataset.upplan!==undefined)upgrade("plan",acct.bought?`You are on ${acct.plan_name}. When you upgrade it stops renewing by itself, and the minutes you have left stay yours.`:`You are on ${acct.plan_name}.`);
     else if(t.dataset.more!==undefined)upgrade("minutes",`You have ${acct.left.minutes} minutes left.`);
     else if(t.dataset.topost!==undefined){if(!acct.social)upgrade("social","Connect your accounts and post your clips from here. It comes with every paid plan.");else location.hash="accounts";}
     else if(t.dataset.connect){if(!acct.social){upgrade("social","Connect your accounts and post your clips from here. It comes with every paid plan.");return;}

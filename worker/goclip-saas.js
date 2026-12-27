@@ -198,7 +198,7 @@ async function whoAsks(request, env) {
   return who;
 }
 export function planOf(paid) {
-  const live = (paid || []).filter((e) => e.status === "active" && (!e.expires_at || Number(e.expires_at) > Date.now())).map((e) => text(e.entitlement).replace(/^goclip-/, ""));
+  const live = (paid || []).filter((e) => e.status === "active" && (!e.expires_at || Number(e.expires_at) + DAY > Date.now())).map((e) => text(e.entitlement).replace(/^goclip-/, ""));
   return ["studio", "pro", "starter"].find((p) => live.includes(p)) || "free";
 }
 export async function syncAccount(env, who) {
@@ -210,6 +210,7 @@ export async function syncAccount(env, who) {
   for (const p of who.payments || []) {
     const offer = text(p.offer), ref = text(p.ref), pack = PACKS[offer], paid = PLANS[offer.replace(/^goclip-/, "")];
     if (!ref) continue;
+    if (p.back) { await env.DB.prepare("UPDATE goclip_grants SET minutes_left=0, edits_left=0 WHERE id=? AND owner_id=?").bind("pay:" + ref, u.id).run(); continue; }      // the money went back, its minutes too
     if (pack) await grant(env, u.id, "pay:" + ref, {minutes:pack.minutes, source:pack.name});
     else if (paid?.price) await grant(env, u.id, "pay:" + ref, {minutes:paid.minutes, source:`${paid.name} plan`,
       expires:new Date(Number(p.at || Date.now()) + ROLL_DAYS * DAY).toISOString()});
@@ -398,8 +399,9 @@ export async function editorOf(env, owner) {
 export function moneyView(who, plan) {
   const live = (who?.plans || []).filter((e) => e.status === "active" && text(e.entitlement) === `goclip-${plan}` && Number(e.expires_at) > Date.now()), at = (v) => new Date(Number(v)).toISOString();
   const payments = (who?.payments || []).map((p) => ({p, x:PACKS[text(p.offer)] || PLANS[text(p.offer).replace(/^goclip-/, "")]})).filter(({p, x}) => x?.price && Number(p.at) > 0)
-    .map(({p, x}) => ({at:at(p.at), what:PACKS[text(p.offer)] ? x.name : `${x.name} plan`, usd:x.price})).slice(0, 24);
-  return {price:PLANS[plan]?.price || 0, minutes_month:(PLANS[plan] || PLANS.free).minutes, bought:planOf(who?.plans) === plan && plan !== "free", paid_until:live.length ? at(Math.max(...live.map((e) => Number(e.expires_at)))) : "", payments};
+    .map(({p, x}) => ({at:at(p.at), what:PACKS[text(p.offer)] ? x.name : `${x.name} plan`, usd:Number(p.cents) > 0 ? Number(p.cents) / 100 : x.price, back:Boolean(p.back)})).slice(0, 24);
+  return {price:PLANS[plan]?.price || 0, minutes_month:(PLANS[plan] || PLANS.free).minutes, bought:planOf(who?.plans) === plan && plan !== "free", paid_until:live.length ? at(Math.max(...live.map((e) => Number(e.expires_at)))) : "", payments,
+    manage_url:(live.find((e) => /^https:\/\/([a-z0-9-]+\.)*whop\.com\//.test(text(e.manage_url))) || {}).manage_url || ""};
 }
 export async function accountView(env, user, switches, admin = false, who = null) {
   const spends = (await env.DB.prepare("SELECT kind,amount,what,refunded,created_at FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all()).results || [];
