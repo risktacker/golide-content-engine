@@ -19,7 +19,7 @@ def test_plans_on_the_site_and_here_say_the_same():
 
 def test_the_free_minutes_are_the_same_on_the_site():
     site = ROOT.parent / "golide/app/offers.ts"
-    free = re.search(r"free:\{.*?minutes:(\d+)", (ROOT / "worker/goclip-saas.js").read_text()).group(1)
+    free = re.search(r"\bfree:\s*\{.*?\bminutes: ?(\d+)", (ROOT / "worker/goclip-saas.js").read_text()).group(1)
     if site.exists():
         assert f"GOCLIP_FREE_MINUTES = {free};" in site.read_text()
 
