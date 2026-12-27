@@ -169,3 +169,16 @@ def test_a_kept_project_holds_the_plan_and_its_pictures_not_the_clip(tmp_path):
     for f in ("clip.mp4", "Cap.ttf", "p0.jpg"):
         (folder / f).write_bytes(b"x")
     assert sorted(tarfile.open(L.keep({"scenes": []}, folder, tmp_path / "p.tgz")).getnames()) == ["plan.json", "public/p0.jpg"]
+
+
+def test_his_own_picture_is_shown_when_its_name_is_said_and_can_take_a_graphics_place(tmp_path):
+    from PIL import Image
+    Image.new("RGB", (2400, 1200), "white").save(tmp_path / "up", "PNG")
+    words = [{"text": w, "start": i * .4, "end": i * .4 + .3} for i, w in enumerate("open the shop page now and look at it".split())]
+    kit = [{"id": "ab" * 8, "name": "Shop page", "file": tmp_path / "up"}, {"id": "cd" * 8, "name": "Invoice", "file": tmp_path / "up"}]
+    (tmp_path / "public").mkdir()
+    got = L.own_pictures(words, kit, tmp_path / "public")
+    assert len(got) == 1 and got[0]["items"][0]["at"] == .8 and got[0]["own"] and Image.open(tmp_path / "public" / got[0]["src"]).size == (1600, 800)
+    was = {"tier": "pro", "scenes": [{"from": 1, "to": 4, "shot": "stack", "face": None, "block": {"type": "phrase", "items": [{"text": "x", "at": 1}]}}]}
+    now = L.change(was, "picture:1.0:" + "ab" * 8, "Shop page")["scenes"][0]
+    assert now["block"]["src"] == got[0]["src"] and "photo" in L.CATALOG[now["shot"]]["kinds"]

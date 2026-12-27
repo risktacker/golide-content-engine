@@ -343,13 +343,13 @@ def sounds(made: list[dict], length: float, out: Path) -> Path:
     return out
 
 
-def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int = 0, tier: str = "pro", brand: dict | None = None) -> dict:
+def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int = 0, tier: str = "pro", brand: dict | None = None, pictures: list[dict] | None = None) -> dict:
     words, length = [w for w in sheet["words"] if w["end"] > w["start"]], float(sheet["duration"])
     wide = A.is_wide(clip)
     track, loud, frames = [] if wide else faces(clip), A.loud_words(clip, words), sheet.get("frames") if tier in PRO else None
     if frames:                                           # where two frames stand no shot may crop to a face
         track = [(t, f if any(g["kind"] == "one" and g["from"] <= t < g["to"] for g in frames) else None) for t, f in track]
-    single, seen, refused = [], set(), []
+    single, seen, refused = own_pictures(words, pictures or [], folder) if tier in PRO else [], set(), []
     for k, p in enumerate((proposals + A.own_numbers(words))[:36]):
         b = A.block_from(p, words, folder, k)
         if not b:
@@ -374,6 +374,26 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
             "frames": frames or [], "face": None, "hookFace": A.face_at_start(clip), "wide": wide, "brand": brand if tier in PRO else None, "tier": tier, "scenes": made, "captions": captions_pro(words, length, loud) if tier in PRO else A.captions(words, length)}
 
 
+def picture_file(source: Path, folder: Path, key: str) -> str:
+    """A customer's own picture, opened and written again small and clean (never the uploaded bytes in the render)."""
+    from PIL import Image, ImageOps
+    Image.MAX_IMAGE_PIXELS = 60_000_000
+    with Image.open(source, formats=("PNG", "JPEG")) as raw:
+        im = ImageOps.exif_transpose(raw).convert("RGBA")
+    im.thumbnail((1600, 1600)); im.save(folder / f"own-{key}.png")
+    return f"own-{key}.png"
+
+
+def own_pictures(words: list[dict], pictures: list[dict], folder: Path) -> list[dict]:
+    """His own screenshots and photos (Pro), each shown the first time its name is said. pictures: [{id, name, file}]."""
+    out = []
+    for p in pictures:
+        hit = A.find(words, p["name"])
+        if hit:
+            out.append({"type": "picture", "items": [{"text": p["name"], "at": round(words[hit[0]]["start"], 3)}], "src": picture_file(p["file"], folder, p["id"]), "own": True})
+    return out
+
+
 KINDS = {"number": "Number", "picture": "Picture", "phrase": "Words", "list": "List", "versus": "Comparison", "trend": "Up or down"}
 
 
@@ -390,12 +410,13 @@ def shots_of(the_plan: dict) -> list[dict]:
     return out
 
 
-def change(the_plan: dict, order: str) -> dict:
-    """One change on a finished edit's own plan (Pro): "remove:<seconds>", "swap:<seconds>" or "look:<name>". Everything else stays as it was."""
+def change(the_plan: dict, order: str, name: str = "") -> dict:
+    """One change on a finished edit's own plan (Pro): "remove:<seconds>", "swap:<seconds>", "picture:<seconds>:<id>" or "look:<name>". Everything else stays as it was."""
     what, _, value = order.partition(":")
+    value, _, picture = value.partition(":")
     if what == "look" and value in A.LOOKS:
         return {**the_plan, "look": value}
-    if what not in ("remove", "swap"):
+    if what not in ("remove", "swap", "picture"):
         raise ValueError(f"unknown change: {order}")
     made = [dict(s) for s in the_plan["scenes"]]
     can = [k for k, s in enumerate(made) if s["shot"] != "plain"]
@@ -407,6 +428,8 @@ def change(the_plan: dict, order: str) -> dict:
         s.pop("block", None); s.update(shot="plain", zoom=1.0, push=0.05)
         made = in_frames(made, the_plan.get("frames") or []) if the_plan.get("frames") else made
         return {**the_plan, "scenes": made}
+    if what == "picture":                                # one of his own pictures in this graphic's place
+        s["block"] = {"type": "picture", "items": [{"text": name, "at": s["from"]}], "src": f"own-{picture}.png", "own": True}; s.pop("tried", None)
     seconds, tier, tried = s["to"] - s["from"], the_plan.get("tier") or "pro", [*(s.get("tried") or []), s["shot"]]
     if s.get("block"):
         fit = [n for n in CATALOG if may(n, tier) and n != s["shot"] and fits(n, s["block"], seconds, s.get("face"))]
@@ -434,7 +457,7 @@ def keep(the_plan: dict, folder: Path, out: Path) -> Path:
     return out
 
 
-def remake(clip: Path, project: Path, order: str, work: Path, out: Path) -> dict:
+def remake(clip: Path, project: Path, order: str, work: Path, out: Path, picture: dict | None = None) -> dict:
     """The finished edit with one change, from its kept plan: nothing is read again and no model is asked."""
     import tarfile
 
@@ -442,7 +465,9 @@ def remake(clip: Path, project: Path, order: str, work: Path, out: Path) -> dict
     shutil.rmtree(work, ignore_errors=True); (work / "public").mkdir(parents=True)
     with tarfile.open(project) as pack:
         pack.extractall(work, filter="data")
-    the_plan = change(json.loads((work / "plan.json").read_text(encoding="utf-8")), order)
+    if picture:
+        picture_file(picture["file"], work / "public", picture["id"])
+    the_plan = change(json.loads((work / "plan.json").read_text(encoding="utf-8")), order, (picture or {}).get("name", ""))
     took = {**render(clip, the_plan, work / "public", out), "shots": shots_of(the_plan)}
     info = probe(out)
     found = problems(info, probe(clip), read_frames(out, info["duration"], work / "sheet.jpg", 1.0))
@@ -468,7 +493,7 @@ def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
     return {"render_s": round(time.time() - began, 1)}
 
 
-def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0, tier: str = "pro", brand: dict | None = None) -> dict:
+def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0, tier: str = "pro", brand: dict | None = None, pictures: list[dict] | None = None) -> dict:
     """The whole library edit of one clip. ask(text) -> the reading's proposals."""
     from concurrent.futures import ThreadPoolExecutor
 
@@ -480,7 +505,7 @@ def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0, tie
     said = A.lines_for_model(sheet["words"])
     with ThreadPoolExecutor(2) as both:
         first, second = both.map(ask, (said, said))
-    the_plan = plan(clip, sheet, first + second, folder, look, tier, brand)
+    the_plan = plan(clip, sheet, first + second, folder, look, tier, brand, pictures)
     took = {**render(clip, the_plan, folder, out), "shots": [s["shot"] for s in the_plan["scenes"]]}
     info = probe(out)
     found = problems(info, probe(clip), read_frames(out, info["duration"], work / "sheet.jpg", 1.0))

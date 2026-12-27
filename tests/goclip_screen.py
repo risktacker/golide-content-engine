@@ -56,7 +56,7 @@ def customer(pg, look, sent, acct, want):
 def run(browser, who, w, h, theme="dark"):
     saas, sent, errors = who == "customer", [], []
     state = dict(accounts=[dict(id="mine:youtube", platform="youtube", label="Ada Talks")] if saas else [dict(id="a", platform="youtube", label="Clips")], studio_hidden=[], jobs=JOBS, clips=[{**c, "check": CHECK if not saas and c["id"] == "c1" else None} for c in CLIPS], posts=[], brand=False, ai=True, dispatch=True,
-        kit=dict(name="GOLIDE", lead="Edited by", color="#E8BC54", caption_color="", caption_look="", logo=0), learned=dict(count=2, need=6, lines=[]), results=RES,
+        kit=dict(name="GOLIDE", lead="Edited by", color="#E8BC54", caption_color="", caption_look="", logo=0), pictures=[dict(id="ab12", name="Shop page")], learned=dict(count=2, need=6, lines=[]), results=RES,
         used=None if saas else dict(done=1, failed=0, minutes=17, on_plan=1, usd=0, rows=[dict(title="Who is it for?", kind="edit", ok=1, minutes=17, payer="plan", usd=None)]), usage=None if saas else dict(used=1e8, limit=3e9, full=False), keep_hours=72)
     acct = dict(name="Ada", email="ada@example.com", plan="starter", plan_name="Starter", terms=False, left=dict(minutes=112, edits=0), longest=60, gb=2, source_max=180, links=15, links_left=9, social=True, socials=[dict(id="youtube", label="Ada Talks"), dict(id="instagram", label=""), dict(id="tiktok", label="")], plans=PLANS, grants=[], spends=[dict(what="Clips: Apple HomeView review.mp4", amount=17, refunded=0, created_at="2026-12-23T09:00:00Z"), dict(what="Clips: Studio tour.mov", amount=6, refunded=1, created_at="2026-12-23T11:00:00Z")], links_on=True, waits=False)
 
@@ -72,7 +72,7 @@ def run(browser, who, w, h, theme="dark"):
         if u.endswith("/upload/start") and acct["plan"] == "free" and r.request.post_data and "big.mp4" in r.request.post_data: return r.fulfill(status=413, json=dict(error="Free takes files up to 1 GB.", upgrade="size"))
         if "/api/" in u:
             sent.append((u.split("/api/goclip/")[1].split("?")[0], r.request.post_data if "upload/part" not in u else "bytes"))
-            return r.fulfill(json=dict(ok=True, kit=state["kit"], check=CHECK, queued=1, skipped=0, blocked=[], key="k", upload_id="u", part_size=90 << 20, rewritten=1, clips=1, rules=dict(hashtags=["#A"], must=[], mentions=[], extra="", creator="")))
+            return r.fulfill(json=dict(ok=True, kit=state["kit"], pictures=state["pictures"], check=CHECK, queued=1, skipped=0, blocked=[], key="k", upload_id="u", part_size=90 << 20, rewritten=1, clips=1, rules=dict(hashtags=["#A"], must=[], mentions=[], extra="", creator="")))
         return r.abort()
 
     ctx = browser.new_context(viewport=dict(width=w, height=h), has_touch=w < 1000, color_scheme=theme)
@@ -102,6 +102,10 @@ def run(browser, who, w, h, theme="dark"):
     if saas:
         pg.click('[data-plus="look:c1"] summary'); pg.click('[data-lookpick="paper"]'); pg.click('button[data-look="c1"]'); pg.wait_for_timeout(120); want.add("clips/c1/fix")
         assert ("clips/c1/fix", '{"look":"paper"}') in sent
+        pg.click('[data-plus="gfx:c1"] summary'); pg.select_option('[data-keep="g:c1"]', "0"); look("graphic"); pg.click('[data-gfx="swap"][data-id="c1"]'); pg.wait_for_timeout(150)
+        assert ("clips/c1/fix", '{"do":"swap","shot":0}') in sent
+        pg.select_option('[data-keep="g:c1"]', "0"); pg.select_option('[data-keep="p:c1"]', "ab12"); pg.click('[data-gfx="picture"][data-id="c1"]'); pg.wait_for_timeout(150)
+        assert ("clips/c1/fix", '{"do":"picture","shot":0,"picture":"ab12"}') in sent
     else:
         pg.click('[data-plus="fx:c1"] summary'); pg.check('[data-keep="h:c1"]'); pg.fill('[data-keep="t:c1"]', "bigger logos"); pg.click('[data-fix="c1"]'); pg.wait_for_timeout(120); want.add("clips/c1/fix")
         pg.click('[data-plus="ck:c1"] summary'); pg.click('[data-check="c1"]'); pg.wait_for_timeout(120); want.add("clips/c1/check")
@@ -117,6 +121,8 @@ def run(browser, who, w, h, theme="dark"):
     for v in ["results", "brand"] + (["minutes", "accounts"] if saas else ["accounts", "used"]):
         pg.evaluate(f"location.hash='{v}'"); look(v)
         if v == "brand": pg.fill("[data-k=name]", "Mine"); pg.click("#kitsave"); pg.wait_for_timeout(100); want.add("kit")
+        if v == "brand":
+            pg.fill("#picname", "Shop page"); pg.set_input_files("#picfile", files=[dict(name="s.png", mimeType="image/png", buffer=b"1")]); pg.wait_for_timeout(150); pg.click('[data-picdrop="ab12"]'); pg.wait_for_timeout(100)
     pg.evaluate("location.hash=''"); pg.wait_for_timeout(100)
     if saas: customer(pg, look, sent, acct, want)
     pg.set_input_files("#file", files=[dict(name="talk.mp4", mimeType="video/mp4", buffer=b"0" * 300000)]); look("picked")

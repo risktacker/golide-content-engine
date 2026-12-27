@@ -199,6 +199,28 @@ test("Pro swaps or takes out one graphic of a kept edit; Starter is shown the pl
   assert.ok(before - (await saas.balance(env, "bob-1")).minutes === 2, "a change takes 1 minute");
 });
 
+test("Pro keeps own pictures: checked, private, read by its own jobs only, put in a graphic's place", async () => {
+  const send = async (who, method, query, bytes) => { const url = new URL(`https://studio.golidee.com/saas/api/goclip/kit/picture?${new URLSearchParams(query)}`);
+    const res = await saas.handleSaas(new Request(url, { method, headers: { cookie: `golide-session-v1=${who}${++visit}` }, body: bytes }), env, url, { api: handleGoclipApi, remove: removeJob, ensure: ensureGoclipSchema });
+    return { status: res.status, body: await res.clone().json().catch(() => null) }; };
+  const png = new Uint8Array([137, 80, 78, 71, 1, 2, 3]);
+  assert.equal((await send("ann", "PUT", { name: "Shop" }, png)).body.upgrade, "graphics");
+  assert.match((await send("bob", "PUT", { name: "Shop" }, new Uint8Array([60, 115, 118, 103]))).body.error, /PNG or a JPG/);
+  assert.match((await send("bob", "PUT", { name: "!!" }, png)).body.error, /Name the picture/);
+  const [mine] = (await send("bob", "PUT", { name: "Shop page" }, png)).body.pictures;
+  assert.match((await send("bob", "PUT", { name: "shop page" }, png)).body.error, /already/);
+  assert.equal((await send("bob", "GET", { id: mine.id })).status, 200); assert.equal((await send("ann", "GET", { id: mine.id })).status, 404); assert.equal((await send("ann", "POST", { id: mine.id })).status, 404);
+  const card = q("SELECT c.id FROM goclip_clips c JOIN goclip_jobs j ON j.id=c.job_id WHERE j.owner_id='bob-1' AND c.project='1'");
+  assert.equal((await as("bob", "POST", `/api/goclip/clips/${card.id}/fix`, { do: "picture", shot: 0, picture: "nope" })).status, 400);
+  assert.equal((await as("bob", "POST", `/api/goclip/clips/${card.id}/fix`, { do: "picture", shot: 0, picture: mine.id })).status, 200);
+  const t = (await runner("POST", CLAIM, {})).body.task; assert.equal(t.change, `picture:3.2:${mine.id}`);
+  assert.deepEqual((await machine(t.token, "GET", `/api/engine/goclip/job?id=${t.job_id}`)).body.pictures, [mine]);
+  const file = (who) => runner("GET", `/api/runner/file?key=${encodeURIComponent(`goclip-kit/${who}/p-${mine.id}`)}`, undefined, t.token);
+  assert.equal((await file("bob-1")).status, 200); assert.equal((await file("ann-1")).status, 403);
+  await runner("POST", "/api/runner/done", { ok: true }, t.token);
+  assert.deepEqual((await send("bob", "POST", { id: mine.id })).body.pictures, []);
+});
+
 test("A machine that dies: the job is tried again once, then given up with the minutes back", async () => {
   const had = (await saas.balance(env, "bob-1")).minutes, made = await newJob("bob");
   for (let i = 0; i < 2; i++) {

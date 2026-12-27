@@ -7,6 +7,7 @@
 //   - GitHub: Actions is not for other people's jobs. A customer's job goes to our own container (runner/), never GitHub.
 // The owner's own clips (owner_id = '') keep their plan and GitHub exactly as before.
 
+import { readPictures, picturePath } from "./goclip-plus.js";
 import {linkedSeconds, uploadedSeconds} from "./video-length.js";
 import {SOCIALS, customerAccounts, disconnectCustomer, ensureCustomerSocial, postRefused, startCustomerOauth} from "./goclip-social.js";
 import {socialOAuthConfigured} from "./social-oauth.js";
@@ -309,7 +310,7 @@ export async function taskMay(request, task, url) {
 }
 function taskFile(task, job, key) {
   if (key.includes("..")) return false;
-  return key.startsWith(`temp/goclip/${task.job_id}/`) || (Boolean(job?.upload_key) && key === job.upload_key) || key === `goclip-kit/${task.owner_id}/logo.png`;
+  return key.startsWith(`temp/goclip/${task.job_id}/`) || (Boolean(job?.upload_key) && key === job.upload_key) || key === `goclip-kit/${task.owner_id}/logo.png` || (Boolean(task.owner_id) && key.startsWith(`goclip-kit/${task.owner_id}/p-`));
 }
 export async function handleRunner(request, env, url) {
   await ensureSaasSchema(env.DB);
@@ -369,7 +370,7 @@ export async function handleRunner(request, env, url) {
 // golidee.com/goclip/app shows this page; golidee.com/goclip/api/* lands on /saas/api/*. Everything a customer can touch
 // is checked against their own jobs first; then the same GoClip code answers, for them only.
 const OPEN_PATHS = [/^\/api\/goclip\/(state|post)$/, /^\/api\/goclip\/upload\/(start|part|complete)$/, /^\/api\/goclip\/jobs$/, /^\/api\/goclip\/campaign$/,
-  /^\/api\/goclip\/(kit|kit\/logo|branding|file)$/];
+  /^\/api\/goclip\/(kit|kit\/logo|kit\/picture|branding|file)$/];
 async function owns(env, owner, url) {
   const p = url.pathname;
   if (p === "/api/goclip/file") {
@@ -435,6 +436,7 @@ export async function handleSaas(request, env, url, handlers) {
     for (const j of jobs) await handlers.remove(env, j.id);
     for (const t of ["goclip_results", "goclip_ledger", "goclip_tasks"]) await env.DB.prepare(`DELETE FROM ${t} WHERE owner_id=?`).bind(user.id).run();
     await disconnectCustomer(env, user.id);
+    if (env.MEDIA) for (const p of await readPictures(env, user.id)) await env.MEDIA.delete(picturePath(user.id, p.id));
     await env.DB.prepare("DELETE FROM goclip_settings WHERE k LIKE ?").bind(`u:${user.id}:%`).run();
     if (env.MEDIA) await env.MEDIA.delete(`goclip-kit/${user.id}/logo.png`);
     // paid credits stay with the account: deleting the work is not giving up what was bought

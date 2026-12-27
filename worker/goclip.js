@@ -5,7 +5,7 @@
 
 import {startSocialOauth, goclipAccountRows, goclipStudioAccounts, removeGoclipAccount, restoreGoclipStudioAccount,
   goclipCredential} from "./social-oauth.js";
-import { ensurePlusSchema, readKit, saveKit, saveLogo, kitLogo, measuredRules, readRules, storedCheck, checkKey, settingKey, placeOf, recordResult,
+import { ensurePlusSchema, readPictures, addPicture, dropPicture, picturePath, readKit, saveKit, saveLogo, kitLogo, measuredRules, readRules, storedCheck, checkKey, settingKey, placeOf, recordResult,
   listResults, learned, learnedNote, shotsOf, cleanShots, fixOrder, logUse, usedLately } from "./goclip-plus.js";
 import { ensureSaasSchema, queueTask, spend, refund, uploadPrefix, readSwitches, tooLong, partOf, NEW_LOOKS, proTools } from "./goclip-saas.js";
 import { customerAccounts, ensureCustomerSocial, runCustomerPosts } from "./goclip-social.js";
@@ -242,7 +242,7 @@ async function state(env, who = "") {
   }
   const results = await listResults(env, 60, who);
   const studio_hidden = studio.filter((a) => a.hidden);
-  return {accounts, studio_hidden, jobs, clips, posts, keep_hours:KEEP_HOURS, brand:await brandDefault(env, who), kit:await readKit(env, who), results, learned:learned(results),
+  return {accounts, studio_hidden, jobs, clips, posts, keep_hours:KEEP_HOURS, brand:await brandDefault(env, who), kit:await readKit(env, who), pictures:await readPictures(env, who), results, learned:learned(results),
     used:who ? null : await usedLately(env), usage:who ? null : await goclipUsage(env), ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
 }
 
@@ -432,11 +432,13 @@ export async function handleGoclipApi(request, env, url, who = "") {
     }
     if (pro[2] === "fix" && who) {      // a customer changes the look of the graphics; the one before is kept for Undo
       const body = await request.json().catch(() => ({})), names = {sky:"Blue look", paper:"Paper look", night:"Dark look"};
-      const shot = ["swap", "remove"].includes(body.do) ? shotsOf(clip)[Number(body.shot)] : null;      // Pro: one graphic swapped or taken out
+      const own = body.do === "picture" ? (await readPictures(env, who)).find((p) => p.id === body.picture) : null;
+      if (body.do === "picture" && !own) return fail("Pick one of your pictures");
+      const shot = ["swap", "remove", "picture"].includes(body.do) ? shotsOf(clip)[Number(body.shot)] : null;      // Pro: one graphic swapped or taken out
       if (body.do && !shot) return fail("Pick a graphic");
       if (shot && !(await proTools(env, who))) return json({error:"Changing a graphic is in the Pro plan.", upgrade:"graphics"}, 402);
       if (shot && !clip.project) return fail("This edit was made before graphics could be changed");
-      const pick = shot ? `${body.do}:${shot.at}` : text(body.look), look = shot ? {[pick]:`${body.do === "swap" ? "Swapped" : "Took out"} the graphic at ${shot.at} s`} : names;
+      const pick = shot ? `${body.do}:${shot.at}${own ? ":" + own.id : ""}` : text(body.look), look = shot ? {[pick]:`${own ? "Your picture on" : body.do === "swap" ? "Swapped" : "Took out"} the graphic at ${shot.at} s`} : names;
       if (clip.pro !== "done" || !clip.cut_key) return fail("This clip has no edit yet");
       if (!look[pick]) return fail("Pick a look");
       if (["queued", "editing"].includes(clip.fix)) return fail("This edit is already being changed");
@@ -502,6 +504,18 @@ export async function handleGoclipApi(request, env, url, who = "") {
     if (method === "PUT") { try { return json({kit:await saveLogo(env, await request.arrayBuffer(), who)}); } catch (e) { return fail(e.message); } }
     const logo = await env.MEDIA.get(kitLogo(who));
     return logo ? new Response(logo.body, {headers:{"content-type":"image/png", "cache-control":"private, no-cache"}}) : fail("no logo", 404);
+  }
+  if (path === "/api/goclip/kit/picture") {      // his own screenshots and photos for the graphics
+    const id = text(url.searchParams.get("id"));
+    if (method === "GET") {
+      const mine = (await readPictures(env, who)).some((p) => p.id === id) && await env.MEDIA.get(picturePath(who, id));
+      return mine ? new Response(mine.body, {headers:{"content-type":mine.httpMetadata?.contentType || "image/png", "x-content-type-options":"nosniff", "cache-control":"private, max-age=3600"}}) : fail("no picture", 404);
+    }
+    if (method === "POST") { try { return json({pictures:await dropPicture(env, id, who)}); } catch (e) { return fail(e.message, 404); } }
+    if (method !== "PUT") return fail("bad method", 405);
+    if (who && !(await proTools(env, who))) return json({error:"Your own pictures are in the Pro plan.", upgrade:"graphics"}, 402);
+    if (Number(request.headers.get("content-length")) > 5 * 1024 * 1024) return fail("The picture is over 5 MB");
+    try { return json({pictures:await addPicture(env, await request.arrayBuffer(), url.searchParams.get("name"), who)}); } catch (e) { return fail(e.message); }
   }
   if (path === "/api/goclip/branding" && method === "POST") {
     const on = Boolean((await request.json().catch(() => ({}))).on);
@@ -1083,7 +1097,7 @@ export async function handleGoclipMachine(request, env, url, task = null) {
   const path = url.pathname, method = request.method;
   if (path === "/api/engine/goclip/job" && method === "GET") {
     const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(text(url.searchParams.get("id"))).first();
-    return job ? json({...job, kit:await readKit(env, text(job.owner_id)), tag:await freeTag(env, job)}) : fail("job not found", 404);
+    return job ? json({...job, kit:await readKit(env, text(job.owner_id)), pictures:!job.owner_id || await proTools(env, job.owner_id) ? await readPictures(env, text(job.owner_id)) : [], tag:await freeTag(env, job)}) : fail("job not found", 404);
   }
   if (path === "/api/engine/goclip/status" && method === "POST") {
     const body = await request.json();

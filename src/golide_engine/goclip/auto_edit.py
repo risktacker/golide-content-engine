@@ -573,6 +573,18 @@ def asker(job: str):
     return ask
 
 
+def own_files(told: dict, folder: Path, only: str = "") -> list[dict]:
+    """The customer's own pictures, fetched: [{id, name, file}]. only: just this one."""
+    from .pro_edit import _store
+    out, who = [], str(told.get("owner_id") or "")
+    for p in told.get("pictures") or []:
+        if re.fullmatch(r"[0-9a-f]{16}", str(p.get("id"))) and only in ("", p["id"]):
+            to = folder / f"kit-{p['id']}"
+            if subprocess.run(["curl", "-sSfL", "-o", str(to), _store()._presign("GET", f"goclip-kit/{who + '/' if who else ''}p-{p['id']}", 900)]).returncode == 0:
+                out.append({"id": p["id"], "name": str(p["name"])[:26], "file": to})
+    return out
+
+
 def make(job: str, n: int, folder: Path, look: str = "") -> None:
     """A customer's clip: its clean copy in, the finished edit beside it, Studio told."""
     from .clip import patient_bridge
@@ -593,7 +605,10 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
     if ":" in look:                                      # Pro: one graphic swapped or taken out, on the edit's own kept plan
         from .library_edit import remake
         subprocess.run(["curl", "-sSfL", "-o", str(folder / "was.tgz"), _store()._presign("GET", base + "-project.tgz", 900)], check=True)
-        took = remake(folder / "clip.mp4", folder / "was.tgz", look, folder / "work", folder / "final.mp4")
+        own = own_files(json.loads(body), folder, look.split(":")[2] if look.startswith("picture:") else "-")
+        if look.startswith("picture:") and not own:
+            raise RuntimeError("that picture is not in the kit any more")
+        took = remake(folder / "clip.mp4", folder / "was.tgz", look, folder / "work", folder / "final.mp4", own[0] if own else None)
         (folder / "work" / "project.tgz").replace(folder / "project.tgz")
         (folder / "report.json").write_text(json.dumps({"shots": took["shots"]}), encoding="utf-8")
         step("deliver", job, str(n), str(folder), f"{max(1, round((time.time() - began) / 60))} min")

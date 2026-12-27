@@ -67,6 +67,35 @@ export async function saveLogo(env, bytes, who = "") {
   return kit;
 }
 
+// His own pictures (Pro): screenshots and photos shown when their name is said. Name, type and size are checked here; the files live beside the logo.
+export const PICTURES = 12;
+export const picturePath = (who, id) => `goclip-kit/${who ? who + "/" : ""}p-${id}`;
+const pictureType = (b) => [137, 80, 78, 71].every((v, i) => b[i] === v) ? "image/png" : b[0] === 255 && b[1] === 216 && b[2] === 255 ? "image/jpeg" : "";
+export async function readPictures(env, who = "") {
+  try { const l = JSON.parse((await env.DB.prepare("SELECT v FROM goclip_settings WHERE k=?").bind(settingKey(who, "pictures")).first())?.v || "[]"); return Array.isArray(l) ? l : []; } catch { return []; }
+}
+async function putPictures(env, list, who) {
+  await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(settingKey(who, "pictures"), JSON.stringify(list)).run();
+  return list;
+}
+export async function addPicture(env, bytes, rawName, who = "") {
+  const b = new Uint8Array(bytes), name = text(rawName).replace(/\s+/g, " ").slice(0, 26), list = await readPictures(env, who), type = pictureType(b);
+  if (!/[\p{L}\p{N}]/u.test(name)) throw new Error("Name the picture with the words you say in the video");
+  if (!type) throw new Error("The picture must be a PNG or a JPG");
+  if (b.length > 5 * 1024 * 1024) throw new Error("The picture is over 5 MB");
+  if (list.some((p) => p.name.toLowerCase() === name.toLowerCase())) throw new Error("You already have a picture with that name");
+  if (list.length >= PICTURES) throw new Error(`${PICTURES} pictures at most. Remove one first.`);
+  const id = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+  await env.MEDIA.put(picturePath(who, id), b, {httpMetadata:{contentType:type}});
+  return putPictures(env, [...list, {id, name}], who);
+}
+export async function dropPicture(env, id, who = "") {
+  const list = await readPictures(env, who);
+  if (!list.some((p) => p.id === id)) throw new Error("That picture is not in your kit");
+  await env.MEDIA.delete(picturePath(who, id));
+  return putPictures(env, list.filter((p) => p.id !== id), who);
+}
+
 // ------------------------------------------------------------------------------------------------ campaign check
 function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 const isEdited = (c) => c.pro === "done" && Boolean(c.cut_key) && c.video_key !== c.cut_key;
