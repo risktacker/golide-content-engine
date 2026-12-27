@@ -157,7 +157,7 @@ def follow(segment: Path) -> tuple[list[Track], list[float], list, dict]:
         i += 1
     cap.release()
     tracks = [q for q in tracks if len(q.seen) >= 3]
-    alive = [q for q in tracks if q.life and np.percentile(q.life, 80) > 0.02]        # a face in a photo or on a page never moves
+    alive = [q for q in tracks if q.life and np.percentile(q.life, 80) > 0.06]        # a face in a photo or on a page never moves
     tracks = alive or tracks
     rooms(tracks, lines, w, h)
     return tracks, cuts, heats, info
@@ -201,7 +201,7 @@ def rooms(tracks: list[Track], lines: dict, w: int, h: int) -> None:
     mid = lambda q: tuple(float(np.median([s[j] for s in q.seen])) for j in (1, 2))
     for shot in {q.shot for q in tracks}:                   # the tiles of a call are all one size, in a row or a column: one well read window gives the others theirs
         got = [q for q in tracks if q.shot == shot and len(q.seen) >= 5]
-        read = [q for q in got if q.window]
+        read = [q for q in got if q.window and .6 < q.room[2] / q.room[3] < 2]        # a stripe across the picture is nobody's window
         for along, across in ((1, 0), (0, 1)):              # a column, a row
             line = max(([o for o in got if abs(mid(o)[across] - mid(q)[across]) < .45 * q.room[2 + across]] for q in read), key=len, default=[])
             at = sorted(mid(q)[along] for q in line)
@@ -213,9 +213,27 @@ def rooms(tracks: list[Track], lines: dict, w: int, h: int) -> None:
             if not true:
                 continue
             ref = true[0]
+            edges = lines.get(shot) or []
+            if len(edges) >= 2:                             # faces sit higher or lower in their tiles: the step is read from the tiles' own edges
+                e = np.median(np.stack([g[1 - along] for g in edges]), axis=0) > 7
+                e = e if along else e.T
+                a, b = (int(v * k) for v in (ref.room[across], ref.room[across] + ref.room[2 + across]))
+                count = [round((mid(q)[along] - mid(ref)[along]) / pitch) for q in line if q is not ref]
+                size, first = ref.room[2 + along], ref.room[along]
+
+                def seen(p):
+                    total = 0.0
+                    for n in count:
+                        for edge in (first + n * p, first + n * p + size):
+                            c = int(round(edge * k))
+                            total += float(e[max(0, c - 2):c + 2, a:b].any(axis=0).mean()) if 2 < c < len(e) - 2 else 0.0
+                    return total
+                marks = [(seen(size * f), size * f) for f in np.arange(1.0, 1.16, .005)]
+                best = [p for m, p in marks if m > max(m for m, _ in marks) - .05]
+                pitch = best[len(best) // 2]                # the middle of what fits best
             for q in line:
                 if q not in true:
-                    steps = round((mid(q)[along] - mid(ref)[along]) / pitch) * pitch
+                    steps = round((mid(q)[along] - mid(ref)[along]) / pitch) * pitch           # whole tiles away
                     room = list(ref.room); room[along] = min(max(0, room[along] + steps), (w, h)[along] - room[2 + along])
                     q.room, q.window = tuple(room), True
             break

@@ -76,3 +76,17 @@ def test_a_nod_is_not_speech_and_an_opening_mouth_is():
     marks = ((.5, .77), (.5, .40), None)
     nod, speech = T._mouth(face(3), face(3, 2, 3), marks), T._mouth(face(3), face(8), marks)
     assert speech > 5 * nod
+
+
+def test_a_face_on_the_page_and_a_stripe_do_not_spoil_the_tiles():
+    import numpy as np
+    ys = [87, 247, 442, 613]
+    cams = [person(0, 140, y, 100, 0, 6) for y in ys]; page = person(0, 548, 362, 40, 0, 6)
+    cams[0].room, cams[0].window = (4, 4, 226, 172), True
+    cams[3].room, cams[3].window = (12, 368, 1264, 348), True
+    page.room, page.window = (498, 340, 86, 70), True
+    gx, gy = np.zeros((360, 639), np.uint8), np.zeros((359, 640), np.uint8)
+    for n in range(4):
+        gy[1 + 91 * n, :115] = 40; gy[min(358, 1 + 91 * n + 87), :115] = 40
+    T.rooms([*cams, page], {0: [(gx, gy)] * 3}, 1280, 720)
+    assert [abs(q.room[1] - 182 * n - 4) < 8 and q.room[2:] == (226, 172) for n, q in enumerate(cams[:3])] == [True] * 3 and cams[3].room[1] > 535

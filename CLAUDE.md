@@ -150,7 +150,8 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
 - WORK BY SCHEDULE, NEVER WAIT (owner 2026-12-26, after 1 hour 9 minutes in one run with nothing to show: "no uselessly waiting"): when something runs
   without you (a GitHub run, a render, a deploy), start it, set a scheduled task for when it should be done (`send_later`, even 10 minutes) and END the
   run. No sleep, no loop that checks a run, no watching. The scheduled run reads the result once: done = next piece; still running = schedule again and
-  leave. One piece of work a run, one test round a run; a second failed try = stop and tell him. Every run ends with something finished or started.
+  leave. One piece of work a run, one test round a run. NEVER STOP UNFINISHED (owner 2026-12-27: "your job is to work on schedule till you are done"):
+  a failed test is fixed in the next scheduled run; no waiting for his go on work he already ordered. Every run ends with the next one scheduled, until all steps are done.
 - Never start with limits. Build the general capability the owner asks for, not a fixed short list.
 
 ## Written scenes (owner 2026-12-22, "never thought it could get this good"): how every long video and Short is drawn now
