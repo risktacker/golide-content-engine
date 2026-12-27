@@ -51,6 +51,9 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   `youtube_metadata.with_main_name` (a name the script says). GoClip: the creator by the name people search (MKBHD), `named` in `worker/goclip.js`.
 - Never a role for a name (owner 2026-12-26: "the words are generic, 'creator' all that"): a story about a person has his real full name in the title next to
   the product (`with_person`); 'creator', 'founder', 'CEO' alone are refused, next to the name they are fine. His favourite shape: "Boris Cherny Built Claude Code. Here's How He Uses It". The Engine's pick card shows OUR title (`pick.name_it`), theirs small under it.
+- Searched titles (owner 2026-12-27: "we are not that big so we need more of... searchable key words"): the last word on every title is one
+  phrase people really type into YouTube (its own search box, free: `youtube/searches.py` searched_title), the narrow one ("starship flight 16", not
+  "starship"), backed by the script OR the verified facts. His own typed title is never touched. What finds us: `title-searches.yml`.
 - Tutorial blocks (owner 2026-12-05, course part 1: "commands should be written down... people need to learn"):
   a sentence that says what to type, run, paste or press shows exactly that, first in line (`edit/tutorial.py`, after
   the room and before the showreel): a typed terminal (`claude --version`, `mkdir my-first-project`, `/help`, typed as

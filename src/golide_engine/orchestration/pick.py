@@ -67,6 +67,12 @@ def name_it(pick: dict[str, Any], ask) -> dict[str, Any]:
         title = " ".join(str(got.get("title") or "").split())
         names = [str(n) for n in got.get("names") or [] if str(n).strip()]
         if 10 <= len(title) <= 90 and names and any(n.casefold() in title.casefold() for n in names):
+            from ..youtube.searches import searched_title      # 2026-12-27: a phrase people type, on the card already
+            told = f"{pick.get('title') or ''}\n{str(pick.get('description') or '')[:1500]}"
+            better = searched_title(lambda rules, packet, schema: ask(rules, packet, schema, 400, "pick-search"),
+                                    title, [*names, " ".join(names[:2]), str(pick.get("title") or "")], "", told)
+            if any(n.casefold() in better.casefold() for n in names):
+                title = better
             return {**pick, "our_title": title}
         print(json.dumps({"status": "pick_title_refused", "title": title[:120]}))
     except Exception as exc:  # noqa: BLE001 - the card still shows the video

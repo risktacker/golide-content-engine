@@ -14,6 +14,15 @@ on:
         required: false
         default: ""
 
+      title:
+        description: "Try: a title to make searchable (nothing is changed)"
+        required: false
+        default: ""
+      facts:
+        description: "Try: what the video says"
+        required: false
+        default: ""
+
 permissions:
   contents: read
   id-token: write
@@ -32,6 +41,9 @@ jobs:
           GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
           VID: ${{ inputs.video_id }}
           SEEDS: ${{ inputs.seeds }}
+          TRY_TITLE: ${{ inputs.title }}
+          TRY_FACTS: ${{ inputs.facts }}
+          ANTHROPIC_API_KEY: ${{ inputs.title != '' && secrets.ANTHROPIC_API_KEY || '' }}
         run: |
           IFS='|' read -r -a seeds <<< "$SEEDS"
           python -m golide_engine.youtube.searches "$VID" "${seeds[@]}"

@@ -2850,6 +2850,24 @@ class ProductionService:
             if wrong:
                 print(json.dumps({"status": "title_rewritten", "title": metadata["title"], "not_in_script": wrong}))
                 print(f"::warning title=Title rewritten to match the script::{metadata['title']}")
+        if not metadata.get("title_searched") and not (external and str(external_info(spec).get("title", "")).strip()):
+            # 2026-12-27 (owner: "we are not that big so we need... searchable key words"): the last word on the title is a phrase
+            # people really type into YouTube. The facts back it too: the voice of the Starship video never said "SpaceX" or "Flight 16".
+            from ..youtube.searches import searched_title
+            from ..youtube_metadata import with_main_name
+
+            def ask_title(rules, packet, schema):
+                got = text.generate_json(rules, packet, schema)
+                self._record_text(production_id, "title-search", got)
+                return got.value
+            found = research if isinstance(research, dict) else {}
+            facts = f"{found.get('core_fact') or ''}\n{found.get('summary') or ''}"
+            metadata["title"] = searched_title(
+                ask_title, str(metadata["title"]),
+                [metadata.get("person") or "", metadata.get("main_name") or "", *(metadata.get("keywords") or [])], script, facts)
+            metadata["title"] = with_main_name(metadata, script)["title"]
+            metadata["title_searched"] = True
+            metadata_path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         self._budget(spec)
 
         raw_thumbnail = work / "thumbnail-source.png"

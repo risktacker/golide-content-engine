@@ -34,7 +34,8 @@ def test_a_person_is_named_never_called_the_creator():
     assert with_main_name({**m, "title": "Claude Code", "person": "Sam Altman"}, said)["title"] == "Claude Code"     # not in the story
 
 
-def test_the_card_gets_our_title_once_and_a_bad_answer_changes_nothing():
+def test_the_card_gets_our_title_once_and_a_bad_answer_changes_nothing(monkeypatch):
+    monkeypatch.setattr("golide_engine.youtube.searches.urllib.request.urlopen", lambda *a, **k: (_ for _ in ()).throw(OSError("offline")))
     from golide_engine.orchestration.pick import name_it, run
     asked = []
     def ask(*a):
