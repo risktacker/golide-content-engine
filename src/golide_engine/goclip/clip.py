@@ -811,15 +811,20 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     return out, thumb
 
 
-def talker_frames(segment: Path, clean: Path) -> list[dict]:
-    """Pro: the clean copy framed by who is talking (talkers.py); [] when there is nobody to follow, and the clean copy stays as it was."""
+def cards_path(video: Path) -> Path:
+    return video.with_name(video.stem + "-cards.mp4")
+
+
+def talker_frames(segment: Path, clean: Path, beside: Path | None = None) -> list[dict]:
+    """Pro: the clean copy framed by who is talking (talkers.py); [] when there is nobody to follow, and the clean copy stays as it was.
+    `beside` (the owner's own clips, where Claude directs): the framed copy is kept next to the clean one, and only when two cards stand in it."""
     from .talkers import frame
     framed = clean.with_name(clean.stem + "-framed.mp4")
     try:
         info = probe(segment)
         frames = frame(segment, framed) if info["width"] / info["height"] > 1.2 else []
-        if any(f["kind"] != "wide" for f in frames):
-            framed.replace(clean)
+        if any(f["kind"] == "two" if beside else f["kind"] != "wide" for f in frames):
+            framed.replace(beside or clean)
             return frames
     except Exception as error:  # noqa: BLE001 - the ordinary crop is there already
         print(json.dumps({"talkers": "not used", "error": str(error)[:200]}), flush=True)
@@ -931,7 +936,8 @@ def run(job_id: str, work: Path) -> None:
             raise RuntimeError("no stand-alone 30-60 s moment was found in this video")
         say("cutting", f"{len(chosen)} clips")
         clips_dir = work / "clips"
-        made, follows = 0, job.get("tier") == "pro"
+        made, mine = 0, not job.get("owner_id")          # mine: the owner's own clips, directed by Claude
+        follows = mine or job.get("tier") == "pro"
         for i, m in enumerate(chosen, 1):
             budget = call("GET", "/api/engine/goclip/budget")
             if budget.get("remaining", 0) < MIN_FREE_BYTES:
@@ -946,17 +952,20 @@ def run(job_id: str, work: Path) -> None:
             video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"),
                                        meta.get("hook_text", "") if hook_text_on() else "", keep=follows)
             clean = clean_path(video)
-            frames = talker_frames(clips_dir / f"seg{i}.mp4", clean) if follows else []
+            frames = talker_frames(clips_dir / f"seg{i}.mp4", clean, cards_path(video) if mine else None) if follows else []
+            cards = [{"from": f["from"], "to": f["to"]} for f in frames if f["kind"] == "two"] if mine else []
             if job.get("tag"):                  # the free plan's small "Made with GoClip"
                 from .pro_edit import FREE_TAG, brand
                 tagged = brand(video, video.with_name(video.stem + "-tag.mp4"), FREE_TAG)
                 tagged.replace(video)
             sheet = clips_dir / f"goclip-{i:02d}-edit.json"
-            sheet.write_text(json.dumps({**edit_sheet(words, m, meta, job, origin), **({"frames": frames} if frames else {})}, ensure_ascii=False), encoding="utf-8")
+            sheet.write_text(json.dumps({**edit_sheet(words, m, meta, job, origin), **({"cards": cards} if cards else {"frames": frames} if frames and not mine else {})}, ensure_ascii=False), encoding="utf-8")
             size = video.stat().st_size + thumb.stat().st_size + clean.stat().st_size
             key = f"temp/goclip/{job_id}/goclip-{i:02d}.mp4"
             tkey = f"temp/goclip/{job_id}/goclip-{i:02d}.jpg"
-            for path, k, kind in ((video, key, "video/mp4"), (thumb, tkey, "image/jpeg"),
+            if cards:
+                size += cards_path(video).stat().st_size
+            for path, k, kind in ((video, key, "video/mp4"), *([(cards_path(video), f"temp/goclip/{job_id}/{cards_path(video).name}", "video/mp4")] if cards else []), (thumb, tkey, "image/jpeg"),
                                   (clean, f"temp/goclip/{job_id}/{clean.name}", "video/mp4"),
                                   (sheet, f"temp/goclip/{job_id}/{sheet.name}", "application/json")):
                 subprocess.run(["curl", "-sSf", "--retry", "3", "-X", "PUT", "-H", f"Content-Type: {kind}",
@@ -967,7 +976,7 @@ def run(job_id: str, work: Path) -> None:
                 "meta": meta, "transcript": clip_text, "bytes": size, "clean": 1, "video_key": key, "thumb_key": tkey}]})
             made += 1
             video.unlink(missing_ok=True)
-            clean.unlink(missing_ok=True)
+            clean.unlink(missing_ok=True); cards_path(video).unlink(missing_ok=True)
             say("cutting", f"{i} of {len(chosen)} clips ready")
         # an uploaded long video is not kept once its clips are cut (a YouTube link never reaches storage)
         if job.get("upload_key"):

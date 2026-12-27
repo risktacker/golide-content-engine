@@ -276,6 +276,9 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - The 3 best moments of a link are edited by themselves; edited clips carry an "Edited" badge.
 - Branding is a switch (off by default): the brand kit's tag, shown twice, y=1420-1500. Never by itself on a campaign's clip.
 - Campaign check: a clip that breaks its campaign's rules is stopped at posting with the reason; "Post anyway" is his call.
+- His own edits are always directed by Claude, never picked from the library (owner 2026-12-27). Two finished parts are handed to it
+  (`remotion/goclip/own.tsx`): the serif captions as a second font, in turn clip by clip (`own:font`, kept by Studio), and the two cards
+  (`-cards.mp4`, made at the cut by `talkers.py`), offered only when more than one person or a screen is there; Claude decides where.
 - Change this edit (`goclip-edit.yml` mode fix, `config/goclip-fix-brief.md`): shorten or add the hook, remove a block, or his own
   words, on the edit's kept project; the version before stays for Undo; a failed change never touches the edit.
 - Results: YouTube only, nothing is ever typed by hand; views read once a day (05:15 UTC), used for the next moments from 6 clips that have been out 2 days.

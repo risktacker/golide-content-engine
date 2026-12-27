@@ -484,6 +484,12 @@ test("Brand kit: saved clean, bad values fall back, the logo must be a PNG", asy
   await call(handleGoclipApi, "POST", "/api/goclip/kit", { name: "GOLIDE", lead: "Edited by", color: "#E8BC54" });
 });
 
+test("His own edits take the two caption fonts in turn; a customer's machine never moves the turn", async () => {
+  const font = async (task = null) => { const url = new URL("https://studio.golidee.com/api/engine/goclip/kit?id=x&font=next"); return (await (await handleGoclipMachine(new Request(url), env, url, task)).json()).caption_font; };
+  assert.deepEqual([await font(), await font(), await font({ owner_id: "u1" }), await font()], ["serif", "block", undefined, "serif"]);
+  assert.equal("caption_font" in (await call(handleGoclipMachine, "GET", "/api/engine/goclip/kit")).body, false);
+});
+
 test("What edits used: real minutes and real API amounts, failed ones listed and not counted as finished", async () => {
   const { readUse } = await import("../../worker/goclip-plus.js");
   assert.deepEqual(readUse("Claude sonnet on your plan, 17 min"), { payer: "plan", usd: null, minutes: 17 });

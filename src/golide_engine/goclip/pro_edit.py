@@ -194,6 +194,12 @@ def brand_kit(folder: Path, job: str = "") -> tuple[dict, Path | None]:
     return kit, logo
 
 
+def next_font(job: str) -> str:
+    """The owner's edits take the two caption fonts in turn (owner 2026-12-27: "if use this one on this clip next it's another"). Studio keeps the turn."""
+    code, body = _bridge()._request("GET", f"/api/engine/goclip/kit?id={job}&font=next")
+    return json.loads(body).get("caption_font") or "" if code < 400 else ""
+
+
 def shots(folder: Path) -> list[dict]:
     """The blocks of the edit as the editor reported them, so one can be picked and removed."""
     try:
@@ -216,6 +222,14 @@ def main() -> None:
     if sys.argv[1] == "report":            # report <job> <n> <status> <note>
         report(sys.argv[2], int(sys.argv[3]), sys.argv[4], sys.argv[5] if len(sys.argv) > 5 else "")
         return
+    if sys.argv[1] == "serif":             # serif <workspace>: the lines of the second caption font, timed on his voice
+        from .auto_edit import loud_words
+        from .library_edit import captions_pro
+        ws = Path(sys.argv[2])
+        told = json.loads((ws / "clip.json").read_text(encoding="utf-8"))
+        lines = captions_pro(told["words"], told["duration"], loud_words(ws / "public/clip.mp4", told["words"]))
+        (ws / "captions.json").write_text(json.dumps(lines, ensure_ascii=False), encoding="utf-8")
+        return
     mode, job, n, folder = sys.argv[1], sys.argv[2], int(sys.argv[3]), Path(sys.argv[4])
     base = f"temp/goclip/{job}/goclip-{n:02d}"
     if mode == "fetch":
@@ -232,7 +246,12 @@ def main() -> None:
                 raise SystemExit(f"the project of clip {n}'s edit is not in storage any more: edit the clip again")
         kit, _ = brand_kit(folder, job)          # the caption colour and look of the brand kit go to the editor
         sheet = json.loads((folder / "clip.json").read_text(encoding="utf-8"))
-        sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
+        sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or "",
+                          **({} if is_fix() else {"caption_font": next_font(job)})}      # a change keeps the font its edit has
+        if sheet.get("cards") and not is_fix():
+            got = subprocess.run(["curl", "-sSfL", "-o", str(folder / "cards.mp4"), store._presign("GET", base + "-cards.mp4", 900)])
+            if got.returncode:
+                sheet.pop("cards"); (folder / "cards.mp4").unlink(missing_ok=True)
         (folder / "clip.json").write_text(json.dumps(sheet, ensure_ascii=False), encoding="utf-8")
         return
     if mode == "cover":

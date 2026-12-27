@@ -32,6 +32,10 @@ The edit
    They stay readable over every shot. `style` in `clip.json` is the owner's brand kit: `caption_color` is the colour of the
    spoken word when it is set; `caption_look` "clean" = white bold words with a soft shadow and no thick outline, "box" = the
    spoken word on a rounded box of that colour; empty = your own choice.
+   `caption_font` says which of the owner's two caption fonts this clip has: "block" (or empty) = the captions described above.
+   "serif" = use `SerifCaptions` from `src/goclip/own.tsx` with `captions.json`, as it is, over the whole clip: it draws and times
+   the words, so write no other captions. `accent` = `caption_color`, or your accent colour when that is empty. Tell it with
+   `pictures`, `cards` and `without` what stands on screen when. It takes y=1150 to 1420: keep that strip free of everything else.
 6. The hook text is on screen for the first 3 seconds, then fades out in 0.4 s. It never covers the face.
    Graphics are BIG: the picture fills the space from 230 px down to just above the captions and the full safe width, at
    least two thirds of that height. A small card floating at the top over an empty half is wrong: make it larger, or put
@@ -39,9 +43,17 @@ The edit
 7. Phone-safe area: words and graphics stay 230 px from the top, 130 px from the left, 160 px from the right and above
    y=1500. Nothing overlaps: captions, hook, cards and the face each keep their own space. The strip from y=1420 to
    y=1500 stays free of your words and cards for the whole clip: captions end above y=1420 (our tag goes there).
+   Only the two cards (rule 10) reach outside these limits.
 8. No gambling words or gambling graphics on screen. Follow the campaign rules in `clip.json` where they touch the video.
 9. No watermark, no logo of ours (the engine adds our tag itself after you, when branding is on), no repo or author
    names. No added music. Light sound effects are fine if their licence allows commercial use; they stay well under the voice.
+10. The two cards. Only when `clip.json` has `cards`: more than one person, a call or a shared screen is in the source.
+   `public/cards.mp4` is the same clip, same time, where who talks stands in the top card and what they talk about in the lower one;
+   `cards` lists the stretches where it does. You direct: pull stills of `cards.mp4` in every stretch, and use `Cards` from
+   `src/goclip/own.tsx` where both cards matter to the line (an answer, a reaction, the screen being talked about), at least once when a
+   stretch is good. Never where a card is empty, cuts a face or shows the wrong person. Captions on the cards stand between them,
+   y=905 to 1055 (`SerifCaptions` does that by itself). Nothing else is drawn over the cards, and the hook is not on them.
+   In `out/report.json` name each use "Two cards", or say in `problems` why none was used.
 
 Finish
 - Render `out/final.mp4`: 1080x1920, H.264, 30 fps, the clip's full length, with its sound.

@@ -169,7 +169,7 @@ async function lastEdit(env, jobId) {
 function clipKeys(c) {
   const cut = c.cut_key || c.video_key;
   const own = [c.video_key, c.thumb_key, c.cut_key, c.cut_thumb];
-  if (c.pro && cut) { const base = cut.replace(/\.mp4$/, ""); own.push(base + "-src.mp4", base + "-edit.json", base + "-pro.mp4", base + "-pro-brand.mp4", base + "-pro.jpg", base + "-project.tgz", ...OLD.map(([, old]) => base + old)); }
+  if (c.pro && cut) { const base = cut.replace(/\.mp4$/, ""); own.push(base + "-src.mp4", base + "-cards.mp4", base + "-edit.json", base + "-pro.mp4", base + "-pro-brand.mp4", base + "-pro.jpg", base + "-project.tgz", ...OLD.map(([, old]) => base + old)); }
   return [...new Set(own.filter(Boolean))];
 }
 
@@ -1306,7 +1306,9 @@ export async function handleGoclipMachine(request, env, url, task = null) {
   }
   if (path === "/api/engine/goclip/kit" && method === "GET") {
     const who = task ? task.owner_id : await ownerOf(env, text(url.searchParams.get("id")));
-    return json({kit:await readKit(env, who), logo_key:kitLogo(who)});
+    // the owner's own edits take the two caption fonts in turn, one clip after the other
+    const turn = !who && url.searchParams.get("font") === "next" ? await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES ('own:font','serif') ON CONFLICT(k) DO UPDATE SET v=CASE v WHEN 'serif' THEN 'block' ELSE 'serif' END RETURNING v").first() : null;
+    return json({kit:await readKit(env, who), logo_key:kitLogo(who), ...(turn ? {caption_font:turn.v} : {})});
   }
   // posts of the last 60 days whose numbers are older than 12 hours, and the YouTube accounts that can read them
   if (path === "/api/engine/goclip/results" && method === "GET") {
