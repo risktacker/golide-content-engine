@@ -286,16 +286,23 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   `src/golide_engine/goclip/{runner,task_store}.py`, `tools/goclip_agent.py`. Sales page and sign-in on golidee.com/goclip,
   the app at /goclip/app (the same `app/goclip.html`, `window.GOCLIP`), his cockpit at studio.golidee.com/goclip-saas.
 - Customers pay for minutes IN, never for clips out (owner 2026-12-23: "we can't be doing 5 edits... this is users"): EVERY clip gets the ready
-  edit (`goclip/auto_edit.py`, `remotion/auto/Auto.tsx`): graphics made once, one small Workers AI call says which goes on which words, the code
+  edit, or the shot library when switched on (`goclip/auto_edit.py`, `remotion/auto/Auto.tsx`): graphics made once, one small Workers AI call says which goes on which words, the code
   keeps only what was said. No Claude, no API key; about 2 cents a clip. The Claude-written edit is his own only.
 - On-screen words never change the speaker's meaning (`auto_edit.turned`: "don't think ... is convincing" never shows as "is convincing"); "vs" only
   where he compares; a picture only for a proper name; a photo only with a free licence, its author named. Try changes with `goclip-auto.yml`.
-- The shot library (owner 2026-12-26: "beat Opus Clip in edit", approved as a plan; TRIAL until he approves the trial clips, customers still get the ready edit):
-  `remotion/library/` (kit, footage, number, name, versus, `catalog.json`: what each shot can show, what it needs, its ShotCraft recipe). Claude makes a shot ONCE
-  from the repos' recipes; a clip only picks finished shots, so no model writes code for a customer. The repos are never edited. Every shot is looked at on a
-  stand-in speaker with short and long words and the face high, middle and low before it may be used: `tools/library_stills.py` (free).
-  `goclip/library_edit.py` picks and times them (his face read per scene, a face that is close never gets words on it, a line shown to its end); Free has the shots marked
-  `free`, Starter all, Pro all in the customer's colour with his logo. Trial: `goclip-auto.yml` way=library, tier=free|starter|pro; stills on the branch library-stills.
+- The shot library (owner 2026-12-26: "all of them are great to be sold", "a notable difference which should include also the caption"): `remotion/library/`, `catalog.json` (what
+  each shot can show, what it needs, its ShotCraft recipe). Claude makes a shot ONCE from the repos' recipes; a clip only picks finished shots, so no model writes code for a
+  customer. The repos are never edited. A new shot is looked at first: `tools/library_stills.py` (free). `goclip/library_edit.py` picks and times them; mistakes are fixed as rules.
+  Cockpit switch "Editor for customers" (`library`): off = the ready edit, on = the library by plan (`goclip-saas.js editorOf`). The bar is HIS OWN GoClip, never OpusClip.
+- By plan: Free 11 shots and the tag, Starter 21, Pro and Studio all 32 in the customer's colour with his logo, own captions (`captions.tsx`) and glow. The sales page counts them
+  (site `app/goclip/page.tsx` EDIT, shown only while the switch is on): change both together.
+- Pro follows who talks (`goclip/talkers.py`, no model): every face followed, the mouth read on a steadied head against the voice; one big person = the frame follows him; more people, a
+  call or a screen = two frames, the talker on top, below what they talk about; captions on the seam. Trial: `goclip-talkers.yml`.
+- Pro tools, on the edit's kept plan (project.tgz), no model: swap or take out a graphic, own pictures by the words said, a second version of the 2 best clips. A change is 1 minute.
+- The customers' machine is tested whole on every push (`tests/goclip_runner_e2e.py`: every plan, a look, a swap, a second version). A folder the Dockerfile copies must be in
+  `runner/Dockerfile.dockerignore`.
+- Plan and payments (owner 2026-12-27: "when someone clicks payments what are they looking for"): the plan, paid until, upgrade, minutes, what was paid, how to cancel. Footer: help first
+  (support@), Payments, Terms, Privacy; his own: Studio, Customers, Sales page.
 - A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).
   His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
 - Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).
