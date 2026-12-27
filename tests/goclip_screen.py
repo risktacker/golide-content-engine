@@ -45,7 +45,7 @@ def customer(pg, look, sent, acct, want):
     pg.evaluate("location.hash='v/j1/c1'"); pg.wait_for_selector("#sheet h2"); pg.wait_for_timeout(350); pg.locator("#sheet .chip").first.check() if not pg.locator("#sheet .chip input").first.is_checked() else None
     n = len(sent); pg.click('[data-postone="c1"]'); pg.wait_for_timeout(150); assert any(a == "post" and '"c1"' in b and "mine:youtube" in b for a, b in sent[n:])
     # the same person on Free: posting and more minutes open the card, never a login
-    keep = dict(acct); acct.update(plan="free", plan_name="Free", social=False, longest=20, gb=1, links=2, links_left=0, left=dict(minutes=0, edits=0)); pg.evaluate("load()"); pg.wait_for_timeout(300)
+    keep = dict(acct); acct.update(plan="free", plan_name="Free", price=0, minutes_month=20, bought=False, paid_until="", payments=[], social=False, longest=20, gb=1, links=2, links_left=0, left=dict(minutes=0, edits=0)); pg.evaluate("load()"); pg.wait_for_timeout(300)
     pg.click("[data-topost]"); look("free-post"); assert pg.locator("#up a").count() == 3; pg.click("[data-upclose]"); pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
     pg.evaluate("location.hash=''"); pg.wait_for_timeout(200); pg.fill("#link", "https://youtu.be/abcdefghij2"); pg.wait_for_timeout(600); n = len(sent); pg.check("#terms") if pg.locator("#terms").is_visible() else None
     pg.click("#go"); pg.wait_for_selector("#up:visible"); look("free-minutes"); assert pg.locator("#up a").count() == 4 and not any(a == "jobs" for a, _ in sent[n:])
@@ -58,7 +58,7 @@ def run(browser, who, w, h, theme="dark"):
     state = dict(accounts=[dict(id="mine:youtube", platform="youtube", label="Ada Talks")] if saas else [dict(id="a", platform="youtube", label="Clips")], studio_hidden=[], jobs=JOBS, clips=[{**c, "check": CHECK if not saas and c["id"] == "c1" else None} for c in CLIPS], posts=[], brand=False, ai=True, dispatch=True,
         kit=dict(name="GOLIDE", lead="Edited by", color="#E8BC54", caption_color="", caption_look="", logo=0), pictures=[dict(id="ab12", name="Shop page")], learned=dict(count=2, need=6, lines=[]), results=RES,
         used=None if saas else dict(done=1, failed=0, minutes=17, on_plan=1, usd=0, rows=[dict(title="Who is it for?", kind="edit", ok=1, minutes=17, payer="plan", usd=None)]), usage=None if saas else dict(used=1e8, limit=3e9, full=False), keep_hours=72)
-    acct = dict(name="Ada", email="ada@example.com", plan="starter", plan_name="Starter", terms=False, left=dict(minutes=112, edits=0), longest=60, gb=2, source_max=180, links=15, links_left=9, social=True, socials=[dict(id="youtube", label="Ada Talks"), dict(id="instagram", label=""), dict(id="tiktok", label="")], plans=PLANS, grants=[], spends=[dict(what="Clips: Apple HomeView review.mp4", amount=17, refunded=0, created_at="2026-12-23T09:00:00Z"), dict(what="Clips: Studio tour.mov", amount=6, refunded=1, created_at="2026-12-23T11:00:00Z")], links_on=True, waits=False)
+    acct = dict(name="Ada", email="ada@example.com", plan="starter", plan_name="Starter", price=15, minutes_month=150, bought=True, paid_until="2027-01-14T09:00:00Z", payments=[dict(at="2026-12-15T09:00:00Z", what="Starter plan", usd=15), dict(at="2026-12-20T09:00:00Z", what="100 more minutes", usd=10)], terms=False, left=dict(minutes=112, edits=0), longest=60, gb=2, source_max=180, links=15, links_left=9, social=True, socials=[dict(id="youtube", label="Ada Talks"), dict(id="instagram", label=""), dict(id="tiktok", label="")], plans=PLANS, grants=[], spends=[dict(what="Clips: Apple HomeView review.mp4", amount=17, refunded=0, created_at="2026-12-23T09:00:00Z"), dict(what="Clips: Studio tour.mov", amount=6, refunded=1, created_at="2026-12-23T11:00:00Z")], links_on=True, waits=False)
 
     def answer(r):
         u = r.request.url
@@ -120,6 +120,9 @@ def run(browser, who, w, h, theme="dark"):
     pg.click('.pick:has([data-pick="c0"])'); pg.click("#targets .chip"); look("post"); pg.click("#post"); pg.wait_for_timeout(200); want.add("post")
     for v in ["results", "brand"] + (["minutes", "accounts"] if saas else ["accounts", "used"]):
         pg.evaluate(f"location.hash='{v}'"); look(v)
+        if v == "minutes":
+            assert "Starter" in pg.inner_text("#acct") and "paid until 14 Jan 2027" in pg.inner_text("#acct") and "100 more minutes" in pg.inner_text("#paid")
+            pg.click("#acct [data-upplan]"); pg.wait_for_selector("#up:visible"); look("upgrade"); assert pg.locator("#up a").count() == 2; pg.click("[data-upclose]")
         if v == "brand": pg.fill("[data-k=name]", "Mine"); pg.click("#kitsave"); pg.wait_for_timeout(100); want.add("kit")
         if v == "brand":
             pg.fill("#picname", "Shop page"); pg.set_input_files("#picfile", files=[dict(name="s.png", mimeType="image/png", buffer=b"1")]); pg.wait_for_timeout(150); pg.click('[data-picdrop="ab12"]'); pg.wait_for_timeout(100)

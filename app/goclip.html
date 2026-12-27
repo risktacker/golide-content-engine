@@ -162,6 +162,7 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
 .acc{display:flex;gap:8px;flex-wrap:wrap}
 .page{padding-top:clamp(20px,4vw,40px);max-width:860px}.page h1{font-size:clamp(26px,4vw,36px);margin-bottom:8px}.page>.note{margin-bottom:18px}
 .tagp{display:inline-flex;align-items:center;gap:7px;background:#0e0e10;color:#ececee;border:1.5px solid;border-radius:999px;padding:5px 13px 5px 9px;font-size:14px}.tagp img{height:20px;max-width:56px;object-fit:contain}
+.sub{font-size:17px;font-weight:500;margin:34px 0 10px}#paid a{color:var(--text)}
 .left{display:flex;align-items:flex-end;gap:10px 28px;flex-wrap:wrap;padding:14px 0 22px}.left b{display:block;font-size:44px;font-weight:500;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}.left .low b{color:var(--danger)}
 .res{width:100%;border-collapse:collapse;font-size:15px}.res th{text-align:left;font-weight:400;color:var(--faint);font-size:14px;padding:6px 14px 6px 0}.res td{border-top:1px solid var(--line);padding:12px 14px 12px 0;vertical-align:top;overflow-wrap:anywhere}.res .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:620px){.res.flow tr:first-child{display:none}.res.flow tr{display:flex;flex-wrap:wrap;gap:2px 16px;border-top:1px solid var(--line);padding:12px 0}.res.flow td{border:0;padding:0}.res.flow td:first-child{flex-basis:100%}.res.flow td[data-l]:not(:empty):before{content:attr(data-l) " ";color:var(--faint)}}
@@ -201,7 +202,7 @@ body.saas:not(.posts) .pick{display:none}
 <aside class="menu" id="menu" aria-label="Menu">
   <button class="icon" id="menu-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <nav><a href="#" data-nav="home">Your videos</a><a href="#results" data-nav="results">Results</a><a href="#brand" data-nav="brand">Brand kit</a>
-    <a class="cust" href="#minutes" data-nav="minutes">Minutes</a><a id="accnav" href="#accounts" data-nav="accounts">Accounts</a><a class="own" href="#used" data-nav="used">What your edits used</a></nav>
+    <a class="cust" href="#minutes" data-nav="minutes">Plan and payments</a><a id="accnav" href="#accounts" data-nav="accounts">Accounts</a><a class="own" href="#used" data-nav="used">What your edits used</a></nav>
   <nav><a class="cust" href="/goclip#plans">Plans</a><a class="cust" href="/account">Account</a><a class="own" href="/goclip-saas">Customers</a><a class="own" href="/">Studio</a>
     <button id="theme" type="button">Light or dark</button><a href="https://golidee.com">Back to golidee.com</a></nav>
   <div class="who cust" id="who"></div>
@@ -249,7 +250,7 @@ body.saas:not(.posts) .pick{display:none}
     <label>Spoken word colour<input type="color" data-k="caption_color"></label><label>Logo (PNG, up to 1 MB)<input type="file" id="kitlogo" accept="image/png"></label></div>
   <div id="pics"></div>
   <div class="rowx" style="margin-top:20px"><span class="tagp" id="tagp"></span><div class="grow"></div><button class="btn text" id="kitnologo" type="button">Remove logo</button><button class="btn main" id="kitsave" type="button">Save brand kit</button></div></section>
-<section class="page" data-view="minutes" hidden><h1>Minutes</h1><div class="left" id="acct"></div><div id="spends"></div>
+<section class="page" data-view="minutes" hidden><h1>Plan and payments</h1><div class="left" id="acct"></div><div id="paid"></div><div id="spends"></div>
   <div class="sect" style="margin-top:36px"><h3>Delete your data</h3><p class="note">Removes every video, clip and setting. Paid minutes stay on your account.</p><div class="rowx"><button class="btn" id="wipe" type="button">Delete all my videos</button></div></div></section>
 <section class="page" data-view="accounts" hidden><h1>Accounts</h1><div id="accounts"></div>
   <div class="add own"><a class="btn sm" href="/api/goclip/oauth/youtube">Add YouTube</a><a class="btn sm" href="/api/goclip/oauth/instagram">Add Instagram</a><a class="btn sm" href="/api/goclip/oauth/linkedin">Add LinkedIn</a></div><div class="add" id="studio-back"></div></section>
@@ -257,7 +258,7 @@ body.saas:not(.posts) .pick{display:none}
 </main>
 <footer class="foot"><div class="wrap"><a href="https://golidee.com">GoClip by GOLIDE</a>
   <span class="help cust">Need help?&nbsp; <a href="mailto:support@golidee.com?subject=GoClip%20help">support@golidee.com</a></span>
-  <nav class="cust" aria-label="Footer"><a href="mailto:billing@golidee.com?subject=GoClip%20payment">Payments</a><a href="https://golidee.com/goclip/terms">Terms</a><a href="https://golidee.com/privacy">Privacy</a></nav>
+  <nav class="cust" aria-label="Footer"><a href="#minutes">Payments</a><a href="https://golidee.com/goclip/terms">Terms</a><a href="https://golidee.com/privacy">Privacy</a></nav>
   <nav class="own" aria-label="Footer"><a href="/">Studio</a><a href="/goclip-saas">Customers</a><a href="https://golidee.com/goclip" target="_blank" rel="noopener">Sales page</a></nav></div></footer>
 <div class="dock" id="dock"><div class="wrap">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b id="selcount" style="font-weight:500"></b><div class="grow"></div><button class="btn sm" id="clear" type="button">Clear</button></div>
@@ -310,7 +311,7 @@ let upFrom=null;
 function upgrade(what,why){
   const ids=["free","starter","pro","studio"], here=ids.indexOf(acct.plan), more=acct.plans.filter((p)=>ids.indexOf(p.id)>here&&(what!=="length"||p.longest>acct.longest)), pack=what==="minutes"||what==="length"&&acct.left.minutes<acct.longest;
   if(!more.length&&!pack){toast(why);return;}
-  const head={minutes:"More minutes",length:"Clip a longer part",links:"More YouTube links",social:"Post straight from GoClip",active:"More videos at a time",size:"Bigger files"}[what]||"Get more";
+  const head={plan:"Upgrade your plan",minutes:"More minutes",length:"Clip a longer part",links:"More YouTube links",social:"Post straight from GoClip",active:"More videos at a time",size:"Bigger files"}[what]||"Get more";
   const say=(p)=>`${p.minutes} minutes of video a month, up to ${p.longest} from one video, ${p.links} YouTube links`+(p.social&&(acct.socials||[]).length?", posting to your accounts":"");
   $("#up").innerHTML=`<div class="zoom" tabindex="-1"><button class="icon" data-upclose aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="uptitle">${head}</h2><p class="why">${esc(why)}</p>
     ${more.map((p,i)=>`<div class="offer"><b>${esc(p.name)}, $${p.price} a month</b><span class="note">${say(p)}</span><a class="btn ${i?"":"main"}" href="/checkout/goclip-${p.id}">Get ${esc(p.name)}</a></div>`).join("")}
@@ -559,8 +560,13 @@ let acct=null;
 function renderAccount(){if(acct&&acct.longest)$("#limit").textContent=`Up to ${acct.longest} minutes from one video, files up to ${acct.gb} GB`;if(!acct)return;const l=acct.left, m=$("#mins"), low=l.minutes<10;
   m.hidden=false;m.classList.toggle("low",low);m.innerHTML=`<b>${num(l.minutes)}</b> min left`;m.setAttribute("aria-label",num(l.minutes)+" minutes left");
   $("#who").textContent=`${acct.plan_name} plan, ${acct.email||acct.name}`;
-  $("#acct").innerHTML=`<div class="${low?"low":""}"><b>${num(l.minutes)}</b><span class="note">minutes left on the ${esc(acct.plan_name)} plan</span></div><div class="grow"></div><button class="btn main" data-more type="button">Get more minutes</button>`;
-  $("#spends").innerHTML=acct.spends.length?`<table class="res"><tr><th>Used for</th><th>Minutes</th><th>Date</th></tr>${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount}</td><td class="num">${x.refunded?"given back":esc(x.created_at.slice(0,10))}</td></tr>`).join("")}</table>`:"";
+  const day=(v)=>new Date(v).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), top=!acct.plans.some((p)=>p.price>(acct.price||0));
+  const until=acct.plan==="free"?`${acct.minutes_month} minutes every month`:!acct.bought?"A gift from GOLIDE":`$${acct.price} a month${acct.paid_until?`, paid until ${day(acct.paid_until)}`:""}`;
+  $("#acct").innerHTML=`<div><span class="note">Your plan</span><b>${esc(acct.plan_name)}</b><span class="note">${esc(until)}</span></div><div class="${low?"low":""}"><span class="note">Minutes left</span><b>${num(l.minutes)}</b><span class="note">up to ${acct.longest} from one video</span></div><div class="grow"></div><div class="rowx" style="margin:0">${top?"":'<button class="btn main" data-upplan type="button">Upgrade</button>'}<button class="btn ${top?"main":""}" data-more type="button">Get more minutes</button></div>`;
+  const pays=acct.payments||[];
+  $("#paid").innerHTML=`<h3 class="sub">Payments</h3>${pays.length?`<table class="res"><tr><th>Paid for</th><th>Amount</th><th>Date</th></tr>${pays.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">$${x.usd}</td><td class="num">${day(x.at)}</td></tr>`).join("")}</table>`:'<p class="note">No payments yet.</p>'}
+    <p class="note" style="margin-top:12px">${pays.length?"To cancel, open the Whop receipt in your email. You keep the plan until the date above. ":""}A wrong charge or a refund: <a href="mailto:billing@golidee.com?subject=GoClip%20payment">billing@golidee.com</a></p>`;
+  $("#spends").innerHTML=acct.spends.length?`<h3 class="sub">Minutes used</h3><table class="res"><tr><th>Used for</th><th>Minutes</th><th>Date</th></tr>${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount}</td><td class="num">${x.refunded?"given back":day(x.created_at)}</td></tr>`).join("")}</table>`:"";
   if(acct.waits)$("#setup").textContent="Today's free videos are used up. A new free video starts tomorrow. On a paid plan it starts now.";
   $("#linkbox").hidden=Boolean(picks)||!acct.links_on;if(!$("#link").value.trim())linkSay();ready();
 }
@@ -692,6 +698,7 @@ document.addEventListener("click",async(ev)=>{
     else if(t.dataset.brand){await api(`/api/goclip/clips/${t.dataset.brand}/brand`,{method:"POST",body:"{}"});load();}
     else if(t.dataset.swap){await api(`/api/goclip/clips/${t.dataset.swap}/swap`,{method:"POST",body:JSON.stringify({to:t.dataset.to})});load();}
     else if(t.dataset.restore){await api("/api/goclip/accounts/restore",{method:"POST",body:JSON.stringify({id:t.dataset.restore})});load();}
+    else if(t.dataset.upplan!==undefined)upgrade("plan",acct.bought?`You are on ${acct.plan_name}. Cancel it from its Whop receipt after you upgrade, so you do not pay for both.`:`You are on ${acct.plan_name}.`);
     else if(t.dataset.more!==undefined)upgrade("minutes",`You have ${acct.left.minutes} minutes left.`);
     else if(t.dataset.topost!==undefined){if(!acct.social)upgrade("social","Connect your accounts and post your clips from here. It comes with every paid plan.");else location.hash="accounts";}
     else if(t.dataset.connect){if(!acct.social){upgrade("social","Connect your accounts and post your clips from here. It comes with every paid plan.");return;}

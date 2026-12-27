@@ -137,6 +137,7 @@ test("A payment gives its minutes once, every clip is edited, a look can be chan
   PEOPLE.bob.payments = [{ ref: "pay_1", offer: "goclip-starter", at: Date.now() }];
   const me = (await as("bob", "GET", "/api/goclip/account")).body;
   assert.equal(me.plan, "starter"); assert.equal(me.left.minutes, 10 + 150);
+  assert.deepEqual([me.price, me.bought, me.payments.map((p) => [p.what, p.usd])], [15, true, [["Starter plan", 15]]]); assert.ok(Date.parse(me.paid_until) > Date.now());
   PEOPLE.bob.payments.push({ ref: "pay_2", offer: "goclip-minutes-100", at: Date.now() });
   await as("bob", "GET", "/api/goclip/account");
   assert.equal((await as("bob", "GET", "/api/goclip/account")).body.left.minutes, 260);

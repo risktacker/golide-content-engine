@@ -394,11 +394,18 @@ export async function editorOf(env, owner) {
   const plan = (await env.DB.prepare("SELECT plan FROM goclip_users WHERE id=?").bind(owner).first())?.plan;
   return {edit:"library", tier:PRO_TOOLS.includes(plan) ? "pro" : plan === "starter" ? "starter" : "free"};
 }
-export async function accountView(env, user, switches, admin = false) {
+/** What a customer looks for under payments: the plan, its price, until when it is paid, and what was paid. */
+export function moneyView(who, plan) {
+  const live = (who?.plans || []).filter((e) => e.status === "active" && text(e.entitlement) === `goclip-${plan}` && Number(e.expires_at) > Date.now()), at = (v) => new Date(Number(v)).toISOString();
+  const payments = (who?.payments || []).map((p) => ({p, x:PACKS[text(p.offer)] || PLANS[text(p.offer).replace(/^goclip-/, "")]})).filter(({p, x}) => x?.price && Number(p.at) > 0)
+    .map(({p, x}) => ({at:at(p.at), what:PACKS[text(p.offer)] ? x.name : `${x.name} plan`, usd:x.price})).slice(0, 24);
+  return {price:PLANS[plan]?.price || 0, minutes_month:(PLANS[plan] || PLANS.free).minutes, bought:planOf(who?.plans) === plan && plan !== "free", paid_until:live.length ? at(Math.max(...live.map((e) => Number(e.expires_at)))) : "", payments};
+}
+export async function accountView(env, user, switches, admin = false, who = null) {
   const spends = (await env.DB.prepare("SELECT kind,amount,what,refunded,created_at FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all()).results || [];
   const grants = (await env.DB.prepare("SELECT source,minutes_left,edits_left,expires_at FROM goclip_grants WHERE owner_id=? AND expires_at>? AND (minutes_left>0 OR edits_left>0) ORDER BY expires_at").bind(user.id, now()).all()).results || [];
   const p = PLANS[user.plan] || PLANS.free, open = openSocials(env, switches, admin), mine = await customerAccounts(env, user.id);
-  return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", terms:Boolean(user.terms_at),
+  return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", ...moneyView(who, user.plan), terms:Boolean(user.terms_at),
     left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, pro_tools:PRO_TOOLS.includes(user.plan), longest:p.longest, gb:p.gb, source_max:SOURCE_MAX,
     links:p.links, links_left:Math.max(0, p.links - await linksUsed(env, user.id)), social:p.social, socials:open.map((id) => ({id, label:mine.find((a) => a.platform === id)?.label || ""})),
     plans:Object.entries(PLANS).filter(([, x]) => x.price).map(([id, x]) => ({id, name:x.name, price:x.price, minutes:x.minutes, longest:x.longest, links:x.links, social:x.social})), waits:!await freeMayStart(env) && !(await env.DB.prepare(`SELECT ${PAYS("?1")} yes`).bind(user.id).first())?.yes};
@@ -434,7 +441,7 @@ export async function handleSaas(request, env, url, handlers) {
       .replace('href="/favicon.png" type="image/png"', 'href="/favicon.ico"');
     return new Response(html, {status:res.status, headers:{"content-type":"text/html; charset=utf-8", "cache-control":"no-store", "x-frame-options":"DENY"}});
   }
-  if (path === "/api/goclip/account" && method === "GET") return json(await accountView(env, user, switches, who.user.isAdmin));
+  if (path === "/api/goclip/account" && method === "GET") return json(await accountView(env, user, switches, who.user.isAdmin, who));
   if (path === "/api/goclip/account/terms" && method === "POST") {
     await env.DB.prepare("UPDATE goclip_users SET terms_at=? WHERE id=? AND terms_at=''").bind(now(), user.id).run();
     return json({ok:true});
