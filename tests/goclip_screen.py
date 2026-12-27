@@ -127,6 +127,8 @@ def run(browser, who, w, h, theme="dark"):
         if v == "brand":
             pg.fill("#picname", "Shop page"); pg.set_input_files("#picfile", files=[dict(name="s.png", mimeType="image/png", buffer=b"1")]); pg.wait_for_timeout(150); pg.click('[data-picdrop="ab12"]'); pg.wait_for_timeout(100)
     pg.evaluate("location.hash=''"); pg.wait_for_timeout(100)
+    if saas:                                             # Upgrade beside the minutes opens the plans above mine
+        pg.click("#topup"); look("upgrade"); assert pg.locator('#up a[href="/checkout/goclip-pro"]').count() == 1; pg.click("[data-upclose]"); assert pg.locator("#up").is_hidden()
     if saas: customer(pg, look, sent, acct, want)
     pg.set_input_files("#file", files=[dict(name="talk.mp4", mimeType="video/mp4", buffer=b"0" * 300000)]); look("picked")
     if saas:

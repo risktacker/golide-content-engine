@@ -70,6 +70,7 @@ test("The door: no account goes to sign-in, a closed GoClip lets nobody in, an i
   await saas.saveSwitches(env, { mode: "off" });
   assert.equal((await as("ann", "GET", "/api/goclip/state")).status, 403);
   await saas.saveSwitches(env, { mode: "open" });
+  assert.equal((await as("ann", "GET", "/goclip")).headers.get("location"), "https://golidee.com/goclip/welcome");      // the first visit on the free plan, once
   assert.match((await as("ann", "GET", "/goclip")).text, /window\.GOCLIP=/);
   assert.equal((await as("ann", "POST", "/api/goclip/branding", { on: false }, { origin: "https://evil.com" })).status, 403);
 });
@@ -336,6 +337,7 @@ test("the app asks golidee.com on the direct line, and a line that is down never
   let asked = 0;
   const SITE = { fetch: async () => { asked++; return Response.json({ user: { id: "own-1", email: "own@x.com", displayName: "Own", isAdmin: true }, plans: [], payments: [] }); } };
   const ASSETS = { fetch: async () => new Response("<head></head>app") };
+  await page({ SITE, ASSETS }, "golide-session-v1=first"); asked = 0;      // the first visit goes to the welcome
   const open = await page({ SITE, ASSETS }, "golide-session-v1=direct"); assert.equal(open.status, 200); assert.equal(asked, 1); assert.match(await open.text(), /GOCLIP/);
   const down = await page({ SITE: { fetch: async () => new Response("", { status: 522 }) }, ASSETS }, "golide-session-v1=down"); assert.equal(down.status, 503);
   const out = await page({ SITE: { fetch: async () => Response.json({ user: null }) }, ASSETS }, "golide-session-v1=old"); assert.equal(out.status, 302); assert.match(out.headers.get("location"), /login/);

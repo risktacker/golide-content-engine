@@ -36,7 +36,7 @@ main{flex:1 0 auto;padding-bottom:72px}
 .home{display:flex;align-items:center;gap:9px;text-decoration:none}
 .mark{width:28px;height:28px}
 .word{font-weight:500;font-size:20px;letter-spacing:-.02em}.word span{color:var(--gold)}
-.mins{text-decoration:none;font-size:14px;color:var(--muted);padding:11px 0;white-space:nowrap}.mins b{color:var(--text);font-weight:500;font-size:16px;font-variant-numeric:tabular-nums}.mins.low b{color:var(--danger)}
+.mins{text-decoration:none;font-size:14px;color:var(--muted);padding:11px 0;white-space:nowrap}.mins b{color:var(--text);font-weight:500;font-size:16px;font-variant-numeric:tabular-nums}.mins.low b{color:var(--danger)}@media(max-width:400px){.mins span{display:none}.top .wrap{gap:8px}}
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line-strong);background:none;cursor:pointer;text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap}
 .btn:hover{background:var(--raised)}.btn:disabled{opacity:.45;cursor:default}
@@ -203,7 +203,7 @@ body.saas:not(.posts) .pick{display:none}
   <button class="icon" id="menu-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
   <a class="home" href="#" aria-label="GoClip, your videos"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="48.85" cy="17.86" r="1.6" fill="currentColor"/><circle cx="53.6" cy="27.8" r="1.82" fill="currentColor"/><circle cx="52.92" cy="38.8" r="2.04" fill="currentColor"/><circle cx="47" cy="48.09" r="2.26" fill="currentColor"/><circle cx="37.32" cy="53.35" r="2.48" fill="currentColor"/><circle cx="26.31" cy="53.25" r="2.7" fill="currentColor"/><circle cx="16.72" cy="47.83" r="2.92" fill="currentColor"/><circle cx="10.96" cy="38.43" r="3.14" fill="currentColor"/><circle cx="10.48" cy="27.43" r="3.36" fill="currentColor"/><circle cx="15.4" cy="17.57" r="3.58" fill="currentColor"/><circle cx="24.48" cy="11.33" r="3.8" fill="currentColor"/><circle cx="36" cy="32" r="2.2" fill="currentColor" opacity=".55"/><circle cx="44" cy="32" r="3.6" style="fill:var(--gold)"/></svg><span class="word">Go<span>Clip</span></span></a>
   <div class="grow"></div>
-  <a class="mins cust" id="mins" href="#minutes" hidden></a>
+  <a class="mins cust" id="mins" href="#minutes" hidden></a><button class="btn sm main cust" id="topup" type="button" data-upplan hidden>Upgrade</button>
 </div></header>
 <div class="shade" id="shade" hidden></div>
 <aside class="menu" id="menu" aria-label="Menu">
@@ -565,7 +565,8 @@ function shut(){if(pushed)history.back();else location.replace("#v/"+at.job);}
 
 let acct=null;
 function renderAccount(){if(acct&&acct.longest)$("#limit").textContent=`Up to ${acct.longest} minutes from one video, files up to ${acct.gb} GB`;if(!acct)return;const l=acct.left, m=$("#mins"), low=l.minutes<10;
-  m.hidden=false;m.classList.toggle("low",low);m.innerHTML=`<b>${num(l.minutes)}</b> min left`;m.setAttribute("aria-label",num(l.minutes)+" minutes left");
+  m.hidden=false;m.classList.toggle("low",low);m.innerHTML=`<b>${num(l.minutes)}</b> min<span> left</span>`;m.setAttribute("aria-label",num(l.minutes)+" minutes left");$("#topup").hidden=!acct.plans.some((p)=>p.price>acct.price);
+  if(location.hash==="#upgrade"){history.replaceState(null,"",location.pathname);$("#topup").hidden||$("#topup").click();}
   $("#who").textContent=`${acct.plan_name} plan, ${acct.email||acct.name}`;
   const day=(v)=>new Date(v).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
   const until=acct.plan==="free"?`${acct.minutes_month} minutes every month`:!acct.bought?"A gift from GOLIDE":`$${acct.price} a month${acct.paid_until?`, paid until ${day(acct.paid_until)}`:""}`;

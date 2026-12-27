@@ -74,6 +74,8 @@ export async function ensureSaasSchema(db) {
   ]) await db.prepare(sql).run();
   try { await db.prepare("ALTER TABLE goclip_tasks ADD COLUMN usd REAL NOT NULL DEFAULT 0").run(); } catch {}
   try { await db.prepare("ALTER TABLE goclip_users ADD COLUMN gift_plan TEXT NOT NULL DEFAULT ''").run(); } catch {}
+  // who came before the free welcome existed (27 Dec 2026) counts as welcomed
+  try { await db.prepare("ALTER TABLE goclip_users ADD COLUMN welcomed TEXT NOT NULL DEFAULT ''").run(); await db.prepare("UPDATE goclip_users SET welcomed=created_at").run(); } catch {}
   ready = true;
 }
 
@@ -437,6 +439,10 @@ export async function handleSaas(request, env, url, handlers) {
   const user = await syncAccount(env, who);
   if (user.blocked) return page ? new Response("This GoClip account is closed. Write to hello@golidee.com.", {status:403}) : fail("This account is closed", 403);
   if (page) {
+    if (!user.welcomed) {          // the first visit: the welcome, once. Who paid first has seen the paid one already
+      await env.DB.prepare("UPDATE goclip_users SET welcomed=? WHERE id=?").bind(now(), user.id).run();
+      if (user.plan === "free") return Response.redirect("https://golidee.com/goclip/welcome", 302);
+    }
     const res = await env.ASSETS.fetch(new Request(new URL("/goclip", url), {headers:{accept:"text/html"}}));
     const html = (await res.text()).replace("<head>", `<head>\n<script>window.GOCLIP={base:"/goclip"}</script>`)
       .replace('href="/favicon.png" type="image/png"', 'href="/favicon.ico"');
