@@ -590,6 +590,14 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
     folder.mkdir(parents=True, exist_ok=True)
     for key, name in ((base + "-src.mp4", "clip.mp4"), (base + "-edit.json", "clip.json")):
         subprocess.run(["curl", "-sSfL", "-o", str(folder / name), _store()._presign("GET", key, 900)], check=True)
+    if ":" in look:                                      # Pro: one graphic swapped or taken out, on the edit's own kept plan
+        from .library_edit import remake
+        subprocess.run(["curl", "-sSfL", "-o", str(folder / "was.tgz"), _store()._presign("GET", base + "-project.tgz", 900)], check=True)
+        took = remake(folder / "clip.mp4", folder / "was.tgz", look, folder / "work", folder / "final.mp4")
+        (folder / "work" / "project.tgz").replace(folder / "project.tgz")
+        (folder / "report.json").write_text(json.dumps({"shots": took["shots"]}), encoding="utf-8")
+        step("deliver", job, str(n), str(folder), f"{max(1, round((time.time() - began) / 60))} min")
+        return
     sheet, kit = json.loads((folder / "clip.json").read_text(encoding="utf-8")), json.loads(body).get("kit") or {}
     sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
     final = folder / "final.mp4"

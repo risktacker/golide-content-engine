@@ -425,9 +425,10 @@ const lookOf={};
 function fixBox(c){
   if(c.pro!=="done"||c.video_key===c.cut_key)return "";const id=esc(c.id);
   if(SAAS){
-    if(c.fix==="queued"||c.fix==="editing")return `<div class="sect"><div class="state live">${LOADER}Changing the look</div></div>`;
+    if(c.fix==="queued"||c.fix==="editing")return `<div class="sect"><div class="state live">${LOADER}${esc(c.fix_note)||"Changing the look"}</div></div>`;
     const now=lookOf[c.id]||"";
-    return fold("look",c,"Change the look",`${c.fix==="failed"?`<p class="warn" style="margin-bottom:8px">The new look failed. Your edit is untouched and the minute is back.</p>`:""}<div class="looks">${[["sky","Blue"],["paper","Paper"],["night","Dark"]].map(([k,n])=>`<button class="${k}" data-lookpick="${k}" data-id="${id}" aria-pressed="${now===k}">${n}</button>`).join("")}</div><div class="rowx">${now?`<button class="btn sm main" data-look="${id}">Change it for 1 minute</button>`:""}${c.undo?`<button class="btn sm" data-undo="${id}">Back to the last look</button>`:""}</div>`);}
+    const g=c.project&&(c.shots||[]).length?fold("gfx",c,"Change a graphic",`${c.fix==="failed"?`<p class="warn" style="margin-bottom:8px">The change failed. Your edit is untouched and the minute is back.</p>`:""}<select class="in" data-keep="g:${id}" aria-label="Pick a graphic"><option value="">Pick a graphic</option>${c.shots.map((s,i)=>`<option value="${i}" ${String(typed["g:"+c.id])===String(i)?"selected":""}>${mmss(s.at)} ${esc(s.what)}</option>`).join("")}</select><div class="rowx"><button class="btn sm main" data-gfx="swap" data-id="${id}">Swap for 1 minute</button><button class="btn sm" data-gfx="remove" data-id="${id}">Take out for 1 minute</button></div>`):"";
+    return g+fold("look",c,"Change the look",`${c.fix==="failed"?`<p class="warn" style="margin-bottom:8px">The change failed. Your edit is untouched and the minute is back.</p>`:""}<div class="looks">${[["sky","Blue"],["paper","Paper"],["night","Dark"]].map(([k,n])=>`<button class="${k}" data-lookpick="${k}" data-id="${id}" aria-pressed="${now===k}">${n}</button>`).join("")}</div><div class="rowx">${now?`<button class="btn sm main" data-look="${id}">Change it for 1 minute</button>`:""}${c.undo?`<button class="btn sm" data-undo="${id}">Back to the last look</button>`:""}</div>`);}
   if(!c.project)return `<div class="sect why">Made before changes existed. <button class="btn sm" data-pro="${id}">Edit again</button></div>`;
   if(c.fix==="queued"||c.fix==="editing")return `<div class="sect"><div class="state live">${LOADER}Changing the edit: ${esc(c.fix_note)}</div></div>`;
   return `${c.fix==="failed"?`<div class="warn">The change failed, your edit is untouched: ${esc(c.fix_note)}</div>`:""}
@@ -665,7 +666,8 @@ document.addEventListener("click",async(ev)=>{
   if(t.dataset.pick){t.checked?picked.add(t.dataset.pick):picked.delete(t.dataset.pick);renderDock();return;}
   if(t.dataset.t){t.checked?targets.add(t.dataset.t):targets.delete(t.dataset.t);return;}
   try{
-    if(t.dataset.look){const id=t.dataset.look;t.disabled=true;await api(`/api/goclip/clips/${id}/fix`,{method:"POST",body:JSON.stringify({look:lookOf[id]})});delete lookOf[id];toast("Changing the look, about 3 minutes");load();}
+    if(t.dataset.gfx){const id=t.dataset.id,shot=typed["g:"+id];if(shot===undefined||shot==="")throw new Error("Pick a graphic first");t.disabled=true;try{await api(`/api/goclip/clips/${id}/fix`,{method:"POST",body:JSON.stringify({do:t.dataset.gfx,shot:Number(shot)})});}finally{t.disabled=false;}delete typed["g:"+id];toast("Changing it, about 4 minutes");load();}
+    else if(t.dataset.look){const id=t.dataset.look;t.disabled=true;await api(`/api/goclip/clips/${id}/fix`,{method:"POST",body:JSON.stringify({look:lookOf[id]})});delete lookOf[id];toast("Changing the look, about 3 minutes");load();}
     else if(t.dataset.pro){await api(`/api/goclip/clips/${t.dataset.pro}/pro`,{method:"POST",body:"{}"});toast("Sent to the editor");load();}
     else if(t.dataset.check){t.disabled=true;t.textContent="Checking...";try{const r=await api(`/api/goclip/clips/${t.dataset.check}/check`,{method:"POST",body:"{}"});toast(r.check.verdict==="fail"?"It breaks a rule: see the reasons":"Checked");}finally{load();}}
     else if(t.dataset.fix){const id=t.dataset.fix;await api(`/api/goclip/clips/${id}/fix`,{method:"POST",body:JSON.stringify({hook:Boolean(typed["h:"+id]),block:typed["b:"+id]??"",text:typed["t:"+id]||""})});

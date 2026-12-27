@@ -371,7 +371,85 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
     if not os.getenv("GOCLIP_TASK_TOKEN"):
         print(json.dumps({"library_edit": {"valid": len(single), "shown": [[s["shot"], s["from"], s["to"]] for s in made], "refused": refused, "face_seen": round(sum(bool(f) for _, f in track) / max(1, len(track)), 2), "wide": wide}}, ensure_ascii=False), flush=True)
     return {"duration": length, "look": A.LOOKS[look % 3], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "", "hook": sheet.get("hook_text") or "",
-            "face": None, "hookFace": A.face_at_start(clip), "wide": wide, "brand": brand if tier in PRO else None, "tier": tier, "scenes": made, "captions": captions_pro(words, length, loud) if tier in PRO else A.captions(words, length)}
+            "frames": frames or [], "face": None, "hookFace": A.face_at_start(clip), "wide": wide, "brand": brand if tier in PRO else None, "tier": tier, "scenes": made, "captions": captions_pro(words, length, loud) if tier in PRO else A.captions(words, length)}
+
+
+KINDS = {"number": "Number", "picture": "Picture", "phrase": "Words", "list": "List", "versus": "Comparison", "trend": "Up or down"}
+
+
+def shots_of(the_plan: dict) -> list[dict]:
+    """The graphics a customer can swap or take out: when each stands and what it is."""
+    out = []
+    for s in the_plan["scenes"]:
+        b = s.get("block")
+        if b:
+            said = (" " if b["type"] == "phrase" else " / ").join(str(i.get("text", "")) for i in b.get("items") or [] if i.get("text"))
+            out.append({"at": round(s["from"], 1), "what": f"{KINDS.get(b['type'], 'Graphic')}: {said}"[:110]})
+        elif s["shot"] != "plain":
+            out.append({"at": round(s["from"], 1), "what": "Frame effect"})
+    return out
+
+
+def change(the_plan: dict, order: str) -> dict:
+    """One change on a finished edit's own plan (Pro): "remove:<seconds>", "swap:<seconds>" or "look:<name>". Everything else stays as it was."""
+    what, _, value = order.partition(":")
+    if what == "look" and value in A.LOOKS:
+        return {**the_plan, "look": value}
+    if what not in ("remove", "swap"):
+        raise ValueError(f"unknown change: {order}")
+    made = [dict(s) for s in the_plan["scenes"]]
+    can = [k for k, s in enumerate(made) if s["shot"] != "plain"]
+    k = min(can, key=lambda k: abs(made[k]["from"] - float(value)), default=None)
+    if k is None or abs(made[k]["from"] - float(value)) > 0.3:
+        raise ValueError("that graphic is not in this edit any more")
+    s = made[k]
+    if what == "remove":
+        s.pop("block", None); s.update(shot="plain", zoom=1.0, push=0.05)
+        made = in_frames(made, the_plan.get("frames") or []) if the_plan.get("frames") else made
+        return {**the_plan, "scenes": made}
+    seconds, tier, tried = s["to"] - s["from"], the_plan.get("tier") or "pro", [*(s.get("tried") or []), s["shot"]]
+    if s.get("block"):
+        fit = [n for n in CATALOG if may(n, tier) and n != s["shot"] and fits(n, s["block"], seconds, s.get("face"))]
+    else:
+        fit = [n for n, c in CATALOG.items() if may(n, tier) and n != s["shot"] and "speaker" in c["kinds"] and seconds + .02 >= c["least"] and (c.get("needs") != "noface" or not s.get("face"))
+               and (c.get("needs") != "face" or s.get("face"))]
+    if not fit:
+        raise ValueError("no other shot can show this one; take it out instead")
+    others = [m["shot"] for m in made]
+    fresh = [n for n in fit if n not in tried and n not in others] or [n for n in fit if n not in tried]
+    s["shot"] = fresh[0] if fresh else min(fit, key=lambda n: max(i for i, x in enumerate(tried) if x == n))      # all seen: the one seen longest ago
+    s["tried"] = tried[-8:]
+    return {**the_plan, "scenes": made}
+
+
+def keep(the_plan: dict, folder: Path, out: Path) -> Path:
+    """What a later change needs: the plan and the pictures in it (never the clip, it is in storage already)."""
+    import tarfile
+    (folder.parent / "plan.json").write_text(json.dumps(the_plan, ensure_ascii=False), encoding="utf-8")
+    with tarfile.open(out, "w:gz") as pack:
+        pack.add(folder.parent / "plan.json", "plan.json")
+        for f in sorted(folder.iterdir()):
+            if f.is_file() and f.name not in ("clip.mp4", "Cap.ttf", "Serif.woff2"):
+                pack.add(f, "public/" + f.name)
+    return out
+
+
+def remake(clip: Path, project: Path, order: str, work: Path, out: Path) -> dict:
+    """The finished edit with one change, from its kept plan: nothing is read again and no model is asked."""
+    import tarfile
+
+    from .pro_edit import probe, problems, read_frames
+    shutil.rmtree(work, ignore_errors=True); (work / "public").mkdir(parents=True)
+    with tarfile.open(project) as pack:
+        pack.extractall(work, filter="data")
+    the_plan = change(json.loads((work / "plan.json").read_text(encoding="utf-8")), order)
+    took = {**render(clip, the_plan, work / "public", out), "shots": shots_of(the_plan)}
+    info = probe(out)
+    found = problems(info, probe(clip), read_frames(out, info["duration"], work / "sheet.jpg", 1.0))
+    if found:
+        raise RuntimeError("the changed edit is not good enough to keep: " + "; ".join(found))
+    keep(the_plan, work / "public", work / "project.tgz")
+    return took
 
 
 def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
@@ -408,6 +486,7 @@ def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0, tie
     found = problems(info, probe(clip), read_frames(out, info["duration"], work / "sheet.jpg", 1.0))
     if found:
         raise RuntimeError("the library edit is not good enough to keep: " + "; ".join(found))
+    keep(the_plan, folder, work / "project.tgz")
     return took
 
 

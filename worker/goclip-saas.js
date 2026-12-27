@@ -383,12 +383,14 @@ async function owns(env, owner, url) {
   if (clip) return Boolean(await env.DB.prepare("SELECT 1 FROM goclip_clips c JOIN goclip_jobs j ON j.id=c.job_id WHERE c.id=? AND j.owner_id=?").bind(clip[1], owner).first());
   return false;
 }
+export const PRO_TOOLS = ["pro", "studio"];
+export async function proTools(env, owner) { return PRO_TOOLS.includes((await env.DB.prepare("SELECT plan FROM goclip_users WHERE id=?").bind(owner).first())?.plan); }
 export async function accountView(env, user, switches, admin = false) {
   const spends = (await env.DB.prepare("SELECT kind,amount,what,refunded,created_at FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all()).results || [];
   const grants = (await env.DB.prepare("SELECT source,minutes_left,edits_left,expires_at FROM goclip_grants WHERE owner_id=? AND expires_at>? AND (minutes_left>0 OR edits_left>0) ORDER BY expires_at").bind(user.id, now()).all()).results || [];
   const p = PLANS[user.plan] || PLANS.free, open = openSocials(env, switches, admin), mine = await customerAccounts(env, user.id);
   return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", terms:Boolean(user.terms_at),
-    left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, longest:p.longest, gb:p.gb, source_max:SOURCE_MAX,
+    left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, pro_tools:PRO_TOOLS.includes(user.plan), longest:p.longest, gb:p.gb, source_max:SOURCE_MAX,
     links:p.links, links_left:Math.max(0, p.links - await linksUsed(env, user.id)), social:p.social, socials:open.map((id) => ({id, label:mine.find((a) => a.platform === id)?.label || ""})),
     plans:Object.entries(PLANS).filter(([, x]) => x.price).map(([id, x]) => ({id, name:x.name, price:x.price, minutes:x.minutes, longest:x.longest, links:x.links, social:x.social})), waits:!await freeMayStart(env) && !(await env.DB.prepare(`SELECT ${PAYS("?1")} yes`).bind(user.id).first())?.yes};
 }

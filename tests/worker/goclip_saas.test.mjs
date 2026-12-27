@@ -182,6 +182,23 @@ test("A payment gives its minutes once, every clip is edited, a look can be chan
   const kept = (await cards()).find((c) => c.id === broken.id); assert.deepEqual([kept.pro, kept.fix], ["done", "failed"]);
 });
 
+test("Pro swaps or takes out one graphic of a kept edit; Starter is shown the plans", async () => {
+  const card = q("SELECT c.id,c.job_id,c.n FROM goclip_clips c JOIN goclip_jobs j ON j.id=c.job_id WHERE j.owner_id='bob-1' AND c.pro='done' AND c.fix='failed'");
+  raw.prepare("UPDATE goclip_clips SET project='1', changes=0, fix='', shots=? WHERE id=?").run(JSON.stringify([{ at: 3.2, what: "Number: 55" }, { at: 9, what: "Words: size and weight" }]), card.id);
+  const press = (body) => as("bob", "POST", `/api/goclip/clips/${card.id}/fix`, body);
+  const no = await press({ do: "swap", shot: 1 }); assert.deepEqual([no.status, no.body.upgrade], [402, "graphics"]);
+  raw.exec("UPDATE goclip_users SET plan='pro' WHERE id='bob-1'"); PEOPLE.bob.plans = [{ entitlement: "goclip-pro", status: "active", expires_at: Date.now() + 20 * 86400e3 }];
+  assert.equal((await press({ do: "swap", shot: 7 })).status, 400); assert.equal((await press({ do: "burn", shot: 1 })).status, 400);
+  const before = (await saas.balance(env, "bob-1")).minutes;
+  for (const [what, at] of [["swap", 1], ["remove", 0]]) {
+    assert.equal((await press({ do: what, shot: at })).status, 200);
+    const t = (await runner("POST", CLAIM, {})).body.task; assert.deepEqual([t.kind, t.change], ["auto", `${what}:${at ? 9 : 3.2}`]);
+    await machine(t.token, "POST", "/api/engine/goclip/pro", { job_id: t.job_id, n: t.n, status: "done", fix: 1, project: true, shots: [{ at: 3.2, what: "Number: 55" }, { at: 9, what: "Words: size and weight" }] });
+    await runner("POST", "/api/runner/done", { ok: true }, t.token);
+  }
+  assert.ok(before - (await saas.balance(env, "bob-1")).minutes === 2, "a change takes 1 minute");
+});
+
 test("A machine that dies: the job is tried again once, then given up with the minutes back", async () => {
   const had = (await saas.balance(env, "bob-1")).minutes, made = await newJob("bob");
   for (let i = 0; i < 2; i++) {

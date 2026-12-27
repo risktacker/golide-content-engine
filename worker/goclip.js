@@ -7,7 +7,7 @@ import {startSocialOauth, goclipAccountRows, goclipStudioAccounts, removeGoclipA
   goclipCredential} from "./social-oauth.js";
 import { ensurePlusSchema, readKit, saveKit, saveLogo, kitLogo, measuredRules, readRules, storedCheck, checkKey, settingKey, placeOf, recordResult,
   listResults, learned, learnedNote, shotsOf, cleanShots, fixOrder, logUse, usedLately } from "./goclip-plus.js";
-import { ensureSaasSchema, queueTask, spend, refund, uploadPrefix, readSwitches, tooLong, partOf, NEW_LOOKS } from "./goclip-saas.js";
+import { ensureSaasSchema, queueTask, spend, refund, uploadPrefix, readSwitches, tooLong, partOf, NEW_LOOKS, proTools } from "./goclip-saas.js";
 import { customerAccounts, ensureCustomerSocial, runCustomerPosts } from "./goclip-social.js";
 import { sendMail } from "./mail.js";
 
@@ -431,13 +431,18 @@ export async function handleGoclipApi(request, env, url, who = "") {
       return json({ok:true, platform:place.platform});
     }
     if (pro[2] === "fix" && who) {      // a customer changes the look of the graphics; the one before is kept for Undo
-      const look = {sky:"Blue look", paper:"Paper look", night:"Dark look"}, pick = text((await request.json().catch(() => ({}))).look);
+      const body = await request.json().catch(() => ({})), names = {sky:"Blue look", paper:"Paper look", night:"Dark look"};
+      const shot = ["swap", "remove"].includes(body.do) ? shotsOf(clip)[Number(body.shot)] : null;      // Pro: one graphic swapped or taken out
+      if (body.do && !shot) return fail("Pick a graphic");
+      if (shot && !(await proTools(env, who))) return json({error:"Changing a graphic is in the Pro plan.", upgrade:"graphics"}, 402);
+      if (shot && !clip.project) return fail("This edit was made before graphics could be changed");
+      const pick = shot ? `${body.do}:${shot.at}` : text(body.look), look = shot ? {[pick]:`${body.do === "swap" ? "Swapped" : "Took out"} the graphic at ${shot.at} s`} : names;
       if (clip.pro !== "done" || !clip.cut_key) return fail("This clip has no edit yet");
       if (!look[pick]) return fail("Pick a look");
       if (["queued", "editing"].includes(clip.fix)) return fail("This edit is already being changed");
-      if (Number(clip.changes) >= NEW_LOOKS) return fail(`A clip's look can be changed ${NEW_LOOKS} times.`);
-      const paid = await spend(env, who, "minutes", 1, `New look: ${text(clipMeta(clip).title || clip.title)}`);
-      if (!paid) return fail("A new look takes 1 minute and you have none left. Get more on golidee.com/goclip.", 402);
+      if (Number(clip.changes) >= NEW_LOOKS) return fail(`A clip can be changed ${NEW_LOOKS} times.`);
+      const paid = await spend(env, who, "minutes", 1, `${shot ? "Graphic changed" : "New look"}: ${text(clipMeta(clip).title || clip.title)}`);
+      if (!paid) return fail("A change takes 1 minute and you have none left. Get more on golidee.com/goclip.", 402);
       await env.DB.prepare("UPDATE goclip_clips SET fix='queued', fix_note=?, spend=? WHERE id=?").bind(look[pick], paid, clip.id).run();
       await begin(env, who, "auto", clip.job_id, clip.n, pick);
       return json({fix:"queued"});

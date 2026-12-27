@@ -141,3 +141,31 @@ def test_the_camera_follows_him_only_when_he_moves():
     walks = [(i * .4, (300 + 40 * i, 700, 380)) for i in range(12)]
     got = L.path_in(walks, 0, 4, {"x": 500, "y": 700, "h": 380})
     assert got[-1][1] - got[0][1] > 150 and L.path_in(walks, 0, 4, None) is None
+
+
+def test_one_graphic_is_swapped_or_taken_out_and_the_rest_stays():
+    import pytest
+    face = {"x": 540, "y": 700, "h": 300}
+    block = {"type": "phrase", "items": [{"text": w, "at": 4 + i * .2} for i, w in enumerate("size and weight".split())]}
+    was = {"tier": "pro", "look": "sky", "scenes": [{"from": 0, "to": 4, "shot": "plain", "zoom": 1, "push": 0, "face": face},
+           {"from": 4, "to": 7, "shot": "stack", "zoom": 1, "push": 0, "face": face, "block": block}, {"from": 7, "to": 9.5, "shot": "halo", "zoom": 1, "push": 0, "face": face}]}
+    assert [s["what"] for s in L.shots_of(was)] == ["Words: size and weight", "Frame effect"]
+    seen, now = {"stack"}, was
+    for _ in range(3):
+        now = L.change(now, "swap:4.0")
+        s = now["scenes"][1]
+        assert s["block"] == block and L.fits(s["shot"], block, 3, face)
+        seen.add(s["shot"])
+    assert len(seen) >= 3 and was["scenes"][1]["shot"] == "stack"
+    out = L.change(was, "remove:4.0")
+    assert out["scenes"][1]["shot"] == "plain" and "block" not in out["scenes"][1] and out["scenes"][2] == was["scenes"][2]
+    with pytest.raises(ValueError):
+        L.change(was, "swap:12")
+
+
+def test_a_kept_project_holds_the_plan_and_its_pictures_not_the_clip(tmp_path):
+    import tarfile
+    folder = tmp_path / "w" / "public"; folder.mkdir(parents=True)
+    for f in ("clip.mp4", "Cap.ttf", "p0.jpg"):
+        (folder / f).write_bytes(b"x")
+    assert sorted(tarfile.open(L.keep({"scenes": []}, folder, tmp_path / "p.tgz")).getnames()) == ["plan.json", "public/p0.jpg"]
