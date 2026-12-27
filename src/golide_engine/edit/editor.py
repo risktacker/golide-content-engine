@@ -1142,6 +1142,26 @@ def _offer_span(lines) -> tuple[float, float] | None:
     return None
 
 
+def _button_off_the_showreel(scenes: list[dict], a: float, b: float) -> list[dict]:
+    """2026-12-27 (the robot Short: the Subscribe button lay over the 3D robot): on a Short both sit in the middle of the frame, so the
+    button leaves the offer line and goes to the line just before it, where Goli says "follow for more"."""
+    over = next((s for s in scenes if s["type"] == "host" and (s.get("data") or {}).get("subscribe") and s["data"].get("place") == "lower"
+                 and float(s["start"]) < b and float(s["start"]) + float(s["duration"]) > a), None)
+    if over is None:
+        return scenes
+    out = []
+    for s in scenes:
+        d, end = s.get("data") or {}, float(s["start"]) + float(s["duration"])
+        if s is over:
+            out.append(dict(s, data={k: v for k, v in d.items() if k != "subscribe"}))
+        elif s["type"] == "host" and abs(end - float(over["start"])) < 0.3 and float(s["duration"]) >= 1.1 \
+                and re.search(r"\b(follow|subscribe)\b", str(d.get("words") or ""), re.I):
+            out.append(dict(s, data={"place": "lower", "subscribe": True, "cues": d.get("cues") or [], "poses": over["data"].get("poses") or []}))
+        else:
+            out.append(s)
+    return out
+
+
 def free_showreel(scenes: list[dict], lines, notes: list[str]) -> list[dict]:
     """Owner 2026-12-04 ("when I say these 3D blocks are free, show the real 3D we are talking about, not those
     rectangle blocks"): the offer line replays the real 3D blocks this video showed (its 3D objects and 3D metaphors,
@@ -1174,6 +1194,7 @@ def free_showreel(scenes: list[dict], lines, notes: list[str]) -> list[dict]:
     n = max(1, min(len(picks), int((b - a) // 1.4) or 1))
     picks = picks[:n]
     step = (b - a) / n
+    scenes = _button_off_the_showreel(scenes, a, b)
     out = []
     for sc in scenes:
         s0, s1 = float(sc["start"]), float(sc["start"]) + float(sc["duration"])

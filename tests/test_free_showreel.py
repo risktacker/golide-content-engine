@@ -33,3 +33,15 @@ def test_offer_line_replays_the_real_3d_blocks():
 def test_no_offer_line_changes_nothing():
     scenes = [{"type": "metaphor", "start": 0.0, "duration": 1.0, "data": {}}]
     assert free_showreel(scenes, _lines("nothing to see here at all."), []) == scenes
+
+
+def test_on_a_short_the_subscribe_button_never_lies_over_the_3d_block():
+    from golide_engine.edit.editor import _button_off_the_showreel
+    press = {"place": "lower", "subscribe": True, "poses": [{"pose": "point_up", "at": 0}], "cues": []}
+    scenes = [{"type": "host", "start": 50.0, "duration": 1.4, "data": {"place": "studio", "words": "Follow for more", "cues": [[0, "a"]]}},
+              {"type": "host", "start": 51.4, "duration": 2.3, "data": dict(press)}]
+    first, last = _button_off_the_showreel(scenes, 51.4, 53.7)
+    assert first["data"]["subscribe"] and first["data"]["place"] == "lower" and not first["data"].get("words")
+    assert "subscribe" not in last["data"] and last["data"]["place"] == "lower"
+    long = [{"type": "host", "start": 51.4, "duration": 2.3, "data": dict(press, place="full")}]
+    assert _button_off_the_showreel(long, 51.4, 53.7) == long           # a long video has its own side for the button
