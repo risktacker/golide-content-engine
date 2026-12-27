@@ -1,0 +1,37 @@
+name: What people search, and what finds us
+
+# 2026-12-27 (owner: "we need... searchable key words"): the channel's own traffic, the searches that find it, and what
+# YouTube's search box completes a phrase with. Reads only. Free.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "YouTube video id (empty = channel only)"
+        required: false
+        default: ""
+      seeds:
+        description: "Phrases to complete, separated by |"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -e '.[production]'
+      - env:
+          GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+          VID: ${{ inputs.video_id }}
+          SEEDS: ${{ inputs.seeds }}
+        run: |
+          IFS='|' read -r -a seeds <<< "$SEEDS"
+          python -m golide_engine.youtube.searches "$VID" "${seeds[@]}"
