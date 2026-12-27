@@ -49,3 +49,21 @@ def test_a_plan_deletes_only_the_list_with_that_exact_title():
         def delete(self, id): gone.append(id); return _Call({})
     playlists.tidy(Y(ALL), {"delete": {"id:Best content": "Best content", "id:Technology": "Something else"}})
     assert gone == ["id:Best content"]
+
+
+def test_a_plan_puts_a_course_in_order_and_leaves_a_right_one_alone():
+    class Items:
+        def __init__(self, order): self.order, self.moves = list(order), 0
+        def list(self, **kw):
+            return _Call({"items": [{"id": "i" + v, "snippet": {"title": v, "position": k, "resourceId": {"videoId": v}}}
+                                    for k, v in enumerate(self.order)]})
+        def update(self, part, body):
+            v = body["snippet"]["resourceId"]["videoId"]
+            self.order.remove(v); self.order.insert(body["snippet"]["position"], v); self.moves += 1
+            return _Call({})
+    for start, moves in (("154326", True), ("123456", False)):
+        items = Items(start)
+        class Y(YouTube):
+            def playlistItems(self): return items
+        playlists.tidy(Y(ALL), {"order": {"p": list("123456")}})
+        assert "".join(items.order) == "123456" and bool(items.moves) is moves

@@ -48,7 +48,8 @@ def add(youtube, kind: str, video_id: str) -> str:
 
 
 def tidy(youtube, plan: dict) -> None:
-    """One job written down first: {"add": {playlist id: [video ids]}, "delete": {playlist id: its exact title}}. Only public videos are
+    """One job written down first: {"add": {playlist id: [video ids]}, "order": {playlist id: [video ids]},
+    "delete": {playlist id: its exact title}}. Only public videos are
     added, never twice; a playlist is deleted only when its title is still the one written down. Its videos are not touched."""
     lists = {p["id"]: p["snippet"]["title"] for p in mine(youtube)}
     for pid, ids in plan.get("add", {}).items():
@@ -67,6 +68,17 @@ def tidy(youtube, plan: dict) -> None:
                 print("ADDED", lists.get(pid), v)
             except Exception as exc:  # noqa: BLE001 - the rest still go in
                 print("FAILED", lists.get(pid), v, str(exc)[:160])
+    for pid, ids in plan.get("order", {}).items():
+        for at, v in enumerate(ids):           # read again after each move: YouTube shifts the others by itself
+            rows = sorted(_all(youtube.playlistItems, part="snippet", playlistId=pid), key=lambda r: r["snippet"]["position"])
+            if at == 0:
+                print("POSITIONS BEFORE", [r["snippet"]["title"] for r in rows])
+            row = next((r for r in rows if r["snippet"]["resourceId"]["videoId"] == v), None)
+            if row is None or row["snippet"]["position"] == at:
+                continue
+            youtube.playlistItems().update(part="snippet", body={"id": row["id"], "snippet": {
+                "playlistId": pid, "resourceId": row["snippet"]["resourceId"], "position": at}}).execute()
+            print("MOVED", row["snippet"]["title"], "to", at + 1)
     for pid, title in plan.get("delete", {}).items():
         if lists.get(pid) != title:
             print("NOT DELETED", pid, "is", lists.get(pid))
