@@ -306,6 +306,11 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - Pro tools, on the edit's kept plan (project.tgz), no model: swap or take out a graphic, own pictures by the words said, a second version of the 2 best clips. A change is 1 minute.
 - The customers' machine is tested whole on every push (`tests/goclip_runner_e2e.py`: every plan, a look, a swap, a second version). A folder the Dockerfile copies must be in
   `runner/Dockerfile.dockerignore`.
+- Upgrade (owner 2026-12-27, approved from stills): the app's button beside the minutes opens the card with the plans above theirs (`#upgrade` does the same from
+  outside); the minutes open Plan and payments. A free user's first visit goes once to golidee.com/goclip/welcome (`welcomed`).
+- Emails to customers (owner 2026-12-27, "what professionals use"): `worker/goclip-mails.js` says who and when, from what they used (never two reminders in 3 days,
+  none for Pro); the site's `worker/goclip-mail.ts` has the words, signed "Esiah at GOLIDE". golidee.com fetches them through the private door GoclipMail
+  (`worker/main.js`); its outbox sends, 80 a day at most before only receipts go.
 - Plan and payments (owner 2026-12-27: "when someone clicks payments what are they looking for"): the plan, paid until, upgrade, minutes, what was paid, how to cancel. Footer: help first
   (support@), Payments, Terms, Privacy; his own: Studio, Customers, Sales page.
 - A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).

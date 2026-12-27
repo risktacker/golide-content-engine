@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   // GOLIDE Studio (studio.golidee.com) — Cloudflare Workers deployment.
   "name": "golide-studio",
-  "main": "./worker/index.js",
+  "main": "./worker/main.js",
   "compatibility_date": "2026-05-15",
   "observability": { "enabled": true },
 
