@@ -342,7 +342,8 @@ HEALTH = """() => {
 }"""
 BLOCKED = re.compile(r"\b(access denied|403 forbidden|404 not found|page not found|just a moment|verify you are human|"
                      r"are you a robot|captcha|enable javascript|attention required|too many requests|"
-                     r"this site can.t be reached|err_[a-z_]+)\b", re.I)
+                     r"this site can.t be reached|err_[a-z_]+|web server is (?:down|returning)|error code:? 5\d\d|bad gateway|"
+                     r"gateway time-?out|service unavailable|internal server error)\b", re.I)   # 2026-12-27: a 520 page
 
 
 def story_anchors(names: list[str], product: str) -> list[str]:
