@@ -376,6 +376,10 @@ A script needs a storyteller (owner 2026-12-24, the Starship video was condensed
 video nobody tells (broadcast, keynote, raw interview) is swapped for the best-watched creator's video on the same event; none found: written
 from the research. A finished script is heard once by a "first listener"; only the places he lost the thread go back. The condensing stays.
 
+Trending leads the long video (owner 2026-12-27: "big news can't be ignored but not every big news is trending within 48 hours"; `youtube/trending.py`):
+a tech story several channels put out in the last 48 hours AND that people are watching now (3 channels, 10,000 views an hour together) comes before the
+model channels below; one small question refuses a shared name that is no event and a story we told. An ordinary day: the model channels. Try: `title-searches.yml` trending=yes.
+
 Model channels (owner 2026-11-22, no end date since 2026-12-24: it had lapsed on 22 December, `config/trend-sources.json` "focus"): the engine models ONLY
 Crayon Capital (suggests Stickman + Goli) and Outskill, Nate Herk, Matt Penny, Sanji Nai-Chien (suggest Goli); their
 best unmodelled video of the last 45 days, no numbers bar. The channel's style is used only when the owner picked none.

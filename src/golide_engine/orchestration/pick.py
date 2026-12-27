@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 KEEP = ("url", "title", "channel", "views", "views_per_hour", "breakout", "hours_old", "duration_seconds",
-        "description", "found_by", "news", "score", "style")
+        "description", "found_by", "news", "score", "style", "trend")
 
 TITLE_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["title", "names"],
                 "properties": {"title": {"type": "string"}, "names": {"type": "array", "items": {"type": "string"}}}}
@@ -98,6 +98,9 @@ def run(bridge: Any, youtube: Any, now: datetime | None = None, ask=None) -> lis
         fmt = "long" if slot.get("format") == "long" else "short"
         if fmt not in found:
             found[fmt] = find_breakouts(youtube, fmt, now=now)
+            if fmt == "long" and ask is not None:       # owner 2026-12-27: big tech news leads while it is trending (48 h)
+                from ..youtube.trending import first
+                found[fmt] = first(youtube, ask, our_titles(youtube), now) + found[fmt]
             if fmt == "short" and ask is not None and found[fmt]:      # owner 2026-12-24: Shorts are stories
                 from ..engine.storyteller import choose_story
                 gone = taken | used_source_videos("")

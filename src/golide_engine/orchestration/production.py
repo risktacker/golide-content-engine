@@ -986,6 +986,10 @@ class ProductionService:
                         gone = _made(production_id)
                         breakouts = choose_story(self._small_ask(spec, production_id, text, text_model),
                                                  [b for b in breakouts if _key(b.get("url", "")) not in gone], recent_titles) or breakouts
+                    elif fmt == "long" and not focus_queries:       # owner 2026-12-27: trending in the last 48 hours leads
+                        from ..youtube.trending import first as trending_first
+                        breakouts = trending_first(self.youtube, self._small_ask(spec, production_id, text, text_model),
+                                                   recent_titles) + breakouts
                     from .history import used_source_videos, video_key
                     used = used_source_videos(production_id) | {video_key(u) for u in spec.get("rejected_models") or []}
                     from ..youtube.breakouts import makeable

@@ -803,6 +803,8 @@ function pickHtml(job) {
     (pick.our_title ? '<p><b>' + esc(pick.our_title) + '</b><br><small>Our title</small></p><p class="pick-model">Modelled on: ' + esc(pick.title || pick.url) + '<br>'
       : '<p><b>' + esc(pick.title || pick.url) + '</b><br>') + esc(pick.channel || "") + (views ? ' · ' + esc(views) : "") +
     (style ? ' · suggests ' + esc(style) : "") + '</p>' +
+    (pick.trend && pick.trend.name ? '<p><b>Trending now:</b> ' + esc(pick.trend.name) + ', ' + Number(pick.trend.channels) + ' channels, ' +
+      Number(pick.trend.per_hour).toLocaleString() + ' views an hour</p>' : "") +
     '<div class="script-tools"><button class="action-button copy-pick" data-job="' + id + '">Copy link</button>' +
     '<button class="action-button use-pick" data-job="' + id + '">Use this link</button>' +
     '<a class="action-button" href="' + escAttr(pick.url) + '" target="_blank" rel="noopener">Open</a></div>' +
