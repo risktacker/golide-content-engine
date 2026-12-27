@@ -13,8 +13,8 @@
     // Theme before first paint: dark by default, the owner's choice remembered per device.
     try { var t = (document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1]||localStorage.getItem("golide-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
   document.addEventListener("visibilitychange",()=>{const t=(document.cookie.match(/(?:^|; )golide-theme=(light|dark)/)||[])[1];if(t&&document.visibilityState==="visible")document.documentElement.dataset.theme=t;});</script>
-  <link rel="stylesheet" href="/styles.css?v=20261226a">
-  <link rel="stylesheet" href="/mail.css?v=20261225a">
+  <link rel="stylesheet" href="/styles.css?v=20261227a">
+  <link rel="stylesheet" href="/mail.css?v=20261227a">
   <link rel="stylesheet" href="/films.css?v=20261225b">
 </head>
 <body>
@@ -140,7 +140,7 @@
         <!-- 2026-12-01 (owner): the Stickman wishlist panel is removed from the dashboard -->
 
         <article class="panel panel-attention" id="attention-panel" hidden>
-          <div class="panel-head"><h3>Needs attention</h3><span class="micro">Posts that did not reach every network</span></div>
+          <div class="panel-head"><h3>Needs attention</h3><span class="micro">Videos that did not reach every platform</span></div>
           <div id="attention-list" class="stack"></div>
         </article>
 
@@ -150,13 +150,13 @@
             <div id="dashboard-actions" class="stack empty-state"><span class="line-skeleton"></span><span class="line-skeleton short"></span></div>
           </article>
           <article class="panel">
-            <div class="panel-head"><h3>Coming up</h3><span class="micro">Next scheduled posts</span></div>
+            <div class="panel-head"><h3>Coming up</h3><span class="micro">Next videos</span></div>
             <div id="upcoming" class="stack empty-state"><span class="line-skeleton"></span><span class="line-skeleton short"></span></div>
           </article>
         </div>
 
         <article class="panel">
-          <div class="panel-head"><h3>Spend this month</h3><span class="micro">OpenAI and X API billing</span></div>
+          <div class="panel-head"><h3>Spend this month</h3><span class="micro">Claude, OpenAI and the voice</span></div>
           <div id="budget-strip" class="budget-strip"></div>
         </article>
       </section>
@@ -165,7 +165,7 @@
         <section class="lede">
           <div>
             <h2>Autopilot with one human step.</h2>
-            <p>No topic box and no script writing. The engine picks trending topics, writes and illustrates. Videos wait only for your recorded voice.</p>
+            <p>Paste a video to model, or let the engine pick the topic. It writes and draws. Then you record, or the AI voice reads it.</p>
           </div>
           <div class="autopilot-state" id="autopilot-state">
             <span class="live-dot" aria-hidden="true"></span>
@@ -177,14 +177,14 @@
         <div class="lane-grid">
           <article class="lane" data-section="shorts">
             <div class="lane-top"><h3>Shorts</h3><span class="lane-off-tag">Off</span><p class="lane-count"><strong>3</strong> a week</p></div>
-            <p>Monday, Wednesday and Friday. A trending tech topic, scripted for 30–90 seconds, illustrated scene by scene over your voice.</p>
-            <p class="lane-route">YouTube Shorts, Instagram and Facebook Reels, LinkedIn</p>
+            <p>Monday, Wednesday and Friday. A trending tech topic, at most 1:30, drawn scene by scene over the voice. Published at 13:00.</p>
+            <p class="lane-route">YouTube, Instagram and Facebook. LinkedIn and TikTok only when you tick them.</p>
             <ol><li>Find the topic</li><li>Research and script</li><li class="human-step">Your recording</li><li>Illustrate and check</li><li>Publish</li></ol>
           </article>
           <article class="lane lane-long" data-section="long">
             <div class="lane-top"><h3>Long videos</h3><span class="lane-off-tag">Off</span><p class="lane-count"><strong>3</strong> a week</p></div>
             <p>Tuesday, Thursday and Saturday. An explainer of 3 to 8 minutes in 16:9, as long as the trending video it models, published on YouTube at 19:30.</p>
-            <p class="lane-route">YouTube, Facebook, LinkedIn</p>
+            <p class="lane-route">YouTube, Instagram and Facebook. LinkedIn and TikTok only when you tick them.</p>
             <ol><li>Find the topic</li><li>Research and script</li><li class="human-step">Your recording</li><li>Illustrate and check</li><li>Publish</li></ol>
           </article>
         </div>
@@ -272,13 +272,13 @@
             <div><strong>Legal</strong><a href="https://golidee.com/privacy">Privacy</a><a href="https://golidee.com/terms">Terms</a><a href="https://golidee.com/affiliate-disclosure">Affiliate disclosure</a></div>
           </div>
         </div>
-        <div class="footer-bottom"><span>© 2026 GOLIDE</span></div>
+        <div class="footer-bottom"><span>© <span id="year">2026</span> GOLIDE</span></div>
       </footer>
     </main>
   </div>
   <script src="/loader.js?v=20261201a"></script>
   <script src="/mail.js?v=20261225a"></script>
   <script src="/films.js?v=20261225b"></script>
-  <script src="/app.js?v=20261226a"></script>
+  <script src="/app.js?v=20261227a"></script>
 </body>
 </html>

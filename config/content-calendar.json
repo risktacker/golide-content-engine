@@ -2,41 +2,8 @@
   "version": 1,
   "locked": true,
   "timezone": "Africa/Lusaka",
-  "note": "Times are operational defaults, not claims of universal best posting times. Analytics may optimize clock times later without changing the locked weekly cadence or platform routing. Owner direction 2026-10-31: one static post a day at 08:30 (Wednesday is the professional post), shorts Mon/Wed/Fri, Sunday has no video.",
-  "daily_posts": [
-    {
-      "slot": "post-a",
-      "time": "08:30",
-      "days": [
-        "monday",
-        "tuesday",
-        "thursday",
-        "friday",
-        "saturday",
-        "sunday"
-      ],
-      "platforms": [
-        "instagram",
-        "facebook",
-        "linkedin",
-        "x"
-      ]
-    },
-    {
-      "slot": "post-a",
-      "time": "08:30",
-      "days": [
-        "wednesday"
-      ],
-      "platforms": [
-        "instagram",
-        "facebook",
-        "linkedin",
-        "x"
-      ],
-      "theme": "professional"
-    }
-  ],
+  "note": "Lusaka time. Shorts Mon/Wed/Fri 13:00, long videos Tue/Thu/Sat 19:30, Sunday has no video. The daily static post was removed on 2026-12-22 (owner).",
+  "daily_posts": [],
   "shorts": [
     {
       "day": "monday",
@@ -90,7 +57,7 @@
     }
   ],
   "weekly_totals": {
-    "core_posts": 7,
+    "core_posts": 0,
     "post_platform_deliveries": 28,
     "shorts": 3,
     "short_platform_deliveries": 9,

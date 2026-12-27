@@ -308,7 +308,7 @@ function renderAutomationControl() {
   }
   if ($("#automation-control-copy")) {
     $("#automation-control-copy").textContent = enabled
-      ? "Posts and videos are made and published at their scheduled times."
+      ? "Videos are made and published at their scheduled times."
       : "Nothing paid runs and nothing publishes until you start automation.";
   }
   if ($("#automation-control-meta")) {
@@ -436,14 +436,7 @@ function modelNames(raw) {
 
 function renderBudget() {
   if (!overview) return;
-  const budget = policy?.budget || {
-    openai_deposit_target_usd: 10,
-    scheduled_video_guard_usd: 7,
-    static_post_guard_usd: 3.5,
-    x_opening_credit_usd: 5,
-  };
   const video = Number(overview.video_openai_spend_usd || 0);
-  const staticEstimate = Number(overview.static_openai_estimate_usd || 0);
   // 2026-11-21 (owner): the voice is shown as characters of the plan, not dollars (a flat monthly plan)
   const voiceUsed = Number(overview.voice_month_characters || 0), voiceCap = Number(overview.voice_month_limit || 115000);
   // 2026-12-22 (owner): OpenAI's credit is finished and Claude answers; the dashboard says which and what it cost
@@ -454,8 +447,6 @@ function renderBudget() {
     [money(claude), "Claude API on videos this month", "Billed by Anthropic per video"],
     [money(video), "OpenAI on videos this month", "Credit finished; fallback only"],
     [voiceUsed.toLocaleString("en-US"), "Voice characters this month", "of " + voiceCap.toLocaleString("en-US") + " in the ElevenLabs plan"],
-    [money(staticEstimate), "Static estimate this month", "Guard: " + money(budget.static_post_guard_usd)],
-    [money(budget.x_opening_credit_usd), "X opening credits", "Separate pay-per-use balance"],
   ];
   $("#budget-strip").innerHTML = cards.map(([amount, label, note]) =>
     '<div class="budget-card"><strong>' + esc(amount) + '</strong><span>' +
@@ -1140,8 +1131,6 @@ function slotsForWeek(calendar, now) {
   for (let i = 0; i < 7; i++) {
     const dayStart = start + i * 86400000;
     const day = DAY_NAMES[new Date(dayStart + LUSAKA_OFFSET_MS).getUTCDay()];
-    for (const post of calendar.daily_posts || []) if (post.days.includes(day))
-      slots.push({ kind: "post", label: post.slot === "post-a" ? "Post A" : "Post B", note: post.slot === "post-a" ? "Trending idea" : "Marketplace product", at: at(dayStart, post.time) });
     for (const s of calendar.shorts || []) if (s.day === day) slots.push({ kind: "short", label: "Short", note: "YouTube, Instagram, Facebook", at: at(dayStart, s.time) });
     for (const l of calendar.long_videos || []) if (l.day === day) slots.push({ kind: "long", label: "Long video", note: "YouTube", at: at(dayStart, l.time) });
   }
@@ -1153,11 +1142,8 @@ function buildUpcoming(calendar, posts, jobs, now = new Date()) {
   const used = new Set();
   const items = slotsForWeek(calendar, now).map((slot) => {
     let record = null;
-    if (slot.kind === "post") record = posts.find((p) => !used.has(p.id) && (p.content_class || "post") === "post" && near(p.scheduled_at, slot.at, 3));
-    else {
-      const job = jobs.find((j) => !used.has(j.job_id) && (j.format === "long") === (slot.kind === "long") && near(j.scheduled_at, slot.at, 6));
-      if (job) record = { id: job.job_id, title: job.title || job.selected_topic, status: jobStatus(job), job: true };
-    }
+    const job = jobs.find((j) => !used.has(j.job_id) && (j.format === "long") === (slot.kind === "long") && near(j.scheduled_at, slot.at, 6));
+    if (job) record = { id: job.job_id, title: job.title || job.selected_topic, status: jobStatus(job), job: true };
     if (record) used.add(record.id);
     const status = record ? record.status : (slot.at < now ? "not_run" : "planned");
     return { ...slot, title: record?.title || "", status, platforms: (record?.variants || []).map((v) => labels[v.platform] || v.platform) };
@@ -1605,3 +1591,5 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
   window.addEventListener("scroll", () => { if (!tick) tick = requestAnimationFrame(set); }, { passive: true });
   set();
 })();
+
+$("#year").textContent = new Date().getFullYear();

@@ -17,7 +17,7 @@
   --line-strong:rgba(255,255,255,.14);
   --text:#ecedef;
   --muted:#9a9ea8;
-  --faint:#6b6f79;
+  --faint:#858a94;
   --gold:#e9c46a;
   --gold-ink:#1a1407;
   --gold-soft:rgba(233,196,106,.12);
@@ -36,7 +36,7 @@
   --line-strong:rgba(16,18,24,.18);
   --text:#15171c;
   --muted:#5b606b;
-  --faint:#8a8f99;
+  --faint:#686d77;
   --gold:#9a6f12;
   --gold-ink:#ffffff;
   --gold-soft:rgba(154,111,18,.1);
@@ -358,7 +358,7 @@ main{width:100%;max-width:1320px;margin:0 auto;padding:28px clamp(16px,3.5vw,48p
 
 /* Needs attention */
 .stat-alert{text-decoration:none;color:inherit;background:color-mix(in srgb,var(--danger) 8%,var(--surface))}
-.stat-alert b{color:var(--danger)}
+.stat-alert b{color:var(--danger)}.stat-alert span{color:var(--text)}
 .attention-item{align-items:flex-start}
 .attention-item small{white-space:normal}
 .attention-error{color:var(--danger)!important}
@@ -494,7 +494,7 @@ main{width:100%;max-width:1320px;margin:0 auto;padding:28px clamp(16px,3.5vw,48p
 .account-control{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--raised)}
 .account-identity{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);text-decoration:none;font-size:.875rem}
 .account-control form{margin:0}
-.auth-nav-button{appearance:none;border:0;border-left:1px solid var(--line-strong);background:transparent;color:var(--faint);padding:2px 0 2px 10px;font-size:.8125rem;cursor:pointer}
+.auth-nav-button{appearance:none;border:0;border-left:1px solid var(--line-strong);background:transparent;color:var(--faint);padding:9px 0 9px 12px;font-size:.8125rem;cursor:pointer}
 .auth-nav-button:hover{color:var(--text)}
 .workspace-links{margin-top:auto}
 .site-footer{margin-top:56px;border-top:1px solid var(--line);color:var(--muted)}
