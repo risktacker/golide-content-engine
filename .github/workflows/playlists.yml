@@ -1,8 +1,13 @@
 name: YouTube playlists
 
-# 2026-12-27: lists the channel's playlists and what is in each. Reads only. Free.
+# 2026-12-27: lists the channel's playlists and what is in each. With a plan (his yes only) it adds public videos and deletes a named list. Free.
 on:
   workflow_dispatch:
+    inputs:
+      plan:
+        description: 'JSON: {"add": {playlist id: [video ids]}, "delete": {playlist id: exact title}} (empty = only list)'
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -20,4 +25,5 @@ jobs:
       - run: python -m pip install -q -e '.[production]'
       - env:
           GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+          PLAN: ${{ inputs.plan }}
         run: python -m golide_engine.youtube.playlists

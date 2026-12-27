@@ -47,9 +47,41 @@ def add(youtube, kind: str, video_id: str) -> str:
     return result
 
 
+def tidy(youtube, plan: dict) -> None:
+    """One job written down first: {"add": {playlist id: [video ids]}, "delete": {playlist id: its exact title}}. Only public videos are
+    added, never twice; a playlist is deleted only when its title is still the one written down. Its videos are not touched."""
+    lists = {p["id"]: p["snippet"]["title"] for p in mine(youtube)}
+    for pid, ids in plan.get("add", {}).items():
+        inside = {i["snippet"]["resourceId"]["videoId"] for i in _all(youtube.playlistItems, part="snippet", playlistId=pid)}
+        public = set()
+        for k in range(0, len(ids), 50):
+            rows = youtube.videos().list(part="status", id=",".join(ids[k:k + 50]), maxResults=50).execute().get("items", [])
+            public |= {r["id"] for r in rows if r["status"]["privacyStatus"] == "public"}
+        for v in dict.fromkeys(ids):
+            if v in inside or v not in public:
+                print("SKIPPED", lists.get(pid), v, "already there" if v in inside else "not public or deleted")
+                continue
+            try:
+                youtube.playlistItems().insert(part="snippet", body={"snippet": {
+                    "playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": v}}}).execute()
+                print("ADDED", lists.get(pid), v)
+            except Exception as exc:  # noqa: BLE001 - the rest still go in
+                print("FAILED", lists.get(pid), v, str(exc)[:160])
+    for pid, title in plan.get("delete", {}).items():
+        if lists.get(pid) != title:
+            print("NOT DELETED", pid, "is", lists.get(pid))
+            continue
+        youtube.playlists().delete(id=pid).execute()
+        print("DELETED", title)
+
+
 def main() -> None:
+    import os
+
     from .auth import services
     youtube, _ = services()
+    if os.getenv("PLAN"):
+        tidy(youtube, json.loads(os.environ["PLAN"]))
     for p in mine(youtube):
         print("PLAYLIST", p["id"], p["status"]["privacyStatus"], p["contentDetails"]["itemCount"], "|", p["snippet"]["title"])
         for i in _all(youtube.playlistItems, part="snippet", playlistId=p["id"]):

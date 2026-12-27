@@ -41,3 +41,11 @@ def test_never_twice_never_invented_never_stops_the_video():
     other = YouTube(["Songs"])
     assert playlists.add(other, "clip", "v").startswith("no such playlist") and not other.added
     assert playlists.add(YouTube(ALL, broken=True), "short", "v").startswith("failed")
+
+
+def test_a_plan_deletes_only_the_list_with_that_exact_title():
+    gone = []
+    class Y(YouTube):
+        def delete(self, id): gone.append(id); return _Call({})
+    playlists.tidy(Y(ALL), {"delete": {"id:Best content": "Best content", "id:Technology": "Something else"}})
+    assert gone == ["id:Best content"]
