@@ -619,16 +619,27 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
             report(job, n, "second", "", final.stat().st_size)
             return
         (folder / "work" / "project.tgz").replace(folder / "project.tgz")
+        if tag:
+            brand(folder / "final.mp4", folder / "tagged.mp4", FREE_TAG).replace(folder / "final.mp4")
         (folder / "report.json").write_text(json.dumps({"shots": took["shots"]}), encoding="utf-8")
         step("deliver", job, str(n), str(folder), f"{max(1, round((time.time() - began) / 60))} min")
         return
     sheet, kit = json.loads((folder / "clip.json").read_text(encoding="utf-8")), json.loads(body).get("kit") or {}
     sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
     final = folder / "final.mp4"
-    took = auto(folder / "clip.mp4", sheet, asker(job), folder / "work", final, LOOKS.index(look) if look in LOOKS else n - 1)
+    turn, told, graphics = LOOKS.index(look) if look in LOOKS else n - 1, json.loads(body), []
+    if told.get("edit") == "library":                    # the shot library, by plan (owner 2026-12-26); off = the ready edit below
+        from .library_edit import PRO, edit
+        from .pro_edit import brand_kit
+        tier, (own_kit, logo) = str(told.get("tier") or "free"), brand_kit(folder, job)
+        took = edit(folder / "clip.mp4", sheet, asker(job), folder / "work", final, turn, tier, {"colour": own_kit.get("color"), "file": logo}, own_files(told, folder) if tier in PRO else None)
+        graphics = took.pop("graphics")
+        (folder / "work" / "project.tgz").replace(folder / "project.tgz")
+    else:
+        took = auto(folder / "clip.mp4", sheet, asker(job), folder / "work", final, turn)
     if tag:                                              # the free plan's small "Made with GoClip"
         brand(final, folder / "tagged.mp4", FREE_TAG).replace(final)
-    (folder / "report.json").write_text(json.dumps({"shots": []}), encoding="utf-8")
+    (folder / "report.json").write_text(json.dumps({"shots": graphics}), encoding="utf-8")
     print(json.dumps({"ready_edit": f"{job}/{n}", **took}), flush=True)
     step("deliver", job, str(n), str(folder), f"{max(1, round((time.time() - began) / 60))} min")
 

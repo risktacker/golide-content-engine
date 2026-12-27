@@ -20,6 +20,7 @@ RUN bash tools/setup_video_repos.sh && rm -rf /root/.npm /root/.cache/pip \
   && (cd remotion && npx remotion browser ensure >/dev/null && npx -y puppeteer browsers install chrome >/dev/null)
 RUN python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"
 COPY remotion/auto ./remotion/auto
+COPY remotion/library ./remotion/library
 COPY tools/goclip_workspace.sh tools/goclip_collect.sh tools/goclip_agent.py ./tools/
 COPY assets/goclip ./assets/goclip
 COPY assets/fonts ./assets/fonts

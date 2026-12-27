@@ -520,7 +520,7 @@ def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0, tie
     with ThreadPoolExecutor(2) as both:
         first, second = both.map(ask, (said, said))
     the_plan = plan(clip, sheet, first + second, folder, look, tier, brand, pictures)
-    took = {**render(clip, the_plan, folder, out), "shots": [s["shot"] for s in the_plan["scenes"]]}
+    took = {**render(clip, the_plan, folder, out), "shots": [s["shot"] for s in the_plan["scenes"]], "graphics": shots_of(the_plan)}
     info = probe(out)
     found = problems(info, probe(clip), read_frames(out, info["duration"], work / "sheet.jpg", 1.0))
     if found:

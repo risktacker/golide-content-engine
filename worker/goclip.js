@@ -7,7 +7,7 @@ import {startSocialOauth, goclipAccountRows, goclipStudioAccounts, removeGoclipA
   goclipCredential} from "./social-oauth.js";
 import { ensurePlusSchema, readPictures, addPicture, dropPicture, picturePath, readKit, saveKit, saveLogo, kitLogo, measuredRules, readRules, storedCheck, checkKey, settingKey, placeOf, recordResult,
   listResults, learned, learnedNote, shotsOf, cleanShots, fixOrder, logUse, usedLately } from "./goclip-plus.js";
-import { ensureSaasSchema, queueTask, spend, refund, uploadPrefix, readSwitches, tooLong, partOf, NEW_LOOKS, proTools } from "./goclip-saas.js";
+import { ensureSaasSchema, queueTask, spend, refund, uploadPrefix, readSwitches, tooLong, partOf, NEW_LOOKS, proTools, editorOf } from "./goclip-saas.js";
 import { customerAccounts, ensureCustomerSocial, runCustomerPosts } from "./goclip-social.js";
 import { sendMail } from "./mail.js";
 
@@ -454,7 +454,7 @@ export async function handleGoclipApi(request, env, url, who = "") {
       const paid = await spend(env, who, "minutes", 1, `${shot ? "Graphic changed" : "New look"}: ${text(clipMeta(clip).title || clip.title)}`);
       if (!paid) return fail("A change takes 1 minute and you have none left. Get more on golidee.com/goclip.", 402);
       await env.DB.prepare("UPDATE goclip_clips SET fix='queued', fix_note=?, spend=? WHERE id=?").bind(look[pick], paid, clip.id).run();
-      await begin(env, who, "auto", clip.job_id, clip.n, pick);
+      await begin(env, who, "auto", clip.job_id, clip.n, !shot && clip.project ? `look:${pick}` : pick);      // a kept plan keeps his swaps
       return json({fix:"queued"});
     }
     if (pro[2] === "fix") {       // the edit changed by typing; the version before it is kept
@@ -1115,7 +1115,7 @@ export async function handleGoclipMachine(request, env, url, task = null) {
   if (path === "/api/engine/goclip/job" && method === "GET") {
     const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(text(url.searchParams.get("id"))).first();
     return job ? json({...job, kit:await readKit(env, text(job.owner_id)), pictures:!job.owner_id || await proTools(env, job.owner_id) ? await readPictures(env, text(job.owner_id)) : [], tag:await freeTag(env, job),
-      tagged:(!isCampaign(job) || jobRules(job).logo_ok) && await brandDefault(env, text(job.owner_id))}) : fail("job not found", 404);
+      tagged:(!isCampaign(job) || jobRules(job).logo_ok) && await brandDefault(env, text(job.owner_id)), ...await editorOf(env, text(job.owner_id))}) : fail("job not found", 404);
   }
   if (path === "/api/engine/goclip/status" && method === "POST") {
     const body = await request.json();

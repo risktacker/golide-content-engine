@@ -238,6 +238,17 @@ test("Pro's 2 best clips get a second version; a customer picks which one stands
   raw.exec("DELETE FROM goclip_clips WHERE id='low'");
 });
 
+test("The editor switch: off = the ready edit; on = the shot library, by plan", async () => {
+  const id = q("SELECT id FROM goclip_jobs WHERE owner_id='bob-1'").id, told = async (plan) => {
+    raw.prepare("UPDATE goclip_users SET plan=? WHERE id='bob-1'").run(plan);
+    await saas.queueTask(env, { owner: "bob-1", kind: "auto", job: id, n: 1 }); const t = (await runner("POST", CLAIM, {})).body.task;
+    const job = (await machine(t.token, "GET", `/api/engine/goclip/job?id=${id}`)).body; await runner("POST", "/api/runner/done", { ok: true }, t.token); return [job.edit, job.tier]; };
+  assert.deepEqual(await told("pro"), [undefined, undefined]);
+  await saas.saveSwitches(env, { library: "on" });
+  assert.deepEqual([await told("free"), await told("starter"), await told("pro"), await told("studio")], [["library", "free"], ["library", "starter"], ["library", "pro"], ["library", "pro"]]);
+  await saas.saveSwitches(env, { library: "off" }); raw.exec("UPDATE goclip_users SET plan='pro' WHERE id='bob-1'");
+});
+
 test("A machine that dies: the job is tried again once, then given up with the minutes back", async () => {
   const had = (await saas.balance(env, "bob-1")).minutes, made = await newJob("bob");
   for (let i = 0; i < 2; i++) {

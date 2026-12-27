@@ -701,7 +701,7 @@ def edit_sheet(words: list[Word], m: Moment, meta: dict[str, Any], job: dict[str
 
 def render_clip(source: Path, info: dict[str, float], moment: Moment, words: list[Word], folder: Path,
                 index: int, keywords: list[str] | None = None, emojis: list[dict] | None = None,
-                hook: str = "") -> tuple[Path, Path]:
+                hook: str = "", keep: bool = False) -> tuple[Path, Path]:
     import cv2
     import numpy as np
 
@@ -806,8 +806,26 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     thumb = folder / f"goclip-{index:02d}.jpg"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.0", "-i", str(out), "-frames:v", "1",
                     "-vf", "scale=540:-2", "-q:v", "4", str(thumb)], check=True)
-    segment.unlink(missing_ok=True)
+    if not keep:
+        segment.unlink(missing_ok=True)
     return out, thumb
+
+
+def talker_frames(segment: Path, clean: Path) -> list[dict]:
+    """Pro: the clean copy framed by who is talking (talkers.py); [] when there is nobody to follow, and the clean copy stays as it was."""
+    from .talkers import frame
+    framed = clean.with_name(clean.stem + "-framed.mp4")
+    try:
+        info = probe(segment)
+        frames = frame(segment, framed) if info["width"] / info["height"] > 1.2 else []
+        if any(f["kind"] != "wide" for f in frames):
+            framed.replace(clean)
+            return frames
+    except Exception as error:  # noqa: BLE001 - the ordinary crop is there already
+        print(json.dumps({"talkers": "not used", "error": str(error)[:200]}), flush=True)
+    finally:
+        framed.unlink(missing_ok=True); segment.unlink(missing_ok=True)
+    return []
 
 
 # ---------------------------------------------------------------- the run
@@ -913,7 +931,7 @@ def run(job_id: str, work: Path) -> None:
             raise RuntimeError("no stand-alone 30-60 s moment was found in this video")
         say("cutting", f"{len(chosen)} clips")
         clips_dir = work / "clips"
-        made = 0
+        made, follows = 0, job.get("edit") == "library" and job.get("tier") == "pro"
         for i, m in enumerate(chosen, 1):
             budget = call("GET", "/api/engine/goclip/budget")
             if budget.get("remaining", 0) < MIN_FREE_BYTES:
@@ -926,14 +944,15 @@ def run(job_id: str, work: Path) -> None:
                                                             "source_title": origin.get("title", ""),
                                                             "creator": origin.get("creator", "")})
             video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"),
-                                       meta.get("hook_text", "") if hook_text_on() else "")
+                                       meta.get("hook_text", "") if hook_text_on() else "", keep=follows)
             clean = clean_path(video)
+            frames = talker_frames(clips_dir / f"seg{i}.mp4", clean) if follows else []
             if job.get("tag"):                  # the free plan's small "Made with GoClip"
                 from .pro_edit import FREE_TAG, brand
                 tagged = brand(video, video.with_name(video.stem + "-tag.mp4"), FREE_TAG)
                 tagged.replace(video)
             sheet = clips_dir / f"goclip-{i:02d}-edit.json"
-            sheet.write_text(json.dumps(edit_sheet(words, m, meta, job, origin), ensure_ascii=False), encoding="utf-8")
+            sheet.write_text(json.dumps({**edit_sheet(words, m, meta, job, origin), **({"frames": frames} if frames else {})}, ensure_ascii=False), encoding="utf-8")
             size = video.stat().st_size + thumb.stat().st_size + clean.stat().st_size
             key = f"temp/goclip/{job_id}/goclip-{i:02d}.mp4"
             tkey = f"temp/goclip/{job_id}/goclip-{i:02d}.jpg"
