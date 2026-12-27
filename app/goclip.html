@@ -25,7 +25,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .wrap{width:100%;max-width:1320px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
-main{flex:1;padding-bottom:72px}
+main{flex:1 0 auto;padding-bottom:72px}
 @media(min-width:720px){.wrap{padding-left:28px;padding-right:28px}}
 .grow{flex:1}.muted{color:var(--muted)}.small{font-size:14px}
 /* top bar */
@@ -160,10 +160,17 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
 .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-strong);border-radius:8px;padding:0 12px;min-height:44px;font-size:14px;cursor:pointer}.chip input{margin:0}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--surface);border-top:1px solid var(--line-strong);padding:12px 0 calc(12px + env(safe-area-inset-bottom));display:none;max-height:60dvh;overflow:auto}.dock.show{display:block}
 .acc{display:flex;gap:8px;flex-wrap:wrap}
-.page{padding-top:clamp(20px,4vw,40px);max-width:860px}.page h1{font-size:clamp(26px,4vw,36px);margin-bottom:8px}.page>.note{margin-bottom:18px}
+.page{padding-top:clamp(24px,5vw,52px);max-width:820px;margin:0 auto;padding-bottom:56px}.page h1{font-size:clamp(28px,4.4vw,40px);margin-bottom:26px;text-align:center}.page>.note{margin-bottom:18px;text-align:center}
 .tagp{display:inline-flex;align-items:center;gap:7px;background:#0e0e10;color:#ececee;border:1.5px solid;border-radius:999px;padding:5px 13px 5px 9px;font-size:14px}.tagp img{height:20px;max-width:56px;object-fit:contain}
-.sub{font-size:17px;font-weight:500;margin:34px 0 10px}#paid a{color:var(--text)}
-.left{display:flex;align-items:flex-end;gap:10px 28px;flex-wrap:wrap;padding:14px 0 22px}.left b{display:block;font-size:44px;font-weight:500;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}.left .low b{color:var(--danger)}
+.sub{font-size:18px;font-weight:500;margin:34px 0 10px}#paid a{color:var(--text)}
+.now,.box,.slip,.plan{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.now{display:grid;grid-template-columns:1fr 1fr}.now>div{padding:22px 24px}.now>div+div{border-left:1px solid var(--line)}.now b{display:block;font-size:40px;font-weight:500;letter-spacing:-.03em;line-height:1.1;margin:4px 0 8px;font-variant-numeric:tabular-nums}.now .low b{color:var(--danger)}
+.meter{height:6px;border-radius:6px;background:var(--line-strong);margin:0 0 10px;overflow:hidden}.meter i{display:block;height:100%;border-radius:6px;background:var(--gold)}.low .meter i{background:var(--danger)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}.plan{padding:22px 24px;display:flex;flex-direction:column}.plan.hot{border-color:var(--gold)}.plan h3{font-size:17px}.cost{font-size:34px;font-weight:500;letter-spacing:-.03em;margin:4px 0 12px}.cost small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.plan ul{list-style:none;margin:0 0 20px;padding:0;color:var(--muted);font-size:15px;display:grid;gap:8px}.plan li b{color:var(--text);font-weight:500}.plan .btn{margin-top:auto}@media(min-width:640px){.plan:only-child ul{grid-template-columns:1fr 1fr}.plan:only-child .btn{align-self:flex-start;min-width:200px}}
+.slip{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 24px;margin-top:14px;flex-wrap:wrap}.slip b{display:block;font-weight:500}.slip.quiet{margin-top:40px}
+.box{padding:10px 24px}.box .note{padding:8px 0}.box .res tr:last-child td{border-bottom:0}.box .res td:last-child,.box .res th:last-child{text-align:right;padding-right:0}.page .under{margin:12px 0 0;text-align:center}
+@media(max-width:560px){.now>div,.plan{padding:18px 16px}.now b{font-size:32px}.slip{padding:16px}.slip .btn{width:100%}.box{padding:8px 16px}}
 .res{width:100%;border-collapse:collapse;font-size:15px}.res th{text-align:left;font-weight:400;color:var(--faint);font-size:14px;padding:6px 14px 6px 0}.res td{border-top:1px solid var(--line);padding:12px 14px 12px 0;vertical-align:top;overflow-wrap:anywhere}.res .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:620px){.res.flow tr:first-child{display:none}.res.flow tr{display:flex;flex-wrap:wrap;gap:2px 16px;border-top:1px solid var(--line);padding:12px 0}.res.flow td{border:0;padding:0}.res.flow td:first-child{flex-basis:100%}.res.flow td[data-l]:not(:empty):before{content:attr(data-l) " ";color:var(--faint)}}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--text);color:var(--bg);border-radius:8px;padding:12px 16px;font-size:15px;z-index:30;display:none}
@@ -250,8 +257,8 @@ body.saas:not(.posts) .pick{display:none}
     <label>Spoken word colour<input type="color" data-k="caption_color"></label><label>Logo (PNG, up to 1 MB)<input type="file" id="kitlogo" accept="image/png"></label></div>
   <div id="pics"></div>
   <div class="rowx" style="margin-top:20px"><span class="tagp" id="tagp"></span><div class="grow"></div><button class="btn text" id="kitnologo" type="button">Remove logo</button><button class="btn main" id="kitsave" type="button">Save brand kit</button></div></section>
-<section class="page" data-view="minutes" hidden><h1>Plan and payments</h1><div class="left" id="acct"></div><div id="paid"></div><div id="spends"></div>
-  <div class="sect" style="margin-top:36px"><h3>Delete your data</h3><p class="note">Removes every video, clip and setting. Paid minutes stay on your account.</p><div class="rowx"><button class="btn" id="wipe" type="button">Delete all my videos</button></div></div></section>
+<section class="page" data-view="minutes" hidden><h1>Plan and payments</h1><div id="acct"></div><div id="paid"></div><div id="spends"></div>
+  <div class="slip quiet"><div><b>Delete your data</b><span class="note">Every video, clip and setting. Paid minutes stay.</span></div><button class="btn" id="wipe" type="button">Delete all my videos</button></div></section>
 <section class="page" data-view="accounts" hidden><h1>Accounts</h1><div id="accounts"></div>
   <div class="add own"><a class="btn sm" href="/api/goclip/oauth/youtube">Add YouTube</a><a class="btn sm" href="/api/goclip/oauth/instagram">Add Instagram</a><a class="btn sm" href="/api/goclip/oauth/linkedin">Add LinkedIn</a></div><div class="add" id="studio-back"></div></section>
 <section class="page own" data-view="used" hidden><h1>What your edits used</h1><p class="note">Last 30 days.</p><div id="used"></div></section>
@@ -325,7 +332,7 @@ $("#up").addEventListener("keydown",(e)=>{if(e.key!=="Tab")return;const f=[...$(
 function renderMine(){
   const open=acct&&acct.socials||[];$("#accnav").hidden=!open.length;document.body.classList.toggle("posts",Boolean(acct&&acct.social&&data.accounts.length));
   if($("#accterms")&&$("#accterms").checked)return;
-  $("#accounts").innerHTML=(open.length?`<p class="note" style="margin-bottom:18px">Sign in once, then post your clips from here. One account for each.</p>`:`<p class="note">Posting from GoClip is not open yet. Download your clips to post them.</p>`)+open.map((s)=>`<div class="acc-row"><span class="note">${NAMES[s.id]}</span><span class="acc-name">${s.label?esc(s.label):'<span class="acc-tag">Not connected</span>'}</span>${s.label?`<button class="btn text del" data-unlink="${s.id}">Disconnect</button>`:`<button class="btn sm" data-connect="${s.id}">Connect</button>`}</div>`).join("")
+  $("#accounts").innerHTML=(open.length?`<p class="note" style="margin-bottom:18px">Sign in once, then post your clips from here. One account for each.</p>`:`<div class="box"><p class="note" style="text-align:center">Posting from GoClip is not open yet. Download your clips to post them.</p></div>`)+open.map((s)=>`<div class="acc-row"><span class="note">${NAMES[s.id]}</span><span class="acc-name">${s.label?esc(s.label):'<span class="acc-tag">Not connected</span>'}</span>${s.label?`<button class="btn text del" data-unlink="${s.id}">Disconnect</button>`:`<button class="btn sm" data-connect="${s.id}">Connect</button>`}</div>`).join("")
     +(open.length&&acct.social&&!acct.terms?`<label class="tick"><input type="checkbox" id="accterms"><span>I accept <a href="/goclip/terms" target="_blank">GoClip's terms</a>.</span></label>`:"")
     +(open.some((s)=>s.id==="tiktok")?`<p class="note" style="margin-top:14px">TikTok: a clip lands in your TikTok inbox. You add the caption and post it there.</p>`:"");
 }
@@ -560,13 +567,18 @@ let acct=null;
 function renderAccount(){if(acct&&acct.longest)$("#limit").textContent=`Up to ${acct.longest} minutes from one video, files up to ${acct.gb} GB`;if(!acct)return;const l=acct.left, m=$("#mins"), low=l.minutes<10;
   m.hidden=false;m.classList.toggle("low",low);m.innerHTML=`<b>${num(l.minutes)}</b> min left`;m.setAttribute("aria-label",num(l.minutes)+" minutes left");
   $("#who").textContent=`${acct.plan_name} plan, ${acct.email||acct.name}`;
-  const day=(v)=>new Date(v).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}), top=!acct.plans.some((p)=>p.price>(acct.price||0));
+  const day=(v)=>new Date(v).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
   const until=acct.plan==="free"?`${acct.minutes_month} minutes every month`:!acct.bought?"A gift from GOLIDE":`$${acct.price} a month${acct.paid_until?`, paid until ${day(acct.paid_until)}`:""}`;
-  $("#acct").innerHTML=`<div><span class="note">Your plan</span><b>${esc(acct.plan_name)}</b><span class="note">${esc(until)}</span></div><div class="${low?"low":""}"><span class="note">Minutes left</span><b>${num(l.minutes)}</b><span class="note">up to ${acct.longest} from one video</span></div><div class="grow"></div><div class="rowx" style="margin:0">${top?"":'<button class="btn main" data-upplan type="button">Upgrade</button>'}<button class="btn ${top?"main":""}" data-more type="button">Get more minutes</button>${acct.test_pay&&acct.plan==="free"?'<a class="btn" href="/checkout/goclip-starter-test">Payment test: Starter for $1</a>':""}</div>`;
+  const ids=["free","starter","pro"], next=acct.plans.filter((p)=>ids.indexOf(p.id)>ids.indexOf(acct.plan)), full=Math.max(acct.minutes_month||1,l.minutes);
+  $("#acct").innerHTML=`<div class="now"><div><span class="note">Your plan</span><b>${esc(acct.plan_name)}</b><span class="note">${esc(until)}</span></div>
+    <div class="${low?"low":""}"><span class="note">Minutes left</span><b>${num(l.minutes)}</b><div class="meter" role="img" aria-label="${num(l.minutes)} of ${num(full)} minutes left"><i style="width:${Math.round(100*l.minutes/full)}%"></i></div><span class="note">Up to ${acct.longest} from one video</span></div></div>
+    ${next.length?`<h2 class="sub">Upgrade</h2><div class="plans">${next.map((p,n)=>`<div class="plan ${n===next.length-1?"hot":""}"><h3>${esc(p.name)}</h3><p class="cost">$${p.price}<small> a month</small></p><ul><li><b>${p.minutes}</b> minutes a month</li><li>Up to ${p.longest} minutes from one video</li>${acct.links_on?`<li>${p.links} YouTube links a month</li>`:""}${p.active?`<li>${p.active} videos at a time</li>`:""}<li>No GoClip tag on your clips</li></ul><a class="btn ${n===next.length-1?"main":""}" href="/checkout/goclip-${p.id}">Get ${esc(p.name)}</a></div>`).join("")}</div>`:""}
+    <div class="slip"><div><b>100 more minutes, $10 once</b><span class="note">For any plan. They never expire.</span></div><a class="btn" href="/checkout/goclip-minutes-100">Get minutes</a></div>
+    ${acct.test_pay&&acct.plan==="free"?'<div class="slip"><div><b>Payment test: Starter for $1</b><span class="note">Only this account sees it.</span></div><a class="btn" href="/checkout/goclip-starter-test">Pay $1</a></div>':""}`;
   const pays=acct.payments||[];
-  $("#paid").innerHTML=`<h3 class="sub">Payments</h3>${pays.length?`<table class="res"><tr><th>Paid for</th><th>Amount</th><th>Date</th></tr>${pays.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">$${x.usd}</td><td class="num">${x.back?"given back":day(x.at)}</td></tr>`).join("")}</table>`:'<p class="note">No payments yet.</p>'}
-    <p class="note" style="margin-top:12px">${acct.bought?acct.manage_url?`<a href="${esc(acct.manage_url)}" target="_blank" rel="noopener">Change your card or cancel</a>. You keep the plan until the date above. `:"To cancel, open the Whop receipt in your email. You keep the plan until the date above. ":""}A wrong charge or a refund: <a href="mailto:billing@golidee.com?subject=GoClip%20payment">billing@golidee.com</a></p>`;
-  $("#spends").innerHTML=acct.spends.length?`<h3 class="sub">Minutes used</h3><table class="res"><tr><th>Used for</th><th>Minutes</th><th>Date</th></tr>${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount}</td><td class="num">${x.refunded?"given back":day(x.created_at)}</td></tr>`).join("")}</table>`:"";
+  $("#paid").innerHTML=`<h2 class="sub">Payments</h2><div class="box">${pays.length?`<table class="res"><tr><th>Paid for</th><th>Amount</th><th>Date</th></tr>${pays.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">$${x.usd}</td><td class="num">${x.back?"given back":day(x.at)}</td></tr>`).join("")}</table>`:'<p class="note">No payments yet.</p>'}</div>
+    <p class="note under">${acct.bought?acct.manage_url?`<a href="${esc(acct.manage_url)}" target="_blank" rel="noopener">Change your card or cancel</a>. You keep the plan until the date above. `:"To cancel, open the Whop receipt in your email. You keep the plan until the date above. ":""}A wrong charge or a refund: <a href="mailto:billing@golidee.com?subject=GoClip%20payment">billing@golidee.com</a></p>`;
+  $("#spends").innerHTML=acct.spends.length?`<h2 class="sub">Minutes used</h2><div class="box"><table class="res"><tr><th>Used for</th><th>Minutes</th><th>Date</th></tr>${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount}</td><td class="num">${x.refunded?"given back":day(x.created_at)}</td></tr>`).join("")}</table></div>`:"";
   if(acct.waits)$("#setup").textContent="Today's free videos are used up. A new free video starts tomorrow. On a paid plan it starts now.";
   $("#linkbox").hidden=Boolean(picks)||!acct.links_on;if(!$("#link").value.trim())linkSay();ready();
 }

@@ -29,7 +29,7 @@ RES = [dict(id="r1", title="Who is Apple Home View for?", url="https://youtube.c
 CHECK = {"verdict": "fail", "items": [{"ok": "pass", "rule": "Hashtag #TJR", "why": ""}, {"ok": "fail", "rule": "At most 45 s long", "why": "the clip is 51 s"}]}
 
 
-PLANS = [dict(id="starter", name="Starter", price=15, minutes=150, longest=60, links=15, social=True), dict(id="pro", name="Pro", price=49, minutes=300, longest=90, links=30, social=True)]
+PLANS = [dict(id="starter", name="Starter", price=15, minutes=150, longest=60, links=15, active=2, social=True), dict(id="pro", name="Pro", price=49, minutes=300, longest=90, links=30, active=5, social=True)]
 
 
 def customer(pg, look, sent, acct, want):
@@ -122,7 +122,7 @@ def run(browser, who, w, h, theme="dark"):
         pg.evaluate(f"location.hash='{v}'"); look(v)
         if v == "minutes":
             assert "Starter" in pg.inner_text("#acct") and "paid until 14 Jan 2027" in pg.inner_text("#acct") and "100 more minutes" in pg.inner_text("#paid")
-            pg.click("#acct [data-upplan]"); pg.wait_for_selector("#up:visible"); look("upgrade"); assert pg.locator("#up a").count() == 1; pg.click("[data-upclose]")
+            assert pg.locator('#acct a[href="/checkout/goclip-pro"]').count() == 1 and pg.locator("#acct .plan").count() == 1, "only the plans above mine"
         if v == "brand": pg.fill("[data-k=name]", "Mine"); pg.click("#kitsave"); pg.wait_for_timeout(100); want.add("kit")
         if v == "brand":
             pg.fill("#picname", "Shop page"); pg.set_input_files("#picfile", files=[dict(name="s.png", mimeType="image/png", buffer=b"1")]); pg.wait_for_timeout(150); pg.click('[data-picdrop="ab12"]'); pg.wait_for_timeout(100)
