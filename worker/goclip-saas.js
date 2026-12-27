@@ -29,8 +29,7 @@ export const PLANS = {
   pro:     {name:"Pro", price:49, minutes:300, active:5, longest:90, gb:2, links:30, social:true},
 };
 export const PACKS = {"goclip-minutes-100":{name:"100 more minutes", price:10, minutes:100}};
-const TESTER = "esiahkapinga3@gmail.com";   // the $1 Starter trial, his own test account only (2026-12-27); out after it
-const planIn = (offer) => PLANS[text(offer).replace(/^goclip-/, "").replace(/-test$/, "")];
+const planIn = (offer) => PLANS[text(offer).replace(/^goclip-/, "")];
 export const NEW_LOOKS = 5;  // how often the look of one clip can be changed; each takes 1 minute, about what it costs us
 // Our machine on Cloudflare: 4 CPUs, 12 GB and 20 GB of disk, per second (their price list, 2026-12-23)
 const MACHINE_USD = 4 * 0.000020 + 12 * 0.0000025 + 20 * 0.00000007;
@@ -408,7 +407,7 @@ export async function accountView(env, user, switches, admin = false, who = null
   const spends = (await env.DB.prepare("SELECT kind,amount,what,refunded,created_at FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all()).results || [];
   const grants = (await env.DB.prepare("SELECT source,minutes_left,edits_left,expires_at FROM goclip_grants WHERE owner_id=? AND expires_at>? AND (minutes_left>0 OR edits_left>0) ORDER BY expires_at").bind(user.id, now()).all()).results || [];
   const p = PLANS[user.plan] || PLANS.free, open = openSocials(env, switches, admin), mine = await customerAccounts(env, user.id);
-  return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", ...moneyView(who, user.plan), terms:Boolean(user.terms_at), test_pay:text(user.email).toLowerCase() === TESTER,
+  return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", ...moneyView(who, user.plan), terms:Boolean(user.terms_at),
     left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, pro_tools:PRO_TOOLS.includes(user.plan), longest:p.longest, gb:p.gb, source_max:SOURCE_MAX,
     links:p.links, links_left:Math.max(0, p.links - await linksUsed(env, user.id)), social:p.social, socials:open.map((id) => ({id, label:mine.find((a) => a.platform === id)?.label || ""})),
     plans:Object.entries(PLANS).filter(([, x]) => x.price).map(([id, x]) => ({id, name:x.name, price:x.price, minutes:x.minutes, longest:x.longest, links:x.links, active:x.active, social:x.social})), waits:!await freeMayStart(env) && !(await env.DB.prepare(`SELECT ${PAYS("?1")} yes`).bind(user.id).first())?.yes};
