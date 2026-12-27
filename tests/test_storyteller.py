@@ -41,7 +41,7 @@ class YT:
     def list(self, **k):
         return self
 
-    def execute(self):
+    def execute(self, **k):
         return {"items": []}
 
 

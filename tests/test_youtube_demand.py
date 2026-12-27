@@ -10,7 +10,7 @@ from golide_engine.youtube.demand import TopicDemandRejected, YouTubeDemandGate
 class Call:
     def __init__(self, payload):
         self.payload = payload
-    def execute(self):
+    def execute(self, **k):
         return self.payload
 
 

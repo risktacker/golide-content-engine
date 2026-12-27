@@ -71,3 +71,11 @@ def test_a_holiday_is_no_tech_trend_and_one_name_never_fills_the_list(monkeypatc
     _patch(monkeypatch, xmas + many)
     rows = trending.trending(None, NOW, {})
     assert len(rows) == trending.PER_STORY and all("Tesla" in r["title"] for r in rows)
+
+
+def test_a_name_and_its_number_told_by_the_same_videos_are_one_story_and_a_story_without_a_long_video_says_so(monkeypatch, capsys):
+    shorts = [_video(f"s{i}", f"Astra 6.3 {w}", f"s{i}", 10, 200_000, 40) for i, w in enumerate(("arrives", "tested", "shocks", "wins"))]
+    _patch(monkeypatch, shorts)
+    assert [s["search"] for s in trending.stories(shorts, NOW) if "Astra" in s["search"]] in (["Astra 6.3"], ["6.3 Astra"])
+    assert trending.trending(None, NOW, {}) == []
+    assert "trending_no_long_video" in capsys.readouterr().out

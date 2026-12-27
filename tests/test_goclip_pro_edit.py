@@ -89,7 +89,7 @@ def test_views_come_back_and_one_broken_account_never_stops_the_rest():
         def reports(self): return self
         def list(self, **_): return self
         def query(self, **_): return self
-        def execute(self): return self.answer
+        def execute(self, **k): return self.answer
 
     def client(_cred, service="youtube", _version="v3"):
         return Api({"items": [{"id": "v1", "snippet": {"channelId": "C1", "publishedAt": "2026-12-20T00:00:00Z"},

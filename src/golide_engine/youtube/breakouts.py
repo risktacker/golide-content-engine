@@ -212,7 +212,7 @@ def hot_terms(items: list[tuple[str, str]], count: int) -> list[str]:
 
 def _call(label: str, fn):
     try:
-        return fn().execute()
+        return fn().execute(num_retries=2)   # a 503 of a moment is asked again
     except Exception as exc:  # noqa: BLE001 - one failed source never stops the search
         print(json.dumps({"status": "breakout_source_failed", "source": label, "error": str(exc)[:160]}))
         return {}

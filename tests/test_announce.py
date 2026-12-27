@@ -22,7 +22,7 @@ class YT:
         self._x = None
 
     def _r(self, x):
-        return SimpleNamespace(execute=lambda: x)
+        return SimpleNamespace(execute=lambda **k: x)
 
     def channels(self):
         return SimpleNamespace(list=lambda **k: self._r({"items": [{"contentDetails": {"relatedPlaylists": {"uploads": "UU"}}}]}))
@@ -115,7 +115,7 @@ def test_we_are_the_ones_in_the_video():
 def test_the_modelled_creator_is_credited_with_a_link():
     from golide_engine.orchestration.production import model_credit
     yt = SimpleNamespace(videos=lambda: SimpleNamespace(list=lambda **k: SimpleNamespace(
-        execute=lambda: {"items": [{"snippet": {"channelTitle": "Nate Herk"}}]})))
+        execute=lambda **k: {"items": [{"snippet": {"channelTitle": "Nate Herk"}}]})))
     spec = {"source_breakout": {"url": "https://www.youtube.com/watch?v=cBf_vImVP10"}}
     assert model_credit(yt, spec) == "Inspired by Nate Herk: https://youtu.be/cBf_vImVP10"
     assert model_credit(None, spec) == "" and model_credit(yt, {}) == ""

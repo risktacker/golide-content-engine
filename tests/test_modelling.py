@@ -18,7 +18,7 @@ NOW = datetime(2026, 10, 22, 10, tzinfo=timezone.utc)
 
 
 def fake_youtube(videos, channels, seen=None):
-    run = lambda value: NS(execute=lambda: value)  # noqa: E731
+    run = lambda value: NS(execute=lambda **k: value)  # noqa: E731
 
     def search_list(**kw):
         if seen is not None:
@@ -253,7 +253,7 @@ class WholeIndustryTests(unittest.TestCase):
         }
         chans = dict(CHANNELS, anthropic={"id": "anthropic", "statistics": {"viewCount": "1000", "videoCount": "10"}},
                      brock={"id": "brock", "statistics": {"viewCount": "1000", "videoCount": "10"}})
-        run = lambda value: NS(execute=lambda: value)  # noqa: E731
+        run = lambda value: NS(execute=lambda **k: value)  # noqa: E731
 
         def videos_list(**kw):
             if kw.get("chart"):

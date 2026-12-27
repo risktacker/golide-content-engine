@@ -13,7 +13,7 @@ def _jpg(size=(1280, 720)):
 
 class Call:
     def __init__(self, answer): self.answer = answer
-    def execute(self): return self.answer
+    def execute(self, **k): return self.answer
 
 
 class YouTube:

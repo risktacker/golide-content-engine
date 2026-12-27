@@ -44,7 +44,7 @@ class BreakoutTests(unittest.TestCase):
                                                         "subscriberCount": "20000000"}},
                     "small": {"id": "small", "statistics": {"viewCount": "100000", "videoCount": "50",
                                                             "subscriberCount": "2700"}}}
-        run = lambda value: NS(execute=lambda: value)  # noqa: E731
+        run = lambda value: NS(execute=lambda **k: value)  # noqa: E731
         return NS(
             search=lambda: NS(list=lambda **kw: run({"items": [{"id": {"videoId": k}} for k in videos]})),
             videos=lambda: NS(list=lambda id, **kw: run({"items": [videos[i] for i in id.split(",")]})),

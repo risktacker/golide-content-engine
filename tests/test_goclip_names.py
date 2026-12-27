@@ -10,7 +10,7 @@ class Yt:
     def videos(self): return self
     def list(self, part, id): self.out = {"items": [{"snippet": self.snippet}]}; return self
     def update(self, part, body): self.sent = body; self.out = {}; return self
-    def execute(self): return self.out
+    def execute(self, **k): return self.out
 
 
 def go(snippet, **row):

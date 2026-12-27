@@ -13,7 +13,7 @@ class _Call:
     def __init__(self, payload):
         self.payload = payload
 
-    def execute(self):
+    def execute(self, **k):
         return self.payload
 
 

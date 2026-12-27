@@ -11,7 +11,7 @@ class _Execute:
     def __init__(self, value):
         self.value = value
 
-    def execute(self):
+    def execute(self, **k):
         return self.value
 
 

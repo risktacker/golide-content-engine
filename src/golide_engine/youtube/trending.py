@@ -56,7 +56,14 @@ def stories(videos: list[dict], now: datetime, count: int = 40) -> list[dict[str
             continue
         told = [(c, vph) for t, c, vph in fresh if _has(term, t)]
         out.append({"name": term, "channels": len({c for c, _ in told}), "per_hour": round(sum(v for _, v in told))})
-    return sorted(out, key=lambda x: -x["per_hour"])
+    joined: list[dict[str, Any]] = []
+    for s in sorted(out, key=lambda x: -x["per_hour"]):   # "Astra" and "6.3" told by the same videos are one story, "Astra 6.3"
+        twin = next((j for j in joined if (j["channels"], j["per_hour"]) == (s["channels"], s["per_hour"]) and s["per_hour"]), None)
+        if twin:
+            twin["search"] += " " + s["name"]
+        else:
+            joined.append({**s, "search": s["name"]})
+    return joined
 
 
 def trending(youtube: Any, now: datetime | None = None, sources: dict | None = None) -> list[dict[str, Any]]:
@@ -66,7 +73,7 @@ def trending(youtube: Any, now: datetime | None = None, sources: dict | None = N
     after = now - timedelta(hours=HOURS)
     videos = yt._chart_videos(youtube, sources)
     videos += yt._fetch(youtube, yt._channel_upload_ids(youtube, list(sources.get("channels", [])), after))
-    names = [s["name"] for s in stories(videos, now)][:TERMS]
+    names = [s["search"] for s in stories(videos, now)][:TERMS]
     have = {v.get("id") for v in videos}
     videos += yt._fetch(youtube, {k: v for k, v in yt._search_ids(youtube, names, "long", after, 25).items() if k not in have})
     hot = [s for s in stories(videos, now) if s["channels"] >= CHANNELS and s["per_hour"] >= PER_HOUR]
@@ -77,6 +84,12 @@ def trending(youtube: Any, now: datetime | None = None, sources: dict | None = N
         story = next((s for s in hot if _has(s["name"], b["title"])), None)
         if story:
             out.append({**b, "trend": story})
+    for s in hot:   # a hot story that gives no video says why, so it is never lost in silence
+        if not any(b["trend"]["name"] == s["name"] for b in out):
+            told = [v for v in videos if _has(s["name"], (v.get("snippet") or {}).get("title", ""))]
+            print(json.dumps({"status": "trending_no_long_video", "name": s["search"], "told": [
+                [v["snippet"]["title"][:90], v["snippet"].get("channelTitle", ""), yt.duration_seconds((v.get("contentDetails") or {}).get("duration", "")),
+                 round(yt._age_hours(v["snippet"]["publishedAt"], now))] for v in told[:12]]}))
     out.sort(key=lambda b: (-b["trend"]["per_hour"], -b["score"]))
     kept: dict[str, int] = {}
     for b in list(out):

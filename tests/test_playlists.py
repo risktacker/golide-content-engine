@@ -4,7 +4,7 @@ from golide_engine.youtube import playlists
 
 class _Call:
     def __init__(self, value): self.value = value
-    def execute(self):
+    def execute(self, **k):
         if isinstance(self.value, Exception): raise self.value
         return self.value
 
