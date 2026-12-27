@@ -54,6 +54,8 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
 - Searched titles (owner 2026-12-27: "we are not that big so we need more of... searchable key words"): the last word on every title is one
   phrase people really type into YouTube (its own search box, free: `youtube/searches.py` searched_title), the narrow one ("starship flight 16", not
   "starship"), backed by the script OR the verified facts. His own typed title is never touched. What finds us: `title-searches.yml`.
+- Playlists (owner 2026-12-27, `youtube/playlists.py`): at upload every GoClip clip goes to "GoClip shorts", every Short to "Golide shorts", every long
+  video to "Technology"; nothing to "best content". End screens and a Short's related video have no API: he sets them, or Claude in his Chrome.
 - Tutorial blocks (owner 2026-12-05, course part 1: "commands should be written down... people need to learn"):
   a sentence that says what to type, run, paste or press shows exactly that, first in line (`edit/tutorial.py`, after
   the room and before the showreel): a typed terminal (`claude --version`, `mkdir my-first-project`, `/help`, typed as

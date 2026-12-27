@@ -121,6 +121,11 @@ class YouTubeUploader:
             "UPDATE productions SET youtube_video_id=?, status=?, updated_at=? WHERE production_id=?",
             (video_id, upload_state, uploaded_at, production_id),
         )
+        from . import playlists          # owner 2026-12-27: Shorts to "Golide shorts", long videos to "Technology"
+        row = self.database.rows("SELECT format FROM productions WHERE production_id=?", (production_id,))
+        fmt = row[0]["format"] if row else ("short" if "-short-" in production_id else "long" if "-long-" in production_id else "")
+        if fmt:
+            playlists.add(self.youtube, fmt, video_id)
         return video_id
 
     def schedule(self, production_id: str, video_id: str, publish_at: str, release: dict) -> None:

@@ -30,6 +30,8 @@ def _youtube(cred: dict, video: Path, title: str, description: str, tags: list[s
     response = None
     while response is None:
         _status, response = request.next_chunk()
+    from ..youtube import playlists             # owner 2026-12-27: every clip in "GoClip shorts" (a channel without it: skipped)
+    playlists.add(yt, "clip", response["id"])
     return f"https://youtube.com/shorts/{response['id']}"
 
 
