@@ -7,6 +7,7 @@
 !remotion/package-lock.json
 !remotion/tsconfig.json
 !remotion/auto
+!remotion/library
 !tools/setup_video_repos.sh
 !tools/goclip_workspace.sh
 !tools/goclip_collect.sh

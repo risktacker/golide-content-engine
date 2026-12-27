@@ -191,3 +191,10 @@ def test_the_second_version_says_the_same_at_the_same_moments_with_other_shots_a
     assert now["look"] != "sky" and [(s["from"], s["to"], s.get("block")) for s in now["scenes"]] == [(s["from"], s["to"], s.get("block")) for s in was["scenes"]]
     shots = [s["shot"] for s in now["scenes"]]
     assert shots[0] == "plain" and shots[1] != "stack" and shots[2] != "marker" and shots[1] != shots[2]
+
+
+def test_the_customers_machine_gets_every_folder_it_copies():
+    root = Path(__file__).resolve().parents[1]
+    ignore = next(p for p in (root / "runner/Dockerfile.dockerignore", root / ".dockerignore") if p.exists()).read_text().split()
+    copied = [w for line in (root / "runner/Dockerfile").read_text().splitlines() if line.startswith("COPY ") for w in line.split()[1:-1]]
+    assert all(any(c == i[1:] or c.startswith(i[1:] + "/") for i in ignore if i.startswith("!")) for c in copied), "a folder the Dockerfile copies is on the ignore list"
