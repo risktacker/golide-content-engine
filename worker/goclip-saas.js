@@ -28,9 +28,9 @@ export const PLANS = {
   starter: {name:"Starter", price:15, minutes:150, active:2, longest:60, gb:2, links:15, social:true},
   pro:     {name:"Pro", price:49, minutes:300, active:5, longest:90, gb:2, links:30, social:true},
 };
-export const PACKS = {"goclip-minutes-100":{name:"100 more minutes", price:10, minutes:100},
-  "goclip-test-20":{name:"Payment test, 20 minutes", price:1, minutes:20}};   // the $1 trial, his own test account only (2026-12-27); out after it
-const TESTER = "esiahkapinga3@gmail.com";
+export const PACKS = {"goclip-minutes-100":{name:"100 more minutes", price:10, minutes:100}};
+const TESTER = "esiahkapinga3@gmail.com";   // the $1 Starter trial, his own test account only (2026-12-27); out after it
+const planIn = (offer) => PLANS[text(offer).replace(/^goclip-/, "").replace(/-test$/, "")];
 export const NEW_LOOKS = 5;  // how often the look of one clip can be changed; each takes 1 minute, about what it costs us
 // Our machine on Cloudflare: 4 CPUs, 12 GB and 20 GB of disk, per second (their price list, 2026-12-23)
 const MACHINE_USD = 4 * 0.000020 + 12 * 0.0000025 + 20 * 0.00000007;
@@ -209,7 +209,7 @@ export async function syncAccount(env, who) {
     ON CONFLICT(id) DO UPDATE SET email=excluded.email, name=excluded.name, plan=excluded.plan, seen_at=excluded.seen_at`)
     .bind(u.id, text(u.email).toLowerCase(), text(u.displayName).slice(0, 80), plan, now(), now()).run();
   for (const p of who.payments || []) {
-    const offer = text(p.offer), ref = text(p.ref), pack = PACKS[offer], paid = PLANS[offer.replace(/^goclip-/, "")];
+    const offer = text(p.offer), ref = text(p.ref), pack = PACKS[offer], paid = planIn(offer);
     if (!ref) continue;
     if (p.back) { await env.DB.prepare("UPDATE goclip_grants SET minutes_left=0, edits_left=0 WHERE id=? AND owner_id=?").bind("pay:" + ref, u.id).run(); continue; }      // the money went back, its minutes too
     if (pack) await grant(env, u.id, "pay:" + ref, {minutes:pack.minutes, source:pack.name});
@@ -399,7 +399,7 @@ export async function editorOf(env, owner) {
 /** What a customer looks for under payments: the plan, its price, until when it is paid, and what was paid. */
 export function moneyView(who, plan) {
   const live = (who?.plans || []).filter((e) => e.status === "active" && text(e.entitlement) === `goclip-${plan}` && Number(e.expires_at) > Date.now()), at = (v) => new Date(Number(v)).toISOString();
-  const payments = (who?.payments || []).map((p) => ({p, x:PACKS[text(p.offer)] || PLANS[text(p.offer).replace(/^goclip-/, "")]})).filter(({p, x}) => x?.price && Number(p.at) > 0)
+  const payments = (who?.payments || []).map((p) => ({p, x:PACKS[text(p.offer)] || planIn(p.offer)})).filter(({p, x}) => x?.price && Number(p.at) > 0)
     .map(({p, x}) => ({at:at(p.at), what:PACKS[text(p.offer)] ? x.name : `${x.name} plan`, usd:Number(p.cents) > 0 ? Number(p.cents) / 100 : x.price, back:Boolean(p.back)})).slice(0, 24);
   return {price:PLANS[plan]?.price || 0, minutes_month:(PLANS[plan] || PLANS.free).minutes, bought:planOf(who?.plans) === plan && plan !== "free", paid_until:live.length ? at(Math.max(...live.map((e) => Number(e.expires_at)))) : "", payments,
     manage_url:(live.find((e) => /^https:\/\/([a-z0-9-]+\.)*whop\.com\//.test(text(e.manage_url))) || {}).manage_url || ""};
