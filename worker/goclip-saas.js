@@ -86,12 +86,18 @@ export const SWITCHES = {
   edits:"on",             // customers' pro edits (each one costs API money)
   links:"off",            // customers may paste YouTube links (uploads always work)
   socials:"",             // platforms customers may connect, after that platform approved our app: "youtube,instagram,tiktok"
-  mail:"off",             // "your clips are ready" emails
+  mail:"on",              // "your clips are ready" emails
+  opens:"2026-12-31T22:00:00.000Z",   // GoClip opens to everyone by itself (owner 2026-12-27: 1 January, 00:00 in Lusaka), unless it is set to Nobody
+  opened:"",              // the moment it did; from then on only the owner changes the mode
   day_usd:"3",            // what FREE users together may cost in a day; paid minutes are paid before they are used, so they never wait for this
 };
-export async function readSwitches(env) {
+export async function readSwitches(env, at = Date.now()) {
   const rows = (await env.DB.prepare("SELECT k,v FROM goclip_settings WHERE k LIKE 'saas:%'").all()).results || [];
-  return {...SWITCHES, ...Object.fromEntries(rows.map((r) => [r.k.slice(5), r.v]))};
+  const s = {...SWITCHES, ...Object.fromEntries(rows.map((r) => [r.k.slice(5), r.v]))};
+  if (s.mode !== "invite" || s.opened || !(at >= Date.parse(s.opens))) return s;
+  Object.assign(s, {mode:"open", opened:new Date(at).toISOString()});
+  for (const k of ["mode", "opened"]) await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("saas:" + k, s[k]).run();
+  return s;
 }
 export async function saveSwitches(env, raw) {
   const clean = {};

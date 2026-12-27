@@ -326,7 +326,8 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - Paid minutes are paid before they are used and always go first; free users share one small daily budget (`freeMayStart`): a free video is counted in full when it starts, what started is finished. A new look takes 1 minute.
 - Free is 20 minutes a month, 60 was "a lot" (owner 2026-12-24). Up to 400 machines at once (`runner/cloudflare`), an idle one costs nothing.
 - The edit's mistakes are fixed as rules in `auto_edit.py`, tried on the kept readings (`tests/fixtures/goclip_readings.json`, `goclip-auto.yml`) without paying for a new one.
-- Only he turns on: mode open, Workers Paid, link downloads. Design and go-live: project doc claude/goclip-saas-2026-12-23.md.
+- GoClip opens by itself on 1 January 2027, 00:00 in Lusaka (owner 2026-12-27; `SWITCHES.opens`); "Nobody" in the cockpit holds it. Who was invited or on the waiting list gets "GoClip is open".
+- Only he turns on: Workers Paid, link downloads. Design and go-live: project doc claude/goclip-saas-2026-12-23.md.
 
 ## Explainer videos with the repos (owner 2026-12-15)
 - Videos are made the way Cash Kali's "I Gave Claude 7 GitHub Repos" is: Claude writes each video as code in Remotion

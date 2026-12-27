@@ -52,3 +52,10 @@ test("who was here before gets no late welcome; blocked or closed: nothing", asy
   raw.exec("UPDATE goclip_users SET blocked=0"); await saas.saveSwitches(env, { mode: "off" }); assert.deepEqual(await run(T), []);
   await saas.saveSwitches(env, { mode: "open" }); assert.deepEqual(await run(T), ["f goclip-welcome"]);
 });
+test("GoClip opens by itself on 1 January at 00:00 in Lusaka, tells the invited once, and never opens again against the owner", async () => {
+  fresh(); raw.exec("DELETE FROM goclip_settings"); const NY = Date.parse("2026-12-31T22:00:00Z");
+  await saas.saveSwitches(env, { invites: "z@test.com" }); assert.equal((await saas.readSwitches(env, NY - 1)).mode, "invite"); assert.deepEqual(await run(NY - 1), []);
+  assert.deepEqual(await run(NY), ["z goclip-live"]); assert.deepEqual(await run(NY + 600e3), []); assert.equal((await saas.readSwitches(env, NY)).mode, "open");
+  await saas.saveSwitches(env, { mode: "invite" }); assert.equal((await saas.readSwitches(env, NY + DAY)).mode, "invite");
+  raw.exec("DELETE FROM goclip_settings"); await saas.saveSwitches(env, { mode: "off" }); assert.equal((await saas.readSwitches(env, NY + DAY)).mode, "off");
+});

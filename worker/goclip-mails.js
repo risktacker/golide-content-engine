@@ -18,7 +18,8 @@ const dateOf = (d) => d.toLocaleDateString("en-GB", {day:"numeric", month:"long"
 
 export async function dueMails(env, at = Date.now()) {
   await ensure(env.DB);
-  if ((await readSwitches(env)).mode === "off") return [];
+  const s = await readSwitches(env, at);
+  if (s.mode === "off") return [];
   const iso = (ms) => new Date(ms).toISOString(), day = new Date(at), month = iso(at).slice(0, 7), monthStart = month + "-01T00:00:00.000Z";
   const next = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1)), hour = day.getUTCHours(), awake = hour >= 6 && hour < 18;       // 8:00 to 20:00 in Lusaka
   const made = "FROM goclip_spends s WHERE s.owner_id=u.id AND s.kind='minutes' AND s.refunded=0";
@@ -27,8 +28,14 @@ export async function dueMails(env, at = Date.now()) {
     FROM goclip_users u WHERE u.blocked=0 AND u.welcomed<>'' AND (u.seen_at>=? OR EXISTS (SELECT 1 ${made} AND s.created_at>=?))`)
     .bind(monthStart, iso(at - 62 * DAY), iso(at - 62 * DAY)).all()).results || [];
   const out = [];
+  // GoClip has just opened: everybody who was invited hears it (the waiting list is golidee.com's own, it asks opened())
+  if (s.opened && at - Date.parse(s.opened) < 2 * DAY) for (const email of s.invites.split("\n").filter(Boolean)) {
+    const u = people.find((p) => p.email === email), id = `${u?.id || email}:live:once`;
+    if (out.length < MOST && !await env.DB.prepare("SELECT 1 yes FROM goclip_mails WHERE id=?").bind(id).first()) out.push({id, email, template:"goclip-live", data:{name:u?.name || "", plan:PLANS[u?.plan] ? u.plan : "free", month:PLANS[u?.plan || "free"].minutes}});
+  }
   for (const u of people) {
     if (out.length >= MOST) break;
+    if (out.some((m) => m.email === u.email)) continue;
     const sent = (await env.DB.prepare("SELECT id, template, at FROM goclip_mails WHERE owner_id=?").bind(u.id).all()).results || [], had = new Set(sent.map((m) => m.id));
     const plan = PLANS[u.plan] ? u.plan : "free", per = PLANS[plan].minutes, age = at - Date.parse(u.welcomed), since = (v) => at - Date.parse(v);
     const mail = (template, period, more = {}) => { const id = `${u.id}:${template}:${period}`; return had.has(id) ? null : {id, email:u.email, template:"goclip-" + template, data:{name:u.name, plan, month:per, ...more}}; };
@@ -50,6 +57,9 @@ export async function dueMails(env, at = Date.now()) {
   }
   return out;
 }
+
+/** When GoClip opened to everyone; empty before. */
+export async function openedAt(env, at = Date.now()) { await ensure(env.DB); return (await readSwitches(env, at)).opened; }
 
 /** golidee.com has them in its outbox: they are never offered again. */
 export async function mailsTaken(env, ids, at = Date.now()) {
