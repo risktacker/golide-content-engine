@@ -1,15 +1,14 @@
-name: GoClip - ready edit trial
+name: GoClip - customer edit trial
 
-# 2026-12-23 (owner): the edit customers get (remotion/auto, goclip/auto_edit.py) on the owner's own clips, to judge it and to
-# measure what one really costs. Kept beside the clip as -auto.mp4; nothing is replaced or posted.
+# 2026-12-23 (owner): the edit customers get (remotion/library, goclip/library_edit.py) on the owner's own clips, to judge it and to
+# measure what one really costs. Kept beside the clip as -library-<plan>.mp4; nothing is replaced or posted.
 on:
   workflow_dispatch:
     inputs:
       job_id: { description: "GoClip job id", required: true }
       n: { description: "clip numbers, e.g. 1,3,4", required: true }
-      way: { description: "ready = the edit customers get; library = the shot library (trial, 2026-12-26)", default: "ready" }
-      tier: { description: "library only: free, starter or pro", default: "pro" }
-      new_reading: { description: "library only: 1 = a clip without a kept reading may be read once by the small model", default: "" }
+      tier: { description: "free, starter or pro", default: "pro" }
+      new_reading: { description: "1 = a clip without a kept reading may be read once by the small model", default: "" }
 
 permissions: { contents: write, id-token: write }
 
@@ -35,11 +34,10 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           JOB: ${{ inputs.job_id }}
           N: ${{ inputs.n }}
-          WAY: ${{ inputs.way }}
           TIER: ${{ inputs.tier }}
           NEW_READING: ${{ inputs.new_reading }}
-        run: python -m golide_engine.goclip.$([ "$WAY" = library ] && echo library_edit || echo auto_edit) "$JOB" "$N" "$RUNNER_TEMP/auto"
-      - if: always() && inputs.way == 'library'
+        run: python -m golide_engine.goclip.library_edit "$JOB" "$N" "$RUNNER_TEMP/auto"
+      - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |          # the stills, on a branch of their own (one picture per clip, replaced every time)
           [ -d "$RUNNER_TEMP/auto/stills" ] || exit 0

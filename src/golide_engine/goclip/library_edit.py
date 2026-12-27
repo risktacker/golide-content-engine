@@ -1,4 +1,4 @@
-"""GoClip's library edit (owner 2026-12-26: "beat Opus Clip in edit"). TRIAL: customers get `auto_edit.py` until he approves the trial clips.
+"""GoClip's library edit (owner 2026-12-26: "beat Opus Clip in edit"). Every customer's clip gets it since 2026-12-27.
 
 The reading, and the rules that keep only what the speaker really says, are auto_edit's. What is new is what stands on those words:
 a finished shot of `remotion/library/`, picked by plain rules from `catalog.json` (what it can show, how long it needs, where his face

@@ -65,9 +65,10 @@ def test_the_scenes_cover_the_clip_without_holes():
     assert strong and all(b - a >= 2 for a, b in zip(strong, strong[1:]))
 
 
-def test_customers_still_get_the_ready_edit():
-    runner = (ROOT.parents[1] / "src/golide_engine/goclip/runner.py").read_text(encoding="utf-8")
-    assert "library" not in runner and "auto_edit" in runner
+def test_there_is_one_editor_for_customers():
+    root = ROOT.parents[1]
+    assert not (root / "remotion/auto").exists() and "library_edit import PRO, edit" in (root / "src/golide_engine/goclip/auto_edit.py").read_text(encoding="utf-8")
+    assert "library:" not in (root / "worker/goclip-saas.js").read_text(encoding="utf-8").split("export const SWITCHES", 1)[1].split("};", 1)[0]
 
 
 def test_his_face_is_read_per_scene():

@@ -101,16 +101,9 @@ def main() -> None:
     assert ("/api/engine/goclip/charge", {"id": "job1", "seconds": 40.0}) in [(p, {**b, "seconds": round(b.get("seconds", 0), 0)}) for p, b in CALLS if p.endswith("charge")]
     assert {"temp/goclip/job1/goclip-01.mp4", "temp/goclip/job1/goclip-01-src.mp4", "temp/goclip/job1/goclip-01-edit.json"} <= set(FILES)
     print("cut: ok", flush=True)
-    for look in ("", "night"):                           # the ready edit every customer clip gets, then another look
-        QUEUE.append({"kind": "auto", "job_id": "job1", "n": 1, "change": look, "token": "gct_secret"})
-        assert runner.once()
-        assert CALLS[-1] == ("/api/runner/done", {"ok": True}), CALLS[-3:]
-        told = [b for p, b in CALLS if p.endswith("/pro")][-1]
-        assert told["status"] == "done" and told["fix"] == (1 if look else 0) and len(FILES["temp/goclip/job1/goclip-01-pro.mp4"]) > 200_000, told
-        print(f"ready edit {look or 'first'}: ok", flush=True)
     # the shot library: every plan's edit, then Pro's changes on the kept plan and the second version
     for tier, orders in (("free", [""]), ("starter", ["", "look:paper"]), ("pro", ["", "swap", "second"])):
-        JOB.update(edit="library", tier=tier, tag=1 if tier == "free" else 0)
+        JOB.update(tier=tier, tag=1 if tier == "free" else 0)
         for order in orders:
             if order == "swap":
                 order = f"swap:{[b for p, b in CALLS if p.endswith('/pro')][-1]['shots'][0]['at']}"
@@ -124,8 +117,7 @@ def main() -> None:
                 assert told["project"] and told["shots"] and "temp/goclip/job1/goclip-01-project.tgz" in FILES, told
             print(f"library {tier} {order or 'first'}: ok, {time.time() - began:.0f} s", flush=True)
     assert len(FILES["temp/goclip/job1/goclip-01-prob.mp4"]) > 200_000
-    for k in ("edit", "tier"):
-        JOB.pop(k)
+    JOB.pop("tier")
     clip = tmp / "c.mp4"; clip.write_bytes(FILES["temp/goclip/job1/goclip-01-src.mp4"])
     length = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(clip)], capture_output=True, text=True, check=True).stdout)
     fake = tmp / "editor.py"; fake.write_text(EDITOR % ("{" + str(round(length * 30)) + "}")); fake.chmod(0o644)

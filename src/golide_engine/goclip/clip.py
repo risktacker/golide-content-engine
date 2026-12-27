@@ -931,7 +931,7 @@ def run(job_id: str, work: Path) -> None:
             raise RuntimeError("no stand-alone 30-60 s moment was found in this video")
         say("cutting", f"{len(chosen)} clips")
         clips_dir = work / "clips"
-        made, follows = 0, job.get("edit") == "library" and job.get("tier") == "pro"
+        made, follows = 0, job.get("tier") == "pro"
         for i, m in enumerate(chosen, 1):
             budget = call("GET", "/api/engine/goclip/budget")
             if budget.get("remaining", 0) < MIN_FREE_BYTES:

@@ -10,7 +10,7 @@ on:
       mode: { description: "test | deploy", default: "test" }
   push:
     branches: [main]
-    paths: ["runner/**", "tools/goclip_*", "src/golide_engine/goclip/runner.py", "src/golide_engine/goclip/task_store.py", "src/golide_engine/goclip/auto_edit.py", "src/golide_engine/goclip/library_edit.py", "src/golide_engine/goclip/talkers.py", "remotion/auto/**", "remotion/library/**", "remotion/package.json", "tests/goclip_runner_e2e.py", ".github/workflows/goclip-runner.yml"]
+    paths: ["runner/**", "tools/goclip_*", "src/golide_engine/goclip/runner.py", "src/golide_engine/goclip/task_store.py", "src/golide_engine/goclip/auto_edit.py", "src/golide_engine/goclip/library_edit.py", "src/golide_engine/goclip/talkers.py", "remotion/library/**", "remotion/package.json", "tests/goclip_runner_e2e.py", ".github/workflows/goclip-runner.yml"]
 
 permissions: { contents: read }
 concurrency: { group: goclip-runner, cancel-in-progress: true }

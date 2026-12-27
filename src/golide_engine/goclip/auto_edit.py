@@ -1,15 +1,14 @@
-"""GoClip's ready edit (owner 2026-12-23: "we can't be doing 5 edits... this is users"). Every clip gets one.
+"""GoClip's edit for customers: what the speaker really says, and when (owner 2026-12-23: "we can't be doing 5 edits... this is users").
 
-The motion graphics are made once (remotion/auto/Auto.tsx). For a clip, one small model call proposes which graphic belongs to
-which words; this file keeps only what the speaker really says, puts every part on the moment it is said, and Remotion renders
-it. No model writes code, so an edit costs cents. The owner's own "Edit like a pro" (Claude writes the scenes) is another thing.
+One small model call proposes which graphic belongs to which words; this file keeps only what is really said and puts every part on
+the moment it is said. What is drawn on those words is `library_edit.py`: the finished shots of remotion/library, by plan. No model
+writes code, so an edit costs cents. The older single look (remotion/auto) is gone since 2026-12-27. The owner's own edit is another thing.
 """
 from __future__ import annotations
 
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -21,8 +20,6 @@ ROOT = Path(__file__).resolve().parents[3]
 LOOKS = ("sky", "paper", "night")
 HOOK_FREE = 3.2                      # the hook owns the first seconds
 SHOW = {"number": 3.2, "trend": 3.0, "picture": 2.7, "phrase": 2.4, "versus": 4.2, "change": 4.0, "list": 3.5}
-BIG = {"phrase", "trend"}            # these fill the frame; the others share it with the speaker
-GAP = 1.4                            # seconds of the speaker alone between two graphics
 SMALL = set("a an the of in on at to for and or but is are was were be it its this that i you we they he she my your so very just like with".split())
 NUMBERS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
                                       "seventeen eighteen nineteen twenty".split())}
@@ -331,35 +328,6 @@ def own_numbers(words: list[dict]) -> list[dict]:
     return out
 
 
-def schedule(blocks: list[dict], words: list[dict], length: float, wide: bool = False) -> list[dict]:
-    """Blocks in time order, never on the hook, never on each other, each long enough to read; the speaker returns between."""
-    worth = {"list": 5, "versus": 5, "change": 5, "number": 4, "picture": 4, "trend": 2, "phrase": 1.5}
-    value = lambda b: 1 if b["type"] == "list" and len(b["items"]) < 3 else worth[b["type"]]      # two things in a row are hardly a list
-    timed = []
-    for b in blocks:
-        start = max(0.0, b["items"][0]["at"] - (0.15 if b["type"] != "number" else 0.35))
-        end = max(start + SHOW[b["type"]], b["items"][-1]["at"] + 1.6)
-        ends = [w["end"] for w in words if start + 1.8 <= w["end"] <= end + 0.5]
-        end = min(max([e for e in ends if e >= end - 1.0], default=end), length - 0.6, b.get("until") or length)
-        if start >= HOOK_FREE and 1.8 <= end - start <= 9 and b["items"][-1]["at"] <= end - 0.8:      # its last part is seen too
-            timed.append({**b, "from": round(start, 3), "to": round(end, 3)})
-    kept: list[dict] = []
-    for b in sorted(timed, key=lambda b: -value(b)):
-        if b["type"] == "phrase" and sum(o["type"] == "phrase" for o in kept) >= 2:
-            continue                                     # captions already carry the words; graphics carry the rest
-        if all(b["from"] >= o["to"] + GAP or b["to"] + GAP <= o["from"] for o in kept):
-            kept.append(b)
-    kept.sort(key=lambda b: b["from"])
-    out = []
-    for i, b in enumerate(kept):
-        if wide:                                         # a wide picture on a tall frame: the graphic fills the empty half
-            b["view"] = "under"
-        else:
-            b["view"] = "full" if b["type"] in BIG or (i % 4 == 3 and b["to"] - b["from"] <= 3 and b["type"] == "number") else "split"
-        out.append(b)
-    return out
-
-
 def loud_words(clip: Path, words: list[dict]) -> list[float]:
     """How hard each word is said, against the speaker's own middle."""
     import numpy as np
@@ -368,34 +336,6 @@ def loud_words(clip: Path, words: list[dict]) -> list[float]:
     level = [float(np.sqrt(np.mean(sound[int(w["start"] * 8000):max(int(w["start"] * 8000) + 400, int(w["end"] * 8000))] ** 2))) if len(sound) > w["start"] * 8000 + 400 else 0.0 for w in words]
     middle = sorted(level)[len(level) // 2] or 1.0
     return [v / middle for v in level]
-
-
-def scenes(blocks: list[dict], words: list[dict], loud: list[float], length: float, face: bool) -> list[dict]:
-    """The whole clip as scenes: the graphics, and between them the speaker with a new framing about every 3 seconds, cut
-    where a sentence starts or a word is hit hard."""
-    out, t = [], 0.0
-    frames = ((1.0, .05), (1.16, .04), (1.06, .05), (1.26, .03))
-    turn = 0
-
-    def alone(a: float, b: float) -> None:
-        nonlocal turn
-        while b - a > 0.02:
-            stop = b
-            if b - a > 4.4:
-                spots = [(loud[i] + (0.7 if i and re.search(r"[.!?]$", words[i - 1]["text"]) else 0), w["start"]) for i, w in enumerate(words)
-                         if a + 2.0 <= w["start"] <= min(a + 4.2, b - 1.4)]
-                if spots:
-                    stop = max(spots)[1]
-            zoom, push = frames[turn % 4] if face else (1.0, 0.03) if turn % 2 else (1.09, 0.03)
-            out.append({"from": round(a, 3), "to": round(stop, 3), "view": "speaker", "zoom": zoom, "push": push})
-            a, turn = stop, turn + 1
-
-    for b in blocks:
-        alone(t, b["from"])
-        out.append({"from": b["from"], "to": b["to"], "view": b["view"], "block": {k: v for k, v in b.items() if k not in ("from", "to", "view", "until")}})
-        t = b["to"]
-    alone(t, length)
-    return out
 
 
 def captions(words: list[dict], length: float) -> list[dict]:
@@ -447,80 +387,6 @@ def face_at_start(clip: Path) -> dict | None:
     return {"x": round(seen[0][0]), "y": round(sum(f[1] for f in seen) / len(seen)), "h": round(max(f[2] for f in seen))}
 
 
-def face_of(clip: Path) -> dict | None:
-    """The speaker's face in the finished 9:16 picture; None when he is not the picture (a screen recording, a split)."""
-    from .clip import face_samples, probe
-    raw = face_samples(clip, probe(clip), 0.5)
-    seen = sorted((f for f in raw if f), key=lambda f: f[2])
-    if len(seen) < max(3, 0.45 * len(raw)):
-        return None
-    mid = lambda k: sorted(f[k] for f in seen)[len(seen) // 2]
-    face = {"x": round(mid(0)), "y": round(mid(1)), "h": round(mid(2))}
-    return face if face["h"] >= 150 else None
-
-
-def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int = 0) -> dict:
-    words, length = [w for w in sheet["words"] if w["end"] > w["start"]], float(sheet["duration"])
-    wide = is_wide(clip)
-    face = None if wide else face_of(clip)
-    made, why = [], []
-    for k, p in enumerate((proposals + own_numbers(words))[:36]):
-        b = block_from(p, words, folder, k)
-        (made if b else why).append(b or {"type": p.get("type"), "quote": str(p.get("quote"))[:60], "items": p.get("items"), "name": p.get("name")})
-    seen, single = set(), []
-    for b in made:                                       # the same figure, logo or list once
-        mark = (b["type"], b.get("value"), b["items"][0]["text"], b["items"][0]["at"] if b["type"] != "picture" else 0)
-        if mark not in seen:
-            seen.add(mark); single.append(b)
-    blocks = schedule(single, words, length, wide)
-    style = sheet.get("style") or {}
-    if not os.getenv("GOCLIP_TASK_TOKEN"):
-        print(json.dumps({"auto_edit": {"proposed": len(proposals), "valid": len(single), "shown": [[b["type"], b["view"], b["from"], b["to"]] for b in blocks],
-                                    "refused": why, "face": face, "wide": wide}}, ensure_ascii=False), flush=True)
-    return {"duration": length, "look": LOOKS[look % 3], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "",
-            "hook": sheet.get("hook_text") or "", "face": face, "hookFace": face_at_start(clip), "wide": wide, "scenes": scenes(blocks, words, loud_words(clip, words), length, bool(face)),
-            "captions": captions(words, length)}
-
-
-def swishes(starts: list[float], length: float, out: Path) -> Path:
-    """A soft swish as each graphic comes in, made here from noise (no sample of anyone's), far under the voice."""
-    import wave
-
-    import numpy as np
-    rate, rng = 48000, np.random.default_rng(7)
-    track, n = np.zeros(int(length * rate) + rate, dtype=np.float32), int(0.34 * rate)
-    noise = np.convolve(rng.standard_normal(n + 64), np.hanning(26) / 13, mode="same")[:n]
-    one = noise * np.sin(np.pi * np.linspace(0, 1, n) ** 0.7) ** 2
-    one = (one - np.convolve(one, np.ones(240) / 240, mode="same")) / (np.abs(one).max() or 1) * 0.075
-    for t in starts:
-        at = max(0, int((t - 0.1) * rate))
-        track[at:at + n] += one[:max(0, len(track) - at)]
-    with wave.open(str(out), "wb") as f:
-        f.setnchannels(1); f.setsampwidth(2); f.setframerate(rate)
-        f.writeframes((np.clip(track, -1, 1) * 32767).astype("<i2").tobytes())
-    return out
-
-
-def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
-    """Remotion draws the picture; the clip's own sound goes back under it, a soft swish added. Returns the seconds it took."""
-    shutil.copy(ROOT / "assets/fonts/captions/Poppins-ExtraBold.ttf", folder / "Cap.ttf")
-    if clip.resolve() != (folder / "clip.mp4").resolve():
-        shutil.copy(clip, folder / "clip.mp4")
-    (folder.parent / "plan.json").write_text(json.dumps(the_plan, ensure_ascii=False), encoding="utf-8")
-    began, silent = time.time(), folder.parent / "silent.mp4"
-    browser = os.getenv("REMOTION_BROWSER")
-    subprocess.run(["npx", "remotion", "render", "auto/index.ts", "auto", str(silent.resolve()), f"--props={(folder.parent / 'plan.json').resolve()}",
-                    f"--public-dir={folder.resolve()}", "--muted", "--codec=h264", "--crf=19", "--x264-preset=veryfast", "--jpeg-quality=88", "--bundle-cache=false", "--log=error",
-                    f"--concurrency={os.cpu_count() or 2}", *([f"--browser-executable={browser}"] if browser else [])], cwd=ROOT / "remotion", check=True)
-    from .pro_edit import probe
-    swish = swishes([s["from"] for s in the_plan["scenes"] if s.get("block")], the_plan["duration"], folder.parent / "swish.wav")
-    mixed = ["-filter_complex", "[1:a][2:a]amix=inputs=2:duration=first:normalize=0[a]", "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k"] \
-        if probe(clip)["sound"] else ["-map", "0:v", "-map", "2:a", "-c:v", "copy", "-c:a", "aac"]
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(silent), "-i", str(clip), "-i", str(swish), *mixed, "-movflags", "+faststart",
-                    "-map_metadata", "-1", str(out)], check=True)
-    return {"render_s": round(time.time() - began, 1)}
-
-
 def lines_for_model(words: list[dict]) -> str:
     out, line = [], []
     for w in words:
@@ -528,26 +394,6 @@ def lines_for_model(words: list[dict]) -> str:
         if re.search(r"[.!?]$", w["text"]) or len(line) >= 26:
             out.append(" ".join(line)); line = []
     return "\n".join(out + ([" ".join(line)] if line else []))
-
-
-def auto(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0) -> dict:
-    """The whole ready edit of one clip. ask(text) -> the model's proposals."""
-    folder = work / "public"
-    shutil.rmtree(work, ignore_errors=True); folder.mkdir(parents=True)
-    began = time.time()
-    from concurrent.futures import ThreadPoolExecutor
-    said = lines_for_model(sheet["words"])
-    with ThreadPoolExecutor(2) as both:                  # two readings together: one alone sometimes sees only half of what is there
-        first, second = both.map(ask, (said, said))
-    the_plan = plan(clip, sheet, first + second, folder, look)
-    planned = round(time.time() - began, 1)
-    took = {**render(clip, the_plan, folder, out), "plan_s": planned, "blocks": [s["block"]["type"] for s in the_plan["scenes"] if s.get("block")]}
-    from .pro_edit import probe, problems, read_frames
-    info = probe(out)
-    found = problems(info, probe(clip), read_frames(out, info["duration"], work / "sheet.jpg"))
-    if found:
-        raise RuntimeError("the ready edit is not good enough to keep: " + "; ".join(found))
-    return took
 
 
 def kept_readings(job: str, n: int):
@@ -627,47 +473,19 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
     sheet, kit = json.loads((folder / "clip.json").read_text(encoding="utf-8")), json.loads(body).get("kit") or {}
     sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
     final = folder / "final.mp4"
-    turn, told, graphics = LOOKS.index(look) if look in LOOKS else n - 1, json.loads(body), []
-    if told.get("edit") == "library":                    # the shot library, by plan (owner 2026-12-26); off = the ready edit below
-        from .library_edit import PRO, edit
-        from .pro_edit import brand_kit
-        tier, (own_kit, logo) = str(told.get("tier") or "free"), brand_kit(folder, job)
-        took = edit(folder / "clip.mp4", sheet, asker(job), folder / "work", final, turn, tier, {"colour": own_kit.get("color"), "file": logo}, own_files(told, folder) if tier in PRO else None)
-        graphics = took.pop("graphics")
-        (folder / "work" / "project.tgz").replace(folder / "project.tgz")
-    else:
-        took = auto(folder / "clip.mp4", sheet, asker(job), folder / "work", final, turn)
+    turn, told = LOOKS.index(look) if look in LOOKS else n - 1, json.loads(body)
+    from .library_edit import PRO, edit
+    from .pro_edit import brand_kit
+    tier, (own_kit, logo) = str(told.get("tier") or "free"), brand_kit(folder, job)
+    took = edit(folder / "clip.mp4", sheet, asker(job), folder / "work", final, turn, tier, {"colour": own_kit.get("color"), "file": logo}, own_files(told, folder) if tier in PRO else None)
+    graphics = took.pop("graphics")
+    (folder / "work" / "project.tgz").replace(folder / "project.tgz")
     if tag:                                              # the free plan's small "Made with GoClip"
         brand(final, folder / "tagged.mp4", FREE_TAG).replace(final)
     (folder / "report.json").write_text(json.dumps({"shots": graphics}), encoding="utf-8")
-    print(json.dumps({"ready_edit": f"{job}/{n}", **took}), flush=True)
+    print(json.dumps({"customer_edit": f"{job}/{n}", **took}), flush=True)
     step("deliver", job, str(n), str(folder), f"{max(1, round((time.time() - began) / 60))} min")
 
 
-def trial(job: str, numbers: list[int], work: Path) -> None:
-    """Ready edits of clips already in storage, kept beside them as -auto.mp4, their stills printed (nothing is replaced)."""
-    import base64
-    from .pro_edit import _put, _store, brand_kit
-    store = _store()
-    for k, n in enumerate(numbers):
-        base, src = f"temp/goclip/{job}/goclip-{n:02d}", work / f"in{n}"
-        src.mkdir(parents=True, exist_ok=True)
-        for key, name in ((base + "-src.mp4", "clip.mp4"), (base + "-edit.json", "clip.json")):
-            subprocess.run(["curl", "-sSfL", "-o", str(src / name), store._presign("GET", key, 900)], check=True)
-        sheet, (kit, _) = json.loads((src / "clip.json").read_text(encoding="utf-8")), brand_kit(src, job)
-        sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or ""}
-
-        out = src / "auto.mp4"
-        took = auto(src / "clip.mp4", sheet, kept_readings(job, n) or asker(job), work / f"w{n}", out, k)
-        _put(store, out, base + "-auto.mp4", "video/mp4")
-        print(json.dumps({"goclip_auto": f"{job}/{n}", "seconds": sheet["duration"], "cpus": os.cpu_count(), **took}), flush=True)
-        data = base64.b64encode((work / f"w{n}" / "sheet.jpg").read_bytes()).decode()
-        for i in range(0, len(data), 4000):
-            print(f"AUTOSHEET{n}:" + data[i:i + 4000], flush=True)
-
-
 if __name__ == "__main__":
-    if sys.argv[1] == "make":
-        make(sys.argv[2], int(sys.argv[3]), Path(sys.argv[4]), sys.argv[5] if len(sys.argv) > 5 else "")
-        sys.exit()
-    trial(sys.argv[1], [int(n) for n in sys.argv[2].split(",")], Path(sys.argv[3]))
+    make(sys.argv[2], int(sys.argv[3]), Path(sys.argv[4]), sys.argv[5] if len(sys.argv) > 5 else "")

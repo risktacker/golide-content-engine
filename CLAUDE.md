@@ -287,17 +287,17 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   `worker/goclip-saas.js` (accounts, plans, credits, queue, runner door, cockpit), `runner/`, `goclip-runner.yml`,
   `src/golide_engine/goclip/{runner,task_store}.py`, `tools/goclip_agent.py`. Sales page and sign-in on golidee.com/goclip,
   the app at /goclip/app (the same `app/goclip.html`, `window.GOCLIP`), his cockpit at studio.golidee.com/goclip-saas.
-- Customers pay for minutes IN, never for clips out (owner 2026-12-23: "we can't be doing 5 edits... this is users"): EVERY clip gets the ready
-  edit, or the shot library when switched on (`goclip/auto_edit.py`, `remotion/auto/Auto.tsx`): graphics made once, one small Workers AI call says which goes on which words, the code
+- Customers pay for minutes IN, never for clips out (owner 2026-12-23: "we can't be doing 5 edits... this is users"): EVERY clip gets the
+  shot library's edit (`goclip/auto_edit.py` reads, `library_edit.py` draws): graphics made once, one small Workers AI call says which goes on which words, the code
   keeps only what was said. No Claude, no API key; about 2 cents a clip. The Claude-written edit is his own only.
 - On-screen words never change the speaker's meaning (`auto_edit.turned`: "don't think ... is convincing" never shows as "is convincing"); "vs" only
   where he compares; a picture only for a proper name; a photo only with a free licence, its author named. Try changes with `goclip-auto.yml`.
 - The shot library (owner 2026-12-26: "all of them are great to be sold", "a notable difference which should include also the caption"): `remotion/library/`, `catalog.json` (what
   each shot can show, what it needs, its ShotCraft recipe). Claude makes a shot ONCE from the repos' recipes; a clip only picks finished shots, so no model writes code for a
   customer. The repos are never edited. A new shot is looked at first: `tools/library_stills.py` (free). `goclip/library_edit.py` picks and times them; mistakes are fixed as rules.
-  Cockpit switch "Editor for customers" (`library`): off = the ready edit, on = the library by plan (`goclip-saas.js editorOf`). The bar is HIS OWN GoClip, never OpusClip.
+  No switch and no older editor (owner 2026-12-27: "why are you keeping old shit"): finished work replaces the old at once, the old code goes (`goclip-saas.js editorOf` = the plan). The bar is HIS OWN GoClip, never OpusClip.
 - By plan: Free 11 shots and the tag, Starter 21, Pro all 32 ($49, 300 minutes; the Studio plan is gone, owner 2026-12-27) in the customer's colour with his logo, own captions (`captions.tsx`) and glow. The sales page counts them
-  (site `app/goclip/page.tsx` EDIT, shown only while the switch is on): change both together.
+  (site `app/goclip/page.tsx` EDIT): change both together.
 - Pro follows who talks (`goclip/talkers.py`, no model): every face followed, the mouth read on a steadied head against the voice; one big person = the frame follows him; more people, a
   call or a screen = two frames, the talker on top, below what they talk about; captions on the seam. Trial: `goclip-talkers.yml`.
 - Pro tools, on the edit's kept plan (project.tgz), no model: swap or take out a graphic, own pictures by the words said, a second version of the 2 best clips. A change is 1 minute.
@@ -317,7 +317,7 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   sent from the Worker, never GitHub); a platform is shown to customers only after it approved our app (cockpit switch), he sees every one that has its keys.
 - Paid minutes are paid before they are used and always go first; free users share one small daily budget (`freeMayStart`): a free video is counted in full when it starts, what started is finished. A new look takes 1 minute.
 - Free is 20 minutes a month, 60 was "a lot" (owner 2026-12-24). Up to 400 machines at once (`runner/cloudflare`), an idle one costs nothing.
-- The ready edit's mistakes are fixed as rules in `auto_edit.py`, tried on the kept readings (`tests/fixtures/goclip_readings.json`, `goclip-auto.yml`) without paying for a new one.
+- The edit's mistakes are fixed as rules in `auto_edit.py`, tried on the kept readings (`tests/fixtures/goclip_readings.json`, `goclip-auto.yml`) without paying for a new one.
 - Only he turns on: mode open, Workers Paid, link downloads. Design and go-live: project doc claude/goclip-saas-2026-12-23.md.
 
 ## Explainer videos with the repos (owner 2026-12-15)

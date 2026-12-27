@@ -81,7 +81,6 @@ export async function ensureSaasSchema(db) {
 export const SWITCHES = {
   mode:"invite",          // off | invite (only the emails on the list) | open (anyone with a golidee.com account)
   invites:"",             // emails, one per line
-  library:"off",          // on = the shot library by plan (goclip/library_edit.py); off = the ready edit
   edits:"on",             // customers' pro edits (each one costs API money)
   links:"off",            // customers may paste YouTube links (uploads always work)
   socials:"",             // platforms customers may connect, after that platform approved our app: "youtube,instagram,tiktok"
@@ -96,7 +95,7 @@ export async function saveSwitches(env, raw) {
   const clean = {};
   if (["off", "invite", "open"].includes(raw.mode)) clean.mode = raw.mode;
   if (raw.invites !== undefined) clean.invites = [...new Set(text(raw.invites).toLowerCase().split(/[\s,;]+/).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))].join("\n");
-  for (const k of ["edits", "links", "mail", "library"]) if (["on", "off"].includes(raw[k])) clean[k] = raw[k];
+  for (const k of ["edits", "links", "mail"]) if (["on", "off"].includes(raw[k])) clean[k] = raw[k];
   if (raw.socials !== undefined) clean.socials = SOCIALS.filter((p) => text(raw.socials).split(",").includes(p)).join(",");
   if (raw.day_usd !== undefined && Number(raw.day_usd) >= 0) clean.day_usd = String(Math.min(1000, Number(raw.day_usd)));
   for (const [k, v] of Object.entries(clean)) {
@@ -389,11 +388,11 @@ async function owns(env, owner, url) {
 }
 export const PRO_TOOLS = ["pro"];
 export async function proTools(env, owner) { return PRO_TOOLS.includes((await env.DB.prepare("SELECT plan FROM goclip_users WHERE id=?").bind(owner).first())?.plan); }
-/** Which editor a job gets, told to the machine: the shot library by plan, or nothing (the ready edit). */
+/** Whose edit a job gets, told to the machine: the shots of that plan (goclip/library_edit.py). */
 export async function editorOf(env, owner) {
-  if (!owner || (await readSwitches(env)).library !== "on") return {};
+  if (!owner) return {};
   const plan = (await env.DB.prepare("SELECT plan FROM goclip_users WHERE id=?").bind(owner).first())?.plan;
-  return {edit:"library", tier:PRO_TOOLS.includes(plan) ? "pro" : plan === "starter" ? "starter" : "free"};
+  return {tier:PRO_TOOLS.includes(plan) ? "pro" : plan === "starter" ? "starter" : "free"};
 }
 /** What a customer looks for under payments: the plan, its price, until when it is paid, and what was paid. */
 export function moneyView(who, plan) {
@@ -419,7 +418,7 @@ export async function handleSaas(request, env, url, handlers) {
   const path = inner.pathname, method = request.method;
   if (path === "/api/public" && method === "GET") {
     const s = await readSwitches(env);
-    return new Response(JSON.stringify({mode:s.mode, links:s.links === "on", library:s.library === "on", socials:s.socials ? s.socials.split(",") : []}), {headers:{"content-type":"application/json", "cache-control":"public, max-age=60"}});
+    return new Response(JSON.stringify({mode:s.mode, links:s.links === "on", socials:s.socials ? s.socials.split(",") : []}), {headers:{"content-type":"application/json", "cache-control":"public, max-age=60"}});
   }
   // a form on another site can never act for a signed-in customer
   const origin = request.headers.get("origin");

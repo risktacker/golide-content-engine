@@ -91,7 +91,7 @@ def edit(task: dict, work: Path, agent: list[str] | None = None) -> None:
 
 
 def auto(task: dict, work: Path) -> None:
-    """The ready edit of one clip (auto_edit.py): no model writes code here, so it needs no key and no separate user."""
+    """The edit of one customer clip (auto_edit.py): no model writes code here, so it needs no key and no separate user."""
     step([sys.executable, "-m", "golide_engine.goclip.auto_edit", "make", task["job_id"], str(task["n"]), str(work / "auto"), task.get("change", "")],
          base_env(GOCLIP_TASK_TOKEN=task["token"], MODE="fix" if task.get("change") else "auto"))
 
