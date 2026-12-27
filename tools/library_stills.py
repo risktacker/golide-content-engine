@@ -58,6 +58,11 @@ def main(folder: Path, only: list[str]) -> None:
         long = 2.6
         speaker(public / "clip.mp4", face, len(shots) * long + 1)
         pic = np.full((900, 1200, 3), (150, 120, 70), np.uint8); cv2.circle(pic, (600, 330), 170, (120, 160, 210), -1); cv2.ellipse(pic, (600, 900), (330, 380), 0, 180, 360, (60, 50, 40), -1); cv2.imwrite(str(public / "photo.jpg"), pic)
+        if os.getenv("SHOT"):                               # a customer's own wide screenshot in the picture shots
+            pic = np.full((900, 1600, 3), 250, np.uint8); cv2.rectangle(pic, (0, 0), (1600, 90), (60, 40, 30), -1); cv2.putText(pic, "Your shop", (40, 62), 0, 1.6, (255, 255, 255), 4, cv2.LINE_AA)
+            for c in range(4):
+                cv2.rectangle(pic, (40 + c * 390, 160), (380 + c * 390, 600), (190 - 30 * c, 170, 120 + 30 * c), -1); cv2.putText(pic, f"Item {c + 1}  $2{c}", (50 + c * 390, 670), 0, 1.3, (40, 40, 40), 3, cv2.LINE_AA)
+            cv2.imwrite(str(public / "photo.jpg"), pic)
         scenes, caps = [], []
         for i, shot in enumerate(shots):
             t0, kind = i * long, KIND[shot]
@@ -72,6 +77,8 @@ def main(folder: Path, only: list[str]) -> None:
                 b = {"type": "versus", "items": [{"text": w, "at": t0 + .15 + .8 * k} for k, w in enumerate(SAMPLES[kind][v])]}
             elif kind in ("name", "photo"):
                 d = dict(SAMPLES[kind][v]); b = {"type": "picture", "items": [{"text": d.pop("name"), "at": t0 + .15}], **d}
+                if os.getenv("SHOT"):
+                    b.pop("mark", None); b.pop("credit", None); b.update(src="photo.jpg", own=True, ratio=1600 / 900)
             elif kind:
                 b = {"type": "number", "items": [{"text": "", "at": t0 + .35}], **SAMPLES[kind][v]}
             scenes.append({"from": round(t0, 3), "to": round(t0 + long, 3), "shot": shot, "zoom": 1.2, "push": .04, **({"block": b} if b else {})})

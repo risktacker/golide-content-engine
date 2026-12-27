@@ -374,14 +374,14 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
             "frames": frames or [], "face": None, "hookFace": A.face_at_start(clip), "wide": wide, "brand": brand if tier in PRO else None, "tier": tier, "scenes": made, "captions": captions_pro(words, length, loud) if tier in PRO else A.captions(words, length)}
 
 
-def picture_file(source: Path, folder: Path, key: str) -> str:
+def picture_file(source: Path, folder: Path, key: str) -> dict:
     """A customer's own picture, opened and written again small and clean (never the uploaded bytes in the render)."""
     from PIL import Image, ImageOps
     Image.MAX_IMAGE_PIXELS = 60_000_000
     with Image.open(source, formats=("PNG", "JPEG")) as raw:
         im = ImageOps.exif_transpose(raw).convert("RGBA")
     im.thumbnail((1600, 1600)); im.save(folder / f"own-{key}.png")
-    return f"own-{key}.png"
+    return {"src": f"own-{key}.png", "ratio": round(im.width / im.height, 3), "own": True}
 
 
 def own_pictures(words: list[dict], pictures: list[dict], folder: Path) -> list[dict]:
@@ -390,7 +390,7 @@ def own_pictures(words: list[dict], pictures: list[dict], folder: Path) -> list[
     for p in pictures:
         hit = A.find(words, p["name"])
         if hit:
-            out.append({"type": "picture", "items": [{"text": p["name"], "at": round(words[hit[0]]["start"], 3)}], "src": picture_file(p["file"], folder, p["id"]), "own": True})
+            out.append({"type": "picture", "items": [{"text": p["name"], "at": round(words[hit[0]]["start"], 3)}], **picture_file(p["file"], folder, p["id"])})
     return out
 
 
@@ -410,7 +410,7 @@ def shots_of(the_plan: dict) -> list[dict]:
     return out
 
 
-def change(the_plan: dict, order: str, name: str = "") -> dict:
+def change(the_plan: dict, order: str, name: str = "", shown: dict | None = None) -> dict:
     """One change on a finished edit's own plan (Pro): "remove:<seconds>", "swap:<seconds>", "picture:<seconds>:<id>" or "look:<name>". Everything else stays as it was."""
     what, _, value = order.partition(":")
     value, _, picture = value.partition(":")
@@ -431,7 +431,7 @@ def change(the_plan: dict, order: str, name: str = "") -> dict:
         made = in_frames(made, the_plan.get("frames") or []) if the_plan.get("frames") else made
         return {**the_plan, "scenes": made}
     if what == "picture":                                # one of his own pictures in this graphic's place
-        s["block"] = {"type": "picture", "items": [{"text": name, "at": s["from"]}], "src": f"own-{picture}.png", "own": True}; s.pop("tried", None)
+        s["block"] = {"type": "picture", "items": [{"text": name, "at": s["from"]}], "src": f"own-{picture}.png", "own": True, **(shown or {})}; s.pop("tried", None)
     seconds, tier, tried = s["to"] - s["from"], the_plan.get("tier") or "pro", [*(s.get("tried") or []), s["shot"]]
     if s.get("block"):
         fit = [n for n in CATALOG if may(n, tier) and n != s["shot"] and fits(n, s["block"], seconds, s.get("face"))]
@@ -479,9 +479,10 @@ def remake(clip: Path, project: Path, order: str, work: Path, out: Path, picture
     shutil.rmtree(work, ignore_errors=True); (work / "public").mkdir(parents=True)
     with tarfile.open(project) as pack:
         pack.extractall(work, filter="data")
+    shown = None
     if picture:
-        picture_file(picture["file"], work / "public", picture["id"])
-    the_plan = change(json.loads((work / "plan.json").read_text(encoding="utf-8")), order, (picture or {}).get("name", ""))
+        shown = picture_file(picture["file"], work / "public", picture["id"])
+    the_plan = change(json.loads((work / "plan.json").read_text(encoding="utf-8")), order, (picture or {}).get("name", ""), shown)
     took = {**render(clip, the_plan, work / "public", out), "shots": shots_of(the_plan)}
     info = probe(out)
     found = problems(info, probe(clip), read_frames(out, info["duration"], work / "sheet.jpg", 1.0))
