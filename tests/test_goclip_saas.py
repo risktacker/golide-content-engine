@@ -12,7 +12,7 @@ def test_the_editor_refuses_the_owners_plan(tmp_path):
 def test_plans_on_the_site_and_here_say_the_same():
     site = ROOT.parent / "golide/app/offers.ts"
     text = (ROOT / "worker/goclip-saas.js").read_text()
-    for price, minutes in ((15, 150), (29, 300), (79, 900), (10, 100)):
+    for price, minutes in ((15, 150), (49, 300), (10, 100)):
         assert re.search(rf"price:{price}, minutes:{minutes}[,}}]", text)
         if site.exists():
             assert re.search(rf"priceUsd: {price},[^\n]*\n[^\n]*{minutes} (more )?minutes of video", site.read_text())

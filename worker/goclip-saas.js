@@ -26,10 +26,11 @@ const fail = (message, status = 400) => json({error:message}, status);
 export const PLANS = {
   free:    {name:"Free", price:0, minutes:20, active:1, longest:20, gb:1, links:2, social:false},
   starter: {name:"Starter", price:15, minutes:150, active:2, longest:60, gb:2, links:15, social:true},
-  pro:     {name:"Pro", price:29, minutes:300, active:3, longest:60, gb:2, links:30, social:true},
-  studio:  {name:"Studio", price:79, minutes:900, active:5, longest:90, gb:2, links:90, social:true},
+  pro:     {name:"Pro", price:49, minutes:300, active:5, longest:90, gb:2, links:30, social:true},
 };
-export const PACKS = {"goclip-minutes-100":{name:"100 more minutes", price:10, minutes:100}};
+export const PACKS = {"goclip-minutes-100":{name:"100 more minutes", price:10, minutes:100},
+  "goclip-test-20":{name:"Payment test, 20 minutes", price:1, minutes:20}};   // the $1 trial, his own test account only (2026-12-27); out after it
+const TESTER = "esiahkapinga3@gmail.com";
 export const NEW_LOOKS = 5;  // how often the look of one clip can be changed; each takes 1 minute, about what it costs us
 // Our machine on Cloudflare: 4 CPUs, 12 GB and 20 GB of disk, per second (their price list, 2026-12-23)
 const MACHINE_USD = 4 * 0.000020 + 12 * 0.0000025 + 20 * 0.00000007;
@@ -199,7 +200,7 @@ async function whoAsks(request, env) {
 }
 export function planOf(paid) {
   const live = (paid || []).filter((e) => e.status === "active" && (!e.expires_at || Number(e.expires_at) + DAY > Date.now())).map((e) => text(e.entitlement).replace(/^goclip-/, ""));
-  return ["studio", "pro", "starter"].find((p) => live.includes(p)) || "free";
+  return ["pro", "starter"].find((p) => live.includes(p)) || "free";
 }
 export async function syncAccount(env, who) {
   const u = who.user, rank = Object.keys(PLANS), gift = text((await env.DB.prepare("SELECT gift_plan FROM goclip_users WHERE id=?").bind(u.id).first())?.gift_plan);
@@ -387,7 +388,7 @@ async function owns(env, owner, url) {
   if (clip) return Boolean(await env.DB.prepare("SELECT 1 FROM goclip_clips c JOIN goclip_jobs j ON j.id=c.job_id WHERE c.id=? AND j.owner_id=?").bind(clip[1], owner).first());
   return false;
 }
-export const PRO_TOOLS = ["pro", "studio"];
+export const PRO_TOOLS = ["pro"];
 export async function proTools(env, owner) { return PRO_TOOLS.includes((await env.DB.prepare("SELECT plan FROM goclip_users WHERE id=?").bind(owner).first())?.plan); }
 /** Which editor a job gets, told to the machine: the shot library by plan, or nothing (the ready edit). */
 export async function editorOf(env, owner) {
@@ -407,7 +408,7 @@ export async function accountView(env, user, switches, admin = false, who = null
   const spends = (await env.DB.prepare("SELECT kind,amount,what,refunded,created_at FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all()).results || [];
   const grants = (await env.DB.prepare("SELECT source,minutes_left,edits_left,expires_at FROM goclip_grants WHERE owner_id=? AND expires_at>? AND (minutes_left>0 OR edits_left>0) ORDER BY expires_at").bind(user.id, now()).all()).results || [];
   const p = PLANS[user.plan] || PLANS.free, open = openSocials(env, switches, admin), mine = await customerAccounts(env, user.id);
-  return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", ...moneyView(who, user.plan), terms:Boolean(user.terms_at),
+  return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", ...moneyView(who, user.plan), terms:Boolean(user.terms_at), test_pay:text(user.email).toLowerCase() === TESTER,
     left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, pro_tools:PRO_TOOLS.includes(user.plan), longest:p.longest, gb:p.gb, source_max:SOURCE_MAX,
     links:p.links, links_left:Math.max(0, p.links - await linksUsed(env, user.id)), social:p.social, socials:open.map((id) => ({id, label:mine.find((a) => a.platform === id)?.label || ""})),
     plans:Object.entries(PLANS).filter(([, x]) => x.price).map(([id, x]) => ({id, name:x.name, price:x.price, minutes:x.minutes, longest:x.longest, links:x.links, social:x.social})), waits:!await freeMayStart(env) && !(await env.DB.prepare(`SELECT ${PAYS("?1")} yes`).bind(user.id).first())?.yes};

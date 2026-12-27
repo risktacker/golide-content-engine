@@ -246,7 +246,7 @@ test("The editor switch: off = the ready edit; on = the shot library, by plan", 
     const job = (await machine(t.token, "GET", `/api/engine/goclip/job?id=${id}`)).body; await runner("POST", "/api/runner/done", { ok: true }, t.token); return [job.edit, job.tier]; };
   assert.deepEqual(await told("pro"), [undefined, undefined]);
   await saas.saveSwitches(env, { library: "on" });
-  assert.deepEqual([await told("free"), await told("starter"), await told("pro"), await told("studio")], [["library", "free"], ["library", "starter"], ["library", "pro"], ["library", "pro"]]);
+  assert.deepEqual([await told("free"), await told("starter"), await told("pro")], [["library", "free"], ["library", "starter"], ["library", "pro"]]);
   await saas.saveSwitches(env, { library: "off" }); raw.exec("UPDATE goclip_users SET plan='pro' WHERE id='bob-1'");
 });
 

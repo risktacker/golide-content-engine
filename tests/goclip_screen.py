@@ -29,7 +29,7 @@ RES = [dict(id="r1", title="Who is Apple Home View for?", url="https://youtube.c
 CHECK = {"verdict": "fail", "items": [{"ok": "pass", "rule": "Hashtag #TJR", "why": ""}, {"ok": "fail", "rule": "At most 45 s long", "why": "the clip is 51 s"}]}
 
 
-PLANS = [dict(id="starter", name="Starter", price=15, minutes=150, longest=60, links=15, social=True), dict(id="pro", name="Pro", price=29, minutes=300, longest=60, links=30, social=True), dict(id="studio", name="Studio", price=79, minutes=900, longest=90, links=90, social=True)]
+PLANS = [dict(id="starter", name="Starter", price=15, minutes=150, longest=60, links=15, social=True), dict(id="pro", name="Pro", price=49, minutes=300, longest=90, links=30, social=True)]
 
 
 def customer(pg, look, sent, acct, want):
@@ -38,7 +38,7 @@ def customer(pg, look, sent, acct, want):
     assert pg.inner_text("#partsay") == "Clip 0:00 to 60:00" and "Uses 60 of your 112" in pg.inner_text("#partuse")
     pg.evaluate("document.querySelector('#pto').value=5400;document.querySelector('#pto').oninput()")
     assert pg.inner_text("#partsay") == "Clip 30:00 to 90:00", "the part moves, it never grows past the plan"
-    pg.click("#partmore"); look("upgrade"); assert pg.locator("#up a").count() == 1 and pg.locator('#up a[href="/checkout/goclip-studio"]').count() == 1, "only a plan that clips more at once"
+    pg.click("#partmore"); look("upgrade"); assert pg.locator("#up a").count() == 1 and pg.locator('#up a[href="/checkout/goclip-pro"]').count() == 1, "only a plan that clips more at once"
     pg.keyboard.press("Escape"); assert pg.locator("#up").is_hidden()
     pg.check("#terms"); pg.click("#go"); pg.wait_for_function("document.querySelector('#go').textContent==='Find clips'"); pg.wait_for_timeout(150)
     job = json.loads([b for a, b in sent if a == "jobs"][-1]); assert job["part"] == {"from": 1800, "to": 5400} and job["source_url"].endswith("abcdefghijk"); sent[:] = [x for x in sent if x[0] != "jobs"]
@@ -46,9 +46,9 @@ def customer(pg, look, sent, acct, want):
     n = len(sent); pg.click('[data-postone="c1"]'); pg.wait_for_timeout(150); assert any(a == "post" and '"c1"' in b and "mine:youtube" in b for a, b in sent[n:])
     # the same person on Free: posting and more minutes open the card, never a login
     keep = dict(acct); acct.update(plan="free", plan_name="Free", price=0, minutes_month=20, bought=False, paid_until="", payments=[], social=False, longest=20, gb=1, links=2, links_left=0, left=dict(minutes=0, edits=0)); pg.evaluate("load()"); pg.wait_for_timeout(300)
-    pg.click("[data-topost]"); look("free-post"); assert pg.locator("#up a").count() == 3; pg.click("[data-upclose]"); pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+    pg.click("[data-topost]"); look("free-post"); assert pg.locator("#up a").count() == 2; pg.click("[data-upclose]"); pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
     pg.evaluate("location.hash=''"); pg.wait_for_timeout(200); pg.fill("#link", "https://youtu.be/abcdefghij2"); pg.wait_for_timeout(600); n = len(sent); pg.check("#terms") if pg.locator("#terms").is_visible() else None
-    pg.click("#go"); pg.wait_for_selector("#up:visible"); look("free-minutes"); assert pg.locator("#up a").count() == 4 and not any(a == "jobs" for a, _ in sent[n:])
+    pg.click("#go"); pg.wait_for_selector("#up:visible"); look("free-minutes"); assert pg.locator("#up a").count() == 3 and not any(a == "jobs" for a, _ in sent[n:])
     pg.mouse.click(3, 300); assert pg.locator("#up").is_hidden()
     acct.update(keep); pg.uncheck("#terms"); pg.fill("#link", ""); pg.evaluate("load()"); pg.wait_for_timeout(250)
 
@@ -122,7 +122,7 @@ def run(browser, who, w, h, theme="dark"):
         pg.evaluate(f"location.hash='{v}'"); look(v)
         if v == "minutes":
             assert "Starter" in pg.inner_text("#acct") and "paid until 14 Jan 2027" in pg.inner_text("#acct") and "100 more minutes" in pg.inner_text("#paid")
-            pg.click("#acct [data-upplan]"); pg.wait_for_selector("#up:visible"); look("upgrade"); assert pg.locator("#up a").count() == 2; pg.click("[data-upclose]")
+            pg.click("#acct [data-upplan]"); pg.wait_for_selector("#up:visible"); look("upgrade"); assert pg.locator("#up a").count() == 1; pg.click("[data-upclose]")
         if v == "brand": pg.fill("[data-k=name]", "Mine"); pg.click("#kitsave"); pg.wait_for_timeout(100); want.add("kit")
         if v == "brand":
             pg.fill("#picname", "Shop page"); pg.set_input_files("#picfile", files=[dict(name="s.png", mimeType="image/png", buffer=b"1")]); pg.wait_for_timeout(150); pg.click('[data-picdrop="ab12"]'); pg.wait_for_timeout(100)

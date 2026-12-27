@@ -294,7 +294,7 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   each shot can show, what it needs, its ShotCraft recipe). Claude makes a shot ONCE from the repos' recipes; a clip only picks finished shots, so no model writes code for a
   customer. The repos are never edited. A new shot is looked at first: `tools/library_stills.py` (free). `goclip/library_edit.py` picks and times them; mistakes are fixed as rules.
   Cockpit switch "Editor for customers" (`library`): off = the ready edit, on = the library by plan (`goclip-saas.js editorOf`). The bar is HIS OWN GoClip, never OpusClip.
-- By plan: Free 11 shots and the tag, Starter 21, Pro and Studio all 32 in the customer's colour with his logo, own captions (`captions.tsx`) and glow. The sales page counts them
+- By plan: Free 11 shots and the tag, Starter 21, Pro all 32 ($49, 300 minutes; the Studio plan is gone, owner 2026-12-27) in the customer's colour with his logo, own captions (`captions.tsx`) and glow. The sales page counts them
   (site `app/goclip/page.tsx` EDIT, shown only while the switch is on): change both together.
 - Pro follows who talks (`goclip/talkers.py`, no model): every face followed, the mouth read on a steadied head against the voice; one big person = the frame follows him; more people, a
   call or a screen = two frames, the talker on top, below what they talk about; captions on the seam. Trial: `goclip-talkers.yml`.
@@ -306,10 +306,10 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).
   His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
 - Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).
-- What is clipped of one video at a time and file size per plan (owner 2026-12-24): Free 20 min / 1 GB, Starter and Pro 60 / 2 GB, Studio 90 / 2 GB (PLANS longest, gb; the site's
+- What is clipped of one video at a time and file size per plan (owner 2026-12-24): Free 20 min / 1 GB, Starter 60 / 2 GB, Pro 90 / 2 GB (PLANS longest, gb; the site's
   app/goclip/page.tsx says the same). Checked on the phone, before the upload, before the job (`worker/video-length.js`: a few bytes of the file, or YouTube's own answer
   for a link, before any download) and by the engine before it transcribes. His own GoClip keeps 4 hours.
-- Links, parts, accounts, the upgrade card (owner 2026-12-25): a customer pastes a YouTube link (Free 2, Starter 15, Pro 30, Studio 90 a month; 10 cents at
+- Links, parts, accounts, the upgrade card (owner 2026-12-25): a customer pastes a YouTube link (Free 2, Starter 15, Pro 30 a month; 10 cents at
   most a link, `APIFY_LINK_CAP_USD`) or uploads, up to 3 hours, and picks the PART to clip (at most `longest` minutes; only the part is counted). Every limit answers
   with `upgrade:<what>` and the app opens the plans card. Paid plans connect ONE YouTube, Instagram and TikTok each by signing in there (`worker/goclip-social.js`,
   sent from the Worker, never GitHub); a platform is shown to customers only after it approved our app (cockpit switch), he sees every one that has its keys.
