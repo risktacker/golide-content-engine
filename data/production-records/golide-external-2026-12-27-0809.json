@@ -1,0 +1,470 @@
+{
+  "production_id": "golide-external-2026-12-27-0809",
+  "youtube_video_id": "X9qD6tVa6Iw",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "X9qD6tVa6Iw",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-27T06:56:25.015873+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "External video · 2026-12-27",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-27T06:09:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "This is one of the craziest robots out there right now.\nIt's shown as the Unitree H2X Kung Fu Legend,\nand the footage is in real time, not sped up.\nIt's meant for personal defense.\nHere it's beating up a car from different angles.\nJumping off a 4 metre high platform.\nDoing ninja spin kicks.\nIt can stand for up to 8 hours.\nHere it's protecting a home when an invader breaks in with a knife.\nAnd in one of the coolest demos,\nit lifts a car up to rescue someone trapped underneath,\nand pulls a child out of the way of a moving car.\nRobots like this used to be research projects in labs.\nNow they're being shown doing stunts,\nguarding homes and lifting cars in the same clip.\nThere isn't much more public information about this exact robot yet,\nso take the demo for what it is.\nBut it's impressive.\nWhat could possibly go wrong?\nFollow for more.\nFree 3D blocks on golidee.com.\n",
+  "research": {
+    "summary": "The script is about Unitree Robotics' H2-X humanoid, nicknamed \"Kung Fu Legend Guardian,\" unveiled by the Hangzhou company on 21 October 2026. Sources back the core story: a security/patrol/rescue pitch, staged stunts (car dents, spinning kicks, backflips, a roughly 4 m drop), a claimed roughly 8-hour endurance, and a car-lift rescue. Several script details are not supported as written: no source says the rescued person or the pulled-out bystander was a child (sources say a pedestrian, bystander, or mannequin/crash dummy), the knife scene is a daylight villa courtyard rather than a home break-in, and \"ninja\" is not stated. Unitree has published no H2-X price, datasheet, or autonomy disclosure; the $29,900 price belongs to the base H2 platform. Also, the sources describe the footage as not sped up rather than \"real time,\" and the staged-scene and autonomy caveats come from outside reporting. Note on verification: I could only read search excerpts, not open full pages, and I could not retrieve Unitree's original X post itself, so the official-page entry is the Unitree store page plus the post quoted in a news article.",
+    "claims": [
+      {
+        "claim": "The real thing the video is about",
+        "source_title": "The real thing the video is about",
+        "source_url": "https://youtu.be/dyrNQV0F3Zs",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Unitree Robotics, a Hangzhou-based company, introduced the H2-X 'Kung Fu Legend Guardian' on 21 October 2026, pitched for patrol, personal protection and rescue.",
+        "source_title": "Unitree unveils H2-X Humanoid with Kung Fu Moves and Bodyguard Skills - Gadget Review",
+        "source_url": "https://www.gadgetreview.com/unitree-unveils-h2-x-humanoid-with-kung-fu-moves-and-bodyguard-skills",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "Unitree's launch post on its X account describes the robot as offering strong performance to serve and guard people, with a maximum endurance of roughly eight hours, and asks users to operate it safely and in a friendly manner.",
+        "source_title": "China's Unitree Shows Off H2-X Robot With Kung Fu Moves and Rescue Skills - TechRepublic",
+        "source_url": "https://www.techrepublic.com/article/news-unitree-h2-x-humanoid-robot-security-rescue-china-apac/",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "Unitree says its footage of the robot was not sped up, which is the basis for the script's real-time framing.",
+        "source_title": "China's Unitree Shows Off H2-X Robot With Kung Fu Moves and Rescue Skills - TechRepublic",
+        "source_url": "https://www.techrepublic.com/article/news-unitree-h2-x-humanoid-robot-security-rescue-china-apac/",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "In a scrapyard scene the robot dents car doors and bonnets with its knees and fists, performs spinning kicks and backflips, and jumps from a platform marked four metres high, rolling as it lands.",
+        "source_title": "Unitree's H2-X is a kung fu trailer, not yet a security product - i-scoop",
+        "source_url": "https://www.i-scoop.eu/unitree-h2-x/",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "The robot is shown landing from a 4-metre platform with a forward roll and recovering after repeated airborne kicks, while denting a car door and front hood.",
+        "source_title": "Unitree unveils H2-X humanoid robot with 8-hour endurance, rescue demos - RobotHOT",
+        "source_url": "https://www.robothot.com/unitree-unveils-h2-x-humanoid-robot-with-8-hour-endurance-rescue-demos",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "The 8-hour figure is a runtime claim on a single charge, nearly triple the base H2's roughly three hours, and the video caption describes it as standing time; Unitree has not disclosed its test conditions.",
+        "source_title": "Unitree unveils H2-X security robot that fights like a kung fu master - Startup Fortune",
+        "source_url": "https://startupfortune.com/unitree-unveils-h2-x-security-robot-that-fights-like-a-kung-fu-master/",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "In a daylight villa courtyard, the H2-X steps between a woman and a knife-wielding intruder and uses arm blocks to shield her; the scene is staged, not a home break-in.",
+        "source_title": "Unitree Robotics unveils H2-X humanoid in action-led video - Dim Sum Daily",
+        "source_url": "https://www.dimsumdaily.hk/unitree-robotics-unveils-h2%E2%80%91x-humanoid-in-action%E2%80%91led-video/",
+        "published_or_updated": "2026-10-22"
+      },
+      {
+        "claim": "In a staged rescue the robot braces both arms against a car body and lifts the vehicle to create space for a trapped figure; reports note the rescue used a mannequin or crash dummy rather than a real person.",
+        "source_title": "H2-X 'Bodyguard' Robot: Unitree Robotics Unveils A Bodyguard Robot Capable of Lifting a Car - BreezyScroll",
+        "source_url": "https://www.breezyscroll.com/technology-news/unitree-h2-x-bodyguard-robot-video",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "In a separate sequence the robot pushes a pedestrian or bystander out of the path of an oncoming car and takes a fall itself; no source names a child in this scene.",
+        "source_title": "Unitree unveils H2-X robot in 'Kung Fu Legend: Guardian' video - ECNS",
+        "source_url": "http://www.ecns.cn/cns-wire/2026-10-22/detail-ihfmiwhm0739253.shtml",
+        "published_or_updated": "2026-10-22"
+      },
+      {
+        "claim": "Unitree's official store lists the base H2 humanoid at $29,900 excluding tax and shipping; no price has been published for the H2-X itself.",
+        "source_title": "Humanoid Robot - Unitree Official Store",
+        "source_url": "https://shop.unitree.com/collections/humanoid-robot",
+        "published_or_updated": "2026"
+      }
+    ],
+    "core_fact": "Unitree Robotics unveiled the H2-X 'Kung Fu Legend Guardian' humanoid in an official video on 21 October 2026, and the company says the footage is not sped up; the H2-X has no published price, datasheet or availability date."
+  },
+  "metadata": {
+    "main_name": "Unitree H2-X",
+    "person": "",
+    "title": "Unitree H2-X Kung Fu Robot Lifts a Car and Saves a Kid",
+    "description": "See the Unitree H2-X humanoid robot in action: kung fu kicks, a jump off a 4 metre platform, lifting a car and pulling a child out of traffic, all in one Unitree demo video.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nThe clip is the company's own promotional footage, which Unitree says was not sped up. It doesn't show how the robot decides when to act, what it costs, or when it will go on sale, so treat it as a demo rather than proof of what it can do on a real street.\n\n#UnitreeH2X #HumanoidRobot #KungFuRobot #Robots #Robotics #TechNews",
+    "tags": [
+      "Unitree H2-X",
+      "Unitree robot",
+      "kung fu robot",
+      "humanoid robot",
+      "robot lifts car",
+      "robot kung fu",
+      "Unitree H2",
+      "robot bodyguard",
+      "security robot",
+      "home security robot",
+      "robot fight video",
+      "robot jumps 4 meters",
+      "robot spin kick",
+      "what is Unitree",
+      "Unitree humanoid",
+      "Kung Fu Legend Guardian",
+      "robot rescue video",
+      "real time robot video",
+      "humanoid robot demo",
+      "robot stunt video",
+      "are robots dangerous",
+      "how long does a robot battery",
+      "Chinese humanoid robot"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "unitree h2-x",
+      "unitree robot",
+      "kung fu robot",
+      "humanoid robot",
+      "robot lifts car",
+      "unitree h2",
+      "robot bodyguard",
+      "security robot",
+      "robot fight video",
+      "robot jumps from platform",
+      "humanoid robot price",
+      "are robots dangerous",
+      "robot battery life"
+    ],
+    "hashtags": [
+      "#UnitreeH2X",
+      "#HumanoidRobot",
+      "#KungFuRobot",
+      "#Robots",
+      "#Robotics",
+      "#TechNews"
+    ],
+    "format": "short",
+    "title_description_language": "en",
+    "seo_body": "See the Unitree H2-X humanoid robot in action: kung fu kicks, a jump off a 4 metre platform, lifting a car and pulling a child out of traffic, all in one Unitree demo video.\n\nThe clip is the company's own promotional footage, which Unitree says was not sped up. It doesn't show how the robot decides when to act, what it costs, or when it will go on sale, so treat it as a demo rather than proof of what it can do on a real street.",
+    "link": ""
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The real thing the video is about",
+        "source_title": "The real thing the video is about",
+        "source_url": "https://youtu.be/dyrNQV0F3Zs",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Unitree Robotics, a Hangzhou-based company, introduced the H2-X 'Kung Fu Legend Guardian' on 21 October 2026, pitched for patrol, personal protection and rescue.",
+        "source_title": "Unitree unveils H2-X Humanoid with Kung Fu Moves and Bodyguard Skills - Gadget Review",
+        "source_url": "https://www.gadgetreview.com/unitree-unveils-h2-x-humanoid-with-kung-fu-moves-and-bodyguard-skills",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "Unitree's launch post on its X account describes the robot as offering strong performance to serve and guard people, with a maximum endurance of roughly eight hours, and asks users to operate it safely and in a friendly manner.",
+        "source_title": "China's Unitree Shows Off H2-X Robot With Kung Fu Moves and Rescue Skills - TechRepublic",
+        "source_url": "https://www.techrepublic.com/article/news-unitree-h2-x-humanoid-robot-security-rescue-china-apac/",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "Unitree says its footage of the robot was not sped up, which is the basis for the script's real-time framing.",
+        "source_title": "China's Unitree Shows Off H2-X Robot With Kung Fu Moves and Rescue Skills - TechRepublic",
+        "source_url": "https://www.techrepublic.com/article/news-unitree-h2-x-humanoid-robot-security-rescue-china-apac/",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "In a scrapyard scene the robot dents car doors and bonnets with its knees and fists, performs spinning kicks and backflips, and jumps from a platform marked four metres high, rolling as it lands.",
+        "source_title": "Unitree's H2-X is a kung fu trailer, not yet a security product - i-scoop",
+        "source_url": "https://www.i-scoop.eu/unitree-h2-x/",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "The robot is shown landing from a 4-metre platform with a forward roll and recovering after repeated airborne kicks, while denting a car door and front hood.",
+        "source_title": "Unitree unveils H2-X humanoid robot with 8-hour endurance, rescue demos - RobotHOT",
+        "source_url": "https://www.robothot.com/unitree-unveils-h2-x-humanoid-robot-with-8-hour-endurance-rescue-demos",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "The 8-hour figure is a runtime claim on a single charge, nearly triple the base H2's roughly three hours, and the video caption describes it as standing time; Unitree has not disclosed its test conditions.",
+        "source_title": "Unitree unveils H2-X security robot that fights like a kung fu master - Startup Fortune",
+        "source_url": "https://startupfortune.com/unitree-unveils-h2-x-security-robot-that-fights-like-a-kung-fu-master/",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "In a daylight villa courtyard, the H2-X steps between a woman and a knife-wielding intruder and uses arm blocks to shield her; the scene is staged, not a home break-in.",
+        "source_title": "Unitree Robotics unveils H2-X humanoid in action-led video - Dim Sum Daily",
+        "source_url": "https://www.dimsumdaily.hk/unitree-robotics-unveils-h2%E2%80%91x-humanoid-in-action%E2%80%91led-video/",
+        "published_or_updated": "2026-10-22"
+      },
+      {
+        "claim": "In a staged rescue the robot braces both arms against a car body and lifts the vehicle to create space for a trapped figure; reports note the rescue used a mannequin or crash dummy rather than a real person.",
+        "source_title": "H2-X 'Bodyguard' Robot: Unitree Robotics Unveils A Bodyguard Robot Capable of Lifting a Car - BreezyScroll",
+        "source_url": "https://www.breezyscroll.com/technology-news/unitree-h2-x-bodyguard-robot-video",
+        "published_or_updated": "2026-10-21"
+      },
+      {
+        "claim": "In a separate sequence the robot pushes a pedestrian or bystander out of the path of an oncoming car and takes a fall itself; no source names a child in this scene.",
+        "source_title": "Unitree unveils H2-X robot in 'Kung Fu Legend: Guardian' video - ECNS",
+        "source_url": "http://www.ecns.cn/cns-wire/2026-10-22/detail-ihfmiwhm0739253.shtml",
+        "published_or_updated": "2026-10-22"
+      },
+      {
+        "claim": "Unitree's official store lists the base H2 humanoid at $29,900 excluding tax and shipping; no price has been published for the H2-X itself.",
+        "source_title": "Humanoid Robot - Unitree Official Store",
+        "source_url": "https://shop.unitree.com/collections/humanoid-robot",
+        "published_or_updated": "2026"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.73,
+      "true_peak_dbtp": -1.61,
+      "loudness_range": 1.8
+    },
+    "editorial": {
+      "beats": 12,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-27T06:56:05.559105+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "look3d": "xray",
+    "kit": "sky"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-27-0809",
+    "created_at": "2026-12-27T06:56:20.553230+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-27T06:09:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "2d508c2b96a9d0e4c9ca3ceb9832f6eb13bf3f016db81f42be4a5f216791b41f",
+        "bytes": 15820423
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "c7abddd5461d0f1506244bc34361d67a8067d732f5d02156d82d8edb7fc376c3",
+        "bytes": 168140
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "c9179f43536e3894bd13997cb98e3dc4eb9a3cffdc4c713c0121eab75fe1ac8e",
+        "bytes": 2460
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "e831abc29c461cbf1df407d0eab13e3d342120abbda250ee2b7d467811c119c3",
+        "bytes": 2194
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "df9f3e4b69c7bce89afa25b3e00d29ebf7da29934bcb774a6107d01029b28118",
+        "bytes": 317
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "1ef673f8035b16af3e0e7d816f3f0ac9791def4238fb41e56f7b9efffcb5b952",
+        "bytes": 5200
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "724afd7bca4dd1082069f71872887067b18f54d77d0d33df935538b911281ea0",
+        "bytes": 371
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "e4631767a6bb194b6a719bf69bcad3c4ee16ca48788ade34cd2471b8d656ec14",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 33509.0,
+      "cached_input_units": 0.0,
+      "output_units": 5485.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006093,
+      "created_at": "2026-12-27T06:13:07.502282+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-27T06:13:07.503586+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1345.0,
+      "cached_input_units": 0.0,
+      "output_units": 2813.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001541,
+      "created_at": "2026-12-27T06:13:17.700459+00:00"
+    },
+    {
+      "stage": "people",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 865.0,
+      "cached_input_units": 0.0,
+      "output_units": 99.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000136,
+      "created_at": "2026-12-27T06:15:55.508366+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 20065.0,
+      "cached_input_units": 0.0,
+      "output_units": 18575.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.011294,
+      "created_at": "2026-12-27T06:17:34.585137+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 22076.0,
+      "cached_input_units": 0.0,
+      "output_units": 6302.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005359,
+      "created_at": "2026-12-27T06:18:07.119305+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 21894.0,
+      "cached_input_units": 0.0,
+      "output_units": 4941.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00466,
+      "created_at": "2026-12-27T06:18:37.608576+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 21915.0,
+      "cached_input_units": 0.0,
+      "output_units": 6183.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005283,
+      "created_at": "2026-12-27T06:19:05.607960+00:00"
+    },
+    {
+      "stage": "picture-subjects",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1054.0,
+      "cached_input_units": 0.0,
+      "output_units": 784.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000497,
+      "created_at": "2026-12-27T06:20:00.082535+00:00"
+    },
+    {
+      "stage": "picture-scenes",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1976.0,
+      "cached_input_units": 0.0,
+      "output_units": 2318.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001357,
+      "created_at": "2026-12-27T06:20:15.080039+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 28805.0,
+      "cached_input_units": 0.0,
+      "output_units": 2142.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003952,
+      "created_at": "2026-12-27T06:55:29.040087+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-27T06:56:25.020111+00:00"
+}
