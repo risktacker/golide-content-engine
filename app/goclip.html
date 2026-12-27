@@ -424,7 +424,7 @@ function checkBox(c){const k=c.check;if(!k)return "";
 const lookOf={};
 // Change an edit: a customer picks another look; the owner types a shorter hook, a block out, or his own words
 function fixBox(c){
-  if(c.pro!=="done"||c.video_key===c.cut_key)return "";const id=esc(c.id);
+  if(c.pro!=="done"||c.video_key===c.cut_key||isSecond(c))return "";const id=esc(c.id);
   if(SAAS){
     if(c.fix==="queued"||c.fix==="editing")return `<div class="sect"><div class="state live">${LOADER}${esc(c.fix_note)||"Changing the look"}</div></div>`;
     const now=lookOf[c.id]||"";
@@ -442,12 +442,14 @@ const fold=(k,c,title,body)=>`<details class="fold" data-plus="${k}:${esc(c.id)}
 function linkBox(c){const id=esc(c.id);
   return `<details class="fold" data-plus="ln:${id}" ${openPlus.has("ln:"+c.id)?"open":""}><summary>Posted it on YouTube? Follow its views</summary><div class="rowx" style="margin:0">
     <input class="in" type="url" data-keep="l:${id}" value="${kept("l:"+c.id)}" placeholder="YouTube link"><button class="btn" data-link="${id}">Add to results</button></div></details>`;}
+const isSecond=(c)=>/-prob\.mp4$/.test(c.video_key);
 function proLine(c){
   if(!c.pro)return "";const id=esc(c.id), plain=c.pro==="done"&&c.video_key===c.cut_key;
   if(editing(c))return `<div class="sect"><div class="state live">${LOADER}${c.pro==="queued"?"Edit is next in line":"Editing"}</div></div>`;
   if(c.pro!=="done")return `<div class="sect">${c.pro==="failed"?`<p class="warn">The edit failed${!SAAS&&c.pro_note?": "+esc(c.pro_note):". You still have the plain cut."}</p>`:""}<div class="rowx"><button class="btn sm" data-pro="${id}">${c.pro==="failed"?"Try the edit again":"Edit like a pro"}</button></div></div>`;
-  return `<div class="sect"><div class="rowx" style="margin:0;justify-content:space-between"><div class="seg" role="group" aria-label="Version"><button aria-pressed="${!plain}" ${plain?`data-swap="${id}"`:""}>Edited</button><button aria-pressed="${plain}" ${plain?"":`data-swap="${id}"`}>Plain cut</button></div>
-    ${plain?"":`<button class="btn sm" data-brand="${id}" ${c.branded==="making"?"disabled":""}>${c.branded==="making"?"Adding your tag":/-pro-brand\.mp4$/.test(c.video_key)?"Remove my tag":"Add my tag"}</button>`}</div>${!SAAS&&c.pro_note?`<p class="note" style="margin-top:8px">${esc(c.pro_note)}</p>`:""}</div>`;
+  const other=isSecond(c), first=!plain&&!other, seg=(on,to,name)=>`<button aria-pressed="${on}" ${on?"":`data-swap="${id}" data-to="${to}"`}>${name}</button>`;
+  return `<div class="sect"><div class="rowx" style="margin:0;justify-content:space-between"><div class="seg" role="group" aria-label="Version">${seg(first,"edit",c.second==="ready"?"Version 1":"Edited")}${c.second==="ready"?seg(other,"second","Version 2"):""}${seg(plain,"cut","Plain cut")}</div>
+    ${plain||other?"":`<button class="btn sm" data-brand="${id}" ${c.branded==="making"?"disabled":""}>${c.branded==="making"?"Adding your tag":/-pro-brand\.mp4$/.test(c.video_key)?"Remove my tag":"Add my tag"}</button>`}</div>${!SAAS&&c.pro_note?`<p class="note" style="margin-top:8px">${esc(c.pro_note)}</p>`:""}${c.second==="queued"?`<p class="note" style="margin-top:8px">Version 2 is being made.</p>`:""}</div>`;
 }
 // One clip. The player is kept across the refresh, so a playing video never jumps back to the start.
 let drawn="";
@@ -684,7 +686,7 @@ document.addEventListener("click",async(ev)=>{
     else if(t.dataset.undo){t.disabled=true;await api(`/api/goclip/clips/${t.dataset.undo}/undo`,{method:"POST",body:"{}"});toast("The edit before the change is back");load();}
     else if(t.dataset.link){const id=t.dataset.link;await api(`/api/goclip/clips/${id}/link`,{method:"POST",body:JSON.stringify({url:typed["l:"+id]||""})});delete typed["l:"+id];openPlus.delete("ln:"+id);toast("Added to Results");load();}
     else if(t.dataset.brand){await api(`/api/goclip/clips/${t.dataset.brand}/brand`,{method:"POST",body:"{}"});load();}
-    else if(t.dataset.swap){await api(`/api/goclip/clips/${t.dataset.swap}/swap`,{method:"POST",body:"{}"});load();}
+    else if(t.dataset.swap){await api(`/api/goclip/clips/${t.dataset.swap}/swap`,{method:"POST",body:JSON.stringify({to:t.dataset.to})});load();}
     else if(t.dataset.restore){await api("/api/goclip/accounts/restore",{method:"POST",body:JSON.stringify({id:t.dataset.restore})});load();}
     else if(t.dataset.more!==undefined)upgrade("minutes",`You have ${acct.left.minutes} minutes left.`);
     else if(t.dataset.topost!==undefined){if(!acct.social)upgrade("social","Connect your accounts and post your clips from here. It comes with every paid plan.");else location.hash="accounts";}

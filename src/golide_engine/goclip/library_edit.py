@@ -414,6 +414,8 @@ def change(the_plan: dict, order: str, name: str = "") -> dict:
     """One change on a finished edit's own plan (Pro): "remove:<seconds>", "swap:<seconds>", "picture:<seconds>:<id>" or "look:<name>". Everything else stays as it was."""
     what, _, value = order.partition(":")
     value, _, picture = value.partition(":")
+    if what == "second":
+        return second(the_plan)
     if what == "look" and value in A.LOOKS:
         return {**the_plan, "look": value}
     if what not in ("remove", "swap", "picture"):
@@ -443,6 +445,18 @@ def change(the_plan: dict, order: str, name: str = "") -> dict:
     s["shot"] = fresh[0] if fresh else min(fit, key=lambda n: max(i for i, x in enumerate(tried) if x == n))      # all seen: the one seen longest ago
     s["tried"] = tried[-8:]
     return {**the_plan, "scenes": made}
+
+
+def second(the_plan: dict) -> dict:
+    """Another version of a finished edit (Pro): the same words at the same moments, every graphic by another shot, in the next look."""
+    now = {**the_plan, "look": A.LOOKS[(A.LOOKS.index(the_plan["look"]) + 1) % len(A.LOOKS)]}
+    for s in the_plan["scenes"]:
+        if s["shot"] != "plain":
+            try:
+                now = change(now, f"swap:{s['from']}")
+            except ValueError:
+                pass                                     # only one shot can show this: it stays
+    return now
 
 
 def keep(the_plan: dict, folder: Path, out: Path) -> Path:

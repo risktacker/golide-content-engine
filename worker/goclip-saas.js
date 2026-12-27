@@ -245,6 +245,7 @@ async function taskFailed(env, task, note) {
   const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").bind(task.job_id, task.n).first();
   if (!clip) return;
   if (["edit", "auto"].includes(task.kind) && ["queued", "editing"].includes(clip.pro)) await env.DB.prepare("UPDATE goclip_clips SET pro='failed', pro_note=? WHERE id=?").bind(why, clip.id).run();
+  if (task.change_text === "second") return void await env.DB.prepare("UPDATE goclip_clips SET second='' WHERE id=?").bind(clip.id).run();      // the first version stands
   if (task.kind === "auto" && ["queued", "editing"].includes(clip.fix)) await refund(env, clip.spend);
   if (["fix", "auto"].includes(task.kind) && ["queued", "editing"].includes(clip.fix)) await env.DB.prepare("UPDATE goclip_clips SET fix='failed', fix_note=? WHERE id=?").bind(why, clip.id).run();
   if (task.kind === "brand" && clip.branded === "making") await env.DB.prepare("UPDATE goclip_clips SET branded='' WHERE id=?").bind(clip.id).run();
@@ -282,10 +283,10 @@ async function mayStart(env, can) {
 }
 const REACH = (t, can) => can.links ? "" : `AND NOT (${t}.kind='cut' AND EXISTS (SELECT 1 FROM goclip_jobs j WHERE j.id=${t}.job_id AND j.source_url<>''))`;     // a machine without the download key leaves links alone
 async function nextTask(env, kinds, free, can) {
-  // paying customers first; then one customer never fills the line: the ones with the fewest jobs running go first, then the oldest
+  // paying customers first; then one customer never fills the line: the ones with the fewest jobs running go first, then the oldest; a second version waits for every first one
   return env.DB.prepare(`SELECT t.* FROM goclip_tasks t WHERE t.status='queued' AND t.kind IN (${kinds.map(() => "?").join(",")})
     ${free ? "" : "AND " + STARTED("t")} ${REACH("t", can)}
-    ORDER BY CASE WHEN ${PAYS("t.owner_id")} THEN 0 ELSE 1 END, (SELECT COUNT(*) FROM goclip_tasks r WHERE r.owner_id=t.owner_id AND r.status='running'), t.created_at LIMIT 1`).bind(...kinds).first();
+    ORDER BY CASE WHEN ${PAYS("t.owner_id")} THEN 0 ELSE 1 END, t.change_text='second', (SELECT COUNT(*) FROM goclip_tasks r WHERE r.owner_id=t.owner_id AND r.status='running'), t.created_at LIMIT 1`).bind(...kinds).first();
 }
 
 // ------------------------------------------------------------------------------------------------ the runner's door

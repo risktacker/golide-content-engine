@@ -47,7 +47,7 @@ export async function ensureGoclipSchema(db) {
   try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN transcript TEXT NOT NULL DEFAULT ''").run(); } catch {}
   // "Edit like a pro": '' (no clean copy) | ready | queued | editing | done | failed; cut_key/cut_thumb = the plain cut
   // branded: '' | making | ready = the edit also exists with the GOLIDE tag on it (<clip>-pro-brand.mp4)
-  for (const c of ["pro", "pro_note", "cut_key", "cut_thumb", "branded"]) {
+  for (const c of ["pro", "pro_note", "cut_key", "cut_thumb", "branded", "second"]) {
     try { await db.prepare(`ALTER TABLE goclip_clips ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`).run(); } catch {}
   }
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, bytes INTEGER NOT NULL)").run();
@@ -113,6 +113,14 @@ async function autoPro(env, jobId) {
   if (left <= 0) return;
   const best = (await env.DB.prepare("SELECT id,job_id,n,title,meta FROM goclip_clips WHERE job_id=? AND pro='ready' ORDER BY score DESC, n LIMIT ?").bind(jobId, left).all()).results || [];
   for (const clip of best) { try { await startPro(env, clip); } catch {} }
+}
+// Pro and Studio: the 2 best clips of a video get a second version, from the first one's own plan (no model is asked)
+const SECOND = 2;
+async function secondVersion(env, clip) {
+  const who = await ownerOf(env, clip.job_id);
+  if (!who || !(await proTools(env, who))) return;
+  const best = (await env.DB.prepare("SELECT id FROM goclip_clips WHERE job_id=? ORDER BY score DESC, n LIMIT ?").bind(clip.job_id, SECOND).all()).results || [];
+  if (best.some((c) => c.id === clip.id)) { await env.DB.prepare("UPDATE goclip_clips SET second='queued' WHERE id=?").bind(clip.id).run(); await begin(env, who, "auto", clip.job_id, clip.n, "second"); }
 }
 // the version before the last fix, kept so a fix can be undone
 const OLD = [["-pro.mp4", "-pro-old.mp4"], ["-pro-brand.mp4", "-pro-brand-old.mp4"], ["-pro.jpg", "-pro-old.jpg"], ["-project.tgz", "-project-old.tgz"]];
@@ -489,7 +497,16 @@ export async function handleGoclipApi(request, env, url, who = "") {
     if (pro[2] === "swap") {      // show (and post) the plain cut or the edit
       if (clip.pro !== "done" || !clip.cut_key) return fail("This clip has no edit yet");
       const base = clip.cut_key.replace(/\.mp4$/, "");
-      const plain = clip.video_key === clip.cut_key;
+      const to = text((await request.json().catch(() => ({}))).to), plain = clip.video_key === clip.cut_key;
+      if (to === "second") {
+        if (clip.second !== "ready") return fail("The second version is not ready yet");
+        await env.DB.prepare("UPDATE goclip_clips SET video_key=?, thumb_key=? WHERE id=?").bind(base + "-prob.mp4", base + "-prob.jpg", clip.id).run();
+        return json({showing:"second"});
+      }
+      if (to === "edit" || to === "cut") {
+        await env.DB.prepare("UPDATE goclip_clips SET video_key=?, thumb_key=? WHERE id=?").bind(to === "edit" ? base + "-pro.mp4" : clip.cut_key, to === "edit" ? base + "-pro.jpg" : clip.cut_thumb, clip.id).run();
+        return json({showing:to});
+      }
       await env.DB.prepare("UPDATE goclip_clips SET video_key=?, thumb_key=? WHERE id=?")
         .bind(plain ? base + "-pro.mp4" : clip.cut_key, plain ? base + "-pro.jpg" : clip.cut_thumb, clip.id).run();
       return json({showing:plain ? "edit" : "cut"});
@@ -1097,7 +1114,8 @@ export async function handleGoclipMachine(request, env, url, task = null) {
   const path = url.pathname, method = request.method;
   if (path === "/api/engine/goclip/job" && method === "GET") {
     const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(text(url.searchParams.get("id"))).first();
-    return job ? json({...job, kit:await readKit(env, text(job.owner_id)), pictures:!job.owner_id || await proTools(env, job.owner_id) ? await readPictures(env, text(job.owner_id)) : [], tag:await freeTag(env, job)}) : fail("job not found", 404);
+    return job ? json({...job, kit:await readKit(env, text(job.owner_id)), pictures:!job.owner_id || await proTools(env, job.owner_id) ? await readPictures(env, text(job.owner_id)) : [], tag:await freeTag(env, job),
+      tagged:(!isCampaign(job) || jobRules(job).logo_ok) && await brandDefault(env, text(job.owner_id))}) : fail("job not found", 404);
   }
   if (path === "/api/engine/goclip/status" && method === "POST") {
     const body = await request.json();
@@ -1126,10 +1144,16 @@ export async function handleGoclipMachine(request, env, url, task = null) {
   if (path === "/api/engine/goclip/pro" && method === "POST") {
     const body = await request.json();
     const status = text(body.status);
-    if (!["editing", "done", "failed", "branded", "unbranded"].includes(status)) return fail("bad status");
+    if (!["editing", "done", "failed", "branded", "unbranded", "second"].includes(status)) return fail("bad status");
     const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").bind(text(body.job_id), Number(body.n)).first();
     if (!clip) return fail("clip not found", 404);
     const note = text(body.note).slice(0, 300);
+    if (status === "second") {      // the other version is ready; the first stays on the card until he picks
+      if (clip.pro !== "done" || !clip.cut_key) return fail("the clip has no edit");
+      if (Number(body.bytes) > 0) await env.DB.prepare("INSERT INTO goclip_usage (at,bytes,owner_id) VALUES (?,?,?)").bind(nowIso(), Math.round(Number(body.bytes)), await ownerOf(env, clip.job_id)).run();
+      await env.DB.prepare("UPDATE goclip_clips SET second='ready' WHERE id=?").bind(clip.id).run();
+      return json({ok:true});
+    }
     if (body.fix && status !== "done") {      // a fix never takes the edit away: it stays as it was
       await env.DB.prepare("UPDATE goclip_clips SET fix=?, fix_note=? WHERE id=?").bind(status, status === "failed" ? note : clip.fix_note, clip.id).run();
       if (status === "failed") await logUse(env, clip, "fix", false, note);
@@ -1166,7 +1190,11 @@ export async function handleGoclipMachine(request, env, url, task = null) {
     await env.DB.prepare("UPDATE goclip_clips SET pro='done', pro_note=?, cut_key=?, cut_thumb=?, video_key=?, thumb_key=?, branded=? WHERE id=?")
       .bind(note, cut, cutThumb, base + (tag ? "-pro-brand.mp4" : "-pro.mp4"), base + "-pro.jpg", body.branded ? "ready" : "", clip.id).run();
     try { await runCheck(env, await env.DB.prepare("SELECT * FROM goclip_clips WHERE id=?").bind(clip.id).first(), await findCreator(env, job)); } catch {}
-    if (!body.fix) await lastEdit(env, clip.job_id);
+    if (!body.fix) {
+      await env.DB.prepare("UPDATE goclip_clips SET second='' WHERE id=?").bind(clip.id).run();
+      if (body.project) await secondVersion(env, clip);
+      await lastEdit(env, clip.job_id);
+    }
     return json({ok:true});
   }
   if (path === "/api/engine/goclip/budget" && method === "GET") return json(task ? {remaining:1e12, full:false} : await goclipUsage(env));

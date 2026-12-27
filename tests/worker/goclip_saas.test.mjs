@@ -221,6 +221,23 @@ test("Pro keeps own pictures: checked, private, read by its own jobs only, put i
   assert.deepEqual((await send("bob", "POST", { id: mine.id })).body.pictures, []);
 });
 
+test("Pro's 2 best clips get a second version; a customer picks which one stands; a failed one costs nothing", async () => {
+  const id = q("SELECT id FROM goclip_jobs WHERE owner_id='bob-1'").id, clip = (n) => q("SELECT * FROM goclip_clips WHERE job_id=? AND n=?", id, n);
+  raw.prepare("INSERT INTO goclip_clips (id,job_id,n,start_s,end_s,duration,score,video_key,created_at,pro) VALUES ('low',?,3,0,9,9,10,?,'2026','ready')").run(id, `temp/goclip/${id}/goclip-03.mp4`);
+  raw.prepare("UPDATE goclip_clips SET fix='', second='' WHERE job_id=?").run(id);
+  const task = async (n, change = "") => { await saas.queueTask(env, { owner: "bob-1", kind: "auto", job: id, n, change }); return (await runner("POST", CLAIM, {})).body.task; };
+  for (const n of [1, 3]) { const t = await task(n); await machine(t.token, "POST", "/api/engine/goclip/pro", { job_id: id, n, status: "done", project: true }); await runner("POST", "/api/runner/done", { ok: true }, t.token); }
+  assert.deepEqual([clip(1).second, clip(3).second], ["queued", ""], "only the best ones");
+  const press = (to) => as("bob", "POST", `/api/goclip/clips/${clip(1).id}/swap`, { to });
+  assert.equal((await press("second")).status, 400);
+  const minutes = (await saas.balance(env, "bob-1")).minutes, t = (await runner("POST", CLAIM, {})).body.task; assert.equal(t.change, "second");
+  await machine(t.token, "POST", "/api/engine/goclip/pro", { job_id: id, n: 1, status: "second", bytes: 9, fix: 1 }); await runner("POST", "/api/runner/done", { ok: true }, t.token);
+  assert.match(clip(1).video_key, /-pro\.mp4$/); await press("second"); assert.match(clip(1).video_key, /-prob\.mp4$/); await press("cut"); assert.equal(clip(1).video_key, clip(1).cut_key); await press("edit"); assert.match(clip(1).video_key, /-pro\.mp4$/);
+  const bad = await task(1, "second"); await runner("POST", "/api/runner/done", { ok: false, note: "x" }, bad.token);
+  assert.deepEqual([clip(1).pro, clip(1).second, (await saas.balance(env, "bob-1")).minutes], ["done", "", minutes]);
+  raw.exec("DELETE FROM goclip_clips WHERE id='low'");
+});
+
 test("A machine that dies: the job is tried again once, then given up with the minutes back", async () => {
   const had = (await saas.balance(env, "bob-1")).minutes, made = await newJob("bob");
   for (let i = 0; i < 2; i++) {

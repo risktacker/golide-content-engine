@@ -21,7 +21,7 @@ def clip(i, **k):
         shots=[{"at": 3.4, "what": "Apple logo"}], check=None), **k}
 
 
-CLIPS = [clip(0, undo="[]"), clip(1), clip(2, video_key="x2.mp4"), clip(3, pro="editing", video_key="x3.mp4"), clip(4, fix="editing", fix_note="paper"), clip(5, pro="failed", video_key="x5.mp4"), clip(6), clip(7), clip(8)]
+CLIPS = [clip(0, undo="[]"), clip(1, second="ready"), clip(2, video_key="x2.mp4"), clip(3, pro="editing", video_key="x3.mp4"), clip(4, fix="editing", fix_note="paper"), clip(5, pro="failed", video_key="x5.mp4"), clip(6), clip(7), clip(8)]
 JOBS = [dict(id="j2", title="WVFRM podcast, episode 214.mp4", status="finding moments", note="", rules="{}", creator="", minutes=0),
         dict(id="j1", title="Apple HomeView review.mp4", status="done", note="", rules='{"hashtags":["#TJR"]}', creator="MKBHD", minutes=17),
         dict(id="j3", title="Studio tour.mov", status="failed", note="No speech was found in this video. Your minutes are back.", rules="{}", creator="", minutes=0)]
@@ -97,7 +97,7 @@ def run(browser, who, w, h, theme="dark"):
     assert pg.evaluate("document.querySelector('.player video').dataset.same") == "1", "the player was drawn again on a refresh"
     pg.click('[aria-label="Next clip"]'); pg.wait_for_timeout(120); assert pg.url.endswith("/c2")
     pg.click('[aria-label="Previous clip"]'); pg.wait_for_timeout(120); assert pg.url.endswith("/c1")
-    pg.click('[data-plus="txt:c1"] summary'); look("text"); pg.locator("[data-copytext]").first.click(); pg.click('.seg [data-swap="c1"]'); pg.click('[data-brand="c1"]')
+    pg.click('[data-plus="txt:c1"] summary'); look("text"); pg.locator("[data-copytext]").first.click(); pg.click('.seg [data-swap="c1"][data-to="second"]'); pg.wait_for_timeout(150); assert ("clips/c1/swap", '{"to":"second"}') in sent; pg.click('[data-brand="c1"]')
     want = {"clips/c1/swap", "clips/c1/brand"}
     if saas:
         pg.click('[data-plus="look:c1"] summary'); pg.click('[data-lookpick="paper"]'); pg.click('button[data-look="c1"]'); pg.wait_for_timeout(120); want.add("clips/c1/fix")

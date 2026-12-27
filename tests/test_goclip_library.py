@@ -182,3 +182,12 @@ def test_his_own_picture_is_shown_when_its_name_is_said_and_can_take_a_graphics_
     was = {"tier": "pro", "scenes": [{"from": 1, "to": 4, "shot": "stack", "face": None, "block": {"type": "phrase", "items": [{"text": "x", "at": 1}]}}]}
     now = L.change(was, "picture:1.0:" + "ab" * 8, "Shop page")["scenes"][0]
     assert now["block"]["src"] == got[0]["src"] and "photo" in L.CATALOG[now["shot"]]["kinds"]
+
+
+def test_the_second_version_says_the_same_at_the_same_moments_with_other_shots_and_another_look():
+    b = lambda t: {"type": "phrase", "items": [{"text": w, "at": t + i * .2} for i, w in enumerate("size and weight".split())]}
+    was = {"tier": "pro", "look": "sky", "scenes": [{"from": 0, "to": 3, "shot": "plain", "face": None}, {"from": 3, "to": 6, "shot": "stack", "face": None, "block": b(3)}, {"from": 6, "to": 9, "shot": "marker", "face": None, "block": b(6)}]}
+    now = L.change(was, "second")
+    assert now["look"] != "sky" and [(s["from"], s["to"], s.get("block")) for s in now["scenes"]] == [(s["from"], s["to"], s.get("block")) for s in was["scenes"]]
+    shots = [s["shot"] for s in now["scenes"]]
+    assert shots[0] == "plain" and shots[1] != "stack" and shots[2] != "marker" and shots[1] != shots[2]

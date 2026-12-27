@@ -597,18 +597,27 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
     def step(*args: str) -> None:
         sys.argv = ["pro_edit", *args]
         pro()
-    step("report", job, str(n), "editing")
+    if look != "second":
+        step("report", job, str(n), "editing")
     base = f"temp/goclip/{job}/goclip-{n:02d}"
     folder.mkdir(parents=True, exist_ok=True)
     for key, name in ((base + "-src.mp4", "clip.mp4"), (base + "-edit.json", "clip.json")):
         subprocess.run(["curl", "-sSfL", "-o", str(folder / name), _store()._presign("GET", key, 900)], check=True)
-    if ":" in look:                                      # Pro: one graphic swapped or taken out, on the edit's own kept plan
+    if ":" in look or look == "second":                                      # Pro: one graphic swapped or taken out, on the edit's own kept plan
         from .library_edit import remake
         subprocess.run(["curl", "-sSfL", "-o", str(folder / "was.tgz"), _store()._presign("GET", base + "-project.tgz", 900)], check=True)
         own = own_files(json.loads(body), folder, look.split(":")[2] if look.startswith("picture:") else "-")
         if look.startswith("picture:") and not own:
             raise RuntimeError("that picture is not in the kit any more")
         took = remake(folder / "clip.mp4", folder / "was.tgz", look, folder / "work", folder / "final.mp4", own[0] if own else None)
+        if look == "second":                             # the other version stands beside the first, it never takes its place
+            from .pro_edit import _put, brand_kit, cover, report
+            final, front = folder / "final.mp4", cover(folder / "final.mp4", folder / "cover.jpg")
+            if json.loads(body).get("tagged"):
+                final = brand(final, folder / "tagged.mp4", *brand_kit(folder, job))
+            _put(_store(), final, base + "-prob.mp4", "video/mp4"); _put(_store(), front, base + "-prob.jpg", "image/jpeg")
+            report(job, n, "second", "", final.stat().st_size)
+            return
         (folder / "work" / "project.tgz").replace(folder / "project.tgz")
         (folder / "report.json").write_text(json.dumps({"shots": took["shots"]}), encoding="utf-8")
         step("deliver", job, str(n), str(folder), f"{max(1, round((time.time() - began) / 60))} min")
