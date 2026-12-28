@@ -41,6 +41,27 @@ def trial(link: str) -> dict:
             "usage_usd": run.get("usageTotalUsd"), "charged": run.get("chargedEventCounts"), "opens": opens, "took": round(time.time() - began)}
 
 
+def part(link: str) -> dict:
+    """Only a part of a long stream, never the whole (owner 2026-12-28: "i dont think the solution is download these long videos"): link#t=3600-4200.
+    Straight from the site's own pieces with yt-dlp: the picture of that part, and its sound alone. Free."""
+    import re
+    import subprocess
+    import tempfile
+    from pathlib import Path
+    url, _, span = link.partition("#t=")
+    out = {"link": link, "ok": False, "usage_usd": 0}
+    with tempfile.TemporaryDirectory() as d:
+        if re.search(r"twitch\.tv", url):
+            for name, form in (("sound", "ba/Audio_Only/worst"), ("picture", "b[height<=720]/b")):
+                began, f = time.time(), Path(d) / f"{name}.mp4"
+                ran = subprocess.run(["yt-dlp", "-q", "--no-warnings", "-f", form, "-N", "8", "--download-sections", f"*{span}", "-o", str(f), url], capture_output=True, text=True)
+                got = next(iter(Path(d).glob(name + "*")), None)
+                seen = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,height", "-of", "json", str(got)], capture_output=True, text=True) if got else None
+                out[name] = {"took": round(time.time() - began), "seen": json.loads(seen.stdout or "{}") if seen else {}, "why": ran.stderr[-300:]}
+            out["ok"] = all(out[n]["seen"].get("format") for n in ("sound", "picture"))
+    return out
+
+
 def shared(link: str) -> dict:
     """A Drive or Dropbox file, fetched exactly as a customer's is (free), measured and thrown away."""
     import subprocess
@@ -61,7 +82,7 @@ if __name__ == "__main__":
         if spent > 0.6:
             print("stopped: 60 cents used"); break
         try:
-            out = shared(one) if shared_file(one) else trial(one)
+            out = part(one) if "#t=" in one else shared(one) if shared_file(one) else trial(one)
         except Exception as error:  # noqa: BLE001 - the next link is still tried
             out = {"link": one, "ok": False, "why": str(error)[:200]}
         spent += float(out.get("usage_usd") or 0)
