@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { linkedSeconds, uploadedSeconds } from "../../worker/video-length.js";
+import { sharedFile, sharedInfo } from "../../worker/shared-file.js";
 import { PLANS, tooLong } from "../../worker/goclip-saas.js";
 
 const box = (name, ...parts) => { const body = Buffer.concat(parts), h = Buffer.alloc(8); h.writeUInt32BE(8 + body.length); h.write(name, 4); return Buffer.concat([h, body]); };
@@ -30,4 +31,17 @@ test("each plan clips so much of one video, and the reason names the way out", (
   assert.equal(tooLong("free", 20 * 60 + 2), ""); assert.match(tooLong("free", 21 * 60), /up to 20 minutes.*Pick a part/);
   assert.match(tooLong("studio", 4 * 3600), /Pick a part/);
   assert.ok(Object.values(PLANS).every((p) => p.longest <= 90 && p.gb <= 2 && p.longest <= p.minutes));
+});
+
+test("Google Drive and Dropbox: the file behind the link, its size and length from a few bytes; a page, a folder or a closed file says why", async () => {
+  const cases = JSON.parse((await import("node:fs")).readFileSync(new URL("../fixtures/shared_links.json", import.meta.url), "utf8"));
+  for (const [link, file] of cases) assert.equal(sharedFile(link), file, link);
+  assert.throws(() => sharedFile("https://drive.google.com/drive/folders/1AbCdEfGhIjKlMn"), /folder/); assert.throws(() => sharedFile("https://www.dropbox.com/scl/fo/abc/x?rlkey=k"), /folder/);
+  const real = globalThis.fetch, film = Buffer.concat([box("ftyp", Buffer.from("isom")), bigMdat(500000), box("moov", mvhd(2400, true))]); let sent = 0;
+  globalThis.fetch = async (_u, { headers }) => { const [a, b] = headers.range.slice(6).split("-").map(Number), part = film.subarray(a, b + 1); sent += part.length;
+    return new Response(part, { status: 206, headers: { "content-type": "application/octet-stream", "content-range": `bytes ${a}-${b}/${film.length}`, "content-disposition": "attachment; filename*=UTF-8''My%20talk.mp4" } }); };
+  assert.deepEqual(await sharedInfo("x"), { size: film.length, seconds: 2400, name: "My talk" }); assert.ok(sent < 1200);
+  globalThis.fetch = async () => new Response("<html>sign in", { status: 200 }); await assert.rejects(sharedInfo("x"), /Anyone with the link/);
+  globalThis.fetch = async () => new Response("%PDF", { status: 206, headers: { "content-type": "application/pdf", "content-range": "bytes 0-15/900" } }); await assert.rejects(sharedInfo("x"), /not a video/);
+  globalThis.fetch = real;
 });

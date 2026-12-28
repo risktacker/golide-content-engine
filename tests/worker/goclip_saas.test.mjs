@@ -384,6 +384,20 @@ test("A link: its length first, a part of a long video, counted a month, the car
   assert.equal((await as(k, "GET", "/api/goclip/account")).body.links_left, 0, "deleting the videos does not start the count again");
 });
 
+test("A Google Drive file: counted in minutes, never as a YouTube link, its address never printed as the credit", async () => {
+  raw.exec("DELETE FROM goclip_tasks"); const k = person("dri"), DRIVE = "https://drive.google.com/file/d/1AbCdEfGhIjKlMn/view"; await as(k, "POST", "/api/goclip/account/terms", {});
+  const box = (n, b) => { const h = Buffer.alloc(8); h.writeUInt32BE(8 + b.length); h.write(n, 4); return Buffer.concat([h, b]); }, t = Buffer.alloc(100); t.writeUInt32BE(1, 12); t.writeUInt32BE(900, 16);
+  const film = Buffer.concat([box("ftyp", Buffer.from("isom")), box("moov", box("mvhd", t))]), real = globalThis.fetch;
+  globalThis.fetch = async (u, init = {}) => { if (!String(u).includes("drive.usercontent")) return real(u, init); const [a, b] = init.headers.range.slice(6).split("-").map(Number);
+    return new Response(film.subarray(a, b + 1), { status: 206, headers: { "content-range": `bytes ${a}-${b}/${film.length}`, "content-disposition": 'attachment; filename="Episode 4.mp4"' } }); };
+  assert.deepEqual((await as(k, "GET", "/api/goclip/length?link=" + encodeURIComponent(DRIVE))).body, { seconds: 900, name: "Episode 4", file: true });
+  const made = await as(k, "POST", "/api/goclip/jobs", { source_url: DRIVE }); assert.equal(made.status, 200, made.text); globalThis.fetch = real;
+  assert.equal(q("SELECT title t FROM goclip_jobs WHERE id=?", made.body.id).t, "Episode 4");
+  assert.equal((await as(k, "GET", "/api/goclip/account")).body.links_left, 2);
+  assert.equal((await runner("POST", "/api/runner/claim?edit=1&links=0", {})).body.task.job_id, made.body.id, "a machine without the download key can take it");
+  raw.exec("DELETE FROM goclip_tasks");
+});
+
 test("Social accounts: paid only, one a platform, bound to the browser that asked, two customers never mixed, the owner's never touched", async () => {
   await saas.saveSwitches(env, { mode: "open", socials: "youtube,facebook" });
   for (const k of ["fay", "pia", "rob"]) { person(k); await as(k, "POST", "/api/goclip/account/terms", {}); }

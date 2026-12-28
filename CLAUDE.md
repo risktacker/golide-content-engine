@@ -327,6 +327,8 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   with `upgrade:<what>` and the app opens the plans card. Paid plans connect ONE YouTube, Instagram and TikTok each by signing in there (`worker/goclip-social.js`,
   sent from the Worker, never GitHub); a platform is shown to customers only after it approved our app (cockpit switch), he sees every one that has its keys.
 - Paid minutes are paid before they are used and always go first.
+- Links from Google Drive and Dropbox (owner 2026-12-28): `worker/shared-file.js` and `goclip/shared_file.py` (same cases, `tests/fixtures/shared_links.json`): taken straight from there, no
+  downloader paid, not counted as a YouTube link, the address never printed as a clip's source. Next: Twitch, Vimeo, Facebook, X through Apify; TikTok and Instagram last.
 - Free is a promotion, never a plan that goes on (owner 2026-12-28: "only few slots for 3 dollars... nothing for free continuously"): 20 people get 90 minutes ONCE
   (about $3 each, $60 in all; `SWITCHES.spots`, raised in the cockpit when he has the money). A spot is taken when a first video starts (`spotsLeft`), a failed one gives it back.
   When they are gone GoClip is paid only: the site, the emails and the app say so by themselves. The $3 a day for all free users is gone.
