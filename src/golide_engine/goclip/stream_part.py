@@ -11,6 +11,9 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 
+BY_PART = re.compile(r"^https?://(www\.|m\.)?twitch\.tv/(videos/\d+|\w+/v/\d+)", re.I)      # worker/other-sites.js byPart
+
+
 def pieces(playlist: str, base: str, start: float, end: float) -> tuple[str, list[str], float, float]:
     """(the opening piece or "", the pieces that touch start..end, where the first one begins, how long the whole stream is)."""
     at, long, head, first, picked = 0.0, 0.0, "", None, []
@@ -47,6 +50,11 @@ def stream_address(link: str, height: int = 720) -> str:
             raise RuntimeError("This video is private, removed or for members only, so it cannot be downloaded")
         raise RuntimeError(f"This stream could not be opened: {ran.stderr.strip()[-200:]}")
     return ran.stdout.strip().splitlines()[0]
+
+
+def stream_length(link: str) -> float:
+    address = stream_address(link)
+    return pieces(_get(address).decode("utf-8", "replace"), address, 0, 0)[3]
 
 
 def fetch_part(link: str, folder: Path, start: float, end: float, height: int = 720) -> Path:

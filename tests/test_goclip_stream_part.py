@@ -25,4 +25,4 @@ def test_the_part_starts_where_it_was_asked(monkeypatch, tmp_path):
     monkeypatch.setattr(sp, "_get", lambda url: asked.append(url) or (ts / url.rsplit("/", 1)[1]).read_bytes())
     out = sp.fetch_part("https://www.twitch.tv/videos/1", tmp_path / "o", 14, 24)
     long = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout)
-    assert 9.5 < long < 11.5 and len(asked) == 5        # the list and 4 pieces of 10
+    assert 9.5 < long < 11.5 and len(asked) == 4        # the list and 3 pieces of 10

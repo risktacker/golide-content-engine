@@ -409,6 +409,20 @@ test("A Facebook link: counted as a link, measured by the engine; too long, and 
   assert.equal((await as(k, "GET", "/api/goclip/length?link=" + encodeURIComponent(FB))).body.seconds, 3000); raw.exec("DELETE FROM goclip_tasks");
 });
 
+test("A 12-hour stream is never refused on Pro: a part is picked and only that is counted; on a smaller plan the Pro card opens", async () => {
+  raw.exec("DELETE FROM goclip_tasks"); const real = globalThis.fetch, TW = "https://www.twitch.tv/videos/1916636739", ask = "/api/goclip/length?link=" + encodeURIComponent(TW);
+  globalThis.fetch = async (u, o) => String(u).includes("twitch.tv") ? new Response('{"duration":"PT12H0M0S"}') : real(u, o);
+  try {
+    const f = person("twf"); await as(f, "POST", "/api/goclip/account/terms", {});
+    assert.equal((await as(f, "GET", ask)).body.upgrade, "streams"); assert.equal((await as(f, "POST", "/api/goclip/jobs", { source_url: TW, part: { from: 0, to: 600 } })).body.upgrade, "streams");
+    raw.exec("UPDATE goclip_users SET plan='pro' WHERE id='twf-1'"); PEOPLE.twf.plans = [{ entitlement: "goclip-pro", status: "active", expires_at: Date.now() + 20 * 86400e3 }];
+    assert.equal((await as(f, "GET", ask)).body.seconds, 43200);
+    assert.match((await as(f, "POST", "/api/goclip/jobs", { source_url: TW })).body.error, /Pick a part/);
+    const made = await as(f, "POST", "/api/goclip/jobs", { source_url: TW, part: { from: 21600, to: 22800 } }); assert.equal(made.status, 200, made.text);
+    const j = q("SELECT part_start a, part_end b FROM goclip_jobs WHERE id=?", made.body.id); assert.deepEqual([j.a, j.b], [21600, 22800]);
+  } finally { globalThis.fetch = real; raw.exec("DELETE FROM goclip_tasks"); }
+});
+
 test("Social accounts: paid only, one a platform, bound to the browser that asked, two customers never mixed, the owner's never touched", async () => {
   await saas.saveSwitches(env, { mode: "open", socials: "youtube,facebook" });
   for (const k of ["fay", "pia", "rob"]) { person(k); await as(k, "POST", "/api/goclip/account/terms", {}); }

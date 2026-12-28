@@ -58,25 +58,25 @@ def part(link: str) -> dict:
             seen = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,height", "-of", "json", str(f)], capture_output=True, text=True)
             out.update(took=round(time.time() - began), seen=json.loads(seen.stdout or "{}"))
             out["ok"] = bool(out["seen"].get("format"))
-        else:       # YouTube refuses a server's own address: a downloader with home addresses, told the part (3 cents a part, whatever its length)
-            began, (a, b) = time.time(), (time.strftime("%H:%M:%S", time.gmtime(int(x))) for x in span.split("-"))
-            run = req("POST", f"/acts/nodexagent~youtube-video-cut-and-download/runs?timeout=1800&maxTotalChargeUsd={CAP}", {"url": url, "trim": True, "startTime": a, "endTime": b, "quality": "720p"})["data"]
-            while run["status"] in ("READY", "RUNNING") and time.time() - began < 1800:
+        else:       # YouTube: the cheap downloader keeps the whole file on ITS side; we read only the part out of it, over the net (owner 2026-12-28)
+            from golide_engine.apify_video import APIFY_ACTOR
+            began, (x, y) = time.time(), (float(v) for v in span.split("-"))
+            run = req("POST", f"/acts/{APIFY_ACTOR}/runs?memory=4096&timeout=2400&maxTotalChargeUsd={CAP}", {"videoUrls": [url], "format": "video", "quality": "720p", "videoCodec": "smallest"})["data"]
+            while run["status"] in ("READY", "RUNNING") and time.time() - began < 2400:
                 run = req("GET", f"/actor-runs/{run['id']}?waitForFinish=20")["data"]
+                if float(run.get("usageTotalUsd") or 0) > CAP:
+                    run = req("POST", f"/actor-runs/{run['id']}/abort")["data"]
+                    break
             rows = req("GET", f"/datasets/{run['defaultDatasetId']}/items?clean=1&format=json")
-            row = rows[0] if rows else {}
+            row, kept = next((r for r in rows if r.get("fileUrl")), {}), time.time()
             run = req("GET", f"/actor-runs/{run['id']}")["data"]
-            if not row:         # why it stopped, and what it wants to be asked
-                with urllib.request.urlopen(urllib.request.Request(f"{API}/actor-runs/{run['id']}/log", headers={"Authorization": f"Bearer {os.environ['APIFY_TOKEN'].strip()}"}), timeout=60) as r:
-                    out["log"] = r.read().decode("utf-8", "replace")[-900:]
-                build = req("GET", f"/actor-builds/{run['buildId']}")["data"]
-                shape = json.loads(build.get("inputSchema") or "{}").get("properties", {})
-                out["asks"] = {k: v.get("enum") or v.get("type") for k, v in shape.items()}
-            files = [v for v in row.values() if isinstance(v, str) and v.startswith("http") and ("key-value-stores" in v or ".mp4" in v)]
-            seen = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,height", "-of", "json", files[0]], capture_output=True, text=True) if files else None
-            out.update(status=run["status"], why=str(run.get("statusMessage") or "")[:200], usage_usd=run.get("usageTotalUsd"), charged=run.get("chargedEventCounts"), took=round(time.time() - began),
-                       seen=json.loads(seen.stdout or "{}") if seen else {}, fields=sorted(row), said=json.dumps(row)[:400])
-            out["ok"] = bool(out["seen"].get("format"))
+            out.update(status=run["status"], usage_usd=run.get("usageTotalUsd"), charged=run.get("chargedEventCounts"), kept_after=round(kept - began), said={k: v for k, v in (row or (rows or [{}])[0]).items() if isinstance(v, (int, float, str)) and len(str(v)) < 160})
+            if row:
+                f = Path(d) / "part.mkv"
+                ran = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(x), "-t", str(y - x), "-i", row["fileUrl"], "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy", str(f)], capture_output=True, text=True, timeout=900)
+                seen = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,height", "-of", "json", str(f)], capture_output=True, text=True)
+                out.update(part_took=round(time.time() - kept), seen=json.loads(seen.stdout or "{}"), why=ran.stderr[-200:])
+                out["ok"] = bool(out["seen"].get("format"))
     return out
 
 

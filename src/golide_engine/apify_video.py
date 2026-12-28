@@ -12,11 +12,11 @@ APIFY_ACTOR = "johnvc~youtube-download-api"
 
 
 MANY_SITES = "web.harvester~video-downloader"
-OTHER = re.compile(r"^https?://([a-z]+\.)*(tiktok\.com|vimeo\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)/", re.I)
+OTHER = re.compile(r"^https?://([a-z]+\.)*(tiktok\.com|instagram\.com|vimeo\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)/", re.I)
 
 
 def _other_site(req, url: str) -> dict:
-    """TikTok, Vimeo, Facebook and X (owner 2026-12-28), one downloader for all: under 1 cent for a short video, 6 cents for 99 minutes (link-trial.yml), a failed one
+    """TikTok, Instagram, Vimeo, Facebook and X (owner 2026-12-28), one downloader for all: under 1 cent for a short video, 6 cents for 99 minutes (link-trial.yml), a failed one
     is free. Its machine time is not in the run's own cap, so the run is stopped when it passes the link's limit."""
     cap = link_cap() or 0.5
     run = req("POST", f"/acts/{MANY_SITES}/runs?memory=4096&timeout=3600&maxTotalChargeUsd={cap}", {

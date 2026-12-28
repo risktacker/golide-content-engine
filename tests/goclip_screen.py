@@ -35,9 +35,12 @@ PLANS = [dict(id="starter", name="Starter", price=15, minutes=150, longest=60, l
 def customer(pg, look, sent, acct, want):
     """What only a customer has: the link with its part, posting one clip, and the card at a limit (owner 2026-12-25)."""
     pg.fill("#link", "https://youtu.be/abcdefghijk"); pg.wait_for_selector("#part:visible"); look("link")
-    assert pg.inner_text("#partsay") == "Clip 0:00 to 60:00" and "Uses 60 of your 112" in pg.inner_text("#partuse")
+    assert pg.inner_text("#partsay") == "Clip 0:00 to 1:00:00" and "Uses 60 of your 112" in pg.inner_text("#partuse")
     pg.evaluate("document.querySelector('#pto').value=5400;document.querySelector('#pto').oninput()")
-    assert pg.inner_text("#partsay") == "Clip 30:00 to 90:00", "the part moves, it never grows past the plan"
+    assert pg.inner_text("#partsay") == "Clip 30:00 to 1:30:00", "the part moves, it never grows past the plan"
+    assert "1 hour 30 minutes long" in pg.inner_text("#partwhy")
+    pg.fill("#tfrom", "10:00"); pg.press("#tfrom", "Enter"); assert pg.inner_text("#partsay") == "Clip 10:00 to 1:10:00" and pg.input_value("#tto") == "1:10:00", "a typed time moves the part"
+    pg.fill("#tto", "1:30:00"); pg.press("#tto", "Enter"); assert pg.inner_text("#partsay") == "Clip 30:00 to 1:30:00"
     pg.click("#partmore"); look("upgrade"); assert pg.locator("#up a").count() == 1 and pg.locator('#up a[href="/checkout/goclip-pro"]').count() == 1, "only a plan that clips more at once"
     pg.keyboard.press("Escape"); assert pg.locator("#up").is_hidden()
     pg.check("#terms"); pg.click("#go"); pg.wait_for_function("document.querySelector('#go').textContent==='Find clips'"); pg.wait_for_timeout(150)

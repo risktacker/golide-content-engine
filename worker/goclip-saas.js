@@ -10,7 +10,7 @@
 import { readPictures, picturePath } from "./goclip-plus.js";
 import {linkedSeconds, uploadedSeconds} from "./video-length.js";
 import {sharedFile, sharedInfo} from "./shared-file.js";
-import {TAKES, siteInfo, siteOf} from "./other-sites.js";
+import {TAKES, byPart, siteInfo, siteOf} from "./other-sites.js";
 import {SOCIALS, customerAccounts, disconnectCustomer, ensureCustomerSocial, postRefused, startCustomerOauth} from "./goclip-social.js";
 import {socialOAuthConfigured} from "./social-oauth.js";
 
@@ -38,6 +38,7 @@ export const NEW_LOOKS = 5;  // how often the look of one clip can be changed; e
 // Our machine on Cloudflare: 4 CPUs, 12 GB and 20 GB of disk, per second (their price list, 2026-12-23)
 const MACHINE_USD = 4 * 0.000020 + 12 * 0.0000025 + 20 * 0.00000007;
 const SOURCE_MAX = 180;      // minutes a whole video may have, whatever part of it is clipped
+const STREAM_MAX = 720;     // a stream taken by the part (Pro): only the part is fetched, so its whole length costs nothing (owner 2026-12-28)
 const ROLL_DAYS = 62;        // unused credits of a paid month stay one more month
 const LEASE = {cut:4 * 3600e3, auto:3600e3, edit:3 * 3600e3, fix:3 * 3600e3, brand:3600e3};
 const PART_MB = 90;          // goclip.js PART_LIMIT
@@ -146,6 +147,11 @@ const ownFile = (link) => { try { return Boolean(sharedFile(link)); } catch { re
 async function lengthOf(env, link) {
   if (!siteOf(link)) return (await linkedSeconds(link)) || null;
   return Number((await env.DB.prepare("SELECT v FROM goclip_settings WHERE k=?").bind("len:" + text(link)).first())?.v) || (await siteInfo(link)).seconds;
+}
+/** Why this link may not be clipped on this plan: streams come with Pro (owner 2026-12-28), and a video too long to be fetched whole is refused. */
+function linkRefused(plan, link, seconds) {
+  if (byPart(link)) return plan !== "pro" ? limit("Twitch streams come with Pro: paste a stream of up to 12 hours and pick the part to clip.", "streams") : seconds > STREAM_MAX * 60 + 60 ? fail("GoClip takes streams up to 12 hours.", 413) : null;
+  return seconds > SOURCE_MAX * 60 + 60 ? fail(`GoClip takes ${siteOf(link) || "YouTube"} videos up to ${SOURCE_MAX / 60} hours by link. Upload the part you want to clip.`, 413) : null;
 }
 const YT = /^https?:\/\/([a-z]+\.)?(youtube\.com|youtu\.be)\//i;
 const unread = (link) => YT.test(text(link)) ? "YouTube did not tell us how long this video is. Upload the file instead." : TAKES;
@@ -504,7 +510,7 @@ export async function handleSaas(request, env, url, handlers) {
     const link = inner.searchParams.get("link");
     try { const file = sharedFile(link); if (file) { const f = await sharedInfo(file); return f.size > PLANS[user.plan].gb * 1073741824 ? limit(tooBig(user.plan), "size", 413) : json({seconds:f.seconds, name:f.name, file:true}); } } catch (e) { return fail(e.message); }
     const seconds = await lengthOf(env, link);
-    return seconds === null ? fail(unread(link)) : json({seconds, site:siteOf(link) || "YouTube"});
+    return seconds === null ? fail(unread(link)) : linkRefused(user.plan, link, seconds) || json({seconds, site:siteOf(link) || "YouTube"});
   }
   if (!await owns(env, user.id, inner)) return fail("not found", 404);
   let body = null;
@@ -533,8 +539,9 @@ export async function handleSaas(request, env, url, handlers) {
     // the length is known before a machine starts, and before a link is downloaded
     const key = text(body.upload_key), seconds = key ? await uploadedSeconds(env.MEDIA, key) : file ? file.seconds : await lengthOf(env, body.source_url);
     if (!key && !file && seconds === null) return fail(unread(body.source_url));
+    const no = isLink && linkRefused(user.plan, body.source_url, seconds); if (no) return no;
     const part = partOf(body.part, seconds), need = Math.ceil(part.seconds / 60 - 0.05);
-    const why = seconds > SOURCE_MAX * 60 + 60 ? `GoClip takes videos up to ${SOURCE_MAX / 60} hours. Cut this one first.` : "";
+    const why = !isLink && seconds > SOURCE_MAX * 60 + 60 ? `GoClip takes videos up to ${SOURCE_MAX / 60} hours. Cut this one first.` : "";
     const much = why ? "" : tooLong(user.plan, part.seconds) || (need > left ? `That is ${need} minutes and you have ${left} left. Pick a shorter part.` : "");
     if (why || much) { if (key) await env.MEDIA.delete(key); return why ? fail(why, 413) : limit(much, need > left ? "minutes" : "length", 413); }
     const made = await handlers.api(new Request(inner, request), env, inner, user.id);

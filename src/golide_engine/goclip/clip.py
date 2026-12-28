@@ -99,12 +99,22 @@ def fetch_source(job: dict[str, Any], folder: Path, resolve_r2: Callable[[str], 
         raise ValueError("the job has neither a link nor an upload")
     if own := shared_file(url):                 # their own file on Google Drive or Dropbox
         return fetch_shared(own, folder), {"title": str(job.get("title") or ""), "creator": ""}
+    if BY_PART.match(url):                      # a stream: only the picked part ever leaves the site, and nobody is paid for it
+        start, end = float(job.get("part_start") or 0), float(job.get("part_end") or 0)
+        if end <= start:
+            start, end = 0.0, stream_length(url)
+            if end > 90 * 60:
+                paid = call("POST", "/api/engine/goclip/charge", {"id": job["id"], "seconds": end})      # says no and keeps the length: pasted again, the part is asked
+                if not paid.get("ok"):
+                    raise RuntimeError(paid.get("error") or "Paste the link again and pick a part of it")
+        return fetch_part(url, folder, start, end, 1080 if not os.getenv("GOCLIP_TASK_TOKEN") else 720), {"title": str(job.get("title") or ""), "creator": str(job.get("creator") or ""), "part": [start, end]}
     if not os.environ.get("APIFY_TOKEN", "").strip():
         raise RuntimeError("Links are not switched on here. Upload the video file")
     return apify_download(url, folder)      # links go through Apify only, never cookies (owner 2026-12-24)
 
 
 from .shared_file import fetch_shared, shared_file  # noqa: E402
+from .stream_part import BY_PART, fetch_part, stream_length  # noqa: E402
 from ..apify_video import apify_download  # noqa: E402  (shared with the engine's model-video reader)
 
 
@@ -905,7 +915,8 @@ def run(job_id: str, work: Path) -> None:
                 _put(source, f"{cache}/source.mp4", "video/mp4")
             cached_meta.write_text(json.dumps({"origin": origin, "words": []}), encoding="utf-8")
             _put(cached_meta, f"{cache}/cache.json", "application/json")
-        source = take_part(source, job, work)
+        if not origin.get("part"):                  # a stream came as its part already
+            source = take_part(source, job, work)
         info = probe(source)
         if info["duration"] > 4 * 3600:
             raise RuntimeError("the video is longer than 4 hours")

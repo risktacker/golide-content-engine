@@ -184,6 +184,7 @@ body.saas .own{display:none!important}body:not(.saas) .cust{display:none!importa
 body.saas:not(.posts) .pick{display:none}
 /* which part of a long video to clip */
 .part{border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);padding:16px 18px;margin-top:12px}
+.part #partwhy{margin:0 0 12px;line-height:1.5}.part .times{display:flex;gap:12px;margin-top:12px}.part .times label{flex:1;min-width:0;display:grid;gap:6px;font-size:13px;color:var(--muted)}.part .times input{width:100%}
 .part .ln{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}.part .ln b{font-weight:500}
 .range{position:relative;height:44px;margin:12px 0 4px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 1px,transparent 1px 12px),var(--raised)}
 .range i{position:absolute;top:0;bottom:0;background:var(--gold);opacity:.75;border-radius:2px}
@@ -223,10 +224,11 @@ body.saas:not(.posts) .pick{display:none}
       <p><span class="drag">or drop it here</span></p><p class="note cust" id="limit"></p></label>
     <div class="picked" id="chosen" hidden><div class="ln"><div class="grow"><b id="fname"></b><span class="note" id="finfo"></span></div><button class="btn sm" id="fclear" type="button">Change</button></div>
       <div id="upbox" hidden><div class="bar" id="bar"><i></i></div><span class="note" id="uptext" role="status"></span></div></div>
-    <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="Link to the video" placeholder="Or paste a link: YouTube, Drive, Dropbox, TikTok, Vimeo"><p class="note cust" id="linkinfo" style="margin-top:8px" role="status"></p></div>
-    <div class="part cust" id="part" hidden><div class="ln"><b id="partsay"></b><span class="note" id="partuse"></span></div>
+    <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="Link to the video" placeholder="Or paste a link: YouTube, Drive, Dropbox, TikTok, Instagram"><p class="note cust" id="linkinfo" style="margin-top:8px" role="status"></p></div>
+    <div class="part cust" id="part" hidden><p id="partwhy" hidden></p><div class="ln"><b id="partsay"></b><span class="note" id="partuse"></span></div>
       <div class="range"><i id="partbar"></i><input type="range" id="pfrom" min="0" step="1" aria-label="Start of the part"><input type="range" id="pto" min="0" step="1" aria-label="End of the part"></div>
-      <div class="ends"><span>0:00</span><span id="partlen"></span></div><button class="linkish" id="partmore" type="button" hidden></button></div>
+      <div class="ends"><span>0:00</span><span id="partlen"></span></div>
+      <div class="times"><label>From<input class="field" id="tfrom" inputmode="text" autocomplete="off" aria-label="Start time"></label><label>To<input class="field" id="tto" inputmode="text" autocomplete="off" aria-label="End time"></label></div><button class="linkish" id="partmore" type="button" hidden></button></div>
     <label class="tick cust" id="termsrow" hidden style="margin-top:12px"><input type="checkbox" id="terms"><span>I have the right to use the videos I clip here, and I accept <a href="/goclip/terms" target="_blank">GoClip's terms</a>.</span></label>
     <div class="go"><button class="btn main" id="go" type="button" hidden>Find clips</button><span class="note" id="usage"></span></div>
     <div class="warn" id="setup"></div>
@@ -309,6 +311,7 @@ async function api(path,opt={}){
 // a clip edited after it was cut (its hook burned on) gets a new address, so the phone never shows its cached old copy
 const file=(k,dl,c)=>BASE+"/api/goclip/file?key="+encodeURIComponent(k)+(dl?"&download=1":"")+(c&&version(c)?"&v="+version(c):"");
 function version(c){let h="";try{h=(JSON.parse(c.meta||"{}").hook_burned)?"h1":"";}catch(e){}return h+(c.pro_at?"p"+Date.parse(c.pro_at):"");}
+const hms=(s)=>{s=Math.round(s);return s<3600?mmss(s):Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
 const mmss=(s)=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 
 const RULES_GRID=document.querySelector("#newrules .rules-grid").outerHTML;
@@ -316,9 +319,9 @@ const RULES_GRID=document.querySelector("#newrules .rules-grid").outerHTML;
 const bad=(e)=>e.upgrade&&acct?upgrade(e.upgrade,e.message):toast(e.message);
 let upFrom=null;
 function upgrade(what,why){
-  const ids=["free","starter","pro"], here=ids.indexOf(acct.plan), more=acct.plans.filter((p)=>ids.indexOf(p.id)>here&&(what!=="length"||p.longest>acct.longest)), pack=what==="minutes"||what==="length"&&acct.left.minutes<acct.longest;
+  const ids=["free","starter","pro"], here=ids.indexOf(acct.plan), more=acct.plans.filter((p)=>ids.indexOf(p.id)>here&&(what!=="length"||p.longest>acct.longest)&&(what!=="streams"||p.id==="pro")), pack=what==="minutes"||what==="length"&&acct.left.minutes<acct.longest;
   if(!more.length&&!pack){toast(why);return;}
-  const head={plan:"Upgrade your plan",minutes:"More minutes",length:"Clip a longer part",links:"More links",social:"Post straight from GoClip",active:"More videos at a time",size:"Bigger files"}[what]||"Get more";
+  const head={plan:"Upgrade your plan",minutes:"More minutes",length:"Clip a longer part",links:"More links",social:"Post straight from GoClip",active:"More videos at a time",size:"Bigger files",streams:"Clip long streams"}[what]||"Get more";
   const say=(p)=>`${p.minutes} minutes of video a month, up to ${p.longest} from one video, ${p.links} links`+(p.social&&(acct.socials||[]).length?", posting to your accounts":"");
   $("#up").innerHTML=`<div class="zoom" tabindex="-1"><button class="icon" data-upclose aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="uptitle">${head}</h2><p class="why">${esc(why)}</p>
     ${more.map((p,i)=>`<div class="offer"><b>${esc(p.name)}, $${p.price} a month</b><span class="note">${say(p)}</span><a class="btn ${i?"":"main"}" href="/checkout/goclip-${p.id}">Get ${esc(p.name)}</a></div>`).join("")}
@@ -598,7 +601,8 @@ const allowed=()=>acct?Math.min(acct.longest,Math.max(0,acct.left.minutes))*60:0
 function showPart(){
   const on=SAAS&&acct&&secs>120&&allowed()>=60;$("#part").hidden=!on;if(!on)return;
   const end=Math.floor(secs);for(const i of [$("#pfrom"),$("#pto")])i.max=end;
-  $("#pfrom").value=0;$("#pto").value=secs<=allowed()+3?end:Math.min(end,allowed());$("#partlen").textContent=mmss(end);
+  $("#pfrom").value=0;$("#pto").value=secs<=allowed()+3?end:Math.min(end,allowed());$("#partlen").textContent=hms(end);
+  $("#partwhy").hidden=secs<=allowed()+3;$("#partwhy").textContent=`This video is ${spell(secs)} long. Choose the part you want clipped, up to ${spell(allowed())}.`;
   const over=secs>acct.longest*60+3, short=!over&&secs>allowed()+3, next=acct.plans.some((p)=>p.longest>acct.longest);
   $("#partmore").hidden=!(short||over&&next);$("#partmore").dataset.up=short?"minutes":"length";$("#partmore").textContent=short?`You have ${acct.left.minutes} minutes left. Get more`:`${acct.plan_name} clips ${acct.longest} minutes at a time. Clip more`;movePart();}
 function movePart(who){
@@ -607,13 +611,17 @@ function movePart(who){
   if(who==="from"){a=Math.min(a,end-min);if(b-a<min)b=a+min;if(b-a>max)b=a+max;}else if(who==="to"){b=Math.max(b,min);if(b-a<min)a=b-min;if(b-a>max)a=b-max;}
   $("#pfrom").value=a;$("#pto").value=b;const all=a<1&&b>=end;
   $("#pfrom").setAttribute("aria-valuetext",mmss(a));$("#pto").setAttribute("aria-valuetext",mmss(b));
-  $("#partbar").style.cssText=`left:${a/end*100}%;width:${(b-a)/end*100}%`;$("#partsay").textContent=all?"The whole video":`Clip ${mmss(a)} to ${mmss(b)}`;
+  $("#partbar").style.cssText=`left:${a/end*100}%;width:${(b-a)/end*100}%`;$("#partsay").textContent=all?"The whole video":`Clip ${hms(a)} to ${hms(b)}`;for(const [i,v] of [["#tfrom",a],["#tto",b]])if(document.activeElement!==$(i))$(i).value=hms(v);
   $("#partuse").textContent=`Uses ${Math.ceil((b-a)/60-.05)} of your ${acct.left.minutes} minutes`;}
+const spell=(s)=>{const m=Math.round(s/60), h=Math.floor(m/60), r=m%60, n=(x,w)=>`${x} ${w}${x===1?"":"s"}`;return h?n(h,"hour")+(r?` ${n(r,"minute")}`:""):n(m,"minute");};
+// a time typed as people write it: 1:20:00, 80:00, or plain minutes
+const timeOf=(t)=>{t=t.trim();if(!/^\d+(:\d{1,2}){0,2}$/.test(t))return NaN;const p=t.split(":").map(Number);return p.length===1?p[0]*60:p.reduce((a,b)=>a*60+b,0);};
+for(const [i,at,who] of [["#tfrom","#pfrom","from"],["#tto","#pto","to"]]){$(i).onchange=()=>{const s=timeOf($(i).value);$(i).blur();if(s>=0)$(at).value=s;movePart(s>=0?who:"");};$(i).onkeydown=(e)=>{if(e.key==="Enter"){e.preventDefault();$(i).blur();}};}
 $("#pfrom").oninput=()=>movePart("from");$("#pto").oninput=()=>movePart("to");
 $("#partmore").onclick=()=>upgrade($("#partmore").dataset.up,$("#partmore").dataset.up==="minutes"?`You have ${acct.left.minutes} minutes left.`:`${acct.plan_name} clips up to ${acct.longest} minutes of one video at a time.`);
 const partNow=()=>$("#part").hidden?undefined:{from:Number($("#pfrom").value),to:Number($("#pto").value)};
 function linkSay(t){if(SAAS&&acct&&acct.links_on)$("#linkinfo").textContent=t??`${acct.links_left} of ${acct.links} links left this month`;}
-const otherSite=(u)=>/^https?:\/\/([a-z]+\.)?(tiktok\.com|vimeo\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)\/.{4}/i.test(u);
+const otherSite=(u)=>/^https?:\/\/([a-z]+\.)?(tiktok\.com|instagram\.com|twitch\.tv|vimeo\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)\/.{4}/i.test(u);
 const ownFile=(u)=>/^https:\/\/((drive|docs)\.google\.com\/(file\/|open|uc|drive\/folders)|(www\.|m\.)?dropbox\.com\/(scl|s|sh)\/)/.test(u);
 // a link: its length is asked from YouTube or read from the file, so the part can be picked before anything is fetched
 function linkIn(){
@@ -621,8 +629,8 @@ function linkIn(){
   if(id===asked)return;asked=id;clearTimeout(askLater);if(!picks){secs=0;showPart();}
   if(!id){linkSay();return;}
   linkSay("Reading the length");
-  askLater=setTimeout(async()=>{let s=0,why="";try{s=(await api("/api/goclip/length?link="+encodeURIComponent(url))).seconds;}catch(e){why=e.message;}
-    if(asked!==id||picks)return;secs=s||0;showPart();linkSay(why||(secs>acct.source_max*60+60?`GoClip takes videos up to ${acct.source_max/60} hours.`:undefined));},350);}
+  askLater=setTimeout(async()=>{let s=0,why="";try{s=(await api("/api/goclip/length?link="+encodeURIComponent(url))).seconds;}catch(e){why=e.message;if(e.upgrade&&asked===id&&!picks)upgrade(e.upgrade,e.message);}
+    if(asked!==id||picks)return;secs=s||0;showPart();linkSay(why||undefined);},350);}
 function ready(){const some=Boolean(picks||$("#link").value.trim());$("#go").hidden=!some;$("#termsrow").hidden=!some||Boolean(acct&&acct.terms);$("#go").disabled=uploading||!some||Boolean(data.usage&&data.usage.full);}
 // one video's limit on this plan, said before anything is sent (the server checks it again)
 function tooLong(f,s){if(!SAAS||!acct||!acct.longest)return "";if(f&&f.size>acct.gb*1073741824)return `Over ${acct.gb} GB. Export a smaller one (720p is enough).`;
