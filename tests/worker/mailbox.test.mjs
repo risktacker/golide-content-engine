@@ -233,3 +233,9 @@ test("a scam goes to Spam in red with its reason; Not spam is his word and stays
   await arrive(env, "hello@golidee.com", fake("s2", "References: <s1@h.example>\n"));
   assert.equal((await inbox(env)).length, 1);
 });
+
+test("a system email never leaves as bare lines: it opens with a headline, its facts on a slip, nothing in it can carry html", async () => {
+  const { emailHtml } = await import("../../worker/mail.js");
+  assert.match(emailHtml({ subject: "Your clips <b>", body: "Hello" }), /<h1[^>]*>Your clips &lt;b&gt;<\/h1>/);
+  assert.match(emailHtml({ subject: "s", title: "9 clips", body: "Hello", facts: [["Clips", "<i>9"]] }), /9 clips[\s\S]*&lt;i&gt;9/);
+});

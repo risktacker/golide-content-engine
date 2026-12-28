@@ -157,7 +157,10 @@ async function tellReady(env, job) {
   if ((await readSwitches(env)).mail !== "on" || !env.RESEND_API_KEY) return;
   const user = await env.DB.prepare("SELECT email,name FROM goclip_users WHERE id=?").bind(job.owner_id).first();
   if (!user?.email) return;
-  await sendMail(env, {to:user.email, subject:"Your clips are ready", body:`Hi ${text(user.name).includes("@") ? "there" : text(user.name).split(" ")[0] || "there"},\n\nThe clips from "${text(job.title)}" are ready. They are kept for 3 days, so download the ones you want.`,
+  const first = text(user.name).includes("@") ? "" : text(user.name).split(/\s+/)[0], hi = first ? `, ${first}` : "", made = Number((await env.DB.prepare("SELECT COUNT(*) n FROM goclip_clips WHERE job_id=?").bind(job.id).first())?.n || 0);
+  const until = new Date(Date.now() + KEEP_HOURS * 3600e3).toLocaleDateString("en-GB", {day:"numeric", month:"long", timeZone:"UTC"});
+  await sendMail(env, {to:user.email, subject:`Your ${made === 1 ? "clip is" : "clips are"} ready${hi}`, title:`Your ${made === 1 ? "clip is" : `${made} clips are`} ready${hi}.`, body:"Every one is edited, with captions. Download the ones you want before they are deleted.",
+    facts:[["Video", text(job.title).slice(0, 90)], ["Clips", String(made)], ["Kept until", until]],
     action:{label:"Open your clips", url:"https://golidee.com/goclip/app"}, box:"support", name:"GoClip by GOLIDE", role:"Help with accounts and downloads"});
 }
 // a customer hears that the clips are ready once the last edit of the video is in

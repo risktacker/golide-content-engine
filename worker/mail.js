@@ -70,10 +70,16 @@ export function filmCard(name) {
 <tr><td bgcolor="${GOLD}" style="background:${GOLD};border-radius:0 0 13px 13px"><a href="${url}" style="display:block;padding:15px 20px;font-size:15px;line-height:1.2;font-weight:600;color:#1a1407;text-decoration:none">&#9654;&nbsp; Watch the film &nbsp;<span style="font-weight:400;color:#5c4a17">20 seconds</span></a></td></tr></table>`;
 }
 
-export function emailHtml({ subject, body, action, ...who }) {
+/** The line an email opens with, the same as golidee.com's (golide worker/mail-look.ts h). */
+export const headline = (t) => `<h1 style="margin:0 0 12px;font-size:23px;line-height:1.3;letter-spacing:-.2px;font-weight:500;color:${INK}">${esc(t)}</h1>`;
+/** Facts in two columns on a slip of our own paper. */
+export const slip = (rows) => `${T("margin:4px 0 24px", 'width="100%"')}<tr><td bgcolor="#fbf6e9" style="background:#fbf6e9;border:1px solid #ece2c8;border-radius:14px;padding:8px 22px">${T("", 'width="100%"')}${rows.map(([k, v], i) => { const top = i ? "border-top:1px solid #ece2c8;" : "";
+  return `<tr><td valign="top" style="padding:11px 14px 11px 0;${top}font-size:15px;line-height:1.5;color:${MUTED};white-space:nowrap">${esc(k)}</td><td align="right" style="padding:11px 0;${top}font-size:15px;line-height:1.5;font-weight:500;color:${INK}">${esc(v)}</td></tr>`; }).join("")}</table></td></tr></table>`;
+// No email leaves as bare lines (owner 2026-12-28): without a title of its own it opens with its subject.
+export function emailHtml({ subject, body, action, title = subject, facts, ...who }) {
   const paragraphs = clean(body).split(/\n{2,}/).map((p) =>
     `<p style="margin:0 0 16px">${esc(p).replace(/\n/g, "<br>").replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]]/g, (u) => `<a href="${u}" style="color:${GOLD_TEXT}">${u}</a>`)}</p>`).join("");
-  return brandShell({ subject, preheader: clean(body).slice(0, 120), inner: paragraphs + (action ? button(action.label, action.url) : ""), ...who });
+  return brandShell({ subject, preheader: clean(body).slice(0, 120), inner: headline(title) + paragraphs + (facts ? slip(facts) : "") + (action ? button(action.label, action.url) : ""), ...who });
 }
 
 // ----------------------------------------------------------------- send ----
@@ -94,14 +100,14 @@ export async function deliver(env, mail, key = "") {
 }
 
 /** A simple system email in the GOLIDE design, from the desk it belongs to (`box`: hello, support, billing ...). */
-export async function sendMail(env, { to, subject, body, action, box = "hello", name = "GOLIDE", role = "" }) {
+export async function sendMail(env, { to, subject, body, action, title, facts, box = "hello", name = "GOLIDE", role = "" }) {
   const address = clean(to).toLowerCase();
   if (!EMAIL.test(address)) throw new Error("enter a valid email address");
   if (!clean(subject)) throw new Error("subject is required");
   if (!clean(body)) throw new Error("message is empty");
   const mine = `${box}@golidee.com`;
   const id = await deliver(env, { from: `${name} <${mine}>`, to: [address], reply_to: mine, subject: clean(subject),
-    html: emailHtml({ subject, body, action, address: mine, name, role }), text: clean(body) + (action ? `\n\n${action.label}: ${action.url}` : "") + `\n\n${name} · golidee.com` });
+    html: emailHtml({ subject, body, action, title, facts, address: mine, name, role }), text: clean(body) + (facts ? "\n\n" + facts.map(([k, v]) => `${k}: ${v}`).join("\n") : "") + (action ? `\n\n${action.label}: ${action.url}` : "") + `\n\n${name} · golidee.com` });
   return { id, to: address };
 }
 

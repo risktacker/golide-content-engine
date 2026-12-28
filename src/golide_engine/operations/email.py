@@ -157,6 +157,7 @@ def build_nothing_to_model(*, job_id: str, format_name: str, reason: str) -> Ema
         "The engine only makes a video when it can model one that is taking numbers right now, "
         "so nothing was made and nothing was spent on a script. The next scheduled run tries again.\n"
     )
+    message.add_alternative(_alert(f"No {label.lower()} today.", [f"{reason}.", "The engine only makes a video when it can model one that people are watching now. Nothing was made and nothing was spent on a script. The next scheduled run tries again."], "Open Studio", STUDIO_URL), subtype="html")
     return message
 
 
@@ -181,6 +182,7 @@ def build_reconnect_reminder(*, platform: str, days_left: int, account: str = ""
         intro +
         f"Takes 20 seconds: open Studio, Connections, Reconnect {name}, Allow.\n\n{link}\n"
     )
+    message.add_alternative(_alert(f"Reconnect {name}.", [intro.strip(), f"It takes 20 seconds: open Connections, press Reconnect {name}, then Allow."], f"Reconnect {name}", link), subtype="html")
     return message
 
 
@@ -234,6 +236,16 @@ def build_video_ready(*, title: str, video_url: str, production_id: str) -> Emai
 
 def send_video_ready(**kwargs) -> bool:
     return _send(build_video_ready(**kwargs))
+
+
+def _alert(title: str, lines: list[str], label: str, link: str) -> str:
+    """A short alert in the GOLIDE look: a line that says it, why, and the one button (owner 2026-12-28: none leaves as bare text)."""
+    words = "".join(f'<p style="margin:0 0 16px">{html.escape(line)}</p>' for line in lines)
+    return _frame(
+        f'<h1 style="margin:0 0 12px;font-size:23px;line-height:1.3;letter-spacing:-.2px;font-weight:500;color:#16181d">{html.escape(title)}</h1>{words}'
+        '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 0"><tr><td bgcolor="#e9c46a" style="background:#e9c46a;border-radius:10px">'
+        f'<a href="{html.escape(link)}" style="display:inline-block;padding:14px 22px;font-size:15px;line-height:1;font-weight:600;color:#1a1407;text-decoration:none">{html.escape(label)}</a></td></tr></table>'
+    )
 
 
 def _frame(inner: str) -> str:

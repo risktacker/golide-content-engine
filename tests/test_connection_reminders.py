@@ -30,7 +30,7 @@ class ConnectionReminderTests(unittest.TestCase):
     def test_email_points_to_connections(self):
         message = build_reconnect_reminder(platform="linkedin", days_left=7)
         self.assertIn("in 7 days", message["Subject"])
-        self.assertIn("#connections", message.get_content())
+        self.assertIn("#connections", message.get_body(("plain",)).get_content())
 
 
 if __name__ == "__main__":

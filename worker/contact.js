@@ -57,12 +57,12 @@ async function overLimit(db, ip, now) {
 async function notifyOwner(env, f) {
   if (!env.RESEND_API_KEY || !env.OWNER_EMAIL) return;
   const subject = `Website: ${f.topic} (from ${f.name})`.slice(0, 180);
-  const body = `${f.name} <${f.email}> wrote through golidee.com:\n\n${f.message}\n\nReply to this email to answer them, or answer from the Studio Inbox.`;
+  const body = `${f.message}\n\nReply to this email to answer them, or answer from the Studio Inbox.`, facts = [["From", f.name], ["Email", f.email], ["About", f.topic]];
   await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
     body: JSON.stringify({ from: MAIL_FROM, to: [env.OWNER_EMAIL], reply_to: f.email, subject,
-      html: emailHtml({ subject, body, badges: false }), text: body }),
+      html: emailHtml({ subject, body, title: `${f.name} wrote to you`, facts, badges: false }), text: `${f.name} <${f.email}> wrote through golidee.com:\n\n${body}` }),
   }).catch((e) => console.log(JSON.stringify({ contact_notify: "failed", error: String(e) })));
 }
 

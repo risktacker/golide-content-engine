@@ -116,7 +116,7 @@ class NoFallbackTests(unittest.TestCase):
         message = build_nothing_to_model(job_id="golide-long-2026-10-24", format_name="long",
                                          reason="no trending long video cleared the numbers bar")
         self.assertIn("No long video today", message["Subject"])
-        self.assertIn("numbers bar", message.get_content())
+        self.assertIn("numbers bar", message.get_body(("plain",)).get_content())
 
 
 class SourceInEmailTests(unittest.TestCase):

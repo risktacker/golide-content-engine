@@ -269,6 +269,8 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   header, never the envelope (that is a bounce address).
 - Emails and files live in the private bucket golide-mail; never swept. Received html is shown only in the sealed frame (`framePage`).
 - Cold outreach never goes through Resend (its rules forbid it and would close the account).
+- No email leaves without the design (owner 2026-12-28, an old plain weekly report reached him): a headline of 23 px, facts on a paper slip, one button. Tests: `tests/test_email_design.py`, the site's
+  `tests/receipt-mail.test.mjs`. The sign-up, password and new-address emails are Supabase's: ours are in the site repo, `docs/supabase-emails/`, pasted in its dashboard, sent through our own sender (SMTP).
 - One look for every email (owner 2026-12-24, approved): `worker/mail.js` brandShell (company) and letterShell (a person writing), the site's
   `worker/mail-look.ts`, the engine's `operations/email.py` _frame: white, our gold on buttons, a cream foot, never a black slab; the 4 sites that list us
   in words with links, on a first email only. A golidee.com/films/<name> link on its own line becomes the film. Each email leaves from the address whose
