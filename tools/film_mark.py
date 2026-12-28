@@ -14,7 +14,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FONT = Path(__file__).resolve().parents[1] / "assets/fonts"
 GOLD = (214, 164, 50)
@@ -36,8 +36,14 @@ def logo(height: int, ink: tuple[int, int, int]) -> Image.Image:
         d.text((x, 32 * k), c, font=font, fill=(*ink, 255), anchor="lm", stroke_width=round(.5 * k), stroke_fill=(*ink, 255))
         x += font.getlength(c) + gap
     im = im.resize((wide // 4, height), Image.LANCZOS)
-    im.putalpha(im.getchannel("A").point(lambda a: round(a * .82)))
-    return im
+    # a soft glow of the other ink: on TixSight the logo stood half on a white card and half on black, and half of it was gone
+    pad, other = height // 3, (0, 0, 0) if sum(ink) > 380 else (255, 255, 255)
+    whole = Image.new("RGBA", (im.width + 2 * pad, im.height + 2 * pad), (*ink, 0))
+    whole.paste(im, (pad, pad))
+    glow = Image.new("RGBA", whole.size, (*other, 0))
+    glow.putalpha(whole.getchannel("A").filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(height / 14)).point(lambda a: min(165, round(a * 1.1))))
+    whole.putalpha(whole.getchannel("A").point(lambda a: round(a * .94)))
+    return Image.alpha_composite(glow, whole)
 
 
 def spans(dark: list[bool], step: float) -> list[tuple[float, float]]:
@@ -65,15 +71,15 @@ def spans(dark: list[bool], step: float) -> list[tuple[float, float]]:
 def mark(film: str, out: str) -> dict:
     v = cv2.VideoCapture(film)
     fps, w, h = v.get(cv2.CAP_PROP_FPS) or 30, int(v.get(cv2.CAP_PROP_FRAME_WIDTH)), int(v.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    height, m = round(min(w, h) * .046), round(min(w, h) * .032)
+    height, m = round(min(w, h) * .046), round(min(w, h) * .02)
     size = logo(height, (17, 17, 17)).size
-    spots = {"right": (w - size[0] - m, h - height - m), "left": (m, h - height - m)}
+    spots = {"right": (w - size[0] - m, h - size[1] - m), "left": (m, h - size[1] - m)}
     busy, light, every, n = {s: 0.0 for s in spots}, {s: [] for s in spots}, max(1, round(fps / 10)), 0
     while v.grab():
         if n % every == 0:
             f = cv2.cvtColor(v.retrieve()[1], cv2.COLOR_BGR2GRAY)
             for s, (x, y) in spots.items():
-                p = f[y:y + height, x:x + size[0]]
+                p = f[y:y + size[1], x:x + size[0]]
                 busy[s] += float((cv2.Canny(p, 60, 140) > 0).mean())
                 light[s].append(float(np.median(p)))
         n += 1
