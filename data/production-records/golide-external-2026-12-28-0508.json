@@ -1,0 +1,619 @@
+{
+  "production_id": "golide-external-2026-12-28-0508",
+  "youtube_video_id": "CzkdLVAvkks",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "CzkdLVAvkks",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-28T04:54:01.792135+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "External video · 2026-12-28",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-28T03:08:40Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "Over the last few weeks Anthropic shipped new models, put docs,\nslides and designs inside every chat, and launched a whole new agent app.\nPeople are calling it Claude 2.0, which is just a nickname,\nnot a new model.\nIf you feel a little lost right now, that's normal.\nSo here are the Claude concepts you actually need, in plain English,\nand you don't need to know how to code for any of them.\nConcept one, the models.\nClaude isn't one AI, it's a family.\nHaiku is the small one, cheapest and fastest.\nSonnet is the everyday workhorse.\nOpus is the one you hand the big, long, messy jobs to.\nAbove them sits Fable, the top tier,\nbuilt for long demanding work and very expensive,\nand Anthropic's own notes say Opus 5.5 performs near Fable level on most work.\nThink of them like a team.\nConcept two, tokens and the context window.\nA token is a chunk of a word, and it's how everything is measured,\nboth what you pay and how fast you hit your limits.\nThe context window is how much Claude can hold in its head at once.\nIn Claude Code that's 1 million tokens, which Anthropic says is roughly 555,000 words.\nAnd most tokens go to reading, not writing,\nwhich is why what you load in matters\nmore than how long your prompt is.\nConcept three, effort.\nEffort is how hard Claude thinks before it answers: low, medium, high,\nextra high and max.\nThe default is medium, and more isn't always better.\nAnthropic's own docs say max is prone to overthinking.\nKeep medium as your everyday setting and only bump it for really hard work.\nConcept four, limits and plans.\nClaude has two limits running at the same time,\na 5 hour session limit and a weekly limit,\nand the app and Claude Code share them.\nFree is 0 dollars, Pro is 20 a month,\nMax is 100 for 5 times Pro's usage,\nand the 200 dollar plan is now called Ultra,\nwith 10 times Pro's weekly usage.\nType slash usage to see where you're at.\nConcept five, the three tabs.\nChat is the Claude most people know, and it can now make docs,\nslides and designs right inside any conversation.\nCode is Claude Code.\nIt works inside a folder on your computer, reads your files,\ncreates new ones and runs commands,\nso it's less of a chatbot and more\nof an assistant that actually does the work.\nAnd Cowork is Claude Code for the rest of your work,\nthe stuff that isn't coding.\nConcept six, artifacts.\nAn artifact is anything Claude makes that opens right beside the chat, a document,\na deck, a dashboard or a small interactive tool.\nConcept seven, memory and CLAUDE.md.\nEvery new conversation starts fresh.\nMemory is how Claude carries things from one day to the next,\nand in Claude Code,\nauto memory has Claude write its own notes from your corrections.\nCLAUDE.md is what you write down,\na text file of your rules that loads every session.\nKeep it lean, around 200 lines, because it's read every single time.\nConcept eight, skills.\nA skill is a saved set of instructions for one job,\nin a file called SKILL.md.\nClaude uses it when it's relevant,\nor you call it with a slash and its name.\nThe rule is simple.\nIf you've done something twice, turn it into a skill.\nConcept nine, connectors and plugins.\nConnectors plug Claude into the apps you already use, like Gmail, Calendar,\nDrive and Slack, and under the hood many run on MCP.\nThat's the difference between an agent and a chatbot.\nConcept ten, permission modes.\nManual asks before every edit.\nAccept edits lets it change files.\nPlan looks around and proposes a plan without changing anything.\nAuto runs without the routine prompts while a background\ncheck makes sure each action matches what you asked.\nIf you're nervous, start in plan mode.\nConcept eleven, subagents.\nA subagent is a helper Claude sends off to\ndo one job in its own separate context,\nand it only reports back a short summary,\nso the messy research doesn't clog your main conversation.\nAnd concept twelve, slash goal.\nNormally Claude does one turn and waits.\nWith slash goal you give it a finish line,\nand it keeps working until that condition is met.\nYou don't need all of this on day one.\nStart with a CLAUDE.md, one skill for the thing you do most,\nand a few slash goal prompts.\nFollow the channel for the rest.\nAnd the 3D blocks you see here are free on golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "Research on the Claude script. Most product facts are confirmed by official Claude Code docs, the Cowork product page, and recent pricing and model guides. Several items are only partly confirmed, and a few have no source found: the golidee.com link, the \"slash usage\" command, artifacts, and MCP connectors such as Gmail and Slack. Some sources conflict with the script: the effort default differs by model, and the \"Opus 5.5 near Fable\" line is not stated in Anthropic's own notes in any source I found. Checks were made against search-result page text, not full-page opens, so verified flags reflect what that text showed.",
+    "claims": [
+      {
+        "claim": "Anthropic's Claude family is organized into four tiers, with Mythos/Fable at the top above Opus, Sonnet and Haiku.",
+        "source_title": "Anthropic - Wikipedia",
+        "source_url": "https://en.wikipedia.org/wiki/Anthropic",
+        "published_or_updated": "Current Wikipedia version (late 2026)"
+      },
+      {
+        "claim": "Fable 5 launched on June 9, 2026 as the first publicly available model in a new Mythos-class tier that sits above Opus, and Fable 5.2 followed on November 9, 2026.",
+        "source_title": "Claude Mythos - Wikipedia",
+        "source_url": "https://en.wikipedia.org/wiki/Claude_Mythos",
+        "published_or_updated": "Current Wikipedia version (late 2026)"
+      },
+      {
+        "claim": "As of November 2026 the current Claude lineup was Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2, with Fable 5.2 priced at $8 input and $40 output per million tokens.",
+        "source_title": "Every Claude AI Model Compared & Explained (Nov 2026) - Second Talent",
+        "source_url": "https://www.secondtalent.com/resources/every-claude-ai-model-explained-compared/",
+        "published_or_updated": "About 45 days before 28 Dec 2026 (Nov 2026)"
+      },
+      {
+        "claim": "A third-party coding comparison reports that Fable 5.2 at its High effort tier matches Opus 5.5 at its Max tier on coding at roughly half the price, which is a narrower claim than the script's 'near Fable on most work'.",
+        "source_title": "Fable 5.2 AI Model Review - AI Tools Directory",
+        "source_url": "https://www.ai-all.info/en/ai-models/claude-fable-5-2-anthropic-ai",
+        "published_or_updated": "About 41 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Anthropic's current models, including Fable 5.2 and Opus 5.5, have a 1 million token context window, and Anthropic's docs put that at roughly 555,000 words on its current tokenizer.",
+        "source_title": "What a 1,000,000-Token Context Window Actually Buys You - wpnews",
+        "source_url": "https://wpnews.pro/news/what-a-1000000-token-context-window-actually-buys-you",
+        "published_or_updated": "About 8 days before 28 Dec 2026 (approx. 20 Dec 2026)"
+      },
+      {
+        "claim": "Claude Code runs current models with a 1M-token window, but it summarizes the conversation automatically at about 400K tokens by default, well before the window is full.",
+        "source_title": "Claude Code Context Window: Size, /context, Compact vs Clear - BetterClaw",
+        "source_url": "https://www.betterclaw.io/blog/claude-code-context-window",
+        "published_or_updated": "About 20 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Effort in Claude Code has five settings, low, medium, high, xhigh and max, with medium as the default on Opus 5.5, while max is documented as prone to overthinking.",
+        "source_title": "Claude Code Thinking Modes and Effort - claudecodeguide",
+        "source_url": "https://claudecodeguide.dev/docs/patterns/thinking-modes",
+        "published_or_updated": "About 42 days before 28 Dec 2026"
+      },
+      {
+        "claim": "The default effort differs by model: Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2 default to medium, while Fable 5.1, Opus 5, Sonnet 5 and Opus 4.8 default to high and Opus 4.7 defaults to xhigh, so the script's 'default is medium' holds only for the newest models.",
+        "source_title": "Claude Code Effort Levels 2026 - openclawdatabase",
+        "source_url": "https://openclawdatabase.com/claude-cowork/faq/effort-levels/",
+        "published_or_updated": "About 9 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Pro costs $20 a month, Max costs $100 for five times Pro's usage, and Ultra costs $200 for ten times Pro's weekly usage, with Free at $0.",
+        "source_title": "Claude Pricing 2026: Free, Pro, Max, Team & Enterprise - Gradually",
+        "source_url": "https://www.gradually.ai/en/claude-pricing/",
+        "published_or_updated": "About 9 days before 28 Dec 2026"
+      },
+      {
+        "claim": "The former Max 20x plan was renamed Ultra on October 30, 2026, according to Anthropic's changelog as reported by a pricing guide.",
+        "source_title": "Claude Pro Price 2026: Every Claude AI Plan Compared - AI Business Weekly",
+        "source_url": "https://aibusinessweekly.net/p/claude-pricing",
+        "published_or_updated": "About 6 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Claude Code's official memory documentation says to keep each CLAUDE.md file under 200 lines, because longer files take up more context and are followed less reliably.",
+        "source_title": "How Claude remembers your project - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/memory",
+        "published_or_updated": "About 4 days before 28 Dec 2026 (official docs)"
+      },
+      {
+        "claim": "Auto memory is notes Claude writes itself from your corrections and preferences, and each session loads only the first 200 lines or 25KB of its MEMORY.md index.",
+        "source_title": "How Claude remembers your project - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/memory",
+        "published_or_updated": "About 4 days before 28 Dec 2026 (official docs)"
+      },
+      {
+        "claim": "Claude Code's official permissions page lists the modes: default (labeled Manual in the CLI), acceptEdits, plan, auto, dontAsk and bypassPermissions, with auto using a background classifier to check that actions match the request.",
+        "source_title": "Configure permissions - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/permissions",
+        "published_or_updated": "About 1 day before 28 Dec 2026 (official docs)"
+      },
+      {
+        "claim": "In plan mode Claude reads files and proposes changes without editing source, and edits stay blocked until the plan is approved.",
+        "source_title": "Choose a permission mode - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/permission-modes?offer_code=c1dadc4d-544d-4b58-8b75-7bf5f05e7578&fcdaa149_sort_date=desc",
+        "published_or_updated": "About 6 days before 28 Dec 2026 (official docs)"
+      },
+      {
+        "claim": "Subagents run in the same permission mode as the main conversation when that conversation is in acceptEdits, auto or bypassPermissions mode, so a subagent's own mode setting is ignored in those cases.",
+        "source_title": "Create custom subagents - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/sub-agents",
+        "published_or_updated": "About 6 days before 28 Dec 2026 (official docs)"
+      },
+      {
+        "claim": "Claude Cowork is Anthropic's product for non-coding knowledge work such as research, analysis and document creation, and it uses the same agentic approach as Claude Code, which is built for software engineering.",
+        "source_title": "Claude Cowork - Anthropic",
+        "source_url": "https://claude.com/product/cowork",
+        "published_or_updated": "About 43 days before 28 Dec 2026 (official page)"
+      },
+      {
+        "claim": "Claude Code 2.1.139, released May 11, 2026, added the /goal slash command, which keeps Claude working across turns until a stated completion condition is met.",
+        "source_title": "Claude Code's /goal Command: Persistent Objectives Across Turns - workingagents.ai",
+        "source_url": "https://workingagents.ai/blog/2026-05-15-21-00-claude-code-goal-command.md",
+        "published_or_updated": "About 227 days before 28 Dec 2026 (May 2026)"
+      },
+      {
+        "claim": "Under the hood, /goal checks the condition after every turn with a small, fast evaluator model that returns a verdict and a short reason.",
+        "source_title": "Claude Code Slash Commands: Built-in List, /goal and /loop - handicraftm",
+        "source_url": "https://handicraftm.com/blog/claude-code-slash-commands/",
+        "published_or_updated": "About 66 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Skills are saved instructions in a SKILL.md file, and a skill's body loads only when it is used, unlike CLAUDE.md content that loads every session.",
+        "source_title": "Claude Code Skills Explained: SKILL.md, Loading and Limits - Hindsight",
+        "source_url": "https://hindsight.ai/articles/claude-code-skills",
+        "published_or_updated": "About 38 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Golidee.com, the 3D blocks link, the 'slash usage' command, artifacts, and the MCP connector list (Gmail, Calendar, Drive, Slack) were not confirmed by any source I found.",
+        "source_title": "No source found",
+        "source_url": "",
+        "published_or_updated": "Not applicable"
+      }
+    ],
+    "core_fact": {
+      "fact": "Claude Code's context window is 1 million tokens on current models, which Anthropic's docs put at roughly 555,000 words on its current tokenizer.",
+      "source_url": "https://wpnews.pro/news/what-a-1000000-token-context-window-actually-buys-you",
+      "published_or_updated": "About 8 days before 28 Dec 2026 (approx. 20 Dec 2026)",
+      "verified": true
+    }
+  },
+  "metadata": {
+    "main_name": "Claude",
+    "person": "",
+    "title": "Claude for Beginners: 12 Concepts Explained, No Coding Needed",
+    "description": "Claude explained for beginners: the 12 concepts you need to know, from models, tokens and plans to Claude Code, skills and CLAUDE.md, in plain English.\n\nClaude on GOLIDE: https://golidee.com/ai-tools/claude\nClaude Code on GOLIDE: https://golidee.com/ai-tools/claude-code\nMake on GOLIDE: https://golidee.com/ai-tools/make\nPlan a month of content in an hour on GOLIDE: https://golidee.com/workflows/content-calendar-in-an-hour\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nIf the new Claude app and Claude Code feel confusing, this video walks through the terms you actually need: which model to pick, how the usage limits work, what the three tabs do, and how to save your rules so you stop repeating yourself. You don't need to know how to code for any of it.\n\nYou don't need all of this on day one. Start with one rules file, one skill for the task you repeat most, and a few goal prompts, then come back for the rest.\n\n#Claude #ClaudeAI #ClaudeCode #AITutorial #Anthropic #AIForBeginners #ArtificialIntelligence\n\nMusic: Uplifting by Nastelbom",
+    "tags": [
+      "Claude",
+      "Claude AI",
+      "Claude AI tutorial",
+      "Claude for beginners",
+      "how to use Claude",
+      "Claude Code",
+      "Claude Code tutorial",
+      "what is Claude Code",
+      "Claude AI explained",
+      "CLAUDE.md",
+      "what is CLAUDE.md",
+      "Claude skills",
+      "Claude subagents",
+      "Claude memory",
+      "Claude connectors",
+      "Claude permission modes",
+      "Claude models Haiku Sonnet Opu",
+      "Claude pricing plans",
+      "Claude Pro vs Max",
+      "Claude usage limits",
+      "Claude artifacts",
+      "Claude Cowork",
+      "Anthropic",
+      "Anthropic Claude"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude",
+      "Claude AI tutorial",
+      "how to use Claude",
+      "Claude for beginners",
+      "Claude Code tutorial",
+      "what is Claude Code",
+      "Claude AI explained",
+      "what is CLAUDE.md",
+      "Claude skills",
+      "Claude pricing plans",
+      "Claude Pro vs Max",
+      "Claude usage limits",
+      "Claude models Haiku Sonnet Opus",
+      "Claude connectors",
+      "Claude subagents",
+      "Claude memory"
+    ],
+    "hashtags": [
+      "#Claude",
+      "#ClaudeAI",
+      "#ClaudeCode",
+      "#AITutorial",
+      "#Anthropic",
+      "#AIForBeginners",
+      "#ArtificialIntelligence"
+    ],
+    "format": "long",
+    "title_tags": [
+      "#Claude"
+    ],
+    "title_description_language": "en",
+    "seo_body": "Claude explained for beginners: the 12 concepts you need to know, from models, tokens and plans to Claude Code, skills and CLAUDE.md, in plain English.\n\nIf the new Claude app and Claude Code feel confusing, this video walks through the terms you actually need: which model to pick, how the usage limits work, what the three tabs do, and how to save your rules so you stop repeating yourself. You don't need to know how to code for any of it.\n\nYou don't need all of this on day one. Start with one rules file, one skill for the task you repeat most, and a few goal prompts, then come back for the rest.",
+    "link": "https://golidee.com/ai-tools/claude",
+    "title_searched": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "Anthropic's Claude family is organized into four tiers, with Mythos/Fable at the top above Opus, Sonnet and Haiku.",
+        "source_title": "Anthropic - Wikipedia",
+        "source_url": "https://en.wikipedia.org/wiki/Anthropic",
+        "published_or_updated": "Current Wikipedia version (late 2026)"
+      },
+      {
+        "claim": "Fable 5 launched on June 9, 2026 as the first publicly available model in a new Mythos-class tier that sits above Opus, and Fable 5.2 followed on November 9, 2026.",
+        "source_title": "Claude Mythos - Wikipedia",
+        "source_url": "https://en.wikipedia.org/wiki/Claude_Mythos",
+        "published_or_updated": "Current Wikipedia version (late 2026)"
+      },
+      {
+        "claim": "As of November 2026 the current Claude lineup was Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2, with Fable 5.2 priced at $8 input and $40 output per million tokens.",
+        "source_title": "Every Claude AI Model Compared & Explained (Nov 2026) - Second Talent",
+        "source_url": "https://www.secondtalent.com/resources/every-claude-ai-model-explained-compared/",
+        "published_or_updated": "About 45 days before 28 Dec 2026 (Nov 2026)"
+      },
+      {
+        "claim": "A third-party coding comparison reports that Fable 5.2 at its High effort tier matches Opus 5.5 at its Max tier on coding at roughly half the price, which is a narrower claim than the script's 'near Fable on most work'.",
+        "source_title": "Fable 5.2 AI Model Review - AI Tools Directory",
+        "source_url": "https://www.ai-all.info/en/ai-models/claude-fable-5-2-anthropic-ai",
+        "published_or_updated": "About 41 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Anthropic's current models, including Fable 5.2 and Opus 5.5, have a 1 million token context window, and Anthropic's docs put that at roughly 555,000 words on its current tokenizer.",
+        "source_title": "What a 1,000,000-Token Context Window Actually Buys You - wpnews",
+        "source_url": "https://wpnews.pro/news/what-a-1000000-token-context-window-actually-buys-you",
+        "published_or_updated": "About 8 days before 28 Dec 2026 (approx. 20 Dec 2026)"
+      },
+      {
+        "claim": "Claude Code runs current models with a 1M-token window, but it summarizes the conversation automatically at about 400K tokens by default, well before the window is full.",
+        "source_title": "Claude Code Context Window: Size, /context, Compact vs Clear - BetterClaw",
+        "source_url": "https://www.betterclaw.io/blog/claude-code-context-window",
+        "published_or_updated": "About 20 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Effort in Claude Code has five settings, low, medium, high, xhigh and max, with medium as the default on Opus 5.5, while max is documented as prone to overthinking.",
+        "source_title": "Claude Code Thinking Modes and Effort - claudecodeguide",
+        "source_url": "https://claudecodeguide.dev/docs/patterns/thinking-modes",
+        "published_or_updated": "About 42 days before 28 Dec 2026"
+      },
+      {
+        "claim": "The default effort differs by model: Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2 default to medium, while Fable 5.1, Opus 5, Sonnet 5 and Opus 4.8 default to high and Opus 4.7 defaults to xhigh, so the script's 'default is medium' holds only for the newest models.",
+        "source_title": "Claude Code Effort Levels 2026 - openclawdatabase",
+        "source_url": "https://openclawdatabase.com/claude-cowork/faq/effort-levels/",
+        "published_or_updated": "About 9 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Pro costs $20 a month, Max costs $100 for five times Pro's usage, and Ultra costs $200 for ten times Pro's weekly usage, with Free at $0.",
+        "source_title": "Claude Pricing 2026: Free, Pro, Max, Team & Enterprise - Gradually",
+        "source_url": "https://www.gradually.ai/en/claude-pricing/",
+        "published_or_updated": "About 9 days before 28 Dec 2026"
+      },
+      {
+        "claim": "The former Max 20x plan was renamed Ultra on October 30, 2026, according to Anthropic's changelog as reported by a pricing guide.",
+        "source_title": "Claude Pro Price 2026: Every Claude AI Plan Compared - AI Business Weekly",
+        "source_url": "https://aibusinessweekly.net/p/claude-pricing",
+        "published_or_updated": "About 6 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Claude Code's official memory documentation says to keep each CLAUDE.md file under 200 lines, because longer files take up more context and are followed less reliably.",
+        "source_title": "How Claude remembers your project - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/memory",
+        "published_or_updated": "About 4 days before 28 Dec 2026 (official docs)"
+      },
+      {
+        "claim": "Auto memory is notes Claude writes itself from your corrections and preferences, and each session loads only the first 200 lines or 25KB of its MEMORY.md index.",
+        "source_title": "How Claude remembers your project - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/memory",
+        "published_or_updated": "About 4 days before 28 Dec 2026 (official docs)"
+      },
+      {
+        "claim": "Claude Code's official permissions page lists the modes: default (labeled Manual in the CLI), acceptEdits, plan, auto, dontAsk and bypassPermissions, with auto using a background classifier to check that actions match the request.",
+        "source_title": "Configure permissions - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/permissions",
+        "published_or_updated": "About 1 day before 28 Dec 2026 (official docs)"
+      },
+      {
+        "claim": "In plan mode Claude reads files and proposes changes without editing source, and edits stay blocked until the plan is approved.",
+        "source_title": "Choose a permission mode - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/permission-modes?offer_code=c1dadc4d-544d-4b58-8b75-7bf5f05e7578&fcdaa149_sort_date=desc",
+        "published_or_updated": "About 6 days before 28 Dec 2026 (official docs)"
+      },
+      {
+        "claim": "Subagents run in the same permission mode as the main conversation when that conversation is in acceptEdits, auto or bypassPermissions mode, so a subagent's own mode setting is ignored in those cases.",
+        "source_title": "Create custom subagents - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/sub-agents",
+        "published_or_updated": "About 6 days before 28 Dec 2026 (official docs)"
+      },
+      {
+        "claim": "Claude Cowork is Anthropic's product for non-coding knowledge work such as research, analysis and document creation, and it uses the same agentic approach as Claude Code, which is built for software engineering.",
+        "source_title": "Claude Cowork - Anthropic",
+        "source_url": "https://claude.com/product/cowork",
+        "published_or_updated": "About 43 days before 28 Dec 2026 (official page)"
+      },
+      {
+        "claim": "Claude Code 2.1.139, released May 11, 2026, added the /goal slash command, which keeps Claude working across turns until a stated completion condition is met.",
+        "source_title": "Claude Code's /goal Command: Persistent Objectives Across Turns - workingagents.ai",
+        "source_url": "https://workingagents.ai/blog/2026-05-15-21-00-claude-code-goal-command.md",
+        "published_or_updated": "About 227 days before 28 Dec 2026 (May 2026)"
+      },
+      {
+        "claim": "Under the hood, /goal checks the condition after every turn with a small, fast evaluator model that returns a verdict and a short reason.",
+        "source_title": "Claude Code Slash Commands: Built-in List, /goal and /loop - handicraftm",
+        "source_url": "https://handicraftm.com/blog/claude-code-slash-commands/",
+        "published_or_updated": "About 66 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Skills are saved instructions in a SKILL.md file, and a skill's body loads only when it is used, unlike CLAUDE.md content that loads every session.",
+        "source_title": "Claude Code Skills Explained: SKILL.md, Loading and Limits - Hindsight",
+        "source_url": "https://hindsight.ai/articles/claude-code-skills",
+        "published_or_updated": "About 38 days before 28 Dec 2026"
+      },
+      {
+        "claim": "Golidee.com, the 3D blocks link, the 'slash usage' command, artifacts, and the MCP connector list (Gmail, Calendar, Drive, Slack) were not confirmed by any source I found.",
+        "source_title": "No source found",
+        "source_url": "",
+        "published_or_updated": "Not applicable"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.87,
+      "true_peak_dbtp": -1.58,
+      "loudness_range": 2.4
+    },
+    "editorial": {
+      "beats": 81,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-28T04:53:40.844681+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "thumbnail_style": "scene:tied-to-sorted|molten|#d97757",
+    "look3d": "glass",
+    "kit": "crimson"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-28-0508",
+    "created_at": "2026-12-28T04:53:56.087580+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-28T03:08:40Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "129e61430b4bc444c128832a48885699372a50b7a543f2d42946b42061aeeffc",
+        "bytes": 82577802
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "f88a837a437852de062bbf86107131282c3729f8afdcd6b1094b71f48f4d7be3",
+        "bytes": 814309
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "d46f89c07e8d48935cff4c7b04a10eea9d7e797e966bbaecfb8abb0de4dab964",
+        "bytes": 3373
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "86da837fc3975c97fec253c055c70f1157c2fb7ac86ce264183bbd4c46c22ab2",
+        "bytes": 10770
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "b3de1286a8859a161a137d92f50bfd0a43b5dcd8538e20db8957e84537fda951",
+        "bytes": 2138
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "27c5b575c6e6e2aac9eba2dd32f371c40b2d1596005706179077a2026bf9a37c",
+        "bytes": 8976
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "b2f0ece6ac9e7d4948c1fd37d6450e78262e0365bb31720a66cd9bf4fde11099",
+        "bytes": 436
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "57babc96cc8353697ca24dcd2cb6d939c4fe4f7dea5f9dbd1e1d2a9de8b77358",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 140377.0,
+      "cached_input_units": 0.0,
+      "output_units": 8642.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.018359,
+      "created_at": "2026-12-28T03:13:06.059777+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-28T03:13:06.060817+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2666.0,
+      "cached_input_units": 0.0,
+      "output_units": 12220.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006377,
+      "created_at": "2026-12-28T03:13:46.110926+00:00"
+    },
+    {
+      "stage": "people",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1970.0,
+      "cached_input_units": 0.0,
+      "output_units": 131.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000263,
+      "created_at": "2026-12-28T03:17:53.100888+00:00"
+    },
+    {
+      "stage": "demo-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2749.0,
+      "cached_input_units": 0.0,
+      "output_units": 917.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000733,
+      "created_at": "2026-12-28T03:18:13.046629+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 84064.0,
+      "cached_input_units": 0.0,
+      "output_units": 97906.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.057359,
+      "created_at": "2026-12-28T03:25:51.785185+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 50596.0,
+      "cached_input_units": 0.0,
+      "output_units": 26717.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.018418,
+      "created_at": "2026-12-28T03:28:13.630614+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 49994.0,
+      "cached_input_units": 0.0,
+      "output_units": 16710.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.013354,
+      "created_at": "2026-12-28T03:29:51.591230+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 49503.0,
+      "cached_input_units": 0.0,
+      "output_units": 9169.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009535,
+      "created_at": "2026-12-28T03:30:52.563278+00:00"
+    },
+    {
+      "stage": "picture-subjects",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2159.0,
+      "cached_input_units": 0.0,
+      "output_units": 1337.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000884,
+      "created_at": "2026-12-28T03:32:05.858861+00:00"
+    },
+    {
+      "stage": "picture-scenes",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 3018.0,
+      "cached_input_units": 0.0,
+      "output_units": 3416.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00201,
+      "created_at": "2026-12-28T03:32:33.316182+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 29889.0,
+      "cached_input_units": 0.0,
+      "output_units": 2314.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004146,
+      "created_at": "2026-12-28T04:44:09.040434+00:00"
+    },
+    {
+      "stage": "title-search",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 3531.0,
+      "cached_input_units": 0.0,
+      "output_units": 738.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000722,
+      "created_at": "2026-12-28T04:44:20.067128+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-28T04:54:02.131200+00:00"
+}
