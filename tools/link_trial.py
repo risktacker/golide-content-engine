@@ -52,13 +52,12 @@ def part(link: str) -> dict:
     out = {"link": link, "ok": False, "usage_usd": 0}
     with tempfile.TemporaryDirectory() as d:
         if re.search(r"twitch\.tv", url):
-            for name, form in (("sound", "ba/Audio_Only/worst"), ("picture", "b[height<=720]/b")):
-                began, f = time.time(), Path(d) / f"{name}.mp4"
-                ran = subprocess.run(["yt-dlp", "-q", "--no-warnings", "-f", form, "-N", "8", "--download-sections", f"*{span}", "-o", str(f), url], capture_output=True, text=True)
-                got = next(iter(Path(d).glob(name + "*")), None)
-                seen = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,height", "-of", "json", str(got)], capture_output=True, text=True) if got else None
-                out[name] = {"took": round(time.time() - began), "seen": json.loads(seen.stdout or "{}") if seen else {}, "why": ran.stderr[-300:]}
-            out["ok"] = all(out[n]["seen"].get("format") for n in ("sound", "picture"))
+            from golide_engine.goclip.stream_part import fetch_part
+            began, (x, y) = time.time(), (float(v) for v in span.split("-"))
+            f = fetch_part(url, Path(d), x, y)
+            seen = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,height", "-of", "json", str(f)], capture_output=True, text=True)
+            out.update(took=round(time.time() - began), seen=json.loads(seen.stdout or "{}"))
+            out["ok"] = bool(out["seen"].get("format"))
         else:       # YouTube refuses a server's own address: a downloader with home addresses, told the part (3 cents a part, whatever its length)
             began, (a, b) = time.time(), (time.strftime("%H:%M:%S", time.gmtime(int(x))) for x in span.split("-"))
             run = req("POST", f"/acts/nodexagent~youtube-video-cut-and-download/runs?timeout=1800&maxTotalChargeUsd={CAP}", {"url": url, "trim": True, "startTime": a, "endTime": b, "quality": "720p"})["data"]
@@ -67,6 +66,12 @@ def part(link: str) -> dict:
             rows = req("GET", f"/datasets/{run['defaultDatasetId']}/items?clean=1&format=json")
             row = rows[0] if rows else {}
             run = req("GET", f"/actor-runs/{run['id']}")["data"]
+            if not row:         # why it stopped, and what it wants to be asked
+                with urllib.request.urlopen(urllib.request.Request(f"{API}/actor-runs/{run['id']}/log", headers={"Authorization": f"Bearer {os.environ['APIFY_TOKEN'].strip()}"}), timeout=60) as r:
+                    out["log"] = r.read().decode("utf-8", "replace")[-900:]
+                build = req("GET", f"/actor-builds/{run['buildId']}")["data"]
+                shape = json.loads(build.get("inputSchema") or "{}").get("properties", {})
+                out["asks"] = {k: v.get("enum") or v.get("type") for k, v in shape.items()}
             files = [v for v in row.values() if isinstance(v, str) and v.startswith("http") and ("key-value-stores" in v or ".mp4" in v)]
             seen = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,height", "-of", "json", files[0]], capture_output=True, text=True) if files else None
             out.update(status=run["status"], why=str(run.get("statusMessage") or "")[:200], usage_usd=run.get("usageTotalUsd"), charged=run.get("chargedEventCounts"), took=round(time.time() - began),
