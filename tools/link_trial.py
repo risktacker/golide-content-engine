@@ -22,7 +22,7 @@ def req(method: str, path: str, body: dict | None = None):
 def trial(link: str) -> dict:
     began = time.time()
     run = req("POST", f"/acts/{ACTOR}/runs?memory=4096&timeout=900&maxTotalChargeUsd={CAP}", {
-        "startUrls": [{"url": link}], "videoQuality": "720", "maxItemsPerUrl": 1, "maxDurationSeconds": 10800, "maxFileSizeMb": 4000,
+        "startUrls": [{"url": link}], "videoQuality": "720", "maxItemsPerUrl": 1, "maxDurationSeconds": 10800, "maxFileSizeMb": 3400,
         "proxyConfiguration": {"useApifyProxy": True}, "directDownload": True})["data"]
     while run["status"] in ("READY", "RUNNING") and time.time() - began < 900:
         run = req("GET", f"/actor-runs/{run['id']}?waitForFinish=20")["data"]

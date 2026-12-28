@@ -223,7 +223,7 @@ body.saas:not(.posts) .pick{display:none}
       <p><span class="drag">or drop it here</span></p><p class="note cust" id="limit"></p></label>
     <div class="picked" id="chosen" hidden><div class="ln"><div class="grow"><b id="fname"></b><span class="note" id="finfo"></span></div><button class="btn sm" id="fclear" type="button">Change</button></div>
       <div id="upbox" hidden><div class="bar" id="bar"><i></i></div><span class="note" id="uptext" role="status"></span></div></div>
-    <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="Link to the video" placeholder="Or paste a link: YouTube, Drive, Dropbox, Twitch, Vimeo"><p class="note cust" id="linkinfo" style="margin-top:8px" role="status"></p></div>
+    <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="Link to the video" placeholder="Or paste a link: YouTube, Drive, Dropbox, TikTok, Vimeo"><p class="note cust" id="linkinfo" style="margin-top:8px" role="status"></p></div>
     <div class="part cust" id="part" hidden><div class="ln"><b id="partsay"></b><span class="note" id="partuse"></span></div>
       <div class="range"><i id="partbar"></i><input type="range" id="pfrom" min="0" step="1" aria-label="Start of the part"><input type="range" id="pto" min="0" step="1" aria-label="End of the part"></div>
       <div class="ends"><span>0:00</span><span id="partlen"></span></div><button class="linkish" id="partmore" type="button" hidden></button></div>
@@ -613,7 +613,7 @@ $("#pfrom").oninput=()=>movePart("from");$("#pto").oninput=()=>movePart("to");
 $("#partmore").onclick=()=>upgrade($("#partmore").dataset.up,$("#partmore").dataset.up==="minutes"?`You have ${acct.left.minutes} minutes left.`:`${acct.plan_name} clips up to ${acct.longest} minutes of one video at a time.`);
 const partNow=()=>$("#part").hidden?undefined:{from:Number($("#pfrom").value),to:Number($("#pto").value)};
 function linkSay(t){if(SAAS&&acct&&acct.links_on)$("#linkinfo").textContent=t??`${acct.links_left} of ${acct.links} links left this month`;}
-const otherSite=(u)=>/^https?:\/\/([a-z]+\.)?(twitch\.tv|vimeo\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)\/.{4}/i.test(u);
+const otherSite=(u)=>/^https?:\/\/([a-z]+\.)?(tiktok\.com|vimeo\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)\/.{4}/i.test(u);
 const ownFile=(u)=>/^https:\/\/((drive|docs)\.google\.com\/(file\/|open|uc|drive\/folders)|(www\.|m\.)?dropbox\.com\/(scl|s|sh)\/)/.test(u);
 // a link: its length is asked from YouTube or read from the file, so the part can be picked before anything is fetched
 function linkIn(){

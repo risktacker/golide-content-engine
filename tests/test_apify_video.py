@@ -55,5 +55,5 @@ def test_another_site_takes_one_downloader_and_says_why_it_failed(monkeypatch, t
     assert av.apify_download("https://vimeo.com/1207376272", tmp_path)[1] == {"title": "Talk", "creator": "Ann"} and started == [av.MANY_SITES]
     world(monkeypatch, [[{"errorMessage": "only for subscribers"}]])
     with pytest.raises(RuntimeError, match="members only"):
-        av.apify_download("https://www.twitch.tv/videos/1", tmp_path)
+        av.apify_download("https://www.tiktok.com/@a/video/1", tmp_path)
     assert not av.OTHER.match("https://youtu.be/x") and not av.OTHER.match("https://notvimeo.com/1") and not av.OTHER.match("https://evil.com/?u=vimeo.com/1")
