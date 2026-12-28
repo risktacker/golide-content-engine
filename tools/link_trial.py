@@ -1,0 +1,50 @@
+"""Does the many-sites downloader take these links, how long are they, and what did it cost? (owner 2026-12-28: links beyond YouTube.)
+One run a link, each with its own cap; nothing is kept. link-trial.yml runs it."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import urllib.request
+
+ACTOR, API = "web.harvester~video-downloader", "https://api.apify.com/v2"
+CAP = 0.15          # dollars a link, for the downloader's own charge; the run is stopped as well when its machine time passes it
+
+
+def req(method: str, path: str, body: dict | None = None):
+    r = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None, method=method,
+                               headers={"Authorization": f"Bearer {os.environ['APIFY_TOKEN'].strip()}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(r, timeout=120) as resp:
+        return json.loads(resp.read().decode() or "{}")
+
+
+def trial(link: str) -> dict:
+    began = time.time()
+    run = req("POST", f"/acts/{ACTOR}/runs?memory=1024&timeout=900&maxTotalChargeUsd={CAP}", {
+        "startUrls": [{"url": link}], "videoQuality": "720", "maxItemsPerUrl": 1, "maxDurationSeconds": 10800, "maxFileSizeMb": 1500,
+        "proxyConfiguration": {"useApifyProxy": True}, "directDownload": True})["data"]
+    while run["status"] in ("READY", "RUNNING") and time.time() - began < 900:
+        run = req("GET", f"/actor-runs/{run['id']}?waitForFinish=20")["data"]
+        if float(run.get("usageTotalUsd") or 0) > CAP:
+            run = req("POST", f"/actor-runs/{run['id']}/abort")["data"]
+            break
+    rows = req("GET", f"/datasets/{run['defaultDatasetId']}/items?clean=1&format=json")
+    row = rows[0] if rows else {}
+    run = req("GET", f"/actor-runs/{run['id']}")["data"]
+    return {"link": link, "status": run["status"], "ok": bool(row.get("fileUrl")), "seconds": row.get("durationSeconds"), "mb": round((row.get("sizeBytes") or 0) / 1e6, 1),
+            "size": f"{row.get('width')}x{row.get('height')}", "title": str(row.get("title") or "")[:60], "why": str(row.get("errorMessage") or run.get("statusMessage") or "")[:160],
+            "usage_usd": run.get("usageTotalUsd"), "charged": run.get("chargedEventCounts"), "took": round(time.time() - began)}
+
+
+if __name__ == "__main__":
+    spent = 0.0
+    for one in " ".join(sys.argv[1:]).split():
+        if spent > 0.6:
+            print("stopped: 60 cents used"); break
+        try:
+            out = trial(one)
+        except Exception as error:  # noqa: BLE001 - the next link is still tried
+            out = {"link": one, "ok": False, "why": str(error)[:200]}
+        spent += float(out.get("usage_usd") or 0)
+        print(json.dumps(out), flush=True)

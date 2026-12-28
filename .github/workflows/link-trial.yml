@@ -1,0 +1,21 @@
+name: Link trial
+
+# Are links from this site taken by the many-sites downloader, and for how much? By hand only; 60 cents a run at most.
+on:
+  workflow_dispatch:
+    inputs:
+      links: { description: "Links, a space between them", required: true }
+
+permissions: { contents: read }
+
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          LINKS: ${{ inputs.links }}
+        run: python3 tools/link_trial.py "$LINKS"
