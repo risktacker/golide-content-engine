@@ -270,7 +270,7 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - Emails and files live in the private bucket golide-mail; never swept. Received html is shown only in the sealed frame (`framePage`).
 - Cold outreach never goes through Resend (its rules forbid it and would close the account).
 - No email leaves without the design (owner 2026-12-28, an old plain weekly report reached him): a headline of 23 px, facts on a paper slip, one button. Tests: `tests/test_email_design.py`, the site's
-  `tests/receipt-mail.test.mjs`. The sign-up, password and new-address emails are Supabase's: ours are in the site repo, `docs/supabase-emails/`, pasted in its dashboard, sent through our own sender (SMTP).
+  `tests/receipt-mail.test.mjs`. The sign-up, password and new-address emails are Supabase's: ours are in the site repo, `docs/supabase-emails/`, live in its dashboard since 2026-12-28, sent through Resend (SMTP, from support@, 30 an hour). The confirm button lands on /auth/oauth-callback, which signs them in (`app/api/auth/confirm`).
 - One look for every email (owner 2026-12-24, approved): `worker/mail.js` brandShell (company) and letterShell (a person writing), the site's
   `worker/mail-look.ts`, the engine's `operations/email.py` _frame: white, our gold on buttons, a cream foot, never a black slab; the 4 sites that list us
   in words with links, on a first email only. A golidee.com/films/<name> link on its own line becomes the film. Each email leaves from the address whose
@@ -330,7 +330,7 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   sent from the Worker, never GitHub); a platform is shown to customers only after it approved our app (cockpit switch), he sees every one that has its keys.
 - Paid minutes are paid before they are used and always go first.
 - Links from Google Drive and Dropbox (owner 2026-12-28): `worker/shared-file.js` and `goclip/shared_file.py` (same cases, `tests/fixtures/shared_links.json`): taken straight from there, no
-  downloader paid, not counted as a YouTube link, the address never printed as a clip's source. TikTok, Vimeo, Facebook and X (`worker/other-sites.js`, `apify_video.MANY_SITES`): one downloader, under 1 cent to 6 cents, 10 cents at most; counted as a link. A site that does not tell the length is measured by the engine before any minute is counted. A new site is tried first with `link-trial.yml`. Next: Twitch (long streams need room), Instagram.
+  downloader paid, not counted as a YouTube link, the address never printed as a clip's source. TikTok, Vimeo, Facebook and X (`worker/other-sites.js`, `apify_video.MANY_SITES`): one downloader, under 1 cent to 6 cents, 10 cents at most; counted as a link. A site that does not tell the length is measured by the engine before any minute is counted. A new site is tried first with `link-trial.yml`. A long video is never refused (owner 2026-12-28): they pick the part, only that part is fetched, never the whole stream; Twitch and links over 3 hours are Pro. Next: Twitch (long streams need room), Instagram.
 - Free is a promotion, never a plan that goes on (owner 2026-12-28: "only few slots for 3 dollars... nothing for free continuously"): 20 people get 90 minutes ONCE
   (about $3 each, $60 in all; `SWITCHES.spots`, raised in the cockpit when he has the money). A spot is taken when a first video starts (`spotsLeft`), a failed one gives it back.
   When they are gone GoClip is paid only: the site, the emails and the app say so by themselves. The $3 a day for all free users is gone.
