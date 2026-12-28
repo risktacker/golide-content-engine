@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { linkedSeconds, uploadedSeconds } from "../../worker/video-length.js";
+import { siteInfo, siteOf } from "../../worker/other-sites.js";
 import { sharedFile, sharedInfo } from "../../worker/shared-file.js";
 import { PLANS, tooLong } from "../../worker/goclip-saas.js";
 
@@ -44,4 +45,13 @@ test("Google Drive and Dropbox: the file behind the link, its size and length fr
   globalThis.fetch = async () => new Response("<html>sign in", { status: 200 }); await assert.rejects(sharedInfo("x"), /Anyone with the link/);
   globalThis.fetch = async () => new Response("%PDF", { status: 206, headers: { "content-type": "application/pdf", "content-range": "bytes 0-15/900" } }); await assert.rejects(sharedInfo("x"), /not a video/);
   globalThis.fetch = real;
+});
+
+test("other sites: which one it is, and the length they tell for free; a look-alike address is no site", async () => {
+  for (const [l, s] of [["https://www.twitch.tv/videos/1916636739", "Twitch"], ["https://vimeo.com/1207376272", "Vimeo"], ["https://www.facebook.com/NASA/videos/this-week-at-nasa/1235695737051006/", "Facebook"], ["https://fb.watch/abc", "Facebook"],
+    ["https://x.com/NASA/status/1491475671058681863", "X"], ["https://twitter.com/a/status/12", "X"], ["https://x.com/NASA", ""], ["https://netflix.com/watch/1", ""], ["https://vimeo.com.evil.com/123456", ""], ["javascript:alert(1)", ""], ["", ""]]) assert.equal(siteOf(l), s, l);
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u) => String(u).includes("vimeo") ? Response.json({ duration: 5945, title: "Meeting 3", author_name: "Academies" }) : new Response('<meta property="og:title" content="NASA&#x27;s Crew-6 - NASA on Twitch"><script>{"duration":"PT2H20M40S"}');
+  const v = await siteInfo("https://vimeo.com/1207376272"), t = await siteInfo("https://www.twitch.tv/videos/1916636739"); assert.deepEqual([v.seconds, v.title, v.creator], [5945, "Meeting 3", "Academies"]); assert.deepEqual([t.seconds, t.title], [8440, "NASA's Crew-6"]);
+  globalThis.fetch = async () => { throw new Error("down"); }; assert.equal((await siteInfo("https://vimeo.com/1207376272")).seconds, 0); globalThis.fetch = real;
 });

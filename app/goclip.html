@@ -223,7 +223,7 @@ body.saas:not(.posts) .pick{display:none}
       <p><span class="drag">or drop it here</span></p><p class="note cust" id="limit"></p></label>
     <div class="picked" id="chosen" hidden><div class="ln"><div class="grow"><b id="fname"></b><span class="note" id="finfo"></span></div><button class="btn sm" id="fclear" type="button">Change</button></div>
       <div id="upbox" hidden><div class="bar" id="bar"><i></i></div><span class="note" id="uptext" role="status"></span></div></div>
-    <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="Link to the video" placeholder="Or paste a YouTube, Google Drive or Dropbox link"><p class="note cust" id="linkinfo" style="margin-top:8px" role="status"></p></div>
+    <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="Link to the video" placeholder="Or paste a link: YouTube, Drive, Dropbox, Twitch, Vimeo"><p class="note cust" id="linkinfo" style="margin-top:8px" role="status"></p></div>
     <div class="part cust" id="part" hidden><div class="ln"><b id="partsay"></b><span class="note" id="partuse"></span></div>
       <div class="range"><i id="partbar"></i><input type="range" id="pfrom" min="0" step="1" aria-label="Start of the part"><input type="range" id="pto" min="0" step="1" aria-label="End of the part"></div>
       <div class="ends"><span>0:00</span><span id="partlen"></span></div><button class="linkish" id="partmore" type="button" hidden></button></div>
@@ -318,8 +318,8 @@ let upFrom=null;
 function upgrade(what,why){
   const ids=["free","starter","pro"], here=ids.indexOf(acct.plan), more=acct.plans.filter((p)=>ids.indexOf(p.id)>here&&(what!=="length"||p.longest>acct.longest)), pack=what==="minutes"||what==="length"&&acct.left.minutes<acct.longest;
   if(!more.length&&!pack){toast(why);return;}
-  const head={plan:"Upgrade your plan",minutes:"More minutes",length:"Clip a longer part",links:"More YouTube links",social:"Post straight from GoClip",active:"More videos at a time",size:"Bigger files"}[what]||"Get more";
-  const say=(p)=>`${p.minutes} minutes of video a month, up to ${p.longest} from one video, ${p.links} YouTube links`+(p.social&&(acct.socials||[]).length?", posting to your accounts":"");
+  const head={plan:"Upgrade your plan",minutes:"More minutes",length:"Clip a longer part",links:"More links",social:"Post straight from GoClip",active:"More videos at a time",size:"Bigger files"}[what]||"Get more";
+  const say=(p)=>`${p.minutes} minutes of video a month, up to ${p.longest} from one video, ${p.links} links`+(p.social&&(acct.socials||[]).length?", posting to your accounts":"");
   $("#up").innerHTML=`<div class="zoom" tabindex="-1"><button class="icon" data-upclose aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="uptitle">${head}</h2><p class="why">${esc(why)}</p>
     ${more.map((p,i)=>`<div class="offer"><b>${esc(p.name)}, $${p.price} a month</b><span class="note">${say(p)}</span><a class="btn ${i?"":"main"}" href="/checkout/goclip-${p.id}">Get ${esc(p.name)}</a></div>`).join("")}
     ${pack?`<div class="offer"><b>100 more minutes, $10 once</b><span class="note">For any plan. They never expire.</span><a class="btn ${more.length?"":"main"}" href="/checkout/goclip-minutes-100">Get minutes</a></div>`:""}</div>`;
@@ -573,7 +573,7 @@ function renderAccount(){if(acct&&acct.longest)$("#limit").textContent=`Up to ${
   const ids=["free","starter","pro"], next=acct.plans.filter((p)=>ids.indexOf(p.id)>ids.indexOf(acct.plan)), full=Math.max(acct.minutes_month||1,l.minutes);
   $("#acct").innerHTML=`<div class="now"><div><span class="note">Your plan</span><b>${esc(acct.plan_name)}</b><span class="note">${esc(until)}</span></div>
     <div class="${low?"low":""}"><span class="note">Minutes left</span><b>${num(l.minutes)}</b><div class="meter" role="img" aria-label="${num(l.minutes)} of ${num(full)} minutes left"><i style="width:${Math.round(100*l.minutes/full)}%"></i></div><span class="note">Up to ${acct.longest} from one video</span></div></div>
-    ${next.length?`<h2 class="sub">Upgrade</h2><div class="plans">${next.map((p,n)=>`<div class="plan ${n===next.length-1?"hot":""}"><h3>${esc(p.name)}</h3><p class="cost">$${p.price}<small> a month</small></p><ul><li><b>${p.minutes}</b> minutes a month</li><li>Up to ${p.longest} minutes from one video</li>${acct.links_on?`<li>${p.links} YouTube links a month</li>`:""}${p.active?`<li>${p.active} videos at a time</li>`:""}<li>No GoClip tag on your clips</li></ul><a class="btn ${n===next.length-1?"main":""}" href="/checkout/goclip-${p.id}">Get ${esc(p.name)}</a></div>`).join("")}</div>`:""}
+    ${next.length?`<h2 class="sub">Upgrade</h2><div class="plans">${next.map((p,n)=>`<div class="plan ${n===next.length-1?"hot":""}"><h3>${esc(p.name)}</h3><p class="cost">$${p.price}<small> a month</small></p><ul><li><b>${p.minutes}</b> minutes a month</li><li>Up to ${p.longest} minutes from one video</li>${acct.links_on?`<li>${p.links} links a month</li>`:""}${p.active?`<li>${p.active} videos at a time</li>`:""}<li>No GoClip tag on your clips</li></ul><a class="btn ${n===next.length-1?"main":""}" href="/checkout/goclip-${p.id}">Get ${esc(p.name)}</a></div>`).join("")}</div>`:""}
     <div class="slip"><div><b>100 more minutes, $10 once</b><span class="note">For any plan. They never expire.</span></div><a class="btn" href="/checkout/goclip-minutes-100">Get minutes</a></div>`;
   const pays=acct.payments||[];
   $("#paid").innerHTML=`<h2 class="sub">Payments</h2><div class="box">${pays.length?`<table class="res"><tr><th>Paid for</th><th>Amount</th><th>Date</th></tr>${pays.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">$${x.usd}</td><td class="num">${x.back?"given back":day(x.at)}</td></tr>`).join("")}</table>`:'<p class="note">No payments yet.</p>'}</div>
@@ -613,10 +613,11 @@ $("#pfrom").oninput=()=>movePart("from");$("#pto").oninput=()=>movePart("to");
 $("#partmore").onclick=()=>upgrade($("#partmore").dataset.up,$("#partmore").dataset.up==="minutes"?`You have ${acct.left.minutes} minutes left.`:`${acct.plan_name} clips up to ${acct.longest} minutes of one video at a time.`);
 const partNow=()=>$("#part").hidden?undefined:{from:Number($("#pfrom").value),to:Number($("#pto").value)};
 function linkSay(t){if(SAAS&&acct&&acct.links_on)$("#linkinfo").textContent=t??`${acct.links_left} of ${acct.links} links left this month`;}
+const otherSite=(u)=>/^https?:\/\/([a-z]+\.)?(twitch\.tv|vimeo\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)\/.{4}/i.test(u);
 const ownFile=(u)=>/^https:\/\/((drive|docs)\.google\.com\/(file\/|open|uc|drive\/folders)|(www\.|m\.)?dropbox\.com\/(scl|s|sh)\/)/.test(u);
 // a link: its length is asked from YouTube or read from the file, so the part can be picked before anything is fetched
 function linkIn(){
-  ready();if(!SAAS)return;const url=$("#link").value.trim(), id=(url.match(/(?:v=|youtu\.be\/|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)||[])[1]||(ownFile(url)?url:"");
+  ready();if(!SAAS)return;const url=$("#link").value.trim(), id=(url.match(/(?:v=|youtu\.be\/|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)||[])[1]||(ownFile(url)||otherSite(url)?url:"");
   if(id===asked)return;asked=id;clearTimeout(askLater);if(!picks){secs=0;showPart();}
   if(!id){linkSay();return;}
   linkSay("Reading the length");
@@ -672,7 +673,7 @@ $("#go").onclick=async()=>{
     if(SAAS&&acct){
       if(f&&tooLong(f,secs))throw new Error(tooLong(f,secs));
       if(acct.left.minutes<1)throw Object.assign(new Error("You have no minutes left this month."),{upgrade:"minutes"});
-      if(!f&&acct.links_left<1&&!ownFile($("#link").value.trim()))throw Object.assign(new Error(`You used your ${acct.links} YouTube links this month. You can still upload the video file.`),{upgrade:"links"});
+      if(!f&&acct.links_left<1&&!ownFile($("#link").value.trim()))throw Object.assign(new Error(`You used your ${acct.links} links this month. You can still upload the video file.`),{upgrade:"links"});
       body.part=partNow();
       if(!acct.terms){if(!$("#terms").checked)throw new Error("Tick the box about your rights to the video first");await api("/api/goclip/account/terms",{method:"POST",body:"{}"});}
     }

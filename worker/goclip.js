@@ -4,6 +4,7 @@
 // files live in the existing R2 bucket under temp/goclip/ and go with the 72-hour sweep.
 
 import { sharedFile, sharedInfo } from "./shared-file.js";
+import { siteInfo, siteOf } from "./other-sites.js";
 import {startSocialOauth, goclipAccountRows, goclipStudioAccounts, removeGoclipAccount, restoreGoclipStudioAccount,
   goclipCredential} from "./social-oauth.js";
 import { ensurePlusSchema, readPictures, addPicture, dropPicture, picturePath, readKit, saveKit, saveLogo, kitLogo, measuredRules, readRules, storedCheck, checkKey, settingKey, placeOf, recordResult,
@@ -643,6 +644,11 @@ function clipMeta(clip) { try { return JSON.parse(clip.meta || "{}") || {}; } ca
 // the link"). YouTube's own oEmbed gives the channel name and link, free and without a key; asked once per job.
 export async function findCreator(env, job) {
   if (!job || job.creator_checked >= 2 || !job.source_url || ownFile(job.source_url)) return job;
+  if (siteOf(job.source_url)) {      // another site says what it says; else the card is named after it, never by its address
+    const s = await siteInfo(job.source_url), named = /^https?:/.test(text(job.title)) || !text(job.title) ? s.title || `Video from ${s.site}` : text(job.title);
+    await env.DB.prepare("UPDATE goclip_jobs SET creator=?, creator_url=?, title=?, creator_checked=2 WHERE id=?").bind(s.creator, s.creator_url, named, job.id).run();
+    return {...job, creator:s.creator, creator_url:s.creator_url, title:named, creator_checked:2};
+  }
   let creator = text(job.creator), creatorUrl = text(job.creator_url), title = text(job.title);
   try {
     const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(job.source_url)}`);
@@ -1139,7 +1145,10 @@ export async function handleGoclipMachine(request, env, url, task = null) {
     if (!job.owner_id || job.spend) return json({ok:true});
     const minutes = Math.max(1, Math.ceil(Number(body.seconds) / 60) || 1);
     const long = tooLong((await env.DB.prepare("SELECT plan FROM goclip_users WHERE id=?").bind(job.owner_id).first())?.plan, body.seconds);
-    if (long) return json({ok:false, error:long});      // the last check: a file whose length could not be read earlier
+    if (long) {      // the last check: a length that could not be read earlier. It is kept, so the same link shows the part to pick at once
+      if (job.source_url) await env.DB.prepare("INSERT OR REPLACE INTO goclip_settings (k,v) VALUES (?,?)").bind("len:" + job.source_url, String(Math.round(Number(body.seconds)))).run();
+      return json({ok:false, error:job.source_url ? long.replace("Pick a part of it.", "Paste the link again and pick a part of it.") : long});
+    }
     const id = await spend(env, job.owner_id, "minutes", minutes, `Clips: ${text(job.title)}`);
     if (!id) return json({ok:false, error:`This video is ${minutes} minutes long and you have fewer than that left this month.`});
     await env.DB.prepare("UPDATE goclip_jobs SET spend=? WHERE id=?").bind(id, job.id).run();

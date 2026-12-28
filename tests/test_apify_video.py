@@ -48,3 +48,12 @@ def test_too_big_for_the_backup_steps_down(monkeypatch, tmp_path):
     started = world(monkeypatch, [no, no, no, [{"error": "larger than 230 MB"}], [{"downloadUrl": "https://f", "title": "T", "uploader": "C"}]])
     assert av.apify_download("https://youtu.be/x", tmp_path)[1]["creator"] == "C"
     assert started[-2:] == [av.BACKUP_ACTOR, av.BACKUP_ACTOR]
+
+
+def test_another_site_takes_one_downloader_and_says_why_it_failed(monkeypatch, tmp_path):
+    started = world(monkeypatch, [[{"fileUrl": "https://f", "title": "Talk", "author": "Ann"}]])
+    assert av.apify_download("https://vimeo.com/1207376272", tmp_path)[1] == {"title": "Talk", "creator": "Ann"} and started == [av.MANY_SITES]
+    world(monkeypatch, [[{"errorMessage": "only for subscribers"}]])
+    with pytest.raises(RuntimeError, match="members only"):
+        av.apify_download("https://www.twitch.tv/videos/1", tmp_path)
+    assert not av.OTHER.match("https://youtu.be/x") and not av.OTHER.match("https://notvimeo.com/1") and not av.OTHER.match("https://evil.com/?u=vimeo.com/1")

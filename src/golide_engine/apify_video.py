@@ -11,6 +11,33 @@ from pathlib import Path
 APIFY_ACTOR = "johnvc~youtube-download-api"
 
 
+MANY_SITES = "web.harvester~video-downloader"
+OTHER = re.compile(r"^https?://([a-z]+\.)*(twitch\.tv|vimeo\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)/", re.I)
+
+
+def _other_site(req, url: str) -> dict:
+    """Twitch, Vimeo, Facebook and X (owner 2026-12-28), one downloader for all: about 1 cent a video (link-trial.yml), a failed one
+    is free. Its machine time is not in the run's own cap, so the run is stopped when it passes the link's limit."""
+    cap = link_cap() or 0.5
+    run = req("POST", f"/acts/{MANY_SITES}/runs?memory=4096&timeout=3600&maxTotalChargeUsd={cap}", {
+        "startUrls": [{"url": url}], "videoQuality": "720" if link_cap() else "1080", "maxItemsPerUrl": 1, "maxDurationSeconds": 4 * 3600, "maxFileSizeMb": 4000,
+        "proxyConfiguration": {"useApifyProxy": True}, "directDownload": True})["data"]
+    while run.get("status") in ("READY", "RUNNING"):
+        run = req("GET", f"/actor-runs/{run['id']}?waitForFinish=20")["data"]
+        if float(run.get("usageTotalUsd") or 0) > cap:
+            req("POST", f"/actor-runs/{run['id']}/abort")
+            raise RuntimeError("This video is too big to fetch by its link. Upload the video file")
+    rows = req("GET", f"/datasets/{run['defaultDatasetId']}/items?clean=1&format=json")
+    row = next((i for i in rows if i.get("fileUrl")), None) if isinstance(rows, list) else None
+    if not row:
+        why = str(next((i.get("errorMessage") for i in rows if isinstance(i, dict) and i.get("errorMessage")), "") if isinstance(rows, list) else "")
+        print(json.dumps({"apify": "refused", "by": "many sites", "why": why[:300]}), flush=True)
+        if re.search(r"private|login|log in|subscriber|not found|removed|deleted", why, re.I):
+            raise RuntimeError("This video is private, removed or for members only, so it cannot be downloaded")
+        raise RuntimeError("This link could not be downloaded. Upload the video file")
+    return row
+
+
 def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "source") -> tuple[Path, dict]:
     """A YouTube video through Apify (owner 2026-12-09): its downloader fetches YouTube from its own network, so no
     cookies; on the free plan's monthly $5 (no card) it costs about $0.01 per 1,000 video minutes. GoClip asks for
@@ -28,6 +55,12 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
         with urllib.request.urlopen(r, timeout=120) as resp:
             return json.loads(resp.read().decode() or "{}")
 
+    if OTHER.match(url):
+        row = _other_site(req, url)
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / f"{name}.mp4"
+        subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(target), row["fileUrl"]], check=True)
+        return target, {"title": str(row.get("title") or ""), "creator": str(row.get("author") or "")}
     # YouTube blocks by address, and every run gets a new one, so one refusal says nothing about the video (owner
     # 2026-12-24: a 7-minute video failed after one try each). The cheap downloader goes twice, then the one that always
     # uses home internet addresses, then the older backup, then the cheap one once more after a pause. A failed download

@@ -398,6 +398,17 @@ test("A Google Drive file: counted in minutes, never as a YouTube link, its addr
   raw.exec("DELETE FROM goclip_tasks");
 });
 
+test("A Facebook link: counted as a link, measured by the engine; too long, and the same link then shows its length to pick a part", async () => {
+  raw.exec("DELETE FROM goclip_tasks"); const k = person("fbk"), FB = "https://www.facebook.com/NASA/videos/this-week/1235695737051006/"; await as(k, "POST", "/api/goclip/account/terms", {});
+  assert.deepEqual((await as(k, "GET", "/api/goclip/length?link=" + encodeURIComponent(FB))).body, { seconds: 0, site: "Facebook" });
+  assert.match((await as(k, "POST", "/api/goclip/jobs", { source_url: "https://netflix.com/watch/1" })).body.error, /links from YouTube, Google Drive/);
+  const made = await as(k, "POST", "/api/goclip/jobs", { source_url: FB }); assert.equal(made.status, 200, made.text);
+  assert.equal(q("SELECT title t FROM goclip_jobs WHERE id=?", made.body.id).t, "Video from Facebook"); assert.equal((await as(k, "GET", "/api/goclip/account")).body.links_left, 1);
+  const t = (await runner("POST", CLAIM, {})).body.task, paid = (await machine(t.token, "POST", "/api/engine/goclip/charge", { id: made.body.id, seconds: 3000 })).body;
+  assert.equal(paid.ok, false); assert.match(paid.error, /50 minutes.*Paste the link again and pick a part/);
+  assert.equal((await as(k, "GET", "/api/goclip/length?link=" + encodeURIComponent(FB))).body.seconds, 3000); raw.exec("DELETE FROM goclip_tasks");
+});
+
 test("Social accounts: paid only, one a platform, bound to the browser that asked, two customers never mixed, the owner's never touched", async () => {
   await saas.saveSwitches(env, { mode: "open", socials: "youtube,facebook" });
   for (const k of ["fay", "pia", "rob"]) { person(k); await as(k, "POST", "/api/goclip/account/terms", {}); }
