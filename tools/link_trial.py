@@ -41,13 +41,27 @@ def trial(link: str) -> dict:
             "usage_usd": run.get("usageTotalUsd"), "charged": run.get("chargedEventCounts"), "opens": opens, "took": round(time.time() - began)}
 
 
+def shared(link: str) -> dict:
+    """A Drive or Dropbox file, fetched exactly as a customer's is (free), measured and thrown away."""
+    import subprocess
+    import tempfile
+    from pathlib import Path
+    from golide_engine.goclip.shared_file import fetch_shared, shared_file
+    began = time.time()
+    with tempfile.TemporaryDirectory() as d:
+        f = fetch_shared(shared_file(link), Path(d))
+        seen = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_name,width,height", "-of", "json", str(f)], capture_output=True, text=True)
+        return {"link": link, "ok": seen.returncode == 0, "mb": round(f.stat().st_size / 1e6, 1), "seen": json.loads(seen.stdout or "{}"), "usage_usd": 0, "took": round(time.time() - began)}
+
+
 if __name__ == "__main__":
+    from golide_engine.goclip.shared_file import shared_file
     spent = 0.0
     for one in " ".join(sys.argv[1:]).split():
         if spent > 0.6:
             print("stopped: 60 cents used"); break
         try:
-            out = trial(one)
+            out = shared(one) if shared_file(one) else trial(one)
         except Exception as error:  # noqa: BLE001 - the next link is still tried
             out = {"link": one, "ok": False, "why": str(error)[:200]}
         spent += float(out.get("usage_usd") or 0)
