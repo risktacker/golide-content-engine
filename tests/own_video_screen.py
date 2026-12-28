@@ -61,6 +61,7 @@ with sync_playwright() as p:
         page.locator("#external-panel").screenshot(path=sys.argv[1])
     submit()
     page.wait_for_function("document.querySelector('#ext-status').textContent.startsWith('Building now')", timeout=15000)
+    assert page.locator('#external-form').is_hidden() and page.get_attribute('#external-toggle','aria-expanded') == 'false' and page.locator('#ext-status').is_visible(), 'started: the panel folds, its line stays'
     assert parts == [1, 2, 2, 3] and sent[0]["voice"] == "video" and sent[0]["video_ref"] == "r2://temp/goclip/source/k-phone.mov" and sent[0]["format"] == "long"
     assert shown("#ext-script-row") and not shown("#ext-video-pick")        # the next video starts fresh
 print("ok")

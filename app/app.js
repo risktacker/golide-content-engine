@@ -1352,12 +1352,12 @@ function showPicked(input, nameId) {
 }
 
 // 2026-11-04 (owner): folded by default so the page stays short; tap the heading to open.
-$("#external-toggle").onclick = () => {
-  const form = $("#external-form"), open = form.hidden;
-  form.hidden = !open;
+const foldExternal = (open) => {
+  $("#external-form").hidden = !open;
   $("#external-toggle").setAttribute("aria-expanded", String(open));
   $("#external-panel").classList.toggle("open", open);
 };
+$("#external-toggle").onclick = () => { const open = $("#external-form").hidden; if (open) $("#ext-status").textContent = ""; foldExternal(open); };
 $("#ext-voice").onchange = (e) => showPicked(e.target, "#ext-voice-name");
 $("#ext-ref").onchange = (e) => showPicked(e.target, "#ext-ref-name");
 
@@ -1475,6 +1475,7 @@ $("#external-form").onsubmit = async (event) => {
       }),
     });
     say(date ? "Building now. When it is ready it is kept and goes out on the day you chose." : "Building now. It publishes when it is ready; follow it under Production below.");
+    foldExternal(false);      // started: the panel folds by itself, its line and the video under Production stay (owner 2026-12-29)
     $("#external-form").reset(); syncExtVoice();
     delete $("#ext-post-to").dataset.touched;   // the next video starts fresh: LinkedIn empty again
     refreshPostTo();
@@ -1482,6 +1483,7 @@ $("#external-form").onsubmit = async (event) => {
     showPicked($("#ext-ref"), "#ext-ref-name");
     showPicked($("#ext-video"), "#ext-video-name");
     await loadProductionJobs();
+    $("#job-list").closest(".panel").scrollIntoView({ block: "nearest", behavior: "smooth" });
   } catch (error) {
     say(error.message, true);
   } finally {
