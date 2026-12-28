@@ -35,3 +35,29 @@ def test_no_searches_or_no_fit_or_no_model_changes_nothing():
     assert searched_title(_ask({"phrase": "", "title": ""}), OLD, ["Starship"], "", look=BOX) == OLD
     def down(*a): raise RuntimeError("no credit")
     assert searched_title(down, OLD, ["Starship"], "", look=BOX) == OLD
+
+
+COURSE_TITLE = "Claude for Beginners: 12 Concepts Explained, No Coding Needed"
+
+
+def test_a_title_that_reads_like_a_course_is_sent_back_and_never_goes_out():
+    from golide_engine.youtube.searches import course_words
+    good = "Claude 2.0: The Only 12 Concepts You Need to Know"
+    look = lambda seed: ["claude for beginners", "claude 2.0", "claude tutorial"]
+    ask = _ask({"phrase": "claude 2.0", "title": "Claude 2.0 Explained: 12 Concepts"}, {"phrase": "claude 2.0", "title": good})
+    script = "People call it Claude 2.0. Here are 12 concepts."
+    assert searched_title(ask, COURSE_TITLE, ["claude"], script, look=look) == good
+    assert "claude for beginners" not in ask.packets[0] and "reads like a course" in ask.packets[1]
+    assert searched_title(_ask({"phrase": "", "title": good}), COURSE_TITLE, ["zzz"], script, look=lambda s: []) == good
+    def down(*a): raise RuntimeError("no credit")
+    left = searched_title(down, COURSE_TITLE, ["claude"], script, look=look)
+    assert left == "Claude: 12 Concepts, No Coding Needed" and not course_words(left)
+
+
+def test_ordinary_words_are_no_course_and_the_year_ahead_may_be_said():
+    from datetime import date
+
+    from golide_engine.youtube.searches import _years, course_words
+    for title in ("Of Course Apple Did It Again", "Boris Cherny Built Claude Code. Here's How He Uses It", "The Only 12 Concepts You Need to Know in 2027"):
+        assert course_words(title) == []
+    assert _years(date(2026, 12, 28)) == {"2026", "2027"} and _years(date(2027, 3, 1)) == {"2027"}

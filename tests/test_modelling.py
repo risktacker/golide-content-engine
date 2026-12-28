@@ -95,7 +95,7 @@ class TitleTweakTests(unittest.TestCase):
         engine = NS(_reserve=lambda *a, **k: None, _record_text=lambda *a, **k: None)
         out = ProductionService._modelled_titles(engine, {}, "job", text, "m", [good, bad])
         self.assertEqual("iPhone Duo Review: The Real Truth", out[0]["model_title"])
-        self.assertEqual("Elon Musk New Flying Car Explained", out[1]["model_title"])
+        self.assertEqual("Elon Musk New Flying Car Now", out[1]["model_title"])
         self.assertEqual(1, out[1]["title_changes"])
 
 

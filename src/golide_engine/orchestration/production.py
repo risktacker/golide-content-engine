@@ -247,7 +247,7 @@ class ProductionService:
                          candidates: list[dict]) -> list[dict]:
         """Keep candidates whose title is the source title with 1 to 3 words changed.
         Titles that fail get one cheap fix; a title still failing falls back to the
-        source title plus "Explained" (one word, the channel's own word)."""
+        source title plus "Now" (one word; "Explained" reads like a course, owner 2026-12-28)."""
         from ..youtube.breakouts import title_changes, title_tweak_problem
 
         def problem(c: dict) -> str:
@@ -287,7 +287,7 @@ class ProductionService:
                 continue
             if title_tweak_problem(source, str(c.get("model_title", ""))):
                 clean = " ".join(re.sub(r"#\w+", " ", source).split())
-                c["model_title"] = (clean + " Explained")[:100]
+                c["model_title"] = (clean + " Now")[:100]
             c["title_changes"] = title_changes(source, c["model_title"])
         from ..youtube.breakouts import is_english
         # 2026-10-28: an English channel never publishes a title in another language.
@@ -2702,7 +2702,10 @@ class ProductionService:
                 "words, then what the viewer gets). When few people know the name, the role may stand NEXT to it, never alone: "
                 "'Claude Code's Creator, Boris Cherny, Reveals How He Uses It'; when the video teaches it, 'Here's How to Copy Him' may end it. "
                 "title: under 65 characters, the promise or the surprise first, ALWAYS with main_name in its words "
-                "(owner 2026-12-24: titles without a name people search get no views); no hashtags. When a MODEL VIDEO is given, model its title closely (same shape and hook "
+                "(owner 2026-12-24: titles without a name people search get no views); no hashtags. "
+                "NEVER a title that reads like a course (owner 2026-12-28): no 'for Beginners', 'Explained', 'Tutorial', 'Guide', 'Step by Step', "
+                "'Basics'. A video that teaches takes the newest name people use for the thing plus a hook: 'Claude 2.0: The Only 12 Concepts "
+                "You Need to Know in 2027', not 'Claude for Beginners: 12 Concepts Explained'. When a MODEL VIDEO is given, model its title closely (same shape and hook "
                 "words) for our topic, but never word for word: with the same title we sit under their video in search. "
                 "description: the FIRST sentence says plainly what the viewer gets, with the 2-3 main search words "
                 "and main_name in it (it is what search and the feed show); then one or two short plain paragraphs (no hashtags, "
