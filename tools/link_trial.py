@@ -21,8 +21,8 @@ def req(method: str, path: str, body: dict | None = None):
 
 def trial(link: str) -> dict:
     began = time.time()
-    run = req("POST", f"/acts/{ACTOR}/runs?memory=1024&timeout=900&maxTotalChargeUsd={CAP}", {
-        "startUrls": [{"url": link}], "videoQuality": "720", "maxItemsPerUrl": 1, "maxDurationSeconds": 10800, "maxFileSizeMb": 1500,
+    run = req("POST", f"/acts/{ACTOR}/runs?memory=4096&timeout=900&maxTotalChargeUsd={CAP}", {
+        "startUrls": [{"url": link}], "videoQuality": "720", "maxItemsPerUrl": 1, "maxDurationSeconds": 10800, "maxFileSizeMb": 4000,
         "proxyConfiguration": {"useApifyProxy": True}, "directDownload": True})["data"]
     while run["status"] in ("READY", "RUNNING") and time.time() - began < 900:
         run = req("GET", f"/actor-runs/{run['id']}?waitForFinish=20")["data"]
@@ -32,9 +32,13 @@ def trial(link: str) -> dict:
     rows = req("GET", f"/datasets/{run['defaultDatasetId']}/items?clean=1&format=json")
     row = rows[0] if rows else {}
     run = req("GET", f"/actor-runs/{run['id']}")["data"]
+    opens = 0
+    if row.get("fileUrl"):
+        with urllib.request.urlopen(urllib.request.Request(row["fileUrl"], headers={"Range": "bytes=0-99"}), timeout=60) as r:
+            opens = r.status
     return {"link": link, "status": run["status"], "ok": bool(row.get("fileUrl")), "seconds": row.get("durationSeconds"), "mb": round((row.get("sizeBytes") or 0) / 1e6, 1),
             "size": f"{row.get('width')}x{row.get('height')}", "title": str(row.get("title") or "")[:60], "why": str(row.get("errorMessage") or run.get("statusMessage") or "")[:160],
-            "usage_usd": run.get("usageTotalUsd"), "charged": run.get("chargedEventCounts"), "took": round(time.time() - began)}
+            "usage_usd": run.get("usageTotalUsd"), "charged": run.get("chargedEventCounts"), "opens": opens, "took": round(time.time() - began)}
 
 
 if __name__ == "__main__":
