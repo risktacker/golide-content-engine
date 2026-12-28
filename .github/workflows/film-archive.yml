@@ -1,0 +1,29 @@
+name: Trial clips off golidee.com, kept privately
+# 2026-12-28 (owner: "leaving only films for the clients"): each file goes to golide-paid/films-removed/ (never served) first; only when the copy
+# there is the same is it taken from films/. film-to-site.yml puts one back.
+on:
+  workflow_dispatch:
+    inputs:
+      names: { description: "names, a space between them", required: true }
+permissions: { contents: read }
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      NAMES: ${{ inputs.names }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - run: |
+          set -uo pipefail; bad=0; r2() { npx -y wrangler@4 r2 object "$@" --remote >/dev/null 2>&1; }
+          for n in $NAMES; do
+            [[ "$n" =~ ^goclip-[a-z0-9-]{1,50}$ && "$n" != goclip-full ]] || { echo "::error::$n is not a trial clip"; exit 1; }
+            for x in mp4 jpg srt json; do
+              r2 get "golide-paid/films/$n.$x" --file a || continue
+              r2 put "golide-paid/films-removed/$n.$x" --file a && r2 get "golide-paid/films-removed/$n.$x" --file b && cmp -s a b \
+                && r2 delete "golide-paid/films/$n.$x" && echo "moved $n.$x $(stat -c %s a)" || { echo "::error::$n.$x stays where it is"; bad=1; }
+              rm -f a b
+            done
+          done
+          exit $bad

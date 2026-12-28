@@ -111,3 +111,10 @@ test("a table from before keeps what he decided when the new columns come", asyn
   const [f] = (await call()).films;
   assert.deepEqual([f.stage, f.seconds, f.format], ["good", 20, "film"]);
 });
+test("our own GoClip trial clips never stand among the clients' films; the finished GoClip film does", async () => {
+  const at = "2026-12-28T10:00:00.000Z", films = { posy: { at, product: "Posy" }, "goclip-trial-3-pro": { at, product: "TRIAL" }, "goclip-full": { at, product: "GoClip", format: "full" } };
+  const PAID = { list: async () => ({ objects: Object.keys(films).map((n) => ({ key: `films/${n}.json`, uploaded: new Date(at) })), truncated: false }), get: async (k) => ({ json: async () => films[k.slice(6, -5)] }) };
+  const env = world({ PAID, GITHUB_DISPATCH_TOKEN: "t" }), url = new URL("https://studio.golidee.com/api/films");
+  const got = (await (await handleFilms(new Request(url), env, url)).json()).films.map((f) => f.name).sort();
+  assert.deepEqual(got, ["goclip-full", "posy"]);
+});
