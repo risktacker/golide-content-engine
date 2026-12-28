@@ -569,7 +569,7 @@ function renderAccount(){if(acct&&acct.longest)$("#limit").textContent=`Up to ${
   if(location.hash==="#upgrade"){history.replaceState(null,"",location.pathname);$("#topup").hidden||$("#topup").click();}
   $("#who").textContent=`${acct.plan_name} plan, ${acct.email||acct.name}`;
   const day=(v)=>new Date(v).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
-  const until=acct.plan==="free"?`${acct.minutes_month} minutes every month`:!acct.bought?"A gift from GOLIDE":`$${acct.price} a month${acct.paid_until?`, paid until ${day(acct.paid_until)}`:""}`;
+  const until=acct.plan==="free"?acct.free_start?`${acct.minutes_month} free minutes, once`:"No plan yet":!acct.bought?"A gift from GOLIDE":`$${acct.price} a month${acct.paid_until?`, paid until ${day(acct.paid_until)}`:""}`;
   const ids=["free","starter","pro"], next=acct.plans.filter((p)=>ids.indexOf(p.id)>ids.indexOf(acct.plan)), full=Math.max(acct.minutes_month||1,l.minutes);
   $("#acct").innerHTML=`<div class="now"><div><span class="note">Your plan</span><b>${esc(acct.plan_name)}</b><span class="note">${esc(until)}</span></div>
     <div class="${low?"low":""}"><span class="note">Minutes left</span><b>${num(l.minutes)}</b><div class="meter" role="img" aria-label="${num(l.minutes)} of ${num(full)} minutes left"><i style="width:${Math.round(100*l.minutes/full)}%"></i></div><span class="note">Up to ${acct.longest} from one video</span></div></div>
@@ -579,7 +579,6 @@ function renderAccount(){if(acct&&acct.longest)$("#limit").textContent=`Up to ${
   $("#paid").innerHTML=`<h2 class="sub">Payments</h2><div class="box">${pays.length?`<table class="res"><tr><th>Paid for</th><th>Amount</th><th>Date</th></tr>${pays.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">$${x.usd}</td><td class="num">${x.back?"given back":day(x.at)}</td></tr>`).join("")}</table>`:'<p class="note">No payments yet.</p>'}</div>
     <p class="note under">${acct.bought?acct.manage_url?`<a href="${esc(acct.manage_url)}" target="_blank" rel="noopener">Change your card or cancel</a>. You keep the plan until the date above. `:"To cancel, open the Whop receipt in your email. You keep the plan until the date above. ":""}A wrong charge or a refund: <a href="mailto:billing@golidee.com?subject=GoClip%20payment">billing@golidee.com</a></p>`;
   $("#spends").innerHTML=acct.spends.length?`<h2 class="sub">Minutes used</h2><div class="box"><table class="res"><tr><th>Used for</th><th>Minutes</th><th>Date</th></tr>${acct.spends.map((x)=>`<tr><td>${esc(x.what)}</td><td class="num">${x.amount}</td><td class="num">${x.refunded?"given back":day(x.created_at)}</td></tr>`).join("")}</table></div>`:"";
-  if(acct.waits)$("#setup").textContent="Today's free videos are used up. A new free video starts tomorrow. On a paid plan it starts now.";
   $("#linkbox").hidden=Boolean(picks)||!acct.links_on;if(!$("#link").value.trim())linkSay();ready();
 }
 $("#wipe").onclick=async()=>{if(!confirm("Delete every video, clip and setting you have in GoClip? Paid minutes stay on your account."))return;

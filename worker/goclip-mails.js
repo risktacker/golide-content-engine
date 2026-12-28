@@ -3,9 +3,10 @@
 // (golide worker/goclip-mail.ts holds the words). Here is only who, which one and when.
 //   welcome  the first visit, once            start  2 days later and nothing made yet, once
 //   low      20% or less left, once a month   out    nothing left, once a month
-//   week     7 days after the first clips and still free, once     month  the 1st, free people who made clips in the last 60 days
+//   week     7 days after the first clips and still free, once
+// The free start is given once (SWITCHES.spots), so its "low" and "out" come once too, and who got no spot gets no welcome.
 // Two reminders never come within 3 days (welcome and out excepted), none at night, none for Pro. Buying ends the free ones by itself.
-import { PLANS, balance, ensureSaasSchema, readSwitches } from "./goclip-saas.js";
+import { PLANS, balance, ensureSaasSchema, readSwitches, spotsLeft } from "./goclip-saas.js";
 
 const DAY = 86400e3, SINCE = "2026-12-27T17:00:00.000Z", MOST = 60;       // who came before the emails existed gets no late welcome
 let ready = false;
@@ -14,20 +15,19 @@ async function ensure(db) {
   if (!ready) await db.prepare("CREATE TABLE IF NOT EXISTS goclip_mails (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, template TEXT NOT NULL, at TEXT NOT NULL)").run();
   ready = true;
 }
-const dateOf = (d) => d.toLocaleDateString("en-GB", {day:"numeric", month:"long", timeZone:"UTC"});
 
 export async function dueMails(env, at = Date.now()) {
   await ensure(env.DB);
   const s = await readSwitches(env, at);
   if (s.mode === "off") return [];
   const iso = (ms) => new Date(ms).toISOString(), day = new Date(at), month = iso(at).slice(0, 7), monthStart = month + "-01T00:00:00.000Z";
-  const next = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1)), hour = day.getUTCHours(), awake = hour >= 6 && hour < 18;       // 8:00 to 20:00 in Lusaka
+  const hour = day.getUTCHours(), awake = hour >= 6 && hour < 18;       // 8:00 to 20:00 in Lusaka
   const made = "FROM goclip_spends s WHERE s.owner_id=u.id AND s.kind='minutes' AND s.refunded=0";
-  const people = (await env.DB.prepare(`SELECT u.*, (SELECT MIN(created_at) ${made}) first_made, (SELECT MAX(created_at) ${made}) last_made,
+  const people = (await env.DB.prepare(`SELECT u.*, (SELECT MIN(created_at) ${made}) first_made, EXISTS (SELECT 1 FROM goclip_grants g WHERE g.id='promo:'||u.id) promo,
       (SELECT COALESCE(SUM(amount),0) ${made} AND s.created_at>=?) used
     FROM goclip_users u WHERE u.blocked=0 AND u.welcomed<>'' AND (u.seen_at>=? OR EXISTS (SELECT 1 ${made} AND s.created_at>=?))`)
     .bind(monthStart, iso(at - 62 * DAY), iso(at - 62 * DAY)).all()).results || [];
-  const out = [];
+  const out = [], full = await spotsLeft(env, s) < 1;       // every free spot taken: who has not started yet is not told about free minutes
   // GoClip has just opened: everybody who was invited hears it (the waiting list is golidee.com's own, it asks opened())
   if (s.opened && at - Date.parse(s.opened) < 2 * DAY) for (const email of s.invites.split("\n").filter(Boolean)) {
     const u = people.find((p) => p.email === email), id = `${u?.id || email}:live:once`;
@@ -39,18 +39,18 @@ export async function dueMails(env, at = Date.now()) {
     const sent = (await env.DB.prepare("SELECT id, template, at FROM goclip_mails WHERE owner_id=?").bind(u.id).all()).results || [], had = new Set(sent.map((m) => m.id));
     const plan = PLANS[u.plan] ? u.plan : "free", per = PLANS[plan].minutes, age = at - Date.parse(u.welcomed), since = (v) => at - Date.parse(v);
     const mail = (template, period, more = {}) => { const id = `${u.id}:${template}:${period}`; return had.has(id) ? null : {id, email:u.email, template:"goclip-" + template, data:{name:u.name, plan, month:per, ...more}}; };
-    let one = u.welcomed >= SINCE && age < 2 * DAY ? mail("welcome", "once") : null;
+    const free = plan === "free", period = free ? "once" : month, began = free ? u.first_made : u.used > 0;
+    let one = u.welcomed >= SINCE && age < 2 * DAY && (!free || (u.promo && !full)) ? mail("welcome", "once") : null;
     if (!one && plan !== "pro") {
-      const {minutes:left} = await balance(env, u.id), when = plan === "free" ? {next:dateOf(next)} : {};
+      const {minutes:left} = await balance(env, u.id), used = free ? per - left : u.used;
       // a video still being cut may give its minutes back: nobody is told they ran out before it is certain
       const busy = await env.DB.prepare("SELECT 1 yes FROM goclip_tasks WHERE owner_id=? AND kind='cut' AND status IN ('queued','running') LIMIT 1").bind(u.id).first();
       const quiet = !sent.some((m) => since(m.at) < (["welcome", "out"].includes(m.template) ? 1 : 3) * DAY);
-      if (u.used > 0 && !busy && left <= 0) one = mail("out", month, {left:0, used:u.used, ...when});
+      if (began && !busy && left <= 0) one = mail("out", period, {left:0, used});
       if (!one && awake && quiet) {
-        if (u.used > 0 && !busy && left > 0 && left <= per * 0.2) one = mail("low", month, {left, used:u.used, ...when});
-        else if (!u.first_made && u.welcomed >= SINCE && age >= 2 * DAY && age < 12 * DAY && left > 0) one = mail("start", "once", {left});
-        else if (plan === "free" && u.first_made && since(u.first_made) >= 7 * DAY && since(u.first_made) < 25 * DAY) one = mail("week", "once");
-        else if (plan === "free" && day.getUTCDate() <= 3 && u.last_made && u.last_made < monthStart && since(u.last_made) < 60 * DAY) one = mail("month", month);
+        if (began && !busy && left > 0 && left <= per * 0.2) one = mail("low", period, {left, used});
+        else if (!u.first_made && u.welcomed >= SINCE && age >= 2 * DAY && age < 12 * DAY && left > 0 && !(free && full)) one = mail("start", "once", {left});
+        else if (free && u.first_made && since(u.first_made) >= 7 * DAY && since(u.first_made) < 25 * DAY) one = mail("week", "once");
       }
     }
     if (one) out.push(one);

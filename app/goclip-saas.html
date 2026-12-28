@@ -27,7 +27,7 @@ select,input,textarea{font:inherit;color:var(--text);background:var(--raised);bo
   <label>Edits for customers<select name="edits"><option value="on">On</option><option value="off">Paused</option></select></label>
   <label>YouTube links for customers<select name="links"><option value="off">Off, uploads only</option><option value="on">On</option></select></label>
   <label>"Your clips are ready" emails<select name="mail"><option value="off">Off</option><option value="on">On</option></select></label>
-  <label>Most the FREE users together may cost me in a day (US dollars)<input name="day_usd" inputmode="decimal"></label>
+  <label>Free spots: people who get 90 minutes once (about $3 each)<input name="spots" inputmode="numeric"><small id="spots"></small></label>
   <div class="wide"><span style="font-size:13px;color:var(--muted)">Customers may connect (after the platform approved our app)</span><div id="socials" style="display:flex;gap:18px;margin-top:6px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="youtube">YouTube</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="instagram">Instagram</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" value="tiktok">TikTok</label></div></div>
   <label class="wide">Invited emails, one per line<textarea name="invites" rows="4"></textarea></label>
   <div class="wide"><button class="p">Save switches</button></div></form></section>
@@ -46,6 +46,7 @@ async function load(){const d=await api("/api/goclip-saas");
   $("#need").innerHTML=d.need.map((n)=>`<div><span class="st ${n.ok?"ok":"no"}">${n.ok?"Ready":"Needed"}</span><span><b>${esc(n.what)}</b><small>${esc(n.say)}</small></span></div>`).join("");
   for(const [k,v] of Object.entries(d.switches)){const f=$("#sw").elements[k];if(f&&document.activeElement!==f)f.value=v;}
   $("#opens").textContent=d.switches.mode==="invite"&&!d.switches.opened&&d.switches.opens?`Opens to everyone by itself on ${new Date(d.switches.opens).toLocaleString("en-GB",{timeZone:"Africa/Lusaka",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})}. Choose Nobody to hold it.`:"";
+  $("#spots").textContent=`${d.free_left} still open. At most $${Math.ceil(Number(d.switches.spots)*3)} when all are used. Raise the number to open more.`;
   for(const i of document.querySelectorAll("#socials input"))i.checked=(d.switches.socials||"").split(",").includes(i.value);
   const real=Number(d.cost?.n||0)>=5&&d.cost.minutes>0, one=real?d.cost.usd/d.cost.minutes:START;
   $("#plans").innerHTML=`<table><tr><th>Plan</th><th>Price</th><th>Minutes</th><th>My cost, every minute used</th><th>Whop takes</th><th>Left for me</th></tr>${[...Object.values(d.plans),...Object.values(d.packs)].map((p)=>{const c=p.minutes*one,w=p.price?p.price*.052+.3:0;return `<tr><td>${esc(p.name)}</td><td>${usd(p.price)}</td><td>${p.minutes}</td><td>${usd(c)}</td><td>${usd(w)}</td><td><b>${usd(p.price-c-w)}</b></td></tr>`;}).join("")}</table>`;

@@ -323,8 +323,11 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   most a link, `APIFY_LINK_CAP_USD`) or uploads, up to 3 hours, and picks the PART to clip (at most `longest` minutes; only the part is counted). Every limit answers
   with `upgrade:<what>` and the app opens the plans card. Paid plans connect ONE YouTube, Instagram and TikTok each by signing in there (`worker/goclip-social.js`,
   sent from the Worker, never GitHub); a platform is shown to customers only after it approved our app (cockpit switch), he sees every one that has its keys.
-- Paid minutes are paid before they are used and always go first; free users share one small daily budget (`freeMayStart`): a free video is counted in full when it starts, what started is finished. A new look takes 1 minute.
-- Free is 20 minutes a month, 60 was "a lot" (owner 2026-12-24). Up to 400 machines at once (`runner/cloudflare`), an idle one costs nothing.
+- Paid minutes are paid before they are used and always go first.
+- Free is a promotion, never a plan that goes on (owner 2026-12-28: "only few slots for 3 dollars... nothing for free continuously"): 20 people get 90 minutes ONCE
+  (about $3 each, $60 in all; `SWITCHES.spots`, raised in the cockpit when he has the money). A spot is taken when a first video starts (`spotsLeft`), a failed one gives it back.
+  When they are gone GoClip is paid only: the site, the emails and the app say so by themselves. The $3 a day for all free users is gone.
+- Up to 400 machines at once (`runner/cloudflare`), an idle one costs nothing.
 - The edit's mistakes are fixed as rules in `auto_edit.py`, tried on the kept readings (`tests/fixtures/goclip_readings.json`, `goclip-auto.yml`) without paying for a new one.
 - GoClip opens by itself on 1 January 2027, 00:00 in Lusaka (owner 2026-12-27; `SWITCHES.opens`); "Nobody" in the cockpit holds it. Who was invited or on the waiting list gets "GoClip is open".
 - Only he turns on: Workers Paid, link downloads. Design and go-live: project doc claude/goclip-saas-2026-12-23.md.

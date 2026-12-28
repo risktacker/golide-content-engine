@@ -12,11 +12,11 @@ const env = { DB: { prepare: (s) => stmt(s) } }, DAY = 86400e3, T = Date.parse("
 await ensureGoclipSchema(env.DB); await saas.ensureSaasSchema(env.DB); await saas.saveSwitches(env, { mode: "open" });
 const person = (id, plan, welcomed, left = saas.PLANS[plan].minutes) => {
   raw.prepare("INSERT INTO goclip_users (id,email,name,plan,created_at,seen_at,welcomed) VALUES (?,?,?,?,?,?,?)").run(id, id + "@test", "Ann Banda", plan, iso(welcomed), iso(welcomed), iso(welcomed));
-  raw.prepare("INSERT INTO goclip_grants (id,owner_id,source,minutes,minutes_left,created_at) VALUES (?,?,?,?,?,?)").run("g" + id, id, "x", 1, left, iso(welcomed));
+  raw.prepare("INSERT INTO goclip_grants (id,owner_id,source,minutes,minutes_left,created_at) VALUES (?,?,?,?,?,?)").run((plan === "free" ? "promo:" : "g") + id, id, "x", saas.PLANS[plan].minutes, left, iso(welcomed));
 };
 const used = (id, at, n = 10) => raw.prepare("INSERT INTO goclip_spends (id,owner_id,kind,amount,what,parts,created_at) VALUES (?,?,'minutes',?,'v','[]',?)").run(id + at, id, n, iso(at));
 const left = (id, n) => raw.prepare("UPDATE goclip_grants SET minutes_left=? WHERE owner_id=?").run(n, id);
-const fresh = () => raw.exec("DELETE FROM goclip_users");
+const fresh = () => { raw.exec("DELETE FROM goclip_users"); raw.exec("DELETE FROM goclip_grants"); };
 const run = async (at) => { const d = await dueMails(env, at); await mailsTaken(env, d.map((m) => m.id), at); return d.map((m) => m.email.split("@")[0] + " " + m.template); };
 
 test("a new person is welcomed once, and reminded once after 2 days with nothing made", async () => {
@@ -28,7 +28,7 @@ test("few left, none left, never at night, once a month", async () => {
   fresh(); person("b", "free", T, 4); await run(T); used("b", T + DAY, 16);
   assert.deepEqual(await run(T + 1.6 * DAY), [], "23:00 is night");
   const low = await dueMails(env, T + 2 * DAY);
-  assert.deepEqual([low[0].template, low[0].data.left, low[0].data.used, low[0].data.next, low[0].data.name], ["goclip-low", 4, 16, "1 February", "Ann Banda"]);
+  assert.deepEqual([low[0].template, low[0].data.left, low[0].data.used, low[0].data.name], ["goclip-low", 4, 86, "Ann Banda"]);
   await run(T + 2 * DAY); left("b", 0);
   assert.deepEqual(await run(T + 2.1 * DAY), ["b goclip-out"], "out is told at once"); assert.deepEqual(await run(T + 6 * DAY), []);
 });
@@ -38,13 +38,16 @@ test("a video still being cut: nobody is told they ran out yet", async () => {
   assert.deepEqual(await run(T + 1.1 * DAY), []);
   raw.exec("DELETE FROM goclip_tasks"); assert.deepEqual(await run(T + 1.1 * DAY), ["c goclip-out"]);
 });
-test("a week after the first clips, and new minutes on the 1st: free only; Pro is only welcomed", async () => {
+test("a week after the first clips: free only; nothing free comes back on the 1st; Pro is only welcomed", async () => {
   fresh();
   for (const p of ["free", "starter", "pro"]) { person("d" + p, p, T); used("d" + p, T + DAY, 5); }
   assert.equal((await run(T)).length, 3);
   assert.deepEqual(await run(T + 8 * DAY), ["dfree goclip-week"]);
-  assert.deepEqual(await run(Date.parse("2027-02-01T09:00:00Z")), ["dfree goclip-month"]); assert.deepEqual(await run(Date.parse("2027-02-02T09:00:00Z")), []);
+  assert.deepEqual(await run(Date.parse("2027-02-02T09:00:00Z")), []);
   left("dpro", 0); used("dpro", Date.parse("2027-02-05T09:00:00Z")); assert.deepEqual(await run(Date.parse("2027-02-06T09:00:00Z")), []);
+});
+test("nobody without a free spot is told about free minutes", async () => {
+  fresh(); person("n", "free", T, 0); raw.exec("DELETE FROM goclip_grants"); assert.deepEqual(await run(T), []); assert.deepEqual(await run(T + 3 * DAY), []);
 });
 test("who was here before gets no late welcome; blocked or closed: nothing", async () => {
   fresh(); person("e", "free", Date.parse("2026-12-24T09:00:00Z")); assert.deepEqual(await run(T), []);

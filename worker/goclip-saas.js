@@ -23,8 +23,10 @@ const fail = (message, status = 400) => json({error:message}, status);
 // golidee.com (app/offers.ts, ids goclip-*); keep the two lists equal.
 // longest = minutes clipped from ONE video (a longer one is welcome: the person picks which part, owner 2026-12-25), gb = its size (owner 2026-12-24: "the length that can't cause lagging or storage issues and
 // makes the process fast"): cutting takes about as long as the video is, so these are also the longest wait for the cut.
+// Free is a promotion, not a plan that goes on (owner 2026-12-28: "only few slots for 3 dollars... nothing for free continuously"):
+// SWITCHES.spots people get these minutes ONCE. 90 minutes at 3.2 cents is about $3 a person, about $60 for 20.
 export const PLANS = {
-  free:    {name:"Free", price:0, minutes:20, active:1, longest:20, gb:1, links:2, social:false},
+  free:    {name:"Free", price:0, minutes:90, active:1, longest:20, gb:1, links:2, social:false},
   starter: {name:"Starter", price:15, minutes:150, active:2, longest:60, gb:2, links:15, social:true},
   pro:     {name:"Pro", price:49, minutes:300, active:5, longest:90, gb:2, links:30, social:true},
 };
@@ -89,7 +91,7 @@ export const SWITCHES = {
   mail:"on",              // "your clips are ready" emails
   opens:"2026-12-31T22:00:00.000Z",   // GoClip opens to everyone by itself (owner 2026-12-27: 1 January, 00:00 in Lusaka), unless it is set to Nobody
   opened:"",              // the moment it did; from then on only the owner changes the mode
-  day_usd:"3",            // what FREE users together may cost in a day; paid minutes are paid before they are used, so they never wait for this
+  spots:"20",             // how many people get the free start, once each; more only when he raises it
 };
 export async function readSwitches(env, at = Date.now()) {
   const rows = (await env.DB.prepare("SELECT k,v FROM goclip_settings WHERE k LIKE 'saas:%'").all()).results || [];
@@ -105,11 +107,26 @@ export async function saveSwitches(env, raw) {
   if (raw.invites !== undefined) clean.invites = [...new Set(text(raw.invites).toLowerCase().split(/[\s,;]+/).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)))].join("\n");
   for (const k of ["edits", "links", "mail"]) if (["on", "off"].includes(raw[k])) clean[k] = raw[k];
   if (raw.socials !== undefined) clean.socials = SOCIALS.filter((p) => text(raw.socials).split(",").includes(p)).join(",");
-  if (raw.day_usd !== undefined && Number(raw.day_usd) >= 0) clean.day_usd = String(Math.min(1000, Number(raw.day_usd)));
+  if (raw.spots !== undefined && raw.spots !== "" && Number(raw.spots) >= 0) clean.spots = String(Math.min(1000, Math.floor(Number(raw.spots))));
   for (const [k, v] of Object.entries(clean)) {
     await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind("saas:" + k, v).run();
   }
   return readSwitches(env);
+}
+const TAKEN = "(g.minutes_left<g.minutes OR EXISTS (SELECT 1 FROM goclip_jobs j WHERE j.owner_id=g.owner_id AND j.status NOT IN ('done','failed')))";      // used, or a video on its way
+/** The free spots still open. A spot is taken when somebody starts a first video, not by signing up; a video that fails gives it back. */
+export async function spotsLeft(env, switches) {
+  const taken = Number((await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_grants g WHERE g.id LIKE 'promo:%' AND ${TAKEN}`).first())?.n || 0);
+  return Math.max(0, Number((switches || await readSwitches(env)).spots) - taken);
+}
+// The free start: there while a spot is open, gone when the last one is taken before this person used it. Never twice, never for somebody who has paid.
+async function freeStart(env, id) {
+  const g = await env.DB.prepare(`SELECT ${TAKEN} taken FROM goclip_grants g WHERE g.id=?`).bind("promo:" + id).first();
+  if (g?.taken) return;
+  const open = await spotsLeft(env) > 0;
+  if (g && !open) await env.DB.prepare("DELETE FROM goclip_grants WHERE id=? AND minutes_left=minutes").bind("promo:" + id).run();
+  if (!g && open && !await env.DB.prepare("SELECT 1 yes FROM goclip_grants WHERE owner_id=? AND id LIKE 'pay:%' LIMIT 1").bind(id).first())
+    await grant(env, id, "promo:" + id, {minutes:PLANS.free.minutes, source:"Free start", expires:new Date(Date.now() + 30 * DAY).toISOString()});
 }
 export function mayEnter(switches, user) {
   if (user.isAdmin) return true;
@@ -222,9 +239,10 @@ export async function syncAccount(env, who) {
     else if (paid?.price) await grant(env, u.id, "pay:" + ref, {minutes:paid.minutes, source:`${paid.name} plan`,
       expires:new Date(Number(p.at || Date.now()) + ROLL_DAYS * DAY).toISOString()});
   }
-  if (plan === "free" || plan !== bought) {
-    const d = new Date(), month = d.toISOString().slice(0, 7), given = plan !== "free";
-    await grant(env, u.id, given ? `gift:${u.id}:${plan}:${month}` : `free:${u.id}:${month}`, {minutes:PLANS[plan].minutes, source:given ? `${PLANS[plan].name}, from GOLIDE` : "Free plan",
+  if (plan === "free") await freeStart(env, u.id);
+  else if (plan !== bought) {
+    const d = new Date(), month = d.toISOString().slice(0, 7);
+    await grant(env, u.id, `gift:${u.id}:${plan}:${month}`, {minutes:PLANS[plan].minutes, source:`${PLANS[plan].name}, from GOLIDE`,
       expires:new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString()});
   }
   return env.DB.prepare("SELECT * FROM goclip_users WHERE id=?").bind(u.id).first();
@@ -277,24 +295,15 @@ export async function customerUsdToday(env) {
 }
 // a customer who pays: a plan, or bought minutes that are still valid
 const PAYS = (id) => `(EXISTS (SELECT 1 FROM goclip_users u WHERE u.id=${id} AND u.plan<>'free') OR EXISTS (SELECT 1 FROM goclip_grants g WHERE g.owner_id=${id} AND g.id LIKE 'pay:%' AND g.expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')))`;
-// Free users have a budget of their own. A free video is counted in full the moment it starts (its minutes at MINUTE_USD), so a
-// hundred people at once cannot run past it; what has started is always finished, edits too. The rest starts tomorrow, in line.
-export const MINUTE_USD = 0.032;        // one minute of a free video at its dearest: 20 minutes cut ($0.13) and 18 clips edited ($0.50), as measured
-export async function freeMayStart(env) {
-  const r = await env.DB.prepare(`SELECT COALESCE(SUM(COALESCE((SELECT s.amount FROM goclip_jobs j JOIN goclip_spends s ON s.id=j.spend WHERE j.id=t.job_id), ${PLANS.free.longest})),0) m
-    FROM goclip_tasks t WHERE t.kind='cut' AND t.status IN ('running','done') AND t.updated_at>=? AND NOT ${PAYS("t.owner_id")}`).bind(now().slice(0, 10)).first();
-  return (Number(r?.m || 0) + PLANS.free.longest) * MINUTE_USD <= Number((await readSwitches(env)).day_usd);
-}
-const STARTED = (t) => `(${PAYS(t + ".owner_id")} OR ${t}.kind<>'cut')`;
 async function mayStart(env, can) {
   const s = await readSwitches(env);
   return ["cut", "brand", ...(s.edits === "on" ? ["auto", ...(can.edit ? ["edit", "fix"] : [])] : [])];
 }
 const REACH = (t, can) => can.links ? "" : `AND NOT (${t}.kind='cut' AND EXISTS (SELECT 1 FROM goclip_jobs j WHERE j.id=${t}.job_id AND j.source_url<>''))`;     // a machine without the download key leaves links alone
-async function nextTask(env, kinds, free, can) {
+async function nextTask(env, kinds, can) {
   // paying customers first; then one customer never fills the line: the ones with the fewest jobs running go first, then the oldest; a second version waits for every first one
   return env.DB.prepare(`SELECT t.* FROM goclip_tasks t WHERE t.status='queued' AND t.kind IN (${kinds.map(() => "?").join(",")})
-    ${free ? "" : "AND " + STARTED("t")} ${REACH("t", can)}
+    ${REACH("t", can)}
     ORDER BY CASE WHEN ${PAYS("t.owner_id")} THEN 0 ELSE 1 END, t.change_text='second', (SELECT COUNT(*) FROM goclip_tasks r WHERE r.owner_id=t.owner_id AND r.status='running'), t.created_at LIMIT 1`).bind(...kinds).first();
 }
 
@@ -356,15 +365,15 @@ export async function handleRunner(request, env, url) {
   const can = {edit:url.searchParams.get("edit") === "1", links:url.searchParams.get("links") === "1"};
   await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES ('runner:seen',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify({at:now(), ...can})).run();
   await sweepTasks(env);
-  const kinds = await mayStart(env, can), free = await freeMayStart(env);
+  const kinds = await mayStart(env, can);
   if (path === "/api/runner/queue" && method === "GET") {
-    const r = await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_tasks WHERE status='queued' AND kind IN (${kinds.map(() => "?").join(",")}) ${free ? "" : "AND " + STARTED("goclip_tasks")} ${REACH("goclip_tasks", can)}`).bind(...kinds).first();
+    const r = await env.DB.prepare(`SELECT COUNT(*) n FROM goclip_tasks WHERE status='queued' AND kind IN (${kinds.map(() => "?").join(",")}) ${REACH("goclip_tasks", can)}`).bind(...kinds).first();
     const running = await env.DB.prepare("SELECT COUNT(*) n FROM goclip_tasks WHERE status='running'").first();
     return json({waiting:Number(r?.n || 0), running:Number(running?.n || 0)});
   }
   if (path === "/api/runner/claim" && method === "POST") {
     for (let i = 0; i < 5; i++) {
-      const task = await nextTask(env, kinds, free, can);
+      const task = await nextTask(env, kinds, can);
       if (!task) return json({task:null});
       const token = "gct_" + [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
       const got = await env.DB.prepare("UPDATE goclip_tasks SET status='running', attempts=attempts+1, token_hash=?, lease_until=?, updated_at=? WHERE id=? AND status='queued'")
@@ -417,7 +426,7 @@ export async function accountView(env, user, switches, admin = false, who = null
   return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", ...moneyView(who, user.plan), terms:Boolean(user.terms_at),
     left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, pro_tools:PRO_TOOLS.includes(user.plan), longest:p.longest, gb:p.gb, source_max:SOURCE_MAX,
     links:p.links, links_left:Math.max(0, p.links - await linksUsed(env, user.id)), social:p.social, socials:open.map((id) => ({id, label:mine.find((a) => a.platform === id)?.label || ""})),
-    plans:Object.entries(PLANS).filter(([, x]) => x.price).map(([id, x]) => ({id, name:x.name, price:x.price, minutes:x.minutes, longest:x.longest, links:x.links, active:x.active, social:x.social})), waits:!await freeMayStart(env) && !(await env.DB.prepare(`SELECT ${PAYS("?1")} yes`).bind(user.id).first())?.yes};
+    plans:Object.entries(PLANS).filter(([, x]) => x.price).map(([id, x]) => ({id, name:x.name, price:x.price, minutes:x.minutes, longest:x.longest, links:x.links, active:x.active, social:x.social})), free_start:Boolean(await env.DB.prepare("SELECT 1 yes FROM goclip_grants WHERE id=?").bind("promo:" + user.id).first())};
 }
 // handlers = {api: handleGoclipApi, remove: removes one job and its files}; passed in so the two modules stay apart
 export async function handleSaas(request, env, url, handlers) {
@@ -426,7 +435,7 @@ export async function handleSaas(request, env, url, handlers) {
   const path = inner.pathname, method = request.method;
   if (path === "/api/public" && method === "GET") {
     const s = await readSwitches(env);
-    return new Response(JSON.stringify({mode:s.mode, links:s.links === "on", socials:s.socials ? s.socials.split(",") : []}), {headers:{"content-type":"application/json", "cache-control":"public, max-age=60"}});
+    return new Response(JSON.stringify({mode:s.mode, links:s.links === "on", socials:s.socials ? s.socials.split(",") : [], free_left:await spotsLeft(env, s)}), {headers:{"content-type":"application/json", "cache-control":"public, max-age=60"}});
   }
   // a form on another site can never act for a signed-in customer
   const origin = request.headers.get("origin");
@@ -447,7 +456,7 @@ export async function handleSaas(request, env, url, handlers) {
   if (page) {
     if (!user.welcomed) {          // the first visit: the welcome, once. Who paid first has seen the paid one already
       await env.DB.prepare("UPDATE goclip_users SET welcomed=? WHERE id=?").bind(now(), user.id).run();
-      if (user.plan === "free") return Response.redirect("https://golidee.com/goclip/welcome", 302);
+      if (user.plan === "free") return Response.redirect((await balance(env, user.id)).minutes >= 1 ? "https://golidee.com/goclip/welcome" : "https://golidee.com/goclip/app#upgrade", 302);
     }
     const res = await env.ASSETS.fetch(new Request(new URL("/goclip", url), {headers:{accept:"text/html"}}));
     const html = (await res.text()).replace("<head>", `<head>\n<script>window.GOCLIP={base:"/goclip"}</script>`)
@@ -505,7 +514,7 @@ export async function handleSaas(request, env, url, handlers) {
     const live = await env.DB.prepare("SELECT COUNT(*) n FROM goclip_jobs WHERE owner_id=? AND status NOT IN ('done','failed')").bind(user.id).first();
     if (Number(live?.n || 0) >= PLANS[user.plan].active) return limit(`Your plan runs ${PLANS[user.plan].active} video${PLANS[user.plan].active > 1 ? "s" : ""} at a time. Wait for one to finish.`, "active", 429);
     const left = (await balance(env, user.id)).minutes;
-    if (left < 1) return limit("You have no minutes left this month.", "minutes");
+    if (left < 1) return limit(user.plan !== "free" ? "You have no minutes left this month." : await env.DB.prepare("SELECT 1 yes FROM goclip_grants WHERE id=?").bind("promo:" + user.id).first() ? "You used your free minutes. Pick a plan to go on." : "The free spots are taken. Pick a plan to start clipping.", "minutes");
     // the length is known before a machine starts, and before a link is downloaded
     const key = text(body.upload_key), seconds = key ? await uploadedSeconds(env.MEDIA, key) : await linkedSeconds(body.source_url);
     if (!key && !seconds) return fail("YouTube did not tell us how long this video is. Upload the file instead.");
@@ -563,7 +572,7 @@ export async function handleCockpit(request, env, url) {
       ...SOCIALS.map((p) => ({what:{youtube:"YouTube login", instagram:"Instagram login", tiktok:"TikTok login"}[p], ok:openSocials(env, s, false).includes(p),
         say:!socialOAuthConfigured(env, p) ? "Needs our TikTok app: secrets TIKTOK_OAUTH_CLIENT_KEY and TIKTOK_OAUTH_CLIENT_SECRET." : openSocials(env, s, false).includes(p) ? "Open for paying customers." : "Works for you. Open it for customers after the platform approves our app."})),
     ];
-    return json({switches:s, need, users, plans:PLANS, packs:PACKS, tasks, cost, usd_today:await customerUsdToday(env)});
+    return json({switches:s, free_left:await spotsLeft(env, s), need, users, plans:PLANS, packs:PACKS, tasks, cost, usd_today:await customerUsdToday(env)});
   }
   if (path === "/api/goclip-saas/switches" && method === "POST") return json({switches:await saveSwitches(env, await request.json().catch(() => ({})))});
   const act = path.match(/^\/api\/goclip-saas\/users\/([A-Za-z0-9-]+)\/(block|credit|plan)$/);
