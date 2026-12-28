@@ -59,6 +59,19 @@ def part(link: str) -> dict:
                 seen = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,height", "-of", "json", str(got)], capture_output=True, text=True) if got else None
                 out[name] = {"took": round(time.time() - began), "seen": json.loads(seen.stdout or "{}") if seen else {}, "why": ran.stderr[-300:]}
             out["ok"] = all(out[n]["seen"].get("format") for n in ("sound", "picture"))
+        else:       # YouTube refuses a server's own address: a downloader with home addresses, told the part (3 cents a part, whatever its length)
+            began, (a, b) = time.time(), (time.strftime("%H:%M:%S", time.gmtime(int(x))) for x in span.split("-"))
+            run = req("POST", f"/acts/nodexagent~youtube-video-cut-and-download/runs?timeout=1800&maxTotalChargeUsd={CAP}", {"url": url, "trim": True, "startTime": a, "endTime": b, "quality": "720p"})["data"]
+            while run["status"] in ("READY", "RUNNING") and time.time() - began < 1800:
+                run = req("GET", f"/actor-runs/{run['id']}?waitForFinish=20")["data"]
+            rows = req("GET", f"/datasets/{run['defaultDatasetId']}/items?clean=1&format=json")
+            row = rows[0] if rows else {}
+            run = req("GET", f"/actor-runs/{run['id']}")["data"]
+            files = [v for v in row.values() if isinstance(v, str) and v.startswith("http") and ("key-value-stores" in v or ".mp4" in v)]
+            seen = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,height", "-of", "json", files[0]], capture_output=True, text=True) if files else None
+            out.update(status=run["status"], why=str(run.get("statusMessage") or "")[:200], usage_usd=run.get("usageTotalUsd"), charged=run.get("chargedEventCounts"), took=round(time.time() - began),
+                       seen=json.loads(seen.stdout or "{}") if seen else {}, fields=sorted(row), said=json.dumps(row)[:400])
+            out["ok"] = bool(out["seen"].get("format"))
     return out
 
 
