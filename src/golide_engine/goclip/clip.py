@@ -97,11 +97,14 @@ def fetch_source(job: dict[str, Any], folder: Path, resolve_r2: Callable[[str], 
     url = str(job.get("source_url") or "").strip()
     if not url:
         raise ValueError("the job has neither a link nor an upload")
+    if own := shared_file(url):                 # their own file on Google Drive or Dropbox
+        return fetch_shared(own, folder), {"title": str(job.get("title") or ""), "creator": ""}
     if not os.environ.get("APIFY_TOKEN", "").strip():
         raise RuntimeError("Links are not switched on here. Upload the video file")
     return apify_download(url, folder)      # links go through Apify only, never cookies (owner 2026-12-24)
 
 
+from .shared_file import fetch_shared, shared_file  # noqa: E402
 from ..apify_video import apify_download  # noqa: E402  (shared with the engine's model-video reader)
 
 
@@ -692,7 +695,7 @@ def edit_sheet(words: list[Word], m: Moment, meta: dict[str, Any], job: dict[str
     except (TypeError, ValueError):
         rules = {}
     return {"duration": round(m.end - m.start, 3), "creator": job.get("creator") or origin.get("creator", ""),
-            "source_title": origin.get("title", ""), "source_url": job.get("source_url", ""),
+            "source_title": origin.get("title", ""), "source_url": "" if shared_file(job.get("source_url", "")) else job.get("source_url", ""),
             "hook_text": meta.get("hook_text", ""), "title": meta.get("title", ""), "keywords": meta.get("keywords") or [],
             "rules": rules,
             "words": [{"start": round(max(0.0, w.start - m.start), 3), "end": round(min(m.end, w.end) - m.start, 3),

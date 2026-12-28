@@ -9,6 +9,7 @@
 
 import { readPictures, picturePath } from "./goclip-plus.js";
 import {linkedSeconds, uploadedSeconds} from "./video-length.js";
+import {sharedFile, sharedInfo} from "./shared-file.js";
 import {SOCIALS, customerAccounts, disconnectCustomer, ensureCustomerSocial, postRefused, startCustomerOauth} from "./goclip-social.js";
 import {socialOAuthConfigured} from "./social-oauth.js";
 
@@ -139,7 +140,8 @@ export const openSocials = (env, switches, admin) => SOCIALS.filter((p) => socia
 export async function mayPostSocial(env, owner) {
   return Boolean(PLANS[(await env.DB.prepare("SELECT plan FROM goclip_users WHERE id=? AND blocked=0").bind(owner).first())?.plan]?.social);
 }
-// YouTube links this month. Kept apart from the person's own settings, so deleting their videos does not start the count again.
+const ownFile = (link) => { try { return Boolean(sharedFile(link)); } catch { return false; } };
+// YouTube links this month (a file from Google Drive or Dropbox costs no downloader and is not counted). Kept apart from the person's own settings, so deleting their videos does not start the count again.
 const linkKey = (owner) => `links:${owner}:${now().slice(0, 7)}`;
 async function linksUsed(env, owner) { return Number((await env.DB.prepare("SELECT v FROM goclip_settings WHERE k=?").bind(linkKey(owner)).first())?.v || 0); }
 async function countLink(env, owner, by) {
@@ -265,7 +267,7 @@ async function taskFailed(env, task, note) {
     if (job && job.status !== "done") {
       await env.DB.prepare("UPDATE goclip_jobs SET status='failed', note=?, updated_at=? WHERE id=?").bind(job.status === "failed" && job.note ? job.note : why, now(), job.id).run();
       await refund(env, job.spend);
-      if (job.source_url) await countLink(env, task.owner_id, -1);      // a video YouTube refused does not count
+      if (job.source_url && !ownFile(job.source_url)) await countLink(env, task.owner_id, -1);      // a video YouTube refused does not count
     }
     return;
   }
@@ -299,7 +301,7 @@ async function mayStart(env, can) {
   const s = await readSwitches(env);
   return ["cut", "brand", ...(s.edits === "on" ? ["auto", ...(can.edit ? ["edit", "fix"] : [])] : [])];
 }
-const REACH = (t, can) => can.links ? "" : `AND NOT (${t}.kind='cut' AND EXISTS (SELECT 1 FROM goclip_jobs j WHERE j.id=${t}.job_id AND j.source_url<>''))`;     // a machine without the download key leaves links alone
+const REACH = (t, can) => can.links ? "" : `AND NOT (${t}.kind='cut' AND EXISTS (SELECT 1 FROM goclip_jobs j WHERE j.id=${t}.job_id AND j.source_url<>'' AND j.source_url NOT LIKE 'https://drive.google.com/%' AND j.source_url NOT LIKE 'https://www.dropbox.com/%'))`;     // a machine without the download key leaves links alone
 async function nextTask(env, kinds, can) {
   // paying customers first; then one customer never fills the line: the ones with the fewest jobs running go first, then the oldest; a second version waits for every first one
   return env.DB.prepare(`SELECT t.* FROM goclip_tasks t WHERE t.status='queued' AND t.kind IN (${kinds.map(() => "?").join(",")})
@@ -491,7 +493,9 @@ export async function handleSaas(request, env, url, handlers) {
   }
   if (path === "/api/goclip/length" && method === "GET") {
     if (switches.links !== "on") return fail("Links are paused right now. Upload the video file.");
-    const seconds = await linkedSeconds(inner.searchParams.get("link"));
+    const link = inner.searchParams.get("link");
+    try { const file = sharedFile(link); if (file) { const f = await sharedInfo(file); return f.size > PLANS[user.plan].gb * 1073741824 ? limit(tooBig(user.plan), "size", 413) : json({seconds:f.seconds, name:f.name, file:true}); } } catch (e) { return fail(e.message); }
+    const seconds = await linkedSeconds(link);
     return seconds ? json({seconds}) : fail("YouTube did not tell us how long this video is. Upload the file instead.");
   }
   if (!await owns(env, user.id, inner)) return fail("not found", 404);
@@ -507,7 +511,10 @@ export async function handleSaas(request, env, url, handlers) {
   if (path === "/api/goclip/jobs" && method === "POST") {
     if (!user.terms_at) return fail("Accept the terms first: you may only clip videos you have the right to use", 428);
     body = await request.clone().json().catch(() => ({}));
-    const isLink = Boolean(text(body.source_url)) && !text(body.upload_key);
+    let file = null;
+    try { const at = text(body.upload_key) ? "" : sharedFile(body.source_url); if (at) file = await sharedInfo(at); } catch (e) { return fail(e.message); }
+    if (file && file.size > PLANS[user.plan].gb * 1073741824) return limit(tooBig(user.plan), "size", 413);
+    const isLink = Boolean(text(body.source_url)) && !text(body.upload_key) && !file;
     if (isLink && switches.links !== "on") return fail("Links are paused right now. Upload the video file.");
     if (isLink && await linksUsed(env, user.id) >= PLANS[user.plan].links) return limit(`You used your ${PLANS[user.plan].links} YouTube links this month. You can still upload the video file.`, "links");
     if (text(body.upload_key) && !text(body.upload_key).startsWith(uploadPrefix(user.id))) return fail("bad upload");
@@ -516,8 +523,8 @@ export async function handleSaas(request, env, url, handlers) {
     const left = (await balance(env, user.id)).minutes;
     if (left < 1) return limit(user.plan !== "free" ? "You have no minutes left this month." : await env.DB.prepare("SELECT 1 yes FROM goclip_grants WHERE id=?").bind("promo:" + user.id).first() ? "You used your free minutes. Pick a plan to go on." : "The free spots are taken. Pick a plan to start clipping.", "minutes");
     // the length is known before a machine starts, and before a link is downloaded
-    const key = text(body.upload_key), seconds = key ? await uploadedSeconds(env.MEDIA, key) : await linkedSeconds(body.source_url);
-    if (!key && !seconds) return fail("YouTube did not tell us how long this video is. Upload the file instead.");
+    const key = text(body.upload_key), seconds = key ? await uploadedSeconds(env.MEDIA, key) : file ? file.seconds : await linkedSeconds(body.source_url);
+    if (!key && !file && !seconds) return fail("YouTube did not tell us how long this video is. Upload the file instead.");
     const part = partOf(body.part, seconds), need = Math.ceil(part.seconds / 60 - 0.05);
     const why = seconds > SOURCE_MAX * 60 + 60 ? `GoClip takes videos up to ${SOURCE_MAX / 60} hours. Cut this one first.` : "";
     const much = why ? "" : tooLong(user.plan, part.seconds) || (need > left ? `That is ${need} minutes and you have ${left} left. Pick a shorter part.` : "");
@@ -527,7 +534,8 @@ export async function handleSaas(request, env, url, handlers) {
     return made;
   }
   const again = method === "POST" && path.match(/^\/api\/goclip\/jobs\/([A-Za-z0-9-]+)\/run$/);
-  if (again && (await env.DB.prepare("SELECT source_url FROM goclip_jobs WHERE id=?").bind(again[1]).first())?.source_url) {      // the link is downloaded once more
+  const from = again && (await env.DB.prepare("SELECT source_url FROM goclip_jobs WHERE id=?").bind(again[1]).first())?.source_url;
+  if (from && !ownFile(from)) {      // the link is downloaded once more
     if (await linksUsed(env, user.id) >= PLANS[user.plan].links) return limit(`You used your ${PLANS[user.plan].links} YouTube links this month. You can still upload the video file.`, "links");
     await countLink(env, user.id, 1);
   }

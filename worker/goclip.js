@@ -3,6 +3,7 @@
 // (goclip.yml); the moments are picked and scored here with Cloudflare Workers AI (env.AI, free daily allowance);
 // files live in the existing R2 bucket under temp/goclip/ and go with the 72-hour sweep.
 
+import { sharedFile, sharedInfo } from "./shared-file.js";
 import {startSocialOauth, goclipAccountRows, goclipStudioAccounts, removeGoclipAccount, restoreGoclipStudioAccount,
   goclipCredential} from "./social-oauth.js";
 import { ensurePlusSchema, readPictures, addPicture, dropPicture, picturePath, readKit, saveKit, saveLogo, kitLogo, measuredRules, readRules, storedCheck, checkKey, settingKey, placeOf, recordResult,
@@ -173,6 +174,7 @@ function clipKeys(c) {
   return [...new Set(own.filter(Boolean))];
 }
 
+const ownFile = (link) => { try { return Boolean(sharedFile(link)); } catch { return false; } };
 function youtubeLink(value) {
   const v = text(value);
   if (!v) return "";
@@ -322,8 +324,8 @@ export async function handleGoclipApi(request, env, url, who = "") {
 
   if (path === "/api/goclip/jobs" && method === "POST") {
     const body = await request.json().catch(() => ({}));
-    let link;
-    try { link = youtubeLink(body.source_url); } catch (e) { return fail(e.message); }
+    let link, file = null;
+    try { link = youtubeLink(body.source_url); if (link && !text(body.upload_key) && sharedFile(link)) file = await sharedInfo(sharedFile(link)); } catch (e) { return fail(e.message); }
     const uploadKey = text(body.upload_key);
     if (!link && !uploadKey) return fail("Paste a link or upload a video");
     const usage = who ? {full:false} : await goclipUsage(env);
@@ -336,12 +338,12 @@ export async function handleGoclipApi(request, env, url, who = "") {
     const maxClips = 0;
     const minScore = 0;
     await env.DB.prepare(`INSERT INTO goclip_jobs (id,title,source_url,upload_key,status,note,max_clips,min_score,created_at,updated_at)
-      VALUES (?,?,?,?,'queued','',?,?,?,?)`).bind(id, text(body.title).slice(0, 120) || (link || uploadKey.split("/").pop()),
+      VALUES (?,?,?,?,'queued','',?,?,?,?)`).bind(id, text(body.title).slice(0, 120) || file?.name || (file ? "Your video" : link || uploadKey.split("/").pop()),
       link, uploadKey, maxClips, minScore, at, at).run();
     const auto = body.auto_edits === undefined || body.auto_edits === null ? -1 : Math.max(0, Math.min(PRO_PER_LINK, Math.round(Number(body.auto_edits) || 0)));
     const part = partOf(body.part, 0);
     await env.DB.prepare("UPDATE goclip_jobs SET rules=?, owner_id=?, auto_edits=?, part_start=?, part_end=? WHERE id=?").bind(rules, who, auto, part.from, part.to, id).run();
-    if (link) {
+    if (link && !file) {
       // the pasted link wins: rules written for another creator (a campaign left over from the last video) are dropped
       const found = await findCreator(env, {id, source_url:link, creator_checked:0});
       const ruled = text(JSON.parse(rules).creator).toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -637,7 +639,7 @@ function clipMeta(clip) { try { return JSON.parse(clip.meta || "{}") || {}; } ca
 // The creator of the pasted video (owner 2026-12-09: "title or description and hashtag should mention the creator in
 // the link"). YouTube's own oEmbed gives the channel name and link, free and without a key; asked once per job.
 export async function findCreator(env, job) {
-  if (!job || job.creator_checked >= 2 || !job.source_url) return job;
+  if (!job || job.creator_checked >= 2 || !job.source_url || ownFile(job.source_url)) return job;
   let creator = text(job.creator), creatorUrl = text(job.creator_url), title = text(job.title);
   try {
     const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(job.source_url)}`);
@@ -767,7 +769,7 @@ export function credited(meta, job, turn = 0) {
   out.title = named(title, name, handle, turn);
   // the credit line: the campaign's @ tags when it asks for them, else the creator's name; then the original link
   const who = rules.mentions.length ? rules.mentions.join(" ") : name;
-  const link = job?.source_url || rules.source;
+  const link = (ownFile(job?.source_url) ? "" : job?.source_url) || rules.source;      // a private file's address is never printed under a clip
   const credit = who ? `Credit: ${who}${who === name && known !== name ? ` (${known})` : ""}${link ? ` | ${link}` : ""}` : "";
   const lines = [text(out.description).split("\n").filter((l) => !l.startsWith("Credit:")).join("\n").trim()];
   if (credit) lines.push(credit);
