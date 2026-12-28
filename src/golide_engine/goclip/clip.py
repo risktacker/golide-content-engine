@@ -110,6 +110,10 @@ def fetch_source(job: dict[str, Any], folder: Path, resolve_r2: Callable[[str], 
         return fetch_part(url, folder, start, end, 1080 if not os.getenv("GOCLIP_TASK_TOKEN") else 720), {"title": str(job.get("title") or ""), "creator": str(job.get("creator") or ""), "part": [start, end]}
     if not os.environ.get("APIFY_TOKEN", "").strip():
         raise RuntimeError("Links are not switched on here. Upload the video file")
+    start, end = float(job.get("part_start") or 0), float(job.get("part_end") or 0)
+    if end > start:
+        path, origin = apify_download(url, folder, part=(start, end))
+        return path, {**origin, "part": [start, end]}
     return apify_download(url, folder)      # links go through Apify only, never cookies (owner 2026-12-24)
 
 
@@ -915,7 +919,7 @@ def run(job_id: str, work: Path) -> None:
                 _put(source, f"{cache}/source.mp4", "video/mp4")
             cached_meta.write_text(json.dumps({"origin": origin, "words": []}), encoding="utf-8")
             _put(cached_meta, f"{cache}/cache.json", "application/json")
-        if not origin.get("part"):                  # a stream came as its part already
+        if not origin.get("part"):                  # a link came as its part already
             source = take_part(source, job, work)
         info = probe(source)
         if info["duration"] > 4 * 3600:

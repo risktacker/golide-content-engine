@@ -57,3 +57,12 @@ def test_another_site_takes_one_downloader_and_says_why_it_failed(monkeypatch, t
     with pytest.raises(RuntimeError, match="members only"):
         av.apify_download("https://www.tiktok.com/@a/video/1", tmp_path)
     assert not av.OTHER.match("https://youtu.be/x") and not av.OTHER.match("https://notvimeo.com/1") and not av.OTHER.match("https://evil.com/?u=vimeo.com/1")
+
+
+def test_only_the_picked_part_reaches_our_machine(tmp_path):
+    import subprocess
+    whole = tmp_path / "whole.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=s=320x180:r=25:d=60", "-f", "lavfi", "-i", "sine=d=60", "-g", "25", "-c:v", "libx264", "-c:a", "aac", "-movflags", "+faststart", str(whole)], check=True)
+    out = av._bring(str(whole), tmp_path / "source.mp4", (20, 30))
+    long = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout)
+    assert 9.5 < long < 11.5 and out.stat().st_size < whole.stat().st_size / 3

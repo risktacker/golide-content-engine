@@ -38,7 +38,23 @@ def _other_site(req, url: str) -> dict:
     return row
 
 
-def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "source") -> tuple[Path, dict]:
+def _bring(address: str, target: Path, part: tuple[float, float] | None) -> Path:
+    """The file, or only the picked part of it (owner 2026-12-28: a long video never comes to our machine whole): read out of the file where it
+    stands, nothing encoded again."""
+    if not part:
+        subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(target), address], check=True)
+        return target
+    start, end = part
+    target = target.with_suffix(".mkv")      # takes any codec as it is
+    for tried in range(3):
+        ran = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.2f}", "-t", f"{end - start:.2f}", "-i", address,
+                              "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy", str(target)], capture_output=True, text=True)
+        if ran.returncode == 0:
+            return target
+    raise RuntimeError(f"The part could not be read: {ran.stderr.strip()[-200:]}")
+
+
+def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "source", part: tuple[float, float] | None = None) -> tuple[Path, dict]:
     """A YouTube video through Apify (owner 2026-12-09): its downloader fetches YouTube from its own network, so no
     cookies; on the free plan's monthly $5 (no card) it costs about $0.01 per 1,000 video minutes. GoClip asks for
     1080p, the engine's model-video reader for 360p."""
@@ -59,8 +75,7 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
         row = _other_site(req, url)
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / f"{name}.mp4"
-        subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(target), row["fileUrl"]], check=True)
-        return target, {"title": str(row.get("title") or ""), "creator": str(row.get("author") or "")}
+        return _bring(row["fileUrl"], target, part), {"title": str(row.get("title") or ""), "creator": str(row.get("author") or "")}
     # YouTube blocks by address, and every run gets a new one, so one refusal says nothing about the video (owner
     # 2026-12-24: a 7-minute video failed after one try each). The cheap downloader goes twice, then the one that always
     # uses home internet addresses, then the older backup, then the cheap one once more after a pause. A failed download
@@ -86,8 +101,7 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
         raise RuntimeError(f"YouTube blocked this download {len(why)} times. Press Run again later, or upload the video file")
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{name}.mp4"
-    subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(target), row["fileUrl"]], check=True)
-    return target, {"title": str(row.get("title") or ""), "creator": str(row.get("channel") or row.get("uploader") or "")}
+    return _bring(row["fileUrl"], target, part), {"title": str(row.get("title") or ""), "creator": str(row.get("channel") or row.get("uploader") or "")}
 
 
 HOME_ACTOR = "memo23~youtube-video-downloader"
