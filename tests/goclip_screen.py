@@ -57,7 +57,7 @@ def customer(pg, look, sent, acct, want):
 
 
 def run(browser, who, w, h, theme="dark"):
-    saas, sent, errors = who == "customer", [], []
+    saas, sent, errors, tracked = who == "customer", [], [], []
     state = dict(accounts=[dict(id="mine:youtube", platform="youtube", label="Ada Talks")] if saas else [dict(id="a", platform="youtube", label="Clips")], studio_hidden=[], jobs=JOBS, clips=[{**c, "check": CHECK if not saas and c["id"] == "c1" else None} for c in CLIPS], posts=[], brand=False, ai=True, dispatch=True,
         kit=dict(name="GOLIDE", lead="Edited by", color="#E8BC54", caption_color="", caption_look="", logo=0), pictures=[dict(id="ab12", name="Shop page")], learned=dict(count=2, need=6, lines=[]), results=RES,
         used=None if saas else dict(done=1, failed=0, minutes=17, on_plan=1, usd=0, rows=[dict(title="Who is it for?", kind="edit", ok=1, minutes=17, payer="plan", usd=None)]), usage=None if saas else dict(used=1e8, limit=3e9, full=False), keep_hours=72)
@@ -66,6 +66,7 @@ def run(browser, who, w, h, theme="dark"):
     def answer(r):
         u = r.request.url
         if u.endswith("/goclip/app") or u.endswith("golidee.com/goclip"): return r.fulfill(body=SAAS if saas else PAGE, content_type="text/html")
+        if "googletagmanager.com" in u or "facebook.net" in u: tracked.append(u); return r.fulfill(body="", content_type="text/javascript")
         if u.endswith(".woff2") and FONT: return r.fulfill(body=FONT, content_type="font/woff2")
         if "/goclip/file" in u: return r.fulfill(body=STILLS[int(u.split("key=t")[1][0]) % len(STILLS)].read_bytes(), content_type="image/jpeg") if STILLS and "key=t" in u else r.fulfill(status=404, body="")
         if u.endswith("/goclip/state"): return r.fulfill(json=state)
@@ -90,7 +91,14 @@ def run(browser, who, w, h, theme="dark"):
         if OUT: pg.screenshot(path=str(OUT / f"{who}-{theme}-{w}-{name}.png"), full_page=full)
 
     base = "https://golidee.com/goclip/app" if saas else "https://studio.golidee.com/goclip"
-    pg.goto(base); pg.wait_for_selector(".vrow"); look("home", True)
+    pg.goto(base); pg.wait_for_selector(".vrow")
+    # the cookie question: customers only, nothing loads before Accept, asked once, changed from the footer
+    pg.wait_for_timeout(1400); assert pg.locator("#cookies").is_visible() == saas and not tracked, (who, tracked)
+    if saas:
+        look("cookies"); pg.click('[data-cookies="no"]'); pg.reload(); pg.wait_for_timeout(1500); assert pg.locator("#cookies").is_hidden() and not tracked, tracked
+        pg.click("#cookies-again"); pg.click('[data-cookies="yes"]'); pg.wait_for_timeout(200); assert len(tracked) == 2 and pg.locator("#cookies").is_hidden(), tracked
+        pg.click("#cookies-again"); pg.click('[data-cookies="no"]'); pg.wait_for_selector(".vrow"); pg.wait_for_timeout(300); assert len(tracked) == 2, tracked
+    look("home", True)
     pg.click("#menu-open"); look("menu"); pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     pg.click('.vrow[href="#v/j1"]'); pg.wait_for_selector(".tile"); look("video", w < 1000)
     assert pg.locator("#sheet").is_hidden(); pg.click('.tile .do a[href$="/c1"]')

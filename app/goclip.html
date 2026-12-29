@@ -180,6 +180,10 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
 @keyframes glPhase{0%,100%{opacity:.22}45%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.gl-load circle,.strip.run .now{animation:none;opacity:.8}.menu,.menu.open{transition:none}}
 /* the same page serves the owner in Studio and GoClip's customers on golidee.com/goclip/app */
+.cookies{position:fixed;z-index:18;left:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:min(400px,calc(100% - 40px));padding:20px;background:var(--surface);color:var(--text);border:1px solid var(--line-strong);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.22)}.cookies[hidden]{display:none}
+.cookies h2{margin:0;font-size:18px;font-weight:600;line-height:1.3}.cookies p{margin:8px 0 16px;color:var(--muted);font-size:15px;line-height:1.5}.cookies p a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.cookies div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cookies button{min-height:44px;border:1px solid var(--text);border-radius:999px;background:transparent;color:var(--text);font:inherit;font-size:15px;font-weight:500;cursor:pointer}.cookies button:hover{background:var(--text);color:var(--bg)}
+@media(max-width:600px){.cookies{left:12px;width:calc(100% - 24px);bottom:calc(12px + env(safe-area-inset-bottom));padding:18px}}
 body.saas .own{display:none!important}body:not(.saas) .cust{display:none!important}
 body.saas:not(.posts) .pick{display:none}
 /* which part of a long video to clip */
@@ -267,7 +271,7 @@ body.saas:not(.posts) .pick{display:none}
 </main>
 <footer class="foot"><div class="wrap"><a href="https://golidee.com">GoClip by GOLIDE</a>
   <span class="help cust">Need help?&nbsp; <a href="mailto:support@golidee.com?subject=GoClip%20help">support@golidee.com</a></span>
-  <nav class="cust" aria-label="Footer"><a href="#minutes">Payments</a><a href="https://golidee.com/goclip/terms">Terms</a><a href="https://golidee.com/privacy">Privacy</a></nav>
+  <nav class="cust" aria-label="Footer"><a href="#minutes">Payments</a><a href="https://golidee.com/goclip/terms">Terms</a><a href="https://golidee.com/privacy">Privacy</a><a href="https://golidee.com/privacy#cookies" id="cookies-again">Cookies</a></nav>
   <nav class="own" aria-label="Footer"><a href="/">Studio</a><a href="/goclip-saas">Customers</a><a href="https://golidee.com/goclip" target="_blank" rel="noopener">Sales page</a></nav></div></footer>
 <div class="dock" id="dock"><div class="wrap">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b id="selcount" style="font-weight:500"></b><div class="grow"></div><button class="btn sm" id="clear" type="button">Clear</button></div>
@@ -769,6 +773,44 @@ const q=new URLSearchParams(location.search);
 if(q.get("oauth")){const p=NAMES[q.get("provider")]||q.get("provider");const how=q.get("oauth"), SAYS={connected:p+" is connected",cancelled:p+" was not connected",expired:"The sign-in took too long. Press Connect again.",plan:"Connecting accounts comes with a paid plan",terms:"Accept the terms first",error:p+" did not let us in. Try again."};
   toast(SAAS?SAYS[how]||SAYS.error:how==="connected"?p+" linked":p+": "+how);history.replaceState(null,"",location.pathname+(SAAS?"#accounts":location.hash));}
 route();load();
+</script>
+<section class="cookies" id="cookies" role="region" aria-label="Cookies" hidden>
+  <h2>Can we use cookies?</h2>
+  <p>They show us which pages and ads bring people here. Google and Meta receive that too. GoClip works either way. <a href="https://golidee.com/privacy#cookies" target="_blank" rel="noopener">Read more</a></p>
+  <div><button type="button" data-cookies="no">No thanks</button><button type="button" data-cookies="yes">Accept</button></div>
+</section>
+<script>
+// The site's cookie question (golide app/tracking.ts, change both together), for customers only, never in Studio. One answer counts for
+// both, by the cookie golide-consent. Nothing of Google's or Meta's loads before Accept, and they get the app's address without the
+// part after # (which video or clip is open).
+if(window.GOCLIP)(()=>{
+  const GA="G-M964W103R4", META="235462278080642", card=document.getElementById("cookies");
+  const domain=/(^|\.)golidee\.com$/.test(location.hostname)?";domain=.golidee.com;Secure":"";
+  const read=()=>(document.cookie.match(/(?:^|; )golide-consent=(yes|no)/)||[])[1]||"";
+  const add=(src)=>{const s=document.createElement("script");s.async=true;s.src=src;document.head.appendChild(s);};
+  let started=false;
+  function start(){
+    if(started||read()!=="yes")return;started=true;
+    window.dataLayer=window.dataLayer||[];const g=window.gtag=function(){window.dataLayer.push(arguments);};
+    g("consent","default",{analytics_storage:"granted",ad_storage:"granted",ad_user_data:"granted",ad_personalization:"granted"});
+    g("js",new Date());g("set",{page_location:location.origin+location.pathname,page_title:"GoClip app"});g("config",GA);
+    add("https://www.googletagmanager.com/gtag/js?id="+GA);
+    const f=window.fbq=window._fbq=function(){f.callMethod?f.callMethod.apply(f,arguments):f.queue.push(arguments);};
+    f.push=f;f.loaded=true;f.version="2.0";f.queue=[];
+    f("set","autoConfig",false,META);f("init",META);f("track","PageView");
+    add("https://connect.facebook.net/en_US/fbevents.js");
+  }
+  card.onclick=(ev)=>{
+    const b=ev.target.closest("[data-cookies]");if(!b)return;
+    const before=read(), a=b.dataset.cookies;card.hidden=true;
+    document.cookie="golide-consent="+a+";path=/;max-age="+180*86400+";SameSite=Lax"+domain;
+    if(a==="yes")return start();
+    for(const n of document.cookie.split("; ").map((c)=>c.split("=")[0]).filter((n)=>/^(_ga|_gid|_gcl|_fbp|_fbc)/.test(n)))for(const d of ["",domain])document.cookie=n+"=;path=/;max-age=0"+d;
+    if(before==="yes")location.reload();   // what already loaded stops only with the page
+  };
+  document.getElementById("cookies-again").onclick=(ev)=>{ev.preventDefault();card.hidden=false;};
+  start();if(!read())setTimeout(()=>{if(!read())card.hidden=false;},1200);
+})();
 </script>
 </body>
 </html>
