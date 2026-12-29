@@ -1,0 +1,527 @@
+{
+  "production_id": "golide-external-2026-12-29-0701",
+  "youtube_video_id": "wE2OIPa0Ku4",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "wE2OIPa0Ku4",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-29T06:14:12.041348+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "External video · 2026-12-29",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-29T05:01:28Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "This is the Alef flying car taking off straight up\nand flying right over the top of a Tesla.\nAnd this is real video, not AI.\nThe same week Tesla showed its new Roadster hopping into the air,\nAlef put out this clip, and its CEO said,\nwelcome Tesla to the flying car race, we've been here alone for 11 years.\nThey say this was their 1,000th test flight.\nHere it is flying over a truck back in 2024,\nand lifting off in the middle of a city street.\nThe propellers are hidden inside the body,\nso in theory it drives like a normal\ncar until you want to hop over traffic.\nOf course, a demo flight isn't the same as flying over your morning traffic.\nRules, safety approvals and price all stand in the way.\nBut the race is clearly on.\nThey already have over 3,600 pre-orders, starting at around 300,000 dollars.\nWould you actually ride in one?\nFollow for more.\nFree 3D blocks on golidee.com.\n",
+  "research": {
+    "summary": "The script's facts check out in the research, with a few caveats. Alef Aeronautics (San Mateo, CA) released a video on October 15, 2026 of its Model A flying car taking off vertically over a Tesla Roadster and Cybertruck, which it called its 1,000th logged flight. The timing matched Tesla's McGregor, Texas Roadster demo that same day, where an unoccupied Roadster hopped and flipped using cold-gas thrusters. CEO Jim Dukhovny said Alef had been alone in the flying-car race for 11 years. Pricing is an expected $299,999 with $150 general-queue and $1,500 priority-queue deposits, per Alef's own preorder page. Pre-order counts vary by source: 3,500 in Alef's December 2025 press release, and over 3,600 in a later report. The \"real, not AI\" label and the 1,000-flight count are company claims; critics note Alef has not explained how flights were counted. Only an FAA special airworthiness certificate exists, not type certification or unrestricted passenger operations. The 2024 truck flight and the propellers-hidden detail are supported by secondary sources (goremy.ai, Interesting Engineering). I could not find any source for golidee.com, so that call-to-action is not included as a verified claim.",
+    "claims": [
+      {
+        "claim": "Alef released a video on October 15, 2026 showing its Model A flying over a parked Tesla Roadster, and it marked the car's 1,000th logged flight.",
+        "source_title": "Alef welcomes Tesla to the electric flying car race by flying over the Roadster [Video] - Electrek",
+        "source_url": "https://electrek.co/2026/10/15/alefs-electric-flying-car-flies-over-tesla-roadster-video/",
+        "published_or_updated": "2026-10-15"
+      },
+      {
+        "claim": "The Alef video is titled as real footage rather than AI-generated, and the caption describes the flight as the 1000th recorded flight by an Alef flying car.",
+        "source_title": "Alef flying car flying over Tesla Roadster and Tesla Cybertruck (not AI, real video) - YouTube",
+        "source_url": "https://www.youtube.com/watch?v=stmWapR3CWY",
+        "published_or_updated": "2026-10"
+      },
+      {
+        "claim": "CEO Jim Dukhovny told Tesla it was welcome to the flying car race, saying Alef had been alone there for eleven years.",
+        "source_title": "Alef welcomes Tesla to the electric flying car race by flying over the Roadster [Video] - Tech Insider/News coverage",
+        "source_url": "https://news.google.com/read/CBMikwFBVV95cUxNYVR0bm5KWDA0YmtSVFJyamdDMnBxd2pIUl9XMTMyczJiMGNMdmJCN1Qwcno2bG05ZkxISU5ObjhMM3BpWENNdDRwb3lJbXFkVHRUR1otZFNuTngzUmM2Wkh1M1pTTVp5ck1MNF9yZ1h0ZmFHaEk2WmxuX0hwT0EwUmt5M05XMFY0U3JQSGtZaTdTTTA?hl=en-US&gl=US&ceid=US%3Aen",
+        "published_or_updated": "2026-10"
+      },
+      {
+        "claim": "Tesla's new Roadster was shown hopping and flying in a demo at a SpaceX test site in McGregor, Texas, on October 15, 2026, and it jumped over a fleet of Tesla vehicles.",
+        "source_title": "Tesla's New Roadster Can Somehow Do Corkscrews in the Air (Without Exploding-Yet) - Gizmodo",
+        "source_url": "https://gizmodo.com/teslas-new-roadster-can-somehow-do-corkscrews-in-the-air-without-exploding-yet-2000826761",
+        "published_or_updated": "2026-10-15"
+      },
+      {
+        "claim": "Alef's preorder page lists an expected vehicle price of $299,999, with a $150 General Queue deposit and a $1,500 Priority Queue deposit.",
+        "source_title": "Alef - Pre-order Flying Car",
+        "source_url": "https://alef.aero/preorder.html",
+        "published_or_updated": "2026"
+      },
+      {
+        "claim": "Alef reported more than 3,600 pre-orders, worth about $1 billion, while the starting price is about $300,000.",
+        "source_title": "The Electric Viking - Alef Flies Its Electric Flying Car Over Tesla Roadster, Welcomes New Rival to the Race",
+        "source_url": "https://theelectricviking.com/alef-flies-electric-flying-car-over-tesla-roadster-welcomes-new-rival/",
+        "published_or_updated": "2026-10"
+      },
+      {
+        "claim": "Alef's own December 9, 2025 press release said it had received 3,500 pre-orders worth $1 billion and had begun manufacturing its first flying car.",
+        "source_title": "Alef begins manufacturing of world's 1st flying car - PRNewswire",
+        "source_url": "https://www.prnewswire.com/news-releases/alef-begins-manufacturing-of-worlds-1st-flying-car-302636687.html",
+        "published_or_updated": "2025-12-09"
+      },
+      {
+        "claim": "The Model A's propellers are hidden inside the body, so the car can drive like a normal car and take off vertically when needed.",
+        "source_title": "The ALEF Flying Car Price, Pre-Orders and Delivery Date - goremy.ai",
+        "source_url": "https://goremy.ai/blog/articles/alef-flying-car-price-preorders-delivery-date",
+        "published_or_updated": "2026"
+      },
+      {
+        "claim": "Alef released footage in 2024-era clips of its flying car flying over a truck, and separately a clip of the car lifting off in the middle of a city street.",
+        "source_title": "The ALEF Flying Car Price, Pre-Orders and Delivery Date - goremy.ai",
+        "source_url": "https://goremy.ai/blog/articles/alef-flying-car-price-preorders-delivery-date",
+        "published_or_updated": "2026"
+      },
+      {
+        "claim": "In February 2025, Alef's ultralight Model Zero drove on a city street and then took off vertically, a first for a flying car in a city setting.",
+        "source_title": "Photos: World's first flying car video shows vertical takeoff from city street - Interesting Engineering",
+        "source_url": "https://interestingengineering.com/photo-story/world-first-flying-car-city-flight",
+        "published_or_updated": "2025-02-20"
+      },
+      {
+        "claim": "Alef's Model A has only an FAA Special Airworthiness Certificate for limited purposes, and it does not yet have full type certification or authorization for unrestricted customer operations.",
+        "source_title": "Alef Flies Over Tesla Roadster - Electrek",
+        "source_url": "https://electrek.co/2026/10/15/alefs-electric-flying-car-flies-over-tesla-roadster-video/",
+        "published_or_updated": "2026-10-15"
+      },
+      {
+        "claim": "Alef plans to deliver its first vehicles to a limited number of early customers by the end of 2026, mainly for controlled real-world testing, and ramp up production in 2027.",
+        "source_title": "Alef Hits Back At Tesla's 'Flying Car' With Video Of Its Car Soaring Over A Roadster - SlashGear",
+        "source_url": "https://www.slashgear.com/2293576/alef-flying-car-tesla-roadster-response-video/",
+        "published_or_updated": "2026-10"
+      },
+      {
+        "claim": "Critics note Alef has not explained how its 1,000 flights were counted, including whether tethered tests are included.",
+        "source_title": "Alef Model A Drives 25 M.P.H., Flies 110 Miles and Costs $300,000 - Trending Topics",
+        "source_url": "https://www.trendingtopics.eu/alef-model-a-drives-25-m-p-h-flies-110-miles-and-costs-300000/",
+        "published_or_updated": "2026"
+      },
+      {
+        "claim": "Alef's Model A is specified at about 110 miles of flight range and about 200 miles of road range, and is limited to 25 mph as a low-speed vehicle on the road.",
+        "source_title": "Alef Model A Drives 25 M.P.H., Flies 110 Miles and Costs $300,000 - Trending Topics",
+        "source_url": "https://www.trendingtopics.eu/alef-model-a-drives-25-m-p-h-flies-110-miles-and-costs-300000/",
+        "published_or_updated": "2026"
+      }
+    ],
+    "core_fact": "Alef released a video on October 15, 2026 of its electric flying car taking off over a Tesla Roadster, which it said was its 1,000th logged flight; the company's CEO said Alef had been alone in the flying car race for 11 years."
+  },
+  "metadata": {
+    "main_name": "Alef",
+    "person": "Jim Dukhovny",
+    "title": "Alef Flying Car Over Tesla: 1,000 Flights and 11 Years Alone",
+    "description": "See the Alef flying car lift straight up and fly over a Tesla Roadster in real video, plus what it costs and when you could buy one.\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nAlef CEO Jim Dukhovny says the company has been alone in the flying car race for years, and that Tesla's new Roadster now joins it. The clip marks Alef's 1,000th test flight, and the company says it has over 3,600 pre-orders starting around $300,000.\n\n#Alef #flyingcar #Tesla #TeslaRoadster #AlefFlyingCar #FutureTech #EV",
+    "tags": [
+      "Alef",
+      "Alef flying car",
+      "flying car",
+      "Tesla Roadster",
+      "Tesla flying car",
+      "Jim Dukhovny",
+      "Alef Aeronautics",
+      "Alef Model A",
+      "flying car price",
+      "flying car pre-order",
+      "real flying car",
+      "is flying car real",
+      "electric flying car",
+      "flying car over traffic",
+      "Tesla Roadster hover",
+      "Tesla Roadster demo",
+      "flying car race",
+      "flying cars 2026",
+      "VTOL aircraft",
+      "eVTOL",
+      "driveable flying car",
+      "flying car safety",
+      "how much does a flying car cos",
+      "Elon Musk flying car"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Alef",
+      "flying car",
+      "Alef flying car",
+      "Tesla flying car",
+      "Tesla Roadster flying",
+      "flying car price",
+      "Alef Model A",
+      "Jim Dukhovny",
+      "Alef Aeronautics",
+      "flying car pre order",
+      "is flying car real",
+      "flying car over traffic",
+      "electric flying car",
+      "flying car safety",
+      "when can you buy flying car"
+    ],
+    "hashtags": [
+      "#Alef",
+      "#flyingcar",
+      "#Tesla",
+      "#TeslaRoadster",
+      "#AlefFlyingCar",
+      "#FutureTech",
+      "#EV"
+    ],
+    "format": "short",
+    "title_tags": [
+      "#Alef"
+    ],
+    "title_description_language": "en",
+    "seo_body": "See the Alef flying car lift straight up and fly over a Tesla Roadster in real video, plus what it costs and when you could buy one.\n\nAlef CEO Jim Dukhovny says the company has been alone in the flying car race for years, and that Tesla's new Roadster now joins it. The clip marks Alef's 1,000th test flight, and the company says it has over 3,600 pre-orders starting around $300,000.",
+    "link": "",
+    "title_searched": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "Alef released a video on October 15, 2026 showing its Model A flying over a parked Tesla Roadster, and it marked the car's 1,000th logged flight.",
+        "source_title": "Alef welcomes Tesla to the electric flying car race by flying over the Roadster [Video] - Electrek",
+        "source_url": "https://electrek.co/2026/10/15/alefs-electric-flying-car-flies-over-tesla-roadster-video/",
+        "published_or_updated": "2026-10-15"
+      },
+      {
+        "claim": "The Alef video is titled as real footage rather than AI-generated, and the caption describes the flight as the 1000th recorded flight by an Alef flying car.",
+        "source_title": "Alef flying car flying over Tesla Roadster and Tesla Cybertruck (not AI, real video) - YouTube",
+        "source_url": "https://www.youtube.com/watch?v=stmWapR3CWY",
+        "published_or_updated": "2026-10"
+      },
+      {
+        "claim": "CEO Jim Dukhovny told Tesla it was welcome to the flying car race, saying Alef had been alone there for eleven years.",
+        "source_title": "Alef welcomes Tesla to the electric flying car race by flying over the Roadster [Video] - Tech Insider/News coverage",
+        "source_url": "https://news.google.com/read/CBMikwFBVV95cUxNYVR0bm5KWDA0YmtSVFJyamdDMnBxd2pIUl9XMTMyczJiMGNMdmJCN1Qwcno2bG05ZkxISU5ObjhMM3BpWENNdDRwb3lJbXFkVHRUR1otZFNuTngzUmM2Wkh1M1pTTVp5ck1MNF9yZ1h0ZmFHaEk2WmxuX0hwT0EwUmt5M05XMFY0U3JQSGtZaTdTTTA?hl=en-US&gl=US&ceid=US%3Aen",
+        "published_or_updated": "2026-10"
+      },
+      {
+        "claim": "Tesla's new Roadster was shown hopping and flying in a demo at a SpaceX test site in McGregor, Texas, on October 15, 2026, and it jumped over a fleet of Tesla vehicles.",
+        "source_title": "Tesla's New Roadster Can Somehow Do Corkscrews in the Air (Without Exploding-Yet) - Gizmodo",
+        "source_url": "https://gizmodo.com/teslas-new-roadster-can-somehow-do-corkscrews-in-the-air-without-exploding-yet-2000826761",
+        "published_or_updated": "2026-10-15"
+      },
+      {
+        "claim": "Alef's preorder page lists an expected vehicle price of $299,999, with a $150 General Queue deposit and a $1,500 Priority Queue deposit.",
+        "source_title": "Alef - Pre-order Flying Car",
+        "source_url": "https://alef.aero/preorder.html",
+        "published_or_updated": "2026"
+      },
+      {
+        "claim": "Alef reported more than 3,600 pre-orders, worth about $1 billion, while the starting price is about $300,000.",
+        "source_title": "The Electric Viking - Alef Flies Its Electric Flying Car Over Tesla Roadster, Welcomes New Rival to the Race",
+        "source_url": "https://theelectricviking.com/alef-flies-electric-flying-car-over-tesla-roadster-welcomes-new-rival/",
+        "published_or_updated": "2026-10"
+      },
+      {
+        "claim": "Alef's own December 9, 2025 press release said it had received 3,500 pre-orders worth $1 billion and had begun manufacturing its first flying car.",
+        "source_title": "Alef begins manufacturing of world's 1st flying car - PRNewswire",
+        "source_url": "https://www.prnewswire.com/news-releases/alef-begins-manufacturing-of-worlds-1st-flying-car-302636687.html",
+        "published_or_updated": "2025-12-09"
+      },
+      {
+        "claim": "The Model A's propellers are hidden inside the body, so the car can drive like a normal car and take off vertically when needed.",
+        "source_title": "The ALEF Flying Car Price, Pre-Orders and Delivery Date - goremy.ai",
+        "source_url": "https://goremy.ai/blog/articles/alef-flying-car-price-preorders-delivery-date",
+        "published_or_updated": "2026"
+      },
+      {
+        "claim": "Alef released footage in 2024-era clips of its flying car flying over a truck, and separately a clip of the car lifting off in the middle of a city street.",
+        "source_title": "The ALEF Flying Car Price, Pre-Orders and Delivery Date - goremy.ai",
+        "source_url": "https://goremy.ai/blog/articles/alef-flying-car-price-preorders-delivery-date",
+        "published_or_updated": "2026"
+      },
+      {
+        "claim": "In February 2025, Alef's ultralight Model Zero drove on a city street and then took off vertically, a first for a flying car in a city setting.",
+        "source_title": "Photos: World's first flying car video shows vertical takeoff from city street - Interesting Engineering",
+        "source_url": "https://interestingengineering.com/photo-story/world-first-flying-car-city-flight",
+        "published_or_updated": "2025-02-20"
+      },
+      {
+        "claim": "Alef's Model A has only an FAA Special Airworthiness Certificate for limited purposes, and it does not yet have full type certification or authorization for unrestricted customer operations.",
+        "source_title": "Alef Flies Over Tesla Roadster - Electrek",
+        "source_url": "https://electrek.co/2026/10/15/alefs-electric-flying-car-flies-over-tesla-roadster-video/",
+        "published_or_updated": "2026-10-15"
+      },
+      {
+        "claim": "Alef plans to deliver its first vehicles to a limited number of early customers by the end of 2026, mainly for controlled real-world testing, and ramp up production in 2027.",
+        "source_title": "Alef Hits Back At Tesla's 'Flying Car' With Video Of Its Car Soaring Over A Roadster - SlashGear",
+        "source_url": "https://www.slashgear.com/2293576/alef-flying-car-tesla-roadster-response-video/",
+        "published_or_updated": "2026-10"
+      },
+      {
+        "claim": "Critics note Alef has not explained how its 1,000 flights were counted, including whether tethered tests are included.",
+        "source_title": "Alef Model A Drives 25 M.P.H., Flies 110 Miles and Costs $300,000 - Trending Topics",
+        "source_url": "https://www.trendingtopics.eu/alef-model-a-drives-25-m-p-h-flies-110-miles-and-costs-300000/",
+        "published_or_updated": "2026"
+      },
+      {
+        "claim": "Alef's Model A is specified at about 110 miles of flight range and about 200 miles of road range, and is limited to 25 mph as a low-speed vehicle on the road.",
+        "source_title": "Alef Model A Drives 25 M.P.H., Flies 110 Miles and Costs $300,000 - Trending Topics",
+        "source_url": "https://www.trendingtopics.eu/alef-model-a-drives-25-m-p-h-flies-110-miles-and-costs-300000/",
+        "published_or_updated": "2026"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.65,
+      "true_peak_dbtp": -1.63,
+      "loudness_range": 2.7
+    },
+    "editorial": {
+      "beats": 17,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-29T06:13:59.536274+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "look3d": "xray",
+    "kit": "royal"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-29-0701",
+    "created_at": "2026-12-29T06:14:07.435114+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-29T05:01:28Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "bc8e651418ce222603146c3cd3f6425aac33351c030b3d7b051947d50087219a",
+        "bytes": 16735229
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "6394f1e1fa8697f12331aacf83a46b1890f671e7770092640d4d825a20864bef",
+        "bytes": 85635
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "12229c02fa5a057dfd2deed27a2fb0ef2546d3368be83dfb197b8400c510f6af",
+        "bytes": 2507
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "83de2f9d5b31100942dec7d82af317b17ab1b3f77e239fb938a8e4511e487b4a",
+        "bytes": 2229
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "8a2f8d001e5eff412b899f0244dd710e61ed82692aa7c2c7d8f3f49738715777",
+        "bytes": 427
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "43fb9005efe3574372db4cc6c84ecae382a697caae47954c11815964b81c8a37",
+        "bytes": 6620
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "73f1ffb5fb0cbdf5198640ae1e485ef00b6689163431b6fe2286e3cea3a215eb",
+        "bytes": 373
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "3777aad284f241bddaa9f47f2f2c83f336d8179252fb9dc3ad2e74d0fe667cb1",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 99668.0,
+      "cached_input_units": 0.0,
+      "output_units": 5033.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.012483,
+      "created_at": "2026-12-29T05:05:07.276635+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-29T05:05:07.277627+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1338.0,
+      "cached_input_units": 0.0,
+      "output_units": 2793.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00153,
+      "created_at": "2026-12-29T05:05:24.991569+00:00"
+    },
+    {
+      "stage": "people",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 864.0,
+      "cached_input_units": 0.0,
+      "output_units": 134.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000153,
+      "created_at": "2026-12-29T05:08:54.408918+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 20120.0,
+      "cached_input_units": 0.0,
+      "output_units": 18177.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.0111,
+      "created_at": "2026-12-29T05:10:51.759506+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 21975.0,
+      "cached_input_units": 0.0,
+      "output_units": 5556.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004976,
+      "created_at": "2026-12-29T05:11:39.146801+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 21887.0,
+      "cached_input_units": 0.0,
+      "output_units": 6691.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005534,
+      "created_at": "2026-12-29T05:12:18.145968+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 21936.0,
+      "cached_input_units": 0.0,
+      "output_units": 6375.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005381,
+      "created_at": "2026-12-29T05:12:49.438026+00:00"
+    },
+    {
+      "stage": "picture-subjects",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1053.0,
+      "cached_input_units": 0.0,
+      "output_units": 1671.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000941,
+      "created_at": "2026-12-29T05:14:16.814394+00:00"
+    },
+    {
+      "stage": "picture-scenes",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1969.0,
+      "cached_input_units": 0.0,
+      "output_units": 1535.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000964,
+      "created_at": "2026-12-29T05:14:43.792798+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 35519.0,
+      "cached_input_units": 0.0,
+      "output_units": 3043.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.005073,
+      "created_at": "2026-12-29T06:13:19.550161+00:00"
+    },
+    {
+      "stage": "title-search",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2616.0,
+      "cached_input_units": 0.0,
+      "output_units": 724.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000624,
+      "created_at": "2026-12-29T06:13:31.101133+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-29T06:14:12.380940+00:00"
+}
