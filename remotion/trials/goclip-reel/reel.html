@@ -1,0 +1,70 @@
+<!doctype html><meta charset=utf-8><style>
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;position:relative;background:radial-gradient(1100px 900px at 100% 100%,#fbf1d6,transparent 70%),#fafaf9;font-family:"Inter Display",Inter;color:#0e0f12}
+.s{position:absolute;inset:0;visibility:hidden}.s>*,.abs{position:absolute}img{display:block}
+#say{position:absolute;left:70px;right:70px;top:232px;height:200px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:98px;line-height:1.02;font-weight:800;letter-spacing:-.04em;z-index:50;text-wrap:balance}#say b{color:#96700f;font-weight:800}
+.card{border-radius:34px;overflow:hidden;box-shadow:0 30px 70px rgba(20,16,4,.22),0 0 0 1px rgba(0,0,0,.05);background:#111}.card img{width:100%;height:100%;object-fit:cover}
+.tag{background:#0e0f12;color:#fff;font:700 32px Inter;border-radius:14px;padding:10px 20px;letter-spacing:-.01em}.dot{display:inline-block;width:20px;height:20px;border-radius:50%;background:#ff3b30;margin-right:12px}
+.strip{display:flex;gap:6px}.strip img{width:178px;height:100px;object-fit:cover;border-radius:10px}
+#credit{position:absolute;left:0;right:0;top:1622px;text-align:center;font:500 25px Inter;color:#77756f;z-index:60}
+.phone{border-radius:70px;border:14px solid #111215;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(20,16,4,.3)}.phone img{width:100%}
+.tap{width:92px;height:92px;border-radius:50%;background:rgba(14,15,18,.28);border:5px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.35);transform:translate(-50%,-50%)}
+.lbl{font:700 40px Inter;letter-spacing:-.02em;white-space:nowrap}
+</style><div id=say></div><div id=credit>Clips from Marques Brownlee's videos. He has no part in GOLIDE.</div>
+<div class=s id=s1><div class=card id=pl style="left:60px;top:480px;width:960px;height:740px"><img id=face><span class="tag abs" style="left:28px;top:28px"><i class=dot></i><span id=clock></span></span></div>
+ <div id=film style="left:60px;top:1290px;width:3200px" class=strip></div><div id=head style="top:1266px;width:8px;height:150px;border-radius:4px;background:#0e0f12"></div>
+ <div id=ups></div></div>
+<div class=s id=s2><div id=cl style="left:390px;top:490px"><svg width=300 height=300 viewBox="0 0 100 100"><circle cx=50 cy=50 r=46 fill=#fff stroke=#0e0f12 stroke-width=5 /><g stroke=#0e0f12 stroke-width=2.4 stroke-linecap=round id=tk></g><line id=mh x1=50 y1=50 x2=50 y2=17 stroke=#96700f stroke-width=3.6 stroke-linecap=round /><line id=hh x1=50 y1=50 x2=50 y2=28 stroke=#0e0f12 stroke-width=5 stroke-linecap=round /><circle cx=50 cy=50 r=4 fill=#0e0f12 /></svg></div>
+ <div id=rows style="left:0;top:850px;width:1080px;height:640px"></div><div id=logo style="left:0;width:1080px;top:840px;text-align:center"></div></div>
+<div class=s id=s3><div id=long style="left:0;top:780px" class=strip></div><div id=marks></div><div id=three></div></div>
+<div class=s id=s4><div class=card id=big style="left:234px;top:478px;width:612px;height:1088px"><img id=bigi></div><div id=ring style="border:9px solid #f2b705;border-radius:34px;box-shadow:0 0 0 7px rgba(255,255,255,.75)"></div></div>
+<div class=s id=s5><div class=card id=raw style="left:60px;top:560px;width:430px;height:242px"><img id=rawi></div><div class=lbl id=rl style="left:60px;top:496px">Your video</div>
+ <div class=card id=ed style="left:522px;top:560px;width:498px;height:886px"><img id=edi></div><div class=lbl id=el style="left:522px;top:496px">Your clip</div><svg id=wave style="left:60px;top:860px" width=390 height=240></svg><div class=lbl id=wl style="left:60px;top:1110px;font-size:36px;color:#77756f">Same voice</div></div>
+<div class=s id=s6><div class=phone id=ph style="left:240px;top:478px;width:600px;height:1090px"><img id=scr><img id=pv style="position:absolute;left:59px;top:98px;width:453px;height:807px;object-fit:cover;border-radius:16px"><div class=abs id=sw style="border:7px solid #f2b705;border-radius:18px"></div></div><div class=tap id=tap></div></div>
+<div class=s id=s7><div id=l7 style="left:0;width:1080px;top:600px;text-align:center"></div>
+ <div id=date style="left:110px;width:860px;top:860px;height:210px;border-radius:40px;background:#f5c236;display:flex;align-items:center;justify-content:center;font-size:112px;font-weight:800;letter-spacing:-.045em">1 January</div>
+ <div id=mail style="left:110px;width:860px;top:1120px;height:150px;border-radius:34px;background:#fff;border:3px solid #d9d4c6;font:500 54px Inter;display:flex;align-items:center;padding:0 44px;letter-spacing:-.02em"></div>
+ <div id=url style="left:0;width:1080px;top:1330px;text-align:center;font-size:124px;font-weight:800;letter-spacing:-.05em">golidee<span style="color:#96700f">.com</span></div></div>
+<div class=s id=cov style="z-index:90"><img src="f/cover.png" width=1080></div>
+<script>
+const $=(i)=>document.getElementById(i),cl=(x)=>Math.max(0,Math.min(1,x)),P=(t,a,d)=>cl((t-a)/d),out=(x)=>1-Math.pow(1-x,3),back=(x)=>{const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},E=(t,a,d=.45)=>out(P(t,a,d)),B=(t,a,d=.5)=>P(t,a,d)<=0?0:back(P(t,a,d)),mix=(a,b,x)=>a+(b-a)*x;
+let W=[[0,"You record a *long video*"],[1.55,"and your *best moments*"],[2.95,"stay *buried* inside it."],[4.68,"Getting them out takes"],[5.95,"*hours* of cutting."],[7.12,"*GoClip* does that part for you."],[9.08,"GoClip finds the *best moments*"],[10.6,"and *cuts* them for"],[11.45,"*Shorts, Reels* and *TikTok*."],[13.66,"Prices, lists and the *things you name*"],[15.6,"show up *on screen*."],[17.08,"Your own *footage* and *voice* stay."],[19.32,"Change the *look* if you want."],[20.8,"Then *download and post*."],[22.82,"GoClip *opens soon*."],[24.5,"Leave your *email* at golidee.com"],[26.9,"and get in *first*."]];
+let S=[0,4.62,9.06,13.64,17.04,19.3,22.8,28.3];
+if(window.TIMES){W=W.map((w,i)=>[TIMES.w[i],w[1]]);S=TIMES.s}
+const mark=(s)=>`<svg width=${s} height=${s} viewBox="0 0 100 100" style="vertical-align:middle"><rect width=100 height=100 rx=24 fill=#0b0c10 />${[[-105,4.4],[-132,4.5],[-159,4.5],[174,4.5],[147,4.4],[120,4.2],[93,4],[66,3.6],[39,3.1],[12,2.6],[-15,2.2],[-42,1.9]].map(([a,r])=>`<circle cx=${50+29*Math.cos(a*Math.PI/180)} cy=${50+29*Math.sin(a*Math.PI/180)} r=${r} fill=#fff />`).join("")}<circle cx=50 cy=50 r=3.2 fill=#8d9097 /><circle cx=61 cy=50 r=5 fill=#e9c46a /></svg>`;
+const logo=(s)=>`<span style="display:inline-flex;align-items:center;gap:${s*.24}px;font-size:${s}px;font-weight:800;letter-spacing:-.045em">${mark(s*1.02)}<span>Go<span style="color:#96700f">Clip</span></span></span>`;
+$("logo").innerHTML=logo(190);$("l7").innerHTML=logo(170);
+$("film").innerHTML=$("long").innerHTML=Array.from({length:24},(_,i)=>`<img src="f/t${(i*7+2)%10}.jpg">`).join("");
+document.querySelectorAll("#long img").forEach(e=>{e.style.width="480px";e.style.height="270px";e.style.borderRadius="16px"});
+$("ups").innerHTML=[4,0,3].map((n,i)=>`<div class="card abs up" style="width:300px;height:169px;border:7px solid #f2b705;border-radius:24px"><img src="f/t${n}.jpg"></div>`).join("");
+$("marks").innerHTML=[0,1,2].map(()=>`<div class="abs mk" style="top:762px;width:496px;height:306px;border:9px solid #f2b705;border-radius:26px"></div>`).join("");
+$("three").innerHTML=[["watch","Shorts"],["fast","Reels"],["newp","TikTok"]].map(([k,n],i)=>`<div class="abs th"><div class=card style="width:318px;height:565px;border-radius:28px"><img></div><div class=lbl style="text-align:center;margin-top:22px;font-size:42px">${n}</div></div>`).join("");
+$("rows").innerHTML=[0,1,2,3].map(r=>`<div class="abs rw" style="top:${r*150}px;left:0;display:flex">${Array.from({length:9},(_,i)=>`<img src="f/t${(i*3+r*4)%10}.jpg" style="width:${150+((i*37+r*53)%5)*34}px;height:112px;object-fit:cover;border-radius:12px;margin-right:0">`).join("")}</div>`).join("")+`<div id=knife class=abs style="top:-30px;width:8px;height:650px;background:#0e0f12;border-radius:4px"></div>`;
+$("tk").innerHTML=Array.from({length:12},(_,i)=>`<line x1=50 y1=9 x2=50 y2=15 transform="rotate(${i*30} 50 50)" />`).join("");
+const im=(e,k,n,t)=>{const i=String(Math.max(1,Math.min(n,1+Math.floor(t*30)))).padStart(4,"0");const s=`f/${k}/${i}.jpg`;if(e.getAttribute("src")!==s)e.src=s};
+const T=(e,o,x=0,y=0,s=1,r=0)=>{e.style.opacity=o;e.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`};
+window.seek=async(t)=>{
+ let n=S.findIndex((a,i)=>t<S[i+1]);if(n<0)n=6;const q=t-S[n];for(let i=1;i<8;i++)$("s"+i).style.visibility=i===n+1?"visible":"hidden";
+ const k=W.findLastIndex(w=>t>=w[0]-.03),a=W[k]||W[0];$("say").innerHTML="<div>"+a[1].replace(/\*(.+?)\*/g,"<b>$1</b>")+"</div>";const u=E(t,a[0]-.03,.26);$("say").style.opacity=u;$("say").style.transform=`translateY(${(1-u)*26}px)`;
+ $("credit").style.opacity=n<6&&!(n===1&&t>W[5][0])?1:0;
+ const co=1-P(t,.5,.22);$("cov").style.visibility=co>0?"visible":"hidden";$("cov").style.opacity=co;
+ if(n===0){const m=W[1][0],b=W[2][0];im($("face"),"hub",113,t*.8);
+  const sec=Math.floor(Math.pow(cl(t/4.4),1.7)*3858);$("clock").textContent=`${Math.floor(sec/3600)}:${String(Math.floor(sec/60)%60).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+  T($("pl"),1,0,0,1+.02*Math.sin(t));$("film").style.transform=`translateX(${-t*250}px)`;$("film").style.filter=`grayscale(${E(t,b)}) opacity(${1-.45*E(t,b)})`;$("head").style.left="536px";
+  document.querySelectorAll(".up").forEach((e,i)=>{const o=B(t,m+.05+i*.16,.45)*(1-E(t,b+.15+i*.1,.5));e.style.left=60+i*330+"px";e.style.top=mix(1300,1165,cl(o))-(i==1?20:0)+"px";T(e,cl(o*2),0,0,mix(.6,1,o),(i-1)*3)});}
+ if(n===1){const g=W[5][0],z=E(t,g,.35);const h=q*520;$("mh").setAttribute("transform",`rotate(${h} 50 50)`);$("hh").setAttribute("transform",`rotate(${h/12+280} 50 50)`);T($("cl"),(1-z)*E(q,0,.3),0,0,mix(.8,1,E(q,0,.4))*(1-.4*z));
+  const c=Math.floor(q/.3),kx=120+((c*311)%820);document.querySelectorAll(".rw").forEach((e,r)=>{e.style.transform=`translateX(${-60-r*35-q*30+z*(r%2?1500:-1900)}px)`;e.style.opacity=1-z;[...e.children].forEach((x,i)=>{const cut=((i*5+r*3)%9)<c;x.style.marginRight=(cut?20:0)+"px";x.style.filter=cut&&(i+r)%3===0?"grayscale(1) opacity(.35)":""})});
+  $("knife").style.left=kx+"px";$("knife").style.opacity=1-z;T($("logo"),cl(B(t,g+.05,.5)*2),0,0,mix(.7,1,B(t,g+.05,.55))*(1+.05*cl((t-g)/2)));}
+ if(n===2){const c=W[7][0],h=W[8][0],z=E(t,c,.5),x=-1330-q*270;$("long").style.transform=`translateX(${x}px)`;$("long").style.opacity=1-z*.99;
+  document.querySelectorAll(".mk").forEach((e,i)=>{const o=B(q,.45+i*.22,.35);e.style.left=x+(3+i)*486-8+"px";T(e,o*(1-z),0,0,mix(1.3,1,o))});
+  document.querySelectorAll(".th").forEach((e,i)=>{const o=B(t,c+i*.13,.55);e.style.left=42+i*339+"px";e.style.top=mix(640,720,o)-(i===1?40:0)+"px";T(e,cl(o*2),0,0,mix(.35,1,o));im(e.querySelector("img"),["watch","fast","newp"][i],[150,280,138][i],Math.max(0,t-c)+(i===1?5.2:0));e.lastChild.style.opacity=E(t,h+i*.3,.3)});}
+ if(n===3){const o=W[10][0]-.25,l=t>=o;im($("bigi"),"fast",280,l?6.2+(t-o):q*.95);T($("big"),1,0,0,mix(.94,1,E(q,0,.4))*(1+.02*E(t,o,.3)*(1-E(t,o+.1,.4))));
+  const r=$("ring"),v=l?B(t,o+.45,.4):B(q,.45,.4)*(1-E(t,o-.2,.2));if(l)Object.assign(r.style,{left:"270px",top:"600px",width:"540px",height:"378px"});else Object.assign(r.style,{left:"357px",top:"590px",width:"366px",height:"412px"});T(r,cl(v),0,0,mix(1.12,1,v));}
+ if(n===4){im($("edi"),"newp",138,q+1.3);$("rawi").src=$("edi").getAttribute("src");$("rawi").style.cssText="width:572px;height:1017px;max-width:none;position:absolute;left:-71px;top:-124px";
+  T($("raw"),E(q,0,.35),-40*(1-E(q,0,.4)));T($("ed"),E(q,.12,.35),40*(1-E(q,.12,.4)));$("rl").style.opacity=E(q,.1,.3);$("el").style.opacity=E(q,.22,.3);const v=E(q,1,.35);$("wl").style.opacity=v;$("wave").style.opacity=v;
+  $("wave").innerHTML=Array.from({length:19},(_,i)=>{const h=30+170*Math.abs(Math.sin(i*1.9+q*9)*Math.cos(i*.7+q*4));return `<rect x=${i*20} y=${120-h/2} width=11 height=${h} rx=5 fill="${i%4==1?'#96700f':'#0e0f12'}" />`}).join("");}
+ if(n===5){const d=W[13][0],l=t<d,up=l?120:0;$("scr").src=l?"f/look.png":"f/clip.png";const z=572/390,pick=Math.min(2,Math.floor(Math.max(0,q-.25)/.42)),xs=[27,142,256];Object.assign($("sw").style,{left:xs[pick]*z-6+"px",top:671*z-6-up+"px",width:107*z+6+"px",height:62*z+6+"px",opacity:l&&q>.25?1:0});
+  $("scr").style.transform=`translateY(${-up}px)`;$("pv").style.display=l?"none":"block";if(!l)im($("pv"),"fast",280,5+(t-d));T($("ph"),1,0,80*(1-E(q,0,.45)));const X=254,Y=492,p=l?[xs[pick]+53,702]:[160,702],dn=l?.5+.5*Math.abs(Math.sin((q-.25)/.42*Math.PI)):B(t,d+.45,.25);$("tap").style.left=X+p[0]*z+"px";$("tap").style.top=Y+p[1]*z-up+"px";$("tap").style.opacity=l?(q>.2?1:0):cl(dn);$("tap").style.transform=`translate(-50%,-50%) scale(${mix(1.4,.9,cl(dn))})`;}
+ if(n===6){const m=W[15][0];T($("l7"),cl(B(q,0,.5)*2),0,0,mix(.8,1,B(q,0,.5))*(1+.012*Math.sin(q*2.2)));T($("date"),cl(B(q,.45,.5)*2),0,0,mix(.8,1,B(q,.45,.5)));T($("mail"),E(t,m,.35),0,40*(1-E(t,m,.4)));const w="you@email.com",c=Math.floor(P(t,m+.35,1)*w.length);$("mail").innerHTML=`<span>${w.slice(0,c)}</span><span style="width:4px;height:62px;background:#96700f;margin-left:5px;opacity:${Math.sin(t*9)>0?1:0}"></span>`;T($("url"),cl(B(t,m+.9,.5)*2),0,0,mix(.8,1,B(t,m+.9,.5))*(1+.035*Math.max(0,Math.sin((t-m-1.4)*3))));}
+ await Promise.all([...document.images].map(i=>i.complete?0:i.decode().catch(()=>0)));await Promise.all(["face","bigi","pv","edi","rawi","scr"].map(i=>$(i).getAttribute("src")?$(i).decode().catch(()=>0):0));
+};
+</script>
