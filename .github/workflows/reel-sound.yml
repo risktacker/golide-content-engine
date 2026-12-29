@@ -1,0 +1,35 @@
+name: A Reel's sound from a kept voice
+run-name: "Reel sound from ${{ inputs.film }}"
+
+# 2026-12-29 (owner: "that same voice but video be created as a short reel"): whole sentences of a film's own kept read, cut at the word timings,
+# with our mix. Never a new read (no ElevenLabs key here). The sound and its word times go to the branch reel-<film>. Free.
+on:
+  workflow_dispatch:
+    inputs:
+      film: { description: "the film's name, such as goclip-full", required: true }
+      parts: { description: "sentences in order: first words...last words | first words...last words", required: true }
+
+permissions:
+  contents: write
+
+jobs:
+  sound:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env: { FILM: "${{ inputs.film }}", PARTS: "${{ inputs.parts }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          python -m pip install -q -e . soundfile scipy 'numpy>=2,<3'
+          command -v ffprobe || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: python tools/reel_sound.py
+      - run: |
+          cd out && git init -q && git config user.name golide && git config user.email hello@golidee.com
+          git add . && git commit -qm "reel sound" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:reel-$FILM"
