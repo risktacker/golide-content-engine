@@ -11,6 +11,6 @@ def test_the_sentence_goes_and_the_rest_moves_up():
     rows = flo.cues(SRT)
     a, b = flo.span(rows, "Free gives you", "GoClip tag")
     assert (a, b) == (1, 2)
-    left = flo.without(rows, a, b, 2.1, 5.2)
+    left = flo.without(rows, [(a, b, 2.1, 5.2)])
     assert [r[2] for r in left] == ["You pay for the minutes.", "GoClip opens soon."]
     assert flo.stamp(left[1][0]) == "00:00:02,300"

@@ -8,8 +8,7 @@ on:
     inputs:
       film: { description: "the film's name on golidee.com/films", required: true }
       as: { description: "the new film's name", required: true }
-      first: { description: "the first words of the sentence", required: true }
-      last: { description: "its last words", required: true }
+      lines: { description: "what goes: first words...last words, several with | between them", required: true }
 
 permissions:
   contents: write
@@ -18,7 +17,7 @@ jobs:
   cut:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env: { FILM: "${{ inputs.film }}", AS: "${{ inputs.as }}", FIRST: "${{ inputs.first }}", LAST: "${{ inputs.last }}" }
+    env: { FILM: "${{ inputs.film }}", AS: "${{ inputs.as }}", LINES: "${{ inputs.lines }}" }
     steps:
       - uses: actions/checkout@v4
       - name: Our pages answer
@@ -32,12 +31,12 @@ jobs:
           for e in mp4 srt; do curl -fsS --retry 3 -o "film.$e" "https://golidee.com/films/$FILM.$e"; done
           cat film.srt
       - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-      - run: python3 tools/film_line_out.py "$FIRST" "$LAST"
+      - run: IFS='|' read -ra L <<<"$LINES"; python3 tools/film_line_out.py "${L[@]}"
       - name: Stills
         run: |
-          at=$(cat cut.txt); s=$(python3 -c "print(max(0,$at-2))")
           ffmpeg -v error -y -i out.mp4 -vf "fps=1/2,scale=480:-2,tile=5x6" -frames:v 1 -q:v 3 all.jpg
-          ffmpeg -v error -y -ss "$s" -t 4 -i out.mp4 -vf "fps=4,scale=480:-2,tile=4x4" -frames:v 1 -q:v 3 join.jpg
+          n=0; while read -r at || [ -n "$at" ]; do n=$((n+1)); s=$(python3 -c "print(max(0,$at-0.6))")
+            ffmpeg -nostdin -v error -y -ss "$s" -t 1.7 -i out.mp4 -vf "fps=10,scale=480:-2,tile=4x4" -frames:v 1 -q:v 3 "join$n.jpg"; done < cut.txt
           ffmpeg -v error -y -sseof -0.5 -i out.mp4 -frames:v 1 -q:v 3 last.jpg
           ffprobe -v error -show_entries format=duration,size -of csv=p=0 out.mp4
       - name: Its page
@@ -51,5 +50,5 @@ jobs:
           put() { npx -y wrangler@4 r2 object put "golide-paid/films/$AS.$1" --file "out.$1" --content-type "$2" --remote; }
           put mp4 video/mp4; put jpg image/jpeg; put srt text/plain; put json application/json
       - run: |
-          mkdir s && mv all.jpg join.jpg last.jpg out.srt s/ && cd s && git init -q && git config user.name golide && git config user.email hello@golidee.com
+          mkdir s && mv all.jpg join*.jpg last.jpg out.srt s/ && cd s && git init -q && git config user.name golide && git config user.email hello@golidee.com
           git add . && git commit -qm stills && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:stills-$AS"
