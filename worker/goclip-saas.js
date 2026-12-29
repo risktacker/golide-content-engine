@@ -26,9 +26,9 @@ const fail = (message, status = 400) => json({error:message}, status);
 // longest = minutes clipped from ONE video (a longer one is welcome: the person picks which part, owner 2026-12-25), gb = its size (owner 2026-12-24: "the length that can't cause lagging or storage issues and
 // makes the process fast"): cutting takes about as long as the video is, so these are also the longest wait for the cut.
 // Free is a promotion, not a plan that goes on (owner 2026-12-28: "only few slots for 3 dollars... nothing for free continuously"):
-// SWITCHES.spots people get these minutes ONCE. 90 minutes at 3.2 cents is about $3 a person, about $60 for 20.
+// SWITCHES.spots people get these minutes ONCE. 30 minutes at 3.2 cents is about $1 a person, about $60 for 60 (owner 2026-12-29, before: 90 minutes, 20 people).
 export const PLANS = {
-  free:    {name:"Free", price:0, minutes:90, active:1, longest:20, gb:1, links:2, social:false},
+  free:    {name:"Free", price:0, minutes:30, active:1, longest:20, gb:1, links:2, social:false},
   starter: {name:"Starter", price:15, minutes:150, active:2, longest:60, gb:2, links:15, social:true},
   pro:     {name:"Pro", price:49, minutes:300, active:5, longest:90, gb:2, links:30, social:true},
 };
@@ -94,7 +94,7 @@ export const SWITCHES = {
   mail:"on",              // "your clips are ready" emails
   opens:"2026-12-31T22:00:00.000Z",   // GoClip opens to everyone by itself (owner 2026-12-27: 1 January, 00:00 in Lusaka), unless it is set to Nobody
   opened:"",              // the moment it did; from then on only the owner changes the mode
-  spots:"20",             // how many people get the free start, once each; more only when he raises it
+  spots:"60",             // how many people get the free start, once each; more only when he raises it
 };
 export async function readSwitches(env, at = Date.now()) {
   const rows = (await env.DB.prepare("SELECT k,v FROM goclip_settings WHERE k LIKE 'saas:%'").all()).results || [];
@@ -542,8 +542,8 @@ export async function handleSaas(request, env, url, handlers) {
     const no = isLink && linkRefused(user.plan, body.source_url, seconds); if (no) return no;
     const part = partOf(body.part, seconds), need = Math.ceil(part.seconds / 60 - 0.05);
     const why = !isLink && seconds > SOURCE_MAX * 60 + 60 ? `GoClip takes videos up to ${SOURCE_MAX / 60} hours. Cut this one first.` : "";
-    const much = why ? "" : tooLong(user.plan, part.seconds) || (need > left ? `That is ${need} minutes and you have ${left} left. Pick a shorter part.` : "");
-    if (why || much) { if (key) await env.MEDIA.delete(key); return why ? fail(why, 413) : limit(much, need > left ? "minutes" : "length", 413); }
+    const long = why ? "" : tooLong(user.plan, part.seconds), much = why ? "" : long || (need > left ? `That is ${need} minutes and you have ${left} left. Pick a shorter part.` : "");
+    if (why || much) { if (key) await env.MEDIA.delete(key); return why ? fail(why, 413) : limit(much, long ? "length" : "minutes", 413); }
     const made = await handlers.api(new Request(inner, request), env, inner, user.id);
     if (made.ok && isLink) await countLink(env, user.id, 1);
     return made;

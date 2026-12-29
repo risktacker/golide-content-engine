@@ -28,7 +28,7 @@ test("few left, none left, never at night, once a month", async () => {
   fresh(); person("b", "free", T, 4); await run(T); used("b", T + DAY, 16);
   assert.deepEqual(await run(T + 1.6 * DAY), [], "23:00 is night");
   const low = await dueMails(env, T + 2 * DAY);
-  assert.deepEqual([low[0].template, low[0].data.left, low[0].data.used, low[0].data.name], ["goclip-low", 4, 86, "Ann Banda"]);
+  assert.deepEqual([low[0].template, low[0].data.left, low[0].data.used, low[0].data.name], ["goclip-low", 4, 26, "Ann Banda"]);
   await run(T + 2 * DAY); left("b", 0);
   assert.deepEqual(await run(T + 2.1 * DAY), ["b goclip-out"], "out is told at once"); assert.deepEqual(await run(T + 6 * DAY), []);
 });
