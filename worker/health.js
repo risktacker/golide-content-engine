@@ -65,7 +65,12 @@ export async function collectHealth(db, now = new Date(), storage = null, loop =
   const jobs = await all(db, `SELECT job_id,format,title,status,stage,error,scheduled_at,release_url,updated_at FROM production_jobs
     WHERE archived_at IS NULL AND (job_id LIKE ? OR (scheduled_at>=? AND scheduled_at<?) OR (updated_at>=? AND updated_at<?)) ORDER BY job_id`,
     `%-${day.date}`, iso(day.start), iso(day.end), iso(day.start), iso(day.end));
-  if (kind && enabled && !jobs.some((j) => j.format === kind)) {
+  // Owner 2026-12-29: a video he skipped is put away (archived), and the email then said "never started". It says "skipped by you".
+  const missing = kind && enabled && !jobs.some((j) => j.format === kind);
+  const away = missing && await first(db, `SELECT title FROM production_jobs WHERE archived_at IS NOT NULL AND status='skipped' AND format=? AND job_id LIKE ? LIMIT 1`, kind, `%-${day.date}`);
+  if (away) {
+    sections.push({ title: kind === "long" ? "Long video" : "Short", subtitle: away.title || "Skipped", lines: [{ mark: "skip", text: "Skipped by you. Nothing was made or posted." }] });
+  } else if (missing) {
     issues.push(`Today's ${kind === "long" ? "long video" : "short"} was never started.`);
     sections.push({ title: kind === "long" ? "Long video" : "Short", subtitle: "Never started", lines: [{ mark: "bad", text: "No production job exists for today. Check the production scheduler run." }] });
   }

@@ -119,3 +119,12 @@ test("the posting loop is counted, and a silent platform is named", async () => 
   assert.ok(r.issues.some((i) => /Whop: nothing went out today \(no post drafted\)/.test(i)));
   assert.ok(!r.issues.some((i) => /Bluesky/.test(i)));
 });
+
+test("a short the owner skipped and put away is not called never started", async () => {
+  const db = seed();
+  db.prepare(`INSERT INTO production_jobs VALUES(?,?,?,?,?,?,?,?,?,?)`).run("golide-short-2026-10-07", "short", "Meta shops", "skipped", "skipped-by-owner", null, "2026-10-07T11:00:00Z", null, null, "2026-10-07T09:00:00Z");
+  db.exec(`UPDATE production_jobs SET archived_at='2026-10-07T09:00:00Z'`);
+  const r = await collectHealth(d1(db), new Date("2026-10-07T18:00:00Z"));
+  assert.deepEqual(r.issues, []);
+  assert.equal(r.sections.find((s) => s.title === "Short").lines[0].text, "Skipped by you. Nothing was made or posted.");
+});
