@@ -49,7 +49,7 @@ export async function ensureGoclipSchema(db) {
   try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN transcript TEXT NOT NULL DEFAULT ''").run(); } catch {}
   // "Edit like a pro": '' (no clean copy) | ready | queued | editing | done | failed; cut_key/cut_thumb = the plain cut
   // branded: '' | making | ready = the edit also exists with the GOLIDE tag on it (<clip>-pro-brand.mp4)
-  for (const c of ["pro", "pro_note", "cut_key", "cut_thumb", "branded", "second"]) {
+  for (const c of ["pro", "pro_note", "cut_key", "cut_thumb", "branded", "second", "font"]) {
     try { await db.prepare(`ALTER TABLE goclip_clips ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`).run(); } catch {}
   }
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, bytes INTEGER NOT NULL)").run();
@@ -96,8 +96,25 @@ async function begin(env, who, kind, job, n = 0, change = "") {
 // by Claude Code on GitHub (goclip-edit.yml) with nobody pressing anything. The edited video then takes the clip's
 // place on the card and is the one posted; the plain cut is kept and can be put back.
 const PRO_PER_LINK = 3;      // the 3 best moments of a link (owner 2026-12-23: "3 clips a day enough")
+// The owner's two caption fonts (owner 2026-12-27 and 29: "if this video is having the first caption style the next needs to have the other"):
+// given in the order he sees the clips, when their edits start, and kept on the clip. Before, whichever machine started first took the turn.
+async function giveFonts(env, jobId, ns) {
+  const clips = (await env.DB.prepare("SELECT id,n,font FROM goclip_clips WHERE job_id=? ORDER BY n").bind(jobId).all()).results || [];
+  let last = (await env.DB.prepare("SELECT v FROM goclip_settings WHERE k='own:font'").first())?.v || "block", given = "";
+  const writes = [];
+  for (const c of clips) {
+    if (!c.font && ns.includes(c.n)) {
+      given = c.font = last === "serif" ? "block" : "serif";
+      writes.push(env.DB.prepare("UPDATE goclip_clips SET font=? WHERE id=?").bind(given, c.id));
+    }
+    if (c.font) last = c.font;
+  }
+  if (given) writes.push(env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES ('own:font',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(given));
+  for (const w of writes) await w.run();
+}
 async function startPro(env, clip) {
   const who = await ownerOf(env, clip.job_id);
+  if (!who) await giveFonts(env, clip.job_id, [clip.n]);
   if (who && (await readSwitches(env)).edits !== "on") throw new Error("Edits are paused right now. Your clips are ready without them.");
   await env.DB.prepare("UPDATE goclip_clips SET pro='queued', pro_note='' WHERE id=?").bind(clip.id).run();
   // the owner's: Claude writes the scenes, on his plan. A customer's: the ready edit (goclip/auto_edit.py), in every plan, for every clip
@@ -114,6 +131,7 @@ async function autoPro(env, jobId) {
   const left = most - Number(begun?.n || 0);
   if (left <= 0) return;
   const best = (await env.DB.prepare("SELECT id,job_id,n,title,meta FROM goclip_clips WHERE job_id=? AND pro='ready' ORDER BY score DESC, n LIMIT ?").bind(jobId, left).all()).results || [];
+  if (!job?.owner_id) await giveFonts(env, jobId, best.map((c) => c.n));      // all of them first, in the order of the page
   for (const clip of best) { try { await startPro(env, clip); } catch {} }
 }
 // Pro and Studio: the 2 best clips of a video get a second version, from the first one's own plan (no model is asked)
@@ -1320,9 +1338,8 @@ export async function handleGoclipMachine(request, env, url, task = null) {
   }
   if (path === "/api/engine/goclip/kit" && method === "GET") {
     const who = task ? task.owner_id : await ownerOf(env, text(url.searchParams.get("id")));
-    // the owner's own edits take the two caption fonts in turn, one clip after the other
-    const turn = !who && url.searchParams.get("font") === "next" ? await env.DB.prepare("INSERT INTO goclip_settings (k,v) VALUES ('own:font','serif') ON CONFLICT(k) DO UPDATE SET v=CASE v WHEN 'serif' THEN 'block' ELSE 'serif' END RETURNING v").first() : null;
-    return json({kit:await readKit(env, who), logo_key:kitLogo(who), ...(turn ? {caption_font:turn.v} : {})});
+    const n = Number(url.searchParams.get("n")), own = !who && n > 0 ? await env.DB.prepare("SELECT font FROM goclip_clips WHERE job_id=? AND n=?").bind(text(url.searchParams.get("id")), n).first() : null;
+    return json({kit:await readKit(env, who), logo_key:kitLogo(who), ...(own ? {caption_font:own.font} : {})});
   }
   // posts of the last 60 days whose numbers are older than 12 hours, and the YouTube accounts that can read them
   if (path === "/api/engine/goclip/results" && method === "GET") {

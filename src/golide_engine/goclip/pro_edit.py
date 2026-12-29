@@ -194,10 +194,12 @@ def brand_kit(folder: Path, job: str = "") -> tuple[dict, Path | None]:
     return kit, logo
 
 
-def next_font(job: str) -> str:
-    """The owner's edits take the two caption fonts in turn (owner 2026-12-27: "if use this one on this clip next it's another"). Studio keeps the turn."""
-    code, body = _bridge()._request("GET", f"/api/engine/goclip/kit?id={job}&font=next")
-    return json.loads(body).get("caption_font") or "" if code < 400 else ""
+def clip_font(job: str, n: int) -> str:
+    """The caption font Studio gave this clip: the two in turn, in the order of the page (owner 2026-12-27, 29)."""
+    code, body = _bridge()._request("GET", f"/api/engine/goclip/kit?id={job}&n={n}")
+    if code >= 400:
+        raise RuntimeError(f"Studio did not say the clip's caption font ({code})")
+    return json.loads(body).get("caption_font") or ""
 
 
 def shots(folder: Path) -> list[dict]:
@@ -247,7 +249,7 @@ def main() -> None:
         kit, _ = brand_kit(folder, job)          # the caption colour and look of the brand kit go to the editor
         sheet = json.loads((folder / "clip.json").read_text(encoding="utf-8"))
         sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or "",
-                          **({} if is_fix() else {"caption_font": next_font(job)})}      # a change keeps the font its edit has
+                          **({} if is_fix() else {"caption_font": clip_font(job, n)})}      # a change keeps the font its edit has
         if sheet.get("cards") and not is_fix():
             got = subprocess.run(["curl", "-sSfL", "-o", str(folder / "cards.mp4"), store._presign("GET", base + "-cards.mp4", 900)])
             if got.returncode:

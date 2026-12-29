@@ -484,10 +484,22 @@ test("Brand kit: saved clean, bad values fall back, the logo must be a PNG", asy
   await call(handleGoclipApi, "POST", "/api/goclip/kit", { name: "GOLIDE", lead: "Edited by", color: "#E8BC54" });
 });
 
-test("His own edits take the two caption fonts in turn; a customer's machine never moves the turn", async () => {
-  const font = async (task = null) => { const url = new URL("https://studio.golidee.com/api/engine/goclip/kit?id=x&font=next"); return (await (await handleGoclipMachine(new Request(url), env, url, task)).json()).caption_font; };
-  assert.deepEqual([await font(), await font(), await font({ owner_id: "u1" }), await font()], ["serif", "block", undefined, "serif"]);
-  assert.equal("caption_font" in (await call(handleGoclipMachine, "GET", "/api/engine/goclip/kit")).body, false);
+test("His own edits take the two caption fonts in turn, in the order of the page, whoever starts first", async () => {
+  const clip = (n, score) => ({ n, start: n * 50, end: n * 50 + 40, duration: 40, score, title: "c" + n, video_key: `temp/goclip/f/goclip-0${n}.mp4`, thumb_key: `temp/goclip/f/goclip-0${n}.jpg`, clean: 1 });
+  const font = async (id, n, task = null) => { const url = new URL(`https://studio.golidee.com/api/engine/goclip/kit?id=${id}&n=${n}`); return (await (await handleGoclipMachine(new Request(url), env, url, task)).json()).caption_font; };
+  const run = async (link) => {
+    const { id } = (await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: link })).body;
+    await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [clip(1, 80), clip(2, 90), clip(3, 60), clip(4, 61), clip(5, 95), clip(6, 50)] });
+    await call(handleGoclipMachine, "POST", "/api/engine/goclip/status", { id, status: "done" });
+    return id;
+  };
+  DB.raw.prepare("DELETE FROM goclip_settings WHERE k='own:font'").run();
+  const a = await run("https://youtu.be/fonts1");
+  assert.deepEqual([await font(a, 5), await font(a, 1), await font(a, 2)], ["serif", "serif", "block"]);      // asked in any order, any number of times
+  assert.equal(await font(a, 3), "");                                                                          // not edited: no turn used up
+  const b = await run("https://youtu.be/fonts2");
+  assert.deepEqual([await font(b, 1), await font(b, 2), await font(b, 5)], ["block", "serif", "block"]);      // the next video goes on where this one ended
+  assert.equal(await font(a, 1, { owner_id: "u1" }), undefined);
 });
 
 test("What edits used: real minutes and real API amounts, failed ones listed and not counted as finished", async () => {
