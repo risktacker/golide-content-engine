@@ -2,12 +2,13 @@ name: Film, cover as the first picture
 run-name: "Cover in front of ${{ inputs.film }}, as ${{ inputs.as }}"
 
 # 2026-12-29 (owner: "the first second card... it sits as the thumb"): apps take a video's first frame as its thumbnail. The film's own cover
-# lies over the first half second and fades into the film. Same length, the sound is copied, the first film stays as it is. Free, no model.
+# stands 1 second in front of it (owner: "the cover image for a second in front"); the film follows whole, the first one stays as it is. Free, no model.
 on:
   workflow_dispatch:
     inputs:
       film: { description: "the film's name on golidee.com/films", required: true }
       as: { description: "the new film's name", required: true }
+      at: { description: "seconds of the film to keep as full pictures, with spaces between", default: "" }
 
 permissions:
   contents: write
@@ -16,26 +17,34 @@ jobs:
   front:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env: { FILM: "${{ inputs.film }}", AS: "${{ inputs.as }}" }
+    env: { FILM: "${{ inputs.film }}", AS: "${{ inputs.as }}", AT: "${{ inputs.at }}" }
     steps:
       - name: The film and its cover
         run: |
-          [[ "$FILM$AS" =~ ^[a-z0-9-]{1,120}$ && "$FILM" != "$AS" ]] || { echo "::error::bad name"; exit 1; }
+          [[ "$FILM$AS" =~ ^[a-z0-9-]{1,120}$ && "$FILM" != "$AS" && "$AT" =~ ^[0-9.\ ]*$ ]] || { echo "::error::bad name"; exit 1; }
           for e in mp4 jpg srt; do curl -fsS --retry 3 -o "film.$e" "https://golidee.com/films/$FILM.$e"; done
       - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: The cover in front
         run: |
           S=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x film.mp4); W=${S%x*}; H=${S#*x}
           R=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 film.mp4)
-          ffmpeg -v error -y -i film.mp4 -loop 1 -framerate "$R" -t 0.75 -i film.jpg -filter_complex \
-            "[1:v]scale=$W:$H:force_original_aspect_ratio=increase,crop=$W:$H,format=yuva420p,fade=t=out:st=0.5:d=0.25:alpha=1[c];[0:v][c]overlay=eof_action=pass,format=yuv420p[v]" \
-            -map "[v]" -map 0:a -c:v libx264 -preset slow -crf 16 -c:a copy -movflags +faststart out.mp4
+          ffmpeg -v error -y -loop 1 -framerate "$R" -t 1 -i film.jpg -i film.mp4 -filter_complex \
+            "[0:v]scale=$W:$H:force_original_aspect_ratio=increase,crop=$W:$H,setsar=1,format=yuv420p,settb=AVTB[c];[1:v]setsar=1,format=yuv420p,settb=AVTB[f];[c][f]concat=n=2:v=1[v];[1:a]adelay=1000:all=1[a]" \
+            -map "[v]" -map "[a]" -r "$R" -c:v libx264 -preset slow -crf 16 -c:a aac -b:a 256k -movflags +faststart out.mp4
           a=$(ffprobe -v error -show_entries format=duration -of csv=p=0 film.mp4); b=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out.mp4)
-          python3 -c "assert abs($a-$b)<.1,('length changed',$a,$b)"
-          h() { ffmpeg -v error -i "$1" -map 0:a -c copy -f md5 -; }; [ "$(h film.mp4)" = "$(h out.mp4)" ] || { echo "::error::the sound changed"; exit 1; }
+          python3 -c "assert abs($a+1-$b)<.15,('length',$a,$b)"
+          python3 - <<'P'
+          import re
+          def up(m):
+              h, mi, s, ms = map(int, re.split("[:,.]", m[0])); t = (h * 3600 + mi * 60 + s + 1) * 1000 + ms
+              return f"{t // 3600000:02}:{t // 60000 % 60:02}:{t // 1000 % 60:02},{t % 1000:03}"
+          s = open("film.srt").read(); open("out.srt", "w").write(re.sub(r"\d+:\d\d:\d\d[,.]\d{3}", up, s))
+          P
           ls -l film.mp4 out.mp4; echo "$S $R $a"
           mkdir s; ffmpeg -v error -y -i out.mp4 -frames:v 1 -q:v 2 s/first.jpg; ffmpeg -v error -y -i film.mp4 -frames:v 1 -q:v 2 s/was.jpg
-          ffmpeg -v error -y -t 2 -i out.mp4 -vf "fps=8,scale=480:-2,tile=4x4" -frames:v 1 -q:v 3 s/start.jpg
+          ffmpeg -v error -y -t 4 -i out.mp4 -vf "fps=4,scale=480:-2,tile=4x4" -frames:v 1 -q:v 3 s/start.jpg
+          ffmpeg -v error -y -i film.mp4 -vf "fps=1/2,scale=480:-2,tile=5x7" -frames:v 1 -q:v 3 s/all.jpg
+          cp film.jpg s/cover.jpg; for t in $AT; do ffmpeg -v error -y -ss "$t" -i film.mp4 -frames:v 1 -q:v 1 "s/at$t.jpg"; done
       - name: Its page
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -44,7 +53,7 @@ jobs:
           D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out.mp4 | cut -d. -f1)
           jq -n --argjson d "$D" '{product:"GoClip",site:"https://golidee.com/goclip",width:1920,height:1080,about:"Turns one long video into edited short clips",kind:"creator tool",format:"full",seconds:$d}' > out.json
           put() { npx -y wrangler@4 r2 object put "golide-paid/films/$AS.$1" --file "$2" --content-type "$3" --remote; }
-          put mp4 out.mp4 video/mp4; put jpg film.jpg image/jpeg; put srt film.srt text/plain; put json out.json application/json
+          put mp4 out.mp4 video/mp4; put jpg film.jpg image/jpeg; put srt out.srt text/plain; put json out.json application/json
           sleep 5; curl -fsS "https://golidee.com/films/$AS.mp4?download=1" | cmp - out.mp4 && echo "served whole"
       - run: |
           cd s && git init -q && git config user.name golide && git config user.email hello@golidee.com
