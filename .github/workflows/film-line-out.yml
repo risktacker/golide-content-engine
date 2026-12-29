@@ -1,0 +1,55 @@
+name: Film, one sentence out
+run-name: "One sentence out of ${{ inputs.film }}, as ${{ inputs.as }}"
+
+# 2026-12-29: a finished film says something that stopped being true. The sentence is cut out (tools/film_line_out.py) and the film gets its own page,
+# golidee.com/films/<as>; the first film stays as it is. Stills on the branch stills-<as>. Free.
+on:
+  workflow_dispatch:
+    inputs:
+      film: { description: "the film's name on golidee.com/films", required: true }
+      as: { description: "the new film's name", required: true }
+      first: { description: "the first words of the sentence", required: true }
+      last: { description: "its last words", required: true }
+
+permissions:
+  contents: write
+
+jobs:
+  cut:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env: { FILM: "${{ inputs.film }}", AS: "${{ inputs.as }}", FIRST: "${{ inputs.first }}", LAST: "${{ inputs.last }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Our pages answer
+        run: |
+          for u in / /goclip /pricing /ai-tools/claude /workflows/build-an-app-with-claude-code /guides /login "/films/$FILM"; do
+            echo "$u $(curl -s -o page.html -w '%{http_code} %{size_download}' --max-time 40 "https://golidee.com$u") $(grep -o 'Start free' page.html | head -1) $(grep -o 'Open a free account' page.html | head -1)"
+          done
+      - name: The film
+        run: |
+          [[ "$FILM$AS" =~ ^[a-z0-9-]{1,120}$ ]] || { echo "::error::bad name"; exit 1; }
+          for e in mp4 srt; do curl -fsS --retry 3 -o "film.$e" "https://golidee.com/films/$FILM.$e"; done
+          cat film.srt
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - run: python3 tools/film_line_out.py "$FIRST" "$LAST"
+      - name: Stills
+        run: |
+          at=$(cat cut.txt); s=$(python3 -c "print(max(0,$at-2))")
+          ffmpeg -v error -y -i out.mp4 -vf "fps=1/2,scale=480:-2,tile=5x6" -frames:v 1 -q:v 3 all.jpg
+          ffmpeg -v error -y -ss "$s" -t 4 -i out.mp4 -vf "fps=4,scale=480:-2,tile=4x4" -frames:v 1 -q:v 3 join.jpg
+          ffmpeg -v error -y -sseof -0.5 -i out.mp4 -frames:v 1 -q:v 3 last.jpg
+          ffprobe -v error -show_entries format=duration,size -of csv=p=0 out.mp4
+      - name: Its page
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          ffmpeg -v error -y -ss 3 -i out.mp4 -frames:v 1 -q:v 3 out.jpg
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out.mp4 | cut -d. -f1)
+          jq -n --argjson d "$D" '{product:"GoClip",site:"https://golidee.com/goclip",width:1920,height:1080,about:"Turns one long video into edited short clips",kind:"creator tool",format:"full",seconds:$d}' > out.json
+          put() { npx -y wrangler@4 r2 object put "golide-paid/films/$AS.$1" --file "out.$1" --content-type "$2" --remote; }
+          put mp4 video/mp4; put jpg image/jpeg; put srt text/plain; put json application/json
+      - run: |
+          mkdir s && mv all.jpg join.jpg last.jpg out.srt s/ && cd s && git init -q && git config user.name golide && git config user.email hello@golidee.com
+          git add . && git commit -qm stills && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:stills-$AS"
