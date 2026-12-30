@@ -100,8 +100,9 @@ const PRO_PER_LINK = 3;      // the 3 best moments of a link (owner 2026-12-23: 
 // given in the order he sees the clips, when their edits start, and kept on the clip. Before, whichever machine started first took the turn.
 export const CAPTION_LOOKS = ["pill", "serif", "poster", "block", "fill", "marker", "plate"];
 // Captions are a layer over the finished edit (owner 30 Dec 2026: "optional for every clip like you click it, it updates"): caps = {look, colour, variant,
-// state: "" | queued | failed, want, n}. No minute is taken; a clip can be changed MOST_CAPTIONS times. Pro has every style, the other plans three.
-export const PLAIN_LOOKS = ["block", "pill", "plate"];
+// state: "" | queued | failed, want, n}. No minute is taken; a clip can be changed MOST_CAPTIONS times. Styles by plan (owner 30 Dec 2026): Free 2, Starter 4, Pro all.
+export const PLAN_LOOKS = {free:["block", "pill"], starter:["block", "pill", "fill", "plate"], pro:CAPTION_LOOKS};
+const looksFor = async (env, who) => who ? PLAN_LOOKS[text((await env.DB.prepare("SELECT plan FROM goclip_users WHERE id=?").bind(who).first())?.plan)] || (await proTools(env, who) ? CAPTION_LOOKS : PLAN_LOOKS.free) : CAPTION_LOOKS;      // the owner: all
 const MOST_CAPTIONS = 30;
 const capsOf = (clip) => { try { return JSON.parse(clip.caps || "null"); } catch { return null; } };
 const captionStyle = (v) => ({look:CAPTION_LOOKS.includes(v?.look) ? v.look : "", colour:/^#[0-9a-f]{6}$/i.test(text(v?.colour)) ? text(v.colour).toLowerCase() : "", variant:["clean", "box"].includes(v?.variant) ? v.variant : ""});
@@ -280,7 +281,7 @@ async function state(env, who = "") {
   }
   const studio_hidden = studio.filter((a) => a.hidden);
   return {accounts, studio_hidden, jobs, clips, posts, keep_hours:KEEP_HOURS, brand, kit, pictures, results, learned:learned(results),
-    used, usage, ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
+    used, usage, ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN), caption_looks:{all:CAPTION_LOOKS, mine:await looksFor(env, who), starter:PLAN_LOOKS.starter}};
 }
 
 // one job with its clips, posts and every file
@@ -471,7 +472,7 @@ export async function handleGoclipApi(request, env, url, who = "") {
       const want = captionStyle(await request.json().catch(() => ({}))), now = capsOf(clip);
       if (clip.pro !== "done" || !now) return fail("This edit was made before captions could be changed. Edit the clip again, then they can.");
       if (!want.look || !want.colour) return fail("Pick a style and a colour");
-      if (who && !PLAIN_LOOKS.includes(want.look) && !(await proTools(env, who))) return json({error:"This caption style is in the Pro plan.", upgrade:"captions"}, 402);
+      if (!(await looksFor(env, who)).includes(want.look)) return json({error:PLAN_LOOKS.starter.includes(want.look) ? "This caption style starts in the Starter plan." : "This caption style is in the Pro plan.", upgrade:"captions"}, 402);
       if (now.state === "queued" || ["queued", "editing"].includes(clip.fix)) return fail("This edit is already being changed");
       if (now.look === want.look && now.colour === want.colour && (now.variant || "") === want.variant) return fail("The clip has these captions already");
       if (Number(now.n || 0) >= MOST_CAPTIONS) return fail(`The captions of a clip can be changed ${MOST_CAPTIONS} times.`);

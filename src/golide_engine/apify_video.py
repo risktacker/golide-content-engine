@@ -110,7 +110,12 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
             row = got
             break
         except Exception as error:  # noqa: BLE001 - the next downloader is the answer; every reason stays in the log
-            why.append(str(error))
+            said = str(error)
+            if getattr(error, "code", None) == 403 and hasattr(error, "read"):
+                said += " " + error.read().decode("utf-8", "replace")[:300]
+            if "usage hard limit" in said:                # nobody blocked us: the month's money at the downloader is used up, and no other way of theirs will run
+                raise RuntimeError("Link downloads are used up for this month. Upload the video file") from error
+            why.append(said)
             print(json.dumps({"apify": "refused", "by": say, "why": str(error)[:300]}), flush=True)
     if row is None and small:                          # nobody had it bigger: the best there is, and the job says so
         tall, row = max(small, key=lambda e: e[0])

@@ -1,6 +1,7 @@
 """Link downloads: one refusal is never the end, and the reason he reads is plain (owner 2026-12-24)."""
 import io
 import json
+import urllib.error
 import urllib.request
 
 import pytest
@@ -80,3 +81,14 @@ def test_a_1080p_that_is_360p_is_not_taken(monkeypatch, tmp_path):
     monkeypatch.setenv("APIFY_LINK_CAP_USD", "0.1")
     started = world(monkeypatch, [small, small])
     assert av.apify_download("https://youtu.be/x", tmp_path)[1]["low"] == 360 and len(started) == 2       # a customer's link: two agree, no third is paid
+
+
+def test_a_used_up_month_is_said_as_it_is(monkeypatch, tmp_path):
+    """30 Dec 2026: the downloader's monthly limit was reached and it looked like YouTube had blocked us."""
+    monkeypatch.setenv("APIFY_TOKEN", "x")
+
+    def refused(request, timeout=0):
+        raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, io.BytesIO(b'{"error":{"message":"Monthly usage hard limit exceeded"}}'))
+    monkeypatch.setattr(urllib.request, "urlopen", refused)
+    with pytest.raises(RuntimeError, match="used up for this month"):
+        av.apify_download("https://youtu.be/x", tmp_path)

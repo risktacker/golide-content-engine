@@ -767,7 +767,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
                     "-t", f"{length:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14",
                     "-c:a", "aac", "-b:a", "192k", str(segment)], check=True)
     lit = folder / f"lit{index}.mp4"
-    try:                                    # podcast light on people who talk (light.py); whatever it cannot light stays as it was filmed
+    try:                                    # the light corrected like in Lightroom (light.py); what it cannot read stays as it was filmed
         from .light import light
         if light(segment, lit):
             lit.replace(segment)
