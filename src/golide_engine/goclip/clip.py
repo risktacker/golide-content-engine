@@ -187,9 +187,14 @@ def transcribe(source: Path, folder: Path, model_name: str = "", title: str = ""
                           "-f", "f32le", "-"], check=True, capture_output=True).stdout
     audio = np.frombuffer(raw, dtype=np.float32).copy()
     model_name = model_name or SPEECH_MODEL or ("small" if os.getenv("GOCLIP_TASK_TOKEN") else "large-v3-turbo")
-    model = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
+    threads = os.cpu_count() or 4
+    big = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=threads)
+    # tried on English from Zambia (30 Dec 2026): the small model said Swahili at 84%, the big one English at 99.9%. The big one always names the
+    # language; it writes the words too, except a customer's long video, where the small one is told which language it hears
+    language = spoken_language(big, audio, title)
+    model = big if model_name == "large-v3-turbo" or len(audio) < 20 * 60 * 16000 else WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=threads)
     names = (f"{title.strip()[:180]}. " if title.strip() else "")        # names in the title are written the way the title writes them
-    segments, _info = model.transcribe(audio, word_timestamps=True, vad_filter=True, beam_size=5, language=spoken_language(model, audio, title),
+    segments, _info = model.transcribe(audio, word_timestamps=True, vad_filter=True, beam_size=5, language=language,
                                        initial_prompt=names or None, condition_on_previous_text=False)
     words: list[Word] = []
     for seg in segments:
@@ -761,6 +766,15 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{moment.start:.2f}", "-i", str(source),
                     "-t", f"{length:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14",
                     "-c:a", "aac", "-b:a", "192k", str(segment)], check=True)
+    lit = folder / f"lit{index}.mp4"
+    try:                                    # podcast light on people who talk (light.py); whatever it cannot light stays as it was filmed
+        from .light import light
+        if light(segment, lit):
+            lit.replace(segment)
+    except Exception as error:  # noqa: BLE001 - a clip is never lost to its light
+        print(json.dumps({"goclip_light": "not used", "error": str(error)[:200]}), flush=True)
+    finally:
+        lit.unlink(missing_ok=True)
     seg_info = probe(segment)
     w, h, fps = int(seg_info["width"]), int(seg_info["height"]), seg_info["fps"]
     vertical = w / h <= 9 / 16 + 0.01

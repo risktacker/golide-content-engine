@@ -20,7 +20,7 @@ from . import auto_edit as A
 ROOT = A.ROOT
 CATALOG = {k: v for k, v in json.loads((ROOT / "remotion/library/catalog.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
 PRO = ("pro", "studio")
-WEAK = set("what that's thats there theres here about think little lot basically honestly really actually like not all some thing things stuff kind got get going have has had would could should will can cant "
+WEAK = set("know say says said mean means want make makes take tell because then even again what that's thats there theres here about think little lot basically honestly really actually like not all some thing things stuff kind got get going have has had would could should will can cant "
            "then than when where which who why how also even still much many more most been being them their our from into over out off up down one because yeah okay well im its dont didnt".split())
 QUIET = 5.0                          # seconds without a shot of the library before one of his own lines gets one
 HIT = 0.6                            # crash: seconds from the start of the scene to the hit (18 frames)

@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 PERSON_MODEL = ROOT / "assets" / "goclip" / "person_landscape.tflite"
 WARM, COOL = (72, 148, 255), (178, 118, 46)            # blue, green, red
-ROOM = 0.50                      # how much of its light the room keeps
+ROOM = 0.40                      # how much of its light the room keeps
 
 
 def person(net, frame):
@@ -54,22 +54,24 @@ def _lamp(shape, x, y, r):
 class Room:
     """One camera's light: kept while the camera stays, so nothing flickers."""
 
-    def __init__(self, side: int, shape, strength: float = 1.0):
+    def __init__(self, side: int, shape, strength: float = 1.0, face: float = .5):
         import numpy as np
         h, w = shape
         self.side, self.k = side, strength
-        warm, cool = (.06, .94) if side < 0 else (.94, .06)
-        a, b = _lamp(shape, warm, .16, .42), _lamp(shape, cool, .52, .46)
-        self.glow = (a[..., None] * np.float32(WARM) * .50 + b[..., None] * np.float32(COOL) * .42) * strength
+        # around him, not around the wide picture: the 9:16 crop follows him and must hold both lamps
+        a, b = _lamp(shape, face + .17 * side, .20, .20), _lamp(shape, face - .19 * side, .50, .24)
+        self.glow = (a[..., None] * np.float32(WARM) * .74 + b[..., None] * np.float32(COOL) * .56) * strength
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-        across = (xx / w - .5) * 2 * side                      # 1 on the lamp's side
+        across = np.clip((xx / w - face) * 5, -1, 1) * side                      # 1 on the lamp's side
         self.key = 1 + .07 * strength * np.clip(across, -1, 1)
         fall = np.clip((yy / h - .55) / .45, 0, 1)
         self.key *= 1 - .22 * strength * fall ** 1.5           # the light dies toward the table
         self.across = across
+        self.grain = [np.random.default_rng(k).normal(0, 2.2, (270, 480)).astype(np.float32) for k in range(6)]      # a smooth glow shows rings without it
+        self.turn = 0
         self.mask = None
 
-    def __call__(self, net, frame):
+    def __call__(self, net, frame, true):
         import cv2
         import numpy as np
         h, w = frame.shape[:2]
@@ -77,12 +79,17 @@ class Room:
         raw = cv2.resize(person(net, frame), (sh[1], sh[0]), interpolation=cv2.INTER_LINEAR)
         small = cv2.resize(frame, (sh[1], sh[0]), interpolation=cv2.INTER_AREA)
         guide = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
-        m = edge_true(guide, np.clip((raw - .25) / .55, 0, 1))
+        m = edge_true(guide, np.clip((raw - .10) / .50, 0, 1), 5, 4e-4)
+        m = np.clip((m - .32) / .55, 0, 1)                      # a hair inside his outline, so none of the bright wall comes along
         self.mask = m if self.mask is None else self.mask + .55 * (m - self.mask)
         m = self.mask
-        soft = cv2.GaussianBlur(small, (0, 0), sh[1] / 150).astype(np.float32)
+        # the room without him in it: near his outline the wall is what stands around, not him
+        wide = np.clip(cv2.GaussianBlur(raw, (0, 0), sh[1] / 90) * 3, 0, 1)
+        away, far = (1 - wide)[..., None] + 1e-3, sh[1] / 22
+        wall = cv2.GaussianBlur(small.astype(np.float32) * away, (0, 0), far) / cv2.GaussianBlur(away, (0, 0), far)[..., None]
+        soft = small.astype(np.float32) * (1 - wide[..., None]) + wall * wide[..., None]
         room = soft * (1 - (1 - ROOM) * self.k)
-        room = room + self.glow * (.35 + .65 * (soft.mean(axis=2, keepdims=True) / 255) ** .6) * (1 - room / 400)      # the lamps light the wall: more where the wall is light
+        room = room + self.glow * (.35 + .65 * (soft.mean(axis=2, keepdims=True) / 255) ** .6) * (1 - room / 420)      # the lamps light the wall: more where the wall is light
         # the edge: a thin line inside his outline, brighter on the side of the lamp behind him
         inside = cv2.GaussianBlur(m, (0, 0), sh[1] / 190)
         rim = np.clip(m - inside, 0, 1) * 2.4 * (m > .5)
@@ -91,8 +98,14 @@ class Room:
         line = (rim * up)[..., None] * (warm_side[..., None] * np.float32(WARM) * .85 + cool_side[..., None] * np.float32(COOL) * .8) * self.k
         big = lambda a: cv2.resize(a.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
         M = big(m)[..., None]
-        him = frame.astype(np.float32) * big(self.key)[..., None] + big(line)
-        return np.clip(him * M + big(room) * (1 - M), 0, 255).astype(np.uint8)
+        # the wall that shines through his edge is taken out of it, so no bright line follows him
+        was, thin = big(soft), np.maximum(M, .4)
+        clean = lambda a: np.where(M < .995, np.clip((a.astype(np.float32) - (1 - M) * was) / thin, 0, 255), a.astype(np.float32))
+        frame, true = clean(frame), clean(true)
+        him = (frame.astype(np.float32) * .3 + true.astype(np.float32) * .7) * big(self.key)[..., None] + big(line)
+        self.turn = (self.turn + 1) % len(self.grain)
+        dust = cv2.resize(self.grain[self.turn], (w, h), interpolation=cv2.INTER_LINEAR)[..., None]
+        return np.clip(him * M + (big(room) + dust) * (1 - M), 0, 255).astype(np.uint8)
 
 
 def lamp_side(frames: list, faces: list) -> int:
@@ -155,23 +168,26 @@ def light(source: Path, out: Path, strength: float = 1.0) -> bool:
             side = lamp_side([f for f, _ in pick], [max([v for v in p if v], key=lambda v: v[2], default=None) for _, p in pick])
             w, h = int(info["width"]), int(info["height"])
             scale = min(1.0, 640 / w)
-            same = {"tiny": tiny, "person": many >= .5, "room": Room(side, (round(h * scale), round(w * scale)), strength)}
+            stood = [v for _, p in pick for v in p if v]
+            face = float(np.median([v[0] for v in stood])) / w if stood else .5
+            same = {"tiny": tiny, "person": many >= .5, "room": Room(side, (round(h * scale), round(w * scale)), strength, min(.85, max(.15, face)))}
             cams.append(same)
         which.append(same)
     net = cv2.dnn.readNetFromTFLite(str(PERSON_MODEL))
     sink = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{int(info['width'])}x{int(info['height'])}", "-r", f"{info['fps']:.3f}", "-i", "-",
                              "-i", str(source), "-map", "0:v", "-map", "1:a?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p", "-c:a", "copy", str(out)], stdin=subprocess.PIPE)
-    cap, i, at = cv2.VideoCapture(str(graded)), 0, 0
+    cap, own, i, at = cv2.VideoCapture(str(graded)), cv2.VideoCapture(str(source)), 0, 0      # own: his face as the camera saw it
     while True:
         ok, frame = cap.read()
         if not ok:
             break
+        seen, true = own.read()
         while at + 1 < len(cuts) and i >= cuts[at + 1]:
             at += 1
             which[at]["room"].mask = None
         cam = which[at]
-        sink.stdin.write((cam["room"](net, frame) if cam["person"] else frame).tobytes()); i += 1
-    cap.release(); sink.stdin.close()
+        sink.stdin.write((cam["room"](net, frame, true if seen else frame) if cam["person"] else frame).tobytes()); i += 1
+    cap.release(); own.release(); sink.stdin.close()
     if sink.wait():
         raise RuntimeError("the lit clip failed to encode")
     print(json.dumps({"goclip_light": len(cams), "cuts": len(cuts) - 1}), flush=True)

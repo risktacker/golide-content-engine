@@ -18,7 +18,7 @@ COPY remotion/package.json remotion/package-lock.json remotion/tsconfig.json ./r
 COPY tools/setup_video_repos.sh ./tools/
 RUN bash tools/setup_video_repos.sh && rm -rf /root/.npm /root/.cache/pip \
   && (cd remotion && npx remotion browser ensure >/dev/null && npx -y puppeteer browsers install chrome >/dev/null)
-RUN python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"
+RUN python -c "from faster_whisper import WhisperModel as W; [W(m, device='cpu', compute_type='int8') for m in ('small', 'large-v3-turbo')]"
 COPY remotion/library ./remotion/library
 COPY tools/goclip_workspace.sh tools/goclip_collect.sh tools/goclip_agent.py ./tools/
 COPY assets/goclip ./assets/goclip
