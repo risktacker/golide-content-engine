@@ -8,7 +8,7 @@ OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 STILLS = sorted(pathlib.Path(sys.argv[2]).glob("p*.jpg")) if len(sys.argv) > 2 else []
 FONT = pathlib.Path(sys.argv[3]).read_bytes() if len(sys.argv) > 3 else b""
 PAGE = (ROOT / "app/goclip.html").read_text()
-SAAS = PAGE.replace("<head>", '<head><script>window.GOCLIP={base:"/goclip"}</script>')
+SAAS = PAGE.replace("<head>", '<head><script>window.GOCLIP={base:"/goclip",id:"u1"}</script>')
 TITLES = ["Who is Apple Home View for? #mkbhd #apple", "The smart home has 3 parts #mkbhd", "Apple is late, and that is the plan #apple", "Every old iPhone screen in one place", "The doorbell nobody asked for #mkbhd",
           "Why the clock faces you", "One wall, one screen", "The price is the real problem", "Home app, finally fixed"]
 
@@ -57,7 +57,7 @@ def customer(pg, look, sent, acct, want):
 
 
 def run(browser, who, w, h, theme="dark"):
-    saas, sent, errors, tracked = who == "customer", [], [], []
+    saas, sent, errors, tracked, slow = who == "customer", [], [], [], []
     state = dict(accounts=[dict(id="mine:youtube", platform="youtube", label="Ada Talks")] if saas else [dict(id="a", platform="youtube", label="Clips")], studio_hidden=[], jobs=JOBS, clips=[{**c, "check": CHECK if not saas and c["id"] == "c1" else None} for c in CLIPS], posts=[], brand=False, ai=True, dispatch=True,
         kit=dict(name="GOLIDE", lead="Edited by", color="#E8BC54", caption_color="", caption_look="", logo=0), pictures=[dict(id="ab12", name="Shop page")], learned=dict(count=2, need=6, lines=[]), results=RES,
         used=None if saas else dict(done=1, failed=0, minutes=17, on_plan=1, usd=0, rows=[dict(title="Who is it for?", kind="edit", ok=1, minutes=17, payer="plan", usd=None)]), usage=None if saas else dict(used=1e8, limit=3e9, full=False), keep_hours=72)
@@ -69,7 +69,7 @@ def run(browser, who, w, h, theme="dark"):
         if "googletagmanager.com" in u or "facebook.net" in u: tracked.append(u); return r.fulfill(body="", content_type="text/javascript")
         if u.endswith(".woff2") and FONT: return r.fulfill(body=FONT, content_type="font/woff2")
         if "/goclip/file" in u: return r.fulfill(body=STILLS[int(u.split("key=t")[1][0]) % len(STILLS)].read_bytes(), content_type="image/jpeg") if STILLS and "key=t" in u else r.fulfill(status=404, body="")
-        if u.endswith("/goclip/state"): return r.fulfill(json=state)
+        if u.endswith("/goclip/state"): return r.abort() if slow else r.fulfill(json={**state, "account":acct} if saas else state)
         if u.endswith("/goclip/account"): return r.fulfill(json=acct)
         if "/goclip/length" in u: return r.fulfill(json=dict(seconds=5400))
         if "/connect/instagram" in u: sent.append(("connect/instagram", "")); return r.fulfill(body="instagram", content_type="text/html")
@@ -92,6 +92,10 @@ def run(browser, who, w, h, theme="dark"):
 
     base = "https://golidee.com/goclip/app" if saas else "https://studio.golidee.com/goclip"
     pg.goto(base); pg.wait_for_selector(".vrow")
+    # the next visit shows his videos before the server has answered; nothing of his money or email is kept on the phone
+    slow.append(1); pg.reload(); pg.wait_for_selector(".vrow", timeout=3000); slow.clear()
+    kept = pg.evaluate("JSON.stringify(localStorage)"); assert "ada@example.com" not in kept and "Starter plan" not in kept
+    pg.evaluate("load()"); pg.wait_for_timeout(250)
     # the cookie question: customers only, nothing loads before Accept, asked once, changed from the footer
     pg.wait_for_timeout(1400); assert pg.locator("#cookies").is_visible() == saas and not tracked, (who, tracked)
     if saas:

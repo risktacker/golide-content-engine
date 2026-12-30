@@ -15,7 +15,7 @@ function d1() {
   });
   db.exec(`CREATE TABLE engine_connections (platform TEXT PRIMARY KEY, connected INTEGER, account_label TEXT,
     external_account_id TEXT, synced_at TEXT, verification_status TEXT, verification_note TEXT)`);
-  return { prepare: (sql) => stmt(sql), raw: db };
+  return { prepare: (sql) => stmt(sql), batch: async (l) => { const r = []; for (const s of l) r.push(await s.run()); return r; }, raw: db };
 }
 
 const DB = d1();

@@ -8,7 +8,7 @@ import { dueMails, mailsTaken } from "../../worker/goclip-mails.js";
 
 const raw = new DatabaseSync(":memory:");
 const stmt = (sql, a = []) => ({ bind: (...b) => stmt(sql, b), first: async () => raw.prepare(sql).get(...a) ?? null, all: async () => ({ results: raw.prepare(sql).all(...a) }), run: async () => ({ meta: { changes: Number(raw.prepare(sql).run(...a).changes) } }) });
-const env = { DB: { prepare: (s) => stmt(s) } }, DAY = 86400e3, T = Date.parse("2027-01-05T09:00:00Z"), iso = (t) => new Date(t).toISOString();
+const env = { DB: { prepare: (s) => stmt(s), batch: async (l) => { const r = []; for (const s of l) r.push(await s.run()); return r; } } }, DAY = 86400e3, T = Date.parse("2027-01-05T09:00:00Z"), iso = (t) => new Date(t).toISOString();
 await ensureGoclipSchema(env.DB); await saas.ensureSaasSchema(env.DB); await saas.saveSwitches(env, { mode: "open" });
 const person = (id, plan, welcomed, left = saas.PLANS[plan].minutes) => {
   raw.prepare("INSERT INTO goclip_users (id,email,name,plan,created_at,seen_at,welcomed) VALUES (?,?,?,?,?,?,?)").run(id, id + "@test", "Ann Banda", plan, iso(welcomed), iso(welcomed), iso(welcomed));

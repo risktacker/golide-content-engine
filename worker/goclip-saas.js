@@ -7,6 +7,7 @@
 //   - GitHub: Actions is not for other people's jobs. A customer's job goes to our own container (runner/), never GitHub.
 // The owner's own clips (owner_id = '') keep their plan and GitHub exactly as before.
 
+import { once } from "./schema-once.js";
 import { readPictures, picturePath } from "./goclip-plus.js";
 import {linkedSeconds, uploadedSeconds} from "./video-length.js";
 import {sharedFile, sharedInfo} from "./shared-file.js";
@@ -59,9 +60,7 @@ export function partOf(part, seconds) {
 // A limit was reached: the page shows its upgrade card with this reason (owner 2026-12-25: "the pop up card should come for upgrade")
 const limit = (message, what, status = 402) => json({error:message, upgrade:what}, status);
 
-let ready = false;
-export async function ensureSaasSchema(db) {
-  if (ready) return;
+export const ensureSaasSchema = once("ensureSaasSchema", async (db) => {
   for (const sql of [
     `CREATE TABLE IF NOT EXISTS goclip_users (id TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', plan TEXT NOT NULL DEFAULT 'free',
       blocked INTEGER NOT NULL DEFAULT 0, terms_at TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, seen_at TEXT NOT NULL)`,
@@ -81,8 +80,7 @@ export async function ensureSaasSchema(db) {
   try { await db.prepare("ALTER TABLE goclip_users ADD COLUMN gift_plan TEXT NOT NULL DEFAULT ''").run(); } catch {}
   // who came before the free welcome existed (27 Dec 2026) counts as welcomed
   try { await db.prepare("ALTER TABLE goclip_users ADD COLUMN welcomed TEXT NOT NULL DEFAULT ''").run(); await db.prepare("UPDATE goclip_users SET welcomed=created_at").run(); } catch {}
-  ready = true;
-}
+});
 
 // ------------------------------------------------------------------------------------------------ switches
 export const SWITCHES = {
@@ -219,6 +217,8 @@ const askSite = (env, headers = {}) => {
   const url = "https://golidee.com/api/goclip-account", init = {headers:{accept:"application/json", "user-agent":"GOLIDE-GoClip/1.0", ...headers}};
   return env.SITE ? env.SITE.fetch(url, init) : fetch(url, init);
 };
+// Let in a moment ago: a page has a picture for every clip, and each one used to look the whole account up again (owner 2026-12-30)
+const PASSED = new Map();
 const DOWN = {down:true};               // golidee.com did not answer: never the same as "not signed in"
 async function whoAsks(request, env) {
   const cookie = request.headers.get("cookie") || "";
@@ -244,17 +244,16 @@ export function planOf(paid) {
 export async function syncAccount(env, who) {
   const u = who.user, rank = Object.keys(PLANS), gift = text((await env.DB.prepare("SELECT gift_plan FROM goclip_users WHERE id=?").bind(u.id).first())?.gift_plan);
   const bought = planOf(who.plans), plan = rank.indexOf(gift) > rank.indexOf(bought) ? gift : bought;       // a plan given in the cockpit
-  await env.DB.prepare(`INSERT INTO goclip_users (id,email,name,plan,created_at,seen_at) VALUES (?,?,?,?,?,?)
+  await Promise.all([env.DB.prepare(`INSERT INTO goclip_users (id,email,name,plan,created_at,seen_at) VALUES (?,?,?,?,?,?)
     ON CONFLICT(id) DO UPDATE SET email=excluded.email, name=excluded.name, plan=excluded.plan, seen_at=excluded.seen_at`)
-    .bind(u.id, text(u.email).toLowerCase(), text(u.displayName).slice(0, 80), plan, now(), now()).run();
-  for (const p of who.payments || []) {
+    .bind(u.id, text(u.email).toLowerCase(), text(u.displayName).slice(0, 80), plan, now(), now()).run(), ...(who.payments || []).map(async (p) => {
     const offer = text(p.offer), ref = text(p.ref), pack = PACKS[offer], paid = planIn(offer);
-    if (!ref) continue;
-    if (p.back) { await env.DB.prepare("UPDATE goclip_grants SET minutes_left=0, edits_left=0 WHERE id=? AND owner_id=?").bind("pay:" + ref, u.id).run(); continue; }      // the money went back, its minutes too
+    if (!ref) return;
+    if (p.back) { await env.DB.prepare("UPDATE goclip_grants SET minutes_left=0, edits_left=0 WHERE id=? AND owner_id=?").bind("pay:" + ref, u.id).run(); return; }      // the money went back, its minutes too
     if (pack) await grant(env, u.id, "pay:" + ref, {minutes:pack.minutes, source:pack.name});
     else if (paid?.price) await grant(env, u.id, "pay:" + ref, {minutes:paid.minutes, source:`${paid.name} plan`,
       expires:new Date(Number(p.at || Date.now()) + ROLL_DAYS * DAY).toISOString()});
-  }
+  })]);
   if (plan === "free") await freeStart(env, u.id);
   else if (plan !== bought) {
     const d = new Date(), month = d.toISOString().slice(0, 7);
@@ -436,13 +435,16 @@ export function moneyView(who, plan) {
     manage_url:(live.find((e) => /^https:\/\/([a-z0-9-]+\.)*whop\.com\//.test(text(e.manage_url))) || {}).manage_url || ""};
 }
 export async function accountView(env, user, switches, admin = false, who = null) {
-  const spends = (await env.DB.prepare("SELECT kind,amount,what,refunded,created_at FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all()).results || [];
-  const grants = (await env.DB.prepare("SELECT source,minutes_left,edits_left,expires_at FROM goclip_grants WHERE owner_id=? AND expires_at>? AND (minutes_left>0 OR edits_left>0) ORDER BY expires_at").bind(user.id, now()).all()).results || [];
-  const p = PLANS[user.plan] || PLANS.free, open = openSocials(env, switches, admin), mine = await customerAccounts(env, user.id);
+  const [spends, grants, mine, left, links, promo] = await Promise.all([
+    env.DB.prepare("SELECT kind,amount,what,refunded,created_at FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 30").bind(user.id).all().then((r) => r.results || []),
+    env.DB.prepare("SELECT source,minutes_left,edits_left,expires_at FROM goclip_grants WHERE owner_id=? AND expires_at>? AND (minutes_left>0 OR edits_left>0) ORDER BY expires_at").bind(user.id, now()).all().then((r) => r.results || []),
+    customerAccounts(env, user.id), balance(env, user.id), linksUsed(env, user.id),
+    env.DB.prepare("SELECT 1 yes FROM goclip_grants WHERE id=?").bind("promo:" + user.id).first()]);
+  const p = PLANS[user.plan] || PLANS.free, open = openSocials(env, switches, admin);
   return {name:user.name || user.email, email:user.email, plan:user.plan, plan_name:PLANS[user.plan]?.name || "Free", ...moneyView(who, user.plan), terms:Boolean(user.terms_at),
-    left:await balance(env, user.id), grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, pro_tools:PRO_TOOLS.includes(user.plan), longest:p.longest, gb:p.gb, source_max:SOURCE_MAX,
-    links:p.links, links_left:Math.max(0, p.links - await linksUsed(env, user.id)), social:p.social, socials:open.map((id) => ({id, label:mine.find((a) => a.platform === id)?.label || ""})),
-    plans:Object.entries(PLANS).filter(([, x]) => x.price).map(([id, x]) => ({id, name:x.name, price:x.price, minutes:x.minutes, longest:x.longest, links:x.links, active:x.active, social:x.social})), free_start:Boolean(await env.DB.prepare("SELECT 1 yes FROM goclip_grants WHERE id=?").bind("promo:" + user.id).first())};
+    left, grants, spends, edits_on:switches.edits === "on", links_on:switches.links === "on", new_looks:NEW_LOOKS, pro_tools:PRO_TOOLS.includes(user.plan), longest:p.longest, gb:p.gb, source_max:SOURCE_MAX,
+    links:p.links, links_left:Math.max(0, p.links - links), social:p.social, socials:open.map((id) => ({id, label:mine.find((a) => a.platform === id)?.label || ""})),
+    plans:Object.entries(PLANS).filter(([, x]) => x.price).map(([id, x]) => ({id, name:x.name, price:x.price, minutes:x.minutes, longest:x.longest, links:x.links, active:x.active, social:x.social})), free_start:Boolean(promo)};
 }
 // handlers = {api: handleGoclipApi, remove: removes one job and its files}; passed in so the two modules stay apart
 export async function handleSaas(request, env, url, handlers) {
@@ -465,19 +467,28 @@ export async function handleSaas(request, env, url, handlers) {
   if (who?.down) return page ? new Response("<!doctype html><meta name=viewport content='width=device-width'><title>GoClip</title><body style='font:17px system-ui;margin:20vh auto;max-width:26em;padding:0 20px'><h1>GoClip could not check your sign-in</h1><p>You are still signed in. <a href='/goclip/app'>Try again</a></p>",
     {status:503, headers:{"content-type":"text/html; charset=utf-8", "cache-control":"no-store"}}) : fail("Could not check your sign-in. Try again in a moment.", 503);
   if (!who) return page ? Response.redirect("https://golidee.com/login?returnTo=%2Fgoclip%2Fapp", 302) : fail("Sign in first", 401);
+  if (method !== "GET") PASSED.delete(who.user.id);
+  else if (path === "/api/goclip/file" && PASSED.get(who.user.id) > Date.now())
+    return await owns(env, who.user.id, inner) ? handlers.api(new Request(inner, request), env, inner, who.user.id) : fail("not found", 404);
   const switches = await readSwitches(env);
   if (!mayEnter(switches, who.user)) return page ? Response.redirect("https://golidee.com/goclip?soon=1", 302) : fail("GoClip is not open for this account yet", 403);
   const user = await syncAccount(env, who);
   if (user.blocked) return page ? new Response("This GoClip account is closed. Write to hello@golidee.com.", {status:403}) : fail("This account is closed", 403);
+  if (PASSED.size > 500) PASSED.clear();
+  PASSED.set(user.id, Date.now() + 45e3);
   if (page) {
     if (!user.welcomed) {          // the first visit: the welcome, once. Who paid first has seen the paid one already
       await env.DB.prepare("UPDATE goclip_users SET welcomed=? WHERE id=?").bind(now(), user.id).run();
       if (user.plan === "free") return Response.redirect((await balance(env, user.id)).minutes >= 1 ? "https://golidee.com/goclip/welcome" : "https://golidee.com/goclip/app#upgrade", 302);
     }
     const res = await env.ASSETS.fetch(new Request(new URL("/goclip", url), {headers:{accept:"text/html"}}));
-    const html = (await res.text()).replace("<head>", `<head>\n<script>window.GOCLIP={base:"/goclip"}</script>`)
+    const html = (await res.text()).replace("<head>", `<head>\n<script>window.GOCLIP=${JSON.stringify({base:"/goclip", id:user.id}).replace(/</g, "\\u003c")}</script>`)
       .replace('href="/favicon.png" type="image/png"', 'href="/favicon.ico"');
     return new Response(html, {status:res.status, headers:{"content-type":"text/html; charset=utf-8", "cache-control":"no-store", "x-frame-options":"DENY"}});
+  }
+  if (path === "/api/goclip/state" && method === "GET") {       // the page asks once: the work and the account together
+    const [res, account] = await Promise.all([handlers.api(new Request(inner, request), env, inner, user.id), accountView(env, user, switches, who.user.isAdmin, who)]);
+    return res.ok ? json({...await res.json(), account}) : res;
   }
   if (path === "/api/goclip/account" && method === "GET") return json(await accountView(env, user, switches, who.user.isAdmin, who));
   if (path === "/api/goclip/account/terms" && method === "POST") {
@@ -603,7 +614,7 @@ export async function handleCockpit(request, env, url) {
     const body = await request.json().catch(() => ({}));
     const user = await env.DB.prepare("SELECT id FROM goclip_users WHERE id=?").bind(act[1]).first();
     if (!user) return fail("no such customer", 404);
-    if (act[2] === "block") { await env.DB.prepare("UPDATE goclip_users SET blocked=? WHERE id=?").bind(body.on ? 1 : 0, user.id).run(); return json({ok:true}); }
+    if (act[2] === "block") { PASSED.delete(user.id); await env.DB.prepare("UPDATE goclip_users SET blocked=? WHERE id=?").bind(body.on ? 1 : 0, user.id).run(); return json({ok:true}); }
     if (act[2] === "plan") {            // a plan as a gift, also how the owner sees GoClip as a paying customer
       const plan = PLANS[body.plan]?.price ? body.plan : "";
       await env.DB.prepare("UPDATE goclip_users SET gift_plan=? WHERE id=?").bind(plan, user.id).run();

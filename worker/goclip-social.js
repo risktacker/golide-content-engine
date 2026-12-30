@@ -6,6 +6,7 @@
 // Posts go out from this Worker (no GitHub, no machine): YouTube takes the file, Instagram fetches it from a one-post address,
 // TikTok puts it in the person's TikTok inbox and they press Post there.
 
+import { once } from "./schema-once.js";
 import {clientId, clientSecret, seal, openToken, socialOAuthConfigured, instagramCallback, youtubeCallback, refreshInstagram, refreshYouTube} from "./social-oauth.js";
 
 const text = (v) => String(v ?? "").trim();
@@ -20,17 +21,14 @@ const YOUTUBE_A_DAY = 70;                // all customers: YouTube lets our app 
 const IG = "https://graph.instagram.com/v23.0";
 const FORM = {"content-type":"application/x-www-form-urlencoded"};
 
-let ready = false;
-export async function ensureCustomerSocial(db) {
-  if (ready) return;
+export const ensureCustomerSocial = once("ensureCustomerSocial", async (db) => {
   await db.prepare(`CREATE TABLE IF NOT EXISTS goclip_user_accounts (owner_id TEXT NOT NULL, platform TEXT NOT NULL, access_token_enc TEXT NOT NULL,
     refresh_token_enc TEXT NOT NULL DEFAULT '', expires_at TEXT NOT NULL DEFAULT '', scope TEXT NOT NULL DEFAULT '', account_id TEXT NOT NULL,
     account_label TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL, PRIMARY KEY (owner_id, platform))`).run();
   await db.prepare(`CREATE TABLE IF NOT EXISTS goclip_user_oauth (state TEXT PRIMARY KEY, owner_id TEXT NOT NULL, platform TEXT NOT NULL,
     browser TEXT NOT NULL, expires_at TEXT NOT NULL)`).run();
   for (const c of ["owner_id", "remote_id", "media_token"]) try { await db.prepare(`ALTER TABLE goclip_posts ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`).run(); } catch {}
-  ready = true;
-}
+});
 const random = (n = 24) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, "0")).join("");
 async function sha(v) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map((b) => b.toString(16).padStart(2, "0")).join(""); }
 

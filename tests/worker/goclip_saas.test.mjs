@@ -14,7 +14,7 @@ const files = new Map();
 const MEDIA = { put: async (k, v) => files.set(k, v), get: async (k) => (files.has(k) ? { body: files.get(k), size: 3, httpMetadata: { contentType: "video/mp4" } } : null),
   delete: async (k) => [].concat(k).forEach((x) => files.delete(x)), createMultipartUpload: async () => ({ uploadId: "u1" }),
   resumeMultipartUpload: () => ({ uploadPart: async (n) => ({ partNumber: n, etag: "e" }), complete: async () => {} }) };
-const env = { DB: { prepare: (s) => stmt(s) }, MEDIA, GITHUB_DISPATCH_TOKEN: "t", GOCLIP_RUNNER_KEY: "runner-key", ASSETS: { fetch: async () => new Response("<html><head></head></html>") },
+const env = { DB: { prepare: (s) => stmt(s), batch: async (l) => { const r = []; for (const s of l) r.push(await s.run()); return r; } }, MEDIA, GITHUB_DISPATCH_TOKEN: "t", GOCLIP_RUNNER_KEY: "runner-key", ASSETS: { fetch: async () => new Response("<html><head></head></html>") },
   AI: { run: async () => ({ response: { moments: [], title: "T", description: "", hashtags: [], tags: [], keywords: [], emojis: [], hook_text: "", items: [] } }) } };
 const PEOPLE = { ann: { user: { id: "ann-1", email: "ann@x.com", displayName: "Ann" }, plans: [], payments: [] }, bob: { user: { id: "bob-1", email: "bob@x.com", displayName: "Bob" }, plans: [], payments: [] } };
 const github = [];

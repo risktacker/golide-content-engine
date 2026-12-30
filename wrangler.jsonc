@@ -5,6 +5,8 @@
   "main": "./worker/main.js",
   "compatibility_date": "2026-05-15",
   "observability": { "enabled": true },
+  // Cloudflare may run the Worker near the database (Europe) instead of near the phone when that answers faster (2026-12-30)
+  "placement": { "mode": "smart" },
 
   // Where copies of golidee.com mail and Studio's "email me the script" go.
   "vars": { "OWNER_EMAIL": "esiahkapinga@gmail.com", "EMAIL_FORWARD_TO": "esiahkapinga@gmail.com" },

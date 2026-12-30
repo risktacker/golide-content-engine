@@ -7,6 +7,7 @@ import { sharedFile, sharedInfo } from "./shared-file.js";
 import { siteInfo, siteOf } from "./other-sites.js";
 import {startSocialOauth, goclipAccountRows, goclipStudioAccounts, removeGoclipAccount, restoreGoclipStudioAccount,
   goclipCredential} from "./social-oauth.js";
+import { once } from "./schema-once.js";
 import { ensurePlusSchema, readPictures, addPicture, dropPicture, picturePath, readKit, saveKit, saveLogo, kitLogo, measuredRules, readRules, storedCheck, checkKey, settingKey, placeOf, recordResult,
   listResults, learned, learnedNote, shotsOf, cleanShots, fixOrder, logUse, usedLately } from "./goclip-plus.js";
 import { ensureSaasSchema, queueTask, spend, refund, uploadPrefix, readSwitches, tooLong, partOf, NEW_LOOKS, proTools, editorOf } from "./goclip-saas.js";
@@ -24,9 +25,7 @@ function json(data, status = 200) {
 }
 function fail(message, status = 400) { return json({error:message}, status); }
 
-let ready = false;
-export async function ensureGoclipSchema(db) {
-  if (ready) return;
+const tables = once("goclip", async (db) => {
   for (const sql of [
     `CREATE TABLE IF NOT EXISTS goclip_jobs (id TEXT PRIMARY KEY, title TEXT NOT NULL DEFAULT '', source_url TEXT NOT NULL DEFAULT '',
       upload_key TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', max_clips INTEGER NOT NULL DEFAULT 10,
@@ -54,15 +53,15 @@ export async function ensureGoclipSchema(db) {
   }
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, bytes INTEGER NOT NULL)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)").run();
-  await ensureCustomerSocial(db);
-  await ensurePlusSchema(db);
   // owner_id: '' = the owner himself; else the GoClip customer the row belongs to (goclip-saas.js)
   for (const [t, c] of [["goclip_jobs", "owner_id TEXT NOT NULL DEFAULT ''"], ["goclip_jobs", "auto_edits INTEGER NOT NULL DEFAULT -1"], ["goclip_jobs", "part_start REAL NOT NULL DEFAULT 0"], ["goclip_jobs", "part_end REAL NOT NULL DEFAULT 0"], ["goclip_jobs", "spend TEXT NOT NULL DEFAULT ''"],
     ["goclip_clips", "spend TEXT NOT NULL DEFAULT ''"], ["goclip_clips", "changes INTEGER NOT NULL DEFAULT 0"], ["goclip_usage", "owner_id TEXT NOT NULL DEFAULT ''"]]) {
     try { await db.prepare(`ALTER TABLE ${t} ADD COLUMN ${c}`).run(); } catch {}
   }
-  await ensureSaasSchema(db);
-  ready = true;
+});
+// the others change the tables made above, so they come after
+export async function ensureGoclipSchema(db) {
+  await tables(db); await ensureCustomerSocial(db); await ensurePlusSchema(db); await ensureSaasSchema(db);
 }
 
 // Branding (owner 2026-12-23): the GOLIDE tag on edited clips, on or off. The switch decides for new edits, a button on
@@ -212,11 +211,13 @@ const KEEP_HOURS = 72;
 export async function expire(env) {
   const cutoff = new Date(Date.now() - KEEP_HOURS * 3600e3).toISOString();
   const pending = "SELECT clip_id FROM goclip_posts WHERE status IN ('queued','posting')";
-  await env.DB.prepare(`DELETE FROM goclip_posts WHERE clip_id IN (SELECT id FROM goclip_clips WHERE created_at<? AND id NOT IN (${pending}))`).bind(cutoff).run();
-  await env.DB.prepare(`DELETE FROM goclip_clips WHERE created_at<? AND id NOT IN (${pending})`).bind(cutoff).run();
-  await env.DB.prepare("DELETE FROM goclip_usage WHERE at<?").bind(new Date(Date.now() - 7 * 86400e3).toISOString()).run();
-  await env.DB.prepare(`DELETE FROM goclip_jobs WHERE updated_at<? AND status IN ('done','failed')
-    AND id NOT IN (SELECT job_id FROM goclip_clips)`).bind(cutoff).run();
+  await env.DB.batch([      // one trip, in this order
+    env.DB.prepare(`DELETE FROM goclip_posts WHERE clip_id IN (SELECT id FROM goclip_clips WHERE created_at<? AND id NOT IN (${pending}))`).bind(cutoff),
+    env.DB.prepare(`DELETE FROM goclip_clips WHERE created_at<? AND id NOT IN (${pending})`).bind(cutoff),
+    env.DB.prepare("DELETE FROM goclip_usage WHERE at<?").bind(new Date(Date.now() - 7 * 86400e3).toISOString()),
+    env.DB.prepare(`DELETE FROM goclip_jobs WHERE updated_at<? AND status IN ('done','failed')
+    AND id NOT IN (SELECT job_id FROM goclip_clips)`).bind(cutoff),
+  ]);
 }
 
 // Daily storage allowance (owner 2026-12-08): what GoClip may store in any 24 hours. 3 GB a day x 3 days kept stays
@@ -246,36 +247,32 @@ export async function goclipUsage(env) {
 let lastExpire = 0;
 async function state(env, who = "") {
   if (Date.now() - lastExpire > 10 * 60e3) { await expire(env); lastExpire = Date.now(); }
-  // a customer sees only the accounts they connected themselves; the owner's are never shown to anyone else
-  const studio = who ? [] : await goclipStudioAccounts(env);
-  const accounts = who ? await customerAccounts(env, who) : await goclipAccountRows(env, studio);
-  let jobs = (await env.DB.prepare("SELECT * FROM goclip_jobs WHERE owner_id=? ORDER BY created_at DESC LIMIT 25").bind(who).all()).results || [];
-  jobs = await Promise.all(jobs.map((j) => findCreator(env, j)));
+  // everything is asked at once: a page is as slow as its slowest answer, not as all of them together (owner 2026-12-30)
+  const mineClips = "SELECT id FROM goclip_clips WHERE job_id IN (SELECT id FROM goclip_jobs WHERE owner_id=? ORDER BY created_at DESC LIMIT 25)";
+  const list = async (sql) => (await env.DB.prepare(sql).bind(who).all()).results || [];
+  const [[studio, accounts], jobRows, clipRows, posts, results, brand, kit, pictures, used, usage, spent] = await Promise.all([
+    // a customer sees only the accounts they connected themselves; the owner's are never shown to anyone else
+    (async () => { const mine = who ? [] : await goclipStudioAccounts(env); return [mine, who ? await customerAccounts(env, who) : await goclipAccountRows(env, mine)]; })(),
+    list("SELECT * FROM goclip_jobs WHERE owner_id=? ORDER BY created_at DESC LIMIT 25"),
+    list(`SELECT * FROM goclip_clips WHERE id IN (${mineClips}) ORDER BY job_id, n`),
+    list(`SELECT id,clip_id,account_id,platform,account_label,status,url,error,trial,updated_at FROM goclip_posts WHERE clip_id IN (${mineClips}) ORDER BY created_at`),
+    listResults(env, 60, who), brandDefault(env, who), readKit(env, who), readPictures(env, who), who ? null : usedLately(env), who ? null : goclipUsage(env),
+    who ? list("SELECT id,amount FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 100") : [],
+  ]);
+  let jobs = await Promise.all(jobRows.map((j) => findCreator(env, j)));
   const byJob = new Map(jobs.map((j) => [j.id, j]));
-  const ids = jobs.map((j) => j.id);
-  let clips = [], posts = [];
-  if (ids.length) {
-    const marks = ids.map(() => "?").join(",");
-    clips = (await env.DB.prepare(`SELECT * FROM goclip_clips WHERE job_id IN (${marks}) ORDER BY job_id, n`).bind(...ids).all()).results || [];
-    clips = clips.map((c) => creditedClip(c, byJob.get(c.job_id)));
-    const clipIds = clips.map((c) => c.id);
-    if (clipIds.length) {
-      posts = (await env.DB.prepare(`SELECT id,clip_id,account_id,platform,account_label,status,url,error,trial,updated_at FROM goclip_posts
-        WHERE clip_id IN (${clipIds.map(() => "?").join(",")}) ORDER BY created_at`).bind(...clipIds).all()).results || [];
-    }
-  }
+  let clips = clipRows.filter((c) => byJob.has(c.job_id)).map((c) => creditedClip(c, byJob.get(c.job_id)));
   clips = clips.map(({rule_check, ...c}) => ({...c, shots:shotsOf(c), check:clipCheck({...c, rule_check}, byJob.get(c.job_id))}));
   if (who) {       // who paid for an edit and what it cost us is our business, not the customer's
     const plainNote = (v) => text(v).replace(/\s*\((the )?API, \$[\d.]+\)/gi, "").replace(/^Claude .*?(\d+ min)$/, "$1");
     clips = clips.map((c) => ({...c, pro_note:plainNote(c.pro_note), fix_note:plainNote(c.fix_note), transcript:""}));
     // the minutes a video took are its length: the page draws its clips on that line
-    const took = new Map(((await env.DB.prepare("SELECT id,amount FROM goclip_spends WHERE owner_id=? ORDER BY created_at DESC LIMIT 100").bind(who).all()).results || []).map((x) => [x.id, x.amount]));
+    const took = new Map(spent.map((x) => [x.id, x.amount]));
     jobs = jobs.map(({owner_id, spend, upload_key, ...j}) => ({...j, uploaded:Boolean(upload_key), minutes:took.get(spend) || 0}));
   }
-  const results = await listResults(env, 60, who);
   const studio_hidden = studio.filter((a) => a.hidden);
-  return {accounts, studio_hidden, jobs, clips, posts, keep_hours:KEEP_HOURS, brand:await brandDefault(env, who), kit:await readKit(env, who), pictures:await readPictures(env, who), results, learned:learned(results),
-    used:who ? null : await usedLately(env), usage:who ? null : await goclipUsage(env), ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
+  return {accounts, studio_hidden, jobs, clips, posts, keep_hours:KEEP_HOURS, brand, kit, pictures, results, learned:learned(results),
+    used, usage, ai:Boolean(env.AI), dispatch:Boolean(env.GITHUB_DISPATCH_TOKEN)};
 }
 
 // one job with its clips, posts and every file
@@ -640,7 +637,8 @@ export async function handleGoclipApi(request, env, url, who = "") {
     const object = await env.MEDIA.get(key, options);
     if (!object) return fail("The file is gone (clips are kept 72 hours)", 404);
     const headers = new Headers({"content-type":object.httpMetadata?.contentType || "application/octet-stream",
-      "accept-ranges":"bytes", "cache-control":"private, max-age=3600"});
+      "accept-ranges":"bytes",      // a picture's address changes with the picture (&v=), so the phone keeps it
+      "cache-control":url.searchParams.get("v") && key.endsWith(".jpg") ? "private, max-age=259200, immutable" : "private, max-age=3600"});
     if (url.searchParams.get("download")) headers.set("content-disposition", `attachment; filename="${key.split("/").pop()}"`);
     if (options && object.range) {
       const offset = object.range.offset ?? (object.size - object.range.suffix);

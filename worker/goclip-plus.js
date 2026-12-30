@@ -1,3 +1,4 @@
+import { once } from "./schema-once.js";
 // GoClip, what other clipping tools leave out (owner 2026-12-23, "do all the modifications from 1 to 5"):
 //   results   views and retention of posted clips come back and steer the next moments
 //   campaign  every clip of a campaign is checked against its rules before it is posted, with the reason
@@ -7,7 +8,7 @@
 const text = (v) => String(v ?? "").trim();
 const HOUR = 3600e3;
 
-export async function ensurePlusSchema(db) {
+export const ensurePlusSchema = once("plus", async (db) => {
   for (const c of ["shots", "project", "fix", "fix_note", "pro_at", "undo", "rule_check"]) {
     try { await db.prepare(`ALTER TABLE goclip_clips ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`).run(); } catch {}
   }
@@ -28,7 +29,7 @@ export async function ensurePlusSchema(db) {
         CASE WHEN c.pro='done' AND c.video_key<>c.cut_key THEN 1 ELSE 0 END, p.updated_at
       FROM goclip_posts p JOIN goclip_clips c ON c.id=p.clip_id LEFT JOIN goclip_jobs j ON j.id=c.job_id WHERE p.status='posted' AND p.owner_id=''`).run();
   } catch {}
-}
+});
 
 // ------------------------------------------------------------------------------------------------ brand kit
 const HEX = /^#[0-9a-f]{6}$/i;

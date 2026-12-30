@@ -314,7 +314,7 @@ async function api(path,opt={}){
 }
 // a clip edited after it was cut (its hook burned on) gets a new address, so the phone never shows its cached old copy
 const file=(k,dl,c)=>BASE+"/api/goclip/file?key="+encodeURIComponent(k)+(dl?"&download=1":"")+(c&&version(c)?"&v="+version(c):"");
-function version(c){let h="";try{h=(JSON.parse(c.meta||"{}").hook_burned)?"h1":"";}catch(e){}return h+(c.pro_at?"p"+Date.parse(c.pro_at):"");}
+function version(c){let h="";try{h=(JSON.parse(c.meta||"{}").hook_burned)?"h1":"";}catch(e){}return h+(c.pro_at?"p"+Date.parse(c.pro_at):"")+"c"+Math.round(c.start_s*10)+"-"+Math.round(c.end_s*10);}
 const hms=(s)=>{s=Math.round(s);return s<3600?mmss(s):Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
 const mmss=(s)=>{s=Math.round(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
 
@@ -589,9 +589,14 @@ function renderAccount(){if(acct&&acct.longest)$("#limit").textContent=`Up to ${
   $("#linkbox").hidden=Boolean(picks)||!acct.links_on;if(!$("#link").value.trim())linkSay();ready();
 }
 $("#wipe").onclick=async()=>{if(!confirm("Delete every video, clip and setting you have in GoClip? Paid minutes stay on your account."))return;
-  try{await api("/api/goclip/account/delete",{method:"POST",body:"{}"});toast("Deleted");load();}catch(e){toast(e.message);}};
+  try{await api("/api/goclip/account/delete",{method:"POST",body:"{}"});localStorage.removeItem(LAST);toast("Deleted");load();}catch(e){toast(e.message);}};
+// the page he left is shown at once, the answer of the server replaces it a moment later (owner 2026-12-30: slow to load). On this phone only,
+// under this account, 12 hours at most, without email or payments.
+const LAST="goclip-last:"+(SAAS?window.GOCLIP.id||"":"own");let fresh=false;
+function keep(){try{localStorage.setItem(LAST,JSON.stringify({at:Date.now(),data:{...data,account:undefined,clips:data.clips.map((c)=>({...c,transcript:""}))},acct:acct&&{...acct,email:"",payments:[],spends:[]}}));}catch(e){}}
+function last(){try{const k=JSON.parse(localStorage.getItem(LAST)||"null");if(!k||Date.now()-k.at>12*3600e3||(SAAS&&!k.acct))return;data=k.data;if(SAAS){acct=k.acct;renderAccount();}loaded=true;route();render();}catch(e){localStorage.removeItem(LAST);}}
 async function load(){
-  try{data=await api("/api/goclip/state");if(SAAS){acct=await api("/api/goclip/account");renderAccount();}if(!loaded){loaded=true;route();}render();}catch(e){toast(e.message);}
+  try{data=await api("/api/goclip/state");if(SAAS){acct=data.account;renderAccount();}if(!fresh){fresh=loaded=true;route();}render();keep();}catch(e){toast(e.message);}
   const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting")||data.clips.some((c)=>c.pro==="queued"||c.pro==="editing"||c.branded==="making"||c.fix==="queued"||c.fix==="editing");
   clearTimeout(timer);timer=setTimeout(load,busy?8000:30000);
 }
@@ -772,7 +777,7 @@ $("#theme").onclick=()=>{const n=document.documentElement.dataset.theme==="dark"
 const q=new URLSearchParams(location.search);
 if(q.get("oauth")){const p=NAMES[q.get("provider")]||q.get("provider");const how=q.get("oauth"), SAYS={connected:p+" is connected",cancelled:p+" was not connected",expired:"The sign-in took too long. Press Connect again.",plan:"Connecting accounts comes with a paid plan",terms:"Accept the terms first",error:p+" did not let us in. Try again."};
   toast(SAAS?SAYS[how]||SAYS.error:how==="connected"?p+" linked":p+": "+how);history.replaceState(null,"",location.pathname+(SAAS?"#accounts":location.hash));}
-route();load();
+route();last();load();
 </script>
 <section class="cookies" id="cookies" role="region" aria-label="Cookies" hidden>
   <h2>Can we use cookies?</h2>
