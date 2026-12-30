@@ -1,17 +1,11 @@
-# stops the download I started for this one video, and reads what the runs cost; nothing is started
-import json, os, urllib.request, urllib.error
+# David's two clips, cut from what we have and repaired, put under their own job in our private storage for the editor
+import subprocess, sys
 from pathlib import Path
-out = Path("lab/out"); out.mkdir(parents=True, exist_ok=True); tok = os.environ["APIFY_TOKEN"].strip()
-def req(m, p):
-    r = urllib.request.Request("https://api.apify.com/v2" + p, method=m, headers={"Authorization": f"Bearer {tok}"})
-    try:
-        with urllib.request.urlopen(r, timeout=60) as f: return json.loads(f.read() or b"{}")
-    except urllib.error.HTTPError as e: return {"error": e.code}
-rows = []
-for r in req("GET", "/actor-runs?desc=1&limit=25")["data"]["items"]:
-    if r["startedAt"] < "2026-12-30T17:00": continue
-    mine = "pN4EAXGAVtQ" in json.dumps(req("GET", f"/actor-runs/{r['id']}/key-value-store/records/INPUT")) or "pN4EAXGAVtQ" in json.dumps(req("GET", f"/key-value-stores/{r['defaultKeyValueStoreId']}/records/INPUT"))
-    if mine and r["status"] in ("READY", "RUNNING"): req("POST", f"/actor-runs/{r['id']}/abort")
-    d = req("GET", f"/actor-runs/{r['id']}").get("data", {})
-    rows.append([r["startedAt"], r.get("actId"), mine, r["status"], d.get("status"), d.get("usageTotalUsd"), (d.get("statusMessage") or "")[:120]])
-(out / "said.json").write_text(json.dumps({"used": req("GET", "/users/me/limits")["data"]["current"]["monthlyUsageUsd"], "runs": rows}))
+sys.path.insert(0, "src")
+from golide_engine.goclip.pro_edit import _put, _store
+out = Path("lab/out"); out.mkdir(parents=True, exist_ok=True); st = _store()
+get = subprocess.run(["curl", "-sSf", "-o", "in.pem", st._presign("GET", "temp/goclip/lab/in.pem", 600)], check=True)
+subprocess.run("openssl pkeyutl -decrypt -inkey in.pem -in lab/in/k.enc -out k2 && cat lab/in/part.* | openssl enc -d -aes-256-cbc -pbkdf2 -pass file:k2 | tar xf - -C lab/in && rm -f k2 in.pem", shell=True, check=True)
+kinds = {".mp4": "video/mp4", ".jpg": "image/jpeg", ".json": "application/json"}
+for f in sorted(Path("lab/in").glob("goclip-0*")):
+    _put(st, f, f"temp/goclip/917fe379-398/{f.name}", kinds[f.suffix]); print("PUT", f.name, f.stat().st_size, flush=True)
