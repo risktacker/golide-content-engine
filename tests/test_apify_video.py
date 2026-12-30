@@ -25,6 +25,7 @@ def world(monkeypatch, answers):
     monkeypatch.setattr(urllib.request, "urlopen", opened)
     monkeypatch.setattr("time.sleep", lambda s: None)
     monkeypatch.setattr(av.subprocess, "run", lambda *a, **k: None)
+    monkeypatch.setattr(av, "picture_height", lambda address: 360 if "small" in address else 1080)
     return started
 
 
@@ -66,3 +67,16 @@ def test_only_the_picked_part_reaches_our_machine(tmp_path):
     out = av._bring(str(whole), tmp_path / "source.mp4", (20, 30))
     long = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout)
     assert 9.5 < long < 11.5 and out.stat().st_size < whole.stat().st_size / 3
+
+
+def test_a_1080p_that_is_360p_is_not_taken(monkeypatch, tmp_path):
+    """30 Dec 2026: a podcast was edited from 640 x 360 because nobody looked at what came."""
+    small, big = [{"fileUrl": "https://small", "title": "T", "channel": "C"}], [{"fileUrl": "https://big", "title": "T", "channel": "C"}]
+    started = world(monkeypatch, [small, big])
+    assert av.apify_download("https://youtu.be/x", tmp_path)[1] == {"title": "T", "creator": "C"} and len(started) == 2
+    no = [{"error": "BLOCKED"}]
+    world(monkeypatch, [small, no, no, no, no])
+    assert av.apify_download("https://youtu.be/x", tmp_path)[1]["low"] == 360          # nobody has it bigger: taken, and the job can say so
+    monkeypatch.setenv("APIFY_LINK_CAP_USD", "0.1")
+    started = world(monkeypatch, [small, small])
+    assert av.apify_download("https://youtu.be/x", tmp_path)[1]["low"] == 360 and len(started) == 2       # a customer's link: two agree, no third is paid

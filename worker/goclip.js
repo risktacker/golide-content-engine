@@ -95,15 +95,17 @@ async function begin(env, who, kind, job, n = 0, change = "") {
 // by Claude Code on GitHub (goclip-edit.yml) with nobody pressing anything. The edited video then takes the clip's
 // place on the card and is the one posted; the plain cut is kept and can be put back.
 const PRO_PER_LINK = 3;      // the 3 best moments of a link (owner 2026-12-23: "3 clips a day enough")
-// The owner's two caption fonts (owner 2026-12-27 and 29: "if this video is having the first caption style the next needs to have the other"):
+// The owner's caption styles, one after the other (owner 2026-12-30: "more type of caption style than two"; drawn in remotion/goclip/captions.tsx).
+// Before that two (owner 2026-12-27 and 29: "if this video is having the first caption style the next needs to have the other"):
 // given in the order he sees the clips, when their edits start, and kept on the clip. Before, whichever machine started first took the turn.
+export const CAPTION_LOOKS = ["pill", "serif", "poster", "block", "fill", "marker", "plate"];
 async function giveFonts(env, jobId, ns) {
   const clips = (await env.DB.prepare("SELECT id,n,font FROM goclip_clips WHERE job_id=? ORDER BY n").bind(jobId).all()).results || [];
   let last = (await env.DB.prepare("SELECT v FROM goclip_settings WHERE k='own:font'").first())?.v || "block", given = "";
   const writes = [];
   for (const c of clips) {
     if (!c.font && ns.includes(c.n)) {
-      given = c.font = last === "serif" ? "block" : "serif";
+      given = c.font = CAPTION_LOOKS[(CAPTION_LOOKS.indexOf(last) + 1) % CAPTION_LOOKS.length];
       writes.push(env.DB.prepare("UPDATE goclip_clips SET font=? WHERE id=?").bind(given, c.id));
     }
     if (c.font) last = c.font;

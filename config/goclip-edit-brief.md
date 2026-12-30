@@ -20,10 +20,17 @@ meant to be used. NEVER edit a file inside `repos/`: copy what you need into `sr
 The edit
 1. Watch first: pull stills from the clip every 2 seconds and read them with the words. Write the plan to `PLAN.md`: for
    each sentence, what the viewer sees and why.
-2. The speaker's face is not on screen the whole time. Change the picture every 2 to 4 seconds: a punch-in on a stressed
-   word, a cutaway to the thing being named, a motion graphic for a number, a list or a comparison. But he carries the clip:
-   wherever `clip.mp4` shows his face, it comes back at least every 6 seconds. Where the clip itself shows other footage, no
-   two pictures in a row share a layout, and at least one of them is large real footage or a real photo.
+2. Motion graphics lead this edit; the speaker is the voice that carries them. Of the clip's length at least 60% is motion graphics,
+   photos and real pages, at most 40% is `clip.mp4` or `cards.mp4` full frame. Count it in seconds before you render. His voice never stops.
+   - Every sentence gets its own graphic, built for what that sentence says: a small scene with a beginning, a change on the stressed
+     word and an end, 2 to 5 seconds. A story he tells is staged step by step: who does what to whom, on the word that says it.
+   - Draw the situation, not the word: "she posts it and everyone tells her to leave" = the post going up, the comments arriving one by
+     one, her face turning to the door. An icon with the sentence written beside it is not a graphic.
+   - The graphics are one family: the same people, colours, line and light through the whole clip, so it reads as one designed piece.
+     A person drawn once comes back as the same person. No two graphics in a row share a layout or a movement.
+   - He comes back 1.5 to 3 seconds at a time, on the lines where the face says more than a picture (the punch line, a laugh, the last
+     line), closer or wider than the last time, and never away for more than 12 seconds. The hook opens on him or on the strongest graphic.
+   - A stretch longer than 4 seconds with nothing but his face is a fault. The clip's last third is drawn as richly as its first.
 3. Show what is said. A named product, app or company gets its real page, real photo or real logo, found on its official
    site first. A photo is a framed card with its source named small on it, never a full-screen background. Never a
    made-up look-alike, never a fake quote.
@@ -32,10 +39,11 @@ The edit
    They stay readable over every shot. `style` in `clip.json` is the owner's brand kit: `caption_color` is the colour of the
    spoken word when it is set; `caption_look` "clean" = white bold words with a soft shadow and no thick outline, "box" = the
    spoken word on a rounded box of that colour; empty = your own choice.
-   `caption_font` says which of the owner's two caption fonts this clip has: "block" (or empty) = the captions described above.
-   "serif" = use `SerifCaptions` from `src/goclip/own.tsx` with `captions.json`, as it is, over the whole clip: it draws and times
-   the words, so write no other captions. `accent` = `caption_color`, or your accent colour when that is empty. Tell it with
-   `pictures`, `cards` and `without` what stands on screen when. It takes y=1150 to 1420: keep that strip free of everything else.
+   `caption_font` names this clip's caption style. "block" (or empty) = the captions described above, written by you. Every other name
+   ("serif", "pill", "fill", "poster", "marker", "plate") = `Captions` from `src/goclip/captions.tsx` with `look` = that name and
+   `captions.json`, as it is, over the whole clip: it draws and times the words, so write no other captions. `accent` = `caption_color`,
+   or your accent colour when that is empty. Tell it with `pictures`, `cards` and `without` what stands on screen when. It takes y=1150 to
+   1420: keep that strip free of everything else.
 6. The hook text is on screen for the first 3 seconds, then fades out in 0.4 s. It never covers the face.
    Graphics are BIG: the picture fills the space from 230 px down to just above the captions and the full safe width, at
    least two thirds of that height. A small card floating at the top over an empty half is wrong: make it larger, or put
@@ -43,7 +51,7 @@ The edit
 7. Phone-safe area: words and graphics stay 230 px from the top, 130 px from the left, 160 px from the right and above
    y=1500. Nothing overlaps: captions, hook, cards and the face each keep their own space. The strip from y=1420 to
    y=1500 stays free of your words and cards for the whole clip: captions end above y=1420 (our tag goes there).
-   Only the two cards (rule 10) reach outside these limits.
+   Only the two cards (rule 10) reach outside these limits. Where a graphic writes the spoken line itself, big, name that stretch in `without`.
 8. No gambling words or gambling graphics on screen. Follow the campaign rules in `clip.json` where they touch the video.
 9. No watermark, no logo of ours (the engine adds our tag itself after you, when branding is on), no repo or author
    names. No added music. Light sound effects are fine if their licence allows commercial use; they stay well under the voice.
@@ -52,12 +60,13 @@ The edit
    `cards` lists the stretches where it does. You direct: pull stills of `cards.mp4` in every stretch, and use `Cards` from
    `src/goclip/own.tsx` where both cards matter to the line (an answer, a reaction, the screen being talked about), at least once when a
    stretch is good. Never where a card is empty, cuts a face or shows the wrong person. Captions on the cards stand between them,
-   y=905 to 1055 (`SerifCaptions` does that by itself). Nothing else is drawn over the cards, and the hook is not on them.
+   y=905 to 1055 (`Captions` does that by itself). Nothing else is drawn over the cards, and the hook is not on them.
    In `out/report.json` name each use "Two cards", or say in `problems` why none was used.
 
 Finish
 - Render `out/final.mp4`: 1080x1920, H.264, 30 fps, the clip's full length, with its sound.
 - Check your own render: pull a still every 2 seconds, look at every one, and fix anything cropped, empty, overlapping,
-  unreadable, small in an empty frame, or off its words, and any stretch over 6 seconds that hides a face the clip has.
+  unreadable, small in an empty frame, or off its words, any stretch over 4 seconds with only his face, and any over 12 without it.
+  Add up the seconds: under 60% graphics, make more and render again.
   Render again until it is clean.
-- Write `out/report.json`: {"shots": [{"at": seconds, "what": "...", "from": "repo or source URL"}], "problems": []}.
+- Write `out/report.json`: {"shots": [{"at": seconds, "what": "...", "from": "repo or source URL"}], "graphics_share": 0.0 to 1.0, "problems": []}.

@@ -38,6 +38,15 @@ def _other_site(req, url: str) -> dict:
     return row
 
 
+def picture_height(address: str) -> int:
+    """How tall the picture really is, read from the file's first bytes; 0 when it cannot be told."""
+    try:
+        said = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", address], capture_output=True, text=True, timeout=120).stdout
+        return min(int(v) for v in said.strip().split("x")[:2])
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return 0
+
+
 def _bring(address: str, target: Path, part: tuple[float, float] | None) -> Path:
     """The file, or only the picked part of it (owner 2026-12-28: a long video never comes to our machine whole): read out of the file where it
     stands, nothing encoded again."""
@@ -84,24 +93,35 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
             ("backup", _smaller, 0), ("first, after a pause", _one_run, 60)]
     if link_cap():        # a customer's link: the expensive backup is never asked, and a big file is taken smaller
         ways = [w for w in ways if w[1] is not _smaller]
-    row, why = None, []
+    row, why, small = None, [], []
+    asked = int(quality.rstrip("p") or 0)
     for say, way, wait in ways:
         if wait:
             time.sleep(wait)
         try:
-            row = way(req, url, quality)
-            print(json.dumps({"apify": "downloaded", "by": say, "refused_before": len(why)}), flush=True)
+            got = way(req, url, quality)
+            tall = picture_height(got["fileUrl"])
+            print(json.dumps({"apify": "downloaded", "by": say, "height": tall, "refused_before": len(why)}), flush=True)
+            if asked >= 720 and 0 < tall < 700:       # "1080p" that comes as 360p is no 1080p (30 Dec 2026, a podcast edited from 640 x 360): the next one is asked
+                small.append((tall, got)); why.append(f"only {tall}p came")
+                if link_cap() and len(small) > 1:      # a customer's link: two downloaders agree, and each one costs
+                    break
+                continue
+            row = got
             break
         except Exception as error:  # noqa: BLE001 - the next downloader is the answer; every reason stays in the log
             why.append(str(error))
             print(json.dumps({"apify": "refused", "by": say, "why": str(error)[:300]}), flush=True)
+    if row is None and small:                          # nobody had it bigger: the best there is, and the job says so
+        tall, row = max(small, key=lambda e: e[0])
+        row = {**row, "low": tall}
     if row is None:
         if any(re.search(r"private|removed|deleted|members|age.?restrict|does not exist", w, re.I) for w in why):
             raise RuntimeError("This video is private, removed or for members only, so it cannot be downloaded")
         raise RuntimeError(f"YouTube blocked this download {len(why)} times. Press Run again later, or upload the video file")
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{name}.mp4"
-    return _bring(row["fileUrl"], target, part), {"title": str(row.get("title") or ""), "creator": str(row.get("channel") or row.get("uploader") or "")}
+    return _bring(row["fileUrl"], target, part), {"title": str(row.get("title") or ""), "creator": str(row.get("channel") or row.get("uploader") or ""), **({"low": row["low"]} if row.get("low") else {})}
 
 
 HOME_ACTOR = "memo23~youtube-video-downloader"

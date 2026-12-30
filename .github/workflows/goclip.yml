@@ -33,7 +33,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: goclip-whisper-small-v1
+          key: goclip-whisper-turbo-v1
       - run: python -m pip install -q -e . 'faster-whisper>=1.1,<2' 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10,<13'
       - name: Cut the clips
         env:
