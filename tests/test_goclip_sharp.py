@@ -27,3 +27,9 @@ def test_a_small_source_comes_out_1080_high(tmp_path):
     assert sharp.sharpen(tmp_path / "a.mp4", tmp_path / "b.mp4")
     info = probe(tmp_path / "b.mp4")
     assert (info["width"], info["height"]) == (1920, 1080)
+
+
+def test_the_camera_never_slides_over_a_cut_of_the_source():
+    from golide_engine.goclip.clip import shot_path
+    path = shot_path([100.0] * 5 + [160.0] * 5, [0, 22], 50, 5, 200)
+    assert len(path) == 50 and set(path[:22]) == {100.0} and set(path[22:]) == {160.0}

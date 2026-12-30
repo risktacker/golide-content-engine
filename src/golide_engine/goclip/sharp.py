@@ -30,7 +30,7 @@ def bands(faces: list, cuts: list[int], frames: int, every: int, w: int, h: int)
 
 def sharpen(source: Path, out: Path) -> bool:
     """`source` repaired and 1080 high in `out`; False (and nothing written) when it is good enough already."""
-    from .clip import all_faces, probe
+    from .clip import all_faces, probe, source_cuts
     info = probe(source)
     w, h, fps = int(info["width"]), int(info["height"]), info["fps"]
     if h > LOW or w <= h:
@@ -39,16 +39,7 @@ def sharpen(source: Path, out: Path) -> bool:
     import numpy as np
     import openvino
     began, every = time.time(), max(1, round(fps * .4))
-    cap, was, cuts, n = cv2.VideoCapture(str(source)), None, [0], 0
-    while True:
-        ok, frame = cap.read()
-        if not ok:
-            break
-        tiny = cv2.resize(frame, (64, 36), interpolation=cv2.INTER_AREA).astype(np.float32).mean(axis=2)
-        if was is not None and (np.abs(tiny - was).mean() > 26 or tiny.std() > 4 and np.corrcoef(tiny.ravel(), was.ravel())[0, 1] < .5):
-            cuts.append(n)
-        was = tiny; n += 1
-    cap.release()
+    cuts, n = source_cuts(source)
     left = bands(all_faces(source, info, every / fps), cuts, n, every, w, h)
     band, tw = min(w, int(h * WIDE) // 2 * 2), round(w * TALL / h / 2) * 2
     k = TALL / h

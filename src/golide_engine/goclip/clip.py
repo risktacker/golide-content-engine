@@ -384,6 +384,38 @@ def _camera(targets: list[float], span: float) -> list[float]:
     return path
 
 
+def source_cuts(video: Path) -> tuple[list[int], int]:
+    """The first frame of every shot of the source, and how many frames there are."""
+    import cv2
+    import numpy as np
+    cap, was, cuts, n = cv2.VideoCapture(str(video)), None, [0], 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        tiny = cv2.resize(frame, (64, 36), interpolation=cv2.INTER_AREA).astype(np.float32).mean(axis=2)
+        if was is not None and (np.abs(tiny - was).mean() > 26 or tiny.std() > 4 and np.corrcoef(tiny.ravel(), was.ravel())[0, 1] < .5):
+            cuts.append(n)
+        was = tiny; n += 1
+    cap.release()
+    return cuts, n
+
+
+def shot_path(xs: list[float], cuts: list[int], frames: int, step: float, span: float) -> list[float]:
+    """The camera for every frame. Each shot of the source starts its own path: it never slides from one man to the next over a cut."""
+    import math
+
+    import numpy as np
+    out: list[float] = []
+    for k, a in enumerate(cuts):
+        z = cuts[k + 1] if k + 1 < len(cuts) else frames
+        first = min(math.ceil(a / step), len(xs) - 1)
+        last = max(first, min(math.ceil(z / step) - 1, len(xs) - 1))
+        path = _camera(xs[first:last + 1], span)
+        out += list(np.interp(np.arange(a, z) / step, np.arange(first, last + 1), path))
+    return out
+
+
 def _filled(raw: list[tuple[float, float, float] | None], default: tuple[float, float, float]):
     known = [f for f in raw if f is not None]
     if not known:
@@ -795,7 +827,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
         layout = choose_layout(raw, w, h)
         if layout == "face":
             filled = _filled(raw, (w / 2, h / 2, h))
-            path = _camera([f[0] for f in filled], h * 9 / 16)
+            path = shot_path([f[0] for f in filled], *source_cuts(segment), every * fps, h * 9 / 16)
             crop_w = int(round(h * 9 / 16)) // 2 * 2
             early = [f for f in raw[:int((HOOK_SHOW + HOOK_FADE) / every) + 1] if f is not None]
             if early:
@@ -843,9 +875,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
             y0, x0 = (OUT_H - fit_h) // 2, (OUT_W - fit_w) // 2
             canvas[y0:y0 + fit_h, x0:x0 + fit_w] = cv2.resize(frame, (fit_w, fit_h), interpolation=cv2.INTER_CUBIC)
         elif layout == "face":
-            lo = min(int(k), len(path) - 1)
-            hi = min(lo + 1, len(path) - 1)
-            centre = path[lo] + (path[hi] - path[lo]) * (k - int(k))
+            centre = path[min(n, len(path) - 1)]
             x = int(round(min(max(centre - crop_w / 2, 0), w - crop_w)))
             canvas = cv2.resize(frame[:, x:x + crop_w], (OUT_W, OUT_H), interpolation=cv2.INTER_CUBIC)
         else:
