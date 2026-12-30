@@ -125,8 +125,10 @@ jobs:
         run: |
           python -m golide_engine.goclip.pro_edit report "$JOB" "$N" editing
           python -m golide_engine.goclip.pro_edit fetch "$JOB" "$N" in
+      - run: bash tools/locked.sh lock in
+        env: { LOCK: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" }
       - uses: actions/upload-artifact@v4
-        with: { name: clip, path: in, retention-days: 3 }
+        with: { name: clip, path: in.locked, retention-days: 3 }
 
   edit:
     needs: fetch
@@ -144,7 +146,9 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
       - uses: ./.github/actions/video-repos-setup
       - uses: actions/download-artifact@v4
-        with: { name: clip, path: in }
+        with: { name: clip, path: in.locked }
+      - run: bash tools/locked.sh open in
+        env: { LOCK: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" }
       - name: The editor's project
         env:
           MODE: ${{ inputs.mode }}
@@ -186,8 +190,10 @@ jobs:
             (cd remotion && npx remotion browser ensure >/dev/null)
             python -m golide_engine.goclip.caption_layer finish done done/clip.mp4 done/clip.json done/captions.json
           fi
+      - run: bash tools/locked.sh lock done
+        env: { LOCK: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" }
       - uses: actions/upload-artifact@v4
-        with: { name: edit, path: done, retention-days: 7 }
+        with: { name: edit, path: done.locked, retention-days: 7 }
 
   deliver:
     needs: edit
@@ -202,7 +208,9 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
       - run: python -m pip install -q -e . 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10'
       - uses: actions/download-artifact@v4
-        with: { name: edit, path: done }
+        with: { name: edit, path: done.locked }
+      - run: bash tools/locked.sh open done
+        env: { LOCK: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" }
       - env:
           JOB: ${{ inputs.job_id }}
           N: ${{ inputs.n }}
