@@ -303,6 +303,13 @@ export async function handleGoclipApi(request, env, url, who = "") {
   await ensureGoclipSchema(env.DB);
   const path = url.pathname, method = request.method;
 
+  // the live captions of the clip page: one code file and four fonts, the same for everyone
+  const part = path.match(/^\/api\/goclip\/captions\/(captions\.js|Serif\.woff2|Bricolage\.woff2|Archivo\.woff2|Cap\.ttf)$/);
+  if (part && method === "GET") {
+    const got = await env.ASSETS.fetch(new Request(new URL("/captions/" + part[1], url.origin)));
+    if (!got.ok) return fail("not found", 404);
+    return new Response(got.body, {headers:{"content-type":part[1].endsWith(".js") ? "text/javascript; charset=utf-8" : part[1].endsWith(".ttf") ? "font/ttf" : "font/woff2", "cache-control":"private, max-age=86400"}});
+  }
   if (path === "/api/goclip/state" && method === "GET") return json(await state(env, who));
 
   const connect = path.match(/^\/api\/goclip\/oauth\/(youtube|instagram|linkedin)$/);

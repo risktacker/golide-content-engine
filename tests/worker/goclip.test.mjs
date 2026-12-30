@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { handleGoclipApi, handleGoclipMachine, expire } from "../../worker/goclip.js";
+import { PLAN_LOOKS, handleGoclipApi, handleGoclipMachine, expire } from "../../worker/goclip.js";
 
 function d1() {
   const db = new DatabaseSync(":memory:");
@@ -500,6 +500,28 @@ test("His own edits take the caption styles in turn, in the order of the page, w
   const b = await run("https://youtu.be/fonts2");
   assert.deepEqual([await font(b, 1), await font(b, 2), await font(b, 5)], ["pill", "serif", "poster"]);      // the next video goes on where this one ended
   assert.equal(await font(a, 1, { owner_id: "u1" }), undefined);
+});
+
+test("Captions change on a finished edit: style by plan, no minute taken, a failed change leaves the clip as it was (owner 30 Dec 2026)", async () => {
+  const clip = { n: 1, start: 0, end: 40, duration: 40, score: 80, title: "c", video_key: "temp/goclip/cp/goclip-01.mp4", thumb_key: "temp/goclip/cp/goclip-01.jpg", clean: 1 };
+  const { id } = (await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/caps1" })).body;
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [clip] });
+  const row = () => DB.raw.prepare("SELECT * FROM goclip_clips WHERE job_id=?").get(id), caps = () => JSON.parse(row().caps || "null"), cid = row().id;
+  const pick = (look, colour = "#4FB8FF") => call(handleGoclipApi, "POST", `/api/goclip/clips/${cid}/captions`, { look, colour });
+  const report = (more) => call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: id, n: 1, ...more });
+  await report({ status: "done", bytes: 1, shots: [], project: true });
+  assert.match((await pick("pill")).body.error, /before captions could be changed/);                    // an edit without the layer
+  await report({ status: "done", bytes: 1, shots: [], project: true, captions: { look: "serif", colour: "#ffd60a" } });
+  assert.equal(caps().look, "serif");
+  assert.equal((await pick("nonsense")).status, 400); assert.equal((await pick("pill", "red")).status, 400);
+  assert.match((await pick("serif", "#ffd60a")).body.error, /already/);
+  assert.equal((await pick("pill")).status, 200);
+  assert.deepEqual([caps().state, caps().want], ["queued", { look: "pill", colour: "#4fb8ff", variant: "" }]);
+  assert.match((await pick("fill")).body.error, /already being changed/);
+  await report({ status: "captions-failed" }); assert.deepEqual([caps().state, caps().look], ["failed", "serif"]);
+  await pick("pill"); await report({ status: "captions", bytes: 5, captions: { look: "pill", colour: "#4fb8ff" } });
+  assert.deepEqual([caps().state, caps().look, caps().colour, caps().n, row().pro], ["", "pill", "#4fb8ff", 2, "done"]);
+  assert.deepEqual(PLAN_LOOKS.free.length + "," + PLAN_LOOKS.starter.length + "," + PLAN_LOOKS.pro.length, "2,4,7");
 });
 
 test("What edits used: real minutes and real API amounts, failed ones listed and not counted as finished", async () => {

@@ -21,7 +21,9 @@ def clip(i, **k):
         shots=[{"at": 3.4, "what": "Apple logo"}], check=None), **k}
 
 
-CLIPS = [clip(0, undo="[]"), clip(1, second="ready"), clip(2, video_key="x2.mp4"), clip(3, pro="editing", video_key="x3.mp4"), clip(4, fix="editing", fix_note="paper"), clip(5, pro="failed", video_key="x5.mp4"), clip(6), clip(7), clip(8)]
+CAPS = dict(look="block", colour="#ffd60a", variant="", state="", n=0)
+LAYER = dict(v=1, duration=40, captions=[{"from": 0.2, "to": 2, "size": 0, "words": [dict(text="Who", at=0.2), dict(text="is", at=0.5), dict(text="Apple", at=0.8, key=True)]}], pictures=[], cards=[], without=[])
+CLIPS = [clip(0, undo="[]"), clip(1, second="ready", caps=CAPS), clip(2, video_key="x2.mp4"), clip(3, pro="editing", video_key="x3.mp4"), clip(4, fix="editing", fix_note="paper"), clip(5, pro="failed", video_key="x5.mp4"), clip(6), clip(7), clip(8)]
 JOBS = [dict(id="j2", title="WVFRM podcast, episode 214.mp4", status="finding moments", note="", rules="{}", creator="", minutes=0),
         dict(id="j1", title="Apple HomeView review.mp4", status="done", note="", rules='{"hashtags":["#TJR"]}', creator="MKBHD", minutes=17),
         dict(id="j3", title="Studio tour.mov", status="failed", note="No speech was found in this video. Your minutes are back.", rules="{}", creator="", minutes=0)]
@@ -60,7 +62,7 @@ def run(browser, who, w, h, theme="dark"):
     saas, sent, errors, tracked, slow = who == "customer", [], [], [], []
     state = dict(accounts=[dict(id="mine:youtube", platform="youtube", label="Ada Talks")] if saas else [dict(id="a", platform="youtube", label="Clips")], studio_hidden=[], jobs=JOBS, clips=[{**c, "check": CHECK if not saas and c["id"] == "c1" else None} for c in CLIPS], posts=[], brand=False, ai=True, dispatch=True,
         kit=dict(name="GOLIDE", lead="Edited by", color="#E8BC54", caption_color="", caption_look="", logo=0), pictures=[dict(id="ab12", name="Shop page")], learned=dict(count=2, need=6, lines=[]), results=RES,
-        used=None if saas else dict(done=1, failed=0, minutes=17, on_plan=1, usd=0, rows=[dict(title="Who is it for?", kind="edit", ok=1, minutes=17, payer="plan", usd=None)]), usage=None if saas else dict(used=1e8, limit=3e9, full=False), keep_hours=72)
+        caption_looks=dict(all=["pill", "serif", "poster", "block", "fill", "marker", "plate"], mine=["block", "pill", "fill", "plate"] if saas else ["pill", "serif", "poster", "block", "fill", "marker", "plate"], starter=["block", "pill", "fill", "plate"]), used=None if saas else dict(done=1, failed=0, minutes=17, on_plan=1, usd=0, rows=[dict(title="Who is it for?", kind="edit", ok=1, minutes=17, payer="plan", usd=None)]), usage=None if saas else dict(used=1e8, limit=3e9, full=False), keep_hours=72)
     acct = dict(name="Ada", email="ada@example.com", plan="starter", plan_name="Starter", price=15, minutes_month=150, bought=True, paid_until="2027-01-14T09:00:00Z", payments=[dict(at="2026-12-15T09:00:00Z", what="Starter plan", usd=15), dict(at="2026-12-20T09:00:00Z", what="100 more minutes", usd=10)], terms=False, left=dict(minutes=112, edits=0), longest=60, gb=2, source_max=180, links=15, links_left=9, social=True, socials=[dict(id="youtube", label="Ada Talks"), dict(id="instagram", label=""), dict(id="tiktok", label="")], plans=PLANS, grants=[], spends=[dict(what="Clips: Apple HomeView review.mp4", amount=17, refunded=0, created_at="2026-12-23T09:00:00Z"), dict(what="Clips: Studio tour.mov", amount=6, refunded=1, created_at="2026-12-23T11:00:00Z")], links_on=True, waits=False)
 
     def answer(r):
@@ -68,6 +70,8 @@ def run(browser, who, w, h, theme="dark"):
         if u.endswith("/goclip/app") or u.endswith("golidee.com/goclip"): return r.fulfill(body=SAAS if saas else PAGE, content_type="text/html")
         if "googletagmanager.com" in u or "facebook.net" in u: tracked.append(u); return r.fulfill(body="", content_type="text/javascript")
         if u.endswith(".woff2") and FONT: return r.fulfill(body=FONT, content_type="font/woff2")
+        if "/goclip/captions/" in u: name = u.split("/captions/")[1]; return r.fulfill(body=(ROOT / "app/captions" / name).read_bytes(), content_type="text/javascript" if name.endswith(".js") else "font/woff2")
+        if "/goclip/file" in u and "-caps.json" in u: return r.fulfill(json=LAYER)
         if "/goclip/file" in u: return r.fulfill(body=STILLS[int(u.split("key=t")[1][0]) % len(STILLS)].read_bytes(), content_type="image/jpeg") if STILLS and "key=t" in u else r.fulfill(status=404, body="")
         if u.endswith("/goclip/state"): return r.abort() if slow else r.fulfill(json={**state, "account":acct} if saas else state)
         if u.endswith("/goclip/account"): return r.fulfill(json=acct)
@@ -112,8 +116,18 @@ def run(browser, who, w, h, theme="dark"):
     assert pg.evaluate("document.querySelector('.player video').dataset.same") == "1", "the player was drawn again on a refresh"
     pg.click('[aria-label="Next clip"]'); pg.wait_for_timeout(120); assert pg.url.endswith("/c2")
     pg.click('[aria-label="Previous clip"]'); pg.wait_for_timeout(120); assert pg.url.endswith("/c1")
+    # captions: a tap shows the style on the clip at once, the old ones can be kept, Save sends style and colour
+    pg.click('[data-plus="cap:c1"] summary'); assert pg.locator('[data-plus="cap:c1"] [data-capl]').count() == 7 and pg.locator("[data-capsave]").count() == 0
+    pg.click('[data-capl="pill"]'); pg.wait_for_function("document.querySelector('.player').innerText.includes('Apple')"); look("captions")
+    box = pg.evaluate("[document.querySelector('.player').getBoundingClientRect().bottom>150, document.querySelector('[data-capsave]').getBoundingClientRect().top<innerHeight]"); assert all(box), "the clip and the styles are on the screen together"
+    assert "-base.mp4" in pg.get_attribute(".player video", "src"), "another style is shown over the edit without captions"
+    pg.click('[data-capc="#4fb8ff"]'); pg.wait_for_timeout(120); assert "rgb(79, 184, 255)" in pg.evaluate("[...document.querySelectorAll('.player div')].map(e=>getComputedStyle(e).backgroundColor).join()")
+    pg.click("[data-capback]"); pg.wait_for_timeout(150); assert "Apple" not in pg.inner_text(".player") and "-base.mp4" not in pg.get_attribute(".player video", "src")
+    pg.click('[data-capl="serif"]' if saas else '[data-capl="fill"]'); pg.wait_for_timeout(100)
+    if saas: assert "Pro" in pg.inner_text('[data-capl="serif"]') and "Pro" not in pg.inner_text('[data-capl="fill"]')
+    pg.click("[data-capsave]"); pg.wait_for_timeout(250); assert ("clips/c1/captions", json.dumps(dict(look="serif" if saas else "fill", colour="#ffd60a", variant=""), separators=(",", ":"))) in sent
     pg.click('[data-plus="txt:c1"] summary'); look("text"); pg.locator("[data-copytext]").first.click(); pg.click('.seg [data-swap="c1"][data-to="second"]'); pg.wait_for_timeout(150); assert ("clips/c1/swap", '{"to":"second"}') in sent; pg.click('[data-brand="c1"]')
-    want = {"clips/c1/swap", "clips/c1/brand"}
+    want = {"clips/c1/swap", "clips/c1/brand", "clips/c1/captions"}
     if saas:
         pg.click('[data-plus="look:c1"] summary'); pg.click('[data-lookpick="paper"]'); pg.click('button[data-look="c1"]'); pg.wait_for_timeout(120); want.add("clips/c1/fix")
         assert ("clips/c1/fix", '{"look":"paper"}') in sent
@@ -165,6 +179,6 @@ def run(browser, who, w, h, theme="dark"):
 if __name__ == "__main__":
     if OUT: OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(executable_path=__import__("os").getenv("REMOTION_BROWSER") or None)
         for who, w, h, theme in [("customer", 390, 844, "dark"), ("customer", 340, 640, "light"), ("customer", 820, 1180, "light"), ("customer", 1100, 760, "dark"), ("customer", 1440, 900, "light"), ("customer", 1440, 900, "dark"), ("owner", 390, 844, "dark"), ("owner", 1440, 900, "dark")]: run(b, who, w, h, theme)
         b.close()
