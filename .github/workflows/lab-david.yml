@@ -1,0 +1,25 @@
+name: Lab, David's episode
+on: { push: { branches: [lab-david] } }
+permissions: { contents: write }
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; python -m pip install -q -e . faster-whisper 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10,<13'
+      - env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: python lab/run.py
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd lab/out && git init -q && git checkout -q -b lab-david-out && git add . && git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "Lab files"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" lab-david-out
