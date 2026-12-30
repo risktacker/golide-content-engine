@@ -14,12 +14,15 @@ SEAM = {"full": 1285, "share": 835, "big": 640}      # the middle of the caption
 FULL_MOST, FULL_SHARE = 6.0, 0.5
 
 
-def camera(segment: Path) -> dict:
-    """{width, height, shots: [{from, to, h, path: [[t, x, y]]}]}: the one who talks in every stretch, from the uncropped picture; no `path` where nobody is."""
+def camera(segment: Path, seen: dict | None = None, voice: bool = True) -> dict:
+    """{width, height, shots: [{from, to, h, path: [[t, x, y]]}]}: the one who talks in every stretch, from the uncropped picture; no `path` where nobody is.
+    voice False (Free): one person, the one seen most, not whoever talks."""
     from . import talkers as T
-    tracks, cuts, _, info = T.follow(segment)
+    seen = seen or T.read(segment)
+    tracks, cuts, info, talking = (seen[k] for k in ("tracks", "cuts", "info", "talking"))
     length, step = info["duration"], 0.2
-    talking = T.talker_at(tracks, T.loudness(segment), length, cuts, step)
+    if not voice:
+        talking = [None] * len(talking)
     rows = []
     for c, q in enumerate(talking):
         t = c * step

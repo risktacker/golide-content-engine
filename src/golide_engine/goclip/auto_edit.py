@@ -445,7 +445,7 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
         pro()
 
     def free(bare: Path) -> Path:                        # the free plan's small "Made with GoClip", under the captions: it stays whatever style is picked
-        return brand(bare, bare.with_name("tagged.mp4"), FREE_TAG)
+        return brand(bare, bare.with_name("tagged.mp4"), FREE_TAG, top=60)      # above his card on the shared screen
     if look.startswith("captions:"):                                         # only the captions change: no picture is drawn again
         from .caption_layer import safe_change
         safe_change(job, n, folder, look)
@@ -456,6 +456,9 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
     folder.mkdir(parents=True, exist_ok=True)
     for key, name in ((base + "-src.mp4", "clip.mp4"), (base + "-edit.json", "clip.json")):
         subprocess.run(["curl", "-sSfL", "-o", str(folder / name), _store()._presign("GET", key, 900)], check=True)
+    # the uncropped picture for the shared screen; a clip cut before 30 Dec 2026 has none
+    if subprocess.run(["curl", "-sSfL", "-o", str(folder / "wide.mp4"), _store()._presign("GET", base + "-wide.mp4", 900)], capture_output=True).returncode:
+        (folder / "wide.mp4").unlink(missing_ok=True)
     if ":" in look or look == "second":                                      # Pro: one graphic swapped or taken out, on the edit's own kept plan
         from .library_edit import remake
         subprocess.run(["curl", "-sSfL", "-o", str(folder / "was.tgz"), _store()._presign("GET", base + "-project.tgz", 900)], check=True)

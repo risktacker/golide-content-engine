@@ -137,7 +137,7 @@ def brand_tag(out: Path, kit: dict | None = None, logo: Path | None = None) -> P
 FREE_TAG = {"name": "GoClip", "lead": "Made with", "color": "#E8BC54"}      # on the free plan's clips
 
 
-def brand(video: Path, out: Path, kit: dict | None = None, logo: Path | None = None) -> Path:
+def brand(video: Path, out: Path, kit: dict | None = None, logo: Path | None = None, top: int = 0) -> Path:
     """The edit with the tag on it; the picture under it, the sound and the length stay as they are."""
     length = probe(video)["duration"]
     first, hold, last = BRAND_TIMES
@@ -148,7 +148,7 @@ def brand(video: Path, out: Path, kit: dict | None = None, logo: Path | None = N
     for i, (at, long) in enumerate(shows):
         gone = "" if at + long > length else f",fade=out:st={at + long - 0.3:.2f}:d=0.3:alpha=1"
         chain.append(f"[{i + 1}:v]format=rgba,fade=in:st={at:.2f}:d=0.3:alpha=1{gone}[t{i}]")
-        chain.append(f"[{prev}][t{i}]overlay=(W-w)/2:{BRAND_TOP}:enable='between(t,{at:.2f},{at + long:.2f})'[v{i}]")
+        chain.append(f"[{prev}][t{i}]overlay=(W-w)/2:{top or BRAND_TOP}:enable='between(t,{at:.2f},{at + long:.2f})'[v{i}]")
         prev = f"v{i}"
     inputs = [x for _ in shows for x in ("-loop", "1", "-framerate", "30", "-t", f"{length:.3f}", "-i", str(tag))]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), *inputs, "-filter_complex", ";".join(chain),

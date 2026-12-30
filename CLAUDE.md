@@ -311,6 +311,9 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   No switch and no older editor (owner 2026-12-27: "why are you keeping old shit"): finished work replaces the old at once, the old code goes (`goclip-saas.js editorOf` = the plan). The bar is HIS OWN GoClip, never OpusClip.
 - By plan: Free 11 shots and the tag, Starter 21, Pro all 32 ($49, 300 minutes; the Studio plan is gone, owner 2026-12-27) in the customer's colour with his logo, own captions (`captions.tsx`) and glow. The sales page counts them
   (site `app/goclip/page.tsx` EDIT): change both together.
+- The shared screen on every plan (owner 2026-12-30, "Yes" to the split): a graphic that would cover the one who talks (`library_edit.HIDES`, 15 of them) stands in the lower card and he keeps talking
+  above it (`remotion/library/screen.tsx`, `on_stage`); the 8 others leave his face free already. Free follows one person, Starter whoever talks (`talkers.frame` cards=False), Pro the second card too
+  (the other person listening, the screen they talk about). Customers never get drawn stories like David's: those are Claude's, his own clips and Fiverr only.
 - Pro follows who talks (`goclip/talkers.py`, no model): every face followed, the mouth read on a steadied head against the voice; one big person = the frame follows him; more people, a
   call or a screen = two frames, the talker on top, below what they talk about; captions on the seam. Trial: `goclip-talkers.yml`.
 - Pro tools, on the edit's kept plan (project.tgz), no model: swap or take out a graphic, own pictures by the words said, a second version of the 2 best clips. A change is 1 minute.

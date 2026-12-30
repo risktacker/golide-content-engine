@@ -917,32 +917,30 @@ def wide_path(video: Path) -> Path:
     return video.with_name(video.stem + "-wide.mp4")
 
 
-def shared_screen(segment: Path, wide: Path) -> dict:
-    """The owner's own clips (owner 2026-12-30): the uncropped picture kept for the edit, and who talks where in it (stage.py); {} for a vertical source."""
+def shared_screen(segment: Path, wide: Path, seen: dict | None = None, voice: bool = True) -> dict:
+    """Every clip (owner 2026-12-30): the uncropped picture kept for the edit, and who talks where in it (stage.py); {} for a vertical source."""
     from .stage import camera
     try:
         info = probe(segment)
         if info["width"] / info["height"] < 1.2:
             return {}
-        seen = camera(segment)
+        where = camera(segment, seen, voice)
         # 30 pictures a second like the edit, and a key picture often, so every frame is found at once
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(segment), "-an", "-r", "30", "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-g", "15", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(wide)], check=True)
-        return seen
+        return where
     except Exception as error:  # noqa: BLE001 - the vertical cut is there already
         print(json.dumps({"shared_screen": "not used", "error": str(error)[:200]}), flush=True)
         wide.unlink(missing_ok=True)
         return {}
-    finally:
-        segment.unlink(missing_ok=True)
 
 
-def talker_frames(segment: Path, clean: Path, source: Path | None = None, start: float = 0.0) -> list[dict]:
-    """Pro: the clean copy framed by who is talking (talkers.py); [] when there is nobody to follow, and the clean copy stays as it was."""
+def talker_frames(segment: Path, clean: Path, source: Path | None = None, start: float = 0.0, seen: dict | None = None, cards: bool = True) -> list[dict]:
+    """Starter (cards False) and Pro: the clean copy framed by who is talking (talkers.py); [] when there is nobody to follow, and the clean copy stays as it was."""
     from .talkers import frame
     framed = clean.with_name(clean.stem + "-framed.mp4")
     try:
         info = probe(segment)
-        frames = frame(segment, framed, source, start) if info["width"] / info["height"] > 1.2 else []
+        frames = frame(segment, framed, source, start, seen, cards) if info["width"] / info["height"] > 1.2 else []
         if any(f["kind"] != "wide" for f in frames):
             framed.replace(clean)
             return frames
@@ -1058,7 +1056,7 @@ def run(job_id: str, work: Path) -> None:
         say("cutting", f"{len(chosen)} clips")
         clips_dir = work / "clips"
         made, mine = 0, not job.get("owner_id")          # mine: the owner's own clips, directed by Claude
-        follows = mine or job.get("tier") == "pro"
+        tier = str(job.get("tier") or "free")
         for i, m in enumerate(chosen, 1):
             budget = call("GET", "/api/engine/goclip/budget")
             if budget.get("remaining", 0) < MIN_FREE_BYTES:
@@ -1071,16 +1069,23 @@ def run(job_id: str, work: Path) -> None:
                                                             "source_title": origin.get("title", ""),
                                                             "creator": origin.get("creator", "")})
             video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"),
-                                       meta.get("hook_text", "") if hook_text_on() else "", keep=follows)
+                                       meta.get("hook_text", "") if hook_text_on() else "", keep=True)
             clean = clean_path(video)
-            seen = shared_screen(clips_dir / f"seg{i}.mp4", wide_path(video)) if mine else {}
-            frames = talker_frames(clips_dir / f"seg{i}.mp4", clean, source, m.start) if follows and not mine else []
+            segment, faces = clips_dir / f"seg{i}.mp4", None
+            try:
+                from .talkers import read
+                faces = read(segment)
+            except Exception as error:  # noqa: BLE001 - the ordinary crop is there already
+                print(json.dumps({"faces": "not read", "error": str(error)[:200]}), flush=True)
+            seen = shared_screen(segment, wide_path(video), faces, mine or tier != "free") if faces else {}
+            frames = talker_frames(segment, clean, source, m.start, faces, tier == "pro") if faces and not mine and tier in ("starter", "pro") else []
+            segment.unlink(missing_ok=True)
             if job.get("tag"):                  # the free plan's small "Made with GoClip"
                 from .pro_edit import FREE_TAG, brand
                 tagged = brand(video, video.with_name(video.stem + "-tag.mp4"), FREE_TAG)
                 tagged.replace(video)
             sheet = clips_dir / f"goclip-{i:02d}-edit.json"
-            sheet.write_text(json.dumps({**edit_sheet(words, m, meta, job, origin), **({"camera": seen} if seen else {"frames": frames} if frames else {})}, ensure_ascii=False), encoding="utf-8")
+            sheet.write_text(json.dumps({**edit_sheet(words, m, meta, job, origin), **({"camera": seen} if seen else {}), **({"frames": frames} if frames else {})}, ensure_ascii=False), encoding="utf-8")
             size = video.stat().st_size + thumb.stat().st_size + clean.stat().st_size
             key = f"temp/goclip/{job_id}/goclip-{i:02d}.mp4"
             tkey = f"temp/goclip/{job_id}/goclip-{i:02d}.jpg"

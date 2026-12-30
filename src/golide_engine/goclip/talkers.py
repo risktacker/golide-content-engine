@@ -482,17 +482,27 @@ def _set(canvas, picture, panel, corner):
     canvas[y:y + ph, x:x + pw] = picture
 
 
-def frame(segment: Path, out: Path, source: Path | None = None, start: float = 0.0) -> list[dict]:
+def read(segment: Path) -> dict:
+    """Who is in the picture, who talks, where it moves: read once, used by the frames and by the shared screen (stage.py)."""
+    tracks, cuts, heats, info = follow(segment)
+    return {"tracks": tracks, "cuts": cuts, "heats": heats, "info": info, "talking": talker_at(tracks, loudness(segment), info["duration"], cuts)}
+
+
+def frame(segment: Path, out: Path, source: Path | None = None, start: float = 0.0, seen: dict | None = None, cards: bool = True) -> list[dict]:
     """The clean 9:16 copy with one or two frames in it, and when which stands. The glow is the library's (the customer's colour)."""
     import cv2
     import numpy as np
-    tracks, cuts, heats, info = follow(segment)
+    seen = seen or read(segment)
+    tracks, cuts, heats, info, talking = (seen[k] for k in ("tracks", "cuts", "heats", "info", "talking"))
     w, h, fps, length = int(info["width"]), int(info["height"]), info["fps"], info["duration"]
-    talking = talker_at(tracks, loudness(segment), length, cuts)
     if not os.getenv("GOCLIP_TASK_TOKEN"):
         print("ROOMS", [(n, q.shot, len(q.seen), round(q.size), q.window, [round(v) for v in q.room]) for n, q in enumerate(tracks)], "CUTS", [round(c, 2) for c in cuts], flush=True)
     plan = direct(tracks, cuts, heats, talking, w, h, length)
-    if source and not any(g["row"][0] == "two" for g in plan):                  # one man on each camera: the other one is looked for in the video itself
+    if not cards:                                        # Starter: the picture follows who talks; the second card is Pro's
+        if any(g["row"][0] == "two" and isinstance(g["row"][2], str) for g in plan):
+            return []                                    # a screen he talks about would be cut away: the ordinary crop keeps it
+        plan = [{**g, "row": ("one", g["row"][1], None)} if g["row"][0] == "two" else g for g in plan]
+    if cards and source and not any(g["row"][0] == "two" for g in plan):                  # one man on each camera: the other one is looked for in the video itself
         from . import listener
         try:
             plan = listener.lay(plan, listener.find(source, start, length, out.with_name(out.stem + "-looks")), length)

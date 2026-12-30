@@ -36,7 +36,7 @@ def spans(rows, length: float) -> list[dict]:
         except (KeyError, TypeError, ValueError):
             continue
         if z - a > 0.05:
-            out.append({"from": round(a, 3), "to": round(z, 3), **({"light": True} if r.get("light") else {})})
+            out.append({"from": round(a, 3), "to": round(z, 3), **({"light": True} if r.get("light") else {}), **({"y": int(r["y"])} if r.get("y") else {})})
     return sorted(out, key=lambda s: s["from"])
 
 
@@ -51,11 +51,13 @@ def of_plan(plan: dict) -> dict:
     pictures, cards, without = [], [], []
     for s in plan["scenes"]:
         span, items = {"from": s["from"], "to": s["to"]}, (s.get("block") or {}).get("items") or []
+        if s.get("stage"):                       # the shared screen: the line stands on the seam of its two cards
+            cards.append({**span, "y": 640})
         if s["shot"] in OWN_WORDS:
             without.append(span)
         elif s.get("two"):
             cards.append(span)
-        elif items:
+        elif items and not s.get("stage"):
             pictures.append({**span, **({"light": True} if s["shot"] in LIGHT else {})})
         for c in plan["captions"] if items and s["shot"] not in OWN_WORDS else []:       # the graphic shows this very word already: it is not written twice
             if s["from"] - .001 <= c["from"] < s["to"]:

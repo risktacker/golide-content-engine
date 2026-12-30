@@ -11,7 +11,7 @@ import { useCurrentFrame } from 'remotion';
 import { ProCaptions } from './captions';
 import { Cap, EASE, FPS, LOOKS, Plan, Scene, W, alpha, branded, mix, ramp } from './kit';
 
-export type Span = { from: number; to: number; light?: boolean };
+export type Span = { y?: number; from: number; to: number; light?: boolean };
 /** pictures: a graphic stands above the line (`light`: on a light ground). cards: two frames, the line stands between them. without: the graphic writes the line itself. */
 export type Layer = { duration: number; captions: Cap[]; pictures?: Span[]; cards?: Span[]; without?: Span[]; places?: { from: number; y: number }[] };
 export const CAPTION_LOOKS = ['block', 'serif', 'pill', 'fill', 'poster', 'marker', 'plate'] as const;
@@ -88,6 +88,8 @@ export const Captions: React.FC<{ layer: Layer; look: string; accent: string; va
     const k = layer.places.reduce((a, q, i) => (t >= q.from - .001 ? i : a), 0), at = layer.places[k], y = mix(layer.places[Math.max(0, k - 1)].y, at.y, k ? ramp((t - at.from) * FPS, 0, 13, EASE.snappy) : 1);
     return <div style={{ position: 'absolute', left: 0, top: y - 980, width: W, height: 1920 }}><Captions layer={{ ...layer, places: undefined, pictures: [], cards: [{ from: 0, to: 1e6 }] }} look={look} accent={accent} variant={variant} /></div>;
   }
+  const seam = layer.cards?.find((q) => q.y && t >= q.from - .001 && t < q.to);
+  if (seam) return <div style={{ position: 'absolute', left: 0, top: seam.y! - 980, width: W, height: 1920 }}><Captions layer={{ ...layer, pictures: [], cards: [{ from: 0, to: 1e6 }] }} look={look} accent={accent} variant={variant} /></div>;
   if (look === 'serif') return <ProCaptions plan={{ tier: 'pro', duration: 0, look: 'night', accent, captionLook: '', hook: '', face: null, scenes: lit(layer), captions: layer.captions } as Plan} L={branded(LOOKS.night, accent)} hidden={() => false} />;
   const c = layer.captions.find((k) => t >= k.from - .001 && t < k.to), one = inside(layer.cards), Style = LOOK[look] || Block;
   if (!c) return null;
