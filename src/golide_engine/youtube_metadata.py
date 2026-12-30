@@ -276,15 +276,16 @@ def social_caption(title: str, metadata: dict, limit: int, include_link: bool = 
     body = seo_body(str(metadata.get("seo_body") or metadata.get("description", "")))
     if not keys and not tags:  # older metadata: keep the full description as it was
         return (title.strip() + "\n\n" + str(metadata.get("description", "")).strip())[:limit]
-    tail = "\n\n".join(p for p in (keys, ("Chapters\n" + chapters) if chapters else "", tags) if p)
-    # 2026-11-03: an external video's link sits under the title (Instagram leaves it out:
+    # 2026-11-03: an external video's link goes with it (Instagram leaves it out:
     # links in its captions cannot be tapped).
     link = str(metadata.get("link") or "").strip() if include_link else ""
-    lead = f"Link: {link}" if link else ""
-    room = max(0, limit - len(title) - len(tail) - len(lead) - 8)
+    # 2026-12-30 (owner: "why are you using links"): the first lines are the story; the link closes the post, one short line
+    last = f"More: {link}" if link else ""
+    tail = "\n\n".join(p for p in (keys, ("Chapters\n" + chapters) if chapters else "", tags, last) if p)
+    room = max(0, limit - len(title) - len(tail) - 8)
     if len(body) > room:
         body = body[:room].rsplit(" ", 1)[0].rstrip(",.;:") + "..."
-    return "\n\n".join(p for p in (title.strip(), lead, body, tail) if p)[:limit]
+    return "\n\n".join(p for p in (title.strip(), body, tail) if p)[:limit]
 
 
 def deep_links(text: str, root: Path | None = None, most: int = 3) -> list[tuple[str, str]]:

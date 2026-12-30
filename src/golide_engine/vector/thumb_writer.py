@@ -117,7 +117,24 @@ def make(production_id: str, story: dict[str, Any], pictures: list[Path], target
     note = json.loads(get(job, "thumb.json") or b"{}")
     target.parent.mkdir(parents=True, exist_ok=True)
     Image.open(io.BytesIO(picture)).convert("RGB").resize((1280, 720)).save(target)
-    return "|".join(["scene:" + str(note.get("layout") or "own"), str(note.get("finish") or ""), str(note.get("colour") or "")])
+    return "|".join(["scene:" + str(note.get("layout") or "own"), str(note.get("finish") or ""), str(note.get("colour") or ""),
+                     str(note.get("shape") or ""), str(note.get("goli_at") or "")])
+
+
+def last_ones(root: Path = ROOT, skip: str = "", limit: int = 3) -> dict[str, list[str]]:
+    """The last long videos' designs and their YouTube ids, newest first: the designer is shown the pictures themselves."""
+    rows = []
+    for path in (root / "data" / "production-records").glob("*.json"):
+        try:
+            r = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        given = r.get("generation_parameters")
+        style = given.get("thumbnail_style") if isinstance(given, dict) else ""
+        if style and path.stem != skip:
+            rows.append((str(r.get("recorded_at") or ""), str(style), str(r.get("youtube_video_id") or "")))
+    rows = sorted(rows, reverse=True)[:limit]
+    return {"recent": [s for _, s, _ in rows], "recent_videos": [v for _, _, v in rows]}
 
 
 def story_of(production_id: str) -> dict[str, Any]:
@@ -130,7 +147,7 @@ def story_of(production_id: str) -> dict[str, Any]:
     model = spec.get("source_breakout") or ({"title": link[1], "url": link[2]} if link else {})
     kit = str((record.get("generation_parameters") or {}).get("kit") or "royal") if isinstance(record.get("generation_parameters"), dict) else "royal"
     return {"title": record["production"]["title"], "script": record.get("narration") or "", "kit": kit,
-            "model_title": str(model.get("title") or ""), "model_url": str(model.get("url") or ""), "recent": []}
+            "model_title": str(model.get("title") or ""), "model_url": str(model.get("url") or ""), **last_ones(skip=production_id)}
 
 
 # ---- used by the workflow -----------------------------------------------------------------------------------------
@@ -165,6 +182,10 @@ def main(argv: list[str] | None = None) -> int:
         picture = model_picture(str(story.get("model_url") or ""))
         if picture:
             (a.folder / "model.jpg").write_bytes(picture)
+        for k, video in enumerate((story.get("recent_videos") or [])[:3], 1):
+            seen = model_picture(f"https://youtu.be/{video}") if video else None
+            if seen:
+                (a.folder / f"recent-{k}.jpg").write_bytes(seen)
         print(json.dumps({"title": story.get("title"), "kit": story.get("kit"), "model": bool(picture)}))
     elif a.action == "deliver":
         put(a.job, "thumb.json", (a.folder / "thumb.json").read_bytes(), "application/json")

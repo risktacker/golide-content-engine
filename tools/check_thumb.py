@@ -14,6 +14,30 @@ from check_scenes import unsaid
 FINISHES = ("molten", "glass")
 
 
+SHAPES = ("before-after", "line-up", "screen", "cards", "one-object", "photo", "own")
+# pictures made before the shape was written down (owner 2026-12-30: 3 in a row were a before-and-after under 3 different slugs)
+OLD = {"junk-or-keep": "before-after", "tied-to-sorted": "before-after", "engine-swap": "before-after", "photo-catch": "photo", "goli-cards": "cards"}
+
+
+def shape_of(style: str) -> str:
+    parts = str(style).split("|")
+    slug = parts[0].removeprefix("scene:")
+    return parts[3] if len(parts) > 3 and parts[3] else OLD.get(slug, slug)
+
+
+def shape_problems(note: dict, recent: list[str]) -> list[str]:
+    """The composition, not its name: never the one of the last two thumbnails, Goli never standing in the same place 3 times."""
+    shape, at = str(note.get("shape") or ""), str(note.get("goli_at") or "")
+    wrong = [] if shape in SHAPES else [f"thumb.json: shape is one of {', '.join(SHAPES)}"]
+    if at not in ("left", "middle", "right", "none"):
+        wrong.append("thumb.json: goli_at is left, middle, right or none")
+    if shape != "own" and shape in [shape_of(r) for r in recent[:2]]:
+        wrong.append(f"the shape {shape} was used for one of the last two thumbnails: another composition, not another name (look at recent-1.jpg, recent-2.jpg)")
+    if at == "middle" and any(shape_of(r) == "before-after" or str(r).endswith("|middle") for r in recent[:1]):
+        wrong.append("Goli stood in the middle on the last thumbnail: put him left or right, or leave him out")
+    return wrong
+
+
 def finish_problems(note: dict, source: str, made: list[str]) -> list[str]:
     """One finish in the picture: read from the source itself, not from what the note says."""
     used = sorted({n for n in made if n in source} | set(re.findall(r"[\w-]+-(?:molten|glass)-[0-9a-f]{6}", source)))
@@ -75,6 +99,7 @@ def main() -> int:
         wrong.append("thumb.json has no `story`: the small story the picture tells, in one short sentence")
     if str(note.get("layout") or "") in {str(r).split("|")[0].removeprefix("scene:") for r in (story.get("recent") or [])[:2]}:
         wrong.append(f"layout {note['layout']} was used for one of the last two thumbnails")
+    wrong += shape_problems(note, story.get("recent") or [])
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     # a line-up of tools stands in a light studio (owner 2026-12-24); everything else stays strong in colour
     if float(((hsv[..., 1] < 40) & (hsv[..., 2] > 215)).mean()) > (.72 if str(note.get("layout") or "").startswith("line-up") else .45):

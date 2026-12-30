@@ -110,7 +110,8 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
   tests, command and workflow deleted. The posting loop's 7-second design Reels and its still posts are OFF since 2026-12-26 (`config/distribution.json` on: false, code kept);
   the loop follows Studio's master switch only.
 - A new long video is announced (owner 2026-12-23, `distribution/announce.py`): once per platform, thumbnail, what it is about, link.
-  On top of the video itself. LinkedIn only when he ticks it.
+  On top of the video itself. LinkedIn only when he ticks it. Facebook and Threads: the thumbnail as an uploaded picture, never a link card (owner 2026-12-30:
+  links "don't go far"); Threads has the link in the first reply. Videos are always uploaded, their caption opens with the story, a link is the last line.
 - Instagram videos are ALWAYS trial reels (owner 2026-12-26): Shorts, long videos and his GoClip clips, no switch to turn it off. Check what Instagram made of them:
   `goclip-post.yml` mode trials.
 - TikTok (owner 2026-12-23): through Buffer's free plan (`providers/tiktok.py`, key on Connections). A choice on every Short, long video
@@ -213,6 +214,8 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - The picture tells a small story (owner 2026-12-24): before and after with Goli in the middle (Nate Herk's Claude Projects thumbnail), or a line-up of
   tools with one leader (Cash Kali's /motion-graphics); the writer's own ideas stay. Logo looks from the same two: glass = a coloured face in a thick
   clear shell, molten = the brand's own colour, satin.
+- Never the same composition again (owner 2026-12-30: 3 in a row were Goli in the middle, trouble left, cure right, each under another slug): the designer is
+  shown our last 3 pictures (`thumb_writer.last_ones`, recent-1..3.jpg) and writes its `shape` and where Goli stands; the gate refuses the shape of the last two.
 - `tools/check_thumb.py` is the gate. Asked twice, then the stage stops: no old design takes over. By hand on a finished video:
   `thumb-edit.yml` production_id + option, then `new-thumbnail.yml` upload=<option>.
 

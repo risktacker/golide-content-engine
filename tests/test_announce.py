@@ -72,7 +72,7 @@ def test_once_per_platform_and_a_failure_is_retried_without_paying_again():
     assert Writer.calls == 1 and [n for n, _ in sent] == ["instagram", "facebook", "whop"]
     by = dict(sent)
     assert "http" not in by["instagram"].text and by["instagram"].image_url
-    assert "https://youtu.be/AAAAAAAAAAA" in by["facebook"].text and "https://youtu.be/AAAAAAAAAAA" in by["whop"].text
+    assert "http" not in by["facebook"].text and by["facebook"].image_url and "https://youtu.be/AAAAAAAAAAA" in by["whop"].text
 
 
 def test_a_made_up_number_is_sent_back():
@@ -162,3 +162,11 @@ def test_tiktok_goes_through_buffer_and_a_draft_stays_unpublished(monkeypatch):
     done = provider_from_studio_credentials("tiktok", {"api_key": "k"}).publish(
         PublishRequest(post_id="p", variant_id="v", platform="tiktok", body="b", media_ref="https://r2/v.mp4?sig=1"))
     assert done.url.endswith("/video/1") and asked[-1]["assets"] == [{"video": {"id": "vid1"}}] and not asked[-1]["saveToDraft"]
+
+
+def test_facebook_and_threads_get_a_real_picture_never_a_link_card(monkeypatch):
+    video, copy = {"id": "AAAAAAAAAAA", "title": "T"}, {"text": "Our new video is up", "hashtags": ["AI"]}
+    p = A.post_for("threads", video, copy, "https://r2/t.jpg")
+    assert "http" not in p.text and p.image_url and p.replies == ["Watch the full video: https://youtu.be/AAAAAAAAAAA"]
+    from golide_engine.distribution import adapters
+    assert A.senders()["threads"] is adapters.threads and not hasattr(adapters, "threads_card")

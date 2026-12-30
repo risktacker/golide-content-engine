@@ -70,11 +70,26 @@ def test_the_picture_and_its_style_come_back(monkeypatch, tmp_path):
     monkeypatch.setattr(W, "put", lambda job, name, data, kind="": box.__setitem__(name, data))
     monkeypatch.setattr(W, "get", lambda job, name: box.get(name))
     monkeypatch.setattr(W, "start", lambda job: box.update({"thumb.png": _png(), "thumb.json": json.dumps(
-        {"layout": "goli-cards", "finish": "molten", "colour": "#2b7bff"}).encode()}))
+        {"layout": "goli-cards", "finish": "molten", "colour": "#2b7bff", "shape": "cards", "goli_at": "left"}).encode()}))
     style = W.make("p", {"title": "t"}, [], tmp_path / "t.png", poll_seconds=0)
-    assert style == "scene:goli-cards|molten|#2b7bff" and Image.open(tmp_path / "t.png").size == (1280, 720)
+    assert style == "scene:goli-cards|molten|#2b7bff|cards|left" and Image.open(tmp_path / "t.png").size == (1280, 720)
 
 
 def test_a_finished_video_gives_its_story():
     story = W.story_of("golide-long-2026-12-22")
     assert "7 cents" in story["script"] and "cBf_vImVP10" in story["model_url"]
+
+
+def test_the_same_composition_under_another_name_is_refused():
+    C = pytest.importorskip("check_thumb")
+    last = ["scene:engine-swap|molten|#22d870", "scene:tied-to-sorted|molten|#d97757", "scene:junk-or-keep|molten|#2fe07a"]
+    assert any("another composition" in p for p in C.shape_problems({"shape": "before-after", "goli_at": "left"}, last))
+    assert any("middle" in p for p in C.shape_problems({"shape": "cards", "goli_at": "middle"}, last))
+    assert C.shape_problems({"shape": "one-object", "goli_at": "right"}, last) == []
+    assert any("another composition" in p for p in C.shape_problems({"shape": "screen", "goli_at": "left"}, ["scene:x|glass|#fff|screen|right"]))
+    assert C.shape_problems({}, [])
+
+
+def test_the_designer_is_shown_our_last_thumbnails():
+    got = W.last_ones(skip="golide-external-2026-12-30-1241")
+    assert got["recent"][0].startswith("scene:") and len(got["recent_videos"][0]) == 11 and "FdyfNR_unho" not in got["recent_videos"]

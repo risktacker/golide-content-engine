@@ -2939,7 +2939,6 @@ class ProductionService:
                 engine_cfg = {}
             if thumb_writer.switched_on(engine_cfg, str(spec["format"])) and spec.get("thumb_writer") is not False:
                 from ..edit.pipeline import outfit_today
-                from ..vector.thumb_engine import recent_designs
                 model = spec.get("source_breakout") or {}
                 sources = work / "edit" / "sources"
                 him: list[Path] = []
@@ -2948,7 +2947,7 @@ class ProductionService:
                     him = cut_out(sorted((work / "footage" / "stills").glob("him-?.png")))
                 style = thumb_writer.make(production_id, {
                     **({"presenter": True} if own_video else {}),
-                    "title": metadata["title"], "kit": outfit_today(work / "edit"), "recent": recent_designs(self.root),
+                    "title": metadata["title"], "kit": outfit_today(work / "edit"), **thumb_writer.last_ones(self.root, production_id),
                     "script": (work / "script.txt").read_text(encoding="utf-8") if (work / "script.txt").exists() else "",
                     "model_title": str(model.get("title") or ""), "model_url": str(model.get("url") or "")},
                     him or sorted(sources.glob("*-photo.png"))[:3] + sorted(sources.glob("*-top.png"))[:5], thumbnail)

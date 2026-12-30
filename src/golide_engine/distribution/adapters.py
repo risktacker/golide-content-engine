@@ -331,22 +331,6 @@ def bluesky_card(p: Post) -> str:
                 {"repo": s["did"], "collection": "app.bsky.feed.post", "record": record}, auth)["uri"]
 
 
-def threads_card(p: Post) -> str:
-    """A text post with the video as its link attachment: Threads shows the thumbnail card itself."""
-    import time
-    k = need("THREADS_ACCESS_TOKEN", "THREADS_USER_ID")
-    base, tok = f"https://graph.threads.net/v1.0/{k['THREADS_USER_ID']}", k["THREADS_ACCESS_TOKEN"]
-    c = _req(f"{base}/threads", {"media_type": "TEXT", "text": p.text[:500], "link_attachment": p.link, "access_token": tok}, form=True)
-    for _ in range(12):
-        time.sleep(5)
-        st = _req(f"https://graph.threads.net/v1.0/{c['id']}?fields=status,error_message&access_token={tok}")
-        if st.get("status") == "FINISHED":
-            break
-        if st.get("status") in ("ERROR", "EXPIRED"):
-            raise RuntimeError(f"Threads container {st.get('status')}: {st.get('error_message', '')}")
-    return _req(f"{base}/threads_publish", {"creation_id": c["id"], "access_token": tok}, form=True)["id"]
-
-
 def telegram_button(p: Post) -> str:
     k = need("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
     out = _req(f"https://api.telegram.org/bot{k['TELEGRAM_BOT_TOKEN']}/sendPhoto",

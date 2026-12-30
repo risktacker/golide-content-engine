@@ -2,8 +2,8 @@
 now we have something to be proud of, we can't be hiding"): its thumbnail, what it is about, and the link to YouTube.
 
 It looks at the channel itself, so a video is announced however it became public (the schedule, or by hand). Each platform
-gets the form that opens the video with one tap: Facebook, Bluesky and Threads a link card, Telegram the picture with a
-button, Whop the picture in the forum; Instagram the picture on the profile (its captions carry no links). This is on top
+gets its own form: Facebook and Threads the thumbnail uploaded as a real picture, never a link card (owner 2026-12-30: "embedded links...
+it doesn't go far"; Threads has the link in the first reply), Bluesky a link card, Telegram the picture with a button, Whop the picture in the forum; Instagram the picture on the profile (its captions carry no links). This is on top
 of the video itself (Instagram trial reel, Facebook video), never instead of it. LinkedIn is not in the list: he chooses
 what goes there. Once per platform per video (R2 announce/state.json); a platform that fails is tried 3 times."""
 from __future__ import annotations
@@ -25,7 +25,7 @@ LIMIT = {"instagram": 900, "facebook": 700, "bluesky": 230, "threads": 420, "tel
 VOICE = {
     "instagram": "the caption under the thumbnail: the most surprising thing in the video first, 2-4 short lines on what they will see, then: "
                  "watch the full video on YouTube, link in bio. No URL",
-    "facebook": "2-3 short paragraphs: say our new video is out, what happens in it, why it matters to them",
+    "facebook": "2-3 short paragraphs: say our new video is out, what happens in it, why it matters to them, then: the full video is on this page and on our YouTube (GOLIDE). No URL",
     "bluesky": "1-2 sentences, max 230 characters: our new video is out and the one thing that makes it worth opening",
     "threads": "2-3 short lines: our new video is out, the surprise in it, a real question people can answer",
     "telegram": "written to people who already follow us: the new video is up, then 3 short lines on what is in it",
@@ -116,11 +116,10 @@ def post_for(platform: str, video: dict[str, Any], copy: dict[str, Any], picture
         text = f"{text}\n\n{' '.join(words_)}".strip()
     elif platform == "whop":
         text = f"{text}\n\n**[Watch it on YouTube]({link})**"
-    elif platform == "facebook":
-        text = f"{text}\n\nWatch it here: {link}\n\n{tags}"
     else:
         text = f"{text}\n\n{tags}"
-    return Post(platform=platform, text=text.strip(), title=video["title"], link=link, image_url=picture)
+    return Post(platform=platform, text=text.strip(), title=video["title"], link=link, image_url=picture,
+                replies=[f"Watch the full video: {link}"] if platform == "threads" else [])
 
 
 def run(store, youtube, writer, picture_url: Callable[[dict], str], send: dict[str, Callable[[Post], str]],
@@ -177,7 +176,7 @@ def senders(drafts: list[str] | tuple = ()) -> dict[str, Callable[[Post], str]]:
                                                    media_ref=p.image_url if how.get("picture") else None,
                                                    link=p.link if how.get("link") else None)).content_id
         return go
-    return {"instagram": studio("instagram", picture=True), "facebook": studio("facebook", link=True),
-            "bluesky": adapters.bluesky_card, "threads": adapters.threads_card, "telegram": adapters.telegram_button,
+    return {"instagram": studio("instagram", picture=True), "facebook": studio("facebook", picture=True),
+            "bluesky": adapters.bluesky_card, "threads": adapters.threads, "telegram": adapters.telegram_button,
             "whop": adapters.whop_picture,
             "tiktok": lambda p: adapters.tiktok(p, draft="tiktok" in drafts)}

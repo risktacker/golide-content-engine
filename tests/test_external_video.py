@@ -30,7 +30,7 @@ def test_spec_detection_research_reference_and_link():
 
 def test_link_in_captions_but_not_on_instagram():
     meta = {"description": "A video.", "keywords": ["job search"], "hashtags": ["#jobs"], "link": "https://example.com/x"}
-    assert social_caption("Title", meta, 2200).split("\n\n")[1] == "Link: https://example.com/x"
+    assert social_caption("Title", meta, 2200).split("\n\n")[-1] == "More: https://example.com/x"
     assert "https://example.com/x" not in social_caption("Title", meta, 2200, include_link=False)
 
 

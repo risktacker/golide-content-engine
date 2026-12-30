@@ -215,7 +215,7 @@ def long_social_payload(*, content_id: str, metadata: dict[str, Any], video_ref:
             {"platform": "linkedin", "title": "", "body": caption, "media_ref": video_ref,
              "parts": [f"cover:{cover_ref}"] if cover_ref else []},
             # Instagram captions stop at 2,200 characters.
-            {"platform": "instagram", "title": "", "body": social_caption(title, metadata, 2200), "media_ref": video_ref,
+            {"platform": "instagram", "title": "", "body": social_caption(title, metadata, 2200, include_link=False), "media_ref": video_ref,
              "parts": [f"cover:{cover_ref}"] if cover_ref else []},
             {"platform": "tiktok", "title": "", "body": social_caption(title, metadata, 2000, include_link=False),
              "media_ref": video_ref, "parts": []},
