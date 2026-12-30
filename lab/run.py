@@ -32,7 +32,7 @@ if got:
 from golide_engine.goclip.pro_edit import _store
 st = _store()
 for n in (1, 2):
-    for f in (f"goclip-0{n}.mp4", f"goclip-0{n}-clean.mp4", f"goclip-0{n}-pro.mp4", f"goclip-0{n}-edit.json"):
+    for f in (f"goclip-0{n}.mp4", f"goclip-0{n}-src.mp4", f"goclip-0{n}-pro.mp4", f"goclip-0{n}-edit.json"):
         r = subprocess.run(["curl", "-sSfL", "-o", str(out / f), st._presign("GET", f"temp/goclip/917fe379-398/{f}", 3600)], capture_output=True, text=True); print("FILE", f, r.returncode, r.stderr[:80], flush=True)
 import numpy as np, time
 from faster_whisper import WhisperModel
@@ -42,5 +42,5 @@ audio = np.frombuffer(raw, np.float32).copy(); found = {}
 for name, model, kw in (("small auto (today)", "small", dict(beam_size=1)), ("small en", "small", dict(beam_size=5, language="en")), ("turbo auto", "large-v3-turbo", dict(beam_size=5)), ("large en", "large-v3", dict(beam_size=5, language="en", condition_on_previous_text=False))):
     t = time.time(); m = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=os.cpu_count()); seg, info = m.transcribe(audio, word_timestamps=True, vad_filter=True, **kw)
     ws = [[round(w.start, 2), round(w.end, 2), w.word.strip(), round(w.probability, 2)] for s in seg for w in s.words or []]; found[name] = ws
-    print("SPEECH", name, info.language, round(info.language_probability, 2), sorted(info.all_language_probs or [], key=lambda x: -x[1])[:3], f"{time.time() - t:.0f}s", " ".join(w[2] for w in ws), "\n", flush=True); del m
+    print("SPEECH", name, info.language, round(info.language_probability, 2), sorted(info.all_language_probs or [], key=lambda x: -x[1])[:3], f"{time.time() - t:.0f}s", len(ws), "words", flush=True); del m
 (out / "speech.json").write_text(json.dumps(found))

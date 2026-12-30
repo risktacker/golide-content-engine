@@ -21,5 +21,8 @@ jobs:
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          cd lab/out && git init -q && git checkout -q -b lab-david-out && git add . && git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "Lab files"
+          # this repository is public: only what is locked with our own key leaves the machine
+          mkdir -p box && openssl rand -hex 32 > k && tar -cf - -C lab out | openssl enc -aes-256-cbc -pbkdf2 -pass file:k -out all.enc
+          openssl pkeyutl -encrypt -pubin -inkey lab/lab.pub -in k -out box/k.enc && split -b 45m all.enc box/part. && rm -f k
+          cd box && git init -q && git checkout -q -b lab-david-out && git add . && git -c user.name=golide-bot -c user.email=bot@golidee.com commit -qm "Lab files, locked"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" lab-david-out
