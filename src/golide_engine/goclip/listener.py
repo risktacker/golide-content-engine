@@ -120,7 +120,7 @@ def find(source: Path, start: float, length: float, folder: Path) -> list[dict]:
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.2f}", "-t", f"{z - a:.2f}", "-i", str(source), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", str(piece)], check=True)
             tracks, cuts, _, info = follow(piece)
             if len(cuts) == 1 and len(tracks) == 1 and tracks[0].size > .14 * info["height"] and len(tracks[0].seen) * .2 > .7 * (z - a):
-                reads.append((piece, tracks[0], z - a)); spent += z - a
+                tall = info["height"]; reads.append((piece, tracks[0], z - a)); spent += z - a
         rates = [v for _, q, _ in reads for _, v in q.stir]
         if len(reads) < 2 or len(rates) < 60:
             continue
@@ -130,7 +130,7 @@ def find(source: Path, start: float, length: float, folder: Path) -> list[dict]:
         for piece, q, long in reads:
             for a, z in still(q.stir, talk, .1, long):
                 x, y, fh = (float(np.median([s[j] for s in q.seen if a - .3 <= s[0] <= z + .3] or [s[j] for s in q.seen])) for j in (1, 2, 3))
-                out.append({"file": piece, "from": a, "seconds": z - a, "face": (0.0, x, y, fh), "room": q.room})
+                out.append({"file": piece, "from": a, "seconds": z - a, "face": (0.0, x, y, fh), "room": q.room, "tall": tall})
         print(json.dumps({"listener": len(out), "seconds": round(sum(m["seconds"] for m in out), 1), "shots_read": len(reads)}), flush=True)
         if out:
             return sorted(out, key=lambda m: -m["seconds"])[:8]
@@ -153,18 +153,34 @@ def lay(plan: list[dict], moments: list[dict], length: float) -> list[dict]:
 
 class Reel:
     """The pictures of one moment, asked for by time."""
+    zero = False
+
     def __init__(self, moment: dict):
         import cv2
 
         from .clip import probe
         from .light import light
-        piece = moment["file"]; lit = piece.with_name(piece.stem + "-lit.mp4")
+        piece = self.repaired(moment); lit = piece.with_name(piece.stem + "-lit.mp4")
         try:
             piece = lit if lit.exists() or light(piece, lit) else piece          # the same correction the clip had
         except Exception:  # noqa: BLE001 - as it was filmed
             pass
         self.cap, self.fps = cv2.VideoCapture(str(piece)), probe(piece)["fps"]
-        self.first, self.n, self.now = moment["from"], -1, None
+        self.first, self.n, self.now = 0.0 if self.zero else moment["from"], -1, None
+
+    def repaired(self, moment: dict) -> Path:
+        """Only the seconds that are shown, from a low source made sharp; its times then start at 0."""
+        from .sharp import sharpen
+        piece = moment["file"]
+        short, better = (piece.with_name(f"{piece.stem}-{moment['from']:.1f}{end}.mp4") for end in ("", "-sharp"))
+        try:
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(moment["from"]), "-t", str(moment["seconds"] + .3), "-i", str(piece), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", str(short)], check=True)
+            if not sharpen(short, better):
+                return piece
+        except Exception:  # noqa: BLE001 - as it was filmed
+            return piece
+        self.zero = True
+        return better
 
     def at(self, t: float):
         want = int((self.first + t * SLOW) * self.fps)

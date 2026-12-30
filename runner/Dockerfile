@@ -12,7 +12,7 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-cert
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install -q --no-cache-dir -e . 'faster-whisper>=1.1,<2' 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10,<13' 'claude-agent-sdk==0.2.204'
+RUN pip install -q --no-cache-dir -e . 'faster-whisper>=1.1,<2' 'opencv-python-headless>=4.8,<5' 'openvino>=2024.4' 'numpy>=2,<3' 'pillow>=10,<13' 'claude-agent-sdk==0.2.204'
 COPY config ./config
 COPY remotion/package.json remotion/package-lock.json remotion/tsconfig.json ./remotion/
 COPY tools/setup_video_repos.sh ./tools/

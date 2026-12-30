@@ -544,7 +544,8 @@ def frame(segment: Path, out: Path, source: Path | None = None, start: float = 0
                     g["reel"] = g.get("reel") or listener.Reel(g["moment"])
                     other = g["reel"].at(t - g["from"])
                 for panel, path, shown in ((TOP, g["a"], picture), (LOW, g["b"], other)):
-                    _set(canvas, cut(shown, path[j], panel[2:]), panel, corner)
+                    grown = shown.shape[0] / g["moment"]["tall"] if shown is not picture else 1.0          # the repaired picture is bigger than the one he was read on
+                    _set(canvas, cut(shown, tuple(v * grown for v in path[j]), panel[2:]), panel, corner)
             else:
                 ph = round(h * OUT_W / w); canvas[420:420 + ph] = cv2.resize(picture, (OUT_W, ph), interpolation=cv2.INTER_AREA)
         sink.stdin.write(cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB).tobytes()); i += 1

@@ -766,6 +766,15 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{moment.start:.2f}", "-i", str(source),
                     "-t", f"{length:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14",
                     "-c:a", "aac", "-b:a", "192k", str(segment)], check=True)
+    better = folder / f"sharp{index}.mp4"
+    try:                                    # a 360p source is repaired first (sharp.py)
+        from .sharp import sharpen
+        if sharpen(segment, better):
+            better.replace(segment)
+    except Exception as error:  # noqa: BLE001 - soft is better than nothing
+        print(json.dumps({"goclip_sharp": "not used", "error": str(error)[:200]}), flush=True)
+    finally:
+        better.unlink(missing_ok=True)
     lit = folder / f"lit{index}.mp4"
     try:                                    # the light corrected like in Lightroom (light.py); what it cannot read stays as it was filmed
         from .light import light
