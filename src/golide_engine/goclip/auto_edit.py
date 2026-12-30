@@ -443,6 +443,13 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
     def step(*args: str) -> None:
         sys.argv = ["pro_edit", *args]
         pro()
+
+    def free(bare: Path) -> Path:                        # the free plan's small "Made with GoClip", under the captions: it stays whatever style is picked
+        return brand(bare, bare.with_name("tagged.mp4"), FREE_TAG)
+    if look.startswith("captions:"):                                         # only the captions change: no picture is drawn again
+        from .caption_layer import safe_change
+        safe_change(job, n, folder, look)
+        return
     if look != "second":
         step("report", job, str(n), "editing")
     base = f"temp/goclip/{job}/goclip-{n:02d}"
@@ -455,7 +462,9 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
         own = own_files(json.loads(body), folder, look.split(":")[2] if look.startswith("picture:") else "-")
         if look.startswith("picture:") and not own:
             raise RuntimeError("that picture is not in the kit any more")
-        took = remake(folder / "clip.mp4", folder / "was.tgz", look, folder / "work", folder / "final.mp4", own[0] if own else None)
+        kept = folder / "caps-was.json"                      # the caption style he picked stays on the changed edit
+        had = subprocess.run(["curl", "-sSfL", "-o", str(kept), _store()._presign("GET", base + "-caps.json", 900)], capture_output=True).returncode == 0
+        took = remake(folder / "clip.mp4", folder / "was.tgz", look, folder / "work", folder / "final.mp4", own[0] if own else None, json.loads(kept.read_text(encoding="utf-8")).get("style") if had else None, free if tag else None)
         if look == "second":                             # the other version stands beside the first, it never takes its place
             from .pro_edit import _put, brand_kit, cover, report
             final, front = folder / "final.mp4", cover(folder / "final.mp4", folder / "cover.jpg")
@@ -465,8 +474,6 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
             report(job, n, "second", "", final.stat().st_size)
             return
         (folder / "work" / "project.tgz").replace(folder / "project.tgz")
-        if tag:
-            brand(folder / "final.mp4", folder / "tagged.mp4", FREE_TAG).replace(folder / "final.mp4")
         (folder / "report.json").write_text(json.dumps({"shots": took["shots"]}), encoding="utf-8")
         step("deliver", job, str(n), str(folder), f"{max(1, round((time.time() - began) / 60))} min")
         return
@@ -477,11 +484,9 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
     from .library_edit import PRO, edit
     from .pro_edit import brand_kit
     tier, (own_kit, logo) = str(told.get("tier") or "free"), brand_kit(folder, job)
-    took = edit(folder / "clip.mp4", sheet, asker(job), folder / "work", final, turn, tier, {"colour": own_kit.get("color"), "file": logo}, own_files(told, folder) if tier in PRO else None)
+    took = edit(folder / "clip.mp4", sheet, asker(job), folder / "work", final, turn, tier, {"colour": own_kit.get("color"), "file": logo}, own_files(told, folder) if tier in PRO else None, free if tag else None)
     graphics = took.pop("graphics")
     (folder / "work" / "project.tgz").replace(folder / "project.tgz")
-    if tag:                                              # the free plan's small "Made with GoClip"
-        brand(final, folder / "tagged.mp4", FREE_TAG).replace(final)
     (folder / "report.json").write_text(json.dumps({"shots": graphics}), encoding="utf-8")
     print(json.dumps({"customer_edit": f"{job}/{n}", **took}), flush=True)
     step("deliver", job, str(n), str(folder), f"{max(1, round((time.time() - began) / 60))} min")

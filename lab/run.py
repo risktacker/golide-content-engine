@@ -1,35 +1,15 @@
-import json, os, subprocess, sys, time, urllib.request, urllib.error
+import json, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, "src")
 out = Path("lab/out"); out.mkdir(parents=True, exist_ok=True)
-tok = os.environ["APIFY_TOKEN"].strip(); URL = "https://www.youtube.com/watch?v=pN4EAXGAVtQ"
-def req(method, path, body=None):
-    r = urllib.request.Request("https://api.apify.com/v2" + path, data=json.dumps(body).encode() if body is not None else None, method=method, headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(r, timeout=120) as f: return json.loads(f.read().decode() or "{}")
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"{e.code} " + " ".join(e.read().decode()[:600].split()))
-def size(u):
-    return subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,codec_name,bit_rate", "-of", "csv=p=0", u], capture_output=True, text=True).stdout.strip()
-import golide_engine.apify_video as A
-def home(q, cap):
-    rows = A._items(req, A.HOME_ACTOR, cap, {"videoUrls": [URL], "quality": q, "format": "mp4"}, 2048)
-    row = next((i for i in rows if i.get("downloadUrl")), None)
-    if not row: raise RuntimeError(json.dumps(rows)[:500])
-    return {"fileUrl": row["downloadUrl"]}
-def many(q):
-    rows = A._items(req, A.MANY_SITES, 1.0, {"startUrls": [{"url": URL}], "videoQuality": q, "maxItemsPerUrl": 1, "maxDurationSeconds": 4 * 3600, "maxFileSizeMb": 4000, "proxyConfiguration": {"useApifyProxy": True}, "directDownload": True})
-    row = next((i for i in rows if i.get("fileUrl")), None)
-    if not row: raise RuntimeError(json.dumps(rows)[:500])
-    return row
-got = None
-for name, way in (("home 1080", lambda: home("1080p", 2)), ("many sites 1080", lambda: many("1080")), ("first 1080", lambda: A._one_run(req, URL, "1080p"))):
-    t = time.time()
-    try:
-        row = way(); s = size(row["fileUrl"]); print("WAY", name, s, f"{time.time() - t:.0f}s", flush=True)
-        if s and int(s.split(",")[2]) >= 720: got = row["fileUrl"]; break
-    except Exception as e: print("WAY", name, "failed", f"{time.time() - t:.0f}s", str(e)[:600], flush=True)
-if got:
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "3105", "-t", "135", "-i", got, "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-c:a", "aac", "-b:a", "192k", str(out / "part.mp4")], check=True)
-    print("PART", size(str(out / "part.mp4")), (out / "part.mp4").stat().st_size, flush=True)
-(out / "note.txt").write_text("done")
+from golide_engine.goclip.pro_edit import _store
+from golide_engine.goclip import listener, talkers
+st = _store(); src = Path("lab/source.mp4")
+r = subprocess.run(["curl", "-sSfL", "-o", str(src), st._presign("GET", "temp/goclip/cache/917fe379-398/source.mp4", 3600)], capture_output=True, text=True)
+print("SOURCE", r.returncode, r.stderr[:100].split("http")[0], src.stat().st_size if src.exists() else 0, flush=True)
+for n, (a, long) in enumerate(((3106, 45), (3155, 45)), 1):
+    t = time.time(); seg = out / f"seg{n}.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-t", str(long), "-i", str(src), "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-c:a", "aac", str(seg)], check=True)
+    looks = listener.find(src, a, long, out / f"looks{n}")
+    print("LOOKS", n, [(round(m["from"], 1), round(m["seconds"], 1), [round(v) for v in m["face"]]) for m in looks], f"{time.time() - t:.0f}s", flush=True)
+    print("FRAMES", n, json.dumps(talkers.frame(seg, out / f"cards{n}.mp4", src, a)), f"{time.time() - t:.0f}s", flush=True)

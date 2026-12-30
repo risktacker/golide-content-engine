@@ -148,7 +148,36 @@ def probe(path: Path) -> dict[str, float]:
 
 # ---------------------------------------------------------------- words
 
-def transcribe(source: Path, folder: Path, model_name: str = "small") -> list[Word]:
+SPEECH_MODEL = os.getenv("GOCLIP_SPEECH_MODEL", "")       # empty: the owner's own clips the big one, a customer's the one in the container
+ENGLISH_NEAR = 0.15            # an accent is not another language: English this likely, on English that is written, is English
+
+
+def spoken_language(model, audio, title: str = "") -> str | None:
+    """The language of the whole video, asked at up to 8 places with speech in them. The model's own guess listens to the first 30 seconds only
+    and takes an accent for another language (30 Dec 2026, English from Zambia). None = let the model decide."""
+    import numpy as np
+    span, total = 30 * 16000, len(audio)
+    starts = sorted({int(v) for v in np.linspace(0, max(0, total - span), 8)}) if total > span else [0]
+    loud = sorted(starts, key=lambda a: -float(np.abs(audio[a:a + span]).mean()))[:8]
+    sums: dict[str, float] = {}
+    for a in loud:
+        try:
+            _best, _p, every = model.detect_language(audio[a:a + span])
+        except Exception:  # noqa: BLE001 - this place says nothing; the others do
+            continue
+        for name, p in every:
+            sums[name] = sums.get(name, 0.0) + float(p) / len(loud)
+    if not sums:
+        return None
+    best = max(sums, key=sums.get)
+    plain = bool(re.search(r"\b(the|and|how|why|what|to|of|with|your|you|is|are|for|on)\b", title, re.I))
+    if best != "en" and (sums.get("en", 0) >= sums[best] * 0.6 or plain and sums.get("en", 0) >= ENGLISH_NEAR):
+        best = "en"
+    print(json.dumps({"goclip_language": best, "heard": {k: round(v, 2) for k, v in sorted(sums.items(), key=lambda e: -e[1])[:4]}}), flush=True)
+    return best
+
+
+def transcribe(source: Path, folder: Path, model_name: str = "", title: str = "") -> list[Word]:
     # ffmpeg hands the sound over as 16 kHz mono samples, so faster-whisper never opens the file itself (its own
     # file reader broke on the new PyAV: "open() got an unexpected keyword argument 'metadata_errors'")
     import numpy as np
@@ -157,8 +186,16 @@ def transcribe(source: Path, folder: Path, model_name: str = "small") -> list[Wo
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(source), "-vn", "-ac", "1", "-ar", "16000",
                           "-f", "f32le", "-"], check=True, capture_output=True).stdout
     audio = np.frombuffer(raw, dtype=np.float32).copy()
-    model = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
-    segments, _info = model.transcribe(audio, word_timestamps=True, vad_filter=True, beam_size=1)
+    model_name = model_name or SPEECH_MODEL or ("small" if os.getenv("GOCLIP_TASK_TOKEN") else "large-v3-turbo")
+    threads = os.cpu_count() or 4
+    big = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=threads)
+    # tried on English from Zambia (30 Dec 2026): the small model said Swahili at 84%, the big one English at 99.9%. The big one always names the
+    # language; it writes the words too, except a customer's long video, where the small one is told which language it hears
+    language = spoken_language(big, audio, title)
+    model = big if model_name == "large-v3-turbo" or len(audio) < 20 * 60 * 16000 else WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=threads)
+    names = (f"{title.strip()[:180]}. " if title.strip() else "")        # names in the title are written the way the title writes them
+    segments, _info = model.transcribe(audio, word_timestamps=True, vad_filter=True, beam_size=5, language=language,
+                                       initial_prompt=names or None, condition_on_previous_text=False)
     words: list[Word] = []
     for seg in segments:
         for w in seg.words or []:
@@ -729,6 +766,15 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{moment.start:.2f}", "-i", str(source),
                     "-t", f"{length:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14",
                     "-c:a", "aac", "-b:a", "192k", str(segment)], check=True)
+    lit = folder / f"lit{index}.mp4"
+    try:                                    # the light corrected like in Lightroom (light.py); what it cannot read stays as it was filmed
+        from .light import light
+        if light(segment, lit):
+            lit.replace(segment)
+    except Exception as error:  # noqa: BLE001 - a clip is never lost to its light
+        print(json.dumps({"goclip_light": "not used", "error": str(error)[:200]}), flush=True)
+    finally:
+        lit.unlink(missing_ok=True)
     seg_info = probe(segment)
     w, h, fps = int(seg_info["width"]), int(seg_info["height"]), seg_info["fps"]
     vertical = w / h <= 9 / 16 + 0.01
@@ -832,14 +878,14 @@ def cards_path(video: Path) -> Path:
     return video.with_name(video.stem + "-cards.mp4")
 
 
-def talker_frames(segment: Path, clean: Path, beside: Path | None = None) -> list[dict]:
+def talker_frames(segment: Path, clean: Path, beside: Path | None = None, source: Path | None = None, start: float = 0.0) -> list[dict]:
     """Pro: the clean copy framed by who is talking (talkers.py); [] when there is nobody to follow, and the clean copy stays as it was.
     `beside` (the owner's own clips, where Claude directs): the framed copy is kept next to the clean one, and only when two cards stand in it."""
     from .talkers import frame
     framed = clean.with_name(clean.stem + "-framed.mp4")
     try:
         info = probe(segment)
-        frames = frame(segment, framed) if info["width"] / info["height"] > 1.2 else []
+        frames = frame(segment, framed, source, start) if info["width"] / info["height"] > 1.2 else []
         if any(f["kind"] == "two" if beside else f["kind"] != "wide" for f in frames):
             framed.replace(beside or clean)
             return frames
@@ -930,7 +976,7 @@ def run(job_id: str, work: Path) -> None:
             raise RuntimeError(paid.get("error") or "not enough minutes left")
         if not words:
             say("transcribing", f"{int(info['duration'] // 60)} min of video")
-            words = transcribe(source, work)
+            words = transcribe(source, work, title=str(origin.get("title") or job.get("title") or ""))
             cached_meta.write_text(json.dumps({"origin": origin, "words": [[w.start, w.end, w.text] for w in words]}),
                                    encoding="utf-8")
             _put(cached_meta, f"{cache}/cache.json", "application/json")
@@ -970,7 +1016,7 @@ def run(job_id: str, work: Path) -> None:
             video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"),
                                        meta.get("hook_text", "") if hook_text_on() else "", keep=follows)
             clean = clean_path(video)
-            frames = talker_frames(clips_dir / f"seg{i}.mp4", clean, cards_path(video) if mine else None) if follows else []
+            frames = talker_frames(clips_dir / f"seg{i}.mp4", clean, cards_path(video) if mine else None, source, m.start) if follows else []
             cards = [{"from": f["from"], "to": f["to"]} for f in frames if f["kind"] == "two"] if mine else []
             if job.get("tag"):                  # the free plan's small "Made with GoClip"
                 from .pro_edit import FREE_TAG, brand
