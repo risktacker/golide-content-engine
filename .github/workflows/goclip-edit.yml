@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check (is the plan token working) | edit | cover (make an edited clip's cover again) | brand (its branded copy) | fix (change an edit already made)"
+        description: "check (is the plan token working) | edit | cover (make an edited clip's cover again) | brand (its branded copy) | fix (change an edit already made) | captions (another caption style, change = captions:look:colour)"
         required: true
         default: "check"
       job_id:
@@ -76,6 +76,32 @@ jobs:
           python -m golide_engine.goclip.pro_edit "$MODE" "$JOB" "$N" out && exit 0
           if [ "$MODE" = brand ]; then python -m golide_engine.goclip.pro_edit report "$JOB" "$N" unbranded; fi
           exit 1
+
+  captions:       # another caption style or colour on a finished edit (30 Dec 2026): no Claude, change = captions:<look>:<colour>
+    if: inputs.mode == 'captions'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: remotion/package-lock.json }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-inter >/dev/null
+          python -m pip install -q -e . 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10'
+          cd remotion && npm ci --no-audit --no-fund --loglevel=error && npx remotion browser ensure >/dev/null
+      - env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          JOB: ${{ inputs.job_id }}
+          N: ${{ inputs.n }}
+          CHANGE: ${{ inputs.change }}
+        run: python -m golide_engine.goclip.caption_layer change "$JOB" "$N" out "$CHANGE"
 
   fetch:
     if: inputs.mode == 'edit' || inputs.mode == 'fix'
@@ -152,6 +178,14 @@ jobs:
         run: cd "$WS" && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" "$MODEL" api "$RUNNER_TEMP/run-api.jsonl"
       - name: Collect the edit
         run: bash tools/goclip_collect.sh "$WS" done
+      - name: The captions, laid over the edit
+        env: { MODE: "${{ inputs.mode }}" }
+        run: |
+          if [ "$MODE" != fix ] || [ -s in/caps.json ]; then
+            python -m pip install -q -e . 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10'
+            (cd remotion && npx remotion browser ensure >/dev/null)
+            python -m golide_engine.goclip.caption_layer finish done done/clip.mp4 done/clip.json done/captions.json
+          fi
       - uses: actions/upload-artifact@v4
         with: { name: edit, path: done, retention-days: 7 }
 

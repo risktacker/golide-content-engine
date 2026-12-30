@@ -471,7 +471,7 @@ def keep(the_plan: dict, folder: Path, out: Path) -> Path:
     return out
 
 
-def remake(clip: Path, project: Path, order: str, work: Path, out: Path, picture: dict | None = None) -> dict:
+def remake(clip: Path, project: Path, order: str, work: Path, out: Path, picture: dict | None = None, style: dict | None = None, tag=None) -> dict:
     """The finished edit with one change, from its kept plan: nothing is read again and no model is asked."""
     import tarfile
 
@@ -483,7 +483,8 @@ def remake(clip: Path, project: Path, order: str, work: Path, out: Path, picture
     if picture:
         shown = picture_file(picture["file"], work / "public", picture["id"])
     the_plan = change(json.loads((work / "plan.json").read_text(encoding="utf-8")), order, (picture or {}).get("name", ""), shown)
-    took = {**render(clip, the_plan, work / "public", out), "shots": shots_of(the_plan)}
+    took = {**render(clip, the_plan, work / "public", work / "base.mp4"), "shots": shots_of(the_plan)}
+    with_captions(tag(work / "base.mp4") if tag else work / "base.mp4", the_plan, style or caption_style(the_plan), work, out)
     info = probe(out)
     found = problems(info, probe(clip), read_frames(out, info["duration"], work / "sheet.jpg", 1.0))
     if found:
@@ -508,7 +509,26 @@ def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
     return {"render_s": round(time.time() - began, 1)}
 
 
-def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0, tier: str = "pro", brand: dict | None = None, pictures: list[dict] | None = None) -> dict:
+def with_captions(bare: Path, the_plan: dict, style: dict, work: Path, out: Path) -> dict:
+    """The edit without captions is kept (base.mp4) with its caption layer beside it (caps.json); the finished one has them laid over."""
+    from . import caption_layer as C
+    base, told = work / "base.mp4", C.of_plan(the_plan)
+    if bare != base:
+        shutil.copy(bare, base)
+    (work / "caps.json").write_text(json.dumps({**told, "style": style}, ensure_ascii=False), encoding="utf-8")
+    C.bake(base, told, style, work / "caps", out)
+    return style
+
+
+def caption_style(the_plan: dict) -> dict:
+    """A customer's own choice, else his brand kit, else the plan's usual: Pro the serif, the others the block."""
+    from .caption_layer import style_of
+    kept = the_plan.get("captionStyle") or {}
+    colour = kept.get("colour") or (the_plan.get("brand") or {}).get("colour") or the_plan.get("accent") or ""
+    return style_of(kept.get("look") or ("serif" if the_plan.get("tier") in PRO else "block"), colour, kept.get("variant") or the_plan.get("captionLook") or "")
+
+
+def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0, tier: str = "pro", brand: dict | None = None, pictures: list[dict] | None = None, tag=None) -> dict:
     """The whole library edit of one clip. ask(text) -> the reading's proposals."""
     from concurrent.futures import ThreadPoolExecutor
 
@@ -521,7 +541,8 @@ def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0, tie
     with ThreadPoolExecutor(2) as both:
         first, second = both.map(ask, (said, said))
     the_plan = plan(clip, sheet, first + second, folder, look, tier, brand, pictures)
-    took = {**render(clip, the_plan, folder, out), "shots": [s["shot"] for s in the_plan["scenes"]], "graphics": shots_of(the_plan)}
+    took = {**render(clip, the_plan, folder, work / "base.mp4"), "shots": [s["shot"] for s in the_plan["scenes"]], "graphics": shots_of(the_plan)}
+    with_captions(tag(work / "base.mp4") if tag else work / "base.mp4", the_plan, caption_style(the_plan), work, out)
     info = probe(out)
     found = problems(info, probe(clip), read_frames(out, info["duration"], work / "sheet.jpg", 1.0))
     if found:

@@ -224,13 +224,11 @@ def main() -> None:
     if sys.argv[1] == "report":            # report <job> <n> <status> <note>
         report(sys.argv[2], int(sys.argv[3]), sys.argv[4], sys.argv[5] if len(sys.argv) > 5 else "")
         return
-    if sys.argv[1] == "serif":             # serif <workspace>: the lines of the second caption font, timed on his voice
-        from .auto_edit import loud_words
-        from .library_edit import captions_pro
+    if sys.argv[1] == "lines":             # lines <workspace>: the captions' lines, timed on his voice; the engine draws them after the edit
+        from .caption_layer import lines_of
         ws = Path(sys.argv[2])
         told = json.loads((ws / "clip.json").read_text(encoding="utf-8"))
-        lines = captions_pro(told["words"], told["duration"], loud_words(ws / "public/clip.mp4", told["words"]))
-        (ws / "captions.json").write_text(json.dumps(lines, ensure_ascii=False), encoding="utf-8")
+        (ws / "captions.json").write_text(json.dumps(lines_of(ws / "public/clip.mp4", told["words"], told["duration"]), ensure_ascii=False), encoding="utf-8")
         return
     mode, job, n, folder = sys.argv[1], sys.argv[2], int(sys.argv[3]), Path(sys.argv[4])
     base = f"temp/goclip/{job}/goclip-{n:02d}"
@@ -246,15 +244,36 @@ def main() -> None:
             got = subprocess.run(["curl", "-sSfL", "-o", str(folder / "project.tgz"), store._presign("GET", base + "-project.tgz", 900)])
             if got.returncode:
                 raise SystemExit(f"the project of clip {n}'s edit is not in storage any more: edit the clip again")
+            # an edit made with its captions as a layer has this file; an older one drew them itself and keeps them
+            if subprocess.run(["curl", "-sSfL", "-o", str(folder / "caps.json"), store._presign("GET", base + "-caps.json", 900)], capture_output=True).returncode:
+                (folder / "caps.json").unlink(missing_ok=True)
         kit, _ = brand_kit(folder, job)          # the caption colour and look of the brand kit go to the editor
         sheet = json.loads((folder / "clip.json").read_text(encoding="utf-8"))
         sheet["style"] = {"caption_color": kit.get("caption_color") or "", "caption_look": kit.get("caption_look") or "",
                           **({} if is_fix() else {"caption_font": clip_font(job, n)})}      # a change keeps the font its edit has
+        if (folder / "caps.json").exists():      # the style the clip has now stays
+            now = json.loads((folder / "caps.json").read_text(encoding="utf-8")).get("style") or {}
+            sheet["style"] = {"caption_color": now.get("colour") or "", "caption_look": now.get("variant") or "", "caption_font": now.get("look") or "block"}
         if sheet.get("cards") and not is_fix():
             got = subprocess.run(["curl", "-sSfL", "-o", str(folder / "cards.mp4"), store._presign("GET", base + "-cards.mp4", 900)])
             if got.returncode:
                 sheet.pop("cards"); (folder / "cards.mp4").unlink(missing_ok=True)
         (folder / "clip.json").write_text(json.dumps(sheet, ensure_ascii=False), encoding="utf-8")
+        return
+    if mode == "captions":                   # another caption style on a finished edit: only the finished files change
+        store, edit, info = _store(), folder / "final.mp4", probe(folder / "final.mp4")
+        found = problems(info, probe(folder / "base.mp4"), [])
+        if found:
+            raise SystemExit("the captions could not be laid over the edit: " + "; ".join(found))
+        front = cover(edit, folder / "cover.jpg")
+        files, branded = [(edit, base + "-pro.mp4", "video/mp4"), (front, base + "-pro.jpg", "image/jpeg"), (folder / "caps.json", base + "-caps.json", "application/json")], False
+        try:
+            files.insert(0, (brand(edit, folder / "brand.mp4", *brand_kit(folder, job)), base + "-pro-brand.mp4", "video/mp4")); branded = True
+        except Exception as error:  # noqa: BLE001 - a clip without a tag has no branded copy to change
+            print(f"::warning::no branded copy: {error}", flush=True)
+        for path, key, kind in files:
+            _put(store, path, key, kind)
+        report(job, n, "captions", "", sum(path.stat().st_size for path, _, _ in files), branded, captions=json.loads((folder / "caps.json").read_text(encoding="utf-8"))["style"])
         return
     if mode == "cover":
         folder.mkdir(parents=True, exist_ok=True)
@@ -300,6 +319,11 @@ def main() -> None:
         project, branded = folder / "project.tgz", False
         if project.exists():
             files.append((project, base + "-project.tgz", "application/gzip"))
+        style = None
+        found = next((d for d in (folder, folder / "work") if (d / "caps.json").exists() and (d / "base.mp4").exists()), None)
+        if found:                            # the edit without captions and its caption layer: style and colour can be changed on the clip
+            files += [(found / "base.mp4", base + "-base.mp4", "video/mp4"), (found / "caps.json", base + "-caps.json", "application/json")]
+            style = json.loads((found / "caps.json").read_text(encoding="utf-8")).get("style")
         try:                                 # the tag never costs a finished edit: without it the edit is still delivered
             files.append((brand(edit, folder / "brand.mp4", *brand_kit(folder, job)), base + "-pro-brand.mp4", "video/mp4"))
             branded = True
@@ -314,7 +338,7 @@ def main() -> None:
         for path, key, kind in files:
             _put(store, path, key, kind)
         report(job, n, "done", sys.argv[5] if len(sys.argv) > 5 else "",
-               sum(path.stat().st_size for path, _, _ in files), branded, shots=shots(folder), project=project.exists())
+               sum(path.stat().st_size for path, _, _ in files), branded, shots=shots(folder), project=project.exists(), **({"captions": style} if style else {}))
         print(json.dumps({"goclip_edit": f"{job}/{n}", "saved": base + "-pro.mp4"}), flush=True)
 
 

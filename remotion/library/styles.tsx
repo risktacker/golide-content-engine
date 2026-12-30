@@ -1,20 +1,23 @@
-// The owner's caption styles (30 Dec 2026: "we need more type of caption style than two"). Every style reads the same captions.json (2 to 5 words
-// as he says them, the word that carries the line marked `key`), stands in the same strip, and is timed word by word on the voice.
-//   serif   the carrying word in a lit italic serif (library/captions.tsx)      pill    a plate in the accent colour slides from word to word
-//   fill    the line stands dim, each word is filled from the left as he says it  poster  the carrying word alone, across the frame, the rest small above it
-//   marker  a quiet line, a marker is drawn under the carrying word               plate   white words on dark plates, one plate a row, the spoken word lit
+// The caption styles (owner 30 Dec 2026: "we need more type of caption style than two ... captions got to be optional for every clip"). Captions are a
+// layer of their own: no edit draws them, they are laid over the finished picture (bake.tsx), so a style or a colour changes without a new edit.
+// The very same code draws them live on the clip's page (tools/build_caption_preview.mjs). Every style reads the same lines (2 to 5 words as he says
+// them, the word that carries the line marked `key`), stands in the same strip and is timed word by word on the voice.
+//   block   heavy white capitals-free blocks, the spoken word in the colour      serif   the carrying word in a lit italic serif (captions.tsx)
+//   pill    a plate in the colour slides from word to word                       fill    the line stands dim, each word fills as he says it
+//   poster  the carrying word alone across the frame, the rest small above it    marker  a quiet line, a marker drawn under the carrying word
+//   plate   white words on dark plates, one a row, the spoken word lit
 import React from 'react';
-import { continueRender, delayRender, staticFile, useCurrentFrame } from 'remotion';
-import { Cap, EASE, FPS, W, alpha, mix, ramp } from '../library/kit';
-import { SerifCaptions, Span } from './own';
+import { useCurrentFrame } from 'remotion';
+import { ProCaptions } from './captions';
+import { Cap, EASE, FPS, LOOKS, Plan, Scene, W, alpha, branded, mix, ramp } from './kit';
 
-const hold = delayRender('the caption fonts');
-const faces = [new FontFace('Bric', `url(${staticFile('Bricolage.woff2')})`, { weight: '800' }), new FontFace('Arch', `url(${staticFile('Archivo.woff2')})`)];
-Promise.all(faces.map((f) => f.load())).then((all) => { all.forEach((f) => (document.fonts as any).add(f)); continueRender(hold); });
-
-export type CaptionLook = 'serif' | 'pill' | 'fill' | 'poster' | 'marker' | 'plate';
-type Props = { look: CaptionLook; captions: Cap[]; accent: string; pictures?: (Span & { light?: boolean })[]; cards?: Span[]; without?: Span[] };
+export type Span = { from: number; to: number; light?: boolean };
+/** pictures: a graphic stands above the line (`light`: on a light ground). cards: two frames, the line stands between them. without: the graphic writes the line itself. */
+export type Layer = { duration: number; captions: Cap[]; pictures?: Span[]; cards?: Span[]; without?: Span[] };
+export const CAPTION_LOOKS = ['block', 'serif', 'pill', 'fill', 'poster', 'marker', 'plate'] as const;
+export type CaptionLook = typeof CAPTION_LOOKS[number];
 type Word = Cap['words'][number];
+type Draw = React.FC<{ c: Cap; t: number; accent: string; one: boolean; variant?: string }>;
 const BRIC = 'Bric, Inter, sans-serif', ARCH = 'Arch, Inter, sans-serif', INTER = '"Inter Display", Inter, sans-serif', MAX = W - 150;
 const SHADE = '0 2px 3px rgba(0,0,0,.75), 0 0 18px rgba(0,0,0,.55), 0 8px 30px rgba(0,0,0,.55)';
 let pen: CanvasRenderingContext2D | null = null;
@@ -70,15 +73,22 @@ const Plate: React.FC<{ c: Cap; t: number; accent: string; one: boolean }> = ({ 
     {r.map((v, i) => { const k = c.words.indexOf(v); return <span key={i} style={{ fontFamily: BRIC, fontWeight: 800, fontSize: size, lineHeight: 1.12, letterSpacing: '-.02em', whiteSpace: 'nowrap', color: k === now ? accent : '#fff', opacity: t >= v.at - .05 ? 1 : .35 }}>{v.text}</span>; })}</div>; })}</div>;
 };
 
-const LOOK = { pill: Pill, fill: Fill, poster: Poster, marker: Marker, plate: Plate } as const;
-/** Captions over the whole clip in the style `clip.json` names. They stand at y=1150 to 1420; where the two cards stand, between them (y=905 to 1055). */
-export const Captions: React.FC<Props> = ({ look, ...p }) => {
+/** The clips' first style: `variant` clean = a soft shadow and no outline, box = the spoken word on a box. */
+const Block: Draw = ({ c, t, accent, one, variant }) => {
+  const gap = .34, w = (x: Word) => wide(x.text, 'Cap, Inter, sans-serif', 800), set = rows(c.words, w, gap, one ? 84 : 104, one), size = set.size, now = c.words.reduce((k, x, i) => (t >= x.at - .03 ? i : k), 0), pop = mix(.86, 1, ramp((t - c.from) * FPS, 0, 4, EASE.over)), clean = variant === 'clean', box = variant === 'box';
+  return <div style={{ transform: `scale(${pop})` }}>{set.rows.map((r, j) => <div key={j} style={{ display: 'flex', justifyContent: 'center', columnGap: gap * size, lineHeight: 1.12, whiteSpace: 'nowrap', fontFamily: 'Cap, Inter, sans-serif', fontWeight: 800, fontSize: size }}>{r.map((v) => { const on = c.words.indexOf(v) === now; return <span key={v.at} style={{ color: on && !box ? accent : on && lum(accent) > .55 ? '#12100c' : '#fff', background: on && box ? accent : undefined, borderRadius: size * .18, padding: box ? `0 ${size * .12}px` : 0, transform: on ? 'scale(1.05)' : undefined, WebkitTextStroke: clean || box && on ? undefined : `${size * .14}px #000`, paintOrder: 'stroke fill', textShadow: clean ? SHADE : box && on ? 'none' : '0 6px 14px rgba(0,0,0,.45)' }}>{v.text}</span>; })}</div>)}</div>;
+};
+const LOOK: Record<string, Draw> = { block: Block, pill: Pill, fill: Fill, poster: Poster, marker: Marker, plate: Plate };
+const lit = (layer: Layer) => [...(layer.pictures || []).map((p) => ({ from: p.from, to: p.to, shot: p.light ? 'snap' : '', block: { type: 'picture', items: [{ text: '', at: p.from }] } })), ...(layer.cards || []).map((c) => ({ from: c.from, to: c.to, shot: '', two: true }))] as Scene[];
+/** The captions of a clip in one style and colour. They stand at y=1150 to 1420; where two frames stand, between them (y=905 to 1055). */
+export const Captions: React.FC<{ layer: Layer; look: string; accent: string; variant?: string }> = ({ layer, look, accent, variant }) => {
   const t = useCurrentFrame() / FPS, inside = (s?: Span[]) => !!s?.some((q) => t >= q.from - .001 && t < q.to);
-  if (look === 'serif') return <SerifCaptions {...p} />;
-  const c = p.captions.find((k) => t >= k.from - .001 && t < k.to), one = inside(p.cards), Draw = LOOK[look] || Pill;
-  if (!c || inside(p.without)) return null;
-  const on = p.pictures?.find((q) => t >= q.from - .001 && t < q.to);
+  if (inside(layer.without)) return null;
+  if (look === 'serif') return <ProCaptions plan={{ tier: 'pro', duration: 0, look: 'night', accent, captionLook: '', hook: '', face: null, scenes: lit(layer), captions: layer.captions } as Plan} L={branded(LOOKS.night, accent)} hidden={() => false} />;
+  const c = layer.captions.find((k) => t >= k.from - .001 && t < k.to), one = inside(layer.cards), Style = LOOK[look] || Block;
+  if (!c) return null;
+  const on = layer.pictures?.find((q) => t >= q.from - .001 && t < q.to), plate = on?.light && look !== 'plate' && look !== 'block';
   return <div style={{ position: 'absolute', left: 0, width: W, top: one ? 905 : 1150, height: one ? 150 : 270, display: 'flex', flexDirection: 'column', justifyContent: one ? 'center' : 'flex-end', alignItems: 'center' }}>
-    {on?.light && <div style={{ position: 'absolute', inset: '-10px 60px', borderRadius: 40, background: 'rgba(12,11,10,.82)' }} />}
-    <div style={{ position: 'relative', width: W }}><Draw c={c} t={t} accent={p.accent} one={one || !!on} /></div></div>;
+    {plate && <div style={{ position: 'absolute', left: 70, right: 70, bottom: -14, height: 170, borderRadius: 40, background: 'rgba(12,11,10,.84)' }} />}
+    <div style={{ position: 'relative', width: W }}><Style c={c} t={t} accent={accent} one={one || !!on} variant={variant} /></div></div>;
 };

@@ -48,7 +48,7 @@ const tables = once("goclip", async (db) => {
   try { await db.prepare("ALTER TABLE goclip_clips ADD COLUMN transcript TEXT NOT NULL DEFAULT ''").run(); } catch {}
   // "Edit like a pro": '' (no clean copy) | ready | queued | editing | done | failed; cut_key/cut_thumb = the plain cut
   // branded: '' | making | ready = the edit also exists with the GOLIDE tag on it (<clip>-pro-brand.mp4)
-  for (const c of ["pro", "pro_note", "cut_key", "cut_thumb", "branded", "second", "font"]) {
+  for (const c of ["pro", "pro_note", "cut_key", "cut_thumb", "branded", "second", "font", "caps"]) {
     try { await db.prepare(`ALTER TABLE goclip_clips ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`).run(); } catch {}
   }
   await db.prepare("CREATE TABLE IF NOT EXISTS goclip_usage (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, bytes INTEGER NOT NULL)").run();
@@ -99,6 +99,12 @@ const PRO_PER_LINK = 3;      // the 3 best moments of a link (owner 2026-12-23: 
 // Before that two (owner 2026-12-27 and 29: "if this video is having the first caption style the next needs to have the other"):
 // given in the order he sees the clips, when their edits start, and kept on the clip. Before, whichever machine started first took the turn.
 export const CAPTION_LOOKS = ["pill", "serif", "poster", "block", "fill", "marker", "plate"];
+// Captions are a layer over the finished edit (owner 30 Dec 2026: "optional for every clip like you click it, it updates"): caps = {look, colour, variant,
+// state: "" | queued | failed, want, n}. No minute is taken; a clip can be changed MOST_CAPTIONS times. Pro has every style, the other plans three.
+export const PLAIN_LOOKS = ["block", "pill", "plate"];
+const MOST_CAPTIONS = 30;
+const capsOf = (clip) => { try { return JSON.parse(clip.caps || "null"); } catch { return null; } };
+const captionStyle = (v) => ({look:CAPTION_LOOKS.includes(v?.look) ? v.look : "", colour:/^#[0-9a-f]{6}$/i.test(text(v?.colour)) ? text(v.colour).toLowerCase() : "", variant:["clean", "box"].includes(v?.variant) ? v.variant : ""});
 async function giveFonts(env, jobId, ns) {
   const clips = (await env.DB.prepare("SELECT id,n,font FROM goclip_clips WHERE job_id=? ORDER BY n").bind(jobId).all()).results || [];
   let last = (await env.DB.prepare("SELECT v FROM goclip_settings WHERE k='own:font'").first())?.v || "block", given = "";
@@ -144,7 +150,7 @@ async function secondVersion(env, clip) {
   if (best.some((c) => c.id === clip.id)) { await env.DB.prepare("UPDATE goclip_clips SET second='queued' WHERE id=?").bind(clip.id).run(); await begin(env, who, "auto", clip.job_id, clip.n, "second"); }
 }
 // the version before the last fix, kept so a fix can be undone
-const OLD = [["-pro.mp4", "-pro-old.mp4"], ["-pro-brand.mp4", "-pro-brand-old.mp4"], ["-pro.jpg", "-pro-old.jpg"], ["-project.tgz", "-project-old.tgz"]];
+const OLD = [["-pro.mp4", "-pro-old.mp4"], ["-pro-brand.mp4", "-pro-brand-old.mp4"], ["-pro.jpg", "-pro-old.jpg"], ["-project.tgz", "-project-old.tgz"], ["-base.mp4", "-base-old.mp4"], ["-caps.json", "-caps-old.json"]];
 // The campaign check of a clip: what is measured, plus the campaign's own words read against the clip (Workers AI)
 function clipCheck(clip, job) {
   if (!isCampaign(job)) return null;
@@ -193,7 +199,7 @@ async function lastEdit(env, jobId) {
 function clipKeys(c) {
   const cut = c.cut_key || c.video_key;
   const own = [c.video_key, c.thumb_key, c.cut_key, c.cut_thumb];
-  if (c.pro && cut) { const base = cut.replace(/\.mp4$/, ""); own.push(base + "-src.mp4", base + "-cards.mp4", base + "-edit.json", base + "-pro.mp4", base + "-pro-brand.mp4", base + "-pro.jpg", base + "-project.tgz", ...OLD.map(([, old]) => base + old)); }
+  if (c.pro && cut) { const base = cut.replace(/\.mp4$/, ""); own.push(base + "-src.mp4", base + "-cards.mp4", base + "-edit.json", base + "-pro.mp4", base + "-pro-brand.mp4", base + "-pro.jpg", base + "-project.tgz", base + "-base.mp4", base + "-caps.json", ...OLD.map(([, old]) => base + old)); }
   return [...new Set(own.filter(Boolean))];
 }
 
@@ -264,7 +270,7 @@ async function state(env, who = "") {
   let jobs = await Promise.all(jobRows.map((j) => findCreator(env, j)));
   const byJob = new Map(jobs.map((j) => [j.id, j]));
   let clips = clipRows.filter((c) => byJob.has(c.job_id)).map((c) => creditedClip(c, byJob.get(c.job_id)));
-  clips = clips.map(({rule_check, ...c}) => ({...c, shots:shotsOf(c), check:clipCheck({...c, rule_check}, byJob.get(c.job_id))}));
+  clips = clips.map(({rule_check, ...c}) => ({...c, caps:capsOf(c), shots:shotsOf(c), check:clipCheck({...c, rule_check}, byJob.get(c.job_id))}));
   if (who) {       // who paid for an edit and what it cost us is our business, not the customer's
     const plainNote = (v) => text(v).replace(/\s*\((the )?API, \$[\d.]+\)/gi, "").replace(/^Claude .*?(\d+ min)$/, "$1");
     clips = clips.map((c) => ({...c, pro_note:plainNote(c.pro_note), fix_note:plainNote(c.fix_note), transcript:""}));
@@ -441,7 +447,7 @@ export async function handleGoclipApi(request, env, url, who = "") {
     await env.DB.prepare("DELETE FROM goclip_clips WHERE id=?").bind(drop[1]).run();
     return json({deleted:true});
   }
-  const pro = path.match(/^\/api\/goclip\/clips\/([A-Za-z0-9-]+)\/(pro|swap|brand|fix|undo|check|link)$/);
+  const pro = path.match(/^\/api\/goclip\/clips\/([A-Za-z0-9-]+)\/(pro|swap|brand|fix|undo|check|link|captions)$/);
   if (pro && method === "POST") {
     const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE id=?").bind(pro[1]).first();
     if (!clip) return fail("clip not found", 404);
@@ -461,6 +467,23 @@ export async function handleGoclipApi(request, env, url, who = "") {
       if (!who) { try { await dispatch(env, "goclip-post.yml", {mode:"stats"}); } catch {} }
       return json({ok:true, platform:place.platform});
     }
+    if (pro[2] === "captions") {      // another style or colour, laid over the same edit
+      const want = captionStyle(await request.json().catch(() => ({}))), now = capsOf(clip);
+      if (clip.pro !== "done" || !now) return fail("This edit was made before captions could be changed. Edit the clip again, then they can.");
+      if (!want.look || !want.colour) return fail("Pick a style and a colour");
+      if (who && !PLAIN_LOOKS.includes(want.look) && !(await proTools(env, who))) return json({error:"This caption style is in the Pro plan.", upgrade:"captions"}, 402);
+      if (now.state === "queued" || ["queued", "editing"].includes(clip.fix)) return fail("This edit is already being changed");
+      if (now.look === want.look && now.colour === want.colour && (now.variant || "") === want.variant) return fail("The clip has these captions already");
+      if (Number(now.n || 0) >= MOST_CAPTIONS) return fail(`The captions of a clip can be changed ${MOST_CAPTIONS} times.`);
+      const busy = await env.DB.prepare("SELECT id FROM goclip_posts WHERE clip_id=? AND status IN ('queued','posting')").bind(clip.id).first();
+      if (busy) return fail("This clip is being posted. Change it when that is done.");
+      await env.DB.prepare("UPDATE goclip_clips SET caps=? WHERE id=?").bind(JSON.stringify({...now, state:"queued", want, n:Number(now.n || 0) + 1}), clip.id).run();
+      const order = `captions:${want.look}:${want.colour}${want.variant ? ":" + want.variant : ""}`;
+      try { await begin(env, who, who ? "auto" : "captions", clip.job_id, clip.n, order); }
+      catch (e) { await env.DB.prepare("UPDATE goclip_clips SET caps=? WHERE id=?").bind(JSON.stringify({...now, state:"failed"}), clip.id).run(); return fail(e.message, 503); }
+      return json({captions:"queued"});
+    }
+    if (pro[2] === "fix" && capsOf(clip)?.state === "queued") return fail("The captions are being changed. Try again in a moment.");
     if (pro[2] === "fix" && who) {      // a customer changes the look of the graphics; the one before is kept for Undo
       const body = await request.json().catch(() => ({})), names = {sky:"Blue look", paper:"Paper look", night:"Dark look"};
       const own = body.do === "picture" ? (await readPictures(env, who)).find((p) => p.id === body.picture) : null;
@@ -498,7 +521,9 @@ export async function handleGoclipApi(request, env, url, who = "") {
         const was = await env.MEDIA.get(base + old);
         if (was) await env.MEDIA.put(base + now, was.body, {httpMetadata:was.httpMetadata});
       }
-      await env.DB.prepare("UPDATE goclip_clips SET shots=?, undo='', fix='', fix_note='', pro_at=? WHERE id=?").bind(clip.undo, nowIso(), clip.id).run();
+      let caps = clip.caps;      // the captions of the edit that came back
+      if (capsOf(clip)) { try { caps = JSON.stringify({...captionStyle(JSON.parse(await (await env.MEDIA.get(base + "-caps.json")).text()).style), state:"", n:capsOf(clip).n || 0}); } catch {} }
+      await env.DB.prepare("UPDATE goclip_clips SET shots=?, undo='', fix='', fix_note='', pro_at=?, caps=? WHERE id=?").bind(clip.undo, nowIso(), caps, clip.id).run();
       return json({undone:true});
     }
     if (pro[2] === "brand") {     // the GOLIDE tag on this clip, on or off
@@ -1176,10 +1201,18 @@ export async function handleGoclipMachine(request, env, url, task = null) {
   if (path === "/api/engine/goclip/pro" && method === "POST") {
     const body = await request.json();
     const status = text(body.status);
-    if (!["editing", "done", "failed", "branded", "unbranded", "second"].includes(status)) return fail("bad status");
+    if (!["editing", "done", "failed", "branded", "unbranded", "second", "captions", "captions-failed"].includes(status)) return fail("bad status");
     const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").bind(text(body.job_id), Number(body.n)).first();
     if (!clip) return fail("clip not found", 404);
     const note = text(body.note).slice(0, 300);
+    if (status === "captions" || status === "captions-failed") {      // the same edit with other captions; a failed change leaves the clip as it was
+      const {want, ...was} = capsOf(clip) || {};
+      if (status === "captions") {
+        if (Number(body.bytes) > 0) await env.DB.prepare("INSERT INTO goclip_usage (at,bytes,owner_id) VALUES (?,?,?)").bind(nowIso(), Math.round(Number(body.bytes)), await ownerOf(env, clip.job_id)).run();
+        await env.DB.prepare("UPDATE goclip_clips SET caps=?, pro_at=? WHERE id=?").bind(JSON.stringify({...was, ...captionStyle(body.captions), state:""}), nowIso(), clip.id).run();
+      } else await env.DB.prepare("UPDATE goclip_clips SET caps=? WHERE id=?").bind(JSON.stringify({...was, state:"failed"}), clip.id).run();
+      return json({ok:true});
+    }
     if (status === "second") {      // the other version is ready; the first stays on the card until he picks
       if (clip.pro !== "done" || !clip.cut_key) return fail("the clip has no edit");
       if (Number(body.bytes) > 0) await env.DB.prepare("INSERT INTO goclip_usage (at,bytes,owner_id) VALUES (?,?,?)").bind(nowIso(), Math.round(Number(body.bytes)), await ownerOf(env, clip.job_id)).run();
@@ -1217,6 +1250,8 @@ export async function handleGoclipMachine(request, env, url, task = null) {
     const shots = JSON.stringify(cleanShots(body.shots));
     await env.DB.prepare("UPDATE goclip_clips SET shots=?, project=?, pro_at=?, undo=?, fix=?, fix_note=? WHERE id=?")
       .bind(shots, body.project ? "1" : "", nowIso(), body.fix ? text(clip.shots) || "[]" : "", body.fix ? "done" : "", body.fix ? clip.fix_note : "", clip.id).run();
+    const style = body.captions ? captionStyle(body.captions) : null;      // an edit without the layer (made before it) cannot be changed this way
+    await env.DB.prepare("UPDATE goclip_clips SET caps=? WHERE id=?").bind(style?.look ? JSON.stringify({...style, state:"", n:capsOf(clip)?.n || 0}) : "", clip.id).run();
     if (body.fix) await env.DB.prepare("UPDATE goclip_clips SET changes=changes+1 WHERE id=?").bind(clip.id).run();
     await logUse(env, clip, body.fix ? "fix" : "edit", true, note);
     await env.DB.prepare("UPDATE goclip_clips SET pro='done', pro_note=?, cut_key=?, cut_thumb=?, video_key=?, thumb_key=?, branded=? WHERE id=?")
