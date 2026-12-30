@@ -210,6 +210,8 @@ def transcribe(source: Path, folder: Path, model_name: str = "", title: str = ""
             words.append(Word(float(w.start), float(w.end), token))
     if not words:
         raise RuntimeError("no speech was found in the video")
+    if language == "en":                      # he says "I", never "i"
+        words = [Word(w.start, w.end, re.sub(r"^i(?=$|['\u2019])", "I", w.text)) for w in words]
     return words
 
 

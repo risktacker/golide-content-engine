@@ -19,7 +19,7 @@ def test_what_claude_says_about_the_screen_is_checked():
 def test_the_captions_travel_on_the_seam_and_wait_for_the_hook():
     told = {"turns": [{"from": 0, "mode": "share"}, {"from": 5, "mode": "full"}], "hook": {"lines": ["a", "b"], "to": 2.2}}
     got = caption_layer.layer([], 20, stage.for_captions(told))
-    assert got["places"] == [{"from": 0.0, "y": 835}, {"from": 5.0, "y": 1285}] and got["without"] == [{"from": 0.0, "to": 2.2}]
+    assert got["places"] == [{"from": 0.0, "y": 835}, {"from": 5.0, "y": 1285}] and got["without"] == [{"from": 0.0, "to": 2.45}]
     assert "places" not in caption_layer.layer([], 20, {})
 
 

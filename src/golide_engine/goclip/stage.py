@@ -80,7 +80,8 @@ def for_captions(told: dict) -> dict:
     """What the caption layer needs of the stage: where the line stands from when, and no captions while the hook stands there."""
     hook = told.get("hook") or {}
     return {"places": [{"from": round(float(t["from"]), 3), "y": SEAM[t["mode"]]} for t in told["turns"]],
-            "without": [{"from": 0, "to": float(hook["to"])}] if hook.get("lines") and hook.get("to") else []}
+            "without": [{"from": 0, "to": round(float(hook["to"]) + .25, 3)}]      # the hook has faded before the first caption comes
+            if hook.get("lines") and hook.get("to") else []}
 
 
 def clean_sound(edit: Path, clip: Path, out: Path, under: float = 12.0, loud: float = -14.0) -> bool:
