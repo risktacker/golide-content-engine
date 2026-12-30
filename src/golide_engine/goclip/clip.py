@@ -878,14 +878,14 @@ def cards_path(video: Path) -> Path:
     return video.with_name(video.stem + "-cards.mp4")
 
 
-def talker_frames(segment: Path, clean: Path, beside: Path | None = None) -> list[dict]:
+def talker_frames(segment: Path, clean: Path, beside: Path | None = None, source: Path | None = None, start: float = 0.0) -> list[dict]:
     """Pro: the clean copy framed by who is talking (talkers.py); [] when there is nobody to follow, and the clean copy stays as it was.
     `beside` (the owner's own clips, where Claude directs): the framed copy is kept next to the clean one, and only when two cards stand in it."""
     from .talkers import frame
     framed = clean.with_name(clean.stem + "-framed.mp4")
     try:
         info = probe(segment)
-        frames = frame(segment, framed) if info["width"] / info["height"] > 1.2 else []
+        frames = frame(segment, framed, source, start) if info["width"] / info["height"] > 1.2 else []
         if any(f["kind"] == "two" if beside else f["kind"] != "wide" for f in frames):
             framed.replace(beside or clean)
             return frames
@@ -1016,7 +1016,7 @@ def run(job_id: str, work: Path) -> None:
             video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"),
                                        meta.get("hook_text", "") if hook_text_on() else "", keep=follows)
             clean = clean_path(video)
-            frames = talker_frames(clips_dir / f"seg{i}.mp4", clean, cards_path(video) if mine else None) if follows else []
+            frames = talker_frames(clips_dir / f"seg{i}.mp4", clean, cards_path(video) if mine else None, source, m.start) if follows else []
             cards = [{"from": f["from"], "to": f["to"]} for f in frames if f["kind"] == "two"] if mine else []
             if job.get("tag"):                  # the free plan's small "Made with GoClip"
                 from .pro_edit import FREE_TAG, brand

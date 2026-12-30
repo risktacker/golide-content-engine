@@ -122,7 +122,7 @@ def test_two_cards_are_offered_only_when_two_cards_stand(tmp_path, monkeypatch):
     for kinds, offered in ((["one", "wide"], False), (["one", "two"], True)):
         clean.write_text("clean"); seg.write_text("seg"); cards.unlink(missing_ok=True)
 
-        def frame(_, out, kinds=kinds):
+        def frame(_, out, *_source, kinds=kinds):
             out.write_text("framed")
             return [{"from": i, "to": i + 1, "kind": k} for i, k in enumerate(kinds)]
         monkeypatch.setattr(talkers, "frame", frame)

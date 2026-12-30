@@ -11,6 +11,7 @@ No model is asked and nothing is paid: OpenCV's face finder (YuNet), the sound's
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -481,7 +482,7 @@ def _set(canvas, picture, panel, corner):
     canvas[y:y + ph, x:x + pw] = picture
 
 
-def frame(segment: Path, out: Path) -> list[dict]:
+def frame(segment: Path, out: Path, source: Path | None = None, start: float = 0.0) -> list[dict]:
     """The clean 9:16 copy with one or two frames in it, and when which stands. The glow is the library's (the customer's colour)."""
     import cv2
     import numpy as np
@@ -491,6 +492,12 @@ def frame(segment: Path, out: Path) -> list[dict]:
     if not os.getenv("GOCLIP_TASK_TOKEN"):
         print("ROOMS", [(n, q.shot, len(q.seen), round(q.size), q.window, [round(v) for v in q.room]) for n, q in enumerate(tracks)], "CUTS", [round(c, 2) for c in cuts], flush=True)
     plan = direct(tracks, cuts, heats, talking, w, h, length)
+    if source and not any(g["row"][0] == "two" for g in plan):                  # one man on each camera: the other one is looked for in the video itself
+        from . import listener
+        try:
+            plan = listener.lay(plan, listener.find(source, start, length, out.with_name(out.stem + "-looks")), length)
+        except Exception as error:  # noqa: BLE001 - he alone is a good clip too
+            print('{"listener": "not used", "error": %r}' % str(error)[:200], flush=True)
     step = 0.1
     for g in plan:
         ts = np.arange(g["from"], g["to"] + step, step)
@@ -503,6 +510,8 @@ def frame(segment: Path, out: Path) -> list[dict]:
             g["a"] = _ease([head(where(q, t), TOP, q.room) for t in ts], 0.10 * q.size)
             if low in ("screen", "shared"):
                 g["b"] = [g["screen"]] * len(ts)
+            elif low == "listener":
+                m = g["moment"]; g["b"] = [head(m["face"], LOW, m["room"])] * len(ts)
             elif low == "all":
                 g["b"] = [_box(w / 2, h / 2, h * LOW[2] / LOW[3], h, w, h)] * len(ts)
             else:
@@ -530,12 +539,16 @@ def frame(segment: Path, out: Path) -> list[dict]:
         else:
             canvas = backdrop(picture)
             if g["row"][0] == "two":
-                for panel, path in ((TOP, g["a"]), (LOW, g["b"])):
-                    _set(canvas, cut(picture, path[j], panel[2:]), panel, corner)
+                other = picture
+                if g["row"][2] == "listener":
+                    g["reel"] = g.get("reel") or listener.Reel(g["moment"])
+                    other = g["reel"].at(t - g["from"])
+                for panel, path, shown in ((TOP, g["a"], picture), (LOW, g["b"], other)):
+                    _set(canvas, cut(shown, path[j], panel[2:]), panel, corner)
             else:
                 ph = round(h * OUT_W / w); canvas[420:420 + ph] = cv2.resize(picture, (OUT_W, ph), interpolation=cv2.INTER_AREA)
         sink.stdin.write(cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB).tobytes()); i += 1
-    cap.release(); sink.stdin.close()
+    cap.release(); sink.stdin.close(); shutil.rmtree(out.with_name(out.stem + "-looks"), ignore_errors=True)
     if sink.wait():
         raise RuntimeError("the framed clip failed to encode")
     name = {id(q): n for n, q in enumerate(tracks)}
