@@ -1,0 +1,73 @@
+{
+  "id": "golide-external-2026-12-30-1241",
+  "studio_managed": true,
+  "format": "long",
+  "video_style": "goli",
+  "purpose": "external-video",
+  "title": "External video \u00b7 2026-12-30",
+  "brief": "A video built from the owner's own script and recording.",
+  "external": {
+    "title": "",
+    "script": "Claude Code is 20 dollars a month, but not really. 20 dollars is what the AI inside it costs. Claude Code itself, the app that actually writes your code, is free. You just need to put a free engine inside it.\n\nThink of a sports car. There's the body, the steering wheel, the dashboard, everything you touch. And then there's the engine. Claude Code is the body. The AI is the engine. Today we swap the engine twice. One runs free on your laptop, and one runs free in the cloud. And I'll be straight with you about what each one costs you in speed, smarts and privacy.\n\nEngine one is Ollama, and it's completely free. Go to ollama dot com and download it for Mac, Linux or Windows. Install it, then open settings, because one setting matters more than anything. Context length. That's how much of your project the model can keep in its head at once. Claude Code reads your files, understands them, then edits them, and all of that has to fit. Set it to 64K.\n\nWhich model should you run? Don't memorize charts. Check your hardware, how much graphics memory and RAM you have, then ask any AI which coding model fits that machine, and always ask a follow-up: is this still the best choice as of the latest releases? That one extra question saves you from running a model that's already been replaced.\n\nNow the part you came for. In Ollama, open the apps tab and click Claude Code. That copies the install command. Make a folder, open a terminal in it, paste and press Enter. What installs is the real Claude Code, Anthropic's genuine app from its official source, not a copy. Pick your local model, and there it is, Claude Code with a free engine inside. No subscription, no API key.\n\nAsk it to build a calculator app. And here's the proof. Switch the Wi-Fi off. It still writes the code, because every word comes from a model sitting on your laptop. No usage limit, no waiting 5 hours for a reset, and your code never leaves your computer. The honest catch: it's slow, and it's not that smart. The first draft will be rough, so you iterate. Bigger buttons, dark mode, cleaner layout.\n\nEngine two is OpenRouter, and it runs in the cloud. Think of it as a middleman that gives you dozens of AI models through one key, and a bunch of them are free. Sign up at openrouter dot ai, no credit card. Create a key, give it an expiry date, and copy it somewhere safe, because it's only shown once. Treat it like a password. Then open the models page and filter by price, free. Those models cost zero per request. The list changes all the time, but the filter always finds them.\n\nYou point Claude Code at OpenRouter with a short block of settings, and it opens just like before, with a different engine behind it. But here's the trap. Type slash model and you'll see Sonnet and Haiku in the menu. Did you just get Claude for free? No. Those are seat names. Open your OpenRouter activity page and you'll see which model really answered, and the word Claude isn't there. Whatever a menu tells you, check the receipt.\n\nAnd the limits. Free models on a new OpenRouter account are capped at 20 requests a minute and 50 a day. That sounds like plenty, until you remember one task can trigger 10 to 20 requests behind the scenes while Claude reads, writes and checks its own work. One real session can use up the whole day.\n\nOne tip that works for both. Give the free engine smaller jobs than you'd give real Claude. Instead of build my whole app, ask for one page, then one feature, then one fix. Small steps keep a weaker model on track, and keep a cloud model inside its daily cap.\n\nSo which one is for you? If you want privacy and no limits, and your computer can handle it, Ollama. If you have no graphics card and want speed today, OpenRouter, within the daily cap.\n\nAnd three rules before you use either seriously. Nothing is unlimited, and real Claude is never free for long. Free cloud engines see what you send, so keep client code and passwords on Ollama. And expect errors. Copy the error, paste it back to the AI, and say fix this.\n\nFollow the channel for more ways to build for less. And the 3D blocks you see here are free on golidee.com, the link is in the description.",
+    "link": "",
+    "reference_ref": "",
+    "reference_link": "",
+    "links": [],
+    "hashtags": []
+  },
+  "owner_voice_media_ref": "r2://temp/2026/12/30/994559312a514525a64a24a90acf5270-31.12.26.mp3",
+  "owner_voice_required": true,
+  "budget_class": "scheduled",
+  "generate_at": "2026-12-30T10:41:50.141Z",
+  "max_cost_usd": 6,
+  "production_authorized": true,
+  "output_destination": "render-and-upload",
+  "concept": {
+    "family": "owner-video",
+    "promise": "The owner's own script, illustrated",
+    "scores": {
+      "click_promise": 9,
+      "thumbnail_title_fit": 9,
+      "narrative_engine": 9,
+      "visual_depth": 9,
+      "evidence_strength": 8,
+      "retention_design": 9,
+      "broad_relevance": 8,
+      "novelty": 8,
+      "revenue_fit": 7
+    }
+  },
+  "platform_demand": {
+    "verdict": "pass",
+    "reason": "owner-started external video"
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video"
+  },
+  "music": {
+    "mood": "curious-tension"
+  },
+  "avatar_reference_images": [],
+  "release": {
+    "approved": true,
+    "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+    "scheduled_at": "2026-12-30T10:41:50Z"
+  },
+  "platforms": [
+    "youtube",
+    "instagram",
+    "facebook",
+    "tiktok"
+  ],
+  "_studio_job_id": "golide-external-2026-12-30-1241"
+}

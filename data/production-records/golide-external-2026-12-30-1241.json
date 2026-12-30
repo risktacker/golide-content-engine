@@ -1,0 +1,544 @@
+{
+  "production_id": "golide-external-2026-12-30-1241",
+  "youtube_video_id": "FdyfNR_unho",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "FdyfNR_unho",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-30T12:13:03.645501+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "External video · 2026-12-30",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-30T10:41:50Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "Claude Code is 20 dollars a month, but not really.\n20 dollars is what the AI inside it costs.\nClaude Code itself, the app that actually writes your code, is free.\nYou just need to put a free engine inside it.\nThink of a sports car.\nThere's the body, the steering wheel, the dashboard, everything you touch.\nAnd then there's the engine.\nClaude Code is the body.\nThe AI is the engine.\nToday we swap the engine twice.\nOne runs free on your laptop, and one runs free in the cloud.\nAnd I'll be straight with you about what each one costs you in speed,\nsmarts and privacy.\nEngine one is Ollama, and it's completely free.\nGo to ollama dot com and download it for Mac, Linux or Windows.\nInstall it, then open settings, because one setting matters more than anything.\nContext length.\nThat's how much of your project the model\ncan keep in its head at once.\nClaude Code reads your files, understands them, then edits them,\nand all of that has to fit.\nSet it to 64K.\nWhich model should you run?\nDon't memorize charts.\nCheck your hardware, how much graphics memory and RAM you have,\nthen ask any AI which coding model fits that machine,\nand always ask a follow-up:\nis this still the best choice as of the latest releases?\nThat one extra question saves you from running a model that's already been replaced.\nNow the part you came for.\nIn Ollama, open the apps tab and click Claude Code.\nThat copies the install command.\nMake a folder, open a terminal in it, paste and press Enter.\nWhat installs is the real Claude Code, Anthropic's genuine app from its official source,\nnot a copy.\nPick your local model, and there it is,\nClaude Code with a free engine inside.\nNo subscription, no API key.\nAsk it to build a calculator app.\nAnd here's the proof.\nSwitch the Wi-Fi off.\nIt still writes the code,\nbecause every word comes from a model sitting on your laptop.\nNo usage limit, no waiting 5 hours for a reset,\nand your code never leaves your computer.\nThe honest catch: it's slow, and it's not that smart.\nThe first draft will be rough, so you iterate.\nBigger buttons, dark mode, cleaner layout.\nEngine two is OpenRouter, and it runs in the cloud.\nThink of it as a middleman that gives\nyou dozens of AI models through one key,\nand a bunch of them are free.\nSign up at openrouter dot ai, no credit card.\nCreate a key, give it an expiry date, and copy it somewhere safe,\nbecause it's only shown once.\nTreat it like a password.\nThen open the models page and filter by price, free.\nThose models cost zero per request.\nThe list changes all the time, but the filter always finds them.\nYou point Claude Code at OpenRouter with a short block of settings,\nand it opens just like before, with a different engine behind it.\nBut here's the trap.\nType slash model and you'll see Sonnet and Haiku in the menu.\nDid you just get Claude for free?\nNo.\nThose are seat names.\nOpen your OpenRouter activity page and you'll see which model really answered,\nand the word Claude isn't there.\nWhatever a menu tells you, check the receipt.\nAnd the limits.\nFree models on a new OpenRouter account are capped\nat 20 requests a minute and 50 a day.\nThat sounds like plenty,\nuntil you remember one task can trigger 10 to\n20 requests behind the scenes while Claude reads, writes and checks its own work.\nOne real session can use up the whole day.\nOne tip that works for both.\nGive the free engine smaller jobs than you'd give real Claude.\nInstead of build my whole app, ask for one page, then one feature,\nthen one fix.\nSmall steps keep a weaker model on track,\nand keep a cloud model inside its daily cap.\nSo which one is for you?\nIf you want privacy and no limits, and your computer can handle it, Ollama.\nIf you have no graphics card and want speed today, OpenRouter,\nwithin the daily cap.\nAnd three rules before you use either seriously.\nNothing is unlimited, and real Claude is never free for long.\nFree cloud engines see what you send,\nso keep client code and passwords on Ollama.\nAnd expect errors.\nCopy the error, paste it back to the AI, and say fix this.\nFollow the channel for more ways to build for less.\nAnd the 3D blocks you see here are free on golidee.com,\nthe link is in the description.\n",
+  "research": {
+    "summary": "Research on the script's claims: Ollama's Claude Code integration, the 64K context setting, OpenRouter's Claude Code setup, OpenRouter free-tier limits, and Claude Code's model aliases are all documented in sources I found. Gaps: I found no news article with real photos about this story, and nothing on golidee.com or the Ollama \"apps tab\" wording. I also could not open pages directly; these claims rest on search-result text, so verified is true only where that text states the fact. Two script points conflict with sources: Claude Code's own docs say a claude.ai sign-in needs a paid plan, and OpenRouter warns Claude Code may not work correctly with non-Anthropic models.",
+    "claims": [
+      {
+        "claim": "Ollama's Claude Code page describes a link between Claude Code and both local and cloud models, routed through an Anthropic-compatible interface, and the one-line launch command is ollama launch claude.",
+        "source_title": "Claude Code - Ollama (official docs)",
+        "source_url": "https://docs.ollama.com/integrations/claude-code",
+        "published_or_updated": "Indexed about 47 days before 30 Dec 2026 (no explicit date on page)"
+      },
+      {
+        "claim": "Ollama's context-length guide shows the server setting OLLAMA_CONTEXT_LENGTH=64000 as the way to raise the context window when starting ollama serve.",
+        "source_title": "Context length - Ollama (official docs)",
+        "source_url": "https://docs.ollama.com/context-length",
+        "published_or_updated": "Indexed about 47 days before 30 Dec 2026 (no explicit date on page)"
+      },
+      {
+        "claim": "On macOS and Windows, the Ollama desktop app's Settings screen has a context length control offering steps from 4k up to 256k, which includes the 64k step the script asks for.",
+        "source_title": "Ollama Context Length: Set num_ctx and What It Costs (localaimaster)",
+        "source_url": "https://localaimaster.com/blog/ollama-context-length",
+        "published_or_updated": "Indexed about 3 days before 30 Dec 2026"
+      },
+      {
+        "claim": "Ollama's download page lists installers for Windows, macOS and Linux, and the macOS app is a .dmg that is dragged into Applications.",
+        "source_title": "Download & Install Ollama: Which Model Fits Your GPU (promptquorum)",
+        "source_url": "https://www.promptquorum.com/local-llms/how-to-install-ollama",
+        "published_or_updated": "Indexed about 12 days before 30 Dec 2026"
+      },
+      {
+        "claim": "Anthropic's Claude Code overview gives a native install command for macOS, Linux and WSL, and says the Claude Code CLI opens in a terminal after installation.",
+        "source_title": "Overview - Claude Code Docs (Anthropic)",
+        "source_url": "https://code.claude.com/docs/en/overview",
+        "published_or_updated": "Indexed about 7 days before 30 Dec 2026"
+      },
+      {
+        "claim": "Anthropic's Claude Code overview also says that signing in with a claude.ai account requires a paid subscription to use the Code tab, which conflicts with the script's claim that Claude Code itself costs nothing.",
+        "source_title": "Overview - Claude Code Docs (Anthropic)",
+        "source_url": "https://code.claude.com/docs/en/overview",
+        "published_or_updated": "Indexed about 7 days before 30 Dec 2026"
+      },
+      {
+        "claim": "OpenRouter's own Claude Code guide sets three environment variables: the base URL https://openrouter.ai/api, an auth token equal to the OpenRouter key (which starts with sk-or-), and an explicitly empty ANTHROPIC_API_KEY.",
+        "source_title": "How to Use Claude Code with OpenRouter (OpenRouter blog)",
+        "source_url": "https://openrouter.ai/blog/tutorials/claude-code-openrouter/",
+        "published_or_updated": "Indexed about 64 days before 30 Dec 2026"
+      },
+      {
+        "claim": "OpenRouter's Claude Code cookbook warns that the base URL must be https://openrouter.ai/api without the /v1 suffix, and says Claude Code is optimized for Anthropic models and may not work correctly with other providers.",
+        "source_title": "Claude Code Integration - OpenRouter docs",
+        "source_url": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration",
+        "published_or_updated": "Indexed about 26 days before 30 Dec 2026"
+      },
+      {
+        "claim": "OpenRouter's Claude Code blog says you can confirm the setup by checking the /status command, and that requests show up in the Activity dashboard within seconds, which is where the script says to check which model really answered.",
+        "source_title": "How to Use Claude Code with OpenRouter (OpenRouter blog)",
+        "source_url": "https://openrouter.ai/blog/tutorials/claude-code-openrouter/",
+        "published_or_updated": "Indexed about 64 days before 30 Dec 2026"
+      },
+      {
+        "claim": "OpenRouter's free collection page says every model listed has $0 pricing, and that variants whose IDs end in :free need no credit purchase, and it also offers an openrouter/free router that picks a free model for each request.",
+        "source_title": "Free AI Models on OpenRouter (OpenRouter collection)",
+        "source_url": "https://openrouter.ai/collections/free-models",
+        "published_or_updated": "Indexed about 25 days before 30 Dec 2026"
+      },
+      {
+        "claim": "OpenRouter's free models page can be filtered to zero-price models with a max_price=0 setting in the models page address, which is how the script's price-filter step works.",
+        "source_title": "OpenRouter API Key in 2026: Setup, Free Models, and What It Costs (Credit for Startups)",
+        "source_url": "https://creditforstartups.com/resources/openrouter-api-key",
+        "published_or_updated": "Indexed about 40 days before 30 Dec 2026"
+      },
+      {
+        "claim": "Free OpenRouter models are capped at 20 requests per minute, and at 50 per day for accounts that have bought fewer than 10 credits, rising to 1,000 per day after a 10-credit purchase, with the daily count resetting at 00:00 UTC.",
+        "source_title": "OpenRouter free tier: free models, limits and reset time (Shahriar Labs)",
+        "source_url": "https://shahriarlabs.com/products/freelm/free-tiers/openrouter/",
+        "published_or_updated": "Indexed about 8 days before 30 Dec 2026 (page says checked 22 Dec 2026)"
+      },
+      {
+        "claim": "Claude Code's sonnet and haiku entries are model aliases that point to the latest Anthropic Sonnet and Haiku models, and they can be remapped by environment variables, so seeing them in the /model menu does not prove a Claude model answered through OpenRouter.",
+        "source_title": "What are Model Aliases in Claude Code (ClaudeLog)",
+        "source_url": "https://claudelog.com/faqs/what-is-model-alias/",
+        "published_or_updated": "Indexed about 494 days before 30 Dec 2026 (older page; alias table may be outdated)"
+      },
+      {
+        "claim": "Claude Code can be pointed at a non-Anthropic model by setting the ANTHROPIC_DEFAULT_*_MODEL variables, which remap the sonnet, opus and haiku aliases to other model IDs.",
+        "source_title": "Claude Code Default Model: How to Change and Set It (Taku)",
+        "source_url": "https://taku.ai/blog/claude-code-change-model",
+        "published_or_updated": "Indexed about 62 days before 30 Dec 2026"
+      }
+    ],
+    "core_fact": {
+      "fact": "Ollama's own Claude Code integration page says Ollama connects Claude Code to local and cloud models through an Anthropic-compatible API, launched with the ollama launch claude command.",
+      "source_url": "https://docs.ollama.com/integrations/claude-code",
+      "published_or_updated": "Indexed about 47 days before 30 Dec 2026 (no explicit date on page)",
+      "verified": true
+    }
+  },
+  "metadata": {
+    "main_name": "Claude Code",
+    "person": "",
+    "title": "Claude Code Free Models: Swap the Engine and Pay Nothing",
+    "description": "Claude Code is free to download, and this video shows how to run it for free by putting a free AI engine inside it, either on your own laptop with Ollama or in the cloud with OpenRouter.\n\nClaude on GOLIDE: https://golidee.com/ai-tools/claude\nClaude Code on GOLIDE: https://golidee.com/ai-tools/claude-code\nMake on GOLIDE: https://golidee.com/ai-tools/make\nBuild your first app with Claude Code on GOLIDE: https://golidee.com/workflows/build-an-app-with-claude-code\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\nGet the Claude Code Starter Kit (CLAUDE.md files, 5 skills and every prompt from this course): https://whop.com/easy-with-golide/claude-code-starter-kit-9d/\n\nYou will see the setup for each engine, what it costs you in speed, smarts and privacy, and the daily limits on free OpenRouter models. I also show how to tell which model is really answering, so you are not fooled by the menu names.\n\n#ClaudeCode #Ollama #OpenRouter #FreeAI #AICoding #LocalAI #VibeCoding\n\nMusic: Motivational Trailer by DailyVibe",
+    "tags": [
+      "Claude Code",
+      "claude code free",
+      "free claude code",
+      "claude code ollama",
+      "ollama",
+      "ollama claude code",
+      "run claude code locally",
+      "claude code openrouter",
+      "openrouter",
+      "openrouter free models",
+      "free ai coding",
+      "local ai coding",
+      "what is ollama",
+      "what is openrouter",
+      "claude code without subscripti",
+      "claude code no api key",
+      "free ai coding assistant",
+      "ai coding for free",
+      "local llm coding",
+      "run llm locally",
+      "ollama setup",
+      "openrouter setup",
+      "is claude code free"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude Code",
+      "claude code free",
+      "claude code ollama",
+      "free claude code",
+      "claude code openrouter",
+      "ollama claude code",
+      "run claude code locally",
+      "claude code free models",
+      "openrouter free models",
+      "use claude code for free",
+      "claude code without subscription",
+      "local ai coding",
+      "claude code no api key",
+      "ollama install"
+    ],
+    "hashtags": [
+      "#ClaudeCode",
+      "#Ollama",
+      "#OpenRouter",
+      "#FreeAI",
+      "#AICoding",
+      "#LocalAI",
+      "#VibeCoding"
+    ],
+    "format": "long",
+    "title_tags": [
+      "#ClaudeCode"
+    ],
+    "title_description_language": "en",
+    "seo_body": "Claude Code is free to download, and this video shows how to run it for free by putting a free AI engine inside it, either on your own laptop with Ollama or in the cloud with OpenRouter.\n\nYou will see the setup for each engine, what it costs you in speed, smarts and privacy, and the daily limits on free OpenRouter models. I also show how to tell which model is really answering, so you are not fooled by the menu names.",
+    "link": "https://golidee.com/ai-tools/claude",
+    "title_searched": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "Ollama's Claude Code page describes a link between Claude Code and both local and cloud models, routed through an Anthropic-compatible interface, and the one-line launch command is ollama launch claude.",
+        "source_title": "Claude Code - Ollama (official docs)",
+        "source_url": "https://docs.ollama.com/integrations/claude-code",
+        "published_or_updated": "Indexed about 47 days before 30 Dec 2026 (no explicit date on page)"
+      },
+      {
+        "claim": "Ollama's context-length guide shows the server setting OLLAMA_CONTEXT_LENGTH=64000 as the way to raise the context window when starting ollama serve.",
+        "source_title": "Context length - Ollama (official docs)",
+        "source_url": "https://docs.ollama.com/context-length",
+        "published_or_updated": "Indexed about 47 days before 30 Dec 2026 (no explicit date on page)"
+      },
+      {
+        "claim": "On macOS and Windows, the Ollama desktop app's Settings screen has a context length control offering steps from 4k up to 256k, which includes the 64k step the script asks for.",
+        "source_title": "Ollama Context Length: Set num_ctx and What It Costs (localaimaster)",
+        "source_url": "https://localaimaster.com/blog/ollama-context-length",
+        "published_or_updated": "Indexed about 3 days before 30 Dec 2026"
+      },
+      {
+        "claim": "Ollama's download page lists installers for Windows, macOS and Linux, and the macOS app is a .dmg that is dragged into Applications.",
+        "source_title": "Download & Install Ollama: Which Model Fits Your GPU (promptquorum)",
+        "source_url": "https://www.promptquorum.com/local-llms/how-to-install-ollama",
+        "published_or_updated": "Indexed about 12 days before 30 Dec 2026"
+      },
+      {
+        "claim": "Anthropic's Claude Code overview gives a native install command for macOS, Linux and WSL, and says the Claude Code CLI opens in a terminal after installation.",
+        "source_title": "Overview - Claude Code Docs (Anthropic)",
+        "source_url": "https://code.claude.com/docs/en/overview",
+        "published_or_updated": "Indexed about 7 days before 30 Dec 2026"
+      },
+      {
+        "claim": "Anthropic's Claude Code overview also says that signing in with a claude.ai account requires a paid subscription to use the Code tab, which conflicts with the script's claim that Claude Code itself costs nothing.",
+        "source_title": "Overview - Claude Code Docs (Anthropic)",
+        "source_url": "https://code.claude.com/docs/en/overview",
+        "published_or_updated": "Indexed about 7 days before 30 Dec 2026"
+      },
+      {
+        "claim": "OpenRouter's own Claude Code guide sets three environment variables: the base URL https://openrouter.ai/api, an auth token equal to the OpenRouter key (which starts with sk-or-), and an explicitly empty ANTHROPIC_API_KEY.",
+        "source_title": "How to Use Claude Code with OpenRouter (OpenRouter blog)",
+        "source_url": "https://openrouter.ai/blog/tutorials/claude-code-openrouter/",
+        "published_or_updated": "Indexed about 64 days before 30 Dec 2026"
+      },
+      {
+        "claim": "OpenRouter's Claude Code cookbook warns that the base URL must be https://openrouter.ai/api without the /v1 suffix, and says Claude Code is optimized for Anthropic models and may not work correctly with other providers.",
+        "source_title": "Claude Code Integration - OpenRouter docs",
+        "source_url": "https://openrouter.ai/docs/cookbook/coding-agents/claude-code-integration",
+        "published_or_updated": "Indexed about 26 days before 30 Dec 2026"
+      },
+      {
+        "claim": "OpenRouter's Claude Code blog says you can confirm the setup by checking the /status command, and that requests show up in the Activity dashboard within seconds, which is where the script says to check which model really answered.",
+        "source_title": "How to Use Claude Code with OpenRouter (OpenRouter blog)",
+        "source_url": "https://openrouter.ai/blog/tutorials/claude-code-openrouter/",
+        "published_or_updated": "Indexed about 64 days before 30 Dec 2026"
+      },
+      {
+        "claim": "OpenRouter's free collection page says every model listed has $0 pricing, and that variants whose IDs end in :free need no credit purchase, and it also offers an openrouter/free router that picks a free model for each request.",
+        "source_title": "Free AI Models on OpenRouter (OpenRouter collection)",
+        "source_url": "https://openrouter.ai/collections/free-models",
+        "published_or_updated": "Indexed about 25 days before 30 Dec 2026"
+      },
+      {
+        "claim": "OpenRouter's free models page can be filtered to zero-price models with a max_price=0 setting in the models page address, which is how the script's price-filter step works.",
+        "source_title": "OpenRouter API Key in 2026: Setup, Free Models, and What It Costs (Credit for Startups)",
+        "source_url": "https://creditforstartups.com/resources/openrouter-api-key",
+        "published_or_updated": "Indexed about 40 days before 30 Dec 2026"
+      },
+      {
+        "claim": "Free OpenRouter models are capped at 20 requests per minute, and at 50 per day for accounts that have bought fewer than 10 credits, rising to 1,000 per day after a 10-credit purchase, with the daily count resetting at 00:00 UTC.",
+        "source_title": "OpenRouter free tier: free models, limits and reset time (Shahriar Labs)",
+        "source_url": "https://shahriarlabs.com/products/freelm/free-tiers/openrouter/",
+        "published_or_updated": "Indexed about 8 days before 30 Dec 2026 (page says checked 22 Dec 2026)"
+      },
+      {
+        "claim": "Claude Code's sonnet and haiku entries are model aliases that point to the latest Anthropic Sonnet and Haiku models, and they can be remapped by environment variables, so seeing them in the /model menu does not prove a Claude model answered through OpenRouter.",
+        "source_title": "What are Model Aliases in Claude Code (ClaudeLog)",
+        "source_url": "https://claudelog.com/faqs/what-is-model-alias/",
+        "published_or_updated": "Indexed about 494 days before 30 Dec 2026 (older page; alias table may be outdated)"
+      },
+      {
+        "claim": "Claude Code can be pointed at a non-Anthropic model by setting the ANTHROPIC_DEFAULT_*_MODEL variables, which remap the sonnet, opus and haiku aliases to other model IDs.",
+        "source_title": "Claude Code Default Model: How to Change and Set It (Taku)",
+        "source_url": "https://taku.ai/blog/claude-code-change-model",
+        "published_or_updated": "Indexed about 62 days before 30 Dec 2026"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.97,
+      "true_peak_dbtp": -1.51,
+      "loudness_range": 2.3
+    },
+    "editorial": {
+      "beats": 61,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-30T12:12:52.752200+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "thumbnail_style": "scene:engine-swap|molten|#22d870",
+    "look3d": "glass",
+    "kit": "ember"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-30-1241",
+    "created_at": "2026-12-30T12:12:53.346639+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-30T10:41:50Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "b8473ad8154f045bda332a9587743c8834f197db52de7cdeb47412190a15c3a1",
+        "bytes": 82308090
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "a80cb227985f80a9382327579167551ba9cd6ae511ad57873df452370c77a175",
+        "bytes": 731790
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "fe8d337729176cc3438ec846caa394de886cfc01a8bd35be434f71f082af3cee",
+        "bytes": 3121
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "d08b89a1140742b83acf7ccd92a4d82f477a47e07299fd86168ba810bc020d43",
+        "bytes": 10748
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "fc7901a1d9864f2df4e2ec65134ff22382f8020fe9192815130f1ff92e906530",
+        "bytes": 1636
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "bff93a2e027aed0db150474870e45fc3df1b0dbf38f605b2ffbffeef562155ef",
+        "bytes": 6943
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "e0eead7a175051c66fbcc3234d0b3bc38afbec60f99346f5da3b8f3f8251b666",
+        "bytes": 431
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "d7ca8010973743373ecbf1027773e6afc9322fee3f5b3d845b7a0280a58ac4ec",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 127987.0,
+      "cached_input_units": 0.0,
+      "output_units": 5855.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.015726,
+      "created_at": "2026-12-30T10:44:30.254372+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-30T10:44:30.370276+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2612.0,
+      "cached_input_units": 0.0,
+      "output_units": 11736.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.006129,
+      "created_at": "2026-12-30T10:45:14.241572+00:00"
+    },
+    {
+      "stage": "people",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1910.0,
+      "cached_input_units": 0.0,
+      "output_units": 131.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000257,
+      "created_at": "2026-12-30T10:48:22.243381+00:00"
+    },
+    {
+      "stage": "demo-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2249.0,
+      "cached_input_units": 0.0,
+      "output_units": 946.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000698,
+      "created_at": "2026-12-30T10:48:28.425602+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 73398.0,
+      "cached_input_units": 0.0,
+      "output_units": 108847.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.061763,
+      "created_at": "2026-12-30T10:56:30.537489+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 44423.0,
+      "cached_input_units": 0.0,
+      "output_units": 35725.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.022305,
+      "created_at": "2026-12-30T10:59:26.772333+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 45002.0,
+      "cached_input_units": 0.0,
+      "output_units": 22212.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.015606,
+      "created_at": "2026-12-30T11:01:10.650353+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 44026.0,
+      "cached_input_units": 0.0,
+      "output_units": 15740.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.012273,
+      "created_at": "2026-12-30T11:02:28.205813+00:00"
+    },
+    {
+      "stage": "picture-subjects",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2099.0,
+      "cached_input_units": 0.0,
+      "output_units": 1135.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000777,
+      "created_at": "2026-12-30T11:03:03.165054+00:00"
+    },
+    {
+      "stage": "picture-scenes",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2926.0,
+      "cached_input_units": 0.0,
+      "output_units": 5298.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002942,
+      "created_at": "2026-12-30T11:03:29.750506+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 30059.0,
+      "cached_input_units": 0.0,
+      "output_units": 2238.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004125,
+      "created_at": "2026-12-30T12:03:14.638618+00:00"
+    },
+    {
+      "stage": "title-search",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 3521.0,
+      "cached_input_units": 0.0,
+      "output_units": 643.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000674,
+      "created_at": "2026-12-30T12:03:18.579115+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-30T12:13:03.998759+00:00"
+}
