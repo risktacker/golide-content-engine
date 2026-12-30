@@ -7,6 +7,7 @@ for r in repos/*/; do [ -z "$(git -C "$r" status --porcelain 2>/dev/null)" ] || 
 test -s out/final.mp4
 cp out/final.mp4 public/clip.mp4 "$DONE/"
 cp out/report.json PLAN.md out/spans.json captions.json clip.json "$DONE/" 2>/dev/null || true
+cp src/stage.json "$DONE/" 2>/dev/null || true
 cp -r src "$DONE/src"
 tar -czf "$DONE/project.tgz" --exclude=./node_modules --exclude=./repos --exclude=./out --exclude=./.claude \
   --exclude=./public/clip.mp4 --exclude=./clip.json --exclude=./BRIEF.md --exclude=./FIX.md --exclude=./PROBLEMS.txt \

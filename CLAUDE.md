@@ -284,9 +284,11 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - The 3 best moments of a link are edited by themselves; edited clips carry an "Edited" badge.
 - Branding is a switch (off by default): the brand kit's tag, shown twice, y=1420-1500. Never by itself on a campaign's clip.
 - Campaign check: a clip that breaks its campaign's rules is stopped at posting with the reason; "Post anyway" is his call.
-- His own edits are always directed by Claude, never picked from the library (owner 2026-12-27). Two finished parts are handed to it
-  (`remotion/goclip/own.tsx`): the serif captions as a second font, in turn clip by clip (`own:font`, kept by Studio), and the two cards
-  (`-cards.mp4`, made at the cut by `talkers.py`), offered only when more than one person or a screen is there; Claude decides where.
+- His own edits are always directed by Claude, never picked from the library (owner 2026-12-27), on the shared screen (owner 2026-12-30, approved on David's podcast: "Shared
+  screen. Voice track and face for who is talking. Big frame for all"): whoever talks NEVER leaves the picture. `remotion/goclip/own.tsx` Stage: `full` (he fills it), `share`
+  (he on top, the picture of what he says under him), `big` (bigger picture). The engine reads who talks and where from the uncropped picture (`goclip/stage.py` camera,
+  `-wide.mp4`), Claude writes stage.json and the pictures: a story is drawn, a product is shown for real. `stage.py check` sends a wrong screen back to him.
+- No effect ever covers a word (`stage.py` clean_sound: 12 dB under the voice, -14 LUFS), whatever the editor did. A new look is tried on a clip in Claude's own workspace first, the engine after his yes.
 - Change this edit (`goclip-edit.yml` mode fix, `config/goclip-fix-brief.md`): shorten or add the hook, remove a block, or his own
   words, on the edit's kept project; the version before stays for Undo; a failed change never touches the edit.
 - Results: YouTube only, nothing is ever typed by hand; views read once a day (05:15 UTC), used for the next moments from 6 clips that have been out 2 days.
@@ -328,8 +330,8 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   the edit is rendered without them, `caption_layer.py` lays them over; style and colour change on the finished clip, no minutes, seen live first by the same code
   (`tools/build_caption_preview.mjs` after any change in `remotion/library/styles.tsx`). 7 styles: Free 2, Starter 4, Pro all.
 - Light (owner 2026-12-30, "like Premiere Pro or Lightroom", never the background, never a glow): `light.py` corrects each camera's exposure, white balance and contrast, nothing else.
-- His edits are at least 60% motion graphics. Speech is read by large-v3-turbo, which names the language itself (an African accent was written as Swahili).
-- One man on each camera: `listener.py` finds the other one listening in the same video for the lower card; no such moment, no two cards.
+- Speech is read by large-v3-turbo, which names the language itself (an African accent was written as Swahili).
+- Pro, one man on each camera: `listener.py` finds the other one listening in the same video for the lower card; no such moment, no two cards.
 - A 360p source is repaired before anything else (`sharp.py`, openvino, free, 10 to 15 minutes a clip). Files between two jobs of the public repository go locked (`tools/locked.sh`).
 - Never ask a client for his original file (owner 2026-12-30): work with what we have, show him.
 - What is clipped of one video at a time and file size per plan (owner 2026-12-24): Free 20 min / 1 GB, Starter 60 / 2 GB, Pro 90 / 2 GB (PLANS longest, gb; the site's

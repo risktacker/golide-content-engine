@@ -254,10 +254,10 @@ def main() -> None:
         if (folder / "caps.json").exists():      # the style the clip has now stays
             now = json.loads((folder / "caps.json").read_text(encoding="utf-8")).get("style") or {}
             sheet["style"] = {"caption_color": now.get("colour") or "", "caption_look": now.get("variant") or "", "caption_font": now.get("look") or "block"}
-        if sheet.get("cards") and not is_fix():
-            got = subprocess.run(["curl", "-sSfL", "-o", str(folder / "cards.mp4"), store._presign("GET", base + "-cards.mp4", 900)])
+        if sheet.get("camera") and not is_fix():
+            got = subprocess.run(["curl", "-sSfL", "-o", str(folder / "wide.mp4"), store._presign("GET", base + "-wide.mp4", 900)])
             if got.returncode:
-                sheet.pop("cards"); (folder / "cards.mp4").unlink(missing_ok=True)
+                sheet.pop("camera"); (folder / "wide.mp4").unlink(missing_ok=True)
         (folder / "clip.json").write_text(json.dumps(sheet, ensure_ascii=False), encoding="utf-8")
         return
     if mode == "captions":                   # another caption style on a finished edit: only the finished files change
@@ -305,11 +305,6 @@ def main() -> None:
         info = probe(edit)
         found = problems(info, probe(folder / "clip.mp4"), read_frames(edit, info["duration"], sheet))
         print(json.dumps({"goclip_edit": f"{job}/{n}", **info, "problems": found}), flush=True)
-        import os
-        # a customer's pictures never go into our logs
-        data = "" if os.getenv("GOCLIP_TASK_TOKEN") else base64.b64encode(sheet.read_bytes()).decode()   # the sheet in the log, like the hook stills
-        for i in range(0, len(data), 4000):
-            print("EDITSHEET:" + data[i:i + 4000], flush=True)
         if found:
             raise SystemExit("the edit is not good enough to keep: " + "; ".join(found))
     elif mode == "deliver":

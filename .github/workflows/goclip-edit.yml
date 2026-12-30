@@ -170,6 +170,7 @@ jobs:
           BASH_DEFAULT_TIMEOUT_MS: "1200000"
           BASH_MAX_TIMEOUT_MS: "2400000"
           MODEL: ${{ inputs.model }}
+          CHECK: "python3 ${{ github.workspace }}/src/golide_engine/goclip/stage.py check ${{ runner.temp }}/ws"
         run: cd "$WS" && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" "$MODEL" plan "$RUNNER_TEMP/run-plan.jsonl"
       - name: Weekly usage finished, carry on through the API
         id: api
@@ -179,6 +180,7 @@ jobs:
           BASH_DEFAULT_TIMEOUT_MS: "1200000"
           BASH_MAX_TIMEOUT_MS: "2400000"
           MODEL: ${{ inputs.model }}
+          CHECK: "python3 ${{ github.workspace }}/src/golide_engine/goclip/stage.py check ${{ runner.temp }}/ws"
         run: cd "$WS" && bash "$GITHUB_WORKSPACE/tools/claude_edit.sh" "$MODEL" api "$RUNNER_TEMP/run-api.jsonl"
       - name: Collect the edit
         run: bash tools/goclip_collect.sh "$WS" done

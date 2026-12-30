@@ -4,7 +4,7 @@ import { AbsoluteFill, Composition, continueRender, delayRender, registerRoot, s
 import { FPS, W } from './kit';
 import { Captions, Layer } from './styles';
 
-export const STRIP = { top: 860, height: 620 };
+export const STRIP = { top: 500, height: 980 };
 const hold = delayRender('the caption fonts');
 const face = (name: string, file: string, more = {}) => new FontFace(name, `url(${staticFile(file)})`, more);
 Promise.all([face('Lit', 'Serif.woff2', { style: 'italic' }), face('Bric', 'Bricolage.woff2', { weight: '800' }), face('Arch', 'Archivo.woff2'), face('Cap', 'Cap.ttf', { weight: '800' })].map((f) => f.load()))

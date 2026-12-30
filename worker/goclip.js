@@ -200,7 +200,7 @@ async function lastEdit(env, jobId) {
 function clipKeys(c) {
   const cut = c.cut_key || c.video_key;
   const own = [c.video_key, c.thumb_key, c.cut_key, c.cut_thumb];
-  if (c.pro && cut) { const base = cut.replace(/\.mp4$/, ""); own.push(base + "-src.mp4", base + "-cards.mp4", base + "-edit.json", base + "-pro.mp4", base + "-pro-brand.mp4", base + "-pro.jpg", base + "-project.tgz", base + "-base.mp4", base + "-caps.json", ...OLD.map(([, old]) => base + old)); }
+  if (c.pro && cut) { const base = cut.replace(/\.mp4$/, ""); own.push(base + "-src.mp4", base + "-cards.mp4", base + "-wide.mp4", base + "-edit.json", base + "-pro.mp4", base + "-pro-brand.mp4", base + "-pro.jpg", base + "-project.tgz", base + "-base.mp4", base + "-caps.json", ...OLD.map(([, old]) => base + old)); }
   return [...new Set(own.filter(Boolean))];
 }
 
