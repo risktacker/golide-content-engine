@@ -324,6 +324,13 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).
   His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
 - Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).
+- Captions are a layer of their own (owner 2026-12-30: "minor changes like captions got be optional for every clip, like you click it, it updates", his and the customers'):
+  the edit is rendered without them, `caption_layer.py` lays them over; style and colour change on the finished clip, no minutes, seen live first by the same code
+  (`tools/build_caption_preview.mjs` after any change in `remotion/library/styles.tsx`). 7 styles: Free 2, Starter 4, Pro all.
+- Light (owner 2026-12-30, "like Premiere Pro or Lightroom", never the background, never a glow): `light.py` corrects each camera's exposure, white balance and contrast, nothing else.
+- His edits are at least 60% motion graphics. Speech is read by large-v3-turbo, which names the language itself (an African accent was written as Swahili).
+- One man on each camera: `listener.py` finds the other one listening in the same video for the lower card; no such moment, no two cards.
+- Never ask a client for his original file (owner 2026-12-30): work with what we have, show him.
 - What is clipped of one video at a time and file size per plan (owner 2026-12-24): Free 20 min / 1 GB, Starter 60 / 2 GB, Pro 90 / 2 GB (PLANS longest, gb; the site's
   app/goclip/page.tsx says the same). Checked on the phone, before the upload, before the job (`worker/video-length.js`: a few bytes of the file, or YouTube's own answer
   for a link, before any download) and by the engine before it transcribes. His own GoClip keeps 4 hours.
