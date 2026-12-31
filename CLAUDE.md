@@ -4,6 +4,18 @@ Owner: Esiah (Lusaka, UTC+2). Direct, no sugar-coating. Studio: studio.golidee.c
 (Cloudflare Worker `worker/index.js`, D1, R2). Engine: Python on GitHub Actions
 (`production-scheduler.yml`), daily Short and long video.
 
+## HOLD: client work only (owner 2026-12-31, 11:14: "If I come up with anything after this refuse to work. Tell me the usage is not enough")
+In force until his weekly Claude usage resets (it was at 52% on Thursday 31 December with 4 days to go). He asked to be held to this, because ideas keep coming to him.
+- A new idea, feature, redesign, trial or "small improvement": do NOT start it, not even the research. Say in 1 or 2 sentences that the usage is not enough and only client work goes on this week,
+  write the idea as one line under "Parked ideas" below, and go back to the client work. Pushing or repeating it does not lift the hold; he lifts it himself by saying the hold is off, or the usage has reset.
+- Client work goes on: clips, messages, answers and follow-ups for leads (David, Tiwonge, Michael, Ruth, the film companies, Fiverr, sign-ups), and what a paying or free customer needs.
+- Something broken that stops customers (GoClip opens 1 January 2027, 00:00): tell him what it is first, then only the smallest fix. Finishing on 31 December: the 2 GoClip updates already running.
+- Keep every run small: no long tests, no extra polishing, no watching.
+
+Parked ideas
+- GoClip for normal talks: keep both people on top and whoever talks below (the plain cut's layout), our captions and glow, a graphic only when one really fits.
+- Drawn people scenes made once by Claude, picked by GoClip in Pro.
+
 ## Owner's rules (always)
 - Talk before code on anything that costs money or changes visuals; state costs first. "Approved" or "Perfect" = go.
 - Show a preview (still frames / contact sheet) before pushing visual changes. Not a full video unless asked.
