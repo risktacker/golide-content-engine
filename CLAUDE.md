@@ -20,6 +20,7 @@ Next week's work (owner 2026-12-31, 17:37; starts when his usage has reset)
 Parked ideas
 - GoClip for normal talks: keep both people on top and whoever talks below (the plain cut's layout), our captions and glow, a graphic only when one really fits.
 - Drawn people scenes made once by Claude, picked by GoClip in Pro.
+- Partner Finder in the admin (owner 2026-12-31): the month's prospects listed there, the ones that do not work out removed, the ones that say yes set as partner clients.
 
 ## Owner's rules (always)
 - Talk before code on anything that costs money or changes visuals; state costs first. "Approved" or "Perfect" = go.
