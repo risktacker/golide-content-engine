@@ -6,7 +6,7 @@ import { mix } from './kit';
 
 export type Mode = 'full' | 'share' | 'big';
 export type CamShot = { from: number; to: number; h?: number; path?: number[][] };
-export type Camera = { width: number; height: number; shots: CamShot[] };
+export type Camera = { width: number; height: number; shots: CamShot[]; low?: number };      // low: how high the video was before its repair
 export const CARD: Record<Mode, number[]> = { full: [0, 0, 1080, 1920], share: [40, 150, 1000, 620], big: [40, 150, 1000, 430] };       // x, y, width, height of the talker
 export const PIC: Record<Mode, number[]> = { full: [40, 1960, 1000, 740], share: [40, 900, 1000, 740], big: [40, 710, 1000, 930] };      // of the picture under him
 export const SEAM: Record<Mode, number> = { full: 1285, share: 835, big: 640 };
@@ -21,7 +21,7 @@ export function aim(cam: Camera, shot: CamShot | undefined, t: number, mode: Mod
   const [, , w, h] = CARD[mode], cover = Math.max(w / cam.width, h / cam.height), path = shot?.path;
   if (!shot || !path?.length || !shot.h) return [cover * punch, cam.width / 2, cam.height / 2];                                    // nobody in it: the whole picture
   const k = Math.max(0, path.findIndex((q, i) => i === path.length - 1 || path[i + 1][0] > t)), a = path[k], b = path[Math.min(k + 1, path.length - 1)], p = b[0] > a[0] ? Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))) : 0;
-  const z = mode === 'full' ? cover * punch : Math.max(cover, Math.min(h / (FACE[mode] * shot.h), 1700 / cam.height));
+  const z = mode === 'full' ? cover * punch : Math.max(cover, Math.min(h / (FACE[mode] * shot.h), cam.low ? 3.9 * cam.low / cam.height : 1700 / cam.height));      // a repaired picture is never blown up past 3.9 times what was filmed
   return [z, mix(a[1], b[1], p), mode === 'full' ? cam.height / 2 + (punch - 1) * (mix(a[2], b[2], p) - cam.height / 2) : mix(a[2], b[2], p) + LOOK[mode] * shot.h];
 }
 

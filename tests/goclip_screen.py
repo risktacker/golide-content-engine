@@ -51,6 +51,12 @@ def customer(pg, look, sent, acct, want):
     job = json.loads([b for a, b in sent if a == "jobs"][-1]); assert job["part"] == {"from": 1800, "to": 5400} and job["source_url"].endswith("abcdefghijk"); sent[:] = [x for x in sent if x[0] != "jobs"]
     pg.evaluate("location.hash='v/j1/c1'"); pg.wait_for_selector("#sheet h2"); pg.wait_for_timeout(350); pg.locator("#sheet .chip").first.check() if not pg.locator("#sheet .chip input").first.is_checked() else None
     n = len(sent); pg.click('[data-postone="c1"]'); pg.wait_for_timeout(150); assert any(a == "post" and '"c1"' in b and "mine:youtube" in b for a, b in sent[n:])
+    # the clips are cut: one short card says which edit comes now, in the words of the plan, once a video
+    for plan, words in (("free", "free edit"), ("starter", "Starter edit"), ("pro", "Pro edit")):
+        pg.evaluate("p=>{location.hash='';localStorage.removeItem('goclip.cut');acct.plan=p;const c=data.clips[0];c.pro='soon';data.jobs.find(j=>j.id===c.job_id).status='polishing';}", plan)
+        pg.wait_for_timeout(450); pg.evaluate("render();cutCard()"); pg.wait_for_selector("#up:visible"); look("cut-" + plan); assert words in pg.inner_text("#up")
+        pg.click("#up .btn.main"); assert pg.locator("#up").is_hidden(); pg.evaluate("cutCard()"); assert pg.locator("#up").is_hidden(), "once a video"
+    pg.evaluate("load()"); pg.wait_for_timeout(300); pg.evaluate("location.hash='v/j1/c1'"); pg.wait_for_selector("#sheet h2"); pg.wait_for_timeout(400)
     # the same person on Free: posting and more minutes open the card, never a login
     keep = dict(acct); acct.update(plan="free", plan_name="Free", price=0, minutes_month=20, bought=False, paid_until="", payments=[], social=False, longest=20, gb=1, links=2, links_left=0, left=dict(minutes=0, edits=0)); pg.evaluate("load()"); pg.wait_for_timeout(300)
     pg.click("[data-topost]"); look("free-post"); assert pg.locator("#up a").count() == 2; pg.click("[data-upclose]"); pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
