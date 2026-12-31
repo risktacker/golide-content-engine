@@ -12,6 +12,11 @@ In force until his weekly Claude usage resets (it was at 52% on Thursday 31 Dece
 - Something broken that stops customers (GoClip opens 1 January 2027, 00:00): tell him what it is first, then only the smallest fix. Finishing on 31 December: the 2 GoClip updates already running.
 - Keep every run small: no long tests, no extra polishing, no watching.
 
+Next week's work (owner 2026-12-31, 17:37; starts when his usage has reset)
+- An editor for someone's raw video or Short, start to end, that NEVER posts to YouTube: upload, all his words kept (no cutting unless asked), motion graphics from the repos, captions, light, sound;
+  the file goes to a private page or a download. Studio's "My video" is close but cuts by itself and ends in a private YouTube upload; GoClip picks moments and does not take a finished Short.
+  The first one was made by hand on 31 December (46 seconds, his approval): full picture and card in turns, titles on his own board, close-ups from the same picture, ShotCraft recipes.
+
 Parked ideas
 - GoClip for normal talks: keep both people on top and whoever talks below (the plain cut's layout), our captions and glow, a graphic only when one really fits.
 - Drawn people scenes made once by Claude, picked by GoClip in Pro.
