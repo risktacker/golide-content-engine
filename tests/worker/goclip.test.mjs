@@ -607,3 +607,16 @@ test("One customer never reaches another's clips, videos or files, at the clip i
   const list = await (await as("ann", "GET", "/api/goclip/state")).json(); assert.deepEqual(list.jobs.map((j) => j.id), ["annsjob"]); assert.deepEqual(list.clips.map((c) => c.job_id), ["annsjob"]);
   assert.equal((await as("", "GET", file("hisjob"))).status, 200);
 });
+
+test("A clip is shown as it was cut, then its edit starts by itself, and a deleted one stays deleted (owner 31 Dec 2026)", async () => {
+  const job = "firstjob", add = (extra) => call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: job, clips: [{ start: 0, end: 40, duration: 40, score: 80, title: "T", thumb_key: "", ...extra }] });
+  DB.raw.prepare("INSERT INTO goclip_jobs (id,title,source_url,upload_key,status,note,max_clips,min_score,created_at,updated_at,owner_id) VALUES (?,?,'','','cutting','',0,0,'2026-12-31','2026-12-31','')").run(job, job);
+  const at = (n) => DB.raw.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").get(job, n);
+  for (const n of [1, 2, 3]) await add({ n, first: 1, video_key: `temp/goclip/${job}/goclip-0${n}-first.mp4` });
+  assert.equal(at(1).pro, "soon"); assert.match(at(1).video_key, /-first\.mp4$/);
+  assert.equal((await call(handleGoclipApi, "POST", `/api/goclip/clips/${at(1).id}/pro`, {})).status, 400);
+  DB.raw.prepare("DELETE FROM goclip_clips WHERE job_id=? AND n=2").run(job);
+  await add({ n: 1, clean: 1, again: 1, video_key: `temp/goclip/${job}/goclip-01.mp4` }); await add({ n: 2, clean: 1, again: 1, video_key: `temp/goclip/${job}/goclip-02.mp4` });
+  assert.equal(at(1).pro, "ready"); assert.equal(at(1).video_key, `temp/goclip/${job}/goclip-01.mp4`); assert.equal(at(2), undefined);
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/status", { id: job, status: "failed", note: "x" }); assert.equal(at(3).pro, "");
+});

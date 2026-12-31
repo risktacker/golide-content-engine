@@ -177,6 +177,23 @@ def spoken_language(model, audio, title: str = "") -> str | None:
     return best
 
 
+# How a written line looks in each language, told to the model at EVERY half minute. Told only at the start, it stopped writing commas and stops after 30 seconds
+# and misheard ("when I got my NRC" became "when I bought my mind my NRC"): Tiwonge's podcast, 31 Dec 2026. A language that is not here is read without it.
+WRITTEN = {"en": "So, first of all, thank you. I said yes, and then we started. What was it? Okay, let's go.",
+           "es": "Bueno, primero que nada, gracias. Dije que sí, y luego empezamos. ¿Qué era? Vale, vamos.",
+           "pt": "Bom, antes de tudo, obrigado. Eu disse que sim, e depois começamos. O que era? Certo, vamos.",
+           "fr": "Alors, tout d'abord, merci. J'ai dit oui, et puis on a commencé. C'était quoi ? D'accord, allons-y.",
+           "de": "Also, zuerst einmal danke. Ich habe ja gesagt, und dann haben wir angefangen. Was war das? Okay, los geht's.",
+           "it": "Allora, prima di tutto, grazie. Ho detto di sì, e poi abbiamo iniziato. Che cos'era? Va bene, andiamo."}
+
+
+def told(title: str, language: str | None) -> str:
+    """What the model is told beside the sound: the names in the title, when it is a title and not a file's name, and how a line is written."""
+    names = title.strip()[:180]
+    names = "" if re.search(r"(?i)\.(mp4|mov|m4v|mkv|webm)$", names) or " " not in names else f"{names}. "
+    return (names + WRITTEN.get(language or "", "")).strip()
+
+
 def transcribe(source: Path, folder: Path, model_name: str = "", title: str = "") -> list[Word]:
     # ffmpeg hands the sound over as 16 kHz mono samples, so faster-whisper never opens the file itself (its own
     # file reader broke on the new PyAV: "open() got an unexpected keyword argument 'metadata_errors'")
@@ -193,9 +210,8 @@ def transcribe(source: Path, folder: Path, model_name: str = "", title: str = ""
     # language; it writes the words too, except a customer's long video, where the small one is told which language it hears
     language = spoken_language(big, audio, title)
     model = big if model_name == "large-v3-turbo" or len(audio) < 20 * 60 * 16000 else WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=threads)
-    names = (f"{title.strip()[:180]}. " if title.strip() else "")        # names in the title are written the way the title writes them
     segments, _info = model.transcribe(audio, word_timestamps=True, vad_filter=True, beam_size=5, language=language,
-                                       initial_prompt=names or None, condition_on_previous_text=False)
+                                       hotwords=told(title, language) or None, condition_on_previous_text=False)
     words: list[Word] = []
     for seg in segments:
         for w in seg.words or []:
@@ -789,7 +805,8 @@ def edit_sheet(words: list[Word], m: Moment, meta: dict[str, Any], job: dict[str
 
 def render_clip(source: Path, info: dict[str, float], moment: Moment, words: list[Word], folder: Path,
                 index: int, keywords: list[str] | None = None, emojis: list[dict] | None = None,
-                hook: str = "", keep: bool = False) -> tuple[Path, Path]:
+                hook: str = "", keep: bool = False, plain: bool = False) -> tuple[Path, Path]:
+    """`plain`: the cut as it was filmed, no repair and no light: shown in under a minute while the rest is made."""
     import cv2
     import numpy as np
 
@@ -803,7 +820,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     better = folder / f"sharp{index}.mp4"
     try:                                    # a 360p source is repaired first (sharp.py)
         from .sharp import sharpen
-        if sharpen(segment, better):
+        if not plain and sharpen(segment, better):
             better.replace(segment)
     except Exception as error:  # noqa: BLE001 - soft is better than nothing
         print(json.dumps({"goclip_sharp": "not used", "error": str(error)[:200]}), flush=True)
@@ -812,7 +829,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     lit = folder / f"lit{index}.mp4"
     try:                                    # the light corrected like in Lightroom (light.py); what it cannot read stays as it was filmed
         from .light import light
-        if light(segment, lit):
+        if not plain and light(segment, lit):
             lit.replace(segment)
     except Exception as error:  # noqa: BLE001 - a clip is never lost to its light
         print(json.dumps({"goclip_light": "not used", "error": str(error)[:200]}), flush=True)
@@ -915,11 +932,17 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     return out, thumb
 
 
+def row(m: Moment, meta: dict[str, Any], clip_text: str) -> dict[str, Any]:
+    """What Studio is told about a clip, the same for its first look and its finished cut."""
+    return {"start": m.start, "end": m.end, "duration": round(m.end - m.start, 2), "score": m.score, "title": meta.get("title") or m.title, "hook": m.hook,
+            "reason": m.reason, "grades": m.grades or {}, "meta": meta, "transcript": clip_text}
+
+
 def wide_path(video: Path) -> Path:
     return video.with_name(video.stem + "-wide.mp4")
 
 
-def shared_screen(segment: Path, wide: Path, seen: dict | None = None, voice: bool = True) -> dict:
+def shared_screen(segment: Path, wide: Path, seen: dict | None = None, voice: bool = True, source_h: float = 0) -> dict:
     """Every clip (owner 2026-12-30): the uncropped picture kept for the edit, and who talks where in it (stage.py); {} for a vertical source."""
     from .stage import camera
     try:
@@ -927,6 +950,8 @@ def shared_screen(segment: Path, wide: Path, seen: dict | None = None, voice: bo
         if info["width"] / info["height"] < 1.2:
             return {}
         where = camera(segment, seen, voice)
+        if 0 < source_h < info["height"]:      # a small source, repaired: the card stands further back from the face (screen.tsx aim), so it stays clean
+            where["low"] = int(source_h)
         # 30 pictures a second like the edit, and a key picture often, so every frame is found at once
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(segment), "-an", "-r", "30", "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-g", "15", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(wide)], check=True)
         return where
@@ -1059,17 +1084,47 @@ def run(job_id: str, work: Path) -> None:
         clips_dir = work / "clips"
         made, mine = 0, not job.get("owner_id")          # mine: the owner's own clips, directed by Claude
         tier = str(job.get("tier") or "free")
+        told: dict[int, dict] = {}
+
+        def written(i: int, m: Moment) -> tuple[str, dict]:
+            """The clip's words and what is written about it, asked once."""
+            clip_text = " ".join(w.text for w in words if m.start <= w.start < m.end)
+            if i in told:
+                return clip_text, told[i]
+            # title, description, hashtags, tags, caption keywords and emoji for this clip (Workers AI, free)
+            told[i] = call("POST", "/api/engine/goclip/meta", {"id": job_id, "transcript": clip_text,
+                                                            "source_title": origin.get("title", ""),
+                                                               "creator": origin.get("creator", "")})
+            return clip_text, told[i]
+
+        def tag(video: Path) -> None:
+            if job.get("tag"):                  # the free plan's small "Made with GoClip"
+                from .pro_edit import FREE_TAG, brand
+                brand(video, video.with_name(video.stem + "-tag.mp4"), FREE_TAG).replace(video)
+
+        # 1. Every clip as it was filmed, shown within a minute each (owner 2026-12-31: "why is cutting taking minutes, people don't wait for that long")
         for i, m in enumerate(chosen, 1):
             budget = call("GET", "/api/engine/goclip/budget")
             if budget.get("remaining", 0) < MIN_FREE_BYTES:
                 say("done", f"Daily storage limit reached: {made} of {len(chosen)} clips cut. "
                             f"You're done clipping for today; GoClip opens again at {budget.get('reset_label', '')}.")
                 return
-            clip_text = " ".join(w.text for w in words if m.start <= w.start < m.end)
-            # title, description, hashtags, tags, caption keywords and emoji for this clip (Workers AI, free)
-            meta = call("POST", "/api/engine/goclip/meta", {"id": job_id, "transcript": clip_text,
-                                                            "source_title": origin.get("title", ""),
-                                                            "creator": origin.get("creator", "")})
+            clip_text, meta = written(i, m)
+            video, thumb = render_clip(source, info, m, words, work / "first", i, meta.get("keywords"), meta.get("emojis"),
+                                       meta.get("hook_text", "") if hook_text_on() else "", plain=True)
+            tag(video)
+            key, tkey = (f"temp/goclip/{job_id}/goclip-{i:02d}-first.{end}" for end in ("mp4", "jpg"))
+            _put(video, key, "video/mp4"); _put(thumb, tkey, "image/jpeg")
+            call("POST", "/api/engine/goclip/clips", {"job_id": job_id, "clips": [{**row(m, meta, clip_text), "n": i, "first": 1, "video_key": key, "thumb_key": tkey,
+                                                                                  "bytes": video.stat().st_size + thumb.stat().st_size}]})
+            made += 1
+            for path in (video, thumb, clean_path(video)):
+                path.unlink(missing_ok=True)
+            say("cutting", f"{i} of {len(chosen)} clips ready")
+        # 2. The same clips made ready for the edit: a small source repaired, the light corrected, who talks and where. Each one's edit starts at once.
+        for i, m in enumerate(chosen, 1):
+            say("polishing", f"{i} of {len(chosen)}")
+            clip_text, meta = written(i, m)
             video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"),
                                        meta.get("hook_text", "") if hook_text_on() else "", keep=True)
             clean = clean_path(video)
@@ -1079,13 +1134,10 @@ def run(job_id: str, work: Path) -> None:
                 faces = read(segment)
             except Exception as error:  # noqa: BLE001 - the ordinary crop is there already
                 print(json.dumps({"faces": "not read", "error": str(error)[:200]}), flush=True)
-            seen = shared_screen(segment, wide_path(video), faces, mine or tier != "free") if faces else {}
+            seen = shared_screen(segment, wide_path(video), faces, mine or tier != "free", info["height"]) if faces else {}
             frames = talker_frames(segment, clean, source, m.start, faces, tier == "pro") if faces and not mine and tier in ("starter", "pro") else []
             segment.unlink(missing_ok=True)
-            if job.get("tag"):                  # the free plan's small "Made with GoClip"
-                from .pro_edit import FREE_TAG, brand
-                tagged = brand(video, video.with_name(video.stem + "-tag.mp4"), FREE_TAG)
-                tagged.replace(video)
+            tag(video)
             sheet = clips_dir / f"goclip-{i:02d}-edit.json"
             sheet.write_text(json.dumps({**edit_sheet(words, m, meta, job, origin), **({"camera": seen} if seen else {}), **({"frames": frames} if frames else {})}, ensure_ascii=False), encoding="utf-8")
             size = video.stat().st_size + thumb.stat().st_size + clean.stat().st_size
@@ -1098,14 +1150,9 @@ def run(job_id: str, work: Path) -> None:
                                   (sheet, f"temp/goclip/{job_id}/{sheet.name}", "application/json")):
                 subprocess.run(["curl", "-sSf", "--retry", "3", "-X", "PUT", "-H", f"Content-Type: {kind}",
                                 "--data-binary", f"@{path}", store._presign("PUT", k, 900)], check=True)
-            call("POST", "/api/engine/goclip/clips", {"job_id": job_id, "clips": [{
-                "n": i, "start": m.start, "end": m.end, "duration": round(m.end - m.start, 2), "score": m.score,
-                "title": meta.get("title") or m.title, "hook": m.hook, "reason": m.reason, "grades": m.grades or {},
-                "meta": meta, "transcript": clip_text, "bytes": size, "clean": 1, "video_key": key, "thumb_key": tkey}]})
-            made += 1
+            call("POST", "/api/engine/goclip/clips", {"job_id": job_id, "clips": [{**row(m, meta, clip_text), "n": i, "bytes": size, "clean": 1, "again": 1, "video_key": key, "thumb_key": tkey}]})
             video.unlink(missing_ok=True)
             clean.unlink(missing_ok=True); wide_path(video).unlink(missing_ok=True)
-            say("cutting", f"{i} of {len(chosen)} clips ready")
         # an uploaded long video is not kept once its clips are cut (a YouTube link never reaches storage)
         if job.get("upload_key"):
             try:

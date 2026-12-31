@@ -200,9 +200,10 @@ body.saas:not(.posts) .pick{display:none}
 .range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:52px;border-radius:7px;border:2px solid var(--surface);background:var(--text);cursor:ew-resize}
 .range input::-moz-range-thumb{pointer-events:auto;width:22px;height:48px;border-radius:7px;border:2px solid var(--surface);background:var(--text);cursor:ew-resize}
 .range input:focus-visible{outline:none}.range input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--gold);outline-offset:2px}
+.ytcard{border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);padding:16px 18px;margin-top:12px}.ytcard p{margin:6px 0 12px;font-size:14px}
 .linkish{background:none;border:0;padding:0;min-height:44px;text-align:left;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
 /* the upgrade card */
-.up{z-index:25}.up .zoom{max-width:560px;padding:22px 20px 20px}.up h2{padding-right:44px}.up .why{margin:8px 0 14px;color:var(--muted)}.up .icon{position:absolute;right:10px;top:10px;margin:0}.up .zoom{position:relative}
+.up{z-index:25}.up .next{font-size:17px;line-height:1.45;font-weight:600}.up .wide{display:flex;width:100%}.up .zoom{max-width:560px;padding:22px 20px 20px}.up h2{padding-right:44px}.up .why{margin:8px 0 14px;color:var(--muted)}.up .icon{position:absolute;right:10px;top:10px;margin:0}.up .zoom{position:relative}
 .offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;border-top:1px solid var(--line);padding:14px 0}.offer b{font-weight:500;font-size:17px}.offer .note{grid-column:1}.offer .btn{grid-column:2;grid-row:1/3}
 </style>
 </head>
@@ -232,7 +233,7 @@ body.saas:not(.posts) .pick{display:none}
       <p><span class="drag">or drop it here</span></p><p class="note cust" id="limit"></p></label>
     <div class="picked" id="chosen" hidden><div class="ln"><div class="grow"><b id="fname"></b><span class="note" id="finfo"></span></div><button class="btn sm" id="fclear" type="button">Change</button></div>
       <div id="upbox" hidden><div class="bar" id="bar"><i></i></div><span class="note" id="uptext" role="status"></span></div></div>
-    <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="Link to the video" placeholder="Or paste a link: YouTube, Drive, Dropbox, TikTok, Instagram"><p class="note cust" id="linkinfo" style="margin-top:8px" role="status"></p></div>
+    <div class="orlink" id="linkbox"><input class="field" id="link" type="url" inputmode="url" aria-label="Link to the video" placeholder="Or paste a link: Drive, Dropbox, Vimeo, TikTok, Instagram"><div class="ytcard" id="ytcard" role="note" hidden><b>YouTube often blocks downloads</b><p>This link can take long or fail. If it fails, you lose no minutes. Uploading the video is the faster way. You can also paste its link from Google Drive, Dropbox, Vimeo, TikTok, Instagram, Facebook or X<span class="cust">, and from Twitch on Pro</span>.</p><button class="btn" id="ytup" type="button">Upload the video</button></div><p class="note cust" id="linkinfo" style="margin-top:8px" role="status"></p></div>
     <div class="part cust" id="part" hidden><p id="partwhy" hidden></p><div class="ln"><b id="partsay"></b><span class="note" id="partuse"></span></div>
       <div class="range"><i id="partbar"></i><input type="range" id="pfrom" min="0" step="1" aria-label="Start of the part"><input type="range" id="pto" min="0" step="1" aria-label="End of the part"></div>
       <div class="ends"><span>0:00</span><span id="partlen"></span></div>
@@ -292,7 +293,7 @@ const BASE=(window.GOCLIP||{}).base||"", SAAS=Boolean(window.GOCLIP);
 const $=(s)=>document.querySelector(s);
 const esc=(v)=>String(v??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LOADER=`<svg class="gl-load" viewBox="0 0 64 64" aria-hidden="true"><circle cx="48.85" cy="17.86" r="2.2" style="animation-delay:0.52s"/><circle cx="53.6" cy="27.8" r="2.42" style="animation-delay:0.68s"/><circle cx="52.92" cy="38.8" r="2.64" style="animation-delay:0.8s"/><circle cx="47.0" cy="48.09" r="2.86" style="animation-delay:0.83s"/><circle cx="37.32" cy="53.35" r="3.08" style="animation-delay:0.79s"/><circle cx="26.31" cy="53.25" r="3.3000000000000003" style="animation-delay:0.66s"/><circle cx="16.72" cy="47.83" r="3.52" style="animation-delay:0.49s"/><circle cx="10.96" cy="38.43" r="3.74" style="animation-delay:0.33s"/><circle cx="10.48" cy="27.43" r="3.96" style="animation-delay:0.2s"/><circle cx="15.4" cy="17.57" r="4.18" style="animation-delay:0.14s"/><circle cx="24.48" cy="11.33" r="4.3999999999999995" style="animation-delay:0.18s"/><circle cx="36" cy="32" r="2.6" style="animation-delay:0.53s"/><circle class="gl-gold" cx="44" cy="32" r="4" style="animation-delay:0.62s"/></svg>`;
-const LIVE=new Set(["queued","downloading","transcribing","finding moments","cutting"]);
+const LIVE=new Set(["queued","downloading","transcribing","finding moments","cutting","polishing"]);
 const NAMES={youtube:"YouTube",instagram:"Instagram",linkedin:"LinkedIn",tiktok:"TikTok"};
 let data={accounts:[],jobs:[],clips:[],posts:[]};
 const picked=new Set(), targets=new Set(), captions={};
@@ -336,6 +337,18 @@ function upgrade(what,why){
     ${pack?`<div class="offer"><b>100 more minutes, $10 once</b><span class="note">For any plan. They never expire.</span><a class="btn ${more.length?"":"main"}" href="/checkout/goclip-minutes-100">Get minutes</a></div>`:""}</div>`;
   if($("#up").hidden)upFrom=document.activeElement;$("#up").hidden=false;$("#up .zoom").focus({preventScroll:true});
 }
+// The clips are cut and shown; what comes now, once a video, in the words of the plan (owner 2026-12-31: "just short lines of card")
+const EDIT_SAY={free:"Next is your free edit: captions and graphics.",starter:"Next is your Starter edit: more graphics, and the picture follows who talks.",pro:"Next is your Pro edit: all our graphics in your colour, and a second screen."};
+function cutCard(){
+  if(!SAAS||!acct||!$("#up").hidden||!$("#sheet").hidden||uploading)return;
+  const j=data.jobs.find((x)=>x.status==="polishing"||x.status==="done"&&clipsOf(x.id).some(editing));if(!j)return;
+  let seen=[];try{seen=JSON.parse(localStorage.getItem("goclip.cut")||"[]");}catch(e){}
+  if(seen.includes(j.id))return;try{localStorage.setItem("goclip.cut",JSON.stringify([j.id,...seen].slice(0,20)));}catch(e){return;}
+  const n=clipsOf(j.id).length;
+  $("#up").innerHTML=`<div class="zoom" tabindex="-1"><button class="icon" data-upclose aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="uptitle">${n===1?"Your clip is cut":`Your ${n} clips are cut`}</h2><p class="why">${n===1?"Watch it":"Watch them"} now, while we edit ${n===1?"it":"them"}.</p>
+    <p class="next">${EDIT_SAY[acct.plan]||EDIT_SAY.free}</p><p class="why">It takes a few minutes a clip.</p><a class="btn main wide" data-upclose href="#v/${esc(j.id)}">Watch my ${n===1?"clip":"clips"}</a></div>`;
+  upFrom=document.activeElement;$("#up").hidden=false;$("#up .zoom").focus({preventScroll:true});
+}
 function upClose(){$("#up").hidden=true;if(upFrom&&upFrom.isConnected)upFrom.focus({preventScroll:true});}
 $("#up").addEventListener("click",(e)=>{if(e.target===$("#up")||e.target.closest("[data-upclose]"))upClose();});
 $("#up").addEventListener("keydown",(e)=>{if(e.key!=="Tab")return;const f=[...$("#up").querySelectorAll("a,button")], i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus();}});
@@ -368,14 +381,14 @@ function readRules(box){const r={};box.querySelectorAll("[data-r]").forEach((i)=
 function fillRules(box,r){box.querySelectorAll("[data-r]").forEach((i)=>{const v=r[i.dataset.r];i.value=Array.isArray(v)?v.join(i.dataset.r==="must"?", ":" "):(v||"");});
   const n=box.querySelector("[data-briefnote]");if(n)n.textContent=r.brief?`${r.campaign?r.campaign+": ":""}${r.brief}`:"";}
 const openRules=new Set();
-const LIVE_STEPS=["downloading","transcribing","finding moments","cutting"];
-const SAY={queued:"Waiting in line",downloading:"Getting the video",transcribing:"Reading every word","finding moments":"Finding the best moments",cutting:"Cutting the clips"};
+const LIVE_STEPS=["downloading","transcribing","finding moments","cutting","polishing"];
+const SAY={queued:"Waiting in line",downloading:"Getting the video",transcribing:"Reading every word","finding moments":"Finding the best moments",cutting:"Cutting the clips",polishing:"Your clips are cut. Getting them ready for the edit"};
 const clipsOf=(id)=>data.clips.filter((c)=>c.job_id===id).sort((a,b)=>b.score-a.score);
 const bare=(t)=>String(t||"").replace(/(\s*#[\p{L}\p{N}_]+)+\s*$/u,"").trim()||String(t||"");
 const titleOf=(c)=>bare(meta(c).title||c.title||"Clip "+c.n);
 const nameOf=(j)=>String(j.title||"Your video").replace(/\.(mp4|mov|m4v|mkv|webm)$/i,"");
 const FILM='<span class="cover"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--faint)" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>';
-const editing=(c)=>c.pro==="queued"||c.pro==="editing";
+const editing=(c)=>c.pro==="soon"||c.pro==="queued"||c.pro==="editing";
 function stateLine(j,clips){
   if(LIVE.has(j.status))return `<div class="state live">${LOADER}<span>${esc(SAY[j.status]||j.status)}${j.note?", "+esc(j.note):""}</span></div>`;
   if(j.status==="failed")return `<div class="state bad">${esc(j.note||"This video did not work")}</div>`;
@@ -492,7 +505,7 @@ async function capShow(c){
 const isSecond=(c)=>/-prob\.mp4$/.test(c.video_key);
 function proLine(c){
   if(!c.pro)return "";const id=esc(c.id), plain=c.pro==="done"&&c.video_key===c.cut_key;
-  if(editing(c))return `<div class="sect"><div class="state live">${LOADER}${c.pro==="queued"?"Edit is next in line":"Editing"}</div></div>`;
+  if(editing(c))return `<div class="sect"><div class="state live">${LOADER}${c.pro==="soon"?"Its edit starts by itself in a moment":c.pro==="queued"?"Edit is next in line":"Editing"}</div></div>`;
   if(c.pro!=="done")return `<div class="sect">${c.pro==="failed"?`<p class="warn">The edit failed${!SAAS&&c.pro_note?": "+esc(c.pro_note):". You still have the plain cut."}</p>`:""}<div class="rowx"><button class="btn sm" data-pro="${id}">${c.pro==="failed"?"Try the edit again":"Edit like a pro"}</button></div></div>`;
   const other=isSecond(c), first=!plain&&!other, seg=(on,to,name)=>`<button aria-pressed="${on}" ${on?"":`data-swap="${id}" data-to="${to}"`}>${name}</button>`;
   return `<div class="sect"><div class="rowx" style="margin:0;justify-content:space-between"><div class="seg" role="group" aria-label="Version">${seg(first,"edit",c.second==="ready"?"Version 1":"Edited")}${c.second==="ready"?seg(other,"second","Version 2"):""}${seg(plain,"cut","Plain cut")}</div>
@@ -626,8 +639,8 @@ const LAST="goclip-last:"+(SAAS?window.GOCLIP.id||"":"own");let fresh=false;
 function keep(){try{localStorage.setItem(LAST,JSON.stringify({at:Date.now(),data:{...data,account:undefined,clips:data.clips.map((c)=>({...c,transcript:""}))},acct:acct&&{...acct,email:"",payments:[],spends:[]}}));}catch(e){}}
 function last(){try{const k=JSON.parse(localStorage.getItem(LAST)||"null");if(!k||Date.now()-k.at>12*3600e3||(SAAS&&!k.acct))return;data=k.data;if(SAAS){acct=k.acct;renderAccount();}loaded=true;route();render();}catch(e){localStorage.removeItem(LAST);}}
 async function load(){
-  try{data=await api("/api/goclip/state");if(SAAS){acct=data.account;renderAccount();}if(!fresh){fresh=loaded=true;route();}render();keep();}catch(e){toast(e.message);}
-  const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting")||data.clips.some((c)=>c.pro==="queued"||c.pro==="editing"||c.branded==="making"||c.fix==="queued"||c.fix==="editing"||c.caps?.state==="queued");
+  try{data=await api("/api/goclip/state");if(SAAS){acct=data.account;renderAccount();}if(!fresh){fresh=loaded=true;route();}render();keep();cutCard();}catch(e){toast(e.message);}
+  const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting")||data.clips.some((c)=>editing(c)||c.branded==="making"||c.fix==="queued"||c.fix==="editing"||c.caps?.state==="queued");
   clearTimeout(timer);timer=setTimeout(load,busy?8000:30000);
 }
 
@@ -663,8 +676,9 @@ function linkSay(t){if(SAAS&&acct&&acct.links_on)$("#linkinfo").textContent=t??`
 const otherSite=(u)=>/^https?:\/\/([a-z]+\.)?(tiktok\.com|instagram\.com|twitch\.tv|vimeo\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)\/.{4}/i.test(u);
 const ownFile=(u)=>/^https:\/\/((drive|docs)\.google\.com\/(file\/|open|uc|drive\/folders)|(www\.|m\.)?dropbox\.com\/(scl|s|sh)\/)/.test(u);
 // a link: its length is asked from YouTube or read from the file, so the part can be picked before anything is fetched
+const fromYoutube=(u)=>/^(https?:\/\/)?([a-z]+\.)?(youtube\.com|youtu\.be)\//i.test(u);
 function linkIn(){
-  ready();if(!SAAS)return;const url=$("#link").value.trim(), id=(url.match(/(?:v=|youtu\.be\/|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)||[])[1]||(ownFile(url)||otherSite(url)?url:"");
+  $("#ytcard").hidden=!fromYoutube($("#link").value.trim());ready();if(!SAAS)return;const url=$("#link").value.trim(), id=(url.match(/(?:v=|youtu\.be\/|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/)||[])[1]||(ownFile(url)||otherSite(url)?url:"");
   if(id===asked)return;asked=id;clearTimeout(askLater);if(!picks){secs=0;showPart();}
   if(!id){linkSay();return;}
   linkSay("Reading the length");
@@ -686,6 +700,7 @@ function choose(f){
     else $("#finfo").textContent=`${size}, ${need} min`;};v.src=URL.createObjectURL(f);
 }
 $("#file").onchange=()=>choose($("#file").files[0]);$("#fclear").onclick=()=>choose(null);$("#link").oninput=linkIn;
+$("#ytup").onclick=()=>$("#file").click();
 for(const n of ["dragenter","dragover"])document.addEventListener(n,(e)=>{if(![...(e.dataTransfer?.types||[])].includes("Files"))return;e.preventDefault();if(at.view==="home"&&!uploading)$("#drop").classList.add("over");});
 document.addEventListener("dragleave",(e)=>{if(!e.relatedTarget)$("#drop").classList.remove("over");});
 document.addEventListener("drop",(e)=>{if(!e.dataTransfer?.files.length)return;e.preventDefault();$("#drop").classList.remove("over");if(at.view==="home"&&!uploading)choose(e.dataTransfer.files[0]);});
@@ -728,7 +743,7 @@ $("#go").onclick=async()=>{
     else{body.source_url=$("#link").value.trim();if(SAAS&&ownFile(body.source_url)&&!secs)btn.textContent="Opening the file";}
     await api("/api/goclip/jobs",{method:"POST",body:JSON.stringify(body)});
     // the form is emptied for the next video: link, campaign link and rules
-    fillRules($("#newrules"),{});$("#newrules").querySelector("[data-camp]").value="";$("#newrules").open=false;$("#link").value="";choose(null);linkSay();
+    fillRules($("#newrules"),{});$("#newrules").querySelector("[data-camp]").value="";$("#newrules").open=false;$("#link").value="";$("#ytcard").hidden=true;choose(null);linkSay();
     toast("Started. You can close this page now, the work goes on.");await load();$("#vhead2").scrollIntoView({block:"start",behavior:"smooth"});
   }catch(e){bad(e);}
   finally{uploading=false;btn.textContent="Find clips";$("#upbox").hidden=true;$("#fclear").hidden=false;ready();}

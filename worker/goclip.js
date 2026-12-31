@@ -193,14 +193,14 @@ async function tellReady(env, job) {
 // a customer hears that the clips are ready once the last edit of the video is in
 async function lastEdit(env, jobId) {
   const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(jobId).first();
-  if (!job?.owner_id || await env.DB.prepare("SELECT 1 FROM goclip_clips WHERE job_id=? AND pro IN ('queued','editing') LIMIT 1").bind(jobId).first()) return;
+  if (!job?.owner_id || await env.DB.prepare("SELECT 1 FROM goclip_clips WHERE job_id=? AND pro IN ('soon','queued','editing') LIMIT 1").bind(jobId).first()) return;
   await tellReady(env, job).catch((e) => console.log(JSON.stringify({goclip_mail:"error", error:String(e?.message || e)})));
 }
 // every file a clip has in storage
 function clipKeys(c) {
   const cut = c.cut_key || c.video_key;
   const own = [c.video_key, c.thumb_key, c.cut_key, c.cut_thumb];
-  if (c.pro && cut) { const base = cut.replace(/\.mp4$/, ""); own.push(base + "-src.mp4", base + "-cards.mp4", base + "-wide.mp4", base + "-edit.json", base + "-pro.mp4", base + "-pro-brand.mp4", base + "-pro.jpg", base + "-project.tgz", base + "-base.mp4", base + "-caps.json", ...OLD.map(([, old]) => base + old)); }
+  if (c.pro && cut) { const base = cut.replace(/(-first)?\.mp4$/, ""); own.push(base + ".mp4", base + ".jpg", base + "-src.mp4", base + "-cards.mp4", base + "-wide.mp4", base + "-edit.json", base + "-pro.mp4", base + "-pro-brand.mp4", base + "-pro.jpg", base + "-project.tgz", base + "-base.mp4", base + "-caps.json", base + "-first.mp4", base + "-first.jpg", ...OLD.map(([, old]) => base + old)); }
   return [...new Set(own.filter(Boolean))];
 }
 
@@ -586,6 +586,7 @@ export async function handleGoclipApi(request, env, url, who = "") {
         .bind(plain ? base + "-pro.mp4" : clip.cut_key, plain ? base + "-pro.jpg" : clip.cut_thumb, clip.id).run();
       return json({showing:plain ? "edit" : "cut"});
     }
+    if (clip.pro === "soon") return fail("The edit of this clip starts by itself in a moment");
     if (!clip.pro) return fail("This clip was cut before clean copies were kept. Run the link again to edit it.");
     if (["queued", "editing"].includes(clip.pro)) return fail("This clip is already being edited");
     try { await startPro(env, clip); } catch (e) { return fail(e.message, 503); }
@@ -1202,6 +1203,7 @@ export async function handleGoclipMachine(request, env, url, task = null) {
     const body = await request.json();
     await env.DB.prepare("UPDATE goclip_jobs SET status=?, note=?, updated_at=? WHERE id=?")
       .bind(text(body.status).slice(0, 40), text(body.note).slice(0, 400), nowIso(), text(body.id)).run();
+    if (["done", "failed"].includes(text(body.status))) await env.DB.prepare("UPDATE goclip_clips SET pro='' WHERE job_id=? AND pro='soon'").bind(text(body.id)).run();      // nobody is getting them ready any more
     const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(text(body.id)).first();
     if (job?.owner_id && text(body.status) === "failed") await refund(env, job.spend);
     if (text(body.status) === "done") { await autoPro(env, text(body.id)); await checkJob(env, text(body.id)).catch(() => null); }
@@ -1363,6 +1365,7 @@ export async function handleGoclipMachine(request, env, url, task = null) {
     const body = await request.json();
     const jobId = text(body.job_id), owner = await ownerOf(env, jobId);
     for (const c of body.clips || []) {
+      if (c.again && !(await env.DB.prepare("SELECT 1 FROM goclip_clips WHERE job_id=? AND n=?").bind(jobId, Number(c.n)).first())) continue;      // deleted while it was being made ready: it stays deleted
       if (Number(c.bytes) > 0) await env.DB.prepare("INSERT INTO goclip_usage (at,bytes,owner_id) VALUES (?,?,?)").bind(nowIso(), Math.round(Number(c.bytes)), owner).run();
       await env.DB.prepare(`INSERT INTO goclip_clips (id,job_id,n,start_s,end_s,duration,score,title,hook,reason,video_key,thumb_key,mark,created_at,grades,meta,transcript,pro)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'new',?,?,?,?,?)
@@ -1371,7 +1374,9 @@ export async function handleGoclipMachine(request, env, url, task = null) {
         transcript=excluded.transcript,pro=excluded.pro,pro_note='',cut_key='',cut_thumb='',branded=''`)
         .bind(crypto.randomUUID(), jobId, Number(c.n), Number(c.start), Number(c.end), Number(c.duration), Number(c.score) || 0,
           text(c.title).slice(0, 120), text(c.hook).slice(0, 240), text(c.reason).slice(0, 240), text(c.video_key), text(c.thumb_key), nowIso(),
-          JSON.stringify(c.grades || {}), JSON.stringify(c.meta || {}), text(c.transcript).slice(0, 8000), c.clean ? "ready" : "").run();
+          JSON.stringify(c.grades || {}), JSON.stringify(c.meta || {}), text(c.transcript).slice(0, 8000), c.first ? "soon" : c.clean ? "ready" : "").run();      // soon: shown as it was cut, its edit comes by itself
+      // a customer's clip is edited the moment it is ready, not when the last one of the video is cut (31 Dec 2026)
+      if (owner && c.clean) { const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").bind(jobId, Number(c.n)).first(); try { await startPro(env, clip); } catch {} }
     }
     return json({ok:true});
   }

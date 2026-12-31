@@ -100,6 +100,8 @@ def main() -> None:
     assert CALLS[-1] == ("/api/runner/done", {"ok": True}), CALLS[-3:]
     assert ("/api/engine/goclip/charge", {"id": "job1", "seconds": 40.0}) in [(p, {**b, "seconds": round(b.get("seconds", 0), 0)}) for p, b in CALLS if p.endswith("charge")]
     assert {"temp/goclip/job1/goclip-01.mp4", "temp/goclip/job1/goclip-01-src.mp4", "temp/goclip/job1/goclip-01-edit.json"} <= set(FILES)
+    shown = [b["clips"][0] for p, b in CALLS if p.endswith("goclip/clips")]
+    assert shown[0]["first"] == 1 and shown[0]["video_key"].endswith("goclip-01-first.mp4") and shown[0]["video_key"] in FILES and shown[-1]["clean"] == 1 and "first" not in shown[-1], "the plain cut is shown before the clip is made ready"
     print("cut: ok", flush=True)
     # the shot library: every plan's edit, then Pro's changes on the kept plan and the second version
     for tier, orders in (("free", [""]), ("starter", ["", "look:paper"]), ("pro", ["", "swap", "second"])):

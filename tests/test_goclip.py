@@ -102,3 +102,10 @@ def test_an_accent_is_not_another_language():
     assert spoken_language(Ear([("sw", .60), ("en", .20)]), sound, "Why good husbands cheat") == "en"  # the title is English
     assert spoken_language(Ear([("sw", .60), ("en", .20)]), sound, "Kwa nini waume") == "sw"
     assert spoken_language(Ear([("es", .97), ("en", .01)]), sound, "How to cook") == "es"             # truly another language stays itself
+
+
+def test_the_model_is_told_names_and_how_a_line_is_written():
+    from golide_engine.goclip.clip import WRITTEN, told
+    assert told("Tiwonge-raw-2-minutes.MP4", "en") == WRITTEN["en"], "a file's name is no title"
+    assert told("Boris Cherny on Claude Code", "en") == "Boris Cherny on Claude Code. " + WRITTEN["en"]
+    assert told("Mazungumzo ya leo", "sw") == "Mazungumzo ya leo." and told("", None) == ""

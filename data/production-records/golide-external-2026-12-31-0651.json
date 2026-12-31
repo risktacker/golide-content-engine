@@ -1,0 +1,528 @@
+{
+  "production_id": "golide-external-2026-12-31-0651",
+  "youtube_video_id": "jHxYe6gqm8g",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "jHxYe6gqm8g",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2026-12-31T05:40:53.249404+00:00"
+  },
+  "production": {
+    "format": "short",
+    "title": "External video · 2026-12-31",
+    "status": "scheduled",
+    "scheduled_at": "2026-12-31T04:51:52Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-recording-only\"}"
+  },
+  "narration": "One Claude chat can now control all your other Claude chats.\nPeople call it a master session.\nIn Claude Code, a chat can now see and manage your other chats.\nThere's no button for it,\nso you pick one and tell it to be your control center.\nThen it organizes the rest of your Claude work for you.\nAsk it what's waiting on you,\nand it checks your other sessions and tells you which are finished,\nwhich need your approval, and which are still working.\nIt can start new sessions, rename them, sort them and send them messages.\nSo when a project has a separate chat for every feature,\nyou just talk to the master session instead of digging through all of them.\nIt's like having a manager for your AI team.\nYou stop being the one who checks every chat,\nand start being the one who makes the decisions.\nTry it on your busiest project, and start with one simple question:\nwhat's waiting on me?\nFollow for more.\nFree 3D blocks on golidee.com.\n",
+  "research": {
+    "summary": "The script describes Claude Code's cross-session feature, which users call a \"master session.\" Anthropic's docs call it working across sessions: one Code tab session can list, read and message other Code tab sessions, and rename or archive them. It sees the 20 most recently active sessions by default, skips archived ones, and does not cover cloud sessions or sessions started in the terminal or VS Code. Agent view (claude agents) shows which sessions are Needs input, Working or Completed. Caveat: I could only read search snippets, not open full pages, so only the agent-view and rename facts are backed by official Claude Code docs pages; the master-session core fact rests on a secondary article citing those docs and is marked unverified. Also, a third-party review notes that agent view shows which session is waiting but you still attach to each one to approve a permission prompt, so \"manage approvals\" is only partly true. The script's \"free 3D blocks on golidee.com\" line has no research basis and was not checked.",
+    "claims": [
+      {
+        "claim": "Anthropic's Claude Code docs describe a Code-tab session that can list other Code-tab sessions, read what they have been doing, send them messages, and rename or archive them.",
+        "source_title": "Claude Code Just Got a Major Upgrade: 9 Features That Change How You Work With AI (Medium)",
+        "source_url": "https://medium.com/@aitrends24/claude-code-just-got-a-major-upgrade-9-features-that-change-how-you-work-with-ai-ae9a6bbf3657",
+        "published_or_updated": "Undated; search metadata says about 56 days old as of 2026-12-31"
+      },
+      {
+        "claim": "A chat that coordinates other sessions sees only the 20 most recently active sessions by default, skips archived ones, and leaves out cloud sessions and sessions started in the terminal or VS Code.",
+        "source_title": "Claude Code desktop app: the 5 updates that change your work (Digital Zoom Studio)",
+        "source_url": "https://digitalzoomstudio.net/2026/11/claude-codes-desktop-app-got-11-updates-these-5-change-how-you-work/",
+        "published_or_updated": "2026-11 (from URL path)"
+      },
+      {
+        "claim": "Claude asks for your approval before archiving a session, unless you are in Auto or Bypass permissions mode.",
+        "source_title": "Claude Code Just Got a Major Upgrade: 9 Features That Change How You Work With AI (Medium)",
+        "source_url": "https://medium.com/@aitrends24/claude-code-just-got-a-major-upgrade-9-features-that-change-how-you-work-with-ai-ae9a6bbf3657",
+        "published_or_updated": "Undated; search metadata says about 56 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Agent view, opened with the claude agents command, puts your background sessions on one screen showing what is running, what needs input, and what is done.",
+        "source_title": "Manage multiple agents with agent view - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/agent-view",
+        "published_or_updated": "Undated; search metadata says about 1 day old as of 2026-12-31"
+      },
+      {
+        "claim": "Agent view places sessions that need input and sessions ready for review above sessions that are working or completed.",
+        "source_title": "Manage multiple agents with agent view - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/agent-view",
+        "published_or_updated": "Undated; search metadata says about 1 day old as of 2026-12-31"
+      },
+      {
+        "claim": "Agent view shows which session is waiting, but approving a permission prompt means attaching to that session and answering it there, one attach per approval.",
+        "source_title": "Claude Code agent view: how to use it, and its limits (2026) (Herdbell)",
+        "source_url": "https://herdbell.com/blog/claude-code-agent-view",
+        "published_or_updated": "Undated; search metadata says about 32 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Sessions can be renamed with the rename command inside a session, by starting with a name flag, from the session picker with Ctrl+R, or from the desktop app.",
+        "source_title": "Manage sessions - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/sessions",
+        "published_or_updated": "Undated; search metadata says about 2 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Since v2.1.224, one Claude Code session can send text to another session on the same machine without any setting to enable it, and the text stays on the local disk.",
+        "source_title": "Message another Claude Code session: stop copy-pasting between terminals (wmedia)",
+        "source_url": "https://wmedia.es/en/tips/claude-code-message-another-session",
+        "published_or_updated": "Undated; search metadata says about 57 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Claude uses two tools for this: one to find your other sessions and one to write to them, and you normally ask for it in plain language.",
+        "source_title": "Cross-session messaging: your Claude Code sessions can finally talk to each other (claude-codex.fr)",
+        "source_url": "https://claude-codex.fr/en/content/claude-code-cross-session-messaging/",
+        "published_or_updated": "Undated; search metadata says about 95 days old as of 2026-12-31"
+      },
+      {
+        "claim": "A Claude Code session can message other sessions it can reach, but if an account has more sessions than fit in the listing, the older ones are not listed and cannot be messaged by name.",
+        "source_title": "Message your other Claude Code sessions - Claude Code Docs (mirror)",
+        "source_url": "https://claude-code.mintlify.app/en/cross-session-messaging",
+        "published_or_updated": "Undated; search metadata gives no age"
+      },
+      {
+        "claim": "The master session can summarize decisions other chats are waiting on, start and control sessions, and organize chats into sections.",
+        "source_title": "Claude 2.0 Desktop App: Nested Sessions, Projects and Artifacts (Geeky Gadgets)",
+        "source_url": "https://www.geeky-gadgets.com/claude-code/",
+        "published_or_updated": "Undated; search metadata says about 25 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Anthropic updated the Claude Code desktop app with nested sessions, reusable environments, and clearer status indicators, rolling out to Pro, Max, Team and Enterprise plans on macOS, Windows and Linux.",
+        "source_title": "Anthropic's Claude Code Now Runs Nested Sessions and Saves Dev Environments (AlphaSignal)",
+        "source_url": "https://alphasignal.ai/news/anthropic-s-claude-code-now-runs-nested-sessions-and-saves-dev-environments",
+        "published_or_updated": "2026-10-14 (ClaudeDevs post date shown on page)"
+      },
+      {
+        "claim": "A video walkthrough says a pinned session can scan your other chats, surface decisions waiting on you, and reorganize your sidebar.",
+        "source_title": "Claude Desktop Revamp: 11 New Features in 17 Minutes (Julian Zhou)",
+        "source_url": "https://julianzhou.com/en/curated/claude-desktop-revamp-11-new-features-in-17-minutes",
+        "published_or_updated": "Undated; search metadata says about 63 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Anthropic's desktop app added a sessions hub where users can start, track and manage several concurrent Claude Code sessions from the main screen.",
+        "source_title": "AI News (TestingCatalog post on X)",
+        "source_url": "https://x.com/testingcatalog/status/2110455911344931130",
+        "published_or_updated": "Undated; search metadata says about 77 days old as of 2026-12-31"
+      }
+    ],
+    "core_fact": "Per Anthropic's docs as relayed by secondary coverage, Claude in a Claude Code Code-tab session can list your other Code-tab sessions, read what each has been doing, send messages between them, and rename or archive them. By default it sees the 20 most recently active sessions and does not see cloud sessions or sessions started in the terminal or VS Code. The official docs page was not opened, so this is unverified.",
+    "core_fact_source_url": "https://digitalzoomstudio.net/2026/11/claude-codes-desktop-app-got-11-updates-these-5-change-how-you-work/",
+    "core_fact_published_or_updated": "2026-11 (from URL path)",
+    "core_fact_verified": false
+  },
+  "metadata": {
+    "main_name": "Claude Code",
+    "person": "\"\"",
+    "title": "Claude Code Master Session: One Chat Controls All Your Others",
+    "description": "Claude Code can now manage your other Claude chats: one master chat shows what's waiting on you, starts new sessions and sends messages to the rest. This is a plain look at how to set it up and what to ask it first.\n\nClaude on GOLIDE: https://golidee.com/ai-tools/claude\nClaude Code on GOLIDE: https://golidee.com/ai-tools/claude-code\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\nGet the Claude Code Starter Kit (CLAUDE.md files, 5 skills and every prompt from this course): https://whop.com/easy-with-golide/claude-code-starter-kit-9d/\n\nInstead of opening every chat to check on your AI work, you pick one chat to act as the control center. It tells you which sessions are finished, which need your approval and which are still running, so you can focus on the decisions.\n\nTry it on your busiest project and start with one question: what's waiting on me?\n\n#ClaudeCode #Claude #AI #AIAgents #AICoding #Anthropic #AITools",
+    "tags": [
+      "Claude Code",
+      "Claude AI",
+      "Claude master session",
+      "master session",
+      "Claude Code sessions",
+      "AI agents",
+      "AI coding",
+      "Claude chats",
+      "manage AI chats",
+      "AI team manager",
+      "what is Claude Code",
+      "how to use Claude Code",
+      "Claude Code tips",
+      "Claude Code update",
+      "Claude new feature",
+      "AI productivity",
+      "AI coding assistant",
+      "multiple AI agents",
+      "Anthropic Claude",
+      "AI workflow",
+      "Claude sessions manager",
+      "control AI agents",
+      "Claude Code desktop app",
+      "Claude AI chats"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude Code",
+      "Claude master session",
+      "Claude AI chats",
+      "AI agents",
+      "Claude Code sessions",
+      "manage AI chats",
+      "Claude Code update",
+      "AI coding",
+      "Claude new feature",
+      "multiple AI agents",
+      "AI productivity",
+      "Anthropic Claude",
+      "AI workflow"
+    ],
+    "hashtags": [
+      "#ClaudeCode",
+      "#Claude",
+      "#AI",
+      "#AIAgents",
+      "#AICoding",
+      "#Anthropic",
+      "#AITools"
+    ],
+    "format": "short",
+    "title_tags": [
+      "#ClaudeCode"
+    ],
+    "title_description_language": "en",
+    "seo_body": "Claude Code can now manage your other Claude chats: one master chat shows what's waiting on you, starts new sessions and sends messages to the rest. This is a plain look at how to set it up and what to ask it first.\n\nInstead of opening every chat to check on your AI work, you pick one chat to act as the control center. It tells you which sessions are finished, which need your approval and which are still running, so you can focus on the decisions.\n\nTry it on your busiest project and start with one question: what's waiting on me?",
+    "link": "https://golidee.com/ai-tools/claude",
+    "title_searched": true
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "Anthropic's Claude Code docs describe a Code-tab session that can list other Code-tab sessions, read what they have been doing, send them messages, and rename or archive them.",
+        "source_title": "Claude Code Just Got a Major Upgrade: 9 Features That Change How You Work With AI (Medium)",
+        "source_url": "https://medium.com/@aitrends24/claude-code-just-got-a-major-upgrade-9-features-that-change-how-you-work-with-ai-ae9a6bbf3657",
+        "published_or_updated": "Undated; search metadata says about 56 days old as of 2026-12-31"
+      },
+      {
+        "claim": "A chat that coordinates other sessions sees only the 20 most recently active sessions by default, skips archived ones, and leaves out cloud sessions and sessions started in the terminal or VS Code.",
+        "source_title": "Claude Code desktop app: the 5 updates that change your work (Digital Zoom Studio)",
+        "source_url": "https://digitalzoomstudio.net/2026/11/claude-codes-desktop-app-got-11-updates-these-5-change-how-you-work/",
+        "published_or_updated": "2026-11 (from URL path)"
+      },
+      {
+        "claim": "Claude asks for your approval before archiving a session, unless you are in Auto or Bypass permissions mode.",
+        "source_title": "Claude Code Just Got a Major Upgrade: 9 Features That Change How You Work With AI (Medium)",
+        "source_url": "https://medium.com/@aitrends24/claude-code-just-got-a-major-upgrade-9-features-that-change-how-you-work-with-ai-ae9a6bbf3657",
+        "published_or_updated": "Undated; search metadata says about 56 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Agent view, opened with the claude agents command, puts your background sessions on one screen showing what is running, what needs input, and what is done.",
+        "source_title": "Manage multiple agents with agent view - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/agent-view",
+        "published_or_updated": "Undated; search metadata says about 1 day old as of 2026-12-31"
+      },
+      {
+        "claim": "Agent view places sessions that need input and sessions ready for review above sessions that are working or completed.",
+        "source_title": "Manage multiple agents with agent view - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/agent-view",
+        "published_or_updated": "Undated; search metadata says about 1 day old as of 2026-12-31"
+      },
+      {
+        "claim": "Agent view shows which session is waiting, but approving a permission prompt means attaching to that session and answering it there, one attach per approval.",
+        "source_title": "Claude Code agent view: how to use it, and its limits (2026) (Herdbell)",
+        "source_url": "https://herdbell.com/blog/claude-code-agent-view",
+        "published_or_updated": "Undated; search metadata says about 32 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Sessions can be renamed with the rename command inside a session, by starting with a name flag, from the session picker with Ctrl+R, or from the desktop app.",
+        "source_title": "Manage sessions - Claude Code Docs",
+        "source_url": "https://code.claude.com/docs/en/sessions",
+        "published_or_updated": "Undated; search metadata says about 2 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Since v2.1.224, one Claude Code session can send text to another session on the same machine without any setting to enable it, and the text stays on the local disk.",
+        "source_title": "Message another Claude Code session: stop copy-pasting between terminals (wmedia)",
+        "source_url": "https://wmedia.es/en/tips/claude-code-message-another-session",
+        "published_or_updated": "Undated; search metadata says about 57 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Claude uses two tools for this: one to find your other sessions and one to write to them, and you normally ask for it in plain language.",
+        "source_title": "Cross-session messaging: your Claude Code sessions can finally talk to each other (claude-codex.fr)",
+        "source_url": "https://claude-codex.fr/en/content/claude-code-cross-session-messaging/",
+        "published_or_updated": "Undated; search metadata says about 95 days old as of 2026-12-31"
+      },
+      {
+        "claim": "A Claude Code session can message other sessions it can reach, but if an account has more sessions than fit in the listing, the older ones are not listed and cannot be messaged by name.",
+        "source_title": "Message your other Claude Code sessions - Claude Code Docs (mirror)",
+        "source_url": "https://claude-code.mintlify.app/en/cross-session-messaging",
+        "published_or_updated": "Undated; search metadata gives no age"
+      },
+      {
+        "claim": "The master session can summarize decisions other chats are waiting on, start and control sessions, and organize chats into sections.",
+        "source_title": "Claude 2.0 Desktop App: Nested Sessions, Projects and Artifacts (Geeky Gadgets)",
+        "source_url": "https://www.geeky-gadgets.com/claude-code/",
+        "published_or_updated": "Undated; search metadata says about 25 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Anthropic updated the Claude Code desktop app with nested sessions, reusable environments, and clearer status indicators, rolling out to Pro, Max, Team and Enterprise plans on macOS, Windows and Linux.",
+        "source_title": "Anthropic's Claude Code Now Runs Nested Sessions and Saves Dev Environments (AlphaSignal)",
+        "source_url": "https://alphasignal.ai/news/anthropic-s-claude-code-now-runs-nested-sessions-and-saves-dev-environments",
+        "published_or_updated": "2026-10-14 (ClaudeDevs post date shown on page)"
+      },
+      {
+        "claim": "A video walkthrough says a pinned session can scan your other chats, surface decisions waiting on you, and reorganize your sidebar.",
+        "source_title": "Claude Desktop Revamp: 11 New Features in 17 Minutes (Julian Zhou)",
+        "source_url": "https://julianzhou.com/en/curated/claude-desktop-revamp-11-new-features-in-17-minutes",
+        "published_or_updated": "Undated; search metadata says about 63 days old as of 2026-12-31"
+      },
+      {
+        "claim": "Anthropic's desktop app added a sessions hub where users can start, track and manage several concurrent Claude Code sessions from the main screen.",
+        "source_title": "AI News (TestingCatalog post on X)",
+        "source_url": "https://x.com/testingcatalog/status/2110455911344931130",
+        "published_or_updated": "Undated; search metadata says about 77 days old as of 2026-12-31"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -14.81,
+      "true_peak_dbtp": -1.73,
+      "loudness_range": 2.0
+    },
+    "editorial": {
+      "beats": 18,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-31T05:40:45.365819+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-recording-only",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "look3d": "xray",
+    "kit": "emerald"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-31-0651",
+    "created_at": "2026-12-31T05:40:46.362552+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2026-12-31T04:51:52Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "c66e6ac5bbf9358c87f6fce63da08ee4fffc2fae049bb0cadcb78742620e27fb",
+        "bytes": 15755598
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "e689a0acafef428d09c1eaefeab5ce30cb1bd558c820f52db16b70c06a0c23a7",
+        "bytes": 126121
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "0cd3d153ea6fa25ccf4bc150325d5e81b8508310933f8fb9cb7a642495595180",
+        "bytes": 3052
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "61bcc99d7776aab7ec400ae05e668861175a7645dba7196b3e4d268d7386d214",
+        "bytes": 2317
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "27f7208d8e5806bffa1f00479fa2e428d0d2dfd35dfb6006cbe6cc634bc6a6a9",
+        "bytes": 475
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "2ec7ccb0fd19c42ed395e7d1ac7f1b608256c1733a5ebd834f65f62f7018854e",
+        "bytes": 6981
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "72c1252584443d8d855f53585f37713b5775a7ae4801e85d35a9aef587ca22cf",
+        "bytes": 375
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "7c611acad134f5579c56d910a5f4415a7bc32d1dc5269a5af95bb839538bc0e9",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 67232.0,
+      "cached_input_units": 0.0,
+      "output_units": 5332.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009389,
+      "created_at": "2026-12-31T04:55:25.046811+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2026-12-31T04:55:25.494555+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1312.0,
+      "cached_input_units": 0.0,
+      "output_units": 2659.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001461,
+      "created_at": "2026-12-31T04:55:36.776973+00:00"
+    },
+    {
+      "stage": "people",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 838.0,
+      "cached_input_units": 0.0,
+      "output_units": 97.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000132,
+      "created_at": "2026-12-31T04:57:57.917502+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 50864.0,
+      "cached_input_units": 0.0,
+      "output_units": 37020.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.023596,
+      "created_at": "2026-12-31T05:00:47.608730+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 27354.0,
+      "cached_input_units": 0.0,
+      "output_units": 8836.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.007153,
+      "created_at": "2026-12-31T05:01:26.554947+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 27124.0,
+      "cached_input_units": 0.0,
+      "output_units": 4509.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004967,
+      "created_at": "2026-12-31T05:02:06.616141+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 27100.0,
+      "cached_input_units": 0.0,
+      "output_units": 4512.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004966,
+      "created_at": "2026-12-31T05:02:29.117029+00:00"
+    },
+    {
+      "stage": "picture-subjects",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1027.0,
+      "cached_input_units": 0.0,
+      "output_units": 731.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000468,
+      "created_at": "2026-12-31T05:03:08.441765+00:00"
+    },
+    {
+      "stage": "picture-scenes",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1668.0,
+      "cached_input_units": 0.0,
+      "output_units": 2720.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001527,
+      "created_at": "2026-12-31T05:03:25.420099+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 17351.0,
+      "cached_input_units": 0.0,
+      "output_units": 1517.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002494,
+      "created_at": "2026-12-31T05:40:33.893270+00:00"
+    },
+    {
+      "stage": "title-search",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2244.0,
+      "cached_input_units": 0.0,
+      "output_units": 401.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000425,
+      "created_at": "2026-12-31T05:40:37.043726+00:00"
+    }
+  ],
+  "recorded_at": "2026-12-31T05:40:53.535263+00:00"
+}
