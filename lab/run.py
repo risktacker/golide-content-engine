@@ -1,5 +1,5 @@
 # Two short parts of one interview: fetched once, by the first (cheap) downloader only, one try, never more than 25 cents; then the words, timed
-import json, os, subprocess, sys, urllib.request
+import json, os, re, subprocess, sys, urllib.request
 from pathlib import Path
 sys.path.insert(0, "src")
 from golide_engine import apify_video as A
@@ -17,32 +17,32 @@ def cost():
     total = 0.0
     for i in runs: total += float(req("GET", f"/actor-runs/{i}")["data"].get("usageTotalUsd") or 0)
     return total
-def flat(req, url, quality):
-    """One flat price for any length (3 cents, 1 cent for each 100 MB past 300), failed ones free; its form is read from its own page first."""
-    actor = "suprsonic~video-downloader"
+LIMIT = 2.40               # what Esiah said yes to for this one video, everything together
+def by_form(actor, cap):
+    """Any downloader: its form is read from its own page first, and it may never cost more than what is left of the limit."""
     b = req("GET", f"/acts/{actor}/builds/default")["data"]
     schema = json.loads(b["inputSchema"]) if b.get("inputSchema") else (b.get("actorDefinition") or {}).get("input") or {}
-    props = schema["properties"]; print("SCHEMA", json.dumps(props)[:1500], flush=True)
+    props = schema["properties"]; print("SCHEMA", actor, json.dumps({k: [v.get("type"), v.get("enum"), v.get("editor"), v.get("default")] for k, v in props.items()})[:1500], flush=True)
     body = {}
     for k, v in props.items():
         kinds = [str(x) for x in v.get("enum") or []]
-        if v.get("type") == "array" and not any(isinstance(x, list) for x in body.values()): body[k] = [{"url": url}] if v.get("editor") == "requestListSources" else [url]
+        if v.get("type") == "array" and "url" in k.lower() and not any(isinstance(x, list) for x in body.values()): body[k] = [{"url": url}] if v.get("editor") == "requestListSources" else [url]
         elif "mp4" in kinds: body[k] = "mp4"
-        elif any("1080" in x for x in kinds): body[k] = next(x for x in kinds if "1080" in x)
-    print("BODY", body, flush=True)
-    rows = A._items(req, actor, 0.25, body)
-    good = next((r for r in rows if r.get("downloadUrl")), None)
-    if not good: raise RuntimeError(json.dumps(rows)[:300])
-    print("FILE", good.get("fileSizeMb"), good.get("quality"), good.get("durationSeconds"), flush=True)
-    return {"fileUrl": good["downloadUrl"]}
-# a blocked try is free and each one gets a new address: the cheap one up to 5 times, then the home-address one once; never past 26 cents in all
-for n, way in enumerate([flat] + [A._one_run] * 2):
+        elif any(x in ("1080p", "1080") for x in kinds): body[k] = next(x for x in kinds if x in ("1080p", "1080"))
+    print("BODY", actor, body, flush=True)
+    rows = A._items(req, actor, cap, body)
+    for r in rows:
+        flatrow = {k: v for k, v in r.items() if isinstance(v, str) and v.startswith("http") and "youtu" not in v and "ytimg" not in v}
+        got = next((v for k, v in flatrow.items() if re.search("download|file|video", k, re.I)), None)
+        if got: print("FILE", {k: v for k, v in r.items() if isinstance(v, (int, float))}, flush=True); return {"fileUrl": got}
+    raise RuntimeError("no file: " + json.dumps(rows)[:300])
+for actor in ("suprsonic~video-downloader", "leadsbrary~youtube-video-downloader", "solidcode~youtube-video-downloader"):
+    left = round(LIMIT - cost(), 2)
     try:
-        row = way(req, url, "1080p"); print("GOT by", way.__name__, "try", n + 1, "usd", cost(), flush=True); break
+        row = by_form(actor, min(left, 0.25) if actor.startswith("supr") else left); print("GOT by", actor, "usd", cost(), flush=True); break
     except Exception as e:
-        print("NO", way.__name__, "try", n + 1, str(e)[:200], "usd", cost(), flush=True)
-        if cost() > 0.02: break
-        time.sleep(40)
+        said = str(e) + (" " + e.read().decode("utf-8", "replace")[:300] if hasattr(e, "read") else "")
+        print("NO", actor, said[:500], "usd", cost(), "runs", len(runs), flush=True)
 if row is None: raise SystemExit("not fetched")
 print("HEIGHT", A.picture_height(row["fileUrl"]), flush=True)
 words = {}
