@@ -36,7 +36,9 @@ PLANS = [dict(id="starter", name="Starter", price=15, minutes=150, longest=60, l
 
 def customer(pg, look, sent, acct, want):
     """What only a customer has: the link with its part, posting one clip, and the card at a limit (owner 2026-12-25)."""
-    pg.fill("#link", "https://youtu.be/abcdefghijk"); pg.wait_for_selector("#part:visible"); look("link")
+    pg.fill("#link", "https://youtu.be/abcdefghijk"); pg.wait_for_selector("#part:visible"); look("link"); assert pg.is_visible("#ytcard"), "a YouTube link says upload is the better way"
+    with pg.expect_file_chooser(): pg.click("#ytup")
+    pg.fill("#link", "https://drive.google.com/file/d/abc/view"); assert pg.is_hidden("#ytcard"); pg.fill("#link", "https://youtu.be/abcdefghijk"); pg.wait_for_timeout(600)
     assert pg.inner_text("#partsay") == "Clip 0:00 to 1:00:00" and "Uses 60 of your 112" in pg.inner_text("#partuse")
     pg.evaluate("document.querySelector('#pto').value=5400;document.querySelector('#pto').oninput()")
     assert pg.inner_text("#partsay") == "Clip 30:00 to 1:30:00", "the part moves, it never grows past the plan"

@@ -338,6 +338,7 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - Speech is read by large-v3-turbo, which names the language itself (an African accent was written as Swahili).
 - Pro, one man on each camera: `listener.py` finds the other one listening in the same video for the lower card; no such moment, no two cards.
 - A 360p source is repaired before anything else (`sharp.py`, openvino, free, 10 to 15 minutes a clip). Files between two jobs of the public repository go locked (`tools/locked.sh`).
+- Upload first (owner 2026-12-31: "we cant suffer ourself"): YouTube blocks downloaders, so the link box names Drive and Dropbox, and a pasted YouTube link shows a card (`#ytcard`) that says upload is faster. YouTube links still work when they work.
 - Never ask a client for his original file (owner 2026-12-30): work with what we have, show him.
 - What is clipped of one video at a time and file size per plan (owner 2026-12-24): Free 20 min / 1 GB, Starter 60 / 2 GB, Pro 90 / 2 GB (PLANS longest, gb; the site's
   app/goclip/page.tsx says the same). Checked on the phone, before the upload, before the job (`worker/video-length.js`: a few bytes of the file, or YouTube's own answer
