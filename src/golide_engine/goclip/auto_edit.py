@@ -70,6 +70,9 @@ DROP = re.compile(r"(?i)\b(f[ae]ll(s|ing|en)?|drop(s|ped|ping)?|declin\w*|decrea
 NAMING = set("gen generation number no part episode chapter version model series season level step lesson page type class mark line day room route".split())
 VAGUE = set("etcetera etc more stuff things thing thingslikethat others other everything anything something so whatever".split())
 
+# what the listener throws in while the other one lists things: never a part of an item (Tiwonge's podcast, 31 Dec 2026: "Tomatoes nice mixes")
+LISTENER = set("nice yes yeah yep wow right okay ok interesting mhm mm hmm uh um absolutely exactly amazing lovely".split())
+
 CHANGED = re.compile(r"(?i)\b(went|goes|going|go|came|moved?|moves|switch\w*|chang\w+|turn(s|ed)?|jump\w*|dropp?\w*|grew|grow\w*|rose|fell) (\w+ ){0,4}?(from|to|into)\b"
                      r"|\b(became|becomes?|used to|replaced|no longer|from .{2,40} to)\b")
 
@@ -90,9 +93,22 @@ def turned(words: list[dict], a: int, z: int) -> bool:
 
 def breaks(words: list[dict], i: int) -> bool:
     """A thought may end after this word: a comma or stop, a breath, a small word next, or the end of the clip."""
-    if i + 1 >= len(words) or re.search(r"[.,!?;:]$", words[i]["text"]) or words[i + 1]["start"] - words[i]["end"] > 0.35:
+    if i + 1 >= len(words) or bare(words[i + 1]["text"]) in LISTENER or re.search(r"[.,!?;:]$", words[i]["text"]) or words[i + 1]["start"] - words[i]["end"] > 0.35:
         return True
     return bare(words[i + 1]["text"]) in SMALL | {"now", "today", "then", "here", "there", "also", "too", "again", "already", "still", "because", "when", "if", "from", "by"}
+
+
+def item(words: list[dict], text: str, hit: tuple[int, int]) -> str:
+    """One thing of a list as it stands on screen: it ends where the thought ends, without the listener's "nice" and without the verb that opens the
+    next thing ("cuts the onions, cuts the tomatoes" is Onions and Tomatoes)."""
+    a, z = hit
+    if [t for w in words[a:z + 1] for t in tokens(w["text"])] != tokens(text):
+        return text                                      # placed by one of its words: it is written as it was proposed
+    z = next((k for k in range(a, z) if re.search(r"[.,!?;:]$", words[k]["text"]) or bare(words[k + 1]["text"]) in LISTENER), z)
+    before = {bare(w["text"]) for w in words[max(0, a - 3):a]} - SMALL
+    while z > a and bare(words[z]["text"]) in before | LISTENER | SMALL:
+        z -= 1
+    return "" if bare(words[a]["text"]) in LISTENER else short(" ".join(w["text"].lstrip("-") for w in words[a:z + 1]), 30)
 
 
 def a_name(words: list[dict], at: int) -> bool:
@@ -241,7 +257,7 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
     def placed(least: int, most: int) -> list[dict] | None:
         out, seek = [], sentence(words, a)[0] if kind == "list" else a
         loose = kind == "list"                           # one item that cannot be placed costs that item, not the list
-        for t in parts[:most]:
+        for n, t in enumerate(parts[:most]):
             if not t or not spoken(words, t):
                 if loose:
                     continue
@@ -253,12 +269,24 @@ def block_from(p: dict, words: list[dict], folder: Path, k: int) -> dict | None:
                 if loose:
                     continue
                 return None
-            if loose and not breaks(words, hit[1]):      # cut in the middle ("insanely good" of "insanely good two-day battery")
+            follows = loose and any((find(words, x, hit[1] + 1) or (-1,))[0] == hit[1] + 1 for x in parts[n + 1:n + 2])      # the next thing starts right here
+            if loose and not follows and not breaks(words, hit[1]):      # cut in the middle ("insanely good" of "insanely good two-day battery")
                 stop = next((k for k in range(hit[1] + 1, min(len(words), hit[1] + 4)) if breaks(words, k)), None)
                 longer = short(" ".join(w["text"].lstrip("-") for w in words[hit[0]:stop + 1]), 30) if stop else ""
                 if not longer:
                     continue
                 t, hit = longer, (hit[0], stop)
+            if loose:
+                t = item(words, t, hit)
+                if out and t:                            # "sharing the smile being good" and "being good to customers": the first one ends where the second begins
+                    had, now = out[-1]["text"].split(), tokens(t)
+                    cut = next((k for k in range(1, len(had)) if [bare(x) for x in had[k:]] == now[:len(had) - k]), 0)
+                    out[-1]["text"] = " ".join(had[:cut]) if cut else out[-1]["text"]
+                    if set(tokens(t)) - SMALL <= set(tokens(out[-1]["text"])):
+                        t = ""                           # said already
+                if not t:
+                    seek = hit[1] + 1
+                    continue
             out.append({"text": t[0].upper() + t[1:], "at": at(hit[0])})
             seek = hit[1] + 1
         return out if len(out) >= least and len({i["text"].casefold() for i in out}) == len(out) else None

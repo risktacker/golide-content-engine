@@ -53,6 +53,17 @@ def test_a_list_keeps_what_was_said_and_drops_the_rest(tmp_path):
     assert [i["text"] for i in got["items"]] == ["Smart lights", "Smart doorbell", "Smart thermostat"]
 
 
+def test_a_list_leaves_out_the_listener_and_the_next_verb(tmp_path):
+    for text in ("I used to be the one that cuts the onions cuts the tomatoes nice mixes the flour and the cakes yes so pretty much that was my role",
+                 "I used to be the one that cuts the onions, cuts the tomatoes. Nice. Mixes the flour and the cakes. Yes. So pretty much that was my role."):
+        for items in (["onions cuts", "tomatoes nice mixes", "flour"], ["onions", "tomatoes", "flour", "cakes"]):
+            got = A.block_from({"type": "list", "quote": "cuts the onions", "items": items}, said(text), tmp_path, 0)
+            assert [i["text"] for i in got["items"]][:3] == ["Onions", "Tomatoes", "Flour"], (text[:60], items, got)
+    words = said("he taught me everything customer service from handling customers sharing the smile being good to customers and the like")
+    got = A.block_from({"type": "list", "quote": "sharing the smile", "items": ["handling customers", "sharing the smile being good", "being good to customers"]}, words, tmp_path, 0)
+    assert [i["text"] for i in got["items"]] == ["Handling customers", "Sharing the smile", "Being good to customers"], got
+
+
 def test_before_and_after_only_where_something_changed(tmp_path):
     words = said("Someone who has smart lights and is ready to go all in with a doorbell. The price went from 99 dollars to 349 dollars.")
     b = lambda **p: A.block_from(p, words, tmp_path, 0)
