@@ -17,10 +17,28 @@ def cost():
     total = 0.0
     for i in runs: total += float(req("GET", f"/actor-runs/{i}")["data"].get("usageTotalUsd") or 0)
     return total
+def flat(req, url, quality):
+    """One flat price for any length (3 cents, 1 cent for each 100 MB past 300), failed ones free; its form is read from its own page first."""
+    actor = "suprsonic~video-downloader"
+    b = req("GET", f"/acts/{actor}/builds/default")["data"]
+    schema = json.loads(b["inputSchema"]) if b.get("inputSchema") else (b.get("actorDefinition") or {}).get("input") or {}
+    props = schema["properties"]; print("SCHEMA", json.dumps(props)[:1500], flush=True)
+    body = {}
+    for k, v in props.items():
+        kinds = [str(x) for x in v.get("enum") or []]
+        if v.get("type") == "array" and not any(isinstance(x, list) for x in body.values()): body[k] = [{"url": url}] if v.get("editor") == "requestListSources" else [url]
+        elif "mp4" in kinds: body[k] = "mp4"
+        elif any("1080" in x for x in kinds): body[k] = next(x for x in kinds if "1080" in x)
+    print("BODY", body, flush=True)
+    rows = A._items(req, actor, 0.25, body)
+    good = next((r for r in rows if r.get("downloadUrl")), None)
+    if not good: raise RuntimeError(json.dumps(rows)[:300])
+    print("FILE", good.get("fileSizeMb"), good.get("quality"), good.get("durationSeconds"), flush=True)
+    return {"fileUrl": good["downloadUrl"]}
 # a blocked try is free and each one gets a new address: the cheap one up to 5 times, then the home-address one once; never past 26 cents in all
-for n, way in enumerate([A._one_run] * 5 + [A._home_run]):
+for n, way in enumerate([flat] + [A._one_run] * 2):
     try:
-        row = way(req, url, "1080p" if n < 5 else "720p"); print("GOT by", way.__name__, "try", n + 1, "usd", cost(), flush=True); break
+        row = way(req, url, "1080p"); print("GOT by", way.__name__, "try", n + 1, "usd", cost(), flush=True); break
     except Exception as e:
         print("NO", way.__name__, "try", n + 1, str(e)[:200], "usd", cost(), flush=True)
         if cost() > 0.02: break
