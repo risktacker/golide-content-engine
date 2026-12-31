@@ -23,6 +23,8 @@ Parked ideas
 - Drawn people scenes made once by Claude, picked by GoClip in Pro.
 
 ## Owner's rules (always)
+- Every design comes from the repos (owner 2026-12-31: "every time we need a design its repo. agreed? yes"): proposals, covers, pages, posts and graphics start from a repo's recipe
+  (ShotCraft first), with our words, colours and Goli. Liked: the proposal cover, royal blue and gold, Goli under an arc of real videos (carousel-3d, neon frames), never black.
 - Talk before code on anything that costs money or changes visuals; state costs first. "Approved" or "Perfect" = go.
 - Show a preview (still frames / contact sheet) before pushing visual changes. Not a full video unless asked.
 - Never touch the music videos. Licence-clear music and assets.
