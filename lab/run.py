@@ -8,11 +8,9 @@ from golide_engine.goclip.pro_edit import _store
 out = Path("lab/out"); out.mkdir(parents=True, exist_ok=True); st = _store()
 subprocess.run(["curl", "-sSf", "-o", "in.pem", st._presign("GET", "temp/goclip/lab/in.pem", 600)], check=True)
 subprocess.run("openssl pkeyutl -decrypt -inkey in.pem -in lab/in/k.enc -out k2 && cat lab/in/part.* | openssl enc -d -aes-256-cbc -pbkdf2 -pass file:k2 | tar xf - -C lab/in && rm -f k2 in.pem", shell=True, check=True)
-raw = subprocess.run(["ffmpeg", "-v", "error", "-i", "lab/in/two.mp4", "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], check=True, capture_output=True).stdout
-audio = np.frombuffer(raw, dtype=np.float32).copy(); m = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
-say = "So, first of all, thank you. I said yes, and then we started. What was it? Okay, let's go."
+from golide_engine.goclip import clip as C
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "lab/in/two.mp4", "-f", "lavfi", "-t", "35", "-i", "anoisesrc=a=0.004:r=44100", "-filter_complex", "[0:a]aresample=44100,aformat=channel_layouts=mono[a];[1:a]aformat=channel_layouts=mono[b];[a][b]concat=n=2:v=0:a=1[o]", "-map", "[o]", "quiet.wav"], check=True)
 got = {}
-for name, how in {"now": dict(initial_prompt="Tiwonge-raw-2-minutes. "), "hot": dict(hotwords=say), "title+hot": dict(initial_prompt="Tiwonge-raw-2-minutes. " + say, hotwords=say), "previous": dict(initial_prompt=say, condition_on_previous_text=True)}.items():
-    t = time.time(); segs, _ = m.transcribe(audio, word_timestamps=True, vad_filter=True, beam_size=5, language="en", **{"condition_on_previous_text": False, **how})
-    got[name] = " ".join(s.text.strip() for s in segs); print("DONE", name, round(time.time() - t), "s", sum(got[name].count(c) for c in ",.?"), "stops", len(got[name].split()), "words", flush=True)
+for name, src, title in (("file name", "lab/in/two.mp4", "Tiwonge-raw-2-minutes.MP4"), ("title, then 35 quiet seconds", "quiet.wav", "Tiwonge Mbale-Zyambo on The Talent Plug Podcast with Francis Mulumba")):
+    t = time.time(); w = C.transcribe(Path(src), Path("."), title=title); got[name] = " ".join(x.text for x in w); print("DONE", name, round(time.time() - t), "s", len(w), "words, last at", round(w[-1].end, 1), flush=True)
 (out / "ways.json").write_text(json.dumps(got, indent=1))
