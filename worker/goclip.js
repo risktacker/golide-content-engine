@@ -299,9 +299,28 @@ export async function removeJob(env, id) {
 
 // ---------------------------------------------------------------- the page's API (owner signed in, or one customer: who)
 
+// Is it his? (owner 31 Dec 2026: "Add it".) Asked again at the clip, the video and the file themselves, whatever the door in front already checked.
+// Another customer's answers "not found", the same as one that does not exist, so nothing is told about it.
+async function isHis(env, who, {job = "", clip = "", key = ""}) {
+  if (key) {
+    if (key.includes("..")) return false;
+    if (key.startsWith("temp/goclip/source/")) return key.startsWith(uploadPrefix(who));
+    job = key.match(/^temp\/goclip\/([A-Za-z0-9-]+)\/[^/]+$/)?.[1] || "";
+  }
+  if (clip) job = text((await env.DB.prepare("SELECT job_id FROM goclip_clips WHERE id=?").bind(clip).first())?.job_id);
+  return Boolean(who && job && await ownerOf(env, job) === who);
+}
+
 export async function handleGoclipApi(request, env, url, who = "") {
   await ensureGoclipSchema(env.DB);
   const path = url.pathname, method = request.method;
+
+  if (who) {
+    const thing = path.match(/^\/api\/goclip\/(jobs|clips)\/([^/]+)\//);
+    if (thing && !(await isHis(env, who, {[thing[1] === "jobs" ? "job" : "clip"]:thing[2]}))) return fail("not found", 404);
+    if ((path === "/api/goclip/file" || path === "/api/goclip/upload/part") && !(await isHis(env, who, {key:text(url.searchParams.get("key"))}))) return fail("not found", 404);
+    if (path.startsWith("/api/goclip/oauth/") || path.startsWith("/api/goclip/accounts/")) return fail("not found", 404);      // these are the owner's own accounts
+  }
 
   // the live captions of the clip page: one code file and four fonts, the same for everyone
   const part = path.match(/^\/api\/goclip\/captions\/(captions\.js|Serif\.woff2|Bricolage\.woff2|Archivo\.woff2|Cap\.ttf)$/);
@@ -350,7 +369,7 @@ export async function handleGoclipApi(request, env, url, who = "") {
   if (path === "/api/goclip/upload/complete" && method === "POST") {
     const body = await request.json().catch(() => ({}));
     const key = text(body.key);
-    if (!key.startsWith("temp/goclip/source/")) return fail("bad upload");
+    if (!key.startsWith("temp/goclip/source/") || who && !(await isHis(env, who, {key}))) return fail("bad upload");
     const upload = env.MEDIA.resumeMultipartUpload(key, text(body.upload_id));
     const parts = (body.parts || []).map((p) => ({partNumber:Number(p.part_number), etag:text(p.etag)}));
     await upload.complete(parts);
@@ -365,7 +384,7 @@ export async function handleGoclipApi(request, env, url, who = "") {
     if (!link && !uploadKey) return fail("Paste a link or upload a video");
     const usage = who ? {full:false} : await goclipUsage(env);
     if (usage.full) return fail(`You're done clipping for today. GoClip opens again ${usage.reset_label}.`, 429);
-    if (uploadKey && !uploadKey.startsWith("temp/goclip/source/")) return fail("bad upload");
+    if (uploadKey && (!uploadKey.startsWith("temp/goclip/source/") || who && !(await isHis(env, who, {key:uploadKey})))) return fail("bad upload");
     const id = crypto.randomUUID().slice(0, 12);
     const at = nowIso();
     const rules = JSON.stringify(cleanRules(body.rules || {}));
@@ -616,7 +635,7 @@ export async function handleGoclipApi(request, env, url, who = "") {
     const blocked = [];
     for (const clipId of clipIds) {
       const found = await env.DB.prepare("SELECT * FROM goclip_clips WHERE id=?").bind(clipId).first();
-      if (!found) continue;
+      if (!found || who && !(await isHis(env, who, {job:found.job_id}))) continue;
       const job = await findCreator(env, await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(found.job_id).first());
       const clip = creditedClip(found, job);
       // a clip that breaks its campaign's rules is stopped here with the reason; "Post anyway" is his call

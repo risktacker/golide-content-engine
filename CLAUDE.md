@@ -328,6 +328,8 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   (support@), Payments, Terms, Privacy; his own: Studio, Customers, Sales page.
 - A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).
   His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
+- Whose is it (owner 2026-12-31, "Add it"): `worker/goclip.js` isHis asks again at every clip, video, upload and file a customer names, whatever the door in front checked; not his = "not found". A new route that takes an id
+  or a file goes through it, and into the 2-customer test (`tests/worker/goclip.test.mjs`).
 - Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).
 - Captions are a layer of their own (owner 2026-12-30: "minor changes like captions got be optional for every clip, like you click it, it updates", his and the customers'):
   the edit is rendered without them, `caption_layer.py` lays them over; style and colour change on the finished clip, no minutes, seen live first by the same code
