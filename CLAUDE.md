@@ -284,9 +284,11 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - The 3 best moments of a link are edited by themselves; edited clips carry an "Edited" badge.
 - Branding is a switch (off by default): the brand kit's tag, shown twice, y=1420-1500. Never by itself on a campaign's clip.
 - Campaign check: a clip that breaks its campaign's rules is stopped at posting with the reason; "Post anyway" is his call.
-- His own edits are always directed by Claude, never picked from the library (owner 2026-12-27). Two finished parts are handed to it
-  (`remotion/goclip/own.tsx`): the serif captions as a second font, in turn clip by clip (`own:font`, kept by Studio), and the two cards
-  (`-cards.mp4`, made at the cut by `talkers.py`), offered only when more than one person or a screen is there; Claude decides where.
+- His own edits are always directed by Claude, never picked from the library (owner 2026-12-27), on the shared screen (owner 2026-12-30, approved on David's podcast: "Shared
+  screen. Voice track and face for who is talking. Big frame for all"): whoever talks NEVER leaves the picture. `remotion/goclip/own.tsx` Stage: `full` (he fills it), `share`
+  (he on top, the picture of what he says under him), `big` (bigger picture). The engine reads who talks and where from the uncropped picture (`goclip/stage.py` camera,
+  `-wide.mp4`), Claude writes stage.json and the pictures: a story is drawn, a product is shown for real. `stage.py check` sends a wrong screen back to him.
+- No effect ever covers a word (`stage.py` clean_sound: 12 dB under the voice, -14 LUFS), whatever the editor did. A new look is tried on a clip in Claude's own workspace first, the engine after his yes.
 - Change this edit (`goclip-edit.yml` mode fix, `config/goclip-fix-brief.md`): shorten or add the hook, remove a block, or his own
   words, on the edit's kept project; the version before stays for Undo; a failed change never touches the edit.
 - Results: YouTube only, nothing is ever typed by hand; views read once a day (05:15 UTC), used for the next moments from 6 clips that have been out 2 days.
@@ -309,6 +311,9 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   No switch and no older editor (owner 2026-12-27: "why are you keeping old shit"): finished work replaces the old at once, the old code goes (`goclip-saas.js editorOf` = the plan). The bar is HIS OWN GoClip, never OpusClip.
 - By plan: Free 11 shots and the tag, Starter 21, Pro all 32 ($49, 300 minutes; the Studio plan is gone, owner 2026-12-27) in the customer's colour with his logo, own captions (`captions.tsx`) and glow. The sales page counts them
   (site `app/goclip/page.tsx` EDIT): change both together.
+- The shared screen on every plan (owner 2026-12-30, "Yes" to the split): a graphic that would cover the one who talks (`library_edit.HIDES`, 15 of them) stands in the lower card and he keeps talking
+  above it (`remotion/library/screen.tsx`, `on_stage`); the 8 others leave his face free already. Free follows one person, Starter whoever talks (`talkers.frame` cards=False), Pro the second card too
+  (the other person listening, the screen they talk about). Customers never get drawn stories like David's: those are Claude's, his own clips and Fiverr only.
 - Pro follows who talks (`goclip/talkers.py`, no model): every face followed, the mouth read on a steadied head against the voice; one big person = the frame follows him; more people, a
   call or a screen = two frames, the talker on top, below what they talk about; captions on the seam. Trial: `goclip-talkers.yml`.
 - Pro tools, on the edit's kept plan (project.tgz), no model: swap or take out a graphic, own pictures by the words said, a second version of the 2 best clips. A change is 1 minute.
@@ -323,7 +328,17 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
   (support@), Payments, Terms, Privacy; his own: Studio, Customers, Sales page.
 - A customer's work NEVER runs on his Claude plan nor on GitHub Actions: our container on Cloudflare (`goclip-runner.yml` deploy).
   His own clips (owner_id '') stay on his plan and GitHub. Every query on clips, jobs, settings and files carries the owner.
+- Whose is it (owner 2026-12-31, "Add it"): `worker/goclip.js` isHis asks again at every clip, video, upload and file a customer names, whatever the door in front checked; not his = "not found". A new route that takes an id
+  or a file goes through it, and into the 2-customer test (`tests/worker/goclip.test.mjs`).
 - Plans and prices live twice and must match: PLANS/PACKS here, `app/offers.ts` on the site (tests/test_goclip_saas.py).
+- Captions are a layer of their own (owner 2026-12-30: "minor changes like captions got be optional for every clip, like you click it, it updates", his and the customers'):
+  the edit is rendered without them, `caption_layer.py` lays them over; style and colour change on the finished clip, no minutes, seen live first by the same code
+  (`tools/build_caption_preview.mjs` after any change in `remotion/library/styles.tsx`). 7 styles: Free 2, Starter 4, Pro all.
+- Light (owner 2026-12-30, "like Premiere Pro or Lightroom", never the background, never a glow): `light.py` corrects each camera's exposure, white balance and contrast, nothing else.
+- Speech is read by large-v3-turbo, which names the language itself (an African accent was written as Swahili).
+- Pro, one man on each camera: `listener.py` finds the other one listening in the same video for the lower card; no such moment, no two cards.
+- A 360p source is repaired before anything else (`sharp.py`, openvino, free, 10 to 15 minutes a clip). Files between two jobs of the public repository go locked (`tools/locked.sh`).
+- Never ask a client for his original file (owner 2026-12-30): work with what we have, show him.
 - What is clipped of one video at a time and file size per plan (owner 2026-12-24): Free 20 min / 1 GB, Starter 60 / 2 GB, Pro 90 / 2 GB (PLANS longest, gb; the site's
   app/goclip/page.tsx says the same). Checked on the phone, before the upload, before the job (`worker/video-length.js`: a few bytes of the file, or YouTube's own answer
   for a link, before any download) and by the engine before it transcribes. His own GoClip keeps 4 hours.

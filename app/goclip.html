@@ -127,12 +127,15 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
 .clip-bar{display:flex;align-items:center;gap:4px}
 .clip-in{display:grid;gap:20px}
 .player{aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;width:100%;max-width:min(100%,calc((100dvh - 190px)*.5625));margin:0 auto}
-.player video{width:100%;height:100%;object-fit:contain;display:block}
+.player{position:relative}.player video{width:100%;height:100%;object-fit:contain;display:block}
 .info{min-width:0}.info h2{font-size:20px;line-height:1.25;overflow-wrap:anywhere}
 .dl{display:flex;gap:8px;margin:16px 0}.dl .main{flex:1}
 .sect{border-top:1px solid var(--line);padding:14px 0}
 .sect h3{font-size:15px;margin-bottom:8px}
 .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:8px;padding:3px;gap:3px}.seg button{min-height:38px;padding:0 14px;border:0;border-radius:6px;background:none;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500}.seg button[aria-pressed=true]{background:var(--raised);color:var(--text);box-shadow:0 0 0 1px var(--line-strong)}
+.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:2px 0 14px}.caps button{position:relative;min-height:58px;border-radius:8px;border:1px solid var(--line-strong);background:#1b1613;color:#fff;cursor:pointer;font-size:15px;font-weight:700;overflow:hidden}.caps button[aria-pressed=true],.cols button[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:2px}.caps button small{position:absolute;right:6px;top:4px;font-size:11px;font-weight:500;opacity:.75;pointer-events:none}
+.caps b{pointer-events:none}.caps [data-capl=pill],.caps [data-capl=fill]{font-weight:800}.caps [data-capl=pill] b{background:var(--cc);color:#111;border-radius:6px;padding:2px 9px}.caps [data-capl=fill] b,.caps [data-capl=block] b{color:var(--cc)}.caps [data-capl=block] b{text-transform:uppercase;letter-spacing:-.01em}.caps [data-capl=plate] b{background:#0b0b0cd9;border:1px solid #ffffff2e;border-radius:6px;padding:3px 9px}.caps [data-capl=serif] b{font:italic 400 21px Georgia,serif;color:var(--cc)}.caps [data-capl=poster] b{font-weight:900;font-size:18px;text-transform:uppercase;letter-spacing:-.04em}.caps [data-capl=marker] b{background:linear-gradient(transparent 55%,var(--cc) 55% 92%,transparent 92%)}
+.cols{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.cols button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);cursor:pointer;padding:0}.cols label{position:relative;width:40px;height:40px;border-radius:50%;border:1px dashed var(--line-strong);display:grid;place-items:center;font-size:20px;color:var(--muted);cursor:pointer}.cols input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 10px}
 .looks button{height:62px;border-radius:8px;border:1px solid var(--line-strong);cursor:pointer;display:flex;align-items:flex-end;padding:7px 9px;font-size:14px;font-weight:500}
 .looks .sky{background:linear-gradient(#cfe6ff,#fff);color:#15171c}.looks .paper{background:#f4ecdc;color:#2a2018}.looks .night{background:#10131b;color:#fff}
@@ -149,6 +152,7 @@ h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
 .zoom{width:100%;max-width:460px;max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;padding:0 16px 18px;scrollbar-width:thin}
 .clip-bar{position:sticky;top:0;z-index:2;background:var(--surface);height:56px;margin:0 -8px}
 .player{max-width:min(100%,calc((100dvh - 250px)*.5625))}
+@media(max-width:679px){.caps,.cols{display:flex;flex-wrap:nowrap;overflow-x:auto;padding:4px 4px 6px;margin:0 -4px 8px;scrollbar-width:none}.caps button{flex:0 0 96px}.cols>*{flex:0 0 40px}.zoom:has([data-plus^="cap:"][open]) .player{position:sticky;top:56px;z-index:3;max-width:calc(44dvh*.5625);box-shadow:0 0 0 100vmax var(--surface);clip-path:inset(0 -100vmax -10px)}}
 @media(min-width:680px){.sheet{padding:28px}.zoom{max-width:900px;padding:0 24px 24px}.clip-in{grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:28px;align-items:start}.player{position:sticky;top:60px;max-width:min(100%,calc((100dvh - 150px)*.5625))}}
 /* posts and accounts (the owner's) */
 .posts{display:grid;gap:6px}.post{display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap;color:var(--muted)}.post b{font-weight:500;color:var(--text)}.post .st{margin-left:auto;display:inline-flex;align-items:center}
@@ -325,7 +329,7 @@ let upFrom=null;
 function upgrade(what,why){
   const ids=["free","starter","pro"], here=ids.indexOf(acct.plan), more=acct.plans.filter((p)=>ids.indexOf(p.id)>here&&(what!=="length"||p.longest>acct.longest)&&(what!=="streams"||p.id==="pro")), pack=what==="minutes"||what==="length"&&acct.left.minutes<acct.longest;
   if(!more.length&&!pack){toast(why);return;}
-  const head={plan:"Upgrade your plan",minutes:"More minutes",length:"Clip a longer part",links:"More links",social:"Post straight from GoClip",active:"More videos at a time",size:"Bigger files",streams:"Clip long streams"}[what]||"Get more";
+  const head={plan:"Upgrade your plan",minutes:"More minutes",length:"Clip a longer part",links:"More links",social:"Post straight from GoClip",active:"More videos at a time",size:"Bigger files",streams:"Clip long streams",captions:"More caption styles"}[what]||"Get more";
   const say=(p)=>`${p.minutes} minutes of video a month, up to ${p.longest} from one video, ${p.links} links`+(p.social&&(acct.socials||[]).length?", posting to your accounts":"");
   $("#up").innerHTML=`<div class="zoom" tabindex="-1"><button class="icon" data-upclose aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="uptitle">${head}</h2><p class="why">${esc(why)}</p>
     ${more.map((p,i)=>`<div class="offer"><b>${esc(p.name)}, $${p.price} a month</b><span class="note">${say(p)}</span><a class="btn ${i?"":"main"}" href="/checkout/goclip-${p.id}">Get ${esc(p.name)}</a></div>`).join("")}
@@ -461,6 +465,30 @@ const fold=(k,c,title,body)=>`<details class="fold" data-plus="${k}:${esc(c.id)}
 function linkBox(c){const id=esc(c.id);
   return `<details class="fold" data-plus="ln:${id}" ${openPlus.has("ln:"+c.id)?"open":""}><summary>Posted it on YouTube? Follow its views</summary><div class="rowx" style="margin:0">
     <input class="in" type="url" data-keep="l:${id}" value="${kept("l:"+c.id)}" placeholder="YouTube link"><button class="btn" data-link="${id}">Add to results</button></div></details>`;}
+// Captions: a style and a colour picked on the finished clip, shown on it at once by the code that draws the file, saved without a new edit
+const CAPS={block:"Block",pill:"Pill",fill:"Fill",plate:"Plate",serif:"Serif",poster:"Poster",marker:"Marker"}, COLS=["#ffd60a","#ffb45e","#ff5a4e","#ff7ac3","#a98bff","#4fb8ff","#3ddc97","#ffffff"], capPick={};
+const hasCaps=(c)=>c.pro==="done"&&c.caps&&c.video_key!==c.cut_key&&!isSecond(c), capNow=(c)=>capPick[c.id]||(c.caps.state==="queued"?c.caps.want:c.caps);
+const sameCaps=(a,b)=>a.look===b.look&&a.colour===b.colour;
+// the edit without captions is played while another style is looked at, or until the saved one is in the file
+const capLive=(c)=>hasCaps(c)&&(c.caps.state==="queued"||capPick[c.id]&&!sameCaps(capPick[c.id],c.caps));
+const capFile=(c,end)=>file(c.cut_key.replace(/\.mp4$/,"")+end,0,c);
+function capBox(c){if(!hasCaps(c))return "";const id=esc(c.id), now=capNow(c), looks=data.caption_looks||{all:Object.keys(CAPS),mine:Object.keys(CAPS),starter:[]}, kit=/^#[0-9a-f]{6}$/i.test(data.kit?.color||"")?data.kit.color.toLowerCase():"";
+  if(c.caps.state==="queued")return `<div class="sect"><div class="state live">${LOADER}Saving the captions, a few minutes</div></div>`;
+  const cols=[...new Set([kit,...COLS].filter(Boolean))], own=!cols.includes(now.colour), names=Object.keys(CAPS).filter((k)=>looks.all.includes(k)).sort((a,b)=>looks.mine.includes(b)-looks.mine.includes(a));
+  return fold("cap",c,"Captions",`${c.caps.state==="failed"?`<p class="warn" style="margin-bottom:8px">The captions could not be changed. Your clip is as it was.</p>`:""}
+    <div class="caps" style="--cc:${esc(now.colour)}" role="group" aria-label="Caption style">${names.map((k)=>`<button data-capl="${k}" data-id="${id}" aria-pressed="${now.look===k}"><b>${CAPS[k]}</b>${looks.mine.includes(k)?"":`<small>${looks.starter.includes(k)?"Starter":"Pro"}</small>`}</button>`).join("")}</div>
+    <div class="cols" role="group" aria-label="Caption colour">${cols.map((v)=>`<button data-capc="${v}" data-id="${id}" style="background:${v}" aria-label="Colour ${v}" aria-pressed="${now.colour===v}"></button>`).join("")}<label title="Your own colour" ${own?`style="background:${esc(now.colour)};border-style:solid"`:""}>${own?"":"+"}<input type="color" data-capown="${id}" value="${esc(now.colour)}" aria-label="Your own colour"></label></div>
+    ${capLive(c)?`<div class="rowx"><button class="btn sm main" data-capsave="${id}">Save these captions</button><button class="btn sm" data-capback="${id}">Keep the old ones</button></div>`:`<p class="note">Tap a style or a colour to see it on the clip.</p>`}`);}
+let capView=null, capCode=null, capTurn=0;
+async function capShow(c){
+  const box=$("#sheet .player"), v=box&&box.querySelector("video"), live=c&&v&&capLive(c), key=live?c.id+":"+(c.pro_at||""):"";
+  if(capView&&(!live||capView.key!==key||capView.video!==v)){if(capView.view)capView.view.off();capView=null;}
+  if(!live)return;const want=capNow(c), style={look:want.look,accent:want.colour,variant:want.variant||""};
+  if(capView){capView.style=style;if(capView.view)capView.view.set(style);return;}
+  const mine=capView={key,video:v,style,view:null}, turn=++capTurn, from=BASE+"/api/goclip/captions/";
+  try{capCode=capCode||import(from+"captions.js");const [code,layer]=await Promise.all([capCode,fetch(capFile(c,"-caps.json"),{credentials:"same-origin"}).then((r)=>{if(!r.ok)throw new Error("The clip's captions are gone (clips are kept 72 hours)");return r.json();})]);
+    if(capView!==mine||turn!==capTurn)return;const view=await code.mount(box,v,layer,mine.style,from);if(capView!==mine){view.off();return;}mine.view=view;view.set(mine.style);}
+  catch(e){capCode=null;if(capView===mine)capView=null;toast(e.message);}}
 const isSecond=(c)=>/-prob\.mp4$/.test(c.video_key);
 function proLine(c){
   if(!c.pro)return "";const id=esc(c.id), plain=c.pro==="done"&&c.video_key===c.cut_key;
@@ -477,22 +505,24 @@ function renderClip(){
   if(!c){
     if(el.hidden||el.dataset.going)return;
     const id=el.dataset.id, gone=()=>{delete el.dataset.going;if(at.clip){el.hidden=true;renderClip();return;}el.hidden=true;drawn="";el.innerHTML="";el.dataset.id="";lock();const b=document.querySelector(`[data-tile="${CSS.escape(id)}"] .do a`);if(b)b.focus({preventScroll:true});};
-    const v=el.querySelector("video");if(v)v.pause();const go=grow(id,true);if(go){el.dataset.going="1";go.onfinish=go.oncancel=gone;}else gone();return;}
+    const v=el.querySelector("video");if(v)v.pause();capShow(null);delete capPick[id];const go=grow(id,true);if(go){el.dataset.going="1";go.onfinish=go.oncancel=gone;}else gone();return;}
   const act=document.activeElement;if(act&&act.dataset&&act.dataset.keep&&act.type!=="checkbox"&&el.contains(act))return;
-  const clips=clipsOf(c.job_id), i=clips.findIndex((x)=>x.id===c.id), id=esc(c.id), posts=data.posts.filter((p)=>p.clip_id===c.id), src=file(c.video_key,0,c);
+  const clips=clipsOf(c.job_id), i=clips.findIndex((x)=>x.id===c.id), id=esc(c.id), posts=data.posts.filter((p)=>p.clip_id===c.id), src=capLive(c)?capFile(c,"-base.mp4"):file(c.video_key,0,c), saving=hasCaps(c)&&c.caps.state==="queued";
   const go=(k,label,d)=>clips[k]?`<a class="icon" style="margin:0" href="#v/${esc(c.job_id)}/${esc(clips[k].id)}" data-step aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></a>`:"";
   const bar=`<span class="note" style="padding-left:8px">${i+1} of ${clips.length}</span><div class="grow"></div>${go(i-1,"Previous clip","M15 5l-7 7 7 7")}${go(i+1,"Next clip","M9 5l7 7-7 7")}<a class="icon" style="margin:0" href="#v/${esc(c.job_id)}" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>`;
   const info=`<h2>${esc(titleOf(c))}</h2>
-    <div class="dl"><a class="btn main" href="${file(c.video_key,1,c)}" download>Download</a>${canShare()?`<button class="btn" data-share="${id}">Share</button>`:""}<button class="btn text del" data-drop="${id}">Delete</button></div>
-    ${proLine(c)}${sendBox(c)}${posts.length?`<div class="sect posts">${posts.map(postRow).join("")}</div>`:""}${postBox(c)}${fixBox(c)}
+    <div class="dl">${saving?`<button class="btn main" disabled>Download</button>`:`<a class="btn main" href="${file(c.video_key,1,c)}" download>Download</a>`}${canShare()&&!saving?`<button class="btn" data-share="${id}">Share</button>`:""}<button class="btn text del" data-drop="${id}">Delete</button></div>
+    ${proLine(c)}${sendBox(c)}${posts.length?`<div class="sect posts">${posts.map(postRow).join("")}</div>`:""}${postBox(c)}${capBox(c)}${fixBox(c)}
     ${fold("why",c,"Why this moment",`<div class="score"><b>${c.score}</b>${grades(c)}</div>${c.reason?`<p class="why" style="margin-top:8px">${esc(c.reason)}</p>`:""}`)}
     ${checkBox(c)}${linkBox(c)}`;
   const opening=el.hidden, fresh=el.dataset.src!==src||el.dataset.id!==c.id||opening;
   el.hidden=false;
-  if(fresh){el.innerHTML=`<div class="zoom" tabindex="-1"><div class="clip-bar"></div><div class="clip-in"><div class="player"><video controls playsinline preload="metadata" poster="${file(c.thumb_key,0,c)}" src="${src}"></video></div><div class="info"></div></div></div>`;el.dataset.src=src;el.dataset.id=c.id;drawn="";}
+  const was=fresh&&!opening&&el.dataset.id===c.id&&el.querySelector("video"), at0=was?was.currentTime:0, went=was&&!was.paused;
+  if(was&&el.querySelector(".info")){was.src=src;el.dataset.src=src;if(at0>.05)was.addEventListener("loadedmetadata",()=>{was.currentTime=at0;if(went)was.play().catch(()=>{});},{once:true});}      // the same clip in another version: the page stays where it is, the same moment plays on
+  else if(fresh){el.innerHTML=`<div class="zoom" tabindex="-1"><div class="clip-bar"></div><div class="clip-in"><div class="player"><video controls playsinline preload="metadata" poster="${file(c.thumb_key,0,c)}" src="${src}"></video></div><div class="info"></div></div></div>`;el.dataset.src=src;el.dataset.id=c.id;drawn="";}
   el.querySelector(".clip-bar").innerHTML=bar;
-  if(drawn!==info){el.querySelector(".info").innerHTML=info;drawn=info;}
-  lock();if(opening){grow(c.id,false);el.querySelector(".zoom").focus({preventScroll:true});}
+  if(drawn!==info){const slid=[...el.querySelectorAll(".caps,.cols")].map((x)=>x.scrollLeft);el.querySelector(".info").innerHTML=info;drawn=info;[...el.querySelectorAll(".caps,.cols")].forEach((x,k)=>x.scrollLeft=slid[k]||0);}
+  capShow(c);lock();if(opening){grow(c.id,false);el.querySelector(".zoom").focus({preventScroll:true});}
 }
 function lock(){const open=!$("#sheet").hidden;document.body.classList.toggle("locked",open);for(const q of ["main",".top",".foot"])$(q).inert=open;}
 const calm=matchMedia("(prefers-reduced-motion:reduce)");
@@ -597,7 +627,7 @@ function keep(){try{localStorage.setItem(LAST,JSON.stringify({at:Date.now(),data
 function last(){try{const k=JSON.parse(localStorage.getItem(LAST)||"null");if(!k||Date.now()-k.at>12*3600e3||(SAAS&&!k.acct))return;data=k.data;if(SAAS){acct=k.acct;renderAccount();}loaded=true;route();render();}catch(e){localStorage.removeItem(LAST);}}
 async function load(){
   try{data=await api("/api/goclip/state");if(SAAS){acct=data.account;renderAccount();}if(!fresh){fresh=loaded=true;route();}render();keep();}catch(e){toast(e.message);}
-  const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting")||data.clips.some((c)=>c.pro==="queued"||c.pro==="editing"||c.branded==="making"||c.fix==="queued"||c.fix==="editing");
+  const busy=data.jobs.some((j)=>LIVE.has(j.status))||data.posts.some((p)=>p.status==="queued"||p.status==="posting")||data.clips.some((c)=>c.pro==="queued"||c.pro==="editing"||c.branded==="making"||c.fix==="queued"||c.fix==="editing"||c.caps?.state==="queued");
   clearTimeout(timer);timer=setTimeout(load,busy?8000:30000);
 }
 
@@ -704,9 +734,12 @@ $("#go").onclick=async()=>{
   finally{uploading=false;btn.textContent="Find clips";$("#upbox").hidden=true;$("#fclear").hidden=false;ready();}
 };
 
+document.addEventListener("change",(ev)=>{const id=ev.target.dataset?.capown;if(!id)return;const c=data.clips.find((x)=>x.id===id);if(!c||!hasCaps(c))return;const now=capNow(c);capPick[id]={look:now.look,colour:ev.target.value.toLowerCase(),variant:now.variant||""};renderClip();});
 document.addEventListener("click",async(ev)=>{
   const t=ev.target;
   const more=document.querySelector("#video .more[open]");if(more&&!t.closest(".more summary"))more.open=false;
+  if(t.dataset.capl||t.dataset.capc){const c=data.clips.find((x)=>x.id===t.dataset.id);if(!c||!hasCaps(c))return;const now=capNow(c);capPick[c.id]={look:t.dataset.capl||now.look,colour:t.dataset.capc||now.colour,variant:now.variant||""};renderClip();return;}
+  if(t.dataset.capback){delete capPick[t.dataset.capback];renderClip();return;}
   if(t.dataset.lookpick){lookOf[t.dataset.id]=t.dataset.lookpick;renderClip();return;}
   // Next and Previous take the place of the clip shown, so Back always returns to the clips
   const step=t.closest("[data-step],[data-close]");if(step&&step.dataset){ev.preventDefault();if(step.dataset.close!==undefined)shut();else location.replace(step.getAttribute("href"));return;}
@@ -718,6 +751,7 @@ document.addEventListener("click",async(ev)=>{
   if(t.dataset.t){t.checked?targets.add(t.dataset.t):targets.delete(t.dataset.t);return;}
   try{
     if(t.dataset.gfx){const id=t.dataset.id,shot=typed["g:"+id];if(shot===undefined||shot==="")throw new Error("Pick a graphic first");t.disabled=true;try{await api(`/api/goclip/clips/${id}/fix`,{method:"POST",body:JSON.stringify({do:t.dataset.gfx,shot:Number(shot),picture:typed["p:"+id]||undefined})});}finally{t.disabled=false;}delete typed["g:"+id];toast("Changing it, about 4 minutes");load();}
+    else if(t.dataset.capsave){const id=t.dataset.capsave;t.disabled=true;try{await api(`/api/goclip/clips/${id}/captions`,{method:"POST",body:JSON.stringify(capPick[id])});const c=data.clips.find((x)=>x.id===id);c.caps={...c.caps,state:"queued",want:capPick[id]};delete capPick[id];renderClip();}finally{t.disabled=false;}toast("Saving the captions. You can close this page now.");load();}
     else if(t.dataset.look){const id=t.dataset.look;t.disabled=true;await api(`/api/goclip/clips/${id}/fix`,{method:"POST",body:JSON.stringify({look:lookOf[id]})});delete lookOf[id];toast("Changing the look, about 3 minutes");load();}
     else if(t.dataset.pro){await api(`/api/goclip/clips/${t.dataset.pro}/pro`,{method:"POST",body:"{}"});toast("Sent to the editor");load();}
     else if(t.dataset.check){t.disabled=true;t.textContent="Checking...";try{const r=await api(`/api/goclip/clips/${t.dataset.check}/check`,{method:"POST",body:"{}"});toast(r.check.verdict==="fail"?"It breaks a rule: see the reasons":"Checked");}finally{load();}}

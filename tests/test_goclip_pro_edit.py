@@ -114,23 +114,7 @@ def test_the_kits_caption_colour_reaches_the_plain_cut(monkeypatch):
     assert clip.TRACKER == "&H34AB12&"
 
 
-def test_two_cards_are_offered_only_when_two_cards_stand(tmp_path, monkeypatch):
-    from golide_engine.goclip import talkers
-    video = tmp_path / "goclip-01.mp4"
-    clean, cards, seg = clip.clean_path(video), clip.cards_path(video), tmp_path / "seg.mp4"
-    monkeypatch.setattr(clip, "probe", lambda _: {"width": 1920, "height": 1080})
-    for kinds, offered in ((["one", "wide"], False), (["one", "two"], True)):
-        clean.write_text("clean"); seg.write_text("seg"); cards.unlink(missing_ok=True)
-
-        def frame(_, out, kinds=kinds):
-            out.write_text("framed")
-            return [{"from": i, "to": i + 1, "kind": k} for i, k in enumerate(kinds)]
-        monkeypatch.setattr(talkers, "frame", frame)
-        assert bool(clip.talker_frames(seg, clean, cards)) is offered
-        assert cards.exists() is offered and clean.read_text() == "clean"      # Claude always keeps the clean clip too
-
-
-def test_the_second_fonts_lines_are_written_for_the_editor(tmp_path, monkeypatch):
+def test_the_captions_lines_are_written_for_the_editor(tmp_path, monkeypatch):
     import json
     import sys
     from golide_engine.goclip import auto_edit
@@ -138,7 +122,7 @@ def test_the_second_fonts_lines_are_written_for_the_editor(tmp_path, monkeypatch
     words = [{"start": i * .4, "end": i * .4 + .3, "text": w} for i, w in enumerate("The biggest flaw is weight.".split())]
     (tmp_path / "clip.json").write_text(json.dumps({"words": words, "duration": 3}))
     monkeypatch.setattr(auto_edit, "loud_words", lambda _clip, ws: [1.0] * len(ws))
-    monkeypatch.setattr(sys, "argv", ["pro_edit", "serif", str(tmp_path)])
+    monkeypatch.setattr(sys, "argv", ["pro_edit", "lines", str(tmp_path)])
     pro_edit.main()
     lines = json.loads((tmp_path / "captions.json").read_text())
     assert [w["text"] for line in lines for w in line["words"]] == ["The", "biggest", "flaw", "is", "weight"]

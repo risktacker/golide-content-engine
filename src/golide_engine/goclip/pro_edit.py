@@ -137,7 +137,7 @@ def brand_tag(out: Path, kit: dict | None = None, logo: Path | None = None) -> P
 FREE_TAG = {"name": "GoClip", "lead": "Made with", "color": "#E8BC54"}      # on the free plan's clips
 
 
-def brand(video: Path, out: Path, kit: dict | None = None, logo: Path | None = None) -> Path:
+def brand(video: Path, out: Path, kit: dict | None = None, logo: Path | None = None, top: int = 0) -> Path:
     """The edit with the tag on it; the picture under it, the sound and the length stay as they are."""
     length = probe(video)["duration"]
     first, hold, last = BRAND_TIMES
@@ -148,7 +148,7 @@ def brand(video: Path, out: Path, kit: dict | None = None, logo: Path | None = N
     for i, (at, long) in enumerate(shows):
         gone = "" if at + long > length else f",fade=out:st={at + long - 0.3:.2f}:d=0.3:alpha=1"
         chain.append(f"[{i + 1}:v]format=rgba,fade=in:st={at:.2f}:d=0.3:alpha=1{gone}[t{i}]")
-        chain.append(f"[{prev}][t{i}]overlay=(W-w)/2:{BRAND_TOP}:enable='between(t,{at:.2f},{at + long:.2f})'[v{i}]")
+        chain.append(f"[{prev}][t{i}]overlay=(W-w)/2:{top or BRAND_TOP}:enable='between(t,{at:.2f},{at + long:.2f})'[v{i}]")
         prev = f"v{i}"
     inputs = [x for _ in shows for x in ("-loop", "1", "-framerate", "30", "-t", f"{length:.3f}", "-i", str(tag))]
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), *inputs, "-filter_complex", ";".join(chain),
@@ -254,10 +254,10 @@ def main() -> None:
         if (folder / "caps.json").exists():      # the style the clip has now stays
             now = json.loads((folder / "caps.json").read_text(encoding="utf-8")).get("style") or {}
             sheet["style"] = {"caption_color": now.get("colour") or "", "caption_look": now.get("variant") or "", "caption_font": now.get("look") or "block"}
-        if sheet.get("cards") and not is_fix():
-            got = subprocess.run(["curl", "-sSfL", "-o", str(folder / "cards.mp4"), store._presign("GET", base + "-cards.mp4", 900)])
+        if sheet.get("camera") and not is_fix():
+            got = subprocess.run(["curl", "-sSfL", "-o", str(folder / "wide.mp4"), store._presign("GET", base + "-wide.mp4", 900)])
             if got.returncode:
-                sheet.pop("cards"); (folder / "cards.mp4").unlink(missing_ok=True)
+                sheet.pop("camera"); (folder / "wide.mp4").unlink(missing_ok=True)
         (folder / "clip.json").write_text(json.dumps(sheet, ensure_ascii=False), encoding="utf-8")
         return
     if mode == "captions":                   # another caption style on a finished edit: only the finished files change
@@ -305,11 +305,6 @@ def main() -> None:
         info = probe(edit)
         found = problems(info, probe(folder / "clip.mp4"), read_frames(edit, info["duration"], sheet))
         print(json.dumps({"goclip_edit": f"{job}/{n}", **info, "problems": found}), flush=True)
-        import os
-        # a customer's pictures never go into our logs
-        data = "" if os.getenv("GOCLIP_TASK_TOKEN") else base64.b64encode(sheet.read_bytes()).decode()   # the sheet in the log, like the hook stills
-        for i in range(0, len(data), 4000):
-            print("EDITSHEET:" + data[i:i + 4000], flush=True)
         if found:
             raise SystemExit("the edit is not good enough to keep: " + "; ".join(found))
     elif mode == "deliver":

@@ -12,13 +12,13 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-cert
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install -q --no-cache-dir -e . 'faster-whisper>=1.1,<2' 'opencv-python-headless>=4.8,<5' 'numpy>=2,<3' 'pillow>=10,<13' 'claude-agent-sdk==0.2.204'
+RUN pip install -q --no-cache-dir -e . 'faster-whisper>=1.1,<2' 'opencv-python-headless>=4.8,<5' 'openvino>=2024.4' 'numpy>=2,<3' 'pillow>=10,<13' 'claude-agent-sdk==0.2.204'
 COPY config ./config
 COPY remotion/package.json remotion/package-lock.json remotion/tsconfig.json ./remotion/
 COPY tools/setup_video_repos.sh ./tools/
 RUN bash tools/setup_video_repos.sh && rm -rf /root/.npm /root/.cache/pip \
   && (cd remotion && npx remotion browser ensure >/dev/null && npx -y puppeteer browsers install chrome >/dev/null)
-RUN python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"
+RUN python -c "from faster_whisper import WhisperModel as W; [W(m, device='cpu', compute_type='int8') for m in ('small', 'large-v3-turbo')]"
 COPY remotion/library ./remotion/library
 COPY tools/goclip_workspace.sh tools/goclip_collect.sh tools/goclip_agent.py ./tools/
 COPY assets/goclip ./assets/goclip

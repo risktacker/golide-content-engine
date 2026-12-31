@@ -87,3 +87,18 @@ def test_swear_words_are_masked_in_captions():
     assert clean_word("fucking") == "f******"
     assert clean_word("Shit,") == "S***,"
     assert clean_word("number") == "number"
+
+
+def test_an_accent_is_not_another_language():
+    """30 Dec 2026: clear English from Zambia was taken for another language: the first 30 seconds alone decided."""
+    import numpy as np
+    from golide_engine.goclip.clip import spoken_language
+
+    class Ear:
+        def __init__(self, said): self.said = said
+        def detect_language(self, audio): return self.said[0][0], self.said[0][1], self.said
+    sound = np.ones(16000 * 90, np.float32)
+    assert spoken_language(Ear([("sn", .40), ("en", .30)]), sound, "") == "en"                        # close: English
+    assert spoken_language(Ear([("sw", .60), ("en", .20)]), sound, "Why good husbands cheat") == "en"  # the title is English
+    assert spoken_language(Ear([("sw", .60), ("en", .20)]), sound, "Kwa nini waume") == "sw"
+    assert spoken_language(Ear([("es", .97), ("en", .01)]), sound, "How to cook") == "es"             # truly another language stays itself

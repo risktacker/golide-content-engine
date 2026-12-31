@@ -23,6 +23,7 @@ PRO = ("pro", "studio")
 WEAK = set("know say says said mean means want make makes take tell because then even again what that's thats there theres here about think little lot basically honestly really actually like not all some thing things stuff kind got get going have has had would could should will can cant "
            "then than when where which who why how also even still much many more most been being them their our from into over out off up down one because yeah okay well im its dont didnt".split())
 QUIET = 5.0                          # seconds without a shot of the library before one of his own lines gets one
+HIDES = {"tiles", "drum", "climb", "bars", "outline", "wordmask", "slam", "nummask", "needle", "dots", "spotlight", "snap", "flashphoto", "versusslam", "shove"}      # these cover him: they stand in the lower card
 HIT = 0.6                            # crash: seconds from the start of the scene to the hit (18 frames)
 
 
@@ -346,7 +347,7 @@ def sounds(made: list[dict], length: float, out: Path) -> Path:
 def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int = 0, tier: str = "pro", brand: dict | None = None, pictures: list[dict] | None = None) -> dict:
     words, length = [w for w in sheet["words"] if w["end"] > w["start"]], float(sheet["duration"])
     wide = A.is_wide(clip)
-    track, loud, frames = [] if wide else faces(clip), A.loud_words(clip, words), sheet.get("frames") if tier in PRO else None
+    track, loud, frames = [] if wide else faces(clip), A.loud_words(clip, words), sheet.get("frames")
     if frames:                                           # where two frames stand no shot may crop to a face
         track = [(t, f if any(g["kind"] == "one" and g["from"] <= t < g["to"] for g in frames) else None) for t, f in track]
     single, seen, refused = own_pictures(words, pictures or [], folder) if tier in PRO else [], set(), []
@@ -370,8 +371,22 @@ def plan(clip: Path, sheet: dict, proposals: list[dict], folder: Path, look: int
             s["path"] = path_in(track, s["from"], s["to"], s.get("face")) or []
     if not os.getenv("GOCLIP_TASK_TOKEN"):
         print(json.dumps({"library_edit": {"valid": len(single), "shown": [[s["shot"], s["from"], s["to"]] for s in made], "refused": refused, "face_seen": round(sum(bool(f) for _, f in track) / max(1, len(track)), 2), "wide": wide}}, ensure_ascii=False), flush=True)
-    return {"duration": length, "look": A.LOOKS[look % 3], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "", "hook": sheet.get("hook_text") or "",
-            "frames": frames or [], "face": None, "hookFace": A.face_at_start(clip), "wide": wide, "brand": brand if tier in PRO else None, "tier": tier, "scenes": made, "captions": captions_pro(words, length, loud) if tier in PRO else A.captions(words, length)}
+    return on_stage({"duration": length, "camera": sheet.get("camera"), "look": A.LOOKS[look % 3], "accent": style.get("caption_color") or "#ffd60a", "captionLook": style.get("caption_look") or "", "hook": sheet.get("hook_text") or "",
+            "frames": frames or [], "face": None, "hookFace": A.face_at_start(clip), "wide": wide, "brand": brand if tier in PRO else None, "tier": tier, "scenes": made, "captions": captions_pro(words, length, loud) if tier in PRO else A.captions(words, length)})
+
+
+def on_stage(the_plan: dict) -> dict:
+    """The shared screen on every plan (owner 2026-12-30): a graphic that would cover the one who talks goes under him. Where nobody is filmed it fills the frame."""
+    shots, made, was = (the_plan.get("camera") or {}).get("shots") or [], [], False
+    for s in the_plan["scenes"]:
+        s = {k: v for k, v in s.items() if k not in ("stage", "grow")}
+        seen = sum(max(0.0, min(s["to"], c["to"]) - max(s["from"], c["from"])) for c in shots if c.get("path"))
+        now = s["shot"] in HIDES and seen >= 0.7 * (s["to"] - s["from"])
+        if now:
+            s = {**s, "stage": True, **({"grow": True} if made and not was and not s.get("two") else {})}
+            s.pop("two", None)
+        made.append(s); was = now
+    return {**the_plan, "scenes": made}
 
 
 def picture_file(source: Path, folder: Path, key: str) -> dict:
@@ -466,7 +481,7 @@ def keep(the_plan: dict, folder: Path, out: Path) -> Path:
     with tarfile.open(out, "w:gz") as pack:
         pack.add(folder.parent / "plan.json", "plan.json")
         for f in sorted(folder.iterdir()):
-            if f.is_file() and f.name not in ("clip.mp4", "Cap.ttf", "Serif.woff2"):
+            if f.is_file() and f.name not in ("clip.mp4", "wide.mp4", "Cap.ttf", "Serif.woff2"):
                 pack.add(f, "public/" + f.name)
     return out
 
@@ -483,6 +498,9 @@ def remake(clip: Path, project: Path, order: str, work: Path, out: Path, picture
     if picture:
         shown = picture_file(picture["file"], work / "public", picture["id"])
     the_plan = change(json.loads((work / "plan.json").read_text(encoding="utf-8")), order, (picture or {}).get("name", ""), shown)
+    if not clip.with_name("wide.mp4").exists():
+        the_plan = {**the_plan, "camera": None}
+    the_plan = on_stage(the_plan)
     took = {**render(clip, the_plan, work / "public", work / "base.mp4"), "shots": shots_of(the_plan)}
     with_captions(tag(work / "base.mp4") if tag else work / "base.mp4", the_plan, style or caption_style(the_plan), work, out)
     info = probe(out)
@@ -499,6 +517,8 @@ def render(clip: Path, the_plan: dict, folder: Path, out: Path) -> dict:
     shutil.copy(ROOT / "assets/fonts/captions/Poppins-ExtraBold.ttf", folder / "Cap.ttf")
     shutil.copy(ROOT / "assets/fonts/captions/InstrumentSerif-Italic.woff2", folder / "Serif.woff2")
     shutil.copy(clip, folder / "clip.mp4")
+    if any(s.get("stage") for s in the_plan["scenes"]):
+        shutil.copy(clip.with_name("wide.mp4"), folder / "wide.mp4")
     props, silent, browser, began = folder.parent / "plan.json", folder.parent / "silent.mp4", os.getenv("REMOTION_BROWSER"), time.time()
     props.write_text(json.dumps(the_plan, ensure_ascii=False), encoding="utf-8")
     subprocess.run(["npx", "remotion", "render", "library/index.ts", "library", str(silent.resolve()), f"--props={props.resolve()}", f"--public-dir={folder.resolve()}", "--muted", "--codec=h264", "--crf=19",
@@ -540,6 +560,8 @@ def edit(clip: Path, sheet: dict, ask, work: Path, out: Path, look: int = 0, tie
     said = A.lines_for_model(sheet["words"])
     with ThreadPoolExecutor(2) as both:
         first, second = both.map(ask, (said, said))
+    if sheet.get("camera") and not clip.with_name("wide.mp4").exists():
+        sheet = {**sheet, "camera": None}
     the_plan = plan(clip, sheet, first + second, folder, look, tier, brand, pictures)
     took = {**render(clip, the_plan, folder, work / "base.mp4"), "shots": [s["shot"] for s in the_plan["scenes"]], "graphics": shots_of(the_plan)}
     with_captions(tag(work / "base.mp4") if tag else work / "base.mp4", the_plan, caption_style(the_plan), work, out)

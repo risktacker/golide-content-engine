@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 LOOKS = ("block", "serif", "pill", "fill", "poster", "marker", "plate")
 VARIANTS = ("", "clean", "box")
-TOP = 860                         # the strip's place on the picture (bake.tsx STRIP)
+TOP = 500                         # the strip's place on the picture (bake.tsx STRIP)
 COLOUR = "#ffd60a"
 OWN_WORDS = {"paparazzi", "freeze", "comic", "wordmask", "stack", "marker", "outline"}     # these shots write the line themselves
 LIGHT = {"snap", "bars", "shove", "nummask"}                                              # these stand on a light ground
@@ -36,13 +36,13 @@ def spans(rows, length: float) -> list[dict]:
         except (KeyError, TypeError, ValueError):
             continue
         if z - a > 0.05:
-            out.append({"from": round(a, 3), "to": round(z, 3), **({"light": True} if r.get("light") else {})})
+            out.append({"from": round(a, 3), "to": round(z, 3), **({"light": True} if r.get("light") else {}), **({"y": int(r["y"])} if r.get("y") else {})})
     return sorted(out, key=lambda s: s["from"])
 
 
 def layer(lines: list[dict], length: float, told: dict | None = None) -> dict:
     told = told or {}
-    return {"v": 1, "duration": round(float(length), 3), "captions": lines, **{k: spans(told.get(k), length) for k in ("pictures", "cards", "without")}}
+    return {"v": 1, "duration": round(float(length), 3), "captions": lines, **{k: spans(told.get(k), length) for k in ("pictures", "cards", "without")}, **({"places": told["places"]} if told.get("places") else {})}
 
 
 def of_plan(plan: dict) -> dict:
@@ -51,11 +51,13 @@ def of_plan(plan: dict) -> dict:
     pictures, cards, without = [], [], []
     for s in plan["scenes"]:
         span, items = {"from": s["from"], "to": s["to"]}, (s.get("block") or {}).get("items") or []
+        if s.get("stage"):                       # the shared screen: the line stands on the seam of its two cards
+            cards.append({**span, "y": 640})
         if s["shot"] in OWN_WORDS:
             without.append(span)
         elif s.get("two"):
             cards.append(span)
-        elif items:
+        elif items and not s.get("stage"):
             pictures.append({**span, **({"light": True} if s["shot"] in LIGHT else {})})
         for c in plan["captions"] if items and s["shot"] not in OWN_WORDS else []:       # the graphic shows this very word already: it is not written twice
             if s["from"] - .001 <= c["from"] < s["to"]:
@@ -93,9 +95,19 @@ def finish(done: Path, clip: Path, sheet: Path, lines: Path) -> dict:
         said = said if isinstance(said, dict) else {}
     except (OSError, ValueError):
         said = {}
+    if (done / "stage.json").exists():      # the shared screen: the line stands on the seam of the two cards
+        from .stage import for_captions
+        seen = for_captions(json.loads((done / "stage.json").read_text(encoding="utf-8")))
+        said = {**said, "pictures": [], "cards": [], "places": seen["places"], "without": [*seen["without"], *(said.get("without") or [])]}
     kit = told.get("style") or {}
     style = style_of(kit.get("caption_font") or "block", kit.get("caption_color") or str(said.get("accent") or ""), kit.get("caption_look") or "")
     the_layer = layer(json.loads(lines.read_text(encoding="utf-8")), told["duration"], said)
+    try:                                    # no effect ever covers a word
+        from .stage import clean_sound
+        if clean_sound(done / "final.mp4", clip, done / "sound.mp4"):
+            (done / "sound.mp4").replace(done / "final.mp4")
+    except Exception as error:  # noqa: BLE001 - the edit keeps the sound it has
+        print(json.dumps({"goclip_sound": "not used", "error": str(error)[:200]}), flush=True)
     (done / "final.mp4").replace(done / "base.mp4")
     (done / "caps.json").write_text(json.dumps({**the_layer, "style": style}, ensure_ascii=False), encoding="utf-8")
     bake(done / "base.mp4", the_layer, style, done.parent / "caps-work", done / "final.mp4")

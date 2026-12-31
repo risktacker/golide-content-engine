@@ -7,9 +7,9 @@ export type Item = { text: string; at: number };                        // at = 
 export type Block = { type: string; items: Item[]; label?: string; value?: number; prefix?: string; suffix?: string; decimals?: number; group?: boolean;
   src?: string; own?: boolean; ratio?: number; credit?: string; mark?: string; ink?: string; up?: boolean; key?: number };
 export type Face = { x: number; y: number; h: number };
-export type Scene = { two?: boolean; from: number; to: number; shot: string; zoom?: number; push?: number; face?: Face | null; path?: number[][]; block?: Block };       // face = where he stands in THIS scene
+export type Scene = { two?: boolean; stage?: boolean; grow?: boolean; from: number; to: number; shot: string; zoom?: number; push?: number; face?: Face | null; path?: number[][]; block?: Block };       // face = where he stands in THIS scene
 export type Cap = { from: number; to: number; size: number; words: { text: string; at: number; key?: boolean }[] };
-export type Plan = { tier?: string; duration: number; look: string; accent: string; captionLook: string; hook: string; face: Face | null; hookFace?: Face | null; wide?: number; brand?: { colour?: string; logo?: string } | null; scenes: Scene[]; captions: Cap[] };
+export type Plan = { tier?: string; duration: number; look: string; accent: string; captionLook: string; hook: string; face: Face | null; hookFace?: Face | null; wide?: number; brand?: { colour?: string; logo?: string } | null; scenes: Scene[]; captions: Cap[]; camera?: { width: number; height: number; shots: { from: number; to: number; h?: number; path?: number[][] }[] } | null };
 export type ShotProps = { b: Block; s: Scene; plan: Plan; L: Look };
 
 export const W = 1080, H = 1920, FPS = 30;
@@ -68,9 +68,13 @@ export const type = (size: number, weight = 800): React.CSSProperties => ({ font
 export const focus = (plan: Plan): Face => plan.face || { x: W / 2, y: plan.wide ? (400 + plan.wide) / 2 : H * .4, h: 340 };
 /** The zoom at which his face can stand this high (or this low) without the clip's edge showing. */
 export const reach = (a: Face, ty: number, least = 1.04) => Math.min(1.5, Math.max(least, ty < a.y ? (H - ty) / (H - a.y) : ty / a.y));
+/** In the lower card of the shared screen a graphic stands on its own ground: he is in the card above it. */
+export const InCard = React.createContext<Look | null>(null);
 type FootProps = { s: Scene; zoom?: number; cx?: number; cy?: number; tx?: number; ty?: number; still?: number; loose?: boolean; filter?: string; style?: React.CSSProperties };
 /** The speaker's own footage. (cx, cy) of the clip is put on (tx, ty) of the frame at this zoom, never past the clip's edge. */
 export const Foot: React.FC<FootProps> = ({ s, zoom = 1, cx = W / 2, cy = H / 2, tx = cx, ty = cy, still, loose, filter, style }) => {
+  const card = React.useContext(InCard);
+  if (card) return <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(160deg, ${card.deep2}, ${card.deep} 70%)` }} />;
   const z = Math.max(1, zoom), x = Math.min(0, Math.max(W - W * z, tx - cx * z)), y = loose ? ty - cy * z : Math.min(0, Math.max(H - H * z, ty - cy * z));      // loose: a panel shows only a part, its edge is outside
   const video = <OffthreadVideo muted src={staticFile('clip.mp4')} startFrom={Math.round(s.from * FPS)} style={{ position: 'absolute', left: 0, top: 0, width: W, height: H }} />;
   return <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', ...style }}>

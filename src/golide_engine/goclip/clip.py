@@ -210,6 +210,8 @@ def transcribe(source: Path, folder: Path, model_name: str = "", title: str = ""
             words.append(Word(float(w.start), float(w.end), token))
     if not words:
         raise RuntimeError("no speech was found in the video")
+    if language == "en":                      # he says "I", never "i"
+        words = [Word(w.start, w.end, re.sub(r"^i(?=$|['\u2019])", "I", w.text)) for w in words]
     return words
 
 
@@ -382,6 +384,38 @@ def _camera(targets: list[float], span: float) -> list[float]:
             cam += delta * 0.25
         path.append(cam)
     return path
+
+
+def source_cuts(video: Path) -> tuple[list[int], int]:
+    """The first frame of every shot of the source, and how many frames there are."""
+    import cv2
+    import numpy as np
+    cap, was, cuts, n = cv2.VideoCapture(str(video)), None, [0], 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        tiny = cv2.resize(frame, (64, 36), interpolation=cv2.INTER_AREA).astype(np.float32).mean(axis=2)
+        if was is not None and (np.abs(tiny - was).mean() > 26 or tiny.std() > 4 and np.corrcoef(tiny.ravel(), was.ravel())[0, 1] < .5):
+            cuts.append(n)
+        was = tiny; n += 1
+    cap.release()
+    return cuts, n
+
+
+def shot_path(xs: list[float], cuts: list[int], frames: int, step: float, span: float) -> list[float]:
+    """The camera for every frame. Each shot of the source starts its own path: it never slides from one man to the next over a cut."""
+    import math
+
+    import numpy as np
+    out: list[float] = []
+    for k, a in enumerate(cuts):
+        z = cuts[k + 1] if k + 1 < len(cuts) else frames
+        first = min(math.ceil(a / step), len(xs) - 1)
+        last = max(first, min(math.ceil(z / step) - 1, len(xs) - 1))
+        path = _camera(xs[first:last + 1], span)
+        out += list(np.interp(np.arange(a, z) / step, np.arange(first, last + 1), path))
+    return out
 
 
 def _filled(raw: list[tuple[float, float, float] | None], default: tuple[float, float, float]):
@@ -766,6 +800,15 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{moment.start:.2f}", "-i", str(source),
                     "-t", f"{length:.2f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14",
                     "-c:a", "aac", "-b:a", "192k", str(segment)], check=True)
+    better = folder / f"sharp{index}.mp4"
+    try:                                    # a 360p source is repaired first (sharp.py)
+        from .sharp import sharpen
+        if sharpen(segment, better):
+            better.replace(segment)
+    except Exception as error:  # noqa: BLE001 - soft is better than nothing
+        print(json.dumps({"goclip_sharp": "not used", "error": str(error)[:200]}), flush=True)
+    finally:
+        better.unlink(missing_ok=True)
     lit = folder / f"lit{index}.mp4"
     try:                                    # the light corrected like in Lightroom (light.py); what it cannot read stays as it was filmed
         from .light import light
@@ -786,7 +829,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
         layout = choose_layout(raw, w, h)
         if layout == "face":
             filled = _filled(raw, (w / 2, h / 2, h))
-            path = _camera([f[0] for f in filled], h * 9 / 16)
+            path = shot_path([f[0] for f in filled], *source_cuts(segment), every * fps, h * 9 / 16)
             crop_w = int(round(h * 9 / 16)) // 2 * 2
             early = [f for f in raw[:int((HOOK_SHOW + HOOK_FADE) / every) + 1] if f is not None]
             if early:
@@ -834,9 +877,7 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
             y0, x0 = (OUT_H - fit_h) // 2, (OUT_W - fit_w) // 2
             canvas[y0:y0 + fit_h, x0:x0 + fit_w] = cv2.resize(frame, (fit_w, fit_h), interpolation=cv2.INTER_CUBIC)
         elif layout == "face":
-            lo = min(int(k), len(path) - 1)
-            hi = min(lo + 1, len(path) - 1)
-            centre = path[lo] + (path[hi] - path[lo]) * (k - int(k))
+            centre = path[min(n, len(path) - 1)]
             x = int(round(min(max(centre - crop_w / 2, 0), w - crop_w)))
             canvas = cv2.resize(frame[:, x:x + crop_w], (OUT_W, OUT_H), interpolation=cv2.INTER_CUBIC)
         else:
@@ -874,20 +915,36 @@ def render_clip(source: Path, info: dict[str, float], moment: Moment, words: lis
     return out, thumb
 
 
-def cards_path(video: Path) -> Path:
-    return video.with_name(video.stem + "-cards.mp4")
+def wide_path(video: Path) -> Path:
+    return video.with_name(video.stem + "-wide.mp4")
 
 
-def talker_frames(segment: Path, clean: Path, beside: Path | None = None, source: Path | None = None, start: float = 0.0) -> list[dict]:
-    """Pro: the clean copy framed by who is talking (talkers.py); [] when there is nobody to follow, and the clean copy stays as it was.
-    `beside` (the owner's own clips, where Claude directs): the framed copy is kept next to the clean one, and only when two cards stand in it."""
+def shared_screen(segment: Path, wide: Path, seen: dict | None = None, voice: bool = True) -> dict:
+    """Every clip (owner 2026-12-30): the uncropped picture kept for the edit, and who talks where in it (stage.py); {} for a vertical source."""
+    from .stage import camera
+    try:
+        info = probe(segment)
+        if info["width"] / info["height"] < 1.2:
+            return {}
+        where = camera(segment, seen, voice)
+        # 30 pictures a second like the edit, and a key picture often, so every frame is found at once
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(segment), "-an", "-r", "30", "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-g", "15", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(wide)], check=True)
+        return where
+    except Exception as error:  # noqa: BLE001 - the vertical cut is there already
+        print(json.dumps({"shared_screen": "not used", "error": str(error)[:200]}), flush=True)
+        wide.unlink(missing_ok=True)
+        return {}
+
+
+def talker_frames(segment: Path, clean: Path, source: Path | None = None, start: float = 0.0, seen: dict | None = None, cards: bool = True) -> list[dict]:
+    """Starter (cards False) and Pro: the clean copy framed by who is talking (talkers.py); [] when there is nobody to follow, and the clean copy stays as it was."""
     from .talkers import frame
     framed = clean.with_name(clean.stem + "-framed.mp4")
     try:
         info = probe(segment)
-        frames = frame(segment, framed, source, start) if info["width"] / info["height"] > 1.2 else []
-        if any(f["kind"] == "two" if beside else f["kind"] != "wide" for f in frames):
-            framed.replace(beside or clean)
+        frames = frame(segment, framed, source, start, seen, cards) if info["width"] / info["height"] > 1.2 else []
+        if any(f["kind"] != "wide" for f in frames):
+            framed.replace(clean)
             return frames
     except Exception as error:  # noqa: BLE001 - the ordinary crop is there already
         print(json.dumps({"talkers": "not used", "error": str(error)[:200]}), flush=True)
@@ -1001,7 +1058,7 @@ def run(job_id: str, work: Path) -> None:
         say("cutting", f"{len(chosen)} clips")
         clips_dir = work / "clips"
         made, mine = 0, not job.get("owner_id")          # mine: the owner's own clips, directed by Claude
-        follows = mine or job.get("tier") == "pro"
+        tier = str(job.get("tier") or "free")
         for i, m in enumerate(chosen, 1):
             budget = call("GET", "/api/engine/goclip/budget")
             if budget.get("remaining", 0) < MIN_FREE_BYTES:
@@ -1014,22 +1071,29 @@ def run(job_id: str, work: Path) -> None:
                                                             "source_title": origin.get("title", ""),
                                                             "creator": origin.get("creator", "")})
             video, thumb = render_clip(source, info, m, words, clips_dir, i, meta.get("keywords"), meta.get("emojis"),
-                                       meta.get("hook_text", "") if hook_text_on() else "", keep=follows)
+                                       meta.get("hook_text", "") if hook_text_on() else "", keep=True)
             clean = clean_path(video)
-            frames = talker_frames(clips_dir / f"seg{i}.mp4", clean, cards_path(video) if mine else None, source, m.start) if follows else []
-            cards = [{"from": f["from"], "to": f["to"]} for f in frames if f["kind"] == "two"] if mine else []
+            segment, faces = clips_dir / f"seg{i}.mp4", None
+            try:
+                from .talkers import read
+                faces = read(segment)
+            except Exception as error:  # noqa: BLE001 - the ordinary crop is there already
+                print(json.dumps({"faces": "not read", "error": str(error)[:200]}), flush=True)
+            seen = shared_screen(segment, wide_path(video), faces, mine or tier != "free") if faces else {}
+            frames = talker_frames(segment, clean, source, m.start, faces, tier == "pro") if faces and not mine and tier in ("starter", "pro") else []
+            segment.unlink(missing_ok=True)
             if job.get("tag"):                  # the free plan's small "Made with GoClip"
                 from .pro_edit import FREE_TAG, brand
                 tagged = brand(video, video.with_name(video.stem + "-tag.mp4"), FREE_TAG)
                 tagged.replace(video)
             sheet = clips_dir / f"goclip-{i:02d}-edit.json"
-            sheet.write_text(json.dumps({**edit_sheet(words, m, meta, job, origin), **({"cards": cards} if cards else {"frames": frames} if frames and not mine else {})}, ensure_ascii=False), encoding="utf-8")
+            sheet.write_text(json.dumps({**edit_sheet(words, m, meta, job, origin), **({"camera": seen} if seen else {}), **({"frames": frames} if frames else {})}, ensure_ascii=False), encoding="utf-8")
             size = video.stat().st_size + thumb.stat().st_size + clean.stat().st_size
             key = f"temp/goclip/{job_id}/goclip-{i:02d}.mp4"
             tkey = f"temp/goclip/{job_id}/goclip-{i:02d}.jpg"
-            if cards:
-                size += cards_path(video).stat().st_size
-            for path, k, kind in ((video, key, "video/mp4"), *([(cards_path(video), f"temp/goclip/{job_id}/{cards_path(video).name}", "video/mp4")] if cards else []), (thumb, tkey, "image/jpeg"),
+            if seen:
+                size += wide_path(video).stat().st_size
+            for path, k, kind in ((video, key, "video/mp4"), *([(wide_path(video), f"temp/goclip/{job_id}/{wide_path(video).name}", "video/mp4")] if seen else []), (thumb, tkey, "image/jpeg"),
                                   (clean, f"temp/goclip/{job_id}/{clean.name}", "video/mp4"),
                                   (sheet, f"temp/goclip/{job_id}/{sheet.name}", "application/json")):
                 subprocess.run(["curl", "-sSf", "--retry", "3", "-X", "PUT", "-H", f"Content-Type: {kind}",
@@ -1040,7 +1104,7 @@ def run(job_id: str, work: Path) -> None:
                 "meta": meta, "transcript": clip_text, "bytes": size, "clean": 1, "video_key": key, "thumb_key": tkey}]})
             made += 1
             video.unlink(missing_ok=True)
-            clean.unlink(missing_ok=True); cards_path(video).unlink(missing_ok=True)
+            clean.unlink(missing_ok=True); wide_path(video).unlink(missing_ok=True)
             say("cutting", f"{i} of {len(chosen)} clips ready")
         # an uploaded long video is not kept once its clips are cut (a YouTube link never reaches storage)
         if job.get("upload_key"):

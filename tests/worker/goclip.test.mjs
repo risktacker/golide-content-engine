@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { handleGoclipApi, handleGoclipMachine, expire } from "../../worker/goclip.js";
+import { PLAN_LOOKS, handleGoclipApi, handleGoclipMachine, expire } from "../../worker/goclip.js";
 
 function d1() {
   const db = new DatabaseSync(":memory:");
@@ -484,7 +484,7 @@ test("Brand kit: saved clean, bad values fall back, the logo must be a PNG", asy
   await call(handleGoclipApi, "POST", "/api/goclip/kit", { name: "GOLIDE", lead: "Edited by", color: "#E8BC54" });
 });
 
-test("His own edits take the two caption fonts in turn, in the order of the page, whoever starts first", async () => {
+test("His own edits take the caption styles in turn, in the order of the page, whoever starts first", async () => {
   const clip = (n, score) => ({ n, start: n * 50, end: n * 50 + 40, duration: 40, score, title: "c" + n, video_key: `temp/goclip/f/goclip-0${n}.mp4`, thumb_key: `temp/goclip/f/goclip-0${n}.jpg`, clean: 1 });
   const font = async (id, n, task = null) => { const url = new URL(`https://studio.golidee.com/api/engine/goclip/kit?id=${id}&n=${n}`); return (await (await handleGoclipMachine(new Request(url), env, url, task)).json()).caption_font; };
   const run = async (link) => {
@@ -495,11 +495,33 @@ test("His own edits take the two caption fonts in turn, in the order of the page
   };
   DB.raw.prepare("DELETE FROM goclip_settings WHERE k='own:font'").run();
   const a = await run("https://youtu.be/fonts1");
-  assert.deepEqual([await font(a, 5), await font(a, 1), await font(a, 2)], ["serif", "serif", "block"]);      // asked in any order, any number of times
+  assert.deepEqual([await font(a, 5), await font(a, 1), await font(a, 2)], ["plate", "fill", "marker"]);      // asked in any order, any number of times
   assert.equal(await font(a, 3), "");                                                                          // not edited: no turn used up
   const b = await run("https://youtu.be/fonts2");
-  assert.deepEqual([await font(b, 1), await font(b, 2), await font(b, 5)], ["block", "serif", "block"]);      // the next video goes on where this one ended
+  assert.deepEqual([await font(b, 1), await font(b, 2), await font(b, 5)], ["pill", "serif", "poster"]);      // the next video goes on where this one ended
   assert.equal(await font(a, 1, { owner_id: "u1" }), undefined);
+});
+
+test("Captions change on a finished edit: style by plan, no minute taken, a failed change leaves the clip as it was (owner 30 Dec 2026)", async () => {
+  const clip = { n: 1, start: 0, end: 40, duration: 40, score: 80, title: "c", video_key: "temp/goclip/cp/goclip-01.mp4", thumb_key: "temp/goclip/cp/goclip-01.jpg", clean: 1 };
+  const { id } = (await call(handleGoclipApi, "POST", "/api/goclip/jobs", { source_url: "https://youtu.be/caps1" })).body;
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: id, clips: [clip] });
+  const row = () => DB.raw.prepare("SELECT * FROM goclip_clips WHERE job_id=?").get(id), caps = () => JSON.parse(row().caps || "null"), cid = row().id;
+  const pick = (look, colour = "#4FB8FF") => call(handleGoclipApi, "POST", `/api/goclip/clips/${cid}/captions`, { look, colour });
+  const report = (more) => call(handleGoclipMachine, "POST", "/api/engine/goclip/pro", { job_id: id, n: 1, ...more });
+  await report({ status: "done", bytes: 1, shots: [], project: true });
+  assert.match((await pick("pill")).body.error, /before captions could be changed/);                    // an edit without the layer
+  await report({ status: "done", bytes: 1, shots: [], project: true, captions: { look: "serif", colour: "#ffd60a" } });
+  assert.equal(caps().look, "serif");
+  assert.equal((await pick("nonsense")).status, 400); assert.equal((await pick("pill", "red")).status, 400);
+  assert.match((await pick("serif", "#ffd60a")).body.error, /already/);
+  assert.equal((await pick("pill")).status, 200);
+  assert.deepEqual([caps().state, caps().want], ["queued", { look: "pill", colour: "#4fb8ff", variant: "" }]);
+  assert.match((await pick("fill")).body.error, /already being changed/);
+  await report({ status: "captions-failed" }); assert.deepEqual([caps().state, caps().look], ["failed", "serif"]);
+  await pick("pill"); await report({ status: "captions", bytes: 5, captions: { look: "pill", colour: "#4fb8ff" } });
+  assert.deepEqual([caps().state, caps().look, caps().colour, caps().n, row().pro], ["", "pill", "#4fb8ff", 2, "done"]);
+  assert.deepEqual(PLAN_LOOKS.free.length + "," + PLAN_LOOKS.starter.length + "," + PLAN_LOOKS.pro.length, "2,4,7");
 });
 
 test("What edits used: real minutes and real API amounts, failed ones listed and not counted as finished", async () => {
@@ -551,4 +573,37 @@ test("The creator's name is in the title's words AND a hashtag, in the descripti
   assert.ok(new Set(seen.slice(0, 3).map((m) => m.title.startsWith("MKBHD:"))).size === 2, "not every title opens the same way");
   assert.equal(named(named("X test", "TJR"), "TJR"), named("X test", "TJR"), "adding it twice changes nothing");
   assert.equal(searchName("Tom Bilyeu", "TomBilyeu"), "Tom Bilyeu");
+});
+
+test("One customer never reaches another's clips, videos or files, at the clip itself (owner 31 Dec 2026)", async () => {
+  const files = { "temp/goclip/annsjob/goclip-01.mp4": "ann", "temp/goclip/bensjob/goclip-01.mp4": "ben", "temp/goclip/hisjob/goclip-01.mp4": "owner" };
+  const e = { ...env, MEDIA: { get: async (k) => files[k] ? { body: files[k], size: files[k].length, httpMetadata: {} } : null, delete: async () => {}, resumeMultipartUpload: () => ({ uploadPart: async () => ({ partNumber: 1, etag: "x" }), complete: async () => {} }) } };
+  for (const [job, owner] of [["annsjob", "ann"], ["bensjob", "ben"], ["hisjob", ""]]) {
+    DB.raw.prepare("INSERT INTO goclip_jobs (id,title,source_url,upload_key,status,note,max_clips,min_score,created_at,updated_at,owner_id) VALUES (?,?,'','','done','',0,0,'2026-12-31','2026-12-31',?)").run(job, job, owner);
+    await call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: job, clips: [{ n: 1, start: 0, end: 40, duration: 40, score: 80, title: job, video_key: `temp/goclip/${job}/goclip-01.mp4`, thumb_key: "", clean: 1 }] });
+  }
+  const clip = (job) => DB.raw.prepare("SELECT * FROM goclip_clips WHERE job_id=?").get(job);
+  const as = async (who, method, path, body) => { const url = new URL("https://golidee.com" + path);
+    return handleGoclipApi(new Request(url, { method, body: body === undefined ? undefined : JSON.stringify(body) }), e, url, who); };
+  const file = (job) => `/api/goclip/file?key=temp/goclip/${job}/goclip-01.mp4`;
+  // his own opens, also as a download
+  assert.equal(await (await as("ann", "GET", file("annsjob"))).text(), "ann"); assert.equal((await as("ben", "GET", file("bensjob") + "&download=1")).status, 200);
+  assert.equal((await as("ann", "POST", `/api/goclip/clips/${clip("annsjob").id}/mark`, { mark: "keep" })).status, 200);
+  // another customer's, and the owner's, do not: open, download, change, delete, run again
+  const before = JSON.stringify([clip("bensjob"), clip("hisjob")]), sent = dispatched.length;
+  for (const job of ["bensjob", "hisjob"]) {
+    for (const k of [file(job), file(job) + "&download=1", `/api/goclip/file?key=temp/goclip/annsjob/../${job}/goclip-01.mp4`]) assert.equal((await as("ann", "GET", k)).status, 404, k);
+    for (const what of ["pro", "swap", "brand", "fix", "undo", "check", "link", "captions", "mark", "delete"]) assert.equal((await as("ann", "POST", `/api/goclip/clips/${clip(job).id}/${what}`, { look: "pill", colour: "#ffffff", mark: "skip" })).status, 404, what);
+    for (const what of ["rules", "run", "delete"]) assert.equal((await as("ann", "POST", `/api/goclip/jobs/${job}/${what}`, {})).status, 404, what);
+  }
+  assert.equal(JSON.stringify([clip("bensjob"), clip("hisjob")]), before); assert.equal(dispatched.length, sent);
+  // another's upload cannot be written to, finished or clipped; the owner's accounts are not his to touch
+  const started = await (await handleGoclipApi(new Request("https://golidee.com/api/goclip/upload/start", { method: "POST", body: JSON.stringify({ filename: "a.mp4" }) }), { ...e, MEDIA: { ...e.MEDIA, createMultipartUpload: async () => ({ uploadId: "u" }) } }, new URL("https://golidee.com/api/goclip/upload/start"), "ben")).json();
+  assert.equal((await as("ann", "PUT", `/api/goclip/upload/part?key=${started.key}&upload_id=u&part=1`, {})).status, 404); assert.equal((await as("ben", "PUT", `/api/goclip/upload/part?key=${started.key}&upload_id=u&part=1`, {})).status, 200);
+  assert.equal((await as("ann", "POST", "/api/goclip/upload/complete", { key: started.key, upload_id: "u", parts: [] })).status, 400); assert.equal((await as("ben", "POST", "/api/goclip/upload/complete", { key: started.key, upload_id: "u", parts: [] })).status, 200);
+  assert.equal((await as("ann", "POST", "/api/goclip/jobs", { upload_key: started.key })).status, 400);
+  assert.equal((await as("ann", "POST", "/api/goclip/accounts/remove", { id: "x" })).status, 404);
+  // the list shows only his, and the owner still opens his own
+  const list = await (await as("ann", "GET", "/api/goclip/state")).json(); assert.deepEqual(list.jobs.map((j) => j.id), ["annsjob"]); assert.deepEqual(list.clips.map((c) => c.job_id), ["annsjob"]);
+  assert.equal((await as("", "GET", file("hisjob"))).status, 200);
 });

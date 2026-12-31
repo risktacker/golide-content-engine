@@ -9,6 +9,7 @@ from pathlib import Path
 
 
 APIFY_ACTOR = "johnvc~youtube-download-api"
+OWN_CAP_USD = 0.25               # the most one download of the owner's own may cost (31 Dec 2026: $1.50 a try could have eaten the month)
 
 
 MANY_SITES = "web.harvester~video-downloader"
@@ -140,7 +141,7 @@ def link_cap() -> float:
 def _home_run(req, url: str, quality: str) -> dict:
     """memo23's downloader: home internet addresses for every video, included in its price ($0.02-0.05 a video, $0.008
     per 10 MB on large files, failed downloads free). Returns a row shaped like the main downloader's."""
-    row = _items(req, HOME_ACTOR, link_cap() or 1.5, {"videoUrls": [url], "quality": "720p" if link_cap() else quality, "format": "mp4", "perVideoTimeoutSecs": 1800}, 2048)
+    row = _items(req, HOME_ACTOR, link_cap() or OWN_CAP_USD, {"videoUrls": [url], "quality": "720p" if link_cap() else quality, "format": "mp4", "perVideoTimeoutSecs": 1800}, 2048)
     good = next((i for i in row if i.get("downloadUrl") and not i.get("error")), None)
     if not good:
         raise RuntimeError(str(next((i.get("error") for i in row if i.get("error")), "no file came back")))
@@ -178,13 +179,12 @@ def _smaller(req, url: str, quality: str) -> dict:
 
 
 BACKUP_ACTOR = "solidcode~youtube-video-downloader"
-BACKUP_CAP_USD = 1.5
 
 
 def _backup_run(req, url: str, quality: str) -> dict:
     """solidcode's downloader: $0.036 a video minute at 1080p, residential fallback from $0.015/MB only when it
     delivers, failed downloads free. Returns a row shaped like the main downloader's (fileUrl, title, channel)."""
-    cap = BACKUP_CAP_USD if quality.startswith("1080") else 0.5
+    cap = OWN_CAP_USD
     items = _items(req, BACKUP_ACTOR, cap, {"urls": [url], "quality": quality.rstrip("p"), "format": "video", "residentialProxyMode": "fallback"})
     row = next((i for i in items if i.get("downloadUrl") and i.get("status", "success") == "success"), None)
     if not row:
@@ -202,7 +202,7 @@ class _TooBig(RuntimeError):
 
 
 def _one_run(req, url: str, quality: str) -> dict:
-    items = _items(req, APIFY_ACTOR, link_cap() or 0.5, {"videoUrls": [url], "format": "video", "quality": quality, "videoCodec": "smallest"})
+    items = _items(req, APIFY_ACTOR, link_cap() or OWN_CAP_USD, {"videoUrls": [url], "format": "video", "quality": quality, "videoCodec": "smallest"})
     row = next((i for i in items if i.get("fileUrl")), None)
     if not row:
         raise RuntimeError(str(next((i.get("error") or i.get("errorCode") or i.get("status") for i in items), "no file came back")))
