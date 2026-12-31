@@ -177,6 +177,23 @@ def spoken_language(model, audio, title: str = "") -> str | None:
     return best
 
 
+# How a written line looks in each language, told to the model at EVERY half minute. Told only at the start, it stopped writing commas and stops after 30 seconds
+# and misheard ("when I got my NRC" became "when I bought my mind my NRC"): Tiwonge's podcast, 31 Dec 2026. A language that is not here is read without it.
+WRITTEN = {"en": "So, first of all, thank you. I said yes, and then we started. What was it? Okay, let's go.",
+           "es": "Bueno, primero que nada, gracias. Dije que sí, y luego empezamos. ¿Qué era? Vale, vamos.",
+           "pt": "Bom, antes de tudo, obrigado. Eu disse que sim, e depois começamos. O que era? Certo, vamos.",
+           "fr": "Alors, tout d'abord, merci. J'ai dit oui, et puis on a commencé. C'était quoi ? D'accord, allons-y.",
+           "de": "Also, zuerst einmal danke. Ich habe ja gesagt, und dann haben wir angefangen. Was war das? Okay, los geht's.",
+           "it": "Allora, prima di tutto, grazie. Ho detto di sì, e poi abbiamo iniziato. Che cos'era? Va bene, andiamo."}
+
+
+def told(title: str, language: str | None) -> str:
+    """What the model is told beside the sound: the names in the title, when it is a title and not a file's name, and how a line is written."""
+    names = title.strip()[:180]
+    names = "" if re.search(r"(?i)\.(mp4|mov|m4v|mkv|webm)$", names) or " " not in names else f"{names}. "
+    return (names + WRITTEN.get(language or "", "")).strip()
+
+
 def transcribe(source: Path, folder: Path, model_name: str = "", title: str = "") -> list[Word]:
     # ffmpeg hands the sound over as 16 kHz mono samples, so faster-whisper never opens the file itself (its own
     # file reader broke on the new PyAV: "open() got an unexpected keyword argument 'metadata_errors'")
@@ -193,9 +210,8 @@ def transcribe(source: Path, folder: Path, model_name: str = "", title: str = ""
     # language; it writes the words too, except a customer's long video, where the small one is told which language it hears
     language = spoken_language(big, audio, title)
     model = big if model_name == "large-v3-turbo" or len(audio) < 20 * 60 * 16000 else WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=threads)
-    names = (f"{title.strip()[:180]}. " if title.strip() else "")        # names in the title are written the way the title writes them
     segments, _info = model.transcribe(audio, word_timestamps=True, vad_filter=True, beam_size=5, language=language,
-                                       initial_prompt=names or None, condition_on_previous_text=False)
+                                       hotwords=told(title, language) or None, condition_on_previous_text=False)
     words: list[Word] = []
     for seg in segments:
         for w in seg.words or []:
