@@ -21,6 +21,8 @@ Next week's work (owner 2026-12-31, 17:37; starts when his usage has reset)
 Parked ideas
 - GoClip for normal talks: keep both people on top and whoever talks below (the plain cut's layout), our captions and glow, a graphic only when one really fits.
 - Drawn people scenes made once by Claude, picked by GoClip in Pro.
+- One Studio, 3 channels (owner 2027-01-01): ours with Goli; a second one, explainers without Goli; a partner's own, where he uploads several clips and the engine edits them. Own days, own look and own API key per channel,
+  and an editing screen where a block is changed by hand or by a prompt. The raw-video editor above comes first, it is the same base.
 
 ## Owner's rules (always)
 - Every design comes from the repos (owner 2026-12-31: "every time we need a design its repo. agreed? yes"): proposals, covers, pages, posts and graphics start from a repo's recipe
