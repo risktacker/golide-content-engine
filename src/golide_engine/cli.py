@@ -871,6 +871,8 @@ def main() -> int:
             return 0
         metadata = json.loads((package_root / files["metadata"]["file"]).read_text(encoding="utf-8"))
         release = package["release"]
+        if kept.is_kept(spec):       # owner 2027-01-01: he may move a kept video to another day; the package still holds its first date
+            release = {**release, "scheduled_at": spec["release"]["scheduled_at"]}
         from .orchestration.reels import chosen_platforms
         platforms = chosen_platforms(spec)
         from .providers.registry import ProviderRegistry as _Registry

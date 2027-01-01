@@ -48,7 +48,7 @@
   "voice_choice": "ai",
   "owner_voice_required": true,
   "budget_class": "scheduled",
-  "generate_at": "2027-01-02T09:30:00Z",
+  "generate_at": "2027-01-01T06:30:00Z",
   "max_cost_usd": 6,
   "production_authorized": true,
   "output_destination": "render-and-upload",
@@ -91,7 +91,7 @@
   "release": {
     "approved": true,
     "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
-    "scheduled_at": "2027-01-02T17:30:00Z",
+    "scheduled_at": "2027-01-01T08:30:00Z",
     "keep": true
   },
   "platforms": [
