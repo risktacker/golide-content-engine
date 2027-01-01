@@ -1,0 +1,459 @@
+{
+  "production_id": "golide-external-2026-12-25-0855",
+  "youtube_video_id": "6kxKIuHXmTw",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "6kxKIuHXmTw",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2027-01-01T06:57:41.640858+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "Derrick Downey Jr. Built a #1 App With Claude: How to Copy Him in 2027",
+    "status": "scheduled",
+    "scheduled_at": "2027-01-02T17:30:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "This man is famous for feeding squirrels.\nIn 2026 he put an app on the App Store,\nand 12 hours later it was the number 1 paid app.\nHe can't write code.\nClaude wrote it.\nToday you'll see how he did it, and how you can do the same.\nHis name is Derrick Downey Jr.\nMore than a million people follow him to\nwatch squirrels visit his patio in Los Angeles.\nThere's Maxine.\nThere's Richard.\nThey have names.\nBut Derrick had a problem.\nYouTube wants a wide video.\nTikTok wants a tall one.\nA squirrel doesn't come back and do it again for the second camera.\nSo he tried filming with more than one phone.\nIt was too much work.\nSo he thought, what if one app could record both at the same time?\nHe asked ChatGPT to build it.\nIt didn't work, and he gave up.\nMonths later he tried again, this time with Claude.\nHe opened the app, and the camera turned on.\nThat's when he knew he had something.\nNow, this was not one magic prompt.\nIt took him 3 to 4 months.\nAnd here's the part most people skip.\nThe AI told him things that were wrong.\nSo he checked everything 2 times, sometimes 3.\nThen he put it on the App Store for 6 dollars and 99 cents.\n12 hours later, number 1.\nIt stayed there for 8 days.\nSo how do you do it?\n5 steps.\nStep 1.\nStart with a problem you already have.\nDerrick didn't search for an app idea.\nHe was tired of his own problem.\nWrite yours in one sentence.\n\"I need to do this, but this keeps stopping me.\" Step 2.\nAsk Claude for the smallest version.\nDon't ask for a full app.\nType this.\n\"I'm not a developer.\nI want an iPhone app that does one thing.\" Then say the one thing.\n\"Ask me questions first, then build the smallest version that works.\" For Derrick,\nthe smallest version was a camera that opens.\nThat's all.\nStep 3.\nTest it on your real phone after every change.\nOne change, one test.\nIf you make 10 changes and it breaks,\nyou won't know which one did it.\nStep 4.\nWhen it breaks, don't explain it in your own words.\nCopy the whole error and paste it in.\nThen type,\n\"Tell me what caused this before you fix\nit.\" That one line saves you hours,\nbecause now Claude has to find the reason, not guess.\nStep 5.\nMake Claude check its own work.\nOpen a new chat, paste the code, and type,\n\"Find what is wrong with this.\" A new chat\nhas no reason to defend the old answer.\nThis is Derrick's rule.\nCheck it 2 times, then check it again.\nWhen it works, you need an Apple developer account.\nThat's 99 dollars a year.\nThen you send the app in, and Apple reviews it.\nNow let me be honest with you.\nDerrick already had more than a million followers,\nand that helped him reach number 1.\nYou may not have that.\nBut look at what he didn't have.\nNo coding, no team, and a first try that failed.\nThe followers gave him the launch.\nThe problem gave him the app.\nAnd you already have a problem.\nSo write that one sentence today, and give it to Claude.\nFollow for the next one.\nAnd if you're not sure which AI tool fits your job, go to golidee.com.\nEvery tool there has its real price and its limits.\n",
+  "research": {
+    "summary": "Video built from the owner's own script and recording.",
+    "claims": [
+      {
+        "claim": "The real thing the video is about",
+        "source_title": "The real thing the video is about",
+        "source_url": "https://apps.apple.com/app/id6761159805",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Claude",
+        "source_title": "Claude",
+        "source_url": "https://claude.ai",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Our Claude page, real price and limits",
+        "source_title": "Our Claude page, real price and limits",
+        "source_url": "https://golidee.com/ai-tools/claude",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Apple Developer Program",
+        "source_title": "Apple Developer Program",
+        "source_url": "https://developer.apple.com/programs/",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Every AI tool with its real price",
+        "source_title": "Every AI tool with its real price",
+        "source_url": "https://golidee.com",
+        "published_or_updated": ""
+      }
+    ]
+  },
+  "metadata": {
+    "main_name": "Derrick Downey Jr.",
+    "title": "Derrick Downey Jr. Built a #1 App With Claude: How to Copy Him in 2027",
+    "description": "See how Derrick Downey Jr. built a #1 paid iPhone app with Claude AI, with no coding experience, and the 5 steps you can copy to build your own app.\n\nOur Claude page, real price and limits: https://golidee.com/ai-tools/claude\nEvery AI tool with its real price: https://golidee.com\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\n\nDerrick is famous for his squirrel videos, but he wanted one app to record vertical and horizontal video at the same time. ChatGPT failed, and Claude finally got it working. The app reached number 1 on the App Store within 12 hours and stayed there for 8 days.\n\nWatch the full process: the simple prompts he used, how he tested each change, and how he fixed errors by asking Claude to find the cause first.\n\n#DerrickDowneyJr #Claude #DualShotRecorder #ClaudeAI #NoCodeApp #iPhoneApp #BuildAnAppWithAI #AIApp\n\nMusic: Crock Pot by Diamond Ortiz\n\nDerrick Downey Jr. on YouTube: https://www.youtube.com/@derrickdowneyjr",
+    "tags": [
+      "Derrick Downey Jr.",
+      "Derrick Downey",
+      "squirrel whisperer",
+      "DualShot Recorder",
+      "Claude AI",
+      "Claude app",
+      "build an app with AI",
+      "make an app with AI",
+      "no code app",
+      "iPhone app no coding",
+      "how to build an app",
+      "how to make an iPhone app",
+      "what is Claude AI",
+      "AI app builder",
+      "app without coding",
+      "ChatGPT vs Claude",
+      "AI coding for beginners",
+      "App Store top paid app",
+      "Apple developer account",
+      "iPhone app tutorial",
+      "squirrel videos",
+      "Maxine squirrel",
+      "AI news"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Derrick Downey Jr.",
+      "Derrick Downey Jr app",
+      "Claude AI app",
+      "build iPhone app with Claude",
+      "no coding app",
+      "make an app without coding",
+      "how to build an app",
+      "DualShot Recorder",
+      "squirrel man app",
+      "AI app builder",
+      "Claude for beginners",
+      "ChatGPT vs Claude",
+      "Apple developer account cost",
+      "how to make an iPhone app"
+    ],
+    "hashtags": [
+      "#DerrickDowneyJr",
+      "#Claude",
+      "#DualShotRecorder",
+      "#ClaudeAI",
+      "#NoCodeApp",
+      "#iPhoneApp",
+      "#BuildAnAppWithAI",
+      "#AIApp",
+      "#Squirrels"
+    ],
+    "format": "long",
+    "title_tags": [
+      "#DerrickDowneyJr"
+    ],
+    "title_description_language": "en",
+    "seo_body": "See how Derrick Downey Jr. built a #1 paid iPhone app with Claude AI, with no coding experience, and the 5 steps you can copy to build your own app.\n\nDerrick is famous for his squirrel videos, but he wanted one app to record vertical and horizontal video at the same time. ChatGPT failed, and Claude finally got it working. The app reached number 1 on the App Store within 12 hours and stayed there for 8 days.\n\nWatch the full process: the simple prompts he used, how he tested each change, and how he fixed errors by asking Claude to find the cause first.",
+    "link": ""
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The real thing the video is about",
+        "source_title": "The real thing the video is about",
+        "source_url": "https://apps.apple.com/app/id6761159805",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Claude",
+        "source_title": "Claude",
+        "source_url": "https://claude.ai",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Our Claude page, real price and limits",
+        "source_title": "Our Claude page, real price and limits",
+        "source_url": "https://golidee.com/ai-tools/claude",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Apple Developer Program",
+        "source_title": "Apple Developer Program",
+        "source_url": "https://developer.apple.com/programs/",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Every AI tool with its real price",
+        "source_title": "Every AI tool with its real price",
+        "source_url": "https://golidee.com",
+        "published_or_updated": ""
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -15.1,
+      "true_peak_dbtp": -1.64,
+      "loudness_range": 2.7
+    },
+    "editorial": {
+      "beats": 32,
+      "renderer": "vector"
+    },
+    "checked_at": "2026-12-25T12:06:20.490813+00:00",
+    "warnings": [
+      "possible misspelling: derrickdowneyjr"
+    ]
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "thumbnail_style": "scene:squirrel-rec-number-one|molten|#a85208",
+    "look3d": "white",
+    "kit": "midnight"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2026-12-25-0855",
+    "created_at": "2026-12-25T12:06:30.516493+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2027-01-02T17:30:00Z",
+      "keep": true,
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "aab0141a80daa9b5ca3927a9714985fce49b068b1d23f28106e22071337d52f5",
+        "bytes": 56656986
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "b052d628489e1cd36e6e37f59ef898157ed71ceee4221d7dc4fb41fcc76ed5fe",
+        "bytes": 708010
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "c11b0965af86b7783e779409753e028ede7e6c7c39312224548f2ac1560a1739",
+        "bytes": 3185
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "400e5b1006b28c38db521315c9643c74ec2dcabf0f4c4476f99a5c997222a2a2",
+        "bytes": 8200
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "584152775b1fedd0c5670a8ca3d72faec77545560ab2adf90affa4972c393eab",
+        "bytes": 892
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "7732db9e3748b025a53c0c9ca7966036f36b7ea50c0f51a4f56eb93b3d46026d",
+        "bytes": 1393
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "2eff75342b4093357c5d57535519f32b314ca59c8448844f186cfb759d6a959e",
+        "bytes": 438
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "978c5c3989a9f2f01ec70c87ca0eab970c45056eed9889d29fe39938d9258678",
+        "bytes": 323
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "script-voice-direction",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2144.0,
+      "cached_input_units": 0.0,
+      "output_units": 2527.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.001478,
+      "created_at": "2026-12-25T07:04:20.249066+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 3071,
+      "cost_usd": 0.6142,
+      "created_at": "2026-12-25T07:05:27.573225+00:00"
+    },
+    {
+      "stage": "demo-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2018.0,
+      "cached_input_units": 0.0,
+      "output_units": 289.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000346,
+      "created_at": "2026-12-25T07:06:40.006949+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 29276.0,
+      "cached_input_units": 0.0,
+      "output_units": 85168.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.045512,
+      "created_at": "2026-12-25T07:13:15.759677+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 23133.0,
+      "cached_input_units": 0.0,
+      "output_units": 32448.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.018537,
+      "created_at": "2026-12-25T07:15:46.151856+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 21547.0,
+      "cached_input_units": 0.0,
+      "output_units": 12941.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.008625,
+      "created_at": "2026-12-25T07:17:05.013443+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 21464.0,
+      "cached_input_units": 0.0,
+      "output_units": 13031.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.008662,
+      "created_at": "2026-12-25T07:18:02.630726+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 27816.0,
+      "cached_input_units": 0.0,
+      "output_units": 3080.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004322,
+      "created_at": "2026-12-25T08:04:07.656974+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 35062.0,
+      "cached_input_units": 0.0,
+      "output_units": 99378.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.053195,
+      "created_at": "2026-12-25T08:54:36.321966+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 26156.0,
+      "cached_input_units": 0.0,
+      "output_units": 34519.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.019875,
+      "created_at": "2026-12-25T08:57:17.032693+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 25904.0,
+      "cached_input_units": 0.0,
+      "output_units": 26345.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.015763,
+      "created_at": "2026-12-25T08:59:20.161216+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 24882.0,
+      "cached_input_units": 0.0,
+      "output_units": 13846.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.009411,
+      "created_at": "2026-12-25T09:00:31.956235+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 26878.0,
+      "cached_input_units": 0.0,
+      "output_units": 2708.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.004042,
+      "created_at": "2026-12-25T09:58:10.082229+00:00"
+    },
+    {
+      "stage": "people",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1583.0,
+      "cached_input_units": 0.0,
+      "output_units": 266.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000291,
+      "created_at": "2026-12-25T11:27:20.873798+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 26479.0,
+      "cached_input_units": 0.0,
+      "output_units": 2784.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00404,
+      "created_at": "2026-12-25T12:05:43.567094+00:00"
+    }
+  ],
+  "recorded_at": "2027-01-01T06:57:42.811123+00:00"
+}
