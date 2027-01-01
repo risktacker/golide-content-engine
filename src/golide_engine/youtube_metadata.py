@@ -267,6 +267,21 @@ def title_with_hashtags(title: str, metadata: dict, fmt: str | None = None, limi
     return (title + tail)[:limit]
 
 
+def direct_caption(title: str, metadata: dict[str, Any]) -> str:
+    """TikTok and Instagram (owner 2027-01-01: "that long description... next time we need a direct one"): the title, one sentence of what
+    the viewer gets, 5 hashtags once. No keyword list, no second telling of the story."""
+    clean = re.sub(r"\s*#[A-Za-z]\w*", "", title).strip()          # "#1" is a word of the title, not a hashtag
+    first = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'])", re.sub(r"\b(Jr|Sr|Mr|Mrs|Dr|vs)\.", r"\1\0", str(metadata.get("seo_body") or "").strip().split("\n")[0]))[0].replace("\0", ".")
+    if len(first) > 200:
+        first = first[:200].rsplit(" ", 1)[0].rstrip(",;:") + "."
+    tags, seen = [], set()
+    for t in metadata.get("hashtags") or []:
+        t = "#" + str(t).lstrip("#")
+        if t.lower() not in seen:
+            seen.add(t.lower()); tags.append(t)
+    return "\n\n".join(x for x in (clean, first if first.lower() != clean.lower() else "", " ".join(tags[:5])) if x)
+
+
 def social_caption(title: str, metadata: dict, limit: int, include_link: bool = True) -> str:
     """Title, summary, keywords, chapters and hashtags, trimming only the summary to fit."""
     title = title_with_hashtags(title, metadata)        # owner 2026-12-15: 2+ hashtags in every title

@@ -134,6 +134,7 @@ Parked ideas
   links "don't go far"); Threads has the link in the first reply. Videos are always uploaded, their caption opens with the story, a link is the last line.
 - Instagram videos are ALWAYS trial reels (owner 2026-12-26): Shorts, long videos and his GoClip clips, no switch to turn it off. Check what Instagram made of them:
   `goclip-post.yml` mode trials.
+- TikTok and Instagram captions are direct (owner 2027-01-01): the title, one sentence, 5 hashtags (`youtube_metadata.direct_caption`). The long text stays on YouTube, Facebook and LinkedIn.
 - TikTok (owner 2026-12-23): through Buffer's free plan (`providers/tiktok.py`, key on Connections). A choice on every Short, long video
   and GoClip clip once the key is saved; a video goes there only when it is ticked. ONLY VIDEOS go to TikTok: no picture announcements, not on the 7-second loop.
 - No style list in Studio (owner 2026-12-22, "we are not going back"): the ticks for Puppets, White Model, Layer Stack,

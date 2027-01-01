@@ -16,7 +16,7 @@ def metadata(snippet: dict) -> dict:
     text = snippet.get("description", "")
     lines = [l for l in re.split(r"\n\s*Chapters\b", text)[0].splitlines()
              if "http" not in l and not l.startswith(("#", "Music:"))]
-    return {"title": re.sub(r"\s*#\S+", "", snippet["title"]).strip(),
+    return {"title": re.sub(r"\s*#[A-Za-z]\w*", "", snippet["title"]).strip(),
             "seo_body": re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip(),
             "hashtags": re.findall(r"(?m)#[A-Za-z]\w+", "\n".join(l for l in text.splitlines() if l.startswith("#")))[:7],
             "keywords": [], "chapters": re.findall(r"(?m)^\d+:\d\d .+$", text),

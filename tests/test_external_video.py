@@ -45,3 +45,11 @@ def test_only_a_golide_page_may_lead_a_description():
     from golide_engine.orchestration.external import ours
     assert ours("https://golidee.com/ai-tools/claude") and ours("https://whop.com/easy-with-golide/kit/") and ours("https://golidee.com")
     assert not ours("https://youtu.be/HhZdNYI4pJs") and not ours("https://golidee.com.evil.io/x") and not ours("https://claude.ai") and not ours("")
+
+
+def test_tiktok_and_instagram_get_a_direct_caption():
+    from golide_engine.youtube_metadata import direct_caption
+    meta = {"seo_body": "See how Derrick Downey Jr. built a #1 paid app with Claude. Derrick is famous for squirrels.\n\nWatch it all.",
+            "keywords": ["claude app", "no code"], "hashtags": ["DerrickDowneyJr", "#Claude", "claude", "A1", "B1", "C1", "D1"]}
+    assert direct_caption("Derrick Built a #1 App #Claude", meta) == \
+        "Derrick Built a #1 App\n\nSee how Derrick Downey Jr. built a #1 paid app with Claude.\n\n#DerrickDowneyJr #Claude #A1 #B1 #C1"

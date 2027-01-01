@@ -129,9 +129,9 @@ def clip_seconds(video: Path) -> float:
 def reels_payload(*, content_id: str, metadata: dict[str, Any], video_ref: str, cover_ref: str | None,
                   youtube_video_id: str, owner_voice_ref: str, publish_at: str | None = None,
                   seconds: float = 0.0) -> dict[str, Any]:
-    from ..youtube_metadata import social_caption
+    from ..youtube_metadata import direct_caption, social_caption
     caption = social_caption(str(metadata.get("title", "")), metadata, 2100)
-    instagram_caption = social_caption(str(metadata.get("title", "")), metadata, 2100, include_link=False)
+    instagram_caption = direct_caption(str(metadata.get("title", "")), metadata)
     cover = [f"cover:{cover_ref}"] if cover_ref else []
     return {
         "id": content_id,
@@ -194,7 +194,7 @@ def long_social_payload(*, content_id: str, metadata: dict[str, Any], video_ref:
     """A long video at YouTube's release time as a native Facebook video, a LinkedIn
     video and (owner direction 2026-10-13) an Instagram Reel."""
     title = str(metadata.get("title", "")).strip()
-    from ..youtube_metadata import social_caption
+    from ..youtube_metadata import direct_caption, social_caption
     caption = social_caption(title, metadata, 2900)
     return {
         "id": content_id,
@@ -214,10 +214,9 @@ def long_social_payload(*, content_id: str, metadata: dict[str, Any], video_ref:
              "parts": [f"cover:{cover_ref}"] if cover_ref else []},
             {"platform": "linkedin", "title": "", "body": caption, "media_ref": video_ref,
              "parts": [f"cover:{cover_ref}"] if cover_ref else []},
-            # Instagram captions stop at 2,200 characters.
-            {"platform": "instagram", "title": "", "body": social_caption(title, metadata, 2200, include_link=False), "media_ref": video_ref,
+            {"platform": "instagram", "title": "", "body": direct_caption(title, metadata), "media_ref": video_ref,
              "parts": [f"cover:{cover_ref}"] if cover_ref else []},
-            {"platform": "tiktok", "title": "", "body": social_caption(title, metadata, 2000, include_link=False),
+            {"platform": "tiktok", "title": "", "body": direct_caption(title, metadata),
              "media_ref": video_ref, "parts": []},
         ],
     }
