@@ -1,0 +1,288 @@
+[
+  {
+    "file": "r01.jpg",
+    "shows": "Anthropic (picture)",
+    "url": "https://en.wikipedia.org/wiki/Anthropic",
+    "source": "en.wikipedia.org",
+    "kind": "photo",
+    "size": [
+      1280,
+      1319
+    ]
+  },
+  {
+    "file": "r02.jpg",
+    "shows": "Server room (picture)",
+    "url": "https://en.wikipedia.org/wiki/Server_room",
+    "source": "en.wikipedia.org",
+    "kind": "photo",
+    "size": [
+      1280,
+      854
+    ]
+  },
+  {
+    "file": "r03.jpg",
+    "shows": "Graphics processing unit (picture)",
+    "url": "https://en.wikipedia.org/wiki/Graphics_processing_unit",
+    "source": "en.wikipedia.org",
+    "kind": "photo",
+    "size": [
+      1280,
+      1202
+    ]
+  },
+  {
+    "file": "r04.jpg",
+    "shows": "a picture in the article: ollama launch · Ollama Blog",
+    "url": "https://ollama.com/blog/launch",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+      1007,
+      686
+    ]
+  },
+  {
+    "file": "r05.jpg",
+    "shows": "a picture in the article: ollama launch · Ollama Blog",
+    "url": "https://ollama.com/blog/launch",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+      1007,
+      686
+    ]
+  },
+  {
+    "file": "r06.jpg",
+    "shows": "a picture in the article: ollama launch · Ollama Blog",
+    "url": "https://ollama.com/blog/launch",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+      1007,
+      626
+    ]
+  },
+  {
+    "file": "r07.jpg",
+    "shows": "a picture in the article: qwen3.5",
+    "url": "https://ollama.com/library/qwen3.5",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+      1151,
+      745
+    ]
+  },
+  {
+    "file": "r08.jpg",
+    "shows": "a picture in the article: qwen3-coder",
+    "url": "https://ollama.com/library/qwen3-coder",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+      1151,
+      491
+    ]
+  },
+  {
+    "file": "r09.jpg",
+    "shows": "a picture in the article: qwen3-coder",
+    "url": "https://ollama.com/library/qwen3-coder",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+      1151,
+      598
+    ]
+  },
+  {
+    "file": "r10.jpg",
+    "shows": "a picture in the article: Context length - Ollama",
+    "url": "https://docs.ollama.com/context-length",
+    "source": "docs.ollama.com",
+    "kind": "photo",
+    "size": [
+      864,
+      815
+    ]
+  },
+  {
+    "file": "r11.jpg",
+    "shows": "a picture in the article: Ollama Context Length: Check and Increase num_ctx (2026) – FreakyJolly",
+    "url": "https://freakyjolly.com/ollama-context-length/",
+    "source": "freakyjolly.com",
+    "kind": "photo",
+    "size": [
+      1098,
+      617
+    ]
+  },
+  {
+    "file": "r12.jpg",
+    "shows": "a picture in the article: Ollama Context Length: Set num_ctx and Save VRAM | LeanOps",
+    "url": "https://leanopstech.com/blog/ollama-context-length/",
+    "source": "leanopstech.com",
+    "kind": "photo",
+    "size": [
+      1248,
+      535
+    ]
+  },
+  {
+    "file": "r13.jpg",
+    "shows": "a picture in the article: Ollama With Claude Code, 1 Command (ollama launch claude), 24GB GPU · Aliteq",
+    "url": "https://aliteq.com/how-to-use-ollama-with-claude-code-2026",
+    "source": "aliteq.com",
+    "kind": "photo",
+    "size": [
+      1277,
+      718
+    ]
+  },
+  {
+    "file": "r14.jpg",
+    "shows": "a picture in the article: Ollama With Claude Code, 1 Command (ollama launch claude), 24GB GPU · Aliteq",
+    "url": "https://aliteq.com/how-to-use-ollama-with-claude-code-2026",
+    "source": "aliteq.com",
+    "kind": "photo",
+    "size": [
+      1104,
+      621
+    ]
+  },
+  {
+    "file": "r15.jpg",
+    "shows": "a picture in the article: Claude Code Privacy Settings 2026: Every Env Var and Opt-Out | Voibe Resources",
+    "url": "https://www.getvoibe.com/resources/claude-code-privacy-settings/",
+    "source": "getvoibe.com",
+    "kind": "photo",
+    "size": [
+      1293,
+      677
+    ]
+  },
+  {
+    "file": "r16.jpg",
+    "shows": "a picture in the article: Home \\ Anthropic",
+    "url": "https://www.anthropic.com/",
+    "source": "anthropic.com",
+    "kind": "photo",
+    "size": [
+      1600,
+      900
+    ]
+  },
+  {
+    "file": "r17.jpg",
+    "shows": "Anthropic: a frame of the video \"Claude ran a business in our office\"",
+    "url": "https://www.youtube.com/watch?v=5KTHvKCrQ00",
+    "source": "youtube.com",
+    "kind": "photo",
+    "size": [
+      1280,
+      720
+    ]
+  },
+  {
+    "file": "r18.jpg",
+    "shows": "a picture in the article: GitHub - continuedev/continue: open-source coding agent · GitHub",
+    "url": "https://github.com/ollama/ollama",
+    "source": "github.com",
+    "kind": "photo",
+    "size": [
+      661,
+      1600
+    ]
+  },
+  {
+    "file": "r19.jpg",
+    "shows": "the page Claude Code - Ollama",
+    "url": "https://docs.ollama.com/integrations/claude-code",
+    "source": "docs.ollama.com",
+    "kind": "screen",
+    "size": [
+      1600,
+      1000
+    ]
+  },
+  {
+    "file": "r20.jpg",
+    "shows": "the page ollama launch · Ollama Blog",
+    "url": "https://ollama.com/blog/launch",
+    "source": "ollama.com",
+    "kind": "screen",
+    "size": [
+      1600,
+      1000
+    ]
+  },
+  {
+    "file": "r21.jpg",
+    "shows": "the page qwen3.5",
+    "url": "https://ollama.com/library/qwen3.5",
+    "source": "ollama.com",
+    "kind": "screen",
+    "size": [
+      1600,
+      1000
+    ]
+  },
+  {
+    "file": "r22.jpg",
+    "shows": "the page qwen3.5:9b",
+    "url": "https://ollama.com/library/qwen3.5:9b",
+    "source": "ollama.com",
+    "kind": "screen",
+    "size": [
+      1600,
+      1000
+    ]
+  },
+  {
+    "file": "r23.jpg",
+    "shows": "the page Ollama Context Length: Check and Increase num_ctx (2026) – FreakyJolly",
+    "url": "https://freakyjolly.com/ollama-context-length/",
+    "source": "freakyjolly.com",
+    "kind": "screen",
+    "size": [
+      1600,
+      1000
+    ]
+  },
+  {
+    "file": "r24.jpg",
+    "shows": "the page Ollama Context Length: Set num_ctx and Save VRAM | LeanOps",
+    "url": "https://leanopstech.com/blog/ollama-context-length/",
+    "source": "leanopstech.com",
+    "kind": "screen",
+    "size": [
+      1600,
+      1000
+    ]
+  },
+  {
+    "file": "r25.jpg",
+    "shows": "the page Ollama With Claude Code, 1 Command (ollama launch claude), 24GB GPU · Aliteq",
+    "url": "https://aliteq.com/how-to-use-ollama-with-claude-code-2026",
+    "source": "aliteq.com",
+    "kind": "screen",
+    "size": [
+      1600,
+      1000
+    ]
+  },
+  {
+    "file": "r26.jpg",
+    "shows": "the page Disabling Telemetry in Claude Code - Mark Ghuneim",
+    "url": "https://ghuneim.us/blog/disabling-claude-code-telemetry/",
+    "source": "ghuneim.us",
+    "kind": "screen",
+    "size": [
+      1600,
+      1000
+    ]
+  }
+]

@@ -1,0 +1,445 @@
+{
+  "renderer": "edit",
+  "scenes": [
+    {
+      "id": "scene-000",
+      "start": 0.0,
+      "end": 5.48,
+      "duration": 5.48,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-001",
+      "start": 0.0,
+      "end": 97.32,
+      "duration": 97.32,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-002",
+      "start": 5.4799999999999995,
+      "end": 13.0,
+      "duration": 7.52,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-003",
+      "start": 13.0,
+      "end": 17.72,
+      "duration": 4.72,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-004",
+      "start": 17.72,
+      "end": 24.919999999999998,
+      "duration": 7.2,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-005",
+      "start": 24.919999999999998,
+      "end": 30.4,
+      "duration": 5.48,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-006",
+      "start": 30.4,
+      "end": 37.48,
+      "duration": 7.08,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-007",
+      "start": 37.480000000000004,
+      "end": 42.52,
+      "duration": 5.04,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-008",
+      "start": 42.52,
+      "end": 47.480000000000004,
+      "duration": 4.96,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-009",
+      "start": 47.480000000000004,
+      "end": 54.120000000000005,
+      "duration": 6.64,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-010",
+      "start": 54.120000000000005,
+      "end": 57.0,
+      "duration": 2.8799999999999955,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-011",
+      "start": 57.0,
+      "end": 62.6,
+      "duration": 5.6,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-012",
+      "start": 62.6,
+      "end": 68.52,
+      "duration": 5.92,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-013",
+      "start": 68.52,
+      "end": 73.96,
+      "duration": 5.44,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-014",
+      "start": 73.96,
+      "end": 79.88,
+      "duration": 5.92,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-015",
+      "start": 79.88,
+      "end": 85.64,
+      "duration": 5.76,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-016",
+      "start": 85.64,
+      "end": 92.76,
+      "duration": 7.12,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-017",
+      "start": 92.75999999999999,
+      "end": 97.32,
+      "duration": 4.56,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-018",
+      "start": 97.32,
+      "end": 99.16,
+      "duration": 1.8400000000000034,
+      "visual": "terminal",
+      "visual_caption": "terminal"
+    },
+    {
+      "id": "scene-019",
+      "start": 99.16,
+      "end": 102.92,
+      "duration": 3.76,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-020",
+      "start": 99.16,
+      "end": 106.03999999999999,
+      "duration": 6.88,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-021",
+      "start": 102.92,
+      "end": 106.04,
+      "duration": 3.12,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-022",
+      "start": 106.03999999999999,
+      "end": 111.0,
+      "duration": 4.960000000000008,
+      "visual": "terminal",
+      "visual_caption": "terminal"
+    },
+    {
+      "id": "scene-023",
+      "start": 106.04,
+      "end": 111.0,
+      "duration": 4.96,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-024",
+      "start": 111.0,
+      "end": 112.92,
+      "duration": 1.9200000000000017,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-025",
+      "start": 111.0,
+      "end": 112.92,
+      "duration": 1.92,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-026",
+      "start": 112.92,
+      "end": 116.28,
+      "duration": 3.3599999999999994,
+      "visual": "terminal",
+      "visual_caption": "terminal"
+    },
+    {
+      "id": "scene-027",
+      "start": 112.92,
+      "end": 116.28,
+      "duration": 3.36,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-028",
+      "start": 116.28,
+      "end": 124.76,
+      "duration": 8.48,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-029",
+      "start": 116.28,
+      "end": 140.88,
+      "duration": 24.6,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-030",
+      "start": 124.75999999999999,
+      "end": 131.64,
+      "duration": 6.88,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-031",
+      "start": 131.64,
+      "end": 137.23999999999998,
+      "duration": 5.6,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-032",
+      "start": 137.24,
+      "end": 140.88,
+      "duration": 3.64,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-033",
+      "start": 140.88,
+      "end": 142.96,
+      "duration": 2.08,
+      "visual": "host",
+      "visual_caption": "studio"
+    },
+    {
+      "id": "scene-034",
+      "start": 142.96,
+      "end": 148.36,
+      "duration": 5.4,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-035",
+      "start": 142.96,
+      "end": 151.24,
+      "duration": 8.28,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-036",
+      "start": 148.35999999999999,
+      "end": 151.24,
+      "duration": 2.880000000000024,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-037",
+      "start": 151.24,
+      "end": 155.08,
+      "duration": 3.84,
+      "visual": "terminal",
+      "visual_caption": "terminal"
+    },
+    {
+      "id": "scene-038",
+      "start": 151.24,
+      "end": 155.08,
+      "duration": 3.84,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-039",
+      "start": 155.07999999999998,
+      "end": 160.88,
+      "duration": 5.8,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-040",
+      "start": 155.08,
+      "end": 163.52,
+      "duration": 8.44,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-041",
+      "start": 160.88,
+      "end": 163.51999999999998,
+      "duration": 2.6399999999999864,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-042",
+      "start": 163.51999999999998,
+      "end": 167.16,
+      "duration": 3.640000000000015,
+      "visual": "terminal",
+      "visual_caption": "terminal"
+    },
+    {
+      "id": "scene-043",
+      "start": 163.52,
+      "end": 167.16,
+      "duration": 3.64,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-044",
+      "start": 167.16,
+      "end": 174.07999999999998,
+      "duration": 6.92,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-045",
+      "start": 167.16,
+      "end": 230.07999999999998,
+      "duration": 62.92,
+      "visual": "host",
+      "visual_caption": "side"
+    },
+    {
+      "id": "scene-046",
+      "start": 174.07999999999998,
+      "end": 183.83999999999997,
+      "duration": 9.76,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-047",
+      "start": 183.84,
+      "end": 188.68,
+      "duration": 4.84,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-048",
+      "start": 188.68,
+      "end": 194.86700000000002,
+      "duration": 6.187,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-049",
+      "start": 194.867,
+      "end": 200.2,
+      "duration": 5.333,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-050",
+      "start": 200.2,
+      "end": 207.79999999999998,
+      "duration": 7.6,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-051",
+      "start": 207.79999999999998,
+      "end": 213.16,
+      "duration": 5.36,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-052",
+      "start": 213.16,
+      "end": 220.68,
+      "duration": 7.52,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-053",
+      "start": 220.68,
+      "end": 227.0,
+      "duration": 6.32,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    },
+    {
+      "id": "scene-054",
+      "start": 227.0,
+      "end": 230.08,
+      "duration": 3.0800000000000125,
+      "visual": "recipe_clip",
+      "visual_caption": "recipe_clip"
+    }
+  ]
+}

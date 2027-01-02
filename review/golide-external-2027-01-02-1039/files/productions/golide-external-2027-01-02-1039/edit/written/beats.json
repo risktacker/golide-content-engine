@@ -1,0 +1,3781 @@
+{
+ "title": "Claude Code Free Forever With Ollama: No $20 Plan, No Limits",
+ "format": "long",
+ "size": [
+  1920,
+  1080
+ ],
+ "content_box": [
+  80,
+  70,
+  1300,
+  900
+ ],
+ "fps": 30,
+ "look": "skywhite",
+ "beats": [
+  {
+   "id": "b000000",
+   "start": 0.0,
+   "seconds": 5.48,
+   "frames": 164,
+   "said": "You can use Claude Code free, forever. No $20 plan. No daily limit.",
+   "words": [
+    {
+     "w": "You",
+     "at": 0.16
+    },
+    {
+     "w": "can",
+     "at": 0.28
+    },
+    {
+     "w": "use",
+     "at": 0.4
+    },
+    {
+     "w": "Claude",
+     "at": 0.64
+    },
+    {
+     "w": "Code",
+     "at": 0.96
+    },
+    {
+     "w": "free,",
+     "at": 1.28
+    },
+    {
+     "w": "forever.",
+     "at": 2.0
+    },
+    {
+     "w": "No",
+     "at": 3.0
+    },
+    {
+     "w": "$20",
+     "at": 3.24
+    },
+    {
+     "w": "plan.",
+     "at": 3.44
+    },
+    {
+     "w": "No",
+     "at": 4.4
+    },
+    {
+     "w": "daily",
+     "at": 4.56
+    },
+    {
+     "w": "limit.",
+     "at": 4.88
+    }
+   ],
+   "storyboard": [
+    {
+     "type": "headline"
+    }
+   ],
+   "plan": [
+    {
+     "named": "free Claude Code, forever",
+     "show": "the headline lines 'You can use Claude Code free, forever.' popping in, 'free' in gold"
+    },
+    {
+     "named": "no $20 plan",
+     "show": "claude.com page, the per seat monthly price line under Team and Enterprise"
+    },
+    {
+     "named": "no daily limit",
+     "show": "claude.com quote 'Usage limits apply.'"
+    }
+   ],
+   "role": "opening",
+   "real": [
+    {
+     "file": "r19.jpg",
+     "shows": "the page Claude Code - Ollama",
+     "source": "docs.ollama.com",
+     "kind": "screen",
+     "size": [
+      1600,
+      1000
+     ]
+    },
+    {
+     "file": "r01.jpg",
+     "shows": "Anthropic (picture)",
+     "source": "en.wikipedia.org",
+     "kind": "photo",
+     "size": [
+      1280,
+      1319
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b000548",
+   "start": 5.48,
+   "seconds": 7.52,
+   "frames": 226,
+   "said": "No card. It takes 4 steps. But step 3 is 1 small setting, and if you skip it, Claude Code forgets what you asked.",
+   "words": [
+    {
+     "w": "No",
+     "at": 0.12
+    },
+    {
+     "w": "card.",
+     "at": 0.28
+    },
+    {
+     "w": "It",
+     "at": 1.04
+    },
+    {
+     "w": "takes",
+     "at": 1.24
+    },
+    {
+     "w": "4",
+     "at": 1.48
+    },
+    {
+     "w": "steps.",
+     "at": 1.72
+    },
+    {
+     "w": "But",
+     "at": 2.52
+    },
+    {
+     "w": "step",
+     "at": 2.72
+    },
+    {
+     "w": "3",
+     "at": 2.92
+    },
+    {
+     "w": "is",
+     "at": 3.28
+    },
+    {
+     "w": "1",
+     "at": 3.48
+    },
+    {
+     "w": "small",
+     "at": 3.72
+    },
+    {
+     "w": "setting,",
+     "at": 4.04
+    },
+    {
+     "w": "and",
+     "at": 4.48
+    },
+    {
+     "w": "if",
+     "at": 4.56
+    },
+    {
+     "w": "you",
+     "at": 4.68
+    },
+    {
+     "w": "skip",
+     "at": 4.84
+    },
+    {
+     "w": "it,",
+     "at": 5.16
+    },
+    {
+     "w": "Claude",
+     "at": 5.56
+    },
+    {
+     "w": "Code",
+     "at": 5.92
+    },
+    {
+     "w": "forgets",
+     "at": 6.16
+    },
+    {
+     "w": "what",
+     "at": 6.6
+    },
+    {
+     "w": "you",
+     "at": 6.76
+    },
+    {
+     "w": "asked.",
+     "at": 6.92
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "no card",
+     "show": "Goli at his desk, screen reads 'No card needed'"
+    },
+    {
+     "named": "4 steps",
+     "show": "Claude Code with Ollama docs page, the numbered step list on the fast path"
+    },
+    {
+     "named": "step 3, context length setting",
+     "show": "Ollama docs context-length page, the app Settings context length slider"
+    },
+    {
+     "named": "Claude Code forgets what you asked",
+     "show": "FreakyJolly guide, the text where a full context makes Ollama drop the oldest part"
+    }
+   ]
+  },
+  {
+   "id": "b001300",
+   "start": 13.0,
+   "seconds": 4.72,
+   "frames": 142,
+   "said": "So stay with me, because first you need to know why this is free, and what the catch is.",
+   "words": [
+    {
+     "w": "So",
+     "at": 0.12
+    },
+    {
+     "w": "stay",
+     "at": 0.4
+    },
+    {
+     "w": "with",
+     "at": 0.6
+    },
+    {
+     "w": "me,",
+     "at": 0.76
+    },
+    {
+     "w": "because",
+     "at": 1.13
+    },
+    {
+     "w": "first",
+     "at": 1.32
+    },
+    {
+     "w": "you",
+     "at": 1.6
+    },
+    {
+     "w": "need",
+     "at": 1.72
+    },
+    {
+     "w": "to",
+     "at": 1.84
+    },
+    {
+     "w": "know",
+     "at": 2.0
+    },
+    {
+     "w": "why",
+     "at": 2.24
+    },
+    {
+     "w": "this",
+     "at": 2.44
+    },
+    {
+     "w": "is",
+     "at": 2.6
+    },
+    {
+     "w": "free,",
+     "at": 2.76
+    },
+    {
+     "w": "and",
+     "at": 3.4
+    },
+    {
+     "w": "what",
+     "at": 3.56
+    },
+    {
+     "w": "the",
+     "at": 3.68
+    },
+    {
+     "w": "catch",
+     "at": 3.84
+    },
+    {
+     "w": "is.",
+     "at": 4.04
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "why it is free and the catch",
+     "show": "Goli at his desk, screen reads 'Why is it free?'"
+    },
+    {
+     "named": "the catch",
+     "show": "FreakyJolly guide, the text on a small context breaking coding agents"
+    }
+   ]
+  },
+  {
+   "id": "b001772",
+   "start": 17.72,
+   "seconds": 7.2,
+   "frames": 216,
+   "said": "Here's the trick. Claude Code is 2 things. There's the app, and there's the AI model inside it. The app is the car.",
+   "words": [
+    {
+     "w": "Here's",
+     "at": 0.12
+    },
+    {
+     "w": "the",
+     "at": 0.36
+    },
+    {
+     "w": "trick.",
+     "at": 0.48
+    },
+    {
+     "w": "Claude",
+     "at": 1.16
+    },
+    {
+     "w": "Code",
+     "at": 1.48
+    },
+    {
+     "w": "is",
+     "at": 1.84
+    },
+    {
+     "w": "2",
+     "at": 2.08
+    },
+    {
+     "w": "things.",
+     "at": 2.28
+    },
+    {
+     "w": "There's",
+     "at": 2.96
+    },
+    {
+     "w": "the",
+     "at": 3.16
+    },
+    {
+     "w": "app,",
+     "at": 3.32
+    },
+    {
+     "w": "and",
+     "at": 3.85
+    },
+    {
+     "w": "there's",
+     "at": 3.96
+    },
+    {
+     "w": "the",
+     "at": 4.2
+    },
+    {
+     "w": "AI",
+     "at": 4.36
+    },
+    {
+     "w": "model",
+     "at": 4.8
+    },
+    {
+     "w": "inside",
+     "at": 5.12
+    },
+    {
+     "w": "it.",
+     "at": 5.4
+    },
+    {
+     "w": "The",
+     "at": 5.96
+    },
+    {
+     "w": "app",
+     "at": 6.2
+    },
+    {
+     "w": "is",
+     "at": 6.44
+    },
+    {
+     "w": "the",
+     "at": 6.56
+    },
+    {
+     "w": "car.",
+     "at": 6.68
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "the trick",
+     "show": "claude.com Claude Code headline 'Claude Code by Anthropic | AI coding agent'"
+    },
+    {
+     "named": "Claude Code",
+     "show": "Ollama docs page, the Claude Code entry in the tool list"
+    },
+    {
+     "named": "the AI model inside it (Anthropic)",
+     "show": "photo of Anthropic"
+    },
+    {
+     "named": "the app is the car",
+     "show": "metaphor transform: the app becomes a car"
+    }
+   ],
+   "real": [
+    {
+     "file": "r19.jpg",
+     "shows": "the page Claude Code - Ollama",
+     "source": "docs.ollama.com",
+     "kind": "screen",
+     "size": [
+      1600,
+      1000
+     ]
+    },
+    {
+     "file": "r18.jpg",
+     "shows": "a picture in the article: GitHub - continuedev/continue: open-source coding agent · GitHub",
+     "source": "github.com",
+     "kind": "photo",
+     "size": [
+      661,
+      1600
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b002492",
+   "start": 24.92,
+   "seconds": 5.48,
+   "frames": 164,
+   "said": "The model is the engine. The car is free to download. You only pay for the engine.",
+   "words": [
+    {
+     "w": "The",
+     "at": 0.12
+    },
+    {
+     "w": "model",
+     "at": 0.48
+    },
+    {
+     "w": "is",
+     "at": 0.72
+    },
+    {
+     "w": "the",
+     "at": 0.84
+    },
+    {
+     "w": "engine.",
+     "at": 1.0
+    },
+    {
+     "w": "The",
+     "at": 1.8
+    },
+    {
+     "w": "car",
+     "at": 1.96
+    },
+    {
+     "w": "is",
+     "at": 2.28
+    },
+    {
+     "w": "free",
+     "at": 2.44
+    },
+    {
+     "w": "to",
+     "at": 2.6
+    },
+    {
+     "w": "download.",
+     "at": 3.08
+    },
+    {
+     "w": "You",
+     "at": 3.59
+    },
+    {
+     "w": "only",
+     "at": 3.8
+    },
+    {
+     "w": "pay",
+     "at": 4.12
+    },
+    {
+     "w": "for",
+     "at": 4.36
+    },
+    {
+     "w": "the",
+     "at": 4.48
+    },
+    {
+     "w": "engine.",
+     "at": 4.6
+    }
+   ],
+   "storyboard": [
+    {
+     "type": "logo_tiles",
+     "caption": "Free to download"
+    }
+   ],
+   "plan": [
+    {
+     "named": "the model is the engine",
+     "show": "Ollama page qwen3.5:9b, its title and model card"
+    },
+    {
+     "named": "the car is free to download",
+     "show": "claude.com Claude Code page, the Download for Windows button"
+    },
+    {
+     "named": "you only pay for the engine",
+     "show": "Ollama blog, the cloud service line that sells hosted models"
+    }
+   ]
+  },
+  {
+   "id": "b003040",
+   "start": 30.4,
+   "seconds": 7.08,
+   "frames": 212,
+   "said": "So we change the engine. Ollama is a free app that runs AI models on your own computer. Not on somebody's server.",
+   "words": [
+    {
+     "w": "So",
+     "at": 0.12
+    },
+    {
+     "w": "we",
+     "at": 0.4
+    },
+    {
+     "w": "change",
+     "at": 0.64
+    },
+    {
+     "w": "the",
+     "at": 0.84
+    },
+    {
+     "w": "engine.",
+     "at": 0.96
+    },
+    {
+     "w": "Ollama",
+     "at": 1.84
+    },
+    {
+     "w": "is",
+     "at": 2.32
+    },
+    {
+     "w": "a",
+     "at": 2.56
+    },
+    {
+     "w": "free",
+     "at": 2.72
+    },
+    {
+     "w": "app",
+     "at": 2.88
+    },
+    {
+     "w": "that",
+     "at": 3.12
+    },
+    {
+     "w": "runs",
+     "at": 3.36
+    },
+    {
+     "w": "AI",
+     "at": 3.6
+    },
+    {
+     "w": "models",
+     "at": 3.92
+    },
+    {
+     "w": "on",
+     "at": 4.28
+    },
+    {
+     "w": "your",
+     "at": 4.4
+    },
+    {
+     "w": "own",
+     "at": 4.64
+    },
+    {
+     "w": "computer.",
+     "at": 5.24
+    },
+    {
+     "w": "Not",
+     "at": 5.76
+    },
+    {
+     "w": "on",
+     "at": 5.92
+    },
+    {
+     "w": "somebody's",
+     "at": 6.08
+    },
+    {
+     "w": "server.",
+     "at": 6.48
+    }
+   ],
+   "storyboard": [
+    {
+     "type": "logo_tiles",
+     "caption": "Runs AI models on your computer"
+    }
+   ],
+   "plan": [
+    {
+     "named": "change the engine",
+     "show": "Ollama blog, 'Download Ollama v0.15+' line"
+    },
+    {
+     "named": "Ollama",
+     "show": "Ollama logo icon, label runs AI models on your computer"
+    },
+    {
+     "named": "not on somebody's server",
+     "show": "PICTURE of Server room"
+    }
+   ],
+   "real": [
+    {
+     "file": "r20.jpg",
+     "shows": "the page ollama launch · Ollama Blog",
+     "source": "ollama.com",
+     "kind": "screen",
+     "size": [
+      1600,
+      1000
+     ]
+    },
+    {
+     "file": "r04.jpg",
+     "shows": "a picture in the article: ollama launch · Ollama Blog",
+     "source": "ollama.com",
+     "kind": "photo",
+     "size": [
+      1007,
+      686
+     ]
+    },
+    {
+     "file": "r05.jpg",
+     "shows": "a picture in the article: ollama launch · Ollama Blog",
+     "source": "ollama.com",
+     "kind": "photo",
+     "size": [
+      1007,
+      686
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b003748",
+   "start": 37.48,
+   "seconds": 5.04,
+   "frames": 151,
+   "said": "Yours. So nobody counts your messages, and nobody tells you to come back in 5 hours.",
+   "words": [
+    {
+     "w": "Yours.",
+     "at": 0.12
+    },
+    {
+     "w": "So",
+     "at": 1.08
+    },
+    {
+     "w": "nobody",
+     "at": 1.2
+    },
+    {
+     "w": "counts",
+     "at": 1.68
+    },
+    {
+     "w": "your",
+     "at": 1.84
+    },
+    {
+     "w": "messages,",
+     "at": 1.96
+    },
+    {
+     "w": "and",
+     "at": 2.6
+    },
+    {
+     "w": "nobody",
+     "at": 2.72
+    },
+    {
+     "w": "tells",
+     "at": 3.12
+    },
+    {
+     "w": "you",
+     "at": 3.32
+    },
+    {
+     "w": "to",
+     "at": 3.4
+    },
+    {
+     "w": "come",
+     "at": 3.56
+    },
+    {
+     "w": "back",
+     "at": 3.72
+    },
+    {
+     "w": "in",
+     "at": 3.96
+    },
+    {
+     "w": "5",
+     "at": 4.16
+    },
+    {
+     "w": "hours.",
+     "at": 4.36
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "yours",
+     "show": "Goli at his desk, screen reads 'Your computer. Yours.'"
+    },
+    {
+     "named": "local server on your own computer",
+     "show": "Ollama docs page, the localhost:11434 address line"
+    },
+    {
+     "named": "come back in 5 hours",
+     "show": "Ollama blog, 'extended 5-hour coding session window' line"
+    }
+   ]
+  },
+  {
+   "id": "b004252",
+   "start": 42.52,
+   "seconds": 4.96,
+   "frames": 149,
+   "said": "You can use it all day, and the bill is still 0. Now, the catch.",
+   "words": [
+    {
+     "w": "You",
+     "at": 0.12
+    },
+    {
+     "w": "can",
+     "at": 0.24
+    },
+    {
+     "w": "use",
+     "at": 0.36
+    },
+    {
+     "w": "it",
+     "at": 0.56
+    },
+    {
+     "w": "all",
+     "at": 0.76
+    },
+    {
+     "w": "day,",
+     "at": 1.0
+    },
+    {
+     "w": "and",
+     "at": 1.37
+    },
+    {
+     "w": "the",
+     "at": 1.48
+    },
+    {
+     "w": "bill",
+     "at": 1.64
+    },
+    {
+     "w": "is",
+     "at": 1.96
+    },
+    {
+     "w": "still",
+     "at": 2.2
+    },
+    {
+     "w": "0.",
+     "at": 2.52
+    },
+    {
+     "w": "Now,",
+     "at": 3.56
+    },
+    {
+     "w": "the",
+     "at": 4.09
+    },
+    {
+     "w": "catch.",
+     "at": 4.2
+    }
+   ],
+   "storyboard": [
+    {
+     "type": "headline"
+    }
+   ],
+   "plan": [
+    {
+     "named": "the bill is 0",
+     "show": "Goli at his desk, screen reads 'Bill: $0'"
+    },
+    {
+     "named": "the catch",
+     "show": "headline 'Now, the catch.' popping in, 'catch' in gold"
+    }
+   ]
+  },
+  {
+   "id": "b004748",
+   "start": 47.48,
+   "seconds": 6.64,
+   "frames": 199,
+   "said": "You're driving a Mercedes with a Toyota engine. It's not as strong as Claude. In 1 test of 12 coding jobs,",
+   "words": [
+    {
+     "w": "You're",
+     "at": 0.12
+    },
+    {
+     "w": "driving",
+     "at": 0.28
+    },
+    {
+     "w": "a",
+     "at": 0.6
+    },
+    {
+     "w": "Mercedes",
+     "at": 0.68
+    },
+    {
+     "w": "with",
+     "at": 1.28
+    },
+    {
+     "w": "a",
+     "at": 1.48
+    },
+    {
+     "w": "Toyota",
+     "at": 1.8
+    },
+    {
+     "w": "engine.",
+     "at": 2.04
+    },
+    {
+     "w": "It's",
+     "at": 2.76
+    },
+    {
+     "w": "not",
+     "at": 3.0
+    },
+    {
+     "w": "as",
+     "at": 3.2
+    },
+    {
+     "w": "strong",
+     "at": 3.32
+    },
+    {
+     "w": "as",
+     "at": 3.64
+    },
+    {
+     "w": "Claude.",
+     "at": 3.8
+    },
+    {
+     "w": "In",
+     "at": 4.6
+    },
+    {
+     "w": "1",
+     "at": 4.84
+    },
+    {
+     "w": "test",
+     "at": 5.0
+    },
+    {
+     "w": "of",
+     "at": 5.32
+    },
+    {
+     "w": "12",
+     "at": 5.48
+    },
+    {
+     "w": "coding",
+     "at": 5.8
+    },
+    {
+     "w": "jobs,",
+     "at": 6.12
+    }
+   ],
+   "storyboard": [
+    {
+     "type": "logo_tiles"
+    }
+   ],
+   "plan": [
+    {
+     "named": "Mercedes with a Toyota engine",
+     "show": "Mercedes-Benz logo and Toyota logo"
+    },
+    {
+     "named": "Claude",
+     "show": "Anthropic home page, 'Claude Opus 5.6 and Sonnet 5.6' line"
+    },
+    {
+     "named": "the coding jobs test",
+     "show": "Claude Code Ollama comparison page, the SWE-Bench coding line"
+    }
+   ],
+   "real": [
+    {
+     "file": "r08.jpg",
+     "shows": "a picture in the article: qwen3-coder",
+     "source": "ollama.com",
+     "kind": "photo",
+     "size": [
+      1151,
+      491
+     ]
+    },
+    {
+     "file": "r09.jpg",
+     "shows": "a picture in the article: qwen3-coder",
+     "source": "ollama.com",
+     "kind": "photo",
+     "size": [
+      1151,
+      598
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b005700",
+   "start": 57.0,
+   "seconds": 5.6,
+   "frames": 168,
+   "said": "A bigger one passed about 86 in 100. So the engine you pick changes everything.",
+   "words": [
+    {
+     "w": "A",
+     "at": 0.12
+    },
+    {
+     "w": "bigger",
+     "at": 0.28
+    },
+    {
+     "w": "one",
+     "at": 0.52
+    },
+    {
+     "w": "passed",
+     "at": 0.76
+    },
+    {
+     "w": "about",
+     "at": 1.16
+    },
+    {
+     "w": "86",
+     "at": 1.4
+    },
+    {
+     "w": "in",
+     "at": 1.96
+    },
+    {
+     "w": "100.",
+     "at": 2.12
+    },
+    {
+     "w": "So",
+     "at": 3.08
+    },
+    {
+     "w": "the",
+     "at": 3.24
+    },
+    {
+     "w": "engine",
+     "at": 3.4
+    },
+    {
+     "w": "you",
+     "at": 3.72
+    },
+    {
+     "w": "pick",
+     "at": 3.88
+    },
+    {
+     "w": "changes",
+     "at": 4.4
+    },
+    {
+     "w": "everything.",
+     "at": 4.76
+    }
+   ],
+   "storyboard": [
+    {
+     "type": "metaphor",
+     "kind": "gauge",
+     "label": "Bigger model passed",
+     "value": 86
+    }
+   ],
+   "plan": [
+    {
+     "named": "bigger model passed 86 in 100",
+     "show": "qwen3-coder page, 'the most agentic code model to date' line"
+    },
+    {
+     "named": "the engine you pick",
+     "show": "Ollama context-length page, the VRAM tiers below 24 GiB"
+    }
+   ],
+   "real": [
+    {
+     "file": "r21.jpg",
+     "shows": "the page qwen3.5",
+     "source": "ollama.com",
+     "kind": "screen",
+     "size": [
+      1600,
+      1000
+     ]
+    },
+    {
+     "file": "r22.jpg",
+     "shows": "the page qwen3.5:9b",
+     "source": "ollama.com",
+     "kind": "screen",
+     "size": [
+      1600,
+      1000
+     ]
+    },
+    {
+     "file": "r07.jpg",
+     "shows": "a picture in the article: qwen3.5",
+     "source": "ollama.com",
+     "kind": "photo",
+     "size": [
+      1151,
+      745
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b006260",
+   "start": 62.6,
+   "seconds": 5.92,
+   "frames": 178,
+   "said": "And which one can you pick? Look at your computer's memory. With 16 gigabytes, you run the small one.",
+   "words": [
+    {
+     "w": "And",
+     "at": 0.12
+    },
+    {
+     "w": "which",
+     "at": 0.52
+    },
+    {
+     "w": "one",
+     "at": 0.68
+    },
+    {
+     "w": "can",
+     "at": 0.84
+    },
+    {
+     "w": "you",
+     "at": 0.96
+    },
+    {
+     "w": "pick?",
+     "at": 1.08
+    },
+    {
+     "w": "Look",
+     "at": 1.88
+    },
+    {
+     "w": "at",
+     "at": 2.04
+    },
+    {
+     "w": "your",
+     "at": 2.16
+    },
+    {
+     "w": "computer's",
+     "at": 2.28
+    },
+    {
+     "w": "memory.",
+     "at": 2.76
+    },
+    {
+     "w": "With",
+     "at": 3.64
+    },
+    {
+     "w": "16",
+     "at": 3.84
+    },
+    {
+     "w": "gigabytes,",
+     "at": 4.16
+    },
+    {
+     "w": "you",
+     "at": 4.84
+    },
+    {
+     "w": "run",
+     "at": 4.96
+    },
+    {
+     "w": "the",
+     "at": 5.08
+    },
+    {
+     "w": "small",
+     "at": 5.24
+    },
+    {
+     "w": "one.",
+     "at": 5.56
+    }
+   ],
+   "storyboard": [
+    {
+     "type": "kinetic_title"
+    }
+   ],
+   "plan": [
+    {
+     "named": "which one you pick",
+     "show": "qwen3-coder page, 'ollama launch claude --model qwen3-coder' line"
+    },
+    {
+     "named": "your computer's memory",
+     "show": "laptop 3D block"
+    },
+    {
+     "named": "16 gigabytes",
+     "show": "PICTURE of VRAM"
+    }
+   ],
+   "real": [
+    {
+     "file": "r03.jpg",
+     "shows": "Graphics processing unit (picture)",
+     "source": "en.wikipedia.org",
+     "kind": "photo",
+     "size": [
+      1280,
+      1202
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b006852",
+   "start": 68.52,
+   "seconds": 5.44,
+   "frames": 163,
+   "said": "It's good for small fixes, and for learning. With 32, you can run a real coding model.",
+   "words": [
+    {
+     "w": "It's",
+     "at": 0.12
+    },
+    {
+     "w": "good",
+     "at": 0.36
+    },
+    {
+     "w": "for",
+     "at": 0.52
+    },
+    {
+     "w": "small",
+     "at": 0.68
+    },
+    {
+     "w": "fixes,",
+     "at": 1.04
+    },
+    {
+     "w": "and",
+     "at": 1.48
+    },
+    {
+     "w": "for",
+     "at": 1.72
+    },
+    {
+     "w": "learning.",
+     "at": 2.16
+    },
+    {
+     "w": "With",
+     "at": 2.6
+    },
+    {
+     "w": "32,",
+     "at": 2.8
+    },
+    {
+     "w": "you",
+     "at": 3.56
+    },
+    {
+     "w": "can",
+     "at": 3.64
+    },
+    {
+     "w": "run",
+     "at": 3.8
+    },
+    {
+     "w": "a",
+     "at": 4.12
+    },
+    {
+     "w": "real",
+     "at": 4.28
+    },
+    {
+     "w": "coding",
+     "at": 4.44
+    },
+    {
+     "w": "model.",
+     "at": 4.76
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "the small one for learning",
+     "show": "Qwen3.5 page, 'Qwen 3.5 is a family of open-source models' line"
+    },
+    {
+     "named": "32 gigabytes, a real coding model",
+     "show": "qwen3-coder page title and model name"
+    }
+   ]
+  },
+  {
+   "id": "b007396",
+   "start": 73.96,
+   "seconds": 5.92,
+   "frames": 178,
+   "said": "With 48 or more, you're comfortable. And don't buy a new computer for this. Start with the one you have.",
+   "words": [
+    {
+     "w": "With",
+     "at": 0.12
+    },
+    {
+     "w": "48",
+     "at": 0.32
+    },
+    {
+     "w": "or",
+     "at": 0.68
+    },
+    {
+     "w": "more,",
+     "at": 1.0
+    },
+    {
+     "w": "you're",
+     "at": 1.32
+    },
+    {
+     "w": "comfortable.",
+     "at": 1.56
+    },
+    {
+     "w": "And",
+     "at": 2.36
+    },
+    {
+     "w": "don't",
+     "at": 2.6
+    },
+    {
+     "w": "buy",
+     "at": 2.84
+    },
+    {
+     "w": "a",
+     "at": 3.0
+    },
+    {
+     "w": "new",
+     "at": 3.08
+    },
+    {
+     "w": "computer",
+     "at": 3.24
+    },
+    {
+     "w": "for",
+     "at": 3.68
+    },
+    {
+     "w": "this.",
+     "at": 3.8
+    },
+    {
+     "w": "Start",
+     "at": 4.28
+    },
+    {
+     "w": "with",
+     "at": 4.56
+    },
+    {
+     "w": "the",
+     "at": 4.68
+    },
+    {
+     "w": "one",
+     "at": 4.84
+    },
+    {
+     "w": "you",
+     "at": 5.0
+    },
+    {
+     "w": "have.",
+     "at": 5.16
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "48 or more",
+     "show": "Ollama context-length page, '>= 48 GiB VRAM' tier"
+    },
+    {
+     "named": "no new computer",
+     "show": "PICTURE of Graphics processing unit"
+    },
+    {
+     "named": "start with the one you have",
+     "show": "FreakyJolly guide headline 'Ollama Context Length: Check and Increase num_ctx'"
+    }
+   ]
+  },
+  {
+   "id": "b007988",
+   "start": 79.88,
+   "seconds": 5.76,
+   "frames": 173,
+   "said": "But is it safe? With a local model, your code and your questions stay on your computer.",
+   "words": [
+    {
+     "w": "But",
+     "at": 0.12
+    },
+    {
+     "w": "is",
+     "at": 0.52
+    },
+    {
+     "w": "it",
+     "at": 0.6
+    },
+    {
+     "w": "safe?",
+     "at": 1.24
+    },
+    {
+     "w": "With",
+     "at": 1.77
+    },
+    {
+     "w": "a",
+     "at": 1.96
+    },
+    {
+     "w": "local",
+     "at": 2.17
+    },
+    {
+     "w": "model,",
+     "at": 2.36
+    },
+    {
+     "w": "your",
+     "at": 2.76
+    },
+    {
+     "w": "code",
+     "at": 3.08
+    },
+    {
+     "w": "and",
+     "at": 3.32
+    },
+    {
+     "w": "your",
+     "at": 3.48
+    },
+    {
+     "w": "questions",
+     "at": 3.84
+    },
+    {
+     "w": "stay",
+     "at": 4.2
+    },
+    {
+     "w": "on",
+     "at": 4.44
+    },
+    {
+     "w": "your",
+     "at": 4.8
+    },
+    {
+     "w": "computer.",
+     "at": 5.36
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "is it safe",
+     "show": "Mark Ghuneim page, 'Claude Code sends telemetry from your machine to Anthropic'"
+    },
+    {
+     "named": "local model keeps code on your computer",
+     "show": "aliteq page, 'talking to a model on the box next to you'"
+    }
+   ],
+   "real": [
+    {
+     "file": "r15.jpg",
+     "shows": "a picture in the article: Claude Code Privacy Settings 2026: Every Env Var and Opt-Out | Voibe Resources",
+     "source": "getvoibe.com",
+     "kind": "photo",
+     "size": [
+      1293,
+      677
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b008564",
+   "start": 85.64,
+   "seconds": 7.12,
+   "frames": 214,
+   "said": "Claude Code still sends some usage numbers to Anthropic, and Anthropic says your code is never in them. You can turn that off too.",
+   "words": [
+    {
+     "w": "Claude",
+     "at": 0.12
+    },
+    {
+     "w": "Code",
+     "at": 0.48
+    },
+    {
+     "w": "still",
+     "at": 0.68
+    },
+    {
+     "w": "sends",
+     "at": 1.0
+    },
+    {
+     "w": "some",
+     "at": 1.32
+    },
+    {
+     "w": "usage",
+     "at": 1.56
+    },
+    {
+     "w": "numbers",
+     "at": 1.88
+    },
+    {
+     "w": "to",
+     "at": 2.2
+    },
+    {
+     "w": "Anthropic,",
+     "at": 2.4
+    },
+    {
+     "w": "and",
+     "at": 3.24
+    },
+    {
+     "w": "Anthropic",
+     "at": 3.44
+    },
+    {
+     "w": "says",
+     "at": 3.96
+    },
+    {
+     "w": "your",
+     "at": 4.12
+    },
+    {
+     "w": "code",
+     "at": 4.28
+    },
+    {
+     "w": "is",
+     "at": 4.6
+    },
+    {
+     "w": "never",
+     "at": 4.92
+    },
+    {
+     "w": "in",
+     "at": 5.16
+    },
+    {
+     "w": "them.",
+     "at": 5.52
+    },
+    {
+     "w": "You",
+     "at": 5.88
+    },
+    {
+     "w": "can",
+     "at": 6.0
+    },
+    {
+     "w": "turn",
+     "at": 6.12
+    },
+    {
+     "w": "that",
+     "at": 6.32
+    },
+    {
+     "w": "off",
+     "at": 6.44
+    },
+    {
+     "w": "too.",
+     "at": 6.88
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "usage numbers to Anthropic",
+     "show": "Voibe page, 'Stops usage metrics (never code, prompts or file paths)'"
+    },
+    {
+     "named": "Anthropic",
+     "show": "PICTURE of Anthropic"
+    },
+    {
+     "named": "turn that off",
+     "show": "Voibe page, the one-flag switch CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 row"
+    }
+   ],
+   "real": [
+    {
+     "file": "r26.jpg",
+     "shows": "the page Disabling Telemetry in Claude Code - Mark Ghuneim",
+     "source": "ghuneim.us",
+     "kind": "screen",
+     "size": [
+      1600,
+      1000
+     ]
+    },
+    {
+     "file": "r16.jpg",
+     "shows": "a picture in the article: Home \\ Anthropic",
+     "source": "anthropic.com",
+     "kind": "photo",
+     "size": [
+      1600,
+      900
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b009276",
+   "start": 92.76,
+   "seconds": 4.56,
+   "frames": 137,
+   "said": "I'll give you the setting at the end. Okay. Let's set it up. Step 1.",
+   "words": [
+    {
+     "w": "I'll",
+     "at": 0.12
+    },
+    {
+     "w": "give",
+     "at": 0.28
+    },
+    {
+     "w": "you",
+     "at": 0.39
+    },
+    {
+     "w": "the",
+     "at": 0.44
+    },
+    {
+     "w": "setting",
+     "at": 0.6
+    },
+    {
+     "w": "at",
+     "at": 0.84
+    },
+    {
+     "w": "the",
+     "at": 0.96
+    },
+    {
+     "w": "end.",
+     "at": 1.08
+    },
+    {
+     "w": "Okay.",
+     "at": 1.8
+    },
+    {
+     "w": "Let's",
+     "at": 2.47
+    },
+    {
+     "w": "set",
+     "at": 2.6
+    },
+    {
+     "w": "it",
+     "at": 2.76
+    },
+    {
+     "w": "up.",
+     "at": 2.92
+    },
+    {
+     "w": "Step",
+     "at": 3.48
+    },
+    {
+     "w": "1.",
+     "at": 3.8
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "the setting at the end",
+     "show": "Mark Ghuneim page, the DISABLE_TELEMETRY name"
+    },
+    {
+     "named": "Okay",
+     "show": "Goli at his desk, screen reads 'Okay'"
+    },
+    {
+     "named": "set it up",
+     "show": "aliteq page, 'The fast way: ollama launch claude' step list"
+    },
+    {
+     "named": "Step 1",
+     "show": "claude.com page, the Download button"
+    }
+   ]
+  },
+  {
+   "id": "b009916",
+   "start": 99.16,
+   "seconds": 3.76,
+   "frames": 113,
+   "said": "Both are free to download. Step 2. Get your engine.",
+   "words": [
+    {
+     "w": "Both",
+     "at": 0.12
+    },
+    {
+     "w": "are",
+     "at": 0.36
+    },
+    {
+     "w": "free",
+     "at": 0.6
+    },
+    {
+     "w": "to",
+     "at": 0.76
+    },
+    {
+     "w": "download.",
+     "at": 1.32
+    },
+    {
+     "w": "Step",
+     "at": 1.88
+    },
+    {
+     "w": "2.",
+     "at": 2.4
+    },
+    {
+     "w": "Get",
+     "at": 2.84
+    },
+    {
+     "w": "your",
+     "at": 3.0
+    },
+    {
+     "w": "engine.",
+     "at": 3.16
+    }
+   ],
+   "storyboard": [
+    {
+     "type": "logo_tiles"
+    }
+   ],
+   "plan": [
+    {
+     "named": "Claude Code and Ollama",
+     "show": "Claude Code and Ollama logos"
+    },
+    {
+     "named": "Step 2",
+     "show": "aliteq page, 'Step 2' heading"
+    },
+    {
+     "named": "get your engine",
+     "show": "Ollama blog, the ollama pull line"
+    }
+   ],
+   "real": [
+    {
+     "file": "r06.jpg",
+     "shows": "a picture in the article: ollama launch · Ollama Blog",
+     "source": "ollama.com",
+     "kind": "photo",
+     "size": [
+      1007,
+      626
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b010292",
+   "start": 102.92,
+   "seconds": 3.12,
+   "frames": 94,
+   "said": "Open your terminal. For a computer with 16 gigabytes,",
+   "words": [
+    {
+     "w": "Open",
+     "at": 0.12
+    },
+    {
+     "w": "your",
+     "at": 0.36
+    },
+    {
+     "w": "terminal.",
+     "at": 0.52
+    },
+    {
+     "w": "For",
+     "at": 1.32
+    },
+    {
+     "w": "a",
+     "at": 1.48
+    },
+    {
+     "w": "computer",
+     "at": 1.75
+    },
+    {
+     "w": "with",
+     "at": 2.0
+    },
+    {
+     "w": "16",
+     "at": 2.24
+    },
+    {
+     "w": "gigabytes,",
+     "at": 2.6
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "open your terminal",
+     "show": "real run: git clone ollama then ls ollama in the terminal"
+    },
+    {
+     "named": "16 gigabytes",
+     "show": "aliteq page, 'The 16 GB card gets 4k by default' line"
+    }
+   ]
+  },
+  {
+   "id": "b011100",
+   "start": 111.0,
+   "seconds": 1.92,
+   "frames": 58,
+   "said": "For 32 gigabytes, type:",
+   "words": [
+    {
+     "w": "For",
+     "at": 0.12
+    },
+    {
+     "w": "32",
+     "at": 0.32
+    },
+    {
+     "w": "gigabytes,",
+     "at": 0.76
+    },
+    {
+     "w": "type:",
+     "at": 1.4
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "ollama pull qwen3.5:9b",
+     "show": "command ollama pull qwen3.5:9b"
+    }
+   ]
+  },
+  {
+   "id": "b011628",
+   "start": 116.28,
+   "seconds": 8.48,
+   "frames": 254,
+   "said": "It's a big download, so give it time. Quick one before step 3. If you have a long video, like a podcast or a talk, we built GoClip.",
+   "words": [
+    {
+     "w": "It's",
+     "at": 0.12
+    },
+    {
+     "w": "a",
+     "at": 0.44
+    },
+    {
+     "w": "big",
+     "at": 0.6
+    },
+    {
+     "w": "download,",
+     "at": 0.92
+    },
+    {
+     "w": "so",
+     "at": 1.24
+    },
+    {
+     "w": "give",
+     "at": 1.52
+    },
+    {
+     "w": "it",
+     "at": 1.6
+    },
+    {
+     "w": "time.",
+     "at": 1.72
+    },
+    {
+     "w": "Quick",
+     "at": 2.71
+    },
+    {
+     "w": "one",
+     "at": 2.84
+    },
+    {
+     "w": "before",
+     "at": 3.0
+    },
+    {
+     "w": "step",
+     "at": 3.32
+    },
+    {
+     "w": "3.",
+     "at": 3.56
+    },
+    {
+     "w": "If",
+     "at": 4.28
+    },
+    {
+     "w": "you",
+     "at": 4.4
+    },
+    {
+     "w": "have",
+     "at": 4.48
+    },
+    {
+     "w": "a",
+     "at": 4.76
+    },
+    {
+     "w": "long",
+     "at": 4.92
+    },
+    {
+     "w": "video,",
+     "at": 5.08
+    },
+    {
+     "w": "like",
+     "at": 5.48
+    },
+    {
+     "w": "a",
+     "at": 5.72
+    },
+    {
+     "w": "podcast",
+     "at": 5.93
+    },
+    {
+     "w": "or",
+     "at": 6.36
+    },
+    {
+     "w": "a",
+     "at": 6.48
+    },
+    {
+     "w": "talk,",
+     "at": 6.6
+    },
+    {
+     "w": "we",
+     "at": 7.16
+    },
+    {
+     "w": "built",
+     "at": 7.48
+    },
+    {
+     "w": "GoClip.",
+     "at": 7.76
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "32 gigabytes",
+     "show": "Ollama context-length page, '24-48 GiB VRAM: 32k' tier"
+    },
+    {
+     "named": "ollama pull qwen3-coder",
+     "show": "command ollama pull qwen3-coder"
+    },
+    {
+     "named": "big download",
+     "show": "qwen3-coder page, 'Running locally requires a minimum of 250GB' line"
+    },
+    {
+     "named": "quick one before step 3",
+     "show": "Goli at his desk, screen reads 'Quick one before step 3'"
+    }
+   ]
+  },
+  {
+   "id": "b012476",
+   "start": 124.76,
+   "seconds": 6.88,
+   "frames": 206,
+   "said": "It finds the best moments and turns them into edited Shorts for you. You can try it free with 30 minutes, while the free spots last.",
+   "words": [
+    {
+     "w": "It",
+     "at": 0.12
+    },
+    {
+     "w": "finds",
+     "at": 0.32
+    },
+    {
+     "w": "the",
+     "at": 0.52
+    },
+    {
+     "w": "best",
+     "at": 0.76
+    },
+    {
+     "w": "moments",
+     "at": 1.08
+    },
+    {
+     "w": "and",
+     "at": 1.48
+    },
+    {
+     "w": "turns",
+     "at": 1.64
+    },
+    {
+     "w": "them",
+     "at": 1.88
+    },
+    {
+     "w": "into",
+     "at": 2.12
+    },
+    {
+     "w": "edited",
+     "at": 2.44
+    },
+    {
+     "w": "Shorts",
+     "at": 2.68
+    },
+    {
+     "w": "for",
+     "at": 3.0
+    },
+    {
+     "w": "you.",
+     "at": 3.16
+    },
+    {
+     "w": "You",
+     "at": 3.77
+    },
+    {
+     "w": "can",
+     "at": 3.88
+    },
+    {
+     "w": "try",
+     "at": 4.04
+    },
+    {
+     "w": "it",
+     "at": 4.2
+    },
+    {
+     "w": "free",
+     "at": 4.36
+    },
+    {
+     "w": "with",
+     "at": 4.6
+    },
+    {
+     "w": "30",
+     "at": 4.8
+    },
+    {
+     "w": "minutes,",
+     "at": 5.08
+    },
+    {
+     "w": "while",
+     "at": 5.48
+    },
+    {
+     "w": "the",
+     "at": 5.64
+    },
+    {
+     "w": "free",
+     "at": 5.8
+    },
+    {
+     "w": "spots",
+     "at": 5.96
+    },
+    {
+     "w": "last.",
+     "at": 6.28
+    }
+   ],
+   "storyboard": [
+    {
+     "type": "metaphor",
+     "kind": "funnel",
+     "label": "Best moments",
+     "items": [
+      "Podcast",
+      "Talk",
+      "Long video"
+     ]
+    },
+    {
+     "type": "stat_counter",
+     "value": 30.0,
+     "suffix": " minutes",
+     "label": "Free to try"
+    }
+   ],
+   "plan": [
+    {
+     "named": "GoClip",
+     "show": "GoClip icon, label long videos, podcasts, talks"
+    },
+    {
+     "named": "we built GoClip",
+     "show": "Goli at his desk, screen reads 'We built GoClip'"
+    }
+   ]
+  },
+  {
+   "id": "b013164",
+   "start": 131.64,
+   "seconds": 5.6,
+   "frames": 168,
+   "said": "It's on golidee.com. Step 3. This is the one you can't skip.",
+   "words": [
+    {
+     "w": "It's",
+     "at": 0.12
+    },
+    {
+     "w": "on",
+     "at": 0.28
+    },
+    {
+     "w": "golidee.com.",
+     "at": 0.52
+    },
+    {
+     "w": "Step",
+     "at": 2.28
+    },
+    {
+     "w": "3.",
+     "at": 2.88
+    },
+    {
+     "w": "This",
+     "at": 3.4
+    },
+    {
+     "w": "is",
+     "at": 3.72
+    },
+    {
+     "w": "the",
+     "at": 3.84
+    },
+    {
+     "w": "one",
+     "at": 3.96
+    },
+    {
+     "w": "you",
+     "at": 4.2
+    },
+    {
+     "w": "can't",
+     "at": 4.44
+    },
+    {
+     "w": "skip.",
+     "at": 4.84
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "best moments into Shorts",
+     "show": "GoClip icon, label finds the best moments"
+    },
+    {
+     "named": "30 minutes free",
+     "show": "stat 30 minutes, free to try"
+    },
+    {
+     "named": "golidee.com",
+     "show": "Goli at his desk, screen reads 'golidee.com'"
+    }
+   ]
+  },
+  {
+   "id": "b013724",
+   "start": 137.24,
+   "seconds": 3.64,
+   "frames": 109,
+   "said": "Open Ollama, go to settings, and find context length.",
+   "words": [
+    {
+     "w": "Open",
+     "at": 0.12
+    },
+    {
+     "w": "Ollama,",
+     "at": 0.28
+    },
+    {
+     "w": "go",
+     "at": 1.0
+    },
+    {
+     "w": "to",
+     "at": 1.16
+    },
+    {
+     "w": "settings,",
+     "at": 1.48
+    },
+    {
+     "w": "and",
+     "at": 1.88
+    },
+    {
+     "w": "find",
+     "at": 2.12
+    },
+    {
+     "w": "context",
+     "at": 2.56
+    },
+    {
+     "w": "length.",
+     "at": 2.92
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "Step 3",
+     "show": "Ollama context-length docs headline"
+    }
+   ],
+   "real": [
+    {
+     "file": "r10.jpg",
+     "shows": "a picture in the article: Context length - Ollama",
+     "source": "docs.ollama.com",
+     "kind": "photo",
+     "size": [
+      864,
+      815
+     ]
+    },
+    {
+     "file": "r11.jpg",
+     "shows": "a picture in the article: Ollama Context Length: Check and Increase num_ctx (2026) – FreakyJolly",
+     "source": "freakyjolly.com",
+     "kind": "photo",
+     "size": [
+      1098,
+      617
+     ]
+    },
+    {
+     "file": "r12.jpg",
+     "shows": "a picture in the article: Ollama Context Length: Set num_ctx and Save VRAM | LeanOps",
+     "source": "leanopstech.com",
+     "kind": "photo",
+     "size": [
+      1248,
+      535
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b014296",
+   "start": 142.96,
+   "seconds": 5.4,
+   "frames": 162,
+   "said": "On many computers it starts at about 4,000. Claude Code needs about 64,000.",
+   "words": [
+    {
+     "w": "On",
+     "at": 0.0
+    },
+    {
+     "w": "many",
+     "at": 0.24
+    },
+    {
+     "w": "computers",
+     "at": 0.4
+    },
+    {
+     "w": "it",
+     "at": 0.96
+    },
+    {
+     "w": "starts",
+     "at": 1.16
+    },
+    {
+     "w": "at",
+     "at": 1.32
+    },
+    {
+     "w": "about",
+     "at": 1.44
+    },
+    {
+     "w": "4,000.",
+     "at": 1.88
+    },
+    {
+     "w": "Claude",
+     "at": 2.88
+    },
+    {
+     "w": "Code",
+     "at": 3.32
+    },
+    {
+     "w": "needs",
+     "at": 3.52
+    },
+    {
+     "w": "about",
+     "at": 3.68
+    },
+    {
+     "w": "64,000.",
+     "at": 4.08
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "Ollama settings, context length",
+     "show": "FreakyJolly guide, the app settings slider line"
+    },
+    {
+     "named": "how much the model can remember",
+     "show": "FreakyJolly guide, 'The context is everything the model can see at once'"
+    }
+   ],
+   "real": [
+    {
+     "file": "r12.jpg",
+     "shows": "a picture in the article: Ollama Context Length: Set num_ctx and Save VRAM | LeanOps",
+     "source": "leanopstech.com",
+     "kind": "photo",
+     "size": [
+      1248,
+      535
+     ]
+    },
+    {
+     "file": "r24.jpg",
+     "shows": "the page Ollama Context Length: Set num_ctx and Save VRAM | LeanOps",
+     "source": "leanopstech.com",
+     "kind": "screen",
+     "size": [
+      1600,
+      1000
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b014836",
+   "start": 148.36,
+   "seconds": 2.88,
+   "frames": 86,
+   "said": "Move the slider to 64, and you're good.",
+   "words": [
+    {
+     "w": "Move",
+     "at": 0.12
+    },
+    {
+     "w": "the",
+     "at": 0.4
+    },
+    {
+     "w": "slider",
+     "at": 0.52
+    },
+    {
+     "w": "to",
+     "at": 0.92
+    },
+    {
+     "w": "64,",
+     "at": 1.12
+    },
+    {
+     "w": "and",
+     "at": 1.92
+    },
+    {
+     "w": "you're",
+     "at": 2.04
+    },
+    {
+     "w": "good.",
+     "at": 2.24
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "starts at about 4,000",
+     "show": "FreakyJolly guide, 'the default is only 4,096 tokens'"
+    }
+   ],
+   "real": [
+    {
+     "file": "r23.jpg",
+     "shows": "the page Ollama Context Length: Check and Increase num_ctx (2026) – FreakyJolly",
+     "source": "freakyjolly.com",
+     "kind": "screen",
+     "size": [
+      1600,
+      1000
+     ]
+    },
+    {
+     "file": "r11.jpg",
+     "shows": "a picture in the article: Ollama Context Length: Check and Increase num_ctx (2026) – FreakyJolly",
+     "source": "freakyjolly.com",
+     "kind": "photo",
+     "size": [
+      1098,
+      617
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b015508",
+   "start": 155.08,
+   "seconds": 5.8,
+   "frames": 174,
+   "said": "Pick the model you downloaded. And that's it. You're inside Claude Code, and you're paying nothing.",
+   "words": [
+    {
+     "w": "Pick",
+     "at": 0.12
+    },
+    {
+     "w": "the",
+     "at": 0.32
+    },
+    {
+     "w": "model",
+     "at": 0.44
+    },
+    {
+     "w": "you",
+     "at": 0.76
+    },
+    {
+     "w": "downloaded.",
+     "at": 0.92
+    },
+    {
+     "w": "And",
+     "at": 1.84
+    },
+    {
+     "w": "that's",
+     "at": 1.96
+    },
+    {
+     "w": "it.",
+     "at": 2.2
+    },
+    {
+     "w": "You're",
+     "at": 2.72
+    },
+    {
+     "w": "inside",
+     "at": 3.0
+    },
+    {
+     "w": "Claude",
+     "at": 3.48
+    },
+    {
+     "w": "Code,",
+     "at": 3.88
+    },
+    {
+     "w": "and",
+     "at": 4.24
+    },
+    {
+     "w": "you're",
+     "at": 4.32
+    },
+    {
+     "w": "paying",
+     "at": 4.52
+    },
+    {
+     "w": "nothing.",
+     "at": 5.0
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "Step 4",
+     "show": "Ollama launch claude docs, the launch heading"
+    },
+    {
+     "named": "ollama launch claude",
+     "show": "command ollama launch claude"
+    },
+    {
+     "named": "pick the model you downloaded",
+     "show": "Qwen3.5 page, 'ollama launch claude --model qwen3.5' line"
+    }
+   ],
+   "real": [
+    {
+     "file": "r25.jpg",
+     "shows": "the page Ollama With Claude Code, 1 Command (ollama launch claude), 24GB GPU · Aliteq",
+     "source": "aliteq.com",
+     "kind": "screen",
+     "size": [
+      1600,
+      1000
+     ]
+    },
+    {
+     "file": "r13.jpg",
+     "shows": "a picture in the article: Ollama With Claude Code, 1 Command (ollama launch claude), 24GB GPU · Aliteq",
+     "source": "aliteq.com",
+     "kind": "photo",
+     "size": [
+      1277,
+      718
+     ]
+    },
+    {
+     "file": "r14.jpg",
+     "shows": "a picture in the article: Ollama With Claude Code, 1 Command (ollama launch claude), 24GB GPU · Aliteq",
+     "source": "aliteq.com",
+     "kind": "photo",
+     "size": [
+      1104,
+      621
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b016088",
+   "start": 160.88,
+   "seconds": 2.64,
+   "frames": 79,
+   "said": "Now check that it's really running on your computer.",
+   "words": [
+    {
+     "w": "Now",
+     "at": 0.12
+    },
+    {
+     "w": "check",
+     "at": 0.32
+    },
+    {
+     "w": "that",
+     "at": 0.52
+    },
+    {
+     "w": "it's",
+     "at": 0.64
+    },
+    {
+     "w": "really",
+     "at": 1.04
+    },
+    {
+     "w": "running",
+     "at": 1.32
+    },
+    {
+     "w": "on",
+     "at": 1.52
+    },
+    {
+     "w": "your",
+     "at": 1.64
+    },
+    {
+     "w": "computer.",
+     "at": 1.76
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "that's it",
+     "show": "Enter key pressed"
+    }
+   ]
+  },
+  {
+   "id": "b016716",
+   "start": 167.16,
+   "seconds": 6.92,
+   "frames": 208,
+   "said": "If it says 100% GPU, you're fine. If it doesn't, the model is too big. Pick a smaller one.",
+   "words": [
+    {
+     "w": "If",
+     "at": 0.12
+    },
+    {
+     "w": "it",
+     "at": 0.24
+    },
+    {
+     "w": "says",
+     "at": 0.36
+    },
+    {
+     "w": "100%",
+     "at": 0.68
+    },
+    {
+     "w": "GPU,",
+     "at": 1.24
+    },
+    {
+     "w": "you're",
+     "at": 2.52
+    },
+    {
+     "w": "fine.",
+     "at": 2.68
+    },
+    {
+     "w": "If",
+     "at": 3.44
+    },
+    {
+     "w": "it",
+     "at": 3.56
+    },
+    {
+     "w": "doesn't,",
+     "at": 3.76
+    },
+    {
+     "w": "the",
+     "at": 4.28
+    },
+    {
+     "w": "model",
+     "at": 4.48
+    },
+    {
+     "w": "is",
+     "at": 4.68
+    },
+    {
+     "w": "too",
+     "at": 4.96
+    },
+    {
+     "w": "big.",
+     "at": 5.2
+    },
+    {
+     "w": "Pick",
+     "at": 5.76
+    },
+    {
+     "w": "a",
+     "at": 5.88
+    },
+    {
+     "w": "smaller",
+     "at": 6.08
+    },
+    {
+     "w": "one.",
+     "at": 6.36
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "running on your computer",
+     "show": "Ollama context-length page, 'ollama ps' output line with 100% GPU"
+    },
+    {
+     "named": "ollama ps",
+     "show": "command ollama ps"
+    },
+    {
+     "named": "100% GPU",
+     "show": "Ollama context-length page, '100% GPU' fact"
+    }
+   ],
+   "real": [
+    {
+     "file": "r03.jpg",
+     "shows": "Graphics processing unit (picture)",
+     "source": "en.wikipedia.org",
+     "kind": "photo",
+     "size": [
+      1280,
+      1202
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b017408",
+   "start": 174.08,
+   "seconds": 9.76,
+   "frames": 293,
+   "said": "And watch out for 1 word. Cloud. If the model's name ends in cloud, it isn't running on your computer. It's on Ollama's servers, and you pay for it.",
+   "words": [
+    {
+     "w": "And",
+     "at": 0.12
+    },
+    {
+     "w": "watch",
+     "at": 0.36
+    },
+    {
+     "w": "out",
+     "at": 0.56
+    },
+    {
+     "w": "for",
+     "at": 0.84
+    },
+    {
+     "w": "1",
+     "at": 1.04
+    },
+    {
+     "w": "word.",
+     "at": 1.28
+    },
+    {
+     "w": "Cloud.",
+     "at": 2.28
+    },
+    {
+     "w": "If",
+     "at": 3.04
+    },
+    {
+     "w": "the",
+     "at": 3.2
+    },
+    {
+     "w": "model's",
+     "at": 3.4
+    },
+    {
+     "w": "name",
+     "at": 3.68
+    },
+    {
+     "w": "ends",
+     "at": 4.0
+    },
+    {
+     "w": "in",
+     "at": 4.24
+    },
+    {
+     "w": "cloud,",
+     "at": 4.4
+    },
+    {
+     "w": "it",
+     "at": 5.12
+    },
+    {
+     "w": "isn't",
+     "at": 5.36
+    },
+    {
+     "w": "running",
+     "at": 5.68
+    },
+    {
+     "w": "on",
+     "at": 5.92
+    },
+    {
+     "w": "your",
+     "at": 6.04
+    },
+    {
+     "w": "computer.",
+     "at": 6.16
+    },
+    {
+     "w": "It's",
+     "at": 7.04
+    },
+    {
+     "w": "on",
+     "at": 7.28
+    },
+    {
+     "w": "Ollama's",
+     "at": 7.44
+    },
+    {
+     "w": "servers,",
+     "at": 8.0
+    },
+    {
+     "w": "and",
+     "at": 8.48
+    },
+    {
+     "w": "you",
+     "at": 8.72
+    },
+    {
+     "w": "pay",
+     "at": 9.0
+    },
+    {
+     "w": "for",
+     "at": 9.2
+    },
+    {
+     "w": "it.",
+     "at": 9.36
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "model too big",
+     "show": "FreakyJolly guide, '25%/75% CPU/GPU' split"
+    },
+    {
+     "named": "a smaller one",
+     "show": "Ollama qwen3-coder page, 'ollama run qwen3-coder:30b' line"
+    },
+    {
+     "named": "1 word: cloud",
+     "show": "Goli at his desk, screen reads 'Watch out for 1 word'"
+    },
+    {
+     "named": "cloud",
+     "show": "Ollama launch page, 'Connect directly to Ollama's cloud' heading"
+    }
+   ]
+  },
+  {
+   "id": "b018384",
+   "start": 183.84,
+   "seconds": 4.84,
+   "frames": 145,
+   "said": "That's how people think they're free, and then they get a bill. And here's the setting I promised you.",
+   "words": [
+    {
+     "w": "That's",
+     "at": 0.12
+    },
+    {
+     "w": "how",
+     "at": 0.32
+    },
+    {
+     "w": "people",
+     "at": 0.56
+    },
+    {
+     "w": "think",
+     "at": 0.8
+    },
+    {
+     "w": "they're",
+     "at": 1.04
+    },
+    {
+     "w": "free,",
+     "at": 1.36
+    },
+    {
+     "w": "and",
+     "at": 1.76
+    },
+    {
+     "w": "then",
+     "at": 1.92
+    },
+    {
+     "w": "they",
+     "at": 2.04
+    },
+    {
+     "w": "get",
+     "at": 2.12
+    },
+    {
+     "w": "a",
+     "at": 2.24
+    },
+    {
+     "w": "bill.",
+     "at": 2.44
+    },
+    {
+     "w": "And",
+     "at": 3.08
+    },
+    {
+     "w": "here's",
+     "at": 3.2
+    },
+    {
+     "w": "the",
+     "at": 3.44
+    },
+    {
+     "w": "setting",
+     "at": 3.64
+    },
+    {
+     "w": "I",
+     "at": 3.92
+    },
+    {
+     "w": "promised",
+     "at": 4.0
+    },
+    {
+     "w": "you.",
+     "at": 4.4
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "model name ends in cloud",
+     "show": "Ollama blog, the glm-4.7:cloud model control"
+    },
+    {
+     "named": "not running on your computer",
+     "show": "aliteq page, 'a :cloud model, which runs on Ollama's servers'"
+    }
+   ]
+  },
+  {
+   "id": "b018868",
+   "start": 188.68,
+   "seconds": 6.187,
+   "frames": 186,
+   "said": "It's called DISABLE_TELEMETRY. Set it to 1, and the usage numbers stop.",
+   "words": [
+    {
+     "w": "It's",
+     "at": 0.12
+    },
+    {
+     "w": "called",
+     "at": 0.28
+    },
+    {
+     "w": "DISABLE_TELEMETRY.",
+     "at": 0.68
+    },
+    {
+     "w": "Set",
+     "at": 3.24
+    },
+    {
+     "w": "it",
+     "at": 3.44
+    },
+    {
+     "w": "to",
+     "at": 3.56
+    },
+    {
+     "w": "1,",
+     "at": 3.72
+    },
+    {
+     "w": "and",
+     "at": 4.16
+    },
+    {
+     "w": "the",
+     "at": 4.28
+    },
+    {
+     "w": "usage",
+     "at": 4.44
+    },
+    {
+     "w": "numbers",
+     "at": 4.92
+    },
+    {
+     "w": "stop.",
+     "at": 5.16
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "Ollama's servers, you pay",
+     "show": "PICTURE of Server room"
+    },
+    {
+     "named": "a bill",
+     "show": "Goli at his desk, screen reads 'Free, then a bill'"
+    }
+   ],
+   "real": [
+    {
+     "file": "r26.jpg",
+     "shows": "the page Disabling Telemetry in Claude Code - Mark Ghuneim",
+     "source": "ghuneim.us",
+     "kind": "screen",
+     "size": [
+      1600,
+      1000
+     ]
+    },
+    {
+     "file": "r15.jpg",
+     "shows": "a picture in the article: Claude Code Privacy Settings 2026: Every Env Var and Opt-Out | Voibe Resources",
+     "source": "getvoibe.com",
+     "kind": "photo",
+     "size": [
+      1293,
+      677
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b019487",
+   "start": 194.867,
+   "seconds": 5.333,
+   "frames": 160,
+   "said": "So should you cancel your $20 plan? If you build big things every day, no.",
+   "words": [
+    {
+     "w": "So",
+     "at": 0.12
+    },
+    {
+     "w": "should",
+     "at": 0.25
+    },
+    {
+     "w": "you",
+     "at": 0.49
+    },
+    {
+     "w": "cancel",
+     "at": 0.65
+    },
+    {
+     "w": "your",
+     "at": 1.13
+    },
+    {
+     "w": "$20",
+     "at": 1.29
+    },
+    {
+     "w": "plan?",
+     "at": 1.53
+    },
+    {
+     "w": "If",
+     "at": 2.61
+    },
+    {
+     "w": "you",
+     "at": 2.73
+    },
+    {
+     "w": "build",
+     "at": 2.93
+    },
+    {
+     "w": "big",
+     "at": 3.21
+    },
+    {
+     "w": "things",
+     "at": 3.45
+    },
+    {
+     "w": "every",
+     "at": 3.93
+    },
+    {
+     "w": "day,",
+     "at": 4.17
+    },
+    {
+     "w": "no.",
+     "at": 4.81
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "the setting promised",
+     "show": "Mark Ghuneim page, the title of the telemetry page"
+    },
+    {
+     "named": "DISABLE_TELEMETRY",
+     "show": "Mark Ghuneim page, 'DISABLE_TELEMETRY — opts out of usage analytics.'"
+    }
+   ],
+   "real": [
+    {
+     "file": "r01.jpg",
+     "shows": "Anthropic (picture)",
+     "source": "en.wikipedia.org",
+     "kind": "photo",
+     "size": [
+      1280,
+      1319
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b020020",
+   "start": 200.2,
+   "seconds": 7.6,
+   "frames": 228,
+   "said": "Keep Claude for the hard jobs. But for small fixes, for learning, and for the days you hit your limit, this is your second engine.",
+   "words": [
+    {
+     "w": "Keep",
+     "at": 0.12
+    },
+    {
+     "w": "Claude",
+     "at": 0.36
+    },
+    {
+     "w": "for",
+     "at": 0.68
+    },
+    {
+     "w": "the",
+     "at": 0.8
+    },
+    {
+     "w": "hard",
+     "at": 0.92
+    },
+    {
+     "w": "jobs.",
+     "at": 1.16
+    },
+    {
+     "w": "But",
+     "at": 1.96
+    },
+    {
+     "w": "for",
+     "at": 2.12
+    },
+    {
+     "w": "small",
+     "at": 2.28
+    },
+    {
+     "w": "fixes,",
+     "at": 2.6
+    },
+    {
+     "w": "for",
+     "at": 3.4
+    },
+    {
+     "w": "learning,",
+     "at": 3.56
+    },
+    {
+     "w": "and",
+     "at": 4.2
+    },
+    {
+     "w": "for",
+     "at": 4.32
+    },
+    {
+     "w": "the",
+     "at": 4.44
+    },
+    {
+     "w": "days",
+     "at": 4.64
+    },
+    {
+     "w": "you",
+     "at": 4.8
+    },
+    {
+     "w": "hit",
+     "at": 4.92
+    },
+    {
+     "w": "your",
+     "at": 5.08
+    },
+    {
+     "w": "limit,",
+     "at": 5.24
+    },
+    {
+     "w": "this",
+     "at": 5.96
+    },
+    {
+     "w": "is",
+     "at": 6.28
+    },
+    {
+     "w": "your",
+     "at": 6.44
+    },
+    {
+     "w": "second",
+     "at": 6.68
+    },
+    {
+     "w": "engine.",
+     "at": 7.0
+    }
+   ],
+   "storyboard": [
+    {
+     "type": "logo_tiles",
+     "caption": "Small fixes, learning, limit days"
+    }
+   ],
+   "plan": [
+    {
+     "named": "set it to 1",
+     "show": "Mark Ghuneim page, 'export DISABLE_TELEMETRY=1' line"
+    },
+    {
+     "named": "cancel the $20 plan",
+     "show": "Goli at his desk, screen reads 'Cancel the $20 plan?'"
+    },
+    {
+     "named": "big things every day",
+     "show": "claude.com page, 'Run multi-hour refactors and migrations' heading"
+    }
+   ]
+  },
+  {
+   "id": "b020780",
+   "start": 207.8,
+   "seconds": 5.36,
+   "frames": 161,
+   "said": "And it never runs out. 1 honest thing. Anthropic doesn't support this setup.",
+   "words": [
+    {
+     "w": "And",
+     "at": 0.12
+    },
+    {
+     "w": "it",
+     "at": 0.32
+    },
+    {
+     "w": "never",
+     "at": 0.6
+    },
+    {
+     "w": "runs",
+     "at": 0.92
+    },
+    {
+     "w": "out.",
+     "at": 1.16
+    },
+    {
+     "w": "1",
+     "at": 1.96
+    },
+    {
+     "w": "honest",
+     "at": 2.2
+    },
+    {
+     "w": "thing.",
+     "at": 2.64
+    },
+    {
+     "w": "Anthropic",
+     "at": 3.16
+    },
+    {
+     "w": "doesn't",
+     "at": 3.88
+    },
+    {
+     "w": "support",
+     "at": 4.2
+    },
+    {
+     "w": "this",
+     "at": 4.6
+    },
+    {
+     "w": "setup.",
+     "at": 4.76
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "Claude for the hard jobs",
+     "show": "claude.com page, 'Claude Code builds the plan' line"
+    },
+    {
+     "named": "small fixes, learning, the limit days",
+     "show": "Claude Code, Ollama and Claude logos"
+    },
+    {
+     "named": "second engine",
+     "show": "qwen3-coder docs page, 'Alibaba's performant long context models' line"
+    }
+   ],
+   "real": [
+    {
+     "file": "r16.jpg",
+     "shows": "a picture in the article: Home \\ Anthropic",
+     "source": "anthropic.com",
+     "kind": "photo",
+     "size": [
+      1600,
+      900
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b021316",
+   "start": 213.16,
+   "seconds": 7.52,
+   "frames": 226,
+   "said": "So if it breaks, you fix it. Or you ask me. Tell me how much memory your computer has, and I'll tell you which engine to put in it.",
+   "words": [
+    {
+     "w": "So",
+     "at": 0.12
+    },
+    {
+     "w": "if",
+     "at": 0.36
+    },
+    {
+     "w": "it",
+     "at": 0.52
+    },
+    {
+     "w": "breaks,",
+     "at": 0.6
+    },
+    {
+     "w": "you",
+     "at": 1.32
+    },
+    {
+     "w": "fix",
+     "at": 1.48
+    },
+    {
+     "w": "it.",
+     "at": 1.72
+    },
+    {
+     "w": "Or",
+     "at": 2.28
+    },
+    {
+     "w": "you",
+     "at": 2.44
+    },
+    {
+     "w": "ask",
+     "at": 2.64
+    },
+    {
+     "w": "me.",
+     "at": 2.88
+    },
+    {
+     "w": "Tell",
+     "at": 3.53
+    },
+    {
+     "w": "me",
+     "at": 3.64
+    },
+    {
+     "w": "how",
+     "at": 3.76
+    },
+    {
+     "w": "much",
+     "at": 3.88
+    },
+    {
+     "w": "memory",
+     "at": 4.12
+    },
+    {
+     "w": "your",
+     "at": 4.44
+    },
+    {
+     "w": "computer",
+     "at": 4.72
+    },
+    {
+     "w": "has,",
+     "at": 5.0
+    },
+    {
+     "w": "and",
+     "at": 5.44
+    },
+    {
+     "w": "I'll",
+     "at": 5.64
+    },
+    {
+     "w": "tell",
+     "at": 5.8
+    },
+    {
+     "w": "you",
+     "at": 5.96
+    },
+    {
+     "w": "which",
+     "at": 6.24
+    },
+    {
+     "w": "engine",
+     "at": 6.48
+    },
+    {
+     "w": "to",
+     "at": 6.68
+    },
+    {
+     "w": "put",
+     "at": 6.84
+    },
+    {
+     "w": "in",
+     "at": 6.96
+    },
+    {
+     "w": "it.",
+     "at": 7.08
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "never runs out",
+     "show": "Goli at his desk, screen reads 'Never runs out'"
+    },
+    {
+     "named": "1 honest thing",
+     "show": "Ollama blog, 'Note: Coding tools work best with a full context length' line"
+    },
+    {
+     "named": "Anthropic doesn't support this setup",
+     "show": "aliteq page, 'What doesn't work the same as Anthropic's API' heading"
+    },
+    {
+     "named": "if it breaks, you fix it",
+     "show": "Goli at his desk, screen reads 'If it breaks, fix it'"
+    }
+   ]
+  },
+  {
+   "id": "b022068",
+   "start": 220.68,
+   "seconds": 6.32,
+   "frames": 190,
+   "said": "Follow for the next one. And if you're not sure which AI tool fits your job, go to golidee.com.",
+   "words": [
+    {
+     "w": "Follow",
+     "at": 0.12
+    },
+    {
+     "w": "for",
+     "at": 0.4
+    },
+    {
+     "w": "the",
+     "at": 0.52
+    },
+    {
+     "w": "next",
+     "at": 0.72
+    },
+    {
+     "w": "one.",
+     "at": 0.92
+    },
+    {
+     "w": "And",
+     "at": 1.52
+    },
+    {
+     "w": "if",
+     "at": 1.6
+    },
+    {
+     "w": "you're",
+     "at": 1.72
+    },
+    {
+     "w": "not",
+     "at": 1.92
+    },
+    {
+     "w": "sure",
+     "at": 2.16
+    },
+    {
+     "w": "which",
+     "at": 2.36
+    },
+    {
+     "w": "AI",
+     "at": 2.68
+    },
+    {
+     "w": "tool",
+     "at": 3.0
+    },
+    {
+     "w": "fits",
+     "at": 3.32
+    },
+    {
+     "w": "your",
+     "at": 3.56
+    },
+    {
+     "w": "job,",
+     "at": 3.8
+    },
+    {
+     "w": "go",
+     "at": 4.36
+    },
+    {
+     "w": "to",
+     "at": 4.56
+    },
+    {
+     "w": "golidee.com.",
+     "at": 4.76
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "ask me",
+     "show": "aliteq page, 'Quick answers' heading"
+    },
+    {
+     "named": "your computer's memory",
+     "show": "PICTURE of VRAM"
+    }
+   ]
+  },
+  {
+   "id": "b022700",
+   "start": 227.0,
+   "seconds": 3.08,
+   "frames": 92,
+   "said": "Every tool there has its real price and its limits.",
+   "words": [
+    {
+     "w": "Every",
+     "at": 0.12
+    },
+    {
+     "w": "tool",
+     "at": 0.48
+    },
+    {
+     "w": "there",
+     "at": 0.72
+    },
+    {
+     "w": "has",
+     "at": 0.92
+    },
+    {
+     "w": "its",
+     "at": 1.12
+    },
+    {
+     "w": "real",
+     "at": 1.32
+    },
+    {
+     "w": "price",
+     "at": 1.8
+    },
+    {
+     "w": "and",
+     "at": 2.12
+    },
+    {
+     "w": "its",
+     "at": 2.36
+    },
+    {
+     "w": "limits.",
+     "at": 2.52
+    }
+   ],
+   "storyboard": [],
+   "plan": [
+    {
+     "named": "which engine",
+     "show": "Goli at his desk, screen reads 'Which engine?'"
+    }
+   ],
+   "role": "ending"
+  }
+ ]
+}

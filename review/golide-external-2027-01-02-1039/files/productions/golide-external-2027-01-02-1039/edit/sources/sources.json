@@ -1,0 +1,7916 @@
+[
+  {
+    "url": "https://docs.ollama.com/integrations/claude-code",
+    "title": "Claude Code - Ollama",
+    "claims": [
+      "The real thing the video is about"
+    ],
+    "ok": true,
+    "top": "01-top.png",
+    "full": "01-full.png",
+    "full_height": 4370,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      428,
+      120,
+      242.84375,
+      40
+    ],
+    "blocks": [
+      {
+        "text": "ollama launch claude --model gemma4:cloud --yes -- -p \"how does this repository work?\"",
+        "rect": [
+          445,
+          1667.9375,
+          542,
+          24
+        ]
+      },
+      {
+        "text": "Scheduled tasks with /loop",
+        "rect": [
+          428,
+          2004.9375,
+          576,
+          28
+        ]
+      },
+      {
+        "text": "/loop <interval> <prompt or /command>",
+        "rect": [
+          445,
+          2137.9375,
+          542,
+          24
+        ]
+      },
+      {
+        "text": "/loop 30m Check my open PRs and summarize their status /loop 1h Research the latest AI news and summarize key developments /loop 15m Check for new GitHub issues",
+        "rect": [
+          445,
+          2271.9375,
+          542,
+          72
+        ]
+      },
+      {
+        "text": "ollama launch claude -- --channels plugin:telegram@claude-plugins-official",
+        "rect": [
+          445,
+          2551.9375,
+          542,
+          24
+        ]
+      },
+      {
+        "text": "Connect directly to Ollama\u2019s cloud",
+        "rect": [
+          428,
+          2790.9375,
+          576,
+          31.984375
+        ]
+      },
+      {
+        "text": "ANTHROPIC_BASE_URL=https://ollama.com \\ ANTHROPIC_AUTH_TOKEN=\"$OLLAMA_API_KEY\" \\ ANTHROPIC_API_KEY=\"\" \\ claude --model glm-5.3-flash",
+        "rect": [
+          445,
+          2979.921875,
+          542,
+          96
+        ]
+      },
+      {
+        "text": "curl -fsSL https://claude.ai/install.sh | bash",
+        "rect": [
+          447,
+          3491.90625,
+          538,
+          24
+        ]
+      },
+      {
+        "text": "2. Set the environment variables",
+        "rect": [
+          428,
+          3564.90625,
+          576,
+          22
+        ]
+      },
+      {
+        "text": "export ANTHROPIC_AUTH_TOKEN=ollama export ANTHROPIC_API_KEY=\"\" export ANTHROPIC_BASE_URL=http://localhost:11434",
+        "rect": [
+          445,
+          3621.90625,
+          542,
+          72
+        ]
+      },
+      {
+        "text": "ANTHROPIC_AUTH_TOKEN=ollama ANTHROPIC_BASE_URL=http://localhost:11434 ANTHROPIC_API_KEY=\"\" claude --model kimi-k2.7-code:cloud",
+        "rect": [
+          445,
+          3931.90625,
+          542,
+          24
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Ollama home page",
+        "rect": [
+          28,
+          24,
+          52,
+          44
+        ]
+      },
+      {
+        "text": "Search... Ctrl K",
+        "rect": [
+          28,
+          92,
+          247,
+          36
+        ]
+      },
+      {
+        "text": "Overview",
+        "rect": [
+          32,
+          190,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Claude Desktop",
+        "rect": [
+          32,
+          284,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "OpenClaw",
+        "rect": [
+          32,
+          316,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Hermes Agent",
+        "rect": [
+          32,
+          348,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Hermes Desktop",
+        "rect": [
+          32,
+          380,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Claude Code",
+        "rect": [
+          32,
+          474,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "OpenCode",
+        "rect": [
+          32,
+          506,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "DeepSeek Harness",
+        "rect": [
+          32,
+          538,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Cline CLI",
+        "rect": [
+          32,
+          570,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Codex CLI",
+        "rect": [
+          32,
+          602,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "ChatGPT Desktop",
+        "rect": [
+          32,
+          634,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Copilot CLI",
+        "rect": [
+          32,
+          666,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Droid",
+        "rect": [
+          32,
+          698,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Goose",
+        "rect": [
+          32,
+          730,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Oh My Pi",
+        "rect": [
+          32,
+          762,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Pi",
+        "rect": [
+          32,
+          794,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Pool",
+        "rect": [
+          32,
+          826,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "VS Code",
+        "rect": [
+          32,
+          920,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Cline",
+        "rect": [
+          32,
+          952,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "JetBrains",
+        "rect": [
+          32,
+          984,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Roo Code",
+        "rect": [
+          32,
+          1016,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Xcode",
+        "rect": [
+          32,
+          1048,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Zed",
+        "rect": [
+          32,
+          1080,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Onyx",
+        "rect": [
+          32,
+          1174,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "n8n",
+        "rect": [
+          32,
+          1268,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "marimo",
+        "rect": [
+          32,
+          1362,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "NemoClaw",
+        "rect": [
+          32,
+          1456,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          16,
+          824,
+          271,
+          32
+        ]
+      },
+      {
+        "text": "Download",
+        "rect": [
+          16,
+          856,
+          271,
+          32
+        ]
+      },
+      {
+        "text": "Copy page",
+        "rect": [
+          879.0625,
+          123,
+          124.9375,
+          34
+        ]
+      },
+      {
+        "text": "Copy the contents from the code block",
+        "rect": [
+          961,
+          442.984375,
+          26,
+          26
+        ]
+      },
+      {
+        "text": "ollama launch claude",
+        "rect": [
+          445,
+          444.984375,
+          542,
+          24
+        ]
+      },
+      {
+        "text": "--yes",
+        "rect": [
+          462.984375,
+          1608.9375,
+          58.15625,
+          20
+        ]
+      },
+      {
+        "text": "--model",
+        "rect": [
+          498.3125,
+          1770.9375,
+          75.015625,
+          20
+        ]
+      },
+      {
+        "text": "--",
+        "rect": [
+          719.25,
+          1770.9375,
+          32.859375,
+          20
+        ]
+      },
+      {
+        "text": "/loop",
+        "rect": [
+          665.046875,
+          2006.9375,
+          67.6875,
+          25
+        ]
+      },
+      {
+        "text": "/loop <interval> <prompt or /command>",
+        "rect": [
+          445,
+          2137.9375,
+          542,
+          24
+        ]
+      },
+      {
+        "text": "--dangerously-skip-permissions",
+        "rect": [
+          428,
+          2654.9375,
+          520.203125,
+          48
+        ]
+      }
+    ],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2027-01-02T08:45:38+00:00"
+  },
+  {
+    "url": "https://ollama.com/blog/launch",
+    "title": "ollama launch \u00b7 Ollama Blog",
+    "claims": [
+      "Ollama's own launch post describes ollama launch as a CLI that sets up and starts Claude Code with local or cloud models, with no environment variables or config files needed."
+    ],
+    "ok": true,
+    "top": "02-top.png",
+    "full": "02-full.png",
+    "full_height": 3842,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      384,
+      132,
+      672,
+      40
+    ],
+    "blocks": [
+      {
+        "text": "ollama launch is a new command which sets up and runs your favorite coding tools like Claude Code, OpenCode, and Codex with local or cloud models. No environmen",
+        "rect": [
+          384,
+          256,
+          672,
+          420
+        ]
+      },
+      {
+        "text": "Download Ollama v0.15+, then open a terminal and run:",
+        "rect": [
+          384,
+          900.40625,
+          672,
+          26
+        ]
+      },
+      {
+        "text": "# ~23 GB VRAM required with 64000 tokens context length ollama pull glm-4.7-flash # or use a cloud model (with full context length) ollama pull glm-4.7:cloud",
+        "rect": [
+          384,
+          950.40625,
+          672,
+          147
+        ]
+      },
+      {
+        "text": "This will guide you to select models and launch your chosen integration. No environment variables or config files needed.",
+        "rect": [
+          384,
+          2465.875,
+          672,
+          52
+        ]
+      },
+      {
+        "text": "Recommended models for coding",
+        "rect": [
+          384,
+          2797.875,
+          672,
+          32
+        ]
+      },
+      {
+        "text": "Note: Coding tools work best with a full context length. Update the context length in Ollama\u2019s settings to at least 64000 tokens. See the context length documen",
+        "rect": [
+          384,
+          2849.875,
+          672,
+          78
+        ]
+      },
+      {
+        "text": "If you have trouble running these models locally, Ollama also offers a cloud service with hosted models that has full context length and generous limits even at",
+        "rect": [
+          384,
+          3396.875,
+          672,
+          52
+        ]
+      },
+      {
+        "text": "With this update Ollama now offers more usage and an extended 5-hour coding session window. See ollama.com/pricing for details.",
+        "rect": [
+          384,
+          3468.875,
+          672,
+          52
+        ]
+      },
+      {
+        "text": "To configure a tool without launching it immediately:",
+        "rect": [
+          384,
+          3628.875,
+          672,
+          26
+        ]
+      },
+      {
+        "text": "ollama launch opencode --config",
+        "rect": [
+          384,
+          3678.875,
+          672,
+          55
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Ollama home",
+        "rect": [
+          32,
+          8,
+          37,
+          52
+        ]
+      },
+      {
+        "text": "Docs",
+        "rect": [
+          256,
+          22,
+          42,
+          24
+        ]
+      },
+      {
+        "text": "Models",
+        "rect": [
+          326,
+          22,
+          59,
+          24
+        ]
+      },
+      {
+        "text": "Pricing",
+        "rect": [
+          413,
+          22,
+          56,
+          24
+        ]
+      },
+      {
+        "text": "Ollama on GitHub 192.2K stars",
+        "rect": [
+          1016,
+          22,
+          76,
+          24
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          1116,
+          22,
+          54,
+          24
+        ]
+      },
+      {
+        "text": "Talk to us",
+        "rect": [
+          1194,
+          14,
+          101,
+          40
+        ]
+      },
+      {
+        "text": "Download",
+        "rect": [
+          1305,
+          14,
+          103,
+          40
+        ]
+      },
+      {
+        "text": "ollama launch",
+        "rect": [
+          384,
+          718.40625,
+          117,
+          18
+        ]
+      },
+      {
+        "text": "ollama launch claude",
+        "rect": [
+          404,
+          1262.40625,
+          180,
+          17
+        ]
+      },
+      {
+        "text": "ollama launch opencode",
+        "rect": [
+          404,
+          1892.640625,
+          198,
+          17
+        ]
+      },
+      {
+        "text": "glm-4.7-flash",
+        "rect": [
+          412,
+          2998.875,
+          117,
+          18
+        ]
+      },
+      {
+        "text": "qwen3-coder",
+        "rect": [
+          412,
+          3033.875,
+          99,
+          18
+        ]
+      },
+      {
+        "text": "gpt-oss:20b",
+        "rect": [
+          412,
+          3068.875,
+          99,
+          18
+        ]
+      },
+      {
+        "text": "glm-4.7:cloud",
+        "rect": [
+          412,
+          3161.875,
+          117,
+          18
+        ]
+      },
+      {
+        "text": "minimax-m2.1:cloud",
+        "rect": [
+          412,
+          3196.875,
+          162,
+          18
+        ]
+      },
+      {
+        "text": "gpt-oss:120b-cloud",
+        "rect": [
+          412,
+          3231.875,
+          162,
+          18
+        ]
+      },
+      {
+        "text": "qwen3-coder:480b-cloud",
+        "rect": [
+          412,
+          3266.875,
+          198,
+          18
+        ]
+      },
+      {
+        "text": "ollama launch opencode --config",
+        "rect": [
+          404,
+          3697.875,
+          279,
+          17
+        ]
+      }
+    ],
+    "photo": "02-photo.png",
+    "photos": [
+      "02-photo.png",
+      "02-photo2.png",
+      "02-photo3.png"
+    ],
+    "captured_at": "2027-01-02T08:45:43+00:00"
+  },
+  {
+    "url": "https://ollama.com/library/qwen3.5",
+    "title": "qwen3.5",
+    "claims": [
+      "The Ollama library lists qwen3.5 9b as a multimodal model with a 256K context window and a download of roughly 6.6 to 7.6 GB."
+    ],
+    "ok": true,
+    "top": "03-top.png",
+    "full": "03-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "a 256K context window",
+        "rects": [
+          [
+            500,
+            5601.28125,
+            167,
+            20
+          ]
+        ]
+      }
+    ],
+    "headline": null,
+    "blocks": [
+      {
+        "text": "33.2M Downloads Updated 2 months ago",
+        "rect": [
+          336,
+          218,
+          768,
+          19.5
+        ]
+      },
+      {
+        "text": "Qwen 3.5 is a family of open-source multimodal models that delivers exceptional utility and performance.",
+        "rect": [
+          336,
+          245.5,
+          768,
+          48
+        ]
+      },
+      {
+        "text": "Over recent months, we have intensified our focus on developing foundation models that deliver exceptional utility and performance. Qwen3.5 represents a signifi",
+        "rect": [
+          336,
+          1851.921875,
+          768,
+          104
+        ]
+      },
+      {
+        "text": "Qwen3.5 features the following enhancement:",
+        "rect": [
+          336,
+          2034.71875,
+          768,
+          26
+        ]
+      },
+      {
+        "text": "Unified Vision-Language Foundation: Early fusion training on multimodal tokens achieves cross-generational parity with Qwen3 and outperforms Qwen3-VL models acr",
+        "rect": [
+          368,
+          2076.71875,
+          736,
+          79
+        ]
+      },
+      {
+        "text": "Efficient Hybrid Architecture: Gated Delta Networks combined with sparse Mixture-of-Experts deliver high-throughput inference with minimal latency and cost over",
+        "rect": [
+          368,
+          2171.71875,
+          736,
+          53
+        ]
+      },
+      {
+        "text": "Scalable RL Generalization: Reinforcement learning scaled across million-agent environments with progressively complex task distributions for robust real-world ",
+        "rect": [
+          368,
+          2240.71875,
+          736,
+          53
+        ]
+      },
+      {
+        "text": "Global Linguistic Coverage: Expanded support to 201 languages and dialects, enabling inclusive, worldwide deployment with nuanced cultural and regional understa",
+        "rect": [
+          368,
+          2309.71875,
+          736,
+          53
+        ]
+      },
+      {
+        "text": "Next-Generation Training Infrastructure: Near-100% multimodal training efficiency compared to text-only training and asynchronous RL frameworks supporting massi",
+        "rect": [
+          368,
+          2378.71875,
+          736,
+          79
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Ollama home",
+        "rect": [
+          32,
+          8,
+          37,
+          52
+        ]
+      },
+      {
+        "text": "Docs",
+        "rect": [
+          256,
+          22,
+          42,
+          24
+        ]
+      },
+      {
+        "text": "Models",
+        "rect": [
+          326,
+          22,
+          59,
+          24
+        ]
+      },
+      {
+        "text": "Pricing",
+        "rect": [
+          413,
+          22,
+          56,
+          24
+        ]
+      },
+      {
+        "text": "field: Search models",
+        "rect": [
+          553.5,
+          14,
+          412,
+          40
+        ]
+      },
+      {
+        "text": "Ollama on GitHub 192.2K stars",
+        "rect": [
+          1016,
+          22,
+          76,
+          24
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          1116,
+          22,
+          54,
+          24
+        ]
+      },
+      {
+        "text": "Talk to us",
+        "rect": [
+          1194,
+          14,
+          101,
+          40
+        ]
+      },
+      {
+        "text": "Download",
+        "rect": [
+          1305,
+          14,
+          103,
+          40
+        ]
+      },
+      {
+        "text": "CLI",
+        "rect": [
+          344,
+          358.5,
+          43,
+          32
+        ]
+      },
+      {
+        "text": "cURL",
+        "rect": [
+          387,
+          358.5,
+          54,
+          32
+        ]
+      },
+      {
+        "text": "Python",
+        "rect": [
+          441,
+          358.5,
+          63,
+          32
+        ]
+      },
+      {
+        "text": "JavaScript",
+        "rect": [
+          504,
+          358.5,
+          84,
+          32
+        ]
+      },
+      {
+        "text": "ollama launch claude --model qwen3.5",
+        "rect": [
+          397,
+          551.59375,
+          288,
+          19.5
+        ]
+      },
+      {
+        "text": "ollama launch opencode --model qwen3.5",
+        "rect": [
+          397,
+          616.09375,
+          304,
+          19.5
+        ]
+      },
+      {
+        "text": "ollama launch hermes --model qwen3.5",
+        "rect": [
+          397,
+          680.59375,
+          288,
+          19.5
+        ]
+      },
+      {
+        "text": "ollama launch openclaw --model qwen3.5",
+        "rect": [
+          397,
+          745.09375,
+          304,
+          19.5
+        ]
+      }
+    ],
+    "photo": "03-photo.png",
+    "photos": [
+      "03-photo.png"
+    ],
+    "captured_at": "2027-01-02T08:45:49+00:00"
+  },
+  {
+    "url": "https://ollama.com/library/qwen3.5:9b",
+    "title": "qwen3.5:9b",
+    "claims": [
+      "The Ollama page for the qwen3.5:9b tag shows the run command ollama run qwen3.5:9b and states it is a vision, tools and thinking model."
+    ],
+    "ok": true,
+    "top": "04-top.png",
+    "full": "04-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "qwen3.5:9b",
+        "rects": [
+          [
+            452,
+            409.5,
+            90,
+            17
+          ]
+        ]
+      }
+    ],
+    "headline": null,
+    "blocks": [
+      {
+        "text": "33.2M Downloads Updated 2 months ago",
+        "rect": [
+          336,
+          218,
+          768,
+          19.5
+        ]
+      },
+      {
+        "text": "Qwen 3.5 is a family of open-source multimodal models that delivers exceptional utility and performance.",
+        "rect": [
+          336,
+          245.5,
+          768,
+          48
+        ]
+      },
+      {
+        "text": "Over recent months, we have intensified our focus on developing foundation models that deliver exceptional utility and performance. Qwen3.5 represents a signifi",
+        "rect": [
+          336,
+          1467.921875,
+          768,
+          104
+        ]
+      },
+      {
+        "text": "Qwen3.5 features the following enhancement:",
+        "rect": [
+          336,
+          1650.71875,
+          768,
+          26
+        ]
+      },
+      {
+        "text": "Unified Vision-Language Foundation: Early fusion training on multimodal tokens achieves cross-generational parity with Qwen3 and outperforms Qwen3-VL models acr",
+        "rect": [
+          368,
+          1692.71875,
+          736,
+          79
+        ]
+      },
+      {
+        "text": "Efficient Hybrid Architecture: Gated Delta Networks combined with sparse Mixture-of-Experts deliver high-throughput inference with minimal latency and cost over",
+        "rect": [
+          368,
+          1787.71875,
+          736,
+          53
+        ]
+      },
+      {
+        "text": "Scalable RL Generalization: Reinforcement learning scaled across million-agent environments with progressively complex task distributions for robust real-world ",
+        "rect": [
+          368,
+          1856.71875,
+          736,
+          53
+        ]
+      },
+      {
+        "text": "Global Linguistic Coverage: Expanded support to 201 languages and dialects, enabling inclusive, worldwide deployment with nuanced cultural and regional understa",
+        "rect": [
+          368,
+          1925.71875,
+          736,
+          53
+        ]
+      },
+      {
+        "text": "Next-Generation Training Infrastructure: Near-100% multimodal training efficiency compared to text-only training and asynchronous RL frameworks supporting massi",
+        "rect": [
+          368,
+          1994.71875,
+          736,
+          79
+        ]
+      },
+      {
+        "text": "* HLE-Verified: a verified and revised version of Humanity\u2019s Last Exam (HLE), accompanied by a transparent, component-wise verification protocol and a fine-grai",
+        "rect": [
+          336,
+          4902.28125,
+          768,
+          420
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Ollama home",
+        "rect": [
+          32,
+          8,
+          37,
+          52
+        ]
+      },
+      {
+        "text": "Docs",
+        "rect": [
+          256,
+          22,
+          42,
+          24
+        ]
+      },
+      {
+        "text": "Models",
+        "rect": [
+          326,
+          22,
+          59,
+          24
+        ]
+      },
+      {
+        "text": "Pricing",
+        "rect": [
+          413,
+          22,
+          56,
+          24
+        ]
+      },
+      {
+        "text": "field: Search models",
+        "rect": [
+          553.5,
+          14,
+          412,
+          40
+        ]
+      },
+      {
+        "text": "Ollama on GitHub 192.2K stars",
+        "rect": [
+          1016,
+          22,
+          76,
+          24
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          1116,
+          22,
+          54,
+          24
+        ]
+      },
+      {
+        "text": "Talk to us",
+        "rect": [
+          1194,
+          14,
+          101,
+          40
+        ]
+      },
+      {
+        "text": "Download",
+        "rect": [
+          1305,
+          14,
+          103,
+          40
+        ]
+      },
+      {
+        "text": "CLI",
+        "rect": [
+          344,
+          358.5,
+          43,
+          32
+        ]
+      },
+      {
+        "text": "cURL",
+        "rect": [
+          387,
+          358.5,
+          54,
+          32
+        ]
+      },
+      {
+        "text": "Python",
+        "rect": [
+          441,
+          358.5,
+          63,
+          32
+        ]
+      },
+      {
+        "text": "JavaScript",
+        "rect": [
+          504,
+          358.5,
+          84,
+          32
+        ]
+      },
+      {
+        "text": "MLX",
+        "rect": [
+          344,
+          523.59375,
+          50,
+          32
+        ]
+      },
+      {
+        "text": "LLAMACPP",
+        "rect": [
+          394,
+          523.59375,
+          90,
+          32
+        ]
+      }
+    ],
+    "photo": "04-photo.png",
+    "photos": [
+      "04-photo.png"
+    ],
+    "captured_at": "2027-01-02T08:45:55+00:00"
+  },
+  {
+    "url": "https://ollama.com/library/qwen3-coder",
+    "title": "qwen3-coder",
+    "claims": [
+      "The Ollama qwen3-coder library page shows a roughly 19 GB default 30B variant with a 256K context window, and lists a launch example for Claude Code.",
+      "The same qwen3-coder library page states that running the 480B variant locally needs at least 250 GB of memory, which conflicts with a 48 GB comfort tier.",
+      "A cloud-tagged Ollama model such as the qwen3-coder 480B cloud tag runs on Ollama's servers rather than the user's machine, and the library lists it separately from local tags."
+    ],
+    "ok": true,
+    "top": "05-top.png",
+    "full": "05-full.png",
+    "full_height": 3154,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "qwen3-coder",
+        "rects": [
+          [
+            336,
+            168,
+            169,
+            34
+          ]
+        ]
+      }
+    ],
+    "headline": null,
+    "blocks": [
+      {
+        "text": "12.7M Downloads Updated 1 year ago",
+        "rect": [
+          336,
+          218,
+          768,
+          19.5
+        ]
+      },
+      {
+        "text": "Alibaba's performant long context models for agentic and coding tasks.",
+        "rect": [
+          336,
+          245.5,
+          768,
+          24
+        ]
+      },
+      {
+        "text": "Qwen3-Coder is the most agentic code model to date in the Qwen series.",
+        "rect": [
+          336,
+          1162.59375,
+          768,
+          400.796875
+        ]
+      },
+      {
+        "text": "ollama run qwen3-coder:480b-cloud",
+        "rect": [
+          336,
+          1714.390625,
+          768,
+          48.078125
+        ]
+      },
+      {
+        "text": "ollama run qwen3-coder:480b",
+        "rect": [
+          336,
+          1820.46875,
+          768,
+          48.078125
+        ]
+      },
+      {
+        "text": "Running locally requires a minimum of 250GB of memory or unified memory.",
+        "rect": [
+          336,
+          1884.546875,
+          768,
+          26
+        ]
+      },
+      {
+        "text": "ollama run qwen3-coder:30b",
+        "rect": [
+          336,
+          1968.546875,
+          768,
+          48.078125
+        ]
+      },
+      {
+        "text": "qwen3-coder:30b offers 30B total parameters with only 3.3B activated, delivering strong performance while maintaining efficiency.",
+        "rect": [
+          336,
+          2083.625,
+          768,
+          52
+        ]
+      },
+      {
+        "text": "Exceptional agentic capabilities for real-world software engineering tasks through advanced long-horizon reinforcement learning on SWE-Bench and similar benchma",
+        "rect": [
+          368,
+          2151.625,
+          736,
+          56
+        ]
+      },
+      {
+        "text": "Long context support with 256K tokens natively and up to 1M tokens using extrapolation methods, optimized for repository-scale understanding.",
+        "rect": [
+          368,
+          2209.625,
+          736,
+          56
+        ]
+      },
+      {
+        "text": "Scaled pretraining on 7.5T tokens (70% code ratio) while preserving strong general and mathematical abilities.",
+        "rect": [
+          368,
+          2267.625,
+          736,
+          56
+        ]
+      },
+      {
+        "text": "Execution-driven reinforcement learning that significantly boosts code execution success rates across diverse real-world coding tasks.",
+        "rect": [
+          368,
+          2325.625,
+          736,
+          56
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Ollama home",
+        "rect": [
+          32,
+          8,
+          37,
+          52
+        ]
+      },
+      {
+        "text": "Docs",
+        "rect": [
+          256,
+          22,
+          42,
+          24
+        ]
+      },
+      {
+        "text": "Models",
+        "rect": [
+          326,
+          22,
+          59,
+          24
+        ]
+      },
+      {
+        "text": "Pricing",
+        "rect": [
+          413,
+          22,
+          56,
+          24
+        ]
+      },
+      {
+        "text": "field: Search models",
+        "rect": [
+          553.5,
+          14,
+          412,
+          40
+        ]
+      },
+      {
+        "text": "Ollama on GitHub 192.2K stars",
+        "rect": [
+          1016,
+          22,
+          76,
+          24
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          1116,
+          22,
+          54,
+          24
+        ]
+      },
+      {
+        "text": "Talk to us",
+        "rect": [
+          1194,
+          14,
+          101,
+          40
+        ]
+      },
+      {
+        "text": "Download",
+        "rect": [
+          1305,
+          14,
+          103,
+          40
+        ]
+      },
+      {
+        "text": "CLI",
+        "rect": [
+          344,
+          334.5,
+          43,
+          32
+        ]
+      },
+      {
+        "text": "cURL",
+        "rect": [
+          387,
+          334.5,
+          54,
+          32
+        ]
+      },
+      {
+        "text": "Python",
+        "rect": [
+          441,
+          334.5,
+          63,
+          32
+        ]
+      },
+      {
+        "text": "JavaScript",
+        "rect": [
+          504,
+          334.5,
+          84,
+          32
+        ]
+      },
+      {
+        "text": "ollama launch claude --model qwen3-coder",
+        "rect": [
+          397,
+          527.59375,
+          320,
+          19.5
+        ]
+      },
+      {
+        "text": "ollama launch opencode --model qwen3-coder",
+        "rect": [
+          397,
+          592.09375,
+          336,
+          19.5
+        ]
+      },
+      {
+        "text": "ollama launch hermes --model qwen3-coder",
+        "rect": [
+          397,
+          656.59375,
+          320,
+          19.5
+        ]
+      },
+      {
+        "text": "ollama launch openclaw --model qwen3-coder",
+        "rect": [
+          397,
+          721.09375,
+          336,
+          19.5
+        ]
+      },
+      {
+        "text": "ollama run qwen3-coder:480b-cloud",
+        "rect": [
+          348,
+          1728.390625,
+          280,
+          22.078125
+        ]
+      },
+      {
+        "text": "ollama run qwen3-coder:480b",
+        "rect": [
+          348,
+          1834.46875,
+          232,
+          22.078125
+        ]
+      },
+      {
+        "text": "ollama run qwen3-coder:30b",
+        "rect": [
+          348,
+          1982.546875,
+          224,
+          22.078125
+        ]
+      },
+      {
+        "text": "qwen3-coder:30b",
+        "rect": [
+          336,
+          2086.625,
+          136,
+          22.078125
+        ]
+      }
+    ],
+    "photo": "05-photo.png",
+    "photos": [
+      "05-photo.png",
+      "05-photo2.png"
+    ],
+    "captured_at": "2027-01-02T08:46:00+00:00"
+  },
+  {
+    "url": "https://docs.ollama.com/context-length",
+    "title": "Context length - Ollama",
+    "claims": [
+      "Ollama's context-length documentation says the context length can be changed with a slider in the Ollama app's settings, or via the OLLAMA_CONTEXT_LENGTH variable when serving."
+    ],
+    "ok": true,
+    "top": "06-top.png",
+    "full": "06-full.png",
+    "full_height": 2353,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      428,
+      120,
+      289.765625,
+      40
+    ],
+    "blocks": [
+      {
+        "text": "< 24 GiB VRAM: 4k context",
+        "rect": [
+          477,
+          322.5,
+          506,
+          20
+        ]
+      },
+      {
+        "text": "24-48 GiB VRAM: 32k context",
+        "rect": [
+          477,
+          349.5,
+          506,
+          20
+        ]
+      },
+      {
+        "text": ">= 48 GiB VRAM: 256k context",
+        "rect": [
+          477,
+          376.5,
+          506,
+          20
+        ]
+      },
+      {
+        "text": "OLLAMA_CONTEXT_LENGTH=64000 ollama serve",
+        "rect": [
+          445,
+          1572.90625,
+          542,
+          24
+        ]
+      },
+      {
+        "text": "Check allocated context length and model offloading",
+        "rect": [
+          428,
+          1643.90625,
+          576,
+          28
+        ]
+      },
+      {
+        "text": "NAME ID SIZE PROCESSOR CONTEXT UNTIL gemma4:latest c6eb396dbd59 9.6 GB 100% GPU 131072 2 minutes from now",
+        "rect": [
+          445,
+          1890.90625,
+          542,
+          48
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Ollama home page",
+        "rect": [
+          28,
+          24,
+          52,
+          44
+        ]
+      },
+      {
+        "text": "Search... Ctrl K",
+        "rect": [
+          28,
+          92,
+          247,
+          36
+        ]
+      },
+      {
+        "text": "Welcome",
+        "rect": [
+          32,
+          190,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Quickstart",
+        "rect": [
+          32,
+          222,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Streaming",
+        "rect": [
+          32,
+          316,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Thinking",
+        "rect": [
+          32,
+          348,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Structured Outputs",
+        "rect": [
+          32,
+          380,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Decision",
+        "rect": [
+          32,
+          412,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Vision",
+        "rect": [
+          32,
+          444,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Audio",
+        "rect": [
+          32,
+          476,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Embeddings",
+        "rect": [
+          32,
+          508,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Speech",
+        "rect": [
+          32,
+          540,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Tool calling",
+        "rect": [
+          32,
+          572,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Web search",
+        "rect": [
+          32,
+          604,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Overview",
+        "rect": [
+          32,
+          698,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Creating an API key",
+        "rect": [
+          32,
+          730,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Models",
+        "rect": [
+          32,
+          762,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Usage",
+        "rect": [
+          32,
+          794,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Cloud model lifecycle",
+        "rect": [
+          32,
+          826,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Cloud FAQ",
+        "rect": [
+          32,
+          858,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Team settings",
+        "rect": [
+          32,
+          984,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Members and roles",
+        "rect": [
+          32,
+          1016,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Usage and billing",
+        "rect": [
+          32,
+          1048,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "API keys",
+        "rect": [
+          32,
+          1080,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "CLI Reference",
+        "rect": [
+          32,
+          1174,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Modelfile Reference",
+        "rect": [
+          32,
+          1206,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Context length",
+        "rect": [
+          32,
+          1238,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Metrics",
+        "rect": [
+          32,
+          1270,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Linux",
+        "rect": [
+          32,
+          1302,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "macOS",
+        "rect": [
+          32,
+          1334,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Windows",
+        "rect": [
+          32,
+          1366,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Docker",
+        "rect": [
+          32,
+          1398,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Importing a Model",
+        "rect": [
+          32,
+          1430,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Local FAQ",
+        "rect": [
+          32,
+          1462,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Hardware support",
+        "rect": [
+          32,
+          1494,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Troubleshooting",
+        "rect": [
+          32,
+          1526,
+          255,
+          32
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          16,
+          824,
+          271,
+          32
+        ]
+      },
+      {
+        "text": "Download",
+        "rect": [
+          16,
+          856,
+          271,
+          32
+        ]
+      },
+      {
+        "text": "Copy page",
+        "rect": [
+          879.0625,
+          123,
+          124.9375,
+          34
+        ]
+      },
+      {
+        "text": "Copy the contents from the code block",
+        "rect": [
+          961,
+          1570.90625,
+          26,
+          26
+        ]
+      }
+    ],
+    "photo": "06-photo.png",
+    "photos": [
+      "06-photo.png"
+    ],
+    "captured_at": "2027-01-02T08:46:04+00:00"
+  },
+  {
+    "url": "https://freakyjolly.com/ollama-context-length/",
+    "title": "Ollama Context Length: Check and Increase num_ctx (2026) \u2013 FreakyJolly",
+    "claims": [
+      "A third-party Ollama guide reports that Ollama recommends at least 64,000 tokens of context for agents and coding tools."
+    ],
+    "ok": true,
+    "top": "07-top.png",
+    "full": "07-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "least 64,000 tokens",
+        "rects": [
+          [
+            817.953125,
+            1611.21875,
+            156.125,
+            20
+          ]
+        ]
+      }
+    ],
+    "headline": [
+      354,
+      243.84375,
+      732,
+      168.46875
+    ],
+    "blocks": [
+      {
+        "text": "Your local model forgets the start of a long chat, ignores half of the PDF you pasted, or a coding agent loses track of files after a few steps. With Ollama, th",
+        "rect": [
+          354,
+          919.15625,
+          732,
+          102.5625
+        ]
+      },
+      {
+        "text": "Ollama picks a default based on your VRAM, and on most home GPUs that default is only 4,096 tokens, far less than the model can handle.",
+        "rect": [
+          354,
+          1045.71875,
+          732,
+          68.375
+        ]
+      },
+      {
+        "text": "This guide shows how to check your current context length, every way to change it (app, environment variable, CLI, Modelfile, API), how much extra memory each s",
+        "rect": [
+          354,
+          1134.78125,
+          732,
+          102.5625
+        ]
+      },
+      {
+        "text": "Default: 4k tokens under 24 GB VRAM, 32k from 24-48 GB, 256k at 48 GB or more.",
+        "rect": [
+          402.296875,
+          1328.90625,
+          663.703125,
+          68.375
+        ]
+      },
+      {
+        "text": "Check it: run ollama ps and read the CONTEXT column.",
+        "rect": [
+          402.296875,
+          1406.28125,
+          663.703125,
+          34.1875
+        ]
+      },
+      {
+        "text": "Change it for everything: set OLLAMA_CONTEXT_LENGTH=32768 and restart Ollama, or use the slider in the Ollama app settings.",
+        "rect": [
+          402.296875,
+          1449.46875,
+          663.703125,
+          68.375
+        ]
+      },
+      {
+        "text": "Change it for one model: PARAMETER num_ctx 32768 in a Modelfile, or \"options\": {\"num_ctx\": 32768} in the API.",
+        "rect": [
+          402.296875,
+          1526.84375,
+          663.703125,
+          68.375
+        ]
+      },
+      {
+        "text": "Agents and coding tools: Ollama recommends at least 64,000 tokens. Use OLLAMA_KV_CACHE_TYPE=q8_0 to roughly halve the memory cost.",
+        "rect": [
+          402.296875,
+          1604.21875,
+          663.703125,
+          68.375
+        ]
+      },
+      {
+        "text": "New to Ollama? My Ollama guide covers install, models, commands and fixes in one place.",
+        "rect": [
+          354,
+          2449.09375,
+          732,
+          34.1875
+        ]
+      },
+      {
+        "text": "What Context Length Means",
+        "rect": [
+          354,
+          2563.28125,
+          732,
+          67
+        ]
+      },
+      {
+        "text": "The context is everything the model can \u201csee\u201d at once: the system prompt, the chat history, any files or search results you paste in, and the answer it is writi",
+        "rect": [
+          354,
+          2648.28125,
+          732,
+          102.5625
+        ]
+      },
+      {
+        "text": "When a conversation grows past the context length, Ollama has to drop the oldest part to make room. The model then simply does not know what was said earlier.",
+        "rect": [
+          354,
+          2771.53125,
+          732,
+          68.375
+        ]
+      },
+      {
+        "text": "That is why a small context feels like the model has a short memory, and why it breaks tools that send long instructions, such as coding agents.",
+        "rect": [
+          354,
+          2860.59375,
+          732,
+          68.375
+        ]
+      },
+      {
+        "text": "Two different numbers matter:",
+        "rect": [
+          354,
+          2949.65625,
+          732,
+          34.1875
+        ]
+      },
+      {
+        "text": "The model\u2019s maximum context: what it was trained for, for example 128k or 256k tokens. Run ollama show <model> and look at the \u201ccontext length\u201d line.",
+        "rect": [
+          378.296875,
+          3007.84375,
+          707.703125,
+          68.375
+        ]
+      },
+      {
+        "text": "The context Ollama actually allocates: what you set (or the default). This is what decides memory use and what the model can see.",
+        "rect": [
+          378.296875,
+          3085.21875,
+          707.703125,
+          68.375
+        ]
+      },
+      {
+        "text": "Ollama\u2019s Default Context Length",
+        "rect": [
+          354,
+          3209.59375,
+          732,
+          67
+        ]
+      },
+      {
+        "text": "According to Ollama\u2019s current documentation, the default depends on how much VRAM you have:",
+        "rect": [
+          354,
+          3300.59375,
+          732,
+          68.375
+        ]
+      },
+      {
+        "text": "RTX 3060, 4060, 4070, 5070, 5080, most laptops",
+        "rect": [
+          676.546875,
+          3447.0625,
+          408.953125,
+          53.59375
+        ]
+      },
+      {
+        "text": "RTX 3090, 4090, 5090, two 16 GB cards",
+        "rect": [
+          676.546875,
+          3500.65625,
+          408.953125,
+          53.59375
+        ]
+      },
+      {
+        "text": "Workstation cards, large unified-memory Macs",
+        "rect": [
+          676.546875,
+          3554.25,
+          408.953125,
+          53.59375
+        ]
+      },
+      {
+        "text": "Cloud models on Ollama run at their maximum context by default. Older guides say the default is 2,048 tokens; that was true for early Ollama versions and is sti",
+        "rect": [
+          354,
+          3632.34375,
+          732,
+          102.5625
+        ]
+      },
+      {
+        "text": "For most people on a 12-16 GB card, that means a 4k context out of the box. A 4k window is fine for short chats, but too small for pasting documents, RAG, or ag",
+        "rect": [
+          354,
+          3755.59375,
+          732,
+          68.375
+        ]
+      },
+      {
+        "text": "How to Check Your Current Context",
+        "rect": [
+          354,
+          3879.96875,
+          732,
+          67
+        ]
+      },
+      {
+        "text": "Load a model (send it any message), then run:",
+        "rect": [
+          354,
+          3964.96875,
+          732,
+          34.1875
+        ]
+      },
+      {
+        "text": "You will see something like:",
+        "rect": [
+          354,
+          4106.953125,
+          732,
+          34.1875
+        ]
+      },
+      {
+        "text": "NAME ID SIZE PROCESSOR CONTEXT UNTIL qwen3:14b a1b2c3d4e5f6 13 GB 100% GPU 32768 4 minutes from now",
+        "rect": [
+          354,
+          4165.140625,
+          732,
+          93.59375
+        ]
+      },
+      {
+        "text": "CONTEXT is the context length Ollama allocated for this model.",
+        "rect": [
+          378.296875,
+          4282.734375,
+          707.703125,
+          34.1875
+        ]
+      },
+      {
+        "text": "PROCESSOR shows where the model runs. 100% GPU is what you want. A split such as 25%/75% CPU/GPU means part of it spilled into system RAM, which is much slower.",
+        "rect": [
+          378.296875,
+          4325.921875,
+          707.703125,
+          102.5625
+        ]
+      },
+      {
+        "text": "Servers, Docker, apps that cannot set options",
+        "rect": [
+          834.375,
+          4709.765625,
+          251.125,
+          80.1875
+        ]
+      },
+      {
+        "text": "Current ollama run session",
+        "rect": [
+          542.25,
+          4789.953125,
+          180.15625,
+          80.1875
+        ]
+      },
+      {
+        "text": "Modelfile PARAMETER num_ctx",
+        "rect": [
+          354.5,
+          4870.140625,
+          187.75,
+          80.1875
+        ]
+      },
+      {
+        "text": "A model you always want with a big context",
+        "rect": [
+          834.375,
+          4870.140625,
+          251.125,
+          80.1875
+        ]
+      },
+      {
+        "text": "Your own scripts and apps",
+        "rect": [
+          834.375,
+          4950.328125,
+          251.125,
+          53.59375
+        ]
+      },
+      {
+        "text": "When more than one is set, the most specific wins: a request\u2019s num_ctx beats the model\u2019s Modelfile value, which beats the server default.",
+        "rect": [
+          354,
+          5028.421875,
+          732,
+          68.375
+        ]
+      },
+      {
+        "text": "Method 1: OLLAMA_CONTEXT_LENGTH (All Models)",
+        "rect": [
+          354,
+          5182.7490234375,
+          732,
+          67
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Skip to content",
+        "rect": [
+          20,
+          -100,
+          136.46875,
+          52.046875
+        ]
+      },
+      {
+        "text": "freakyjolly",
+        "rect": [
+          112,
+          18.375,
+          153.078125,
+          40
+        ]
+      },
+      {
+        "text": "AI Tools",
+        "rect": [
+          293.078125,
+          14,
+          77.09375,
+          48.75
+        ]
+      },
+      {
+        "text": "Local LLM",
+        "rect": [
+          372.171875,
+          14,
+          93.21875,
+          48.75
+        ]
+      },
+      {
+        "text": "AI Image",
+        "rect": [
+          467.390625,
+          14,
+          84.03125,
+          48.75
+        ]
+      },
+      {
+        "text": "AI Video",
+        "rect": [
+          553.421875,
+          14,
+          80.4375,
+          48.75
+        ]
+      },
+      {
+        "text": "Blog",
+        "rect": [
+          635.859375,
+          14,
+          54.03125,
+          48.75
+        ]
+      },
+      {
+        "text": "Search FreakyJolly",
+        "rect": [
+          1230,
+          15.375,
+          46,
+          46
+        ]
+      },
+      {
+        "text": "Light mode",
+        "rect": [
+          1284,
+          16.375,
+          44,
+          44
+        ]
+      },
+      {
+        "text": "What Context Length Means",
+        "rect": [
+          78,
+          154.890625,
+          210,
+          30.890625
+        ]
+      },
+      {
+        "text": "Ollama\u2019s Default Context Length",
+        "rect": [
+          78,
+          185.78125,
+          210,
+          30.890625
+        ]
+      },
+      {
+        "text": "How to Check Your Current Context",
+        "rect": [
+          78,
+          216.671875,
+          210,
+          49.78125
+        ]
+      },
+      {
+        "text": "Every Way to Change It",
+        "rect": [
+          78,
+          266.453125,
+          210,
+          30.890625
+        ]
+      },
+      {
+        "text": "Method 1: OLLAMA_CONTEXT_LENGTH (All Models)",
+        "rect": [
+          78,
+          297.34375,
+          210,
+          68.671875
+        ]
+      },
+      {
+        "text": "Method 2: Inside ollama run",
+        "rect": [
+          78,
+          366.015625,
+          210,
+          30.890625
+        ]
+      },
+      {
+        "text": "Method 3: A Modelfile (One Model, Permanent)",
+        "rect": [
+          78,
+          396.90625,
+          210,
+          49.78125
+        ]
+      },
+      {
+        "text": "Method 4: The API and Apps",
+        "rect": [
+          78,
+          446.6875,
+          210,
+          30.890625
+        ]
+      },
+      {
+        "text": "How Much Memory a Bigger Context Costs",
+        "rect": [
+          78,
+          477.578125,
+          210,
+          49.78125
+        ]
+      },
+      {
+        "text": "How to Fit More Context in VRAM",
+        "rect": [
+          78,
+          527.359375,
+          210,
+          49.78125
+        ]
+      },
+      {
+        "text": "What Size to Choose",
+        "rect": [
+          78,
+          577.140625,
+          210,
+          30.890625
+        ]
+      },
+      {
+        "text": "Troubleshooting",
+        "rect": [
+          78,
+          608.03125,
+          210,
+          30.890625
+        ]
+      },
+      {
+        "text": "FAQ",
+        "rect": [
+          78,
+          638.921875,
+          210,
+          30.890625
+        ]
+      },
+      {
+        "text": "Sources",
+        "rect": [
+          78,
+          669.8125,
+          210,
+          30.890625
+        ]
+      },
+      {
+        "text": "field: Your email",
+        "rect": [
+          93,
+          811.25,
+          186,
+          42
+        ]
+      },
+      {
+        "text": "Subscribe",
+        "rect": [
+          93,
+          861.25,
+          186,
+          40
+        ]
+      },
+      {
+        "text": "Home",
+        "rect": [
+          354,
+          148.75,
+          37.359375,
+          23.09375
+        ]
+      },
+      {
+        "text": "Latest stories",
+        "rect": [
+          411.25,
+          148.75,
+          83.265625,
+          23.09375
+        ]
+      },
+      {
+        "text": "ollama ps",
+        "rect": [
+          517.953125,
+          1413.046875,
+          97.578125,
+          22.46875
+        ]
+      },
+      {
+        "text": "CONTEXT",
+        "rect": [
+          726.625,
+          1413.046875,
+          78.953125,
+          22.46875
+        ]
+      },
+      {
+        "text": "OLLAMA_CONTEXT_LENGTH=32768",
+        "rect": [
+          652.9375,
+          1456.234375,
+          265.203125,
+          22.46875
+        ]
+      },
+      {
+        "text": "PARAMETER num_ctx 32768",
+        "rect": [
+          622.921875,
+          1533.609375,
+          227.953125,
+          22.46875
+        ]
+      },
+      {
+        "text": "\"options\": {\"num_ctx\": 32768}",
+        "rect": [
+          405.890625,
+          1567.796875,
+          283.828125,
+          22.46875
+        ]
+      },
+      {
+        "text": "OLLAMA_KV_CACHE_TYPE=q8_0",
+        "rect": [
+          405.890625,
+          1645.171875,
+          246.578125,
+          22.46875
+        ]
+      },
+      {
+        "text": "Table of Contents",
+        "rect": [
+          375,
+          1743.59375,
+          690,
+          34.1875
+        ]
+      },
+      {
+        "text": "ollama show <model>",
+        "rect": [
+          482.953125,
+          3048.796875,
+          190.703125,
+          22.46875
+        ]
+      },
+      {
+        "text": "Copy",
+        "rect": [
+          1022.53125,
+          4031.15625,
+          55.46875,
+          28
+        ]
+      },
+      {
+        "text": "100% GPU",
+        "rect": [
+          741.046875,
+          4332.6875,
+          88.265625,
+          22.46875
+        ]
+      },
+      {
+        "text": "25%/75% CPU/GPU",
+        "rect": [
+          405.90625,
+          4366.875,
+          153.453125,
+          22.46875
+        ]
+      },
+      {
+        "text": "OLLAMA_CONTEXT_LENGTH",
+        "rect": [
+          370,
+          4728.3125,
+          150.4375,
+          44.5
+        ]
+      },
+      {
+        "text": "/set parameter num_ctx",
+        "rect": [
+          370,
+          4808.5,
+          106.984375,
+          44.5
+        ]
+      }
+    ],
+    "photo": "07-photo.png",
+    "photos": [
+      "07-photo.png"
+    ],
+    "captured_at": "2027-01-02T08:46:10+00:00"
+  },
+  {
+    "url": "https://leanopstech.com/blog/ollama-context-length/",
+    "title": "Ollama Context Length: Set num_ctx and Save VRAM | LeanOps",
+    "claims": [
+      "Ollama sets its default context from GPU memory, with 4k tokens under 24 GiB of VRAM, so coding agents usually need the context raised by hand.",
+      "To confirm a model is running on the GPU, the ollama ps output should show 100% GPU in its processor column, and the CONTEXT column shows the window size."
+    ],
+    "ok": true,
+    "top": "08-top.png",
+    "full": "08-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [
+      {
+        "phrase": "4k tokens under",
+        "rects": [
+          [
+            851.640625,
+            1221.65625,
+            137.65625,
+            20
+          ]
+        ]
+      },
+      {
+        "phrase": "100% GPU",
+        "rects": [
+          [
+            429,
+            1446.03125,
+            89.875,
+            20
+          ]
+        ]
+      }
+    ],
+    "headline": [
+      400,
+      504.5,
+      640,
+      174.703125
+    ],
+    "blocks": [
+      {
+        "text": "Aug 14, 2026 \u00b7 9 min read",
+        "rect": [
+          400,
+          699.203125,
+          640,
+          22.390625
+        ]
+      },
+      {
+        "text": "Ollama sets the default context from your VRAM: 4k tokens under 24 GiB, 32k from 24 to 48 GiB, and 256k at 48 GiB and up. Coding agents need at least 64k, so on",
+        "rect": [
+          429,
+          1217.65625,
+          582,
+          252.421875
+        ]
+      },
+      {
+        "text": "Ollama picks a default context length from your GPU memory: 4k tokens on cards under 24 GiB, 32k from 24 to 48 GiB, and 256k at 48 GiB and up. Coding agents nee",
+        "rect": [
+          400,
+          1611.953125,
+          640,
+          193.78125
+        ]
+      },
+      {
+        "text": "Context length is how many tokens the model can see at once: your system prompt, the chat so far, files you pasted and the answer it's writing. When the window ",
+        "rect": [
+          400,
+          1849.734375,
+          640,
+          161.484375
+        ]
+      },
+      {
+        "text": "App: Settings, context length slider. Server: OLLAMA_CONTEXT_LENGTH=65536 ollama serve",
+        "rect": [
+          582.859375,
+          2166.59375,
+          457.140625,
+          66.390625
+        ]
+      },
+      {
+        "text": "Inside ollama run: /set parameter num_ctx 65536",
+        "rect": [
+          582.859375,
+          2232.984375,
+          457.140625,
+          43.890625
+        ]
+      },
+      {
+        "text": "\"options\": {\"num_ctx\": 65536} in /api/chat or /api/generate",
+        "rect": [
+          582.859375,
+          2276.875,
+          457.140625,
+          66.78125
+        ]
+      },
+      {
+        "text": "Set it for OpenAI-style tools",
+        "rect": [
+          400,
+          2343.65625,
+          182.859375,
+          66
+        ]
+      },
+      {
+        "text": "PARAMETER num_ctx 65536 in a Modelfile, then ollama create",
+        "rect": [
+          582.859375,
+          2343.65625,
+          457.140625,
+          66
+        ]
+      },
+      {
+        "text": "Fit more context in the same VRAM",
+        "rect": [
+          400,
+          2409.65625,
+          182.859375,
+          66
+        ]
+      },
+      {
+        "text": "OLLAMA_KV_CACHE_TYPE=q8_0 (about half the cache memory)",
+        "rect": [
+          582.859375,
+          2409.65625,
+          457.140625,
+          66
+        ]
+      },
+      {
+        "text": "ollama ps: the CONTEXT column, and PROCESSOR should read 100% GPU",
+        "rect": [
+          582.859375,
+          2475.65625,
+          457.140625,
+          66.78125
+        ]
+      },
+      {
+        "text": "The default depends on your VRAM",
+        "rect": [
+          400,
+          2598.9375,
+          640,
+          38.875
+        ]
+      },
+      {
+        "text": "Here's the part that confuses people. Ollama's own docs give three different answers. The context length page lists the VRAM tiers. The local FAQ still says the",
+        "rect": [
+          400,
+          2681.8125,
+          640,
+          129.1875
+        ]
+      },
+      {
+        "text": "The server code settles it. At startup, Ollama adds up the VRAM of every GPU it found and picks a tier (server/routes.go):",
+        "rect": [
+          400,
+          2833,
+          640,
+          64.59375
+        ]
+      },
+      {
+        "text": "The cutoffs sit slightly below 24 and 48 GiB, so a 24 GB card that reports a little less still lands in the 32k tier. You can see what your machine got in the s",
+        "rect": [
+          400,
+          3111.09375,
+          640,
+          226.078125
+        ]
+      },
+      {
+        "text": "Two more rules sit on top of the tier:",
+        "rect": [
+          400,
+          3381.171875,
+          640,
+          32.296875
+        ]
+      },
+      {
+        "text": "The model's own maximum wins. If you ask for more than the model was trained for, Ollama cuts it to the model's limit and logs a warning. Run ollama show <model",
+        "rect": [
+          422,
+          3435.46875,
+          618,
+          129.1875
+        ]
+      },
+      {
+        "text": "Too-long chats lose their oldest messages. When a conversation doesn't fit, Ollama removes messages from the front until it does, always keeping system messages",
+        "rect": [
+          422,
+          3572.65625,
+          618,
+          226.078125
+        ]
+      },
+      {
+        "text": "So a 16 GB card gets 4k by default. A coding agent's system prompt and tool list alone can be longer than that.",
+        "rect": [
+          400,
+          3820.734375,
+          640,
+          64.59375
+        ]
+      },
+      {
+        "text": "Three ways to set it (app, env var, API num_ctx)",
+        "rect": [
+          400,
+          3963.328125,
+          640,
+          38.875
+        ]
+      },
+      {
+        "text": "Pick the one that matches how you run Ollama. They stack, and the most specific one wins: a value in the request beats a num_ctx baked into the model, which bea",
+        "rect": [
+          400,
+          4024.203125,
+          640,
+          129.1875
+        ]
+      },
+      {
+        "text": "1. The app. On macOS and Windows, open Settings and move the context length slider. It steps through 4k, 8k, 16k, 32k, 64k, 128k and 256k. If ollama ps still sh",
+        "rect": [
+          400,
+          4175.390625,
+          640,
+          129.1875
+        ]
+      },
+      {
+        "text": "2. The environment variable. This is the one to use for servers, Docker and Linux:",
+        "rect": [
+          400,
+          4326.578125,
+          640,
+          64.59375
+        ]
+      },
+      {
+        "text": "OLLAMA_CONTEXT_LENGTH=65536 ollama serve",
+        "rect": [
+          400,
+          4435.171875,
+          640,
+          61.390625
+        ]
+      },
+      {
+        "text": "If Ollama runs in the background, set it where the service reads it. The FAQ covers each system:",
+        "rect": [
+          400,
+          4518.5625,
+          640,
+          64.59375
+        ]
+      },
+      {
+        "text": "macOS app: launchctl setenv OLLAMA_CONTEXT_LENGTH 65536, then restart Ollama.",
+        "rect": [
+          422,
+          4605.15625,
+          618,
+          64.59375
+        ]
+      },
+      {
+        "text": "Linux with systemd: systemctl edit ollama.service, add Environment=\"OLLAMA_CONTEXT_LENGTH=65536\" under [Service], then systemctl daemon-reload and systemctl res",
+        "rect": [
+          422,
+          4677.75,
+          618,
+          96.890625
+        ]
+      },
+      {
+        "text": "Windows: quit Ollama, add OLLAMA_CONTEXT_LENGTH as a user environment variable in Settings, then start Ollama again.",
+        "rect": [
+          422,
+          4782.640625,
+          618,
+          64.59375
+        ]
+      },
+      {
+        "text": "Docker: pass -e OLLAMA_CONTEXT_LENGTH=65536 to docker run.",
+        "rect": [
+          422,
+          4855.234375,
+          618,
+          32.296875
+        ]
+      },
+      {
+        "text": "3. Per request or per model. In the native API, put it in options:",
+        "rect": [
+          400,
+          4909.53125,
+          640,
+          64.59375
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "LeanOps",
+        "rect": [
+          129.984375,
+          30,
+          80.046875,
+          28
+        ]
+      },
+      {
+        "text": "Trainings",
+        "rect": [
+          953.78125,
+          22,
+          62.546875,
+          44
+        ]
+      },
+      {
+        "text": "Blog",
+        "rect": [
+          1051.515625,
+          22,
+          30.953125,
+          44
+        ]
+      },
+      {
+        "text": "About",
+        "rect": [
+          1117.65625,
+          22,
+          41.40625,
+          44
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          1194.25,
+          22,
+          47.75,
+          44
+        ]
+      },
+      {
+        "text": "Dark mode",
+        "rect": [
+          1266,
+          22,
+          44,
+          44
+        ]
+      },
+      {
+        "text": "OLLAMA_CONTEXT_LENGTH=65536 ollama serve",
+        "rect": [
+          582.859375,
+          2203.59375,
+          311.90625,
+          18
+        ]
+      },
+      {
+        "text": "ollama run",
+        "rect": [
+          632.296875,
+          2247.484375,
+          85.171875,
+          18
+        ]
+      },
+      {
+        "text": "/set parameter num_ctx 65536",
+        "rect": [
+          727.296875,
+          2247.484375,
+          221.21875,
+          18
+        ]
+      },
+      {
+        "text": "\"options\": {\"num_ctx\": 65536}",
+        "rect": [
+          582.859375,
+          2291.375,
+          228.765625,
+          18
+        ]
+      },
+      {
+        "text": "/api/chat",
+        "rect": [
+          834.84375,
+          2291.375,
+          77.625,
+          18
+        ]
+      },
+      {
+        "text": "/api/generate",
+        "rect": [
+          582.859375,
+          2314.265625,
+          107.84375,
+          18
+        ]
+      },
+      {
+        "text": "PARAMETER num_ctx 65536",
+        "rect": [
+          582.859375,
+          2358.15625,
+          183.421875,
+          18
+        ]
+      },
+      {
+        "text": "ollama create",
+        "rect": [
+          919.765625,
+          2358.15625,
+          107.84375,
+          18
+        ]
+      },
+      {
+        "text": "OLLAMA_KV_CACHE_TYPE=q8_0",
+        "rect": [
+          582.859375,
+          2424.15625,
+          198.53125,
+          18
+        ]
+      },
+      {
+        "text": "ollama ps",
+        "rect": [
+          582.859375,
+          2490.15625,
+          77.625,
+          18
+        ]
+      },
+      {
+        "text": "100% GPU",
+        "rect": [
+          621.421875,
+          2513.046875,
+          70.0625,
+          18
+        ]
+      },
+      {
+        "text": "vram-based default context",
+        "rect": [
+          400,
+          3182.6875,
+          627.296875,
+          54.296875
+        ]
+      },
+      {
+        "text": "total_vram",
+        "rect": [
+          600.796875,
+          3214.984375,
+          105.34375,
+          22
+        ]
+      },
+      {
+        "text": "default_num_ctx",
+        "rect": [
+          753.96875,
+          3214.984375,
+          153.203125,
+          22
+        ]
+      },
+      {
+        "text": "~/.ollama/logs/server.log",
+        "rect": [
+          400,
+          3279.578125,
+          248.9375,
+          22
+        ]
+      },
+      {
+        "text": "journalctl -u ollama",
+        "rect": [
+          752.9375,
+          3279.578125,
+          201.078125,
+          22
+        ]
+      },
+      {
+        "text": "%LOCALAPPDATA%\\Ollama",
+        "rect": [
+          505.0625,
+          3311.875,
+          210.640625,
+          22
+        ]
+      },
+      {
+        "text": "ollama show <model>",
+        "rect": [
+          657.015625,
+          3507.0625,
+          191.5,
+          22
+        ]
+      },
+      {
+        "text": "context length",
+        "rect": [
+          422,
+          3539.359375,
+          143.625,
+          22
+        ]
+      },
+      {
+        "text": "num_ctx",
+        "rect": [
+          956.09375,
+          4063.5,
+          76.609375,
+          22
+        ]
+      },
+      {
+        "text": "launchctl setenv OLLAMA_CONTEXT_LENGTH 65536",
+        "rect": [
+          543.859375,
+          4612.15625,
+          430.828125,
+          22
+        ]
+      },
+      {
+        "text": "systemctl edit ollama.service",
+        "rect": [
+          618.78125,
+          4684.75,
+          287.234375,
+          22
+        ]
+      },
+      {
+        "text": "Environment=\"OLLAMA_CONTEXT_LENGTH=65536\"",
+        "rect": [
+          422,
+          4717.046875,
+          402.109375,
+          22
+        ]
+      },
+      {
+        "text": "[Service]",
+        "rect": [
+          891.84375,
+          4717.046875,
+          95.765625,
+          22
+        ]
+      },
+      {
+        "text": "systemctl daemon-reload",
+        "rect": [
+          471.265625,
+          4749.34375,
+          229.796875,
+          22
+        ]
+      },
+      {
+        "text": "systemctl restart ollama",
+        "rect": [
+          748.890625,
+          4749.34375,
+          239.359375,
+          22
+        ]
+      },
+      {
+        "text": "OLLAMA_CONTEXT_LENGTH",
+        "rect": [
+          683.328125,
+          4789.640625,
+          210.640625,
+          22
+        ]
+      },
+      {
+        "text": "-e OLLAMA_CONTEXT_LENGTH=65536",
+        "rect": [
+          550.1875,
+          4862.234375,
+          296.8125,
+          22
+        ]
+      },
+      {
+        "text": "docker run",
+        "rect": [
+          878.15625,
+          4862.234375,
+          105.34375,
+          22
+        ]
+      },
+      {
+        "text": "options",
+        "rect": [
+          423.375,
+          4948.828125,
+          76.609375,
+          22
+        ]
+      }
+    ],
+    "photo": "08-photo.png",
+    "photos": [
+      "08-photo.png"
+    ],
+    "captured_at": "2027-01-02T08:46:21+00:00"
+  },
+  {
+    "url": "https://aliteq.com/how-to-use-ollama-with-claude-code-2026",
+    "title": "Ollama With Claude Code, 1 Command (ollama launch claude), 24GB GPU \u00b7 Aliteq",
+    "claims": [
+      "A setup guide explains that pointing Claude Code at Ollama's hosted cloud sends the model run to Ollama's servers, so the user's code leaves the machine."
+    ],
+    "ok": true,
+    "top": "09-top.png",
+    "full": "09-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      352,
+      111.671875,
+      736,
+      90
+    ],
+    "blocks": [
+      {
+        "text": "As of Jan 2, 2027, 1 command: ollama launch claude. Set Ollama's context to 64K first, then it points Claude Code at a local model such as Qwen3.8 27B (about 20",
+        "rect": [
+          352,
+          213.671875,
+          736,
+          117
+        ]
+      },
+      {
+        "text": "This page has referral links: we earn a commission if you buy, at no cost to you.",
+        "rect": [
+          352,
+          903.859375,
+          736,
+          16.1875
+        ]
+      },
+      {
+        "text": "Where to rent a GPU, with our referral links:",
+        "rect": [
+          352,
+          932.046875,
+          736,
+          21.125
+        ]
+      },
+      {
+        "text": "Runpod: https://get.runpod.io/nuninlts (referral code nuninlts; sign up with Google and load $10 for a one-time bonus, a fixed $5 in Europe and $5 to $500 elsew",
+        "rect": [
+          372,
+          957.171875,
+          716,
+          42.625
+        ]
+      },
+      {
+        "text": "Vast.ai: https://cloud.vast.ai/?ref_id=623346 (referral code 623346; no sign-up bonus; we earn 3% of what you spend)",
+        "rect": [
+          372,
+          1003.796875,
+          716,
+          42.625
+        ]
+      },
+      {
+        "text": "Novita AI: https://novita.ai/?ref=zgy4mjj (referral code zgy4mjj; we earn 10% of a new customer's eligible usage for up to 180 days)",
+        "rect": [
+          372,
+          1050.421875,
+          716,
+          42.625
+        ]
+      },
+      {
+        "text": "Code checked working on January 2, 2027.",
+        "rect": [
+          352,
+          1097.046875,
+          736,
+          21.125
+        ]
+      },
+      {
+        "text": "The fast way: `ollama launch claude`",
+        "rect": [
+          352,
+          2117.8125,
+          736,
+          40.59375
+        ]
+      },
+      {
+        "text": "ollama launch claude # pick a model, configure Claude Code, start a session ollama launch claude --model qwen3.8:27b # skip the picker with a model you've pulle",
+        "rect": [
+          352,
+          2173.359375,
+          736,
+          77.5
+        ]
+      },
+      {
+        "text": "Note the app name is claude, not claude-code. Per Ollama's CLI reference (read December 19, 2026), ollama launch configures and starts an external app with an O",
+        "rect": [
+          352,
+          2269.546875,
+          736,
+          119
+        ]
+      },
+      {
+        "text": "Claude Code is Anthropic's terminal agent. It reads a codebase, edits files and runs commands. It normally talks to Anthropic's API, but since Ollama v0.14.0 ad",
+        "rect": [
+          352,
+          2407.234375,
+          736,
+          148.75
+        ]
+      },
+      {
+        "text": "Claude Code in your terminal, talking to a model on the box next to you. \u00b7 Illustration generated with Higgsfield",
+        "rect": [
+          352,
+          3318.375,
+          736,
+          22.390625
+        ]
+      },
+      {
+        "text": "Step 1: set the context length first",
+        "rect": [
+          352,
+          3368.515625,
+          736,
+          40.59375
+        ]
+      },
+      {
+        "text": "Do this before anything else. Ollama's Claude Code page says: \"For larger repositories, set the context length to 64k or higher.\" Its context-length page lists ",
+        "rect": [
+          352,
+          3427.796875,
+          736,
+          119
+        ]
+      },
+      {
+        "text": "# Ollama v0.34.4 docs \u2014 context-length OLLAMA_CONTEXT_LENGTH=64000 ollama serve # optional: halve the KV-cache memory (Ollama FAQ) OLLAMA_KV_CACHE_TYPE=q8_0 OLL",
+        "rect": [
+          352,
+          3561.75,
+          736,
+          142.75
+        ]
+      },
+      {
+        "text": "If you use the Ollama desktop app instead of ollama serve, the docs say to change the context slider in the app's settings. On Windows, Ollama reads your user a",
+        "rect": [
+          352,
+          3723.1875,
+          736,
+          89.25
+        ]
+      },
+      {
+        "text": "Step 2 (fast path): ollama launch claude",
+        "rect": [
+          352,
+          3854.1875,
+          736,
+          40.59375
+        ]
+      },
+      {
+        "text": "That's it. ollama launch arrived in Ollama v0.15.0. It lets you choose a model, configures Claude Code to use Ollama and starts the session. For scripts or CI, ",
+        "rect": [
+          352,
+          3984.171875,
+          736,
+          119
+        ]
+      },
+      {
+        "text": "# from Ollama's docs (Sep 25, 2026); swap in a local model name to stay offline ollama launch claude --model gemma4:cloud --yes -- -p \"how does this repository ",
+        "rect": [
+          352,
+          4118.125,
+          736,
+          77.5
+        ]
+      },
+      {
+        "text": "Note that the docs' example uses a :cloud model, which runs on Ollama's servers, not your GPU. If staying local is the point, use a model you've pulled, like qw",
+        "rect": [
+          352,
+          4214.3125,
+          736,
+          59.5
+        ]
+      },
+      {
+        "text": "Step 2 (manual path): three environment variables",
+        "rect": [
+          352,
+          4315.5625,
+          736,
+          40.59375
+        ]
+      },
+      {
+        "text": "If you'd rather wire it yourself, for example to keep your existing Claude Code install, the docs give the install commands and three variables:",
+        "rect": [
+          352,
+          4374.84375,
+          736,
+          59.5
+        ]
+      },
+      {
+        "text": "# 1. Install Claude Code (from Ollama's docs) # macOS / Linux curl -fsSL https://claude.ai/install.sh | bash # Windows (PowerShell) irm https://claude.ai/instal",
+        "rect": [
+          352,
+          4449.296875,
+          736,
+          316.75
+        ]
+      },
+      {
+        "text": "One gotcha the docs call out: Claude's own settings can override shell variables. If Claude Code still seems to hit Anthropic, check your Claude settings for a ",
+        "rect": [
+          352,
+          4907.171875,
+          736,
+          89.25
+        ]
+      },
+      {
+        "text": "Which local model, and will it fit?",
+        "rect": [
+          352,
+          5038.171875,
+          736,
+          40.59375
+        ]
+      },
+      {
+        "text": "Ollama's docs send you to its tools-capable models list. The model has to support tool calling, or Claude Code can't edit files or run commands. On a 24GB card ",
+        "rect": [
+          352,
+          5097.453125,
+          736,
+          178.5
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "aliteq.",
+        "rect": [
+          160,
+          1.5,
+          104.8125,
+          53
+        ]
+      },
+      {
+        "text": "AI Creation",
+        "rect": [
+          280.8125,
+          9.875,
+          113,
+          36.25
+        ]
+      },
+      {
+        "text": "Local AI",
+        "rect": [
+          395.8125,
+          9.875,
+          92,
+          36.25
+        ]
+      },
+      {
+        "text": "AI Hardware",
+        "rect": [
+          489.8125,
+          9.875,
+          120,
+          36.25
+        ]
+      },
+      {
+        "text": "AI for Business",
+        "rect": [
+          611.8125,
+          9.875,
+          141,
+          36.25
+        ]
+      },
+      {
+        "text": "AI Tutors",
+        "rect": [
+          754.8125,
+          9.875,
+          100,
+          36.25
+        ]
+      },
+      {
+        "text": "Tools & Prices",
+        "rect": [
+          856.8125,
+          9.875,
+          137,
+          36.25
+        ]
+      },
+      {
+        "text": "Rent a GPU",
+        "rect": [
+          995.8125,
+          9.875,
+          100,
+          36.25
+        ]
+      },
+      {
+        "text": "Search\u2026 Ctrl K",
+        "rect": [
+          1104,
+          10,
+          176,
+          36
+        ]
+      },
+      {
+        "text": "Ctrl K",
+        "rect": [
+          1215.0625,
+          17.125,
+          51.9375,
+          21.75
+        ]
+      },
+      {
+        "text": "Home",
+        "rect": [
+          352,
+          82.328125,
+          35,
+          16
+        ]
+      },
+      {
+        "text": "LOCAL AI",
+        "rect": [
+          405,
+          81,
+          74.140625,
+          18.671875
+        ]
+      },
+      {
+        "text": "By Ari Vale",
+        "rect": [
+          366,
+          346.671875,
+          73,
+          20
+        ]
+      },
+      {
+        "text": "nuninlts",
+        "rect": [
+          712,
+          959.171875,
+          65.796875,
+          18
+        ]
+      },
+      {
+        "text": "623346",
+        "rect": [
+          762,
+          1005.796875,
+          51.359375,
+          18
+        ]
+      },
+      {
+        "text": "zgy4mjj",
+        "rect": [
+          729,
+          1052.421875,
+          58.578125,
+          18
+        ]
+      },
+      {
+        "text": "Share on X",
+        "rect": [
+          411.8125,
+          1155.171875,
+          129.375,
+          44
+        ]
+      },
+      {
+        "text": "Copy link",
+        "rect": [
+          549.1875,
+          1155.171875,
+          118.1875,
+          44
+        ]
+      },
+      {
+        "text": "Share on Reddit",
+        "rect": [
+          679.375,
+          1155.171875,
+          44,
+          44
+        ]
+      },
+      {
+        "text": "Share on LinkedIn",
+        "rect": [
+          729.375,
+          1155.171875,
+          44,
+          44
+        ]
+      },
+      {
+        "text": "Share on Facebook",
+        "rect": [
+          779.375,
+          1155.171875,
+          44,
+          44
+        ]
+      },
+      {
+        "text": "Share on WhatsApp",
+        "rect": [
+          829.375,
+          1155.171875,
+          44,
+          44
+        ]
+      },
+      {
+        "text": "Share by email",
+        "rect": [
+          879.375,
+          1155.171875,
+          44,
+          44
+        ]
+      },
+      {
+        "text": "1 The fast way: `ollama launch claude`",
+        "rect": [
+          360,
+          1284.171875,
+          354,
+          44
+        ]
+      },
+      {
+        "text": "2 Step 1: set the context length first",
+        "rect": [
+          726,
+          1284.171875,
+          354,
+          44
+        ]
+      },
+      {
+        "text": "3 Step 2 (fast path): ollama launch claude",
+        "rect": [
+          360,
+          1330.171875,
+          354,
+          44
+        ]
+      },
+      {
+        "text": "4 Step 2 (manual path): three environment variables",
+        "rect": [
+          726,
+          1330.171875,
+          354,
+          50.46875
+        ]
+      },
+      {
+        "text": "5 Which local model, and will it fit?",
+        "rect": [
+          360,
+          1382.640625,
+          354,
+          44
+        ]
+      },
+      {
+        "text": "6 What doesn't work the same as Anthropic's API",
+        "rect": [
+          726,
+          1382.640625,
+          354,
+          50.46875
+        ]
+      },
+      {
+        "text": "8 Quick answers",
+        "rect": [
+          726,
+          1435.109375,
+          354,
+          44
+        ]
+      },
+      {
+        "text": "9 Sources",
+        "rect": [
+          360,
+          1487.578125,
+          354,
+          44
+        ]
+      },
+      {
+        "text": "ollama launch claude",
+        "rect": [
+          372,
+          1634.921875,
+          645.265625,
+          51.75
+        ]
+      },
+      {
+        "text": "claude --model <model>",
+        "rect": [
+          826,
+          1724.171875,
+          214.609375,
+          22
+        ]
+      },
+      {
+        "text": "OLLAMA_CONTEXT_LENGTH=64000 ollama serve",
+        "rect": [
+          372,
+          1753.921875,
+          634.671875,
+          51.75
+        ]
+      },
+      {
+        "text": "ollama ps",
+        "rect": [
+          739.578125,
+          1962.015625,
+          94.890625,
+          22
+        ]
+      },
+      {
+        "text": "claude",
+        "rect": [
+          522,
+          2273.546875,
+          67.265625,
+          22
+        ]
+      },
+      {
+        "text": "claude-code",
+        "rect": [
+          624.265625,
+          2273.546875,
+          113.3125,
+          22
+        ]
+      },
+      {
+        "text": "ollama launch",
+        "rect": [
+          429,
+          2303.296875,
+          131.734375,
+          22
+        ]
+      },
+      {
+        "text": "ollama serve",
+        "rect": [
+          703,
+          3727.1875,
+          122.515625,
+          22
+        ]
+      },
+      {
+        "text": "--yes",
+        "rect": [
+          480,
+          4047.671875,
+          58.0625,
+          22
+        ]
+      }
+    ],
+    "photo": "09-photo.png",
+    "photos": [
+      "09-photo.png",
+      "09-photo2.png"
+    ],
+    "captured_at": "2027-01-02T08:46:34+00:00"
+  },
+  {
+    "url": "https://ghuneim.us/blog/disabling-claude-code-telemetry/",
+    "title": "Disabling Telemetry in Claude Code - Mark Ghuneim",
+    "claims": [
+      "Claude Code's telemetry can be switched off with the DISABLE_TELEMETRY variable, which can be exported in the shell or placed in the env block of a settings file."
+    ],
+    "ok": true,
+    "top": "10-top.png",
+    "full": "10-full.png",
+    "full_height": 3885,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      400,
+      194.484375,
+      640,
+      112.3125
+    ],
+    "blocks": [
+      {
+        "text": "What Claude Code's telemetry environment variables actually control, how to switch them off, and what changes when you do.",
+        "rect": [
+          400,
+          367.890625,
+          640,
+          55.0625
+        ]
+      },
+      {
+        "text": "Claude Code sends telemetry from your machine to Anthropic. Telemetry here means usage and operational analytics: which features run, how often, and similar usa",
+        "rect": [
+          400,
+          555.328125,
+          640,
+          87.703125
+        ]
+      },
+      {
+        "text": "Telemetry is one of several outbound channels. The others are error reporting (operational error logging) and the feedback/bug command. These are controlled sep",
+        "rect": [
+          400,
+          664.28125,
+          640,
+          87.703125
+        ]
+      },
+      {
+        "text": "Telemetry is not the same as model training. Whether your coding sessions can be used to train Anthropic\u2019s models is governed by an account-level privacy settin",
+        "rect": [
+          400,
+          773.234375,
+          640,
+          146.171875
+        ]
+      },
+      {
+        "text": "On Bedrock, Vertex, Foundry, and Claude Platform on AWS, telemetry, error reporting, and bug reporting are off by default.",
+        "rect": [
+          400,
+          940.65625,
+          640,
+          58.46875
+        ]
+      },
+      {
+        "text": "The relevant environment variables are:",
+        "rect": [
+          400,
+          1020.375,
+          640,
+          29.234375
+        ]
+      },
+      {
+        "text": "DISABLE_TELEMETRY \u2014 opts out of usage analytics.",
+        "rect": [
+          422.9375,
+          1070.859375,
+          617.0625,
+          29.234375
+        ]
+      },
+      {
+        "text": "DISABLE_ERROR_REPORTING \u2014 opts out of operational error logging.",
+        "rect": [
+          422.9375,
+          1107.734375,
+          617.0625,
+          29.234375
+        ]
+      },
+      {
+        "text": "DISABLE_BUG_COMMAND \u2014 disables the bug-report command.",
+        "rect": [
+          422.9375,
+          1144.609375,
+          617.0625,
+          29.234375
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC \u2014 an aggregate switch that bundles DISABLE_AUTOUPDATER, DISABLE_BUG_COMMAND, DISABLE_ERROR_REPORTING, and DISABLE_TELEM",
+        "rect": [
+          422.9375,
+          1181.484375,
+          617.0625,
+          87.703125
+        ]
+      },
+      {
+        "text": "To disable telemetry for the current shell:",
+        "rect": [
+          400,
+          1394.953125,
+          640,
+          29.234375
+        ]
+      },
+      {
+        "text": "export DISABLE_TELEMETRY=1",
+        "rect": [
+          400,
+          1448.6875,
+          640,
+          60.390625
+        ]
+      },
+      {
+        "text": "To persist it, add it to settings.json. Use the user-level file at ~/.claude/settings.json to apply it to all your projects, or a project-level .claude/settings",
+        "rect": [
+          400,
+          1533.578125,
+          640,
+          87.703125
+        ]
+      },
+      {
+        "text": "{ \"env\": { \"DISABLE_TELEMETRY\": \"1\" } }",
+        "rect": [
+          400,
+          1645.78125,
+          640,
+          153.953125
+        ]
+      },
+      {
+        "text": "To disable telemetry, error reporting, the bug command, and the auto-updater together, use the aggregate switch instead:",
+        "rect": [
+          400,
+          1824.234375,
+          640,
+          58.46875
+        ]
+      },
+      {
+        "text": "{ \"env\": { \"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC\": \"1\" } }",
+        "rect": [
+          400,
+          1907.203125,
+          640,
+          153.953125
+        ]
+      },
+      {
+        "text": "A project-level .claude/settings.json checked into a repository applies the setting to everyone who works in that repository.",
+        "rect": [
+          422.9375,
+          2136.140625,
+          617.0625,
+          58.46875
+        ]
+      },
+      {
+        "text": "A shell environment variable takes precedence over the same key in settings.json. A pre-existing DISABLE_TELEMETRY=0 in a user\u2019s shell will override a repositor",
+        "rect": [
+          422.9375,
+          2202.25,
+          617.0625,
+          87.703125
+        ]
+      },
+      {
+        "text": "Setting DISABLE_TELEMETRY=1:",
+        "rect": [
+          400,
+          2415.71875,
+          640,
+          29.234375
+        ]
+      },
+      {
+        "text": "Stops usage analytics from leaving the machine.",
+        "rect": [
+          422.9375,
+          2466.203125,
+          617.0625,
+          29.234375
+        ]
+      },
+      {
+        "text": "Also stops Claude Code from fetching remote experiment gates. When gates are not fetched, Claude Code uses built-in default values for any behavior those gates ",
+        "rect": [
+          422.9375,
+          2503.078125,
+          617.0625,
+          87.703125
+        ]
+      },
+      {
+        "text": "Setting CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 additionally:",
+        "rect": [
+          400,
+          2612.03125,
+          640,
+          29.234375
+        ]
+      },
+      {
+        "text": "Disables the auto-updater. Updates become a manual task.",
+        "rect": [
+          422.9375,
+          2662.515625,
+          617.0625,
+          29.234375
+        ]
+      },
+      {
+        "text": "Disables error reporting and the bug command.",
+        "rect": [
+          422.9375,
+          2699.390625,
+          617.0625,
+          29.234375
+        ]
+      },
+      {
+        "text": "It does not change your model-training preference. That remains controlled by the account-level privacy setting.",
+        "rect": [
+          422.9375,
+          2800.359375,
+          617.0625,
+          58.46875
+        ]
+      },
+      {
+        "text": "It does not disable the WebFetch domain safety check. Before fetching a URL, the WebFetch tool sends the requested hostname (hostname only, not the full URL or ",
+        "rect": [
+          422.9375,
+          2866.46875,
+          617.0625,
+          175.40625
+        ]
+      },
+      {
+        "text": "Operational logging is separate from training. These variables reduce what leaves the machine operationally; they do not retroactively affect data already sent ",
+        "rect": [
+          400,
+          3063.125,
+          640,
+          87.703125
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "ghuneim.com",
+        "rect": [
+          176,
+          21.046875,
+          115.625,
+          33
+        ]
+      },
+      {
+        "text": "Writing",
+        "rect": [
+          831,
+          20,
+          53,
+          35.09375
+        ]
+      },
+      {
+        "text": "Exhibitions",
+        "rect": [
+          912,
+          20,
+          74,
+          35.09375
+        ]
+      },
+      {
+        "text": "Narrative",
+        "rect": [
+          1014,
+          20,
+          65,
+          35.09375
+        ]
+      },
+      {
+        "text": "Newsfeeds",
+        "rect": [
+          1107,
+          20,
+          79,
+          35.09375
+        ]
+      },
+      {
+        "text": "Library",
+        "rect": [
+          1214,
+          20,
+          50,
+          35.09375
+        ]
+      },
+      {
+        "text": "DISABLE_TELEMETRY",
+        "rect": [
+          426.328125,
+          1074.140625,
+          159.875,
+          21.4375
+        ]
+      },
+      {
+        "text": "DISABLE_ERROR_REPORTING",
+        "rect": [
+          426.328125,
+          1111.015625,
+          212.015625,
+          21.4375
+        ]
+      },
+      {
+        "text": "DISABLE_BUG_COMMAND",
+        "rect": [
+          426.328125,
+          1147.890625,
+          177.25,
+          21.4375
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+        "rect": [
+          426.328125,
+          1184.765625,
+          359.78125,
+          21.4375
+        ]
+      },
+      {
+        "text": "DISABLE_AUTOUPDATER",
+        "rect": [
+          426.328125,
+          1214,
+          177.25,
+          21.4375
+        ]
+      },
+      {
+        "text": "export DISABLE_TELEMETRY=1",
+        "rect": [
+          422,
+          1470.1875,
+          219.171875,
+          16
+        ]
+      },
+      {
+        "text": "settings.json",
+        "rect": [
+          556,
+          1536.859375,
+          125.09375,
+          21.4375
+        ]
+      },
+      {
+        "text": "~/.claude/settings.json",
+        "rect": [
+          400,
+          1566.09375,
+          212.015625,
+          21.4375
+        ]
+      },
+      {
+        "text": ".claude/settings.json",
+        "rect": [
+          400,
+          1595.328125,
+          194.640625,
+          21.4375
+        ]
+      },
+      {
+        "text": "{ \"env\": { \"DISABLE_TELEMETRY\": \"1\" } }",
+        "rect": [
+          422,
+          1667.28125,
+          236.03125,
+          109.5625
+        ]
+      },
+      {
+        "text": "DISABLE_TELEMETRY=0",
+        "rect": [
+          663.421875,
+          2234.765625,
+          177.25,
+          21.4375
+        ]
+      },
+      {
+        "text": "DISABLE_TELEMETRY=1",
+        "rect": [
+          456,
+          2419,
+          177.25,
+          21.4375
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1",
+        "rect": [
+          456,
+          2615.3125,
+          377.171875,
+          21.4375
+        ]
+      },
+      {
+        "text": "api.anthropic.com",
+        "rect": [
+          553.328125,
+          2928.21875,
+          159.875,
+          21.4375
+        ]
+      },
+      {
+        "text": "skipWebFetchPreflight: true",
+        "rect": [
+          556.328125,
+          3015.921875,
+          246.78125,
+          21.4375
+        ]
+      }
+    ],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2027-01-02T08:46:39+00:00"
+  },
+  {
+    "url": "https://strideaiacademy.com/blog/claude-code-environment-variables",
+    "title": "Claude Code Environment Variables Worth Setting",
+    "claims": [
+      "For DISABLE_TELEMETRY, any non-empty value counts as on, so setting it to 0 or false still opts out, and it must be unset to turn telemetry back on."
+    ],
+    "ok": true,
+    "top": "11-top.png",
+    "full": "11-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      360,
+      188,
+      720,
+      100.78125
+    ],
+    "blocks": [
+      {
+        "text": "Claude Code environment variables by job: auth, model, proxy, timeouts, telemetry and updates, plus how to set them in your shell or settings.json.",
+        "rect": [
+          360,
+          308.78125,
+          720,
+          58.5
+        ]
+      },
+      {
+        "text": "Josh Pocock \u00b7 Nov 22, 2026 \u00b7 8 min read",
+        "rect": [
+          360,
+          391.28125,
+          720,
+          20
+        ]
+      },
+      {
+        "text": "Claude Code environment variables let you change how it signs in, which model it uses, where requests go, how long commands can run and what it sends home. You ",
+        "rect": [
+          360,
+          1011.671875,
+          720,
+          148.75
+        ]
+      },
+      {
+        "text": "This guide covers how to set Claude Code env vars on each system, which value wins, and the variables most worth knowing, grouped by job: auth, model, proxy, ti",
+        "rect": [
+          360,
+          1181.671875,
+          720,
+          148.75
+        ]
+      },
+      {
+        "text": "How to set Claude Code environment variables",
+        "rect": [
+          360,
+          1392.015625,
+          720,
+          33.59375
+        ]
+      },
+      {
+        "text": "Set the variable, then launch claude from the same window. On Mac, Linux or WSL:",
+        "rect": [
+          360,
+          1473.796875,
+          720,
+          29.75
+        ]
+      },
+      {
+        "text": "export API_TIMEOUT_MS=\"1200000\" claude",
+        "rect": [
+          361,
+          1563.84375,
+          718,
+          93.5
+        ]
+      },
+      {
+        "text": "Add the export line to ~/.bashrc or ~/.zshrc to keep it. In Windows PowerShell:",
+        "rect": [
+          360,
+          1679.59375,
+          720,
+          29.75
+        ]
+      },
+      {
+        "text": "$env:API_TIMEOUT_MS = \"1200000\" claude",
+        "rect": [
+          361,
+          1769.640625,
+          718,
+          93.5
+        ]
+      },
+      {
+        "text": "To keep it in PowerShell, run [Environment]::SetEnvironmentVariable(\"API_TIMEOUT_MS\", \"1200000\", \"User\") and open a new terminal. In CMD, use set for one window",
+        "rect": [
+          360,
+          1885.390625,
+          720,
+          119
+        ]
+      },
+      {
+        "text": "Put variables under env in a settings file and they apply however claude was launched:",
+        "rect": [
+          360,
+          2076.578125,
+          720,
+          29.75
+        ]
+      },
+      {
+        "text": "{ \"env\": { \"API_TIMEOUT_MS\": \"1200000\", \"BASH_DEFAULT_TIMEOUT_MS\": \"300000\" } }",
+        "rect": [
+          361,
+          2166.625,
+          718,
+          212.5
+        ]
+      },
+      {
+        "text": "Which file you use decides who gets them. ~/.claude/settings.json is you everywhere, .claude/settings.json is everyone in the project, and .claude/settings.loca",
+        "rect": [
+          360,
+          2401.375,
+          720,
+          89.25
+        ]
+      },
+      {
+        "text": "Values are copied as written. No shell expands ~ or $HOME, so write full paths.",
+        "rect": [
+          383.796875,
+          2562.875,
+          696.203125,
+          29.75
+        ]
+      },
+      {
+        "text": "Saving the file updates a running session, except for features that read their variables once at startup, such as OpenTelemetry monitoring.",
+        "rect": [
+          383.796875,
+          2599.421875,
+          696.203125,
+          59.5
+        ]
+      },
+      {
+        "text": "You can't unset a variable from a file. To cancel a shell export you don't control, set it to \"\".",
+        "rect": [
+          383.796875,
+          2665.71875,
+          696.203125,
+          59.5
+        ]
+      },
+      {
+        "text": "Project files can't set some variables, such as CLAUDE_CONFIG_DIR and the OpenTelemetry exporter variables. Use your shell or user settings for those.",
+        "rect": [
+          383.796875,
+          2732.015625,
+          696.203125,
+          59.5
+        ]
+      },
+      {
+        "text": "When a variable is set in both your shell and a settings file env block, the settings file value applies in most sessions. Between settings files, normal settin",
+        "rect": [
+          360,
+          2896.890625,
+          720,
+          89.25
+        ]
+      },
+      {
+        "text": "Flags and commands vary by feature. The docs give two examples worth remembering:",
+        "rect": [
+          360,
+          3007.390625,
+          720,
+          29.75
+        ]
+      },
+      {
+        "text": "--model and /model override ANTHROPIC_MODEL.",
+        "rect": [
+          383.796875,
+          3058.390625,
+          696.203125,
+          29.75
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_EFFORT_LEVEL overrides --effort and /effort.",
+        "rect": [
+          383.796875,
+          3094.9375,
+          696.203125,
+          29.75
+        ]
+      },
+      {
+        "text": "For on/off variables, 1, true, yes or on turns a behavior on and 0, false, no or off turns it off. Three variables are exceptions: DISABLE_TELEMETRY, DISABLE_ER",
+        "rect": [
+          360,
+          3145.9375,
+          720,
+          119
+        ]
+      },
+      {
+        "text": "Sends an API key instead of using your subscription, even when you're logged in",
+        "rect": [
+          579.59375,
+          3414.546875,
+          500.40625,
+          72.40625
+        ]
+      },
+      {
+        "text": "Custom Authorization header value, prefixed with Bearer",
+        "rect": [
+          579.59375,
+          3486.953125,
+          500.40625,
+          45.8125
+        ]
+      },
+      {
+        "text": "A claude.ai OAuth token for scripts and CI, made with claude setup-token",
+        "rect": [
+          579.59375,
+          3532.765625,
+          500.40625,
+          72.40625
+        ]
+      },
+      {
+        "text": "Use Google Cloud's Agent Platform",
+        "rect": [
+          579.59375,
+          3650.984375,
+          500.40625,
+          45.8125
+        ]
+      },
+      {
+        "text": "The one to watch is ANTHROPIC_API_KEY. In interactive mode you approve it once, then it overrides your Pro, Max or Ultra plan and bills at API rates. In -p mode",
+        "rect": [
+          360,
+          3764.359375,
+          720,
+          148.75
+        ]
+      },
+      {
+        "text": "The model for the session. --model and /model override it",
+        "rect": [
+          635.59375,
+          4062.71875,
+          444.40625,
+          45.8125
+        ]
+      },
+      {
+        "text": "The model new sessions start on when nothing else picks one. Needs v2.1.236 or later",
+        "rect": [
+          635.59375,
+          4108.53125,
+          444.40625,
+          72.40625
+        ]
+      },
+      {
+        "text": "ANTHROPIC_DEFAULT_OPUS_MODEL",
+        "rect": [
+          360,
+          4180.9375,
+          275.59375,
+          45.8125
+        ]
+      },
+      {
+        "text": "The model ID the opus alias points to",
+        "rect": [
+          635.59375,
+          4180.9375,
+          444.40625,
+          45.8125
+        ]
+      },
+      {
+        "text": "ANTHROPIC_DEFAULT_SONNET_MODEL",
+        "rect": [
+          360,
+          4226.75,
+          275.59375,
+          45.8125
+        ]
+      },
+      {
+        "text": "The model ID the sonnet alias points to",
+        "rect": [
+          635.59375,
+          4226.75,
+          444.40625,
+          45.8125
+        ]
+      },
+      {
+        "text": "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+        "rect": [
+          360,
+          4272.5625,
+          275.59375,
+          72.40625
+        ]
+      },
+      {
+        "text": "The model ID the haiku alias points to, also used for background work",
+        "rect": [
+          635.59375,
+          4272.5625,
+          444.40625,
+          72.40625
+        ]
+      },
+      {
+        "text": "ANTHROPIC_DEFAULT_FABLE_MODEL",
+        "rect": [
+          360,
+          4344.96875,
+          275.59375,
+          45.8125
+        ]
+      },
+      {
+        "text": "The model ID the fable alias points to",
+        "rect": [
+          635.59375,
+          4344.96875,
+          444.40625,
+          45.8125
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_SUBAGENT_MODEL",
+        "rect": [
+          360,
+          4390.78125,
+          275.59375,
+          72.40625
+        ]
+      },
+      {
+        "text": "Default model for subagents, agent team teammates and workflow agents with no model set",
+        "rect": [
+          635.59375,
+          4390.78125,
+          444.40625,
+          72.40625
+        ]
+      },
+      {
+        "text": "Effort: low, medium, high, xhigh or max. auto sends no effort level",
+        "rect": [
+          635.59375,
+          4463.1875,
+          444.40625,
+          72.40625
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Stride AI Academy home",
+        "rect": [
+          112,
+          16,
+          177.59375,
+          32
+        ]
+      },
+      {
+        "text": "Curriculum",
+        "rect": [
+          457.796875,
+          23,
+          68,
+          18
+        ]
+      },
+      {
+        "text": "Results",
+        "rect": [
+          553.796875,
+          23,
+          48,
+          18
+        ]
+      },
+      {
+        "text": "Free guides",
+        "rect": [
+          629.796875,
+          23,
+          75,
+          18
+        ]
+      },
+      {
+        "text": "Pricing",
+        "rect": [
+          732.796875,
+          23,
+          44,
+          18
+        ]
+      },
+      {
+        "text": "FAQ",
+        "rect": [
+          804.796875,
+          23,
+          27,
+          18
+        ]
+      },
+      {
+        "text": "Blog",
+        "rect": [
+          859.796875,
+          23,
+          29,
+          18
+        ]
+      },
+      {
+        "text": "Toggle theme",
+        "rect": [
+          1057,
+          16,
+          32,
+          32
+        ]
+      },
+      {
+        "text": "Log in",
+        "rect": [
+          1101,
+          22,
+          57,
+          20
+        ]
+      },
+      {
+        "text": "Join the Academy",
+        "rect": [
+          1170,
+          14,
+          158,
+          36
+        ]
+      },
+      {
+        "text": "AI Coding",
+        "rect": [
+          412,
+          145,
+          62,
+          18
+        ]
+      },
+      {
+        "text": "claude",
+        "rect": [
+          552,
+          1073.6875,
+          66.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "env",
+        "rect": [
+          795.40625,
+          1073.6875,
+          39.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "export API_TIMEOUT_MS=\"1200000\" claude",
+        "rect": [
+          381.390625,
+          1583.84375,
+          279,
+          48.75
+        ]
+      },
+      {
+        "text": "export",
+        "rect": [
+          424,
+          1682.109375,
+          66.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "~/.bashrc",
+        "rect": [
+          545.40625,
+          1682.109375,
+          93.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "~/.zshrc",
+        "rect": [
+          662.8125,
+          1682.109375,
+          84.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "$env:API_TIMEOUT_MS = \"1200000\" claude",
+        "rect": [
+          381.390625,
+          1789.640625,
+          279,
+          48.75
+        ]
+      },
+      {
+        "text": "set",
+        "rect": [
+          621,
+          1947.40625,
+          39.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "setx",
+        "rect": [
+          808.40625,
+          1947.40625,
+          48.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "~/.claude/settings.json",
+        "rect": [
+          693,
+          2403.890625,
+          219.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": ".claude/settings.json",
+        "rect": [
+          360,
+          2433.640625,
+          201.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": ".claude/settings.local.json",
+        "rect": [
+          800.40625,
+          2433.640625,
+          255.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "$HOME",
+        "rect": [
+          813.203125,
+          2565.390625,
+          57.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "\"\"",
+        "rect": [
+          383.796875,
+          2697.984375,
+          30.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "CLAUDE_CONFIG_DIR",
+        "rect": [
+          769.796875,
+          2734.53125,
+          165.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "--model",
+        "rect": [
+          383.796875,
+          3060.90625,
+          75.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "/model",
+        "rect": [
+          496.203125,
+          3060.90625,
+          66.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "ANTHROPIC_MODEL",
+        "rect": [
+          633.609375,
+          3060.90625,
+          147.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_EFFORT_LEVEL",
+        "rect": [
+          383.796875,
+          3097.453125,
+          228.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "--effort",
+        "rect": [
+          692.203125,
+          3097.453125,
+          84.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "/effort",
+        "rect": [
+          813.609375,
+          3097.453125,
+          75.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "true",
+        "rect": [
+          546.40625,
+          3148.453125,
+          48.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "yes",
+        "rect": [
+          601.8125,
+          3148.453125,
+          39.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "on",
+        "rect": [
+          665.21875,
+          3148.453125,
+          30.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "false",
+        "rect": [
+          912.03125,
+          3148.453125,
+          57.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "no",
+        "rect": [
+          976.4375,
+          3148.453125,
+          30.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "off",
+        "rect": [
+          1030.84375,
+          3148.453125,
+          39.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "DISABLE_TELEMETRY",
+        "rect": [
+          687,
+          3178.203125,
+          165.40625,
+          23.96875
+        ]
+      },
+      {
+        "text": "DISABLE_ERROR_REPORTING",
+        "rect": [
+          859.40625,
+          3178.203125,
+          219.40625,
+          23.96875
+        ]
+      }
+    ],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2027-01-02T08:46:45+00:00"
+  },
+  {
+    "url": "https://www.getvoibe.com/resources/claude-code-privacy-settings/",
+    "title": "Claude Code Privacy Settings 2026: Every Env Var and Opt-Out | Voibe Resources",
+    "claims": [
+      "A privacy guide says Anthropic states that Claude Code's usage metrics never include code, prompts or file paths."
+    ],
+    "ok": true,
+    "top": "12-top.png",
+    "full": "12-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      236,
+      285.6875,
+      680,
+      96.3125
+    ],
+    "blocks": [
+      {
+        "text": "What CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC turns off and what it misses, plus the survey, telemetry, training and session-delete opt-outs.",
+        "rect": [
+          236,
+          398,
+          680,
+          88.3125
+        ]
+      },
+      {
+        "text": "August 5, 2026 \u00b7 Updated November 24, 2026 \u00b7 18 min read",
+        "rect": [
+          280,
+          535.109375,
+          333,
+          49.59375
+        ]
+      },
+      {
+        "text": "Claude Code Privacy Settings",
+        "rect": [
+          289.015625,
+          720.703125,
+          573.953125,
+          48.15625
+        ]
+      },
+      {
+        "text": "Every opt-out, env var, and toggle, in one place",
+        "rect": [
+          369,
+          782.859375,
+          414,
+          29.4375
+        ]
+      },
+      {
+        "text": "Verified against Anthropic's docs \u00b7 November 2026",
+        "rect": [
+          407,
+          826.296875,
+          338,
+          21.6875
+        ]
+      },
+      {
+        "text": "Claude Code Privacy Settings: The Full List in One Table",
+        "rect": [
+          236,
+          983.984375,
+          680,
+          28.796875
+        ]
+      },
+      {
+        "text": "Claude Code has more privacy controls than most AI coding tools, but no settings screen that shows them. They sit in three places: environment variables, a sett",
+        "rect": [
+          236,
+          1030.78125,
+          680,
+          122.375
+        ]
+      },
+      {
+        "text": "Developers have good reason to check where their code goes. The Stack Overflow 2025 Developer Survey asked about AI agents. 81% of respondents agreed they have ",
+        "rect": [
+          236,
+          1175.65625,
+          680,
+          91.78125
+        ]
+      },
+      {
+        "text": "Three moves cover most of what follows. Set CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 to switch off optional network traffic in one line. Turn off Help Improve",
+        "rect": [
+          236,
+          1289.9375,
+          680,
+          183.5625
+        ]
+      },
+      {
+        "text": "Every row below was checked against Anthropic's data usage page, environment-variable reference and settings reference on November 24, 2026.",
+        "rect": [
+          236,
+          1496,
+          680,
+          91.78125
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1",
+        "rect": [
+          145,
+          1678.78125,
+          202.140625,
+          94.671875
+        ]
+      },
+      {
+        "text": "Turns off auto-updates, telemetry, error reporting, /feedback, Claude-drafted feedback, release notes, PR status badge checks, availability checks and feature-f",
+        "rect": [
+          503.421875,
+          1678.78125,
+          503.578125,
+          94.671875
+        ]
+      },
+      {
+        "text": "Stops usage metrics (never code, prompts or file paths) and feature-flag fetching",
+        "rect": [
+          503.421875,
+          1773.453125,
+          503.578125,
+          71
+        ]
+      },
+      {
+        "text": "Same effect as DISABLE_TELEMETRY; a value of 0 leaves telemetry on",
+        "rect": [
+          503.421875,
+          1844.453125,
+          503.578125,
+          50.890625
+        ]
+      },
+      {
+        "text": "DISABLE_ERROR_REPORTING=1",
+        "rect": [
+          145,
+          1895.34375,
+          202.140625,
+          72.78125
+        ]
+      },
+      {
+        "text": "Stops error reports (secrets, file paths and emails are redacted before upload)",
+        "rect": [
+          503.421875,
+          1895.34375,
+          503.578125,
+          72.78125
+        ]
+      },
+      {
+        "text": "DISABLE_FEEDBACK_COMMAND=1",
+        "rect": [
+          145,
+          1968.125,
+          202.140625,
+          72.78125
+        ]
+      },
+      {
+        "text": "Disables /feedback, /bug, /share and Claude-drafted feedback; the old name DISABLE_BUG_COMMAND still works",
+        "rect": [
+          503.421875,
+          1968.125,
+          503.578125,
+          72.78125
+        ]
+      },
+      {
+        "text": "Stops background updates; DISABLE_UPDATES=1 also blocks manual updates",
+        "rect": [
+          503.421875,
+          2040.90625,
+          503.578125,
+          72.78125
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1",
+        "rect": [
+          145,
+          2113.6875,
+          202.140625,
+          72.78125
+        ]
+      },
+      {
+        "text": "Turns off the session quality survey and its transcript follow-up",
+        "rect": [
+          503.421875,
+          2113.6875,
+          503.578125,
+          72.78125
+        ]
+      },
+      {
+        "text": "Keeps the survey from appearing; values between 0 and 1 set how often it shows",
+        "rect": [
+          503.421875,
+          2186.46875,
+          503.578125,
+          72.78125
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_SKIP_PROMPT_HISTORY=1",
+        "rect": [
+          145,
+          2259.25,
+          202.140625,
+          72.78125
+        ]
+      },
+      {
+        "text": "Never writes session transcripts or prompt history to disk",
+        "rect": [
+          503.421875,
+          2259.25,
+          503.578125,
+          72.78125
+        ]
+      },
+      {
+        "text": "Days local transcripts are kept: default 30, minimum 1",
+        "rect": [
+          503.421875,
+          2332.03125,
+          503.578125,
+          50.890625
+        ]
+      },
+      {
+        "text": "skipWebFetchPreflight: true",
+        "rect": [
+          145,
+          2382.921875,
+          202.140625,
+          72.78125
+        ]
+      },
+      {
+        "text": "Stops the WebFetch hostname safety check, which the one-flag switch does not cover",
+        "rect": [
+          503.421875,
+          2382.921875,
+          503.578125,
+          72.78125
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL=1",
+        "rect": [
+          145,
+          2455.703125,
+          202.140625,
+          94.671875
+        ]
+      },
+      {
+        "text": "Skips registering the official plugin marketplace, also outside the one-flag switch",
+        "rect": [
+          503.421875,
+          2455.703125,
+          503.578125,
+          94.671875
+        ]
+      },
+      {
+        "text": "Help Improve our AI models \u2192 off",
+        "rect": [
+          145,
+          2550.375,
+          202.140625,
+          71
+        ]
+      },
+      {
+        "text": "Stops training on Free, Pro, Max and Ultra chats and coding sessions; retention drops from 5 years to 30 days",
+        "rect": [
+          503.421875,
+          2550.375,
+          503.578125,
+          71
+        ]
+      },
+      {
+        "text": "Deletes a project's transcripts, auto memory, prompt-history lines and saved state",
+        "rect": [
+          503.421875,
+          2621.375,
+          503.578125,
+          70
+        ]
+      },
+      {
+        "text": "The sections below follow the order most people need. The one-flag switch comes first, then the survey, each channel, the training toggle and session deletion. ",
+        "rect": [
+          236,
+          2732.375,
+          680,
+          122.375
+        ]
+      },
+      {
+        "text": "Where Claude Code's Privacy Settings Actually Live",
+        "rect": [
+          176,
+          2926.75,
+          800,
+          28.796875
+        ]
+      },
+      {
+        "text": "Three surfaces, no single screen",
+        "rect": [
+          176,
+          2961.546875,
+          800,
+          21.6875
+        ]
+      },
+      {
+        "text": "1. Environment variables CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 DISABLE_TELEMETRY=1 DISABLE_ERROR_REPORTING=1 DISABLE_FEEDBACK_COMMAND=1 CLAUDE_CODE_DISABLE",
+        "rect": [
+          176,
+          3007.234375,
+          256,
+          420
+        ]
+      },
+      {
+        "text": "Network channels + local transcript writes",
+        "rect": [
+          201,
+          3474.875,
+          206,
+          63.375
+        ]
+      },
+      {
+        "text": "2. settings.json \"cleanupPeriodDays\": 7 Local transcript retention (default 30, minimum 1) \"skipWebFetchPreflight\": true Stops the hostname check \"env\": { ... }",
+        "rect": [
+          448,
+          3007.234375,
+          256,
+          420
+        ]
+      },
+      {
+        "text": "Local transcript retention (default 30, minimum 1)",
+        "rect": [
+          473,
+          3110.3125,
+          206,
+          64.375
+        ]
+      },
+      {
+        "text": "\"skipWebFetchPreflight\": true",
+        "rect": [
+          473,
+          3174.6875,
+          206,
+          42.6875
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Resources",
+        "rect": [
+          236,
+          90,
+          71,
+          17
+        ]
+      },
+      {
+        "text": "Articles",
+        "rect": [
+          333,
+          88,
+          48,
+          21.6875
+        ]
+      },
+      {
+        "text": "Ayush",
+        "rect": [
+          280,
+          512.3125,
+          49,
+          20
+        ]
+      },
+      {
+        "text": "Full article \u00b7 18 min",
+        "rect": [
+          632,
+          513.3125,
+          163,
+          34
+        ]
+      },
+      {
+        "text": "Skim \u00b7 6 min",
+        "rect": [
+          797,
+          513.3125,
+          116,
+          34
+        ]
+      },
+      {
+        "text": "settings.json",
+        "rect": [
+          236,
+          1095.96875,
+          138.703125,
+          23
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1",
+        "rect": [
+          236,
+          1324.53125,
+          421.328125,
+          23
+        ]
+      },
+      {
+        "text": "claude purge",
+        "rect": [
+          458,
+          1416.3125,
+          128.953125,
+          23
+        ]
+      },
+      {
+        "text": "DISABLE_TELEMETRY=1",
+        "rect": [
+          163,
+          1789.453125,
+          156.0625,
+          19
+        ]
+      },
+      {
+        "text": "DO_NOT_TRACK=1",
+        "rect": [
+          163,
+          1860.453125,
+          118.15625,
+          19
+        ]
+      },
+      {
+        "text": "DISABLE_ERROR_REPORTING=1",
+        "rect": [
+          163,
+          1911.34375,
+          157.65625,
+          40.890625
+        ]
+      },
+      {
+        "text": "DISABLE_FEEDBACK_COMMAND=1",
+        "rect": [
+          163,
+          1984.125,
+          157.65625,
+          40.890625
+        ]
+      },
+      {
+        "text": "DISABLE_AUTOUPDATER=1",
+        "rect": [
+          163,
+          2056.90625,
+          157.65625,
+          40.890625
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1",
+        "rect": [
+          163,
+          2129.6875,
+          157.65625,
+          40.890625
+        ]
+      },
+      {
+        "text": "feedbackSurveyRate: 0",
+        "rect": [
+          163,
+          2202.46875,
+          150.0625,
+          40.890625
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_SKIP_PROMPT_HISTORY=1",
+        "rect": [
+          163,
+          2275.25,
+          157.65625,
+          40.890625
+        ]
+      },
+      {
+        "text": "cleanupPeriodDays",
+        "rect": [
+          163,
+          2348.03125,
+          140.90625,
+          19
+        ]
+      },
+      {
+        "text": "skipWebFetchPreflight: true",
+        "rect": [
+          163,
+          2398.921875,
+          157.65625,
+          40.890625
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL=1",
+        "rect": [
+          163,
+          2471.703125,
+          159.234375,
+          62.78125
+        ]
+      },
+      {
+        "text": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+        "rect": [
+          236,
+          4627.734375,
+          401.828125,
+          23
+        ]
+      },
+      {
+        "text": "claude import",
+        "rect": [
+          257.59375,
+          5081.265625,
+          601.484375,
+          53.59375
+        ]
+      },
+      {
+        "text": "Full \u00b7 18 min",
+        "rect": [
+          1059,
+          108,
+          90,
+          28
+        ]
+      },
+      {
+        "text": "Claude Code Privacy Settings",
+        "rect": [
+          1056,
+          189,
+          240,
+          35.59375
+        ]
+      },
+      {
+        "text": "Which Claude Code Privacy Settings You Need, by Account Type",
+        "rect": [
+          1056,
+          504.125,
+          240,
+          74.78125
+        ]
+      },
+      {
+        "text": "How to Delete Claude Code Sessions",
+        "rect": [
+          1056,
+          578.90625,
+          240,
+          55.1875
+        ]
+      },
+      {
+        "text": "What No Setting Changes",
+        "rect": [
+          1056,
+          634.09375,
+          240,
+          35.59375
+        ]
+      },
+      {
+        "text": "Voibe: A Private Voice Layer for a Claude Code Workflow",
+        "rect": [
+          1056,
+          669.6875,
+          240,
+          55.1875
+        ]
+      },
+      {
+        "text": "Claude Privacy, Page by Page",
+        "rect": [
+          1056,
+          724.875,
+          240,
+          35.59375
+        ]
+      },
+      {
+        "text": "Frequently Asked Questions",
+        "rect": [
+          1056,
+          760.46875,
+          240,
+          35.59375
+        ]
+      },
+      {
+        "text": "Back to top",
+        "rect": [
+          1056,
+          812.0625,
+          113,
+          21.6875
+        ]
+      },
+      {
+        "text": "Questions? Chat with us. We are online Chat with Voibe",
+        "rect": [
+          1362,
+          826,
+          54,
+          54
+        ]
+      },
+      {
+        "text": "Chat with Voibe",
+        "rect": [
+          1121.796875,
+          834,
+          229.203125,
+          38
+        ]
+      }
+    ],
+    "photo": "12-photo.png",
+    "photos": [
+      "12-photo.png"
+    ],
+    "captured_at": "2027-01-02T08:46:51+00:00"
+  },
+  {
+    "url": "https://claude.com/product/claude-code",
+    "title": "Claude Code by Anthropic | AI coding agent and assistant",
+    "claims": [],
+    "product": "Claude Code",
+    "anchors": [],
+    "ok": true,
+    "top": "13-top.png",
+    "full": "13-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      64,
+      228.71875,
+      393,
+      70.390625
+    ],
+    "blocks": [
+      {
+        "text": "Hand Claude a bug fix, test, or multi-day migration. You set its permissions. Steer and review from your desktop, terminal, IDE, Slack, or the web.",
+        "rect": [
+          64,
+          323.109375,
+          421.328125,
+          138
+        ]
+      },
+      {
+        "text": "Available for macOS, Linux, and Windows.",
+        "rect": [
+          64,
+          605.109375,
+          280,
+          24
+        ]
+      },
+      {
+        "text": "Other ways to use Claude Code:",
+        "rect": [
+          609.5,
+          729.84375,
+          221,
+          24
+        ]
+      },
+      {
+        "text": "I can reproduce it: the checkout form fires two POST /charges requests when the button is clicked twice before the first response lands. Tracing where the idemp",
+        "rect": [
+          833.328125,
+          326.59375,
+          493.671875,
+          63
+        ]
+      },
+      {
+        "text": "Root cause: createCharge() generates a new idempotency key per call instead of per checkout session, so the gateway treats the second click as a fresh charge. F",
+        "rect": [
+          833.328125,
+          498.34375,
+          493.671875,
+          84
+        ]
+      },
+      {
+        "text": "Get started with Claude Code",
+        "rect": [
+          362,
+          1358.25,
+          716,
+          62.390625
+        ]
+      },
+      {
+        "text": "Claude Code for every seat, with self-serve seat management and up to $500 per month in pooled API credits.",
+        "rect": [
+          273,
+          1756.828125,
+          402,
+          72
+        ]
+      },
+      {
+        "text": "Per seat / month if billed annually. For teams of 2 to 150.",
+        "rect": [
+          273,
+          1887.078125,
+          402,
+          19.1875
+        ]
+      },
+      {
+        "text": "Everything in Team, plus Claude Security, usage and ROI analytics, role-based access, spend limits, and custom data controls. Learn more",
+        "rect": [
+          765,
+          1756.828125,
+          402,
+          72
+        ]
+      },
+      {
+        "text": "Available on Team and Enterprise",
+        "rect": [
+          273,
+          2055.21875,
+          274,
+          27.1875
+        ]
+      },
+      {
+        "text": "Claude Code on web and mobile",
+        "rect": [
+          444,
+          2098.40625,
+          242,
+          24
+        ]
+      },
+      {
+        "text": "Claude Design, Slides, and Docs",
+        "rect": [
+          924,
+          2098.40625,
+          243,
+          24
+        ]
+      },
+      {
+        "text": "Deploying through the API or a cloud provider? See your options",
+        "rect": [
+          64,
+          2179.40625,
+          1312,
+          19.1875
+        ]
+      },
+      {
+        "text": "Usage limits apply. Prices shown don't include applicable tax. Price and plans are subject to change at Anthropic's discretion.",
+        "rect": [
+          480,
+          2206.59375,
+          480,
+          38.375
+        ]
+      },
+      {
+        "text": "Latest feature announcements",
+        "rect": [
+          328,
+          2374.96875,
+          288,
+          60
+        ]
+      },
+      {
+        "text": "Projects: Run related work as parallel threads. Now in beta on Team and Enterprise.",
+        "rect": [
+          769,
+          2406.56298828125,
+          398,
+          54.375
+        ]
+      },
+      {
+        "text": "Skills over MCP: MCP servers can now ship skills alongside their tools. Now in public beta.",
+        "rect": [
+          769,
+          2576.01611328125,
+          398,
+          54.375
+        ]
+      },
+      {
+        "text": "Claude Ship: Review pull requests, handle fixes, and apply your team\u2019s approval policy. Now in beta on Team and Enterprise.",
+        "rect": [
+          769,
+          2746.62744140625,
+          398,
+          81.5625
+        ]
+      },
+      {
+        "text": "What Claude Code can take on",
+        "rect": [
+          344.5,
+          3338.28125,
+          751,
+          62.390625
+        ]
+      },
+      {
+        "text": "Claude Code builds the plan, asks clarifying questions, and handles work that runs for hours or days.",
+        "rect": [
+          370,
+          3424.968994140625,
+          700,
+          69
+        ]
+      },
+      {
+        "text": "Or read the documentation",
+        "rect": [
+          627.5,
+          3585.171875,
+          185,
+          24
+        ]
+      },
+      {
+        "text": "I'm new to this codebase. Can you explain it to me? \u23fa\ufe0e I'll analyze the Excalidraw codebase structure and provide a high-level overview. \u23fa\ufe0e Analyze(what: \"Excal",
+        "rect": [
+          105,
+          3845.171875,
+          656.65625,
+          420
+        ]
+      },
+      {
+        "text": "Code onboarding Claude Code maps and explains large codebases in a few seconds. It uses agentic search to understand project structure and dependencies without ",
+        "rect": [
+          866.65625,
+          3850.96875,
+          509.34375,
+          102.796875
+        ]
+      },
+      {
+        "text": "Claude Code maps and explains large codebases in a few seconds. It uses agentic search to understand project structure and dependencies without you having to ma",
+        "rect": [
+          866.65625,
+          3881.765625,
+          509.34375,
+          72
+        ]
+      },
+      {
+        "text": "Turn issues into PRs Stop bouncing between tools. Claude Code works with GitHub, GitLab, and your command line tools to read issues, write code, run tests, and ",
+        "rect": [
+          866.65625,
+          3985.765625,
+          509.34375,
+          150.796875
+        ]
+      },
+      {
+        "text": "Stop bouncing between tools. Claude Code works with GitHub, GitLab, and your command line tools to read issues, write code, run tests, and open pull requests. F",
+        "rect": [
+          866.65625,
+          4016.5625,
+          509.34375,
+          120
+        ]
+      },
+      {
+        "text": "Run multi-hour refactors and migrations Claude Code is designed to follow imports across the repo, run your tests, and keep going when something breaks, checkin",
+        "rect": [
+          866.65625,
+          4168.5625,
+          509.34375,
+          102.796875
+        ]
+      },
+      {
+        "text": "Run multi-hour refactors and migrations",
+        "rect": [
+          866.65625,
+          4168.5625,
+          509.34375,
+          22.796875
+        ]
+      },
+      {
+        "text": "Claude Code is designed to follow imports across the repo, run your tests, and keep going when something breaks, checking with you when it needs a decision.",
+        "rect": [
+          866.65625,
+          4199.359375,
+          509.34375,
+          72
+        ]
+      },
+      {
+        "text": "import { getSymbol } from './localizationUtils'; describe('getSymbol', () => { it('finds the symbol for a code', () => { expect(getSymbol('EUR')).toBe('\u20ac'); });",
+        "rect": [
+          579.671875,
+          5167.78125,
+          334.25,
+          117.203125
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Product",
+        "rect": [
+          507,
+          22,
+          96,
+          40
+        ]
+      },
+      {
+        "text": "Developers",
+        "rect": [
+          603,
+          22,
+          122,
+          40
+        ]
+      },
+      {
+        "text": "Enterprise",
+        "rect": [
+          725,
+          22,
+          114,
+          40
+        ]
+      },
+      {
+        "text": "Resources",
+        "rect": [
+          839,
+          22,
+          116,
+          40
+        ]
+      },
+      {
+        "text": "Pricing",
+        "rect": [
+          955,
+          22,
+          88,
+          40
+        ]
+      },
+      {
+        "text": "Login",
+        "rect": [
+          1043,
+          22,
+          59,
+          40
+        ]
+      },
+      {
+        "text": "Contact sales",
+        "rect": [
+          1118,
+          24,
+          135,
+          36
+        ]
+      },
+      {
+        "text": "Try Claude",
+        "rect": [
+          1265,
+          24,
+          111,
+          36
+        ]
+      },
+      {
+        "text": "Explore here",
+        "rect": [
+          1279.546875,
+          97,
+          96.453125,
+          19.1875
+        ]
+      },
+      {
+        "text": "Download for Windows",
+        "rect": [
+          64,
+          501.109375,
+          421.328125,
+          40
+        ]
+      },
+      {
+        "text": "Read documentation (opens in new tab)",
+        "rect": [
+          64,
+          553.109375,
+          421.328125,
+          40
+        ]
+      },
+      {
+        "text": "Collapse sidebar",
+        "rect": [
+          617.328125,
+          203,
+          24,
+          24
+        ]
+      },
+      {
+        "text": "Back",
+        "rect": [
+          641.328125,
+          203,
+          24,
+          24
+        ]
+      },
+      {
+        "text": "Forward",
+        "rect": [
+          665.328125,
+          203,
+          24,
+          24
+        ]
+      },
+      {
+        "text": "Home",
+        "rect": [
+          715.328125,
+          202,
+          34,
+          26
+        ]
+      },
+      {
+        "text": "Code",
+        "rect": [
+          749.328125,
+          202,
+          34,
+          26
+        ]
+      },
+      {
+        "text": "New",
+        "rect": [
+          541.328125,
+          244,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "Projects New",
+        "rect": [
+          541.328125,
+          270,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "Artifacts",
+        "rect": [
+          541.328125,
+          296,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "Customize",
+        "rect": [
+          541.328125,
+          322,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "More",
+        "rect": [
+          541.328125,
+          348,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "Add a dark mode toggle to settings",
+        "rect": [
+          541.328125,
+          418,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "Weekly dependency audit",
+        "rect": [
+          541.328125,
+          478.5,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "Fix the double-charge bug in checkout",
+        "rect": [
+          541.328125,
+          539,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "Write tests for the payments module",
+        "rect": [
+          541.328125,
+          565.5,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "Explain what this repo does",
+        "rect": [
+          541.328125,
+          592,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "Layout's broken on mobile",
+        "rect": [
+          541.328125,
+          618.5,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "Debug flaky CI tests",
+        "rect": [
+          541.328125,
+          645,
+          243,
+          26
+        ]
+      },
+      {
+        "text": "POST /charges",
+        "rect": [
+          1149.328125,
+          327.59375,
+          98,
+          18
+        ]
+      },
+      {
+        "text": "Read 3 files, searched the checkout flow",
+        "rect": [
+          833.328125,
+          432.34375,
+          291,
+          21
+        ]
+      },
+      {
+        "text": "createCharge()",
+        "rect": [
+          915.328125,
+          499.34375,
+          104,
+          18
+        ]
+      },
+      {
+        "text": "Edited charges.ts +9 -3",
+        "rect": [
+          833.328125,
+          625.09375,
+          177,
+          21
+        ]
+      },
+      {
+        "text": "field: Describe a task or ask a question",
+        "rect": [
+          845.328125,
+          594.84375,
+          454.671875,
+          38
+        ]
+      },
+      {
+        "text": "Dictate",
+        "rect": [
+          859.328125,
+          636.84375,
+          37,
+          24
+        ]
+      },
+      {
+        "text": "Auto",
+        "rect": [
+          896.328125,
+          636.84375,
+          37,
+          24
+        ]
+      },
+      {
+        "text": "Opus",
+        "rect": [
+          1186,
+          636.84375,
+          39,
+          24
+        ]
+      },
+      {
+        "text": "Team & Enterprise",
+        "rect": [
+          585.375,
+          1520.640625,
+          160.046875,
+          40
+        ]
+      },
+      {
+        "text": "Individual",
+        "rect": [
+          745.421875,
+          1520.640625,
+          109.203125,
+          40
+        ]
+      },
+      {
+        "text": "Get Team plan (opens in new tab)",
+        "rect": [
+          273,
+          1933.21875,
+          402,
+          40
+        ]
+      },
+      {
+        "text": "Get Enterprise plan (opens in new tab)",
+        "rect": [
+          765,
+          1933.21875,
+          402,
+          40
+        ]
+      }
+    ],
+    "photo": null,
+    "photos": [],
+    "captured_at": "2027-01-02T08:47:01+00:00"
+  },
+  {
+    "url": "https://github.com/ollama/ollama",
+    "title": "GitHub - continuedev/continue: open-source coding agent \u00b7 GitHub",
+    "claims": [],
+    "product": "Ollama",
+    "anchors": [
+      "Claude Code",
+      "With"
+    ],
+    "ok": true,
+    "top": "14-top.png",
+    "full": "14-full.png",
+    "full_height": 5400,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      1056,
+      777,
+      272,
+      24
+    ],
+    "blocks": [
+      {
+        "text": ".claude/skills/docs-style",
+        "rect": [
+          113,
+          363,
+          360.796875,
+          40
+        ]
+      },
+      {
+        "text": "docs: add docs-style skill and TUI mode sample page",
+        "rect": [
+          473.796875,
+          363,
+          405.203125,
+          40
+        ]
+      },
+      {
+        "text": "feat: strip more hub config",
+        "rect": [
+          473.796875,
+          403,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "Revise bug report template checkboxes",
+        "rect": [
+          473.796875,
+          444,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "feat: .continue/environment.json (#7983)",
+        "rect": [
+          473.796875,
+          485,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "Merge upstream continuedev/continue main (47 commits)",
+        "rect": [
+          473.796875,
+          567,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "Replace community Discord links with GitHub Discussions",
+        "rect": [
+          473.796875,
+          608,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "Merge upstream continuedev/continue main into continue-fork",
+        "rect": [
+          473.796875,
+          649,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "fix(gui): remove GitHub issue reporting entrypoints (#12816)",
+        "rect": [
+          473.796875,
+          690,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "docs: remove Sign in link (login flow retired) (#13005)",
+        "rect": [
+          473.796875,
+          731,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "docs: remove Checks section and Hub references",
+        "rect": [
+          473.796875,
+          772,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "fix(cli): use explicit model definitions in default config instead of\u2026",
+        "rect": [
+          473.796875,
+          854,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "chore(deps): bump django from 4.2.22 to 4.2.27 in /manual-testing-san\u2026",
+        "rect": [
+          473.796875,
+          936,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "Update banner image with better proportions",
+        "rect": [
+          473.796875,
+          977,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "Add script to analyze file hotspots from git history (#8591)",
+        "rect": [
+          473.796875,
+          1059,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "Fix defunct hub.continue.dev URLs to point to continue.dev",
+        "rect": [
+          473.796875,
+          1100,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "add no misused promises rule",
+        "rect": [
+          473.796875,
+          1223,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "feat: add docs site as static Next.js export",
+        "rect": [
+          473.796875,
+          1264,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "Update Node.js LTS to v20.20.1 (#11506)",
+        "rect": [
+          473.796875,
+          1305,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "feat: husky for prettier (#7979)",
+        "rect": [
+          473.796875,
+          1387,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "remove border above input box",
+        "rect": [
+          473.796875,
+          1428,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "style: fix remaining prettier formatting issues",
+        "rect": [
+          473.796875,
+          1469,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "fix: Return the CLA (#6585)",
+        "rect": [
+          473.796875,
+          1510,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "npx prettier --check \"**/*.{js,jsx,ts,tsx,json,css,md}\" --ignore-path .",
+        "rect": [
+          473.796875,
+          1551,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "fix(ci): sync vscode lockfile, fix core type error, run prettier",
+        "rect": [
+          473.796875,
+          1674,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "chore: add testing checklist and rebuild core binary",
+        "rect": [
+          473.796875,
+          1756,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "docs-search-dark-mode-fix.png",
+        "rect": [
+          113,
+          1797,
+          360.796875,
+          41
+        ]
+      },
+      {
+        "text": "fix: resolve critical and high security vulnerabilities (#11848)",
+        "rect": [
+          473.796875,
+          1838,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "Add worktree copy configuration and ignore copy status files",
+        "rect": [
+          473.796875,
+          1961,
+          405.203125,
+          41
+        ]
+      },
+      {
+        "text": "Pioneering open-source coding agent",
+        "rect": [
+          145,
+          2166.59375,
+          838,
+          24
+        ]
+      },
+      {
+        "text": "Note: The continuedev/continue repository is no longer actively maintained and is read-only for all users.",
+        "rect": [
+          145,
+          2546.28125,
+          838,
+          24.390625
+        ]
+      },
+      {
+        "text": "Continue is a coding agent available as a CLI, VS Code extension, and JetBrains plugin.",
+        "rect": [
+          145,
+          2586.671875,
+          838,
+          24
+        ]
+      },
+      {
+        "text": "To learn how to configure Continue, how it works, and how to customize it, check out the Continue Docs.",
+        "rect": [
+          145,
+          2688.859375,
+          838,
+          24
+        ]
+      },
+      {
+        "text": "We polished Continue and did a final 2.0.0 release of the VS Code extension, CLI, and JetBrains plugin.",
+        "rect": [
+          145,
+          2791.046875,
+          838,
+          24
+        ]
+      },
+      {
+        "text": "This included removing anonymous telemetry, pulling out authentication, squashing bugs, and more.",
+        "rect": [
+          145,
+          2831.046875,
+          838,
+          24
+        ]
+      },
+      {
+        "text": "Note: We recommend using the Continue CLI instead of the JetBrains plugin.",
+        "rect": [
+          145,
+          3106.046875,
+          838,
+          24
+        ]
+      },
+      {
+        "text": "Thank you to the entire Continue community for helping us create a pioneering coding agent.",
+        "rect": [
+          145,
+          3252.234375,
+          838,
+          24
+        ]
+      },
+      {
+        "text": "What we built together pushed the boundaries of what AI developer tooling could be.",
+        "rect": [
+          145,
+          3292.234375,
+          838,
+          24
+        ]
+      },
+      {
+        "text": "We hope this codebase continues to serve as a foundation for others.",
+        "rect": [
+          145,
+          3332.234375,
+          838,
+          24
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Homepage",
+        "rect": [
+          16,
+          18,
+          32,
+          32
+        ]
+      },
+      {
+        "text": "Products",
+        "rect": [
+          64,
+          20,
+          93.171875,
+          28
+        ]
+      },
+      {
+        "text": "Developers",
+        "rect": [
+          157.171875,
+          20,
+          109.21875,
+          28
+        ]
+      },
+      {
+        "text": "Businesses",
+        "rect": [
+          266.390625,
+          20,
+          110,
+          28
+        ]
+      },
+      {
+        "text": "Resources",
+        "rect": [
+          376.390625,
+          20,
+          105.078125,
+          28
+        ]
+      },
+      {
+        "text": "Pricing",
+        "rect": [
+          481.46875,
+          20,
+          58.796875,
+          28
+        ]
+      },
+      {
+        "text": "Search /",
+        "rect": [
+          1022.765625,
+          16,
+          200,
+          36
+        ]
+      },
+      {
+        "text": "Sign in",
+        "rect": [
+          1230.765625,
+          18,
+          70.28125,
+          32
+        ]
+      },
+      {
+        "text": "Sign up",
+        "rect": [
+          1309.046875,
+          18,
+          74.953125,
+          32
+        ]
+      },
+      {
+        "text": "continuedev",
+        "rect": [
+          16,
+          84,
+          87.515625,
+          32
+        ]
+      },
+      {
+        "text": "continue",
+        "rect": [
+          118.515625,
+          84,
+          70.34375,
+          32
+        ]
+      },
+      {
+        "text": "Code",
+        "rect": [
+          16,
+          128,
+          75,
+          32
+        ]
+      },
+      {
+        "text": "Issues 239 (239)",
+        "rect": [
+          99,
+          128,
+          125.625,
+          32
+        ]
+      },
+      {
+        "text": "Pull requests 671 (671)",
+        "rect": [
+          232.625,
+          128,
+          169.953125,
+          32
+        ]
+      },
+      {
+        "text": "Actions",
+        "rect": [
+          410.578125,
+          128,
+          91.34375,
+          32
+        ]
+      },
+      {
+        "text": "Projects",
+        "rect": [
+          509.921875,
+          128,
+          95.25,
+          32
+        ]
+      },
+      {
+        "text": "Security and quality",
+        "rect": [
+          613.171875,
+          128,
+          173.046875,
+          32
+        ]
+      },
+      {
+        "text": "Insights",
+        "rect": [
+          794.21875,
+          128,
+          93.671875,
+          32
+        ]
+      },
+      {
+        "text": "Notifications",
+        "rect": [
+          997.21875,
+          188,
+          103.375,
+          28
+        ]
+      },
+      {
+        "text": "Fork5.7k (5.7k)",
+        "rect": [
+          1108.59375,
+          188,
+          103.359375,
+          28
+        ]
+      },
+      {
+        "text": "Star36.8k (36.8k)",
+        "rect": [
+          1219.953125,
+          188,
+          108.046875,
+          28
+        ]
+      },
+      {
+        "text": "main",
+        "rect": [
+          112,
+          261,
+          104.359375,
+          32
+        ]
+      },
+      {
+        "text": "field: Go to file",
+        "rect": [
+          702.53125,
+          262,
+          181,
+          30
+        ]
+      },
+      {
+        "text": "README",
+        "rect": [
+          121,
+          2028,
+          100.671875,
+          32
+        ]
+      },
+      {
+        "text": "Code of conduct",
+        "rect": [
+          229.671875,
+          2028,
+          150.4375,
+          32
+        ]
+      },
+      {
+        "text": "Contributing",
+        "rect": [
+          388.109375,
+          2028,
+          123.984375,
+          32
+        ]
+      },
+      {
+        "text": "Apache-2.0 license",
+        "rect": [
+          520.09375,
+          2028,
+          166.0625,
+          32
+        ]
+      },
+      {
+        "text": "Security",
+        "rect": [
+          694.15625,
+          2028,
+          95.25,
+          32
+        ]
+      },
+      {
+        "text": "Outline",
+        "rect": [
+          973,
+          2027.5,
+          34,
+          32
+        ]
+      },
+      {
+        "text": "continuedev/continue",
+        "rect": [
+          239.703125,
+          2549.5625,
+          174.03125,
+          20.4375
+        ]
+      }
+    ],
+    "photo": "14-photo.png",
+    "photos": [
+      "14-photo.png",
+      "14-photo2.png"
+    ],
+    "captured_at": "2027-01-02T08:47:09+00:00"
+  },
+  {
+    "url": "https://www.youtube.com/channel/UCrDwWp7EBBv4NwvScIpBDOA",
+    "title": "Anthropic - YouTube",
+    "claims": [],
+    "product": "Anthropic",
+    "lead": "channel",
+    "anchors": [
+      "Claude Code",
+      "Ollama",
+      "With"
+    ],
+    "ok": true,
+    "top": "15-top.png",
+    "full": "15-full.png",
+    "full_height": 1084,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": null,
+    "blocks": [
+      {
+        "text": "The different levels of how Claude thinks",
+        "rect": [
+          295,
+          250.125,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Translating Claude\u2019s thoughts into language",
+        "rect": [
+          513,
+          250.125,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Claude ran a business in our office",
+        "rect": [
+          949,
+          250.125,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Anthropic\u2019s philosopher answers your questions",
+        "rect": [
+          1167,
+          250.125,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "What is Al \"reward hacking\"\u2014and why do we worry about it?",
+        "rect": [
+          1385,
+          250.125,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "The latest from our biology team",
+        "rect": [
+          295,
+          677.25,
+          232,
+          20
+        ]
+      },
+      {
+        "text": "What could AI help us discover?",
+        "rect": [
+          657,
+          677.25,
+          224,
+          20
+        ]
+      },
+      {
+        "text": "Why we built\u2014and donated\u2014the Model Context Protocol (MCP)",
+        "rect": [
+          295,
+          964.25,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Claude Code updates: When to use Haiku 4.5, Claude Code on web, and more.",
+        "rect": [
+          513,
+          964.25,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Building more effective AI agents",
+        "rect": [
+          731,
+          964.25,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Building with MCP and the Claude API",
+        "rect": [
+          949,
+          964.25,
+          210,
+          40
+        ]
+      },
+      {
+        "text": "Building the future of agents with Claude",
+        "rect": [
+          1167,
+          964.25,
+          210,
+          40
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "Guide",
+        "rect": [
+          24,
+          16,
+          24,
+          24
+        ]
+      },
+      {
+        "text": "Skip navigation",
+        "rect": [
+          16,
+          -1000,
+          130,
+          40
+        ]
+      },
+      {
+        "text": "field: Search",
+        "rect": [
+          419,
+          16,
+          515,
+          24
+        ]
+      },
+      {
+        "text": "Search",
+        "rect": [
+          938,
+          8,
+          64,
+          40
+        ]
+      },
+      {
+        "text": "Search with your voice",
+        "rect": [
+          1018,
+          8,
+          40,
+          40
+        ]
+      },
+      {
+        "text": "Settings",
+        "rect": [
+          1279,
+          16,
+          24,
+          24
+        ]
+      },
+      {
+        "text": "More",
+        "rect": [
+          129,
+          864,
+          33,
+          20
+        ]
+      },
+      {
+        "text": "More actions",
+        "rect": [
+          475,
+          244.125,
+          40,
+          40
+        ]
+      },
+      {
+        "text": "Next",
+        "rect": [
+          1361,
+          163.0625,
+          40,
+          40
+        ]
+      }
+    ],
+    "photo": "15-photo.png",
+    "photos": [
+      "15-photo.png",
+      "15-photo2.png",
+      "15-photo3.png"
+    ],
+    "captured_at": "2027-01-02T08:47:30+00:00"
+  },
+  {
+    "url": "https://www.anthropic.com/",
+    "title": "Home \\ Anthropic",
+    "claims": [],
+    "product": "Anthropic",
+    "anchors": [
+      "Claude Code",
+      "Ollama",
+      "With"
+    ],
+    "ok": true,
+    "top": "16-top.png",
+    "full": "16-full.png",
+    "full_height": 3274,
+    "scale": 1.5,
+    "highlights": [],
+    "headline": [
+      80,
+      132,
+      1265,
+      152.953125
+    ],
+    "blocks": [
+      {
+        "text": "\ue11c Claude Opus 5.6 and Sonnet 5.6",
+        "rect": [
+          400.25,
+          570.796875,
+          624.5,
+          139.90625
+        ]
+      },
+      {
+        "text": "More intelligent models for coding, analysis, and visual work.",
+        "rect": [
+          472.5,
+          774.703125,
+          480,
+          61.96875
+        ]
+      },
+      {
+        "text": "Introducing Opus 5.6 and Sonnet 5.6",
+        "rect": [
+          112,
+          1250.53125,
+          347,
+          53.4375
+        ]
+      },
+      {
+        "text": "More intelligent models for coding, analysis, and visual work. Claude Opus 5.6 brings new depth to complex coding, knowledge work, and interactive artifacts, an",
+        "rect": [
+          112,
+          1315.96875,
+          347,
+          110.15625
+        ]
+      },
+      {
+        "text": "Introducing Claude Conjectures",
+        "rect": [
+          539,
+          1250.53125,
+          347,
+          26.71875
+        ]
+      },
+      {
+        "text": "An open catalog of promising biology ideas our scientists found with Claude, plus up to $100 million in grants to help researchers explore them.",
+        "rect": [
+          539,
+          1289.25,
+          347,
+          66.09375
+        ]
+      },
+      {
+        "text": "Introducing Fable 5.2 and Mythos 5.2",
+        "rect": [
+          966,
+          1250.53125,
+          347,
+          53.4375
+        ]
+      },
+      {
+        "text": "Our most capable models for daunting technical work. Claude Fable 5.2 sets a new bar in coding, finance, and the sciences.",
+        "rect": [
+          966,
+          1315.96875,
+          347,
+          66.09375
+        ]
+      },
+      {
+        "text": "Institute The Anthropic Institute Our effort to confront the most significant challenges that powerful AI will pose to our societies.",
+        "rect": [
+          64,
+          1864.234375,
+          320.25,
+          420
+        ]
+      },
+      {
+        "text": "Alignment Claude's Constitution A detailed description of our vision for Claude\u2019s values and behavior.",
+        "rect": [
+          384.25,
+          1864.234375,
+          320.25,
+          420
+        ]
+      },
+      {
+        "text": "Responsible Scaling Policy Responsible scaling policy Our voluntary framework for managing catastrophic risks from advanced AI systems.",
+        "rect": [
+          704.5,
+          1864.234375,
+          320.25,
+          420
+        ]
+      },
+      {
+        "text": "Responsible Scaling Policy",
+        "rect": [
+          772.5,
+          1864.234375,
+          167.390625,
+          20.015625
+        ]
+      },
+      {
+        "text": "Responsible scaling policy",
+        "rect": [
+          720.5,
+          2296.5625,
+          304.25,
+          26.71875
+        ]
+      },
+      {
+        "text": "Policy Core views on AI safety Why we believe AI safety research is critical, and how we approach it at Anthropic.",
+        "rect": [
+          1024.75,
+          1864.234375,
+          320.25,
+          420
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "text": "News",
+        "rect": [
+          80,
+          28,
+          70.53125,
+          28
+        ]
+      },
+      {
+        "text": "Research",
+        "rect": [
+          158.53125,
+          28,
+          110.046875,
+          28
+        ]
+      },
+      {
+        "text": "Policy",
+        "rect": [
+          276.578125,
+          28,
+          86.78125,
+          28
+        ]
+      },
+      {
+        "text": "Commitments",
+        "rect": [
+          371.359375,
+          28,
+          140.4375,
+          28
+        ]
+      },
+      {
+        "text": "Anthropic",
+        "rect": [
+          627.5,
+          30,
+          170,
+          24
+        ]
+      },
+      {
+        "text": "Company",
+        "rect": [
+          1038.765625,
+          28,
+          109.921875,
+          28
+        ]
+      },
+      {
+        "text": "Try Claude",
+        "rect": [
+          1156.6875,
+          28,
+          116.3125,
+          28
+        ]
+      },
+      {
+        "text": "field: Enter search...",
+        "rect": [
+          977,
+          27,
+          296,
+          30
+        ]
+      },
+      {
+        "text": "Search",
+        "rect": [
+          1281,
+          28,
+          28,
+          28
+        ]
+      },
+      {
+        "text": "Open menu",
+        "rect": [
+          1317,
+          28,
+          28,
+          28
+        ]
+      },
+      {
+        "text": "Read more",
+        "rect": [
+          569,
+          860.671875,
+          137,
+          36
+        ]
+      },
+      {
+        "text": "Pause video",
+        "rect": [
+          1362.59375,
+          1076.265625,
+          36,
+          36
+        ]
+      },
+      {
+        "text": "Related to Introducing Claude Opus 5.6 and Claude Sonnet 5.6",
+        "rect": [
+          112,
+          1216.515625,
+          36,
+          18
+        ]
+      },
+      {
+        "text": "Announcements",
+        "rect": [
+          164,
+          1216.515625,
+          106.703125,
+          16
+        ]
+      },
+      {
+        "text": "Read announcement",
+        "rect": [
+          112,
+          1630.21875,
+          347,
+          36
+        ]
+      },
+      {
+        "text": "Related to Introducing Claude Conjectures",
+        "rect": [
+          539,
+          1216.515625,
+          36,
+          18
+        ]
+      },
+      {
+        "text": "Science",
+        "rect": [
+          591,
+          1216.515625,
+          49.921875,
+          16
+        ]
+      },
+      {
+        "text": "Related to The Anthropic Institute",
+        "rect": [
+          80,
+          1866.234375,
+          36,
+          18
+        ]
+      },
+      {
+        "text": "Institute",
+        "rect": [
+          132,
+          1866.234375,
+          56.171875,
+          16
+        ]
+      },
+      {
+        "text": "Related to Claude's Constitution",
+        "rect": [
+          400.25,
+          1866.234375,
+          36,
+          18
+        ]
+      },
+      {
+        "text": "Alignment",
+        "rect": [
+          452.25,
+          1866.234375,
+          67.171875,
+          16
+        ]
+      },
+      {
+        "text": "Related to Responsible Scaling Policy",
+        "rect": [
+          720.5,
+          1866.234375,
+          36,
+          18
+        ]
+      },
+      {
+        "text": "Responsible Scaling Policy",
+        "rect": [
+          772.5,
+          1866.234375,
+          167.390625,
+          16
+        ]
+      },
+      {
+        "text": "Related to Core views on AI safety: When, why, what, and how",
+        "rect": [
+          1040.75,
+          1866.234375,
+          36,
+          18
+        ]
+      }
+    ],
+    "photo": "16-photo.png",
+    "photos": [
+      "16-photo.png"
+    ],
+    "captured_at": "2027-01-02T08:47:37+00:00"
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Anthropic",
+    "title": "Anthropic (picture)",
+    "claims": [],
+    "ok": true,
+    "picture_only": true,
+    "subject": "Anthropic",
+    "photo": "19-photo.png",
+    "photos": [
+      "19-photo.png"
+    ]
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Video_random-access_memory",
+    "title": "VRAM (picture)",
+    "claims": [],
+    "ok": true,
+    "picture_only": true,
+    "subject": "VRAM",
+    "photo": "20-photo.png",
+    "photos": [
+      "20-photo.png"
+    ]
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Server_room",
+    "title": "Server room (picture)",
+    "claims": [],
+    "ok": true,
+    "picture_only": true,
+    "subject": "Server room",
+    "photo": "21-photo.png",
+    "photos": [
+      "21-photo.png"
+    ]
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Graphics_processing_unit",
+    "title": "Graphics processing unit (picture)",
+    "claims": [],
+    "ok": true,
+    "picture_only": true,
+    "subject": "Graphics processing unit",
+    "photo": "22-photo.png",
+    "photos": [
+      "22-photo.png"
+    ]
+  }
+]

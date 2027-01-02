@@ -1,0 +1,16 @@
+{
+  "brand_preset": "golide-editorial",
+  "voice": "owner-choice",
+  "pacing": "fast",
+  "visual_density": 4,
+  "motion_intensity": 4,
+  "annotation_density": 3,
+  "avatar_frequency": 2,
+  "sound_design": 3,
+  "image_change_bias": 4,
+  "editorial_manifest": "beat-motion-audio-v1",
+  "schedule_rule": "studio-external-video",
+  "thumbnail_style": "scene:forever-loop|molten|#ffb21a|one-object|left",
+  "look3d": "layers",
+  "kit": "violet"
+}

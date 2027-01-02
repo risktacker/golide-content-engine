@@ -1,0 +1,1304 @@
+{
+  "title": "",
+  "chapters": [],
+  "lines": [
+    {
+      "chapter": 0,
+      "section": "claim",
+      "text": "You can use Claude Code free, forever.",
+      "emphasis": "free",
+      "visual": "icon_hero",
+      "subjects": [
+        "laptop",
+        "download arrow"
+      ],
+      "label": "Free forever",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "No $20 plan.",
+      "emphasis": "$20",
+      "visual": "cross_out",
+      "subjects": [
+        "price tag $20",
+        "crossed out wallet"
+      ],
+      "label": "No monthly fee",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "No daily limit.",
+      "emphasis": "daily limit",
+      "visual": "clock",
+      "subjects": [
+        "clock",
+        "empty counter"
+      ],
+      "label": "No daily limit",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "No card.",
+      "emphasis": "No card",
+      "visual": "cross_out",
+      "subjects": [
+        "credit card crossed out"
+      ],
+      "label": "No card needed",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "It takes 4 steps.",
+      "emphasis": "4 steps",
+      "visual": "staircase",
+      "subjects": [
+        "numbered steps 1 to 4"
+      ],
+      "label": "4 steps",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "But step 3 is 1 small setting, and if you skip it,",
+      "emphasis": "step 3",
+      "visual": "icon_hero",
+      "subjects": [
+        "settings slider",
+        "warning sign"
+      ],
+      "label": "Don't skip it",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Claude Code forgets what you asked.",
+      "emphasis": "forgets",
+      "visual": "icon_hero",
+      "subjects": [
+        "brain with fading memory",
+        "chat window"
+      ],
+      "label": "Memory runs out",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So stay with me, because first you need to know why this is free,",
+      "emphasis": "free",
+      "visual": "icon_hero",
+      "subjects": [
+        "price tag free",
+        "person pointing"
+      ],
+      "label": "Why it's free",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and what the catch is.",
+      "emphasis": "the catch",
+      "visual": "icon_hero",
+      "subjects": [
+        "hook",
+        "warning sign"
+      ],
+      "label": "The catch",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Here's the trick.",
+      "emphasis": "trick",
+      "visual": "icon_hero",
+      "subjects": [
+        "magic wand",
+        "top hat"
+      ],
+      "label": "The trick",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Claude Code is 2 things.",
+      "emphasis": "2 things",
+      "visual": "icon_pair",
+      "subjects": [
+        "two boxes"
+      ],
+      "label": "Two parts",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "There's the app, and there's the AI model inside it.",
+      "emphasis": "AI model",
+      "visual": "icon_pair",
+      "subjects": [
+        "app window",
+        "brain chip"
+      ],
+      "label": "App vs model",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The app is the car.",
+      "emphasis": "car",
+      "visual": "icon_hero",
+      "subjects": [
+        "car"
+      ],
+      "label": "App = car",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The model is the engine.",
+      "emphasis": "engine",
+      "visual": "icon_hero",
+      "subjects": [
+        "engine"
+      ],
+      "label": "Model = engine",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "The car is free to download.",
+      "emphasis": "free",
+      "visual": "icon_hero",
+      "subjects": [
+        "car",
+        "download arrow"
+      ],
+      "label": "Free download",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "You only pay for the engine.",
+      "emphasis": "pay",
+      "visual": "icon_hero",
+      "subjects": [
+        "engine",
+        "coin"
+      ],
+      "label": "Pay for engine",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So we change the engine.",
+      "emphasis": "change",
+      "visual": "icon_flow",
+      "subjects": [
+        "engine swap",
+        "wrench"
+      ],
+      "label": "Swap the engine",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Ollama is a free app that runs AI models on your own computer.",
+      "emphasis": "Ollama",
+      "visual": "icon_hero",
+      "subjects": [
+        "Ollama logo",
+        "laptop"
+      ],
+      "label": "Meet Ollama",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Not on somebody's server.",
+      "emphasis": "server",
+      "visual": "cross_out",
+      "subjects": [
+        "server rack crossed out",
+        "cloud"
+      ],
+      "label": "Not a server",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Yours.",
+      "emphasis": "Yours",
+      "visual": "icon_hero",
+      "subjects": [
+        "laptop",
+        "hand on laptop"
+      ],
+      "label": "Runs on yours",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So nobody counts your messages,",
+      "emphasis": "counts",
+      "visual": "cross_out",
+      "subjects": [
+        "message bubbles",
+        "counter crossed out"
+      ],
+      "label": "No message count",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and nobody tells you to come back in 5 hours.",
+      "emphasis": "5 hours",
+      "visual": "clock",
+      "subjects": [
+        "clock",
+        "hourglass"
+      ],
+      "label": "No 5-hour wait",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "You can use it all day, and the bill is still 0.",
+      "emphasis": "still 0",
+      "visual": "icon_hero",
+      "subjects": [
+        "sun",
+        "bill showing zero"
+      ],
+      "label": "Zero bill",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Now, the catch.",
+      "emphasis": "catch",
+      "visual": "icon_hero",
+      "subjects": [
+        "warning sign"
+      ],
+      "label": "The catch",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "You're driving a Mercedes with a Toyota engine.",
+      "emphasis": "Toyota engine",
+      "visual": "icon_pair",
+      "subjects": [
+        "Mercedes car",
+        "Toyota engine"
+      ],
+      "label": "Mercedes, Toyota engine",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "It's not as strong as Claude.",
+      "emphasis": "Claude",
+      "visual": "split_compare",
+      "subjects": [
+        "weak engine",
+        "Claude logo"
+      ],
+      "label": "Less powerful",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "In 1 test of 12 coding jobs,",
+      "emphasis": "test",
+      "visual": "checklist",
+      "subjects": [
+        "test checklist",
+        "code brackets"
+      ],
+      "label": "12 coding jobs",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "a small free model passed about 4 in 10.",
+      "emphasis": "4 in 10",
+      "visual": "bar_chart",
+      "subjects": [
+        "small engine",
+        "pass ratio"
+      ],
+      "label": "4 of 10 pass",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "A bigger one passed about 86 in 100.",
+      "emphasis": "86 in 100",
+      "visual": "bar_chart",
+      "subjects": [
+        "big engine",
+        "pass ratio bar"
+      ],
+      "label": "86 of 100 pass",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So the engine you pick changes everything.",
+      "emphasis": "changes everything",
+      "visual": "icon_hero",
+      "subjects": [
+        "engine choice",
+        "lightning"
+      ],
+      "label": "Engine choice matters",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And which one can you pick?",
+      "emphasis": "which one",
+      "visual": "icon_pair",
+      "subjects": [
+        "question mark",
+        "engine options"
+      ],
+      "label": "Pick your engine",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Look at your computer's memory.",
+      "emphasis": "memory",
+      "visual": "icon_hero",
+      "subjects": [
+        "laptop",
+        "RAM chip"
+      ],
+      "label": "Check memory",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "With 16 gigabytes, you run the small one.",
+      "emphasis": "16 gigabytes",
+      "visual": "gauge",
+      "subjects": [
+        "RAM chip 16GB",
+        "small engine"
+      ],
+      "label": "16 GB: small",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "It's good for small fixes, and for learning.",
+      "emphasis": "small fixes",
+      "visual": "icon_pair",
+      "subjects": [
+        "wrench",
+        "graduation cap"
+      ],
+      "label": "Small fixes",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "With 32, you can run a real coding model.",
+      "emphasis": "32",
+      "visual": "gauge",
+      "subjects": [
+        "RAM chip 32GB",
+        "coding model"
+      ],
+      "label": "32 GB: real",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "With 48 or more, you're comfortable.",
+      "emphasis": "48",
+      "visual": "gauge",
+      "subjects": [
+        "RAM chip 48GB",
+        "smiling laptop"
+      ],
+      "label": "48 GB: comfortable",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And don't buy a new computer for this.",
+      "emphasis": "don't buy",
+      "visual": "cross_out",
+      "subjects": [
+        "laptop crossed out",
+        "shopping cart"
+      ],
+      "label": "Skip new laptop",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Start with the one you have.",
+      "emphasis": "Start",
+      "visual": "icon_hero",
+      "subjects": [
+        "existing laptop"
+      ],
+      "label": "Use your laptop",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "But is it safe?",
+      "emphasis": "safe",
+      "visual": "icon_hero",
+      "subjects": [
+        "shield",
+        "padlock"
+      ],
+      "label": "Is it safe?",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "With a local model, your code and your questions stay on your computer.",
+      "emphasis": "local model",
+      "visual": "icon_hero",
+      "subjects": [
+        "laptop",
+        "lock"
+      ],
+      "label": "Stays local",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Claude Code still sends some usage numbers to Anthropic,",
+      "emphasis": "usage numbers",
+      "visual": "icon_flow",
+      "subjects": [
+        "data arrow",
+        "Anthropic logo"
+      ],
+      "label": "Usage numbers sent",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and Anthropic says your code is never in them.",
+      "emphasis": "never",
+      "visual": "cross_out",
+      "subjects": [
+        "code file crossed out",
+        "Anthropic logo"
+      ],
+      "label": "Code never sent",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "You can turn that off too.",
+      "emphasis": "turn",
+      "visual": "icon_hero",
+      "subjects": [
+        "toggle switch off"
+      ],
+      "label": "Turn it off",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "I'll give you the setting at the end.",
+      "emphasis": "setting",
+      "visual": "icon_hero",
+      "subjects": [
+        "settings gear"
+      ],
+      "label": "The setting",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Okay.",
+      "emphasis": "Okay",
+      "visual": "icon_hero",
+      "subjects": [
+        "hand gesture"
+      ],
+      "label": "",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Let's set it up.",
+      "emphasis": "set",
+      "visual": "icon_hero",
+      "subjects": [
+        "toolbox",
+        "laptop"
+      ],
+      "label": "Let's set up",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Step 1.",
+      "emphasis": "Step 1",
+      "visual": "ladder",
+      "subjects": [
+        "number 1 card"
+      ],
+      "label": "Step 1",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Install Claude Code and Ollama.",
+      "emphasis": "Install",
+      "visual": "icon_pair",
+      "subjects": [
+        "download arrow",
+        "two app icons"
+      ],
+      "label": "Install both",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Both are free to download.",
+      "emphasis": "free",
+      "visual": "icon_hero",
+      "subjects": [
+        "download icon",
+        "price tag 0"
+      ],
+      "label": "Both free",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Step 2.",
+      "emphasis": "Step 2",
+      "visual": "ladder",
+      "subjects": [
+        "number 2 card"
+      ],
+      "label": "Step 2",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Get your engine.",
+      "emphasis": "engine",
+      "visual": "icon_hero",
+      "subjects": [
+        "engine"
+      ],
+      "label": "Get the engine",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Open your terminal.",
+      "emphasis": "terminal",
+      "visual": "icon_hero",
+      "subjects": [
+        "terminal window",
+        "laptop"
+      ],
+      "label": "Open terminal",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "For a computer with 16 gigabytes, type: ollama pull qwen3.5:9b.",
+      "emphasis": "qwen3.5:9b",
+      "visual": "icon_pair",
+      "subjects": [
+        "terminal command",
+        "16 GB laptop"
+      ],
+      "label": "Small model",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "For 32 gigabytes, type: ollama pull qwen3-coder.",
+      "emphasis": "qwen3-coder",
+      "visual": "icon_pair",
+      "subjects": [
+        "terminal command",
+        "32 GB chip"
+      ],
+      "label": "Coding model",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "It's a big download, so give it time.",
+      "emphasis": "big download",
+      "visual": "clock",
+      "subjects": [
+        "download progress bar",
+        "hourglass"
+      ],
+      "label": "Big download",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Quick one before step 3.",
+      "emphasis": "Quick one",
+      "visual": "icon_hero",
+      "subjects": [
+        "video clip",
+        "scissors"
+      ],
+      "label": "Quick break",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "If you have a long video, like a podcast or a talk,",
+      "emphasis": "long video",
+      "visual": "icon_pair",
+      "subjects": [
+        "podcast mic",
+        "video timeline"
+      ],
+      "label": "Long videos",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "we built GoClip.",
+      "emphasis": "GoClip",
+      "visual": "icon_hero",
+      "subjects": [
+        "GoClip logo",
+        "editing app"
+      ],
+      "label": "GoClip",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "It finds the best moments and turns them into edited Shorts for you.",
+      "emphasis": "edited Shorts",
+      "visual": "icon_flow",
+      "subjects": [
+        "video clip",
+        "vertical phone"
+      ],
+      "label": "Edited Shorts",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "You can try it free with 30 minutes, while the free spots last.",
+      "emphasis": "30 minutes",
+      "visual": "clock",
+      "subjects": [
+        "timer 30 min",
+        "free ticket"
+      ],
+      "label": "Free 30 minutes",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "It's on golidee.com.",
+      "emphasis": "golidee.com",
+      "visual": "icon_hero",
+      "subjects": [
+        "website browser"
+      ],
+      "label": "golidee.com",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Step 3.",
+      "emphasis": "Step 3",
+      "visual": "ladder",
+      "subjects": [
+        "number 3 card"
+      ],
+      "label": "Step 3",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "This is the one you can't skip.",
+      "emphasis": "can't skip",
+      "visual": "cross_out",
+      "subjects": [
+        "skip button crossed out",
+        "warning"
+      ],
+      "label": "Don't skip",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Open Ollama, go to settings, and find context length.",
+      "emphasis": "context length",
+      "visual": "icon_hero",
+      "subjects": [
+        "Ollama settings window",
+        "slider"
+      ],
+      "label": "Find context length",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "That's how much the model can remember.",
+      "emphasis": "remember",
+      "visual": "icon_hero",
+      "subjects": [
+        "brain memory",
+        "model chip"
+      ],
+      "label": "Model memory",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "On many computers it starts at about 4,000.",
+      "emphasis": "4,000",
+      "visual": "gauge",
+      "subjects": [
+        "slider at 4000",
+        "laptop"
+      ],
+      "label": "Starts at 4,000",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Claude Code needs about 64,000.",
+      "emphasis": "64,000",
+      "visual": "gauge",
+      "subjects": [
+        "gauge 64000",
+        "Claude logo"
+      ],
+      "label": "Needs 64,000",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Move the slider to 64, and you're good.",
+      "emphasis": "64",
+      "visual": "gauge",
+      "subjects": [
+        "slider",
+        "checkmark"
+      ],
+      "label": "Slider to 64",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Step 4.",
+      "emphasis": "Step 4",
+      "visual": "ladder",
+      "subjects": [
+        "number 4 card"
+      ],
+      "label": "Step 4",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Type: ollama launch claude.",
+      "emphasis": "launch claude",
+      "visual": "icon_flow",
+      "subjects": [
+        "terminal command",
+        "Claude logo"
+      ],
+      "label": "Launch Claude",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Pick the model you downloaded.",
+      "emphasis": "downloaded",
+      "visual": "checklist",
+      "subjects": [
+        "model list",
+        "checkmark"
+      ],
+      "label": "Pick your model",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And that's it.",
+      "emphasis": "that's it",
+      "visual": "icon_hero",
+      "subjects": [
+        "checkmark",
+        "finish flag"
+      ],
+      "label": "All set",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "You're inside Claude Code, and you're paying nothing.",
+      "emphasis": "paying nothing",
+      "visual": "icon_hero",
+      "subjects": [
+        "Claude Code window",
+        "zero coin"
+      ],
+      "label": "Paying nothing",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Now check that it's really running on your computer.",
+      "emphasis": "really running",
+      "visual": "icon_hero",
+      "subjects": [
+        "magnifier",
+        "laptop"
+      ],
+      "label": "Check it runs",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Open a second terminal and type: ollama ps.",
+      "emphasis": "ollama ps",
+      "visual": "icon_pair",
+      "subjects": [
+        "second terminal window",
+        "command"
+      ],
+      "label": "Run ollama ps",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "If it says 100% GPU, you're fine.",
+      "emphasis": "100% GPU",
+      "visual": "gauge",
+      "subjects": [
+        "gauge 100%",
+        "GPU chip"
+      ],
+      "label": "100% GPU",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "If it doesn't, the model is too big.",
+      "emphasis": "too big",
+      "visual": "icon_hero",
+      "subjects": [
+        "oversized model box",
+        "overheating laptop"
+      ],
+      "label": "Too big",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Pick a smaller one.",
+      "emphasis": "smaller",
+      "visual": "icon_hero",
+      "subjects": [
+        "small model box",
+        "arrow down"
+      ],
+      "label": "Go smaller",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And watch out for 1 word.",
+      "emphasis": "1 word",
+      "visual": "icon_hero",
+      "subjects": [
+        "warning sign",
+        "word cloud"
+      ],
+      "label": "Watch out",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Cloud.",
+      "emphasis": "Cloud",
+      "visual": "icon_hero",
+      "subjects": [
+        "cloud",
+        "server rack"
+      ],
+      "label": "Cloud means paid",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "If the model's name ends in cloud, it isn't running on your computer.",
+      "emphasis": "cloud",
+      "visual": "cross_out",
+      "subjects": [
+        "model name tag",
+        "laptop crossed out"
+      ],
+      "label": "Not on your PC",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "It's on Ollama's servers, and you pay for it.",
+      "emphasis": "you pay",
+      "visual": "icon_flow",
+      "subjects": [
+        "server rack",
+        "credit card"
+      ],
+      "label": "You pay",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "That's how people think they're free, and then they get a bill.",
+      "emphasis": "get a bill",
+      "visual": "icon_hero",
+      "subjects": [
+        "surprised person",
+        "bill"
+      ],
+      "label": "Surprise bill",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And here's the setting I promised you.",
+      "emphasis": "setting",
+      "visual": "icon_hero",
+      "subjects": [
+        "settings gear",
+        "handshake"
+      ],
+      "label": "The setting",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "It's called DISABLE_TELEMETRY.",
+      "emphasis": "DISABLE_TELEMETRY",
+      "visual": "icon_pair",
+      "subjects": [
+        "terminal variable",
+        "toggle"
+      ],
+      "label": "DISABLE_TELEMETRY",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Set it to 1, and the usage numbers stop.",
+      "emphasis": "stop",
+      "visual": "icon_hero",
+      "subjects": [
+        "toggle set to 1",
+        "stop sign"
+      ],
+      "label": "Usage stops",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So should you cancel your $20 plan?",
+      "emphasis": "cancel",
+      "visual": "icon_pair",
+      "subjects": [
+        "$20 bill",
+        "scissors"
+      ],
+      "label": "Keep the plan?",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "If you build big things every day, no.",
+      "emphasis": "big things",
+      "visual": "icon_hero",
+      "subjects": [
+        "large build blocks",
+        "calendar"
+      ],
+      "label": "Heavy daily use",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Keep Claude for the hard jobs.",
+      "emphasis": "Keep Claude",
+      "visual": "icon_hero",
+      "subjects": [
+        "Claude logo",
+        "hard mountain"
+      ],
+      "label": "Keep Claude",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "But for small fixes, for learning, and for the days you hit your limit,",
+      "emphasis": "hit your limit",
+      "visual": "icon_grid",
+      "subjects": [
+        "full limit meter",
+        "student"
+      ],
+      "label": "Limit reached",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "this is your second engine.",
+      "emphasis": "second engine",
+      "visual": "icon_hero",
+      "subjects": [
+        "second engine",
+        "spare part"
+      ],
+      "label": "Second engine",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And it never runs out.",
+      "emphasis": "never runs out",
+      "visual": "icon_hero",
+      "subjects": [
+        "infinity symbol",
+        "engine"
+      ],
+      "label": "Never runs out",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "1 honest thing.",
+      "emphasis": "honest thing",
+      "visual": "icon_hero",
+      "subjects": [
+        "speech bubble",
+        "handshake"
+      ],
+      "label": "Honest note",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Anthropic doesn't support this setup.",
+      "emphasis": "doesn't support",
+      "visual": "cross_out",
+      "subjects": [
+        "Anthropic logo crossed out",
+        "setup diagram"
+      ],
+      "label": "Not supported",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "So if it breaks, you fix it.",
+      "emphasis": "you fix it",
+      "visual": "icon_hero",
+      "subjects": [
+        "broken gear",
+        "wrench"
+      ],
+      "label": "You fix it",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Or you ask me.",
+      "emphasis": "ask me",
+      "visual": "icon_pair",
+      "subjects": [
+        "speech bubble",
+        "person"
+      ],
+      "label": "Ask me",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "Tell me how much memory your computer has,",
+      "emphasis": "memory",
+      "visual": "gauge",
+      "subjects": [
+        "RAM chip",
+        "laptop"
+      ],
+      "label": "Tell me your RAM",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "and I'll tell you which engine to put in it.",
+      "emphasis": "which engine",
+      "visual": "icon_flow",
+      "subjects": [
+        "engine options",
+        "laptop"
+      ],
+      "label": "Pick your engine",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "cta",
+      "text": "Follow for the next one.",
+      "emphasis": "Follow",
+      "visual": "icon_hero",
+      "subjects": [
+        "follow button",
+        "phone"
+      ],
+      "label": "Follow along",
+      "follow": true
+    },
+    {
+      "chapter": 0,
+      "section": "proof",
+      "text": "And if you're not sure which AI tool fits your job, go to golidee.com.",
+      "emphasis": "golidee.com",
+      "visual": "icon_grid",
+      "subjects": [
+        "website",
+        "AI tool icons"
+      ],
+      "label": "golidee.com",
+      "follow": false
+    },
+    {
+      "chapter": 0,
+      "section": "cta",
+      "text": "Every tool there has its real price and its limits.",
+      "emphasis": "real price",
+      "visual": "logo_end",
+      "subjects": [
+        "price tag",
+        "limit meter"
+      ],
+      "label": "Real price, real limits",
+      "follow": false
+    }
+  ],
+  "voice_script": "[curious] You can use Claude Code free, forever. No $20 plan. No daily limit. No card.\n\nIt takes 4 steps. But step 3 is 1 small setting, and if you skip it, Claude Code forgets what you asked. So stay with me, because first you need to know why this is free, and what the catch is.\n\nHere's the trick. Claude Code is 2 things. There's the app, and there's the AI model inside it. The app is the car. The model is the engine. The car is free to download. You only pay for the engine.\n\nSo we change the engine.\n\nOllama is a free app that runs AI models on your own computer. Not on somebody's server. Yours. So nobody counts your messages, and nobody tells you to come back in 5 hours. You can use it all day, and the bill is still 0.\n\n[skeptical] Now, the catch. You're driving a Mercedes with a Toyota engine. It's not as strong as Claude. In 1 test of 12 coding jobs, a small free model passed about 4 in 10. A bigger one passed about 86 in 100. So the engine you pick changes everything.\n\nAnd which one can you pick? Look at your computer's memory. With 16 gigabytes, you run the small one. It's good for small fixes, and for learning. With 32, you can run a real coding model. With 48 or more, you're comfortable. And don't buy a new computer for this. Start with the one you have.\n\nBut is it safe? With a local model, your code and your questions stay on your computer. Claude Code still sends some usage numbers to Anthropic, and Anthropic says your code is never in them. You can turn that off too. I'll give you the setting at the end.\n\nOkay. Let's set it up.\n\nStep 1. Install Claude Code and Ollama. Both are free to download.\n\nStep 2. Get your engine. Open your terminal. For a computer with 16 gigabytes, type: ollama pull qwen3.5:9b. For 32 gigabytes, type: ollama pull qwen3-coder. It's a big download, so give it time.\n\nQuick one before step 3. If you have a long video, like a podcast or a talk, we built GoClip. It finds the best moments and turns them into edited Shorts for you. You can try it free with 30 minutes, while the free spots last. It's on golidee.com.\n\nStep 3. [serious] This is the one you can't skip. Open Ollama, go to settings, and find context length. That's how much the model can remember. On many computers it starts at about 4,000. Claude Code needs about 64,000. Move the slider to 64, and you're good.\n\nStep 4. Type: ollama launch claude. Pick the model you downloaded. And that's it. You're inside Claude Code, and you're paying nothing.\n\nNow check that it's really running on your computer. Open a second terminal and type: ollama ps. If it says 100% GPU, you're fine. If it doesn't, the model is too big. Pick a smaller one.\n\nAnd watch out for 1 word. Cloud. If the model's name ends in cloud, it isn't running on your computer. It's on Ollama's servers, and you pay for it. That's how people think they're free, and then they get a bill.\n\nAnd here's the setting I promised you. It's called DISABLE_TELEMETRY. Set it to 1, and the usage numbers stop.\n\n[thoughtful] So should you cancel your $20 plan? If you build big things every day, no. Keep Claude for the hard jobs. But for small fixes, for learning, and for the days you hit your limit, this is your second engine. And it never runs out.\n\n1 honest thing. Anthropic doesn't support this setup. So if it breaks, you fix it. Or you ask me.\n\n[warmly] Tell me how much memory your computer has, and I'll tell you which engine to put in it.\n\nFollow for the next one. And if you're not sure which AI tool fits your job, go to golidee.com. Every tool there has its real price and its limits."
+}

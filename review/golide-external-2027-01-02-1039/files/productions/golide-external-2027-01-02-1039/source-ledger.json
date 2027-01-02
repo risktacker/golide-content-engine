@@ -1,0 +1,142 @@
+{
+  "claims": [
+    {
+      "claim": "The owner's own script.",
+      "source_title": "Owner",
+      "source_url": "https://golidee.com/ai-tools/claude-code",
+      "published_or_updated": ""
+    },
+    {
+      "claim": "The real thing the video is about",
+      "source_title": "The real thing the video is about",
+      "source_url": "https://docs.ollama.com/integrations/claude-code",
+      "published_or_updated": ""
+    },
+    {
+      "claim": "Claude, real price and limits",
+      "source_title": "Claude, real price and limits",
+      "source_url": "https://golidee.com/ai-tools/claude",
+      "published_or_updated": ""
+    },
+    {
+      "claim": "Every AI tool with its real price",
+      "source_title": "Every AI tool with its real price",
+      "source_url": "https://golidee.com/ai-tools",
+      "published_or_updated": ""
+    },
+    {
+      "claim": "Ollama's own launch post describes ollama launch as a CLI that sets up and starts Claude Code with local or cloud models, with no environment variables or config files needed.",
+      "source_title": "ollama launch \u00b7 Ollama Blog",
+      "source_url": "https://ollama.com/blog/launch",
+      "published_or_updated": "January 23, 2026"
+    },
+    {
+      "claim": "The Ollama library lists qwen3.5 9b as a multimodal model with a 256K context window and a download of roughly 6.6 to 7.6 GB.",
+      "source_title": "qwen3.5 - Ollama library",
+      "source_url": "https://ollama.com/library/qwen3.5",
+      "published_or_updated": "Listed as updated 2 months ago at research time"
+    },
+    {
+      "claim": "The Ollama page for the qwen3.5:9b tag shows the run command ollama run qwen3.5:9b and states it is a vision, tools and thinking model.",
+      "source_title": "qwen3.5:9b - Ollama library",
+      "source_url": "https://ollama.com/library/qwen3.5:9b",
+      "published_or_updated": "Listed as updated 2 months ago at research time"
+    },
+    {
+      "claim": "The Ollama qwen3-coder library page shows a roughly 19 GB default 30B variant with a 256K context window, and lists a launch example for Claude Code.",
+      "source_title": "qwen3-coder - Ollama library",
+      "source_url": "https://ollama.com/library/qwen3-coder",
+      "published_or_updated": "Listed as updated 1 year ago at research time"
+    },
+    {
+      "claim": "The same qwen3-coder library page states that running the 480B variant locally needs at least 250 GB of memory, which conflicts with a 48 GB comfort tier.",
+      "source_title": "qwen3-coder - Ollama library",
+      "source_url": "https://ollama.com/library/qwen3-coder",
+      "published_or_updated": "Listed as updated 1 year ago at research time"
+    },
+    {
+      "claim": "Ollama's context-length documentation says the context length can be changed with a slider in the Ollama app's settings, or via the OLLAMA_CONTEXT_LENGTH variable when serving.",
+      "source_title": "Context length - Ollama",
+      "source_url": "https://docs.ollama.com/context-length",
+      "published_or_updated": "Listed as 50 days old at research time"
+    },
+    {
+      "claim": "A third-party Ollama guide reports that Ollama recommends at least 64,000 tokens of context for agents and coding tools.",
+      "source_title": "Ollama Context Length: Check and Increase num_ctx (2026)",
+      "source_url": "https://freakyjolly.com/ollama-context-length/",
+      "published_or_updated": "Listed as 44 days old at research time"
+    },
+    {
+      "claim": "Ollama sets its default context from GPU memory, with 4k tokens under 24 GiB of VRAM, so coding agents usually need the context raised by hand.",
+      "source_title": "Ollama Context Length: Set num_ctx Without Running Out of VRAM",
+      "source_url": "https://leanopstech.com/blog/ollama-context-length/",
+      "published_or_updated": "Listed as 141 days old at research time"
+    },
+    {
+      "claim": "To confirm a model is running on the GPU, the ollama ps output should show 100% GPU in its processor column, and the CONTEXT column shows the window size.",
+      "source_title": "Ollama Context Length: Set num_ctx Without Running Out of VRAM",
+      "source_url": "https://leanopstech.com/blog/ollama-context-length/",
+      "published_or_updated": "Listed as 141 days old at research time"
+    },
+    {
+      "claim": "A cloud-tagged Ollama model such as the qwen3-coder 480B cloud tag runs on Ollama's servers rather than the user's machine, and the library lists it separately from local tags.",
+      "source_title": "qwen3-coder - Ollama library",
+      "source_url": "https://ollama.com/library/qwen3-coder",
+      "published_or_updated": "Listed as updated 1 year ago at research time"
+    },
+    {
+      "claim": "A setup guide explains that pointing Claude Code at Ollama's hosted cloud sends the model run to Ollama's servers, so the user's code leaves the machine.",
+      "source_title": "How to Use Ollama with Claude Code (Local Models, 2026) \u00b7 Aliteq",
+      "source_url": "https://aliteq.com/how-to-use-ollama-with-claude-code-2026",
+      "published_or_updated": "Listed as 97 days old at research time"
+    },
+    {
+      "claim": "Claude Code's telemetry can be switched off with the DISABLE_TELEMETRY variable, which can be exported in the shell or placed in the env block of a settings file.",
+      "source_title": "Disabling Telemetry in Claude Code - Mark Ghuneim",
+      "source_url": "https://ghuneim.us/blog/disabling-claude-code-telemetry/",
+      "published_or_updated": "June 21, 2026"
+    },
+    {
+      "claim": "For DISABLE_TELEMETRY, any non-empty value counts as on, so setting it to 0 or false still opts out, and it must be unset to turn telemetry back on.",
+      "source_title": "Claude Code Environment Variables Worth Setting",
+      "source_url": "https://strideaiacademy.com/blog/claude-code-environment-variables",
+      "published_or_updated": "Listed as 41 days old at research time"
+    },
+    {
+      "claim": "A privacy guide says Anthropic states that Claude Code's usage metrics never include code, prompts or file paths.",
+      "source_title": "Claude Code Privacy Settings 2026: Every Env Var and Opt-Out",
+      "source_url": "https://www.getvoibe.com/resources/claude-code-privacy-settings/",
+      "published_or_updated": "Listed as 39 days old at research time"
+    },
+    {
+      "claim": "Anthropic does not support routing Claude Code to non-Claude models, so support for an Ollama setup comes from Ollama rather than Anthropic.",
+      "source_title": "Claude Code with Ollama: Fix the 200K Context Trap (2026)",
+      "source_url": "https://cohorte.co/blog/claude-code-ollama-local-models",
+      "published_or_updated": "Listed as 63 days old at research time"
+    },
+    {
+      "claim": "Ollama 0.14 added an Anthropic-compatible Messages API, so Claude Code can send requests to a local Ollama server, and a setup note says to check ollama ps for CPU spill after raising context to 64000.",
+      "source_title": "Point Claude Code at a Local Model With Ollama, in Its Own Worktree, With No API Bill \u2014 wpnews",
+      "source_url": "https://wpnews.pro/news/point-claude-code-at-a-local-model-with-ollama-in-its-own-worktree-with-no-api",
+      "published_or_updated": "Listed as 34 days old at research time"
+    },
+    {
+      "claim": "A tech news report says Claude Code can now route to local open-source models on the user's own hardware instead of Anthropic's servers, and recommends qwen3-coder:30b for machines with 24GB+ VRAM.",
+      "source_title": "You Can Now Run Claude Code for $0. Here's the Exact Setup That Actually Works.",
+      "source_url": "https://hackernoon.com/you-can-now-run-claude-code-for-$0-heres-the-exact-setup-that-actually-works",
+      "published_or_updated": "Listed as 108 days old at research time"
+    }
+  ],
+  "platform_demand": {
+    "verdict": "pass",
+    "reason": "owner-started external video"
+  },
+  "music": {
+    "type": "music",
+    "title": "GOLIDE Curiosity Bed",
+    "creator": "GOLIDE",
+    "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+    "license": "GOLIDE-Owned-Procedural-1.0",
+    "attribution": ""
+  }
+}

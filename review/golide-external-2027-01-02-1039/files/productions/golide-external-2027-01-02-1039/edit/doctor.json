@@ -1,0 +1,206 @@
+{
+  "rounds": [
+    {
+      "round": 0,
+      "found": []
+    }
+  ],
+  "rules": [
+    "Every sentence's named thing must be on screen while it is said: build each scene from its plan row."
+  ],
+  "plan_misses": [
+    {
+      "first_line": 1,
+      "last_line": 1,
+      "named": "no $20 plan",
+      "at": 3.0
+    },
+    {
+      "first_line": 2,
+      "last_line": 2,
+      "named": "no daily limit",
+      "at": 4.4
+    },
+    {
+      "first_line": 4,
+      "last_line": 4,
+      "named": "4 steps",
+      "at": 6.52
+    },
+    {
+      "first_line": 6,
+      "last_line": 6,
+      "named": "Claude Code forgets what you asked",
+      "at": 11.04
+    },
+    {
+      "first_line": 8,
+      "last_line": 8,
+      "named": "the catch",
+      "at": 16.4
+    },
+    {
+      "first_line": 12,
+      "last_line": 12,
+      "named": "the app is the car",
+      "at": 23.68
+    },
+    {
+      "first_line": 18,
+      "last_line": 18,
+      "named": "not on somebody's server",
+      "at": 36.16
+    },
+    {
+      "first_line": 25,
+      "last_line": 25,
+      "named": "Claude",
+      "at": 50.24
+    },
+    {
+      "first_line": 32,
+      "last_line": 32,
+      "named": "16 gigabytes",
+      "at": 66.24
+    },
+    {
+      "first_line": 33,
+      "last_line": 33,
+      "named": "the small one for learning",
+      "at": 68.64
+    },
+    {
+      "first_line": 34,
+      "last_line": 34,
+      "named": "32 gigabytes, a real coding model",
+      "at": 71.12
+    },
+    {
+      "first_line": 42,
+      "last_line": 42,
+      "named": "turn that off",
+      "at": 91.52
+    },
+    {
+      "first_line": 43,
+      "last_line": 43,
+      "named": "the setting at the end",
+      "at": 92.88
+    },
+    {
+      "first_line": 45,
+      "last_line": 45,
+      "named": "set it up",
+      "at": 95.23
+    },
+    {
+      "first_line": 46,
+      "last_line": 46,
+      "named": "Step 1",
+      "at": 96.24
+    },
+    {
+      "first_line": 49,
+      "last_line": 49,
+      "named": "Step 2",
+      "at": 101.04
+    },
+    {
+      "first_line": 52,
+      "last_line": 52,
+      "named": "16 gigabytes",
+      "at": 104.24
+    },
+    {
+      "first_line": 54,
+      "last_line": 54,
+      "named": "32 gigabytes",
+      "at": 111.12
+    },
+    {
+      "first_line": 56,
+      "last_line": 56,
+      "named": "big download",
+      "at": 116.4
+    },
+    {
+      "first_line": 58,
+      "last_line": 58,
+      "named": "GoClip",
+      "at": 120.56
+    },
+    {
+      "first_line": 63,
+      "last_line": 63,
+      "named": "Step 3",
+      "at": 133.92
+    },
+    {
+      "first_line": 66,
+      "last_line": 66,
+      "named": "how much the model can remember",
+      "at": 140.88
+    },
+    {
+      "first_line": 67,
+      "last_line": 67,
+      "named": "starts at about 4,000",
+      "at": 142.96
+    },
+    {
+      "first_line": 70,
+      "last_line": 70,
+      "named": "Step 4",
+      "at": 151.36
+    },
+    {
+      "first_line": 72,
+      "last_line": 72,
+      "named": "pick the model you downloaded",
+      "at": 155.2
+    },
+    {
+      "first_line": 79,
+      "last_line": 79,
+      "named": "a smaller one",
+      "at": 172.92
+    },
+    {
+      "first_line": 90,
+      "last_line": 90,
+      "named": "big things every day",
+      "at": 197.48
+    },
+    {
+      "first_line": 96,
+      "last_line": 96,
+      "named": "Anthropic doesn't support this setup",
+      "at": 210.96
+    },
+    {
+      "first_line": 98,
+      "last_line": 98,
+      "named": "ask me",
+      "at": 215.44
+    },
+    {
+      "first_line": 99,
+      "last_line": 99,
+      "named": "your computer's memory",
+      "at": 216.69
+    },
+    {
+      "first_line": 101,
+      "last_line": 101,
+      "named": "follow for the next one",
+      "at": 220.8
+    },
+    {
+      "first_line": 102,
+      "last_line": 102,
+      "named": "AI tool that fits your job",
+      "at": 222.2
+    }
+  ],
+  "fixed": 0
+}

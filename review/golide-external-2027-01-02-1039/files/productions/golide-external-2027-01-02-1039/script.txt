@@ -1,0 +1,101 @@
+You can use Claude Code free, forever.
+No $20 plan.
+No daily limit.
+No card.
+It takes 4 steps.
+But step 3 is 1 small setting, and if you skip it,
+Claude Code forgets what you asked.
+So stay with me, because first you need to know why this is free,
+and what the catch is.
+Here's the trick.
+Claude Code is 2 things.
+There's the app, and there's the AI model inside it.
+The app is the car.
+The model is the engine.
+The car is free to download.
+You only pay for the engine.
+So we change the engine.
+Ollama is a free app that runs AI models on your own computer.
+Not on somebody's server.
+Yours.
+So nobody counts your messages,
+and nobody tells you to come back in 5 hours.
+You can use it all day, and the bill is still 0.
+Now, the catch.
+You're driving a Mercedes with a Toyota engine.
+It's not as strong as Claude.
+In 1 test of 12 coding jobs,
+a small free model passed about 4 in 10.
+A bigger one passed about 86 in 100.
+So the engine you pick changes everything.
+And which one can you pick?
+Look at your computer's memory.
+With 16 gigabytes, you run the small one.
+It's good for small fixes, and for learning.
+With 32, you can run a real coding model.
+With 48 or more, you're comfortable.
+And don't buy a new computer for this.
+Start with the one you have.
+But is it safe?
+With a local model, your code and your questions stay on your computer.
+Claude Code still sends some usage numbers to Anthropic,
+and Anthropic says your code is never in them.
+You can turn that off too.
+I'll give you the setting at the end.
+Okay.
+Let's set it up.
+Step 1.
+Install Claude Code and Ollama.
+Both are free to download.
+Step 2.
+Get your engine.
+Open your terminal.
+For a computer with 16 gigabytes, type: ollama pull qwen3.5:9b.
+For 32 gigabytes, type: ollama pull qwen3-coder.
+It's a big download, so give it time.
+Quick one before step 3.
+If you have a long video, like a podcast or a talk,
+we built GoClip.
+It finds the best moments and turns them into edited Shorts for you.
+You can try it free with 30 minutes, while the free spots last.
+It's on golidee.com.
+Step 3.
+This is the one you can't skip.
+Open Ollama, go to settings, and find context length.
+That's how much the model can remember.
+On many computers it starts at about 4,000.
+Claude Code needs about 64,000.
+Move the slider to 64, and you're good.
+Step 4.
+Type: ollama launch claude.
+Pick the model you downloaded.
+And that's it.
+You're inside Claude Code, and you're paying nothing.
+Now check that it's really running on your computer.
+Open a second terminal and type: ollama ps.
+If it says 100% GPU, you're fine.
+If it doesn't, the model is too big.
+Pick a smaller one.
+And watch out for 1 word.
+Cloud.
+If the model's name ends in cloud, it isn't running on your computer.
+It's on Ollama's servers, and you pay for it.
+That's how people think they're free, and then they get a bill.
+And here's the setting I promised you.
+It's called DISABLE_TELEMETRY.
+Set it to 1, and the usage numbers stop.
+So should you cancel your $20 plan?
+If you build big things every day, no.
+Keep Claude for the hard jobs.
+But for small fixes, for learning, and for the days you hit your limit,
+this is your second engine.
+And it never runs out.
+1 honest thing.
+Anthropic doesn't support this setup.
+So if it breaks, you fix it.
+Or you ask me.
+Tell me how much memory your computer has,
+and I'll tell you which engine to put in it.
+Follow for the next one.
+And if you're not sure which AI tool fits your job, go to golidee.com.
+Every tool there has its real price and its limits.

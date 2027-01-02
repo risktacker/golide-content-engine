@@ -1,0 +1,397 @@
+{
+ "ids": [
+  "b000000",
+  "b000548",
+  "b001300",
+  "b001772",
+  "b002492",
+  "b003040",
+  "b003748",
+  "b004252",
+  "b004748",
+  "b005700",
+  "b006260",
+  "b006852",
+  "b007396",
+  "b007988",
+  "b008564",
+  "b009276",
+  "b009916",
+  "b010292",
+  "b011100",
+  "b011628",
+  "b012476",
+  "b013164",
+  "b013724",
+  "b014296",
+  "b014836",
+  "b015508",
+  "b016088",
+  "b016716",
+  "b017408",
+  "b018384",
+  "b018868",
+  "b019487",
+  "b020020",
+  "b020780",
+  "b021316",
+  "b022068",
+  "b022700"
+ ],
+ "real": {
+  "b000000": [
+   {
+    "file": "r19.jpg",
+    "shows": "the page Claude Code - Ollama",
+    "source": "docs.ollama.com",
+    "kind": "screen",
+    "size": [
+     1600,
+     1000
+    ]
+   },
+   {
+    "file": "r01.jpg",
+    "shows": "Anthropic (picture)",
+    "source": "en.wikipedia.org",
+    "kind": "photo",
+    "size": [
+     1280,
+     1319
+    ]
+   }
+  ],
+  "b001772": [
+   {
+    "file": "r19.jpg",
+    "shows": "the page Claude Code - Ollama",
+    "source": "docs.ollama.com",
+    "kind": "screen",
+    "size": [
+     1600,
+     1000
+    ]
+   },
+   {
+    "file": "r18.jpg",
+    "shows": "a picture in the article: GitHub - continuedev/continue: open-source coding agent · GitHub",
+    "source": "github.com",
+    "kind": "photo",
+    "size": [
+     661,
+     1600
+    ]
+   }
+  ],
+  "b003040": [
+   {
+    "file": "r20.jpg",
+    "shows": "the page ollama launch · Ollama Blog",
+    "source": "ollama.com",
+    "kind": "screen",
+    "size": [
+     1600,
+     1000
+    ]
+   },
+   {
+    "file": "r04.jpg",
+    "shows": "a picture in the article: ollama launch · Ollama Blog",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+     1007,
+     686
+    ]
+   },
+   {
+    "file": "r05.jpg",
+    "shows": "a picture in the article: ollama launch · Ollama Blog",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+     1007,
+     686
+    ]
+   }
+  ],
+  "b004748": [
+   {
+    "file": "r08.jpg",
+    "shows": "a picture in the article: qwen3-coder",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+     1151,
+     491
+    ]
+   },
+   {
+    "file": "r09.jpg",
+    "shows": "a picture in the article: qwen3-coder",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+     1151,
+     598
+    ]
+   }
+  ],
+  "b005700": [
+   {
+    "file": "r21.jpg",
+    "shows": "the page qwen3.5",
+    "source": "ollama.com",
+    "kind": "screen",
+    "size": [
+     1600,
+     1000
+    ]
+   },
+   {
+    "file": "r22.jpg",
+    "shows": "the page qwen3.5:9b",
+    "source": "ollama.com",
+    "kind": "screen",
+    "size": [
+     1600,
+     1000
+    ]
+   },
+   {
+    "file": "r07.jpg",
+    "shows": "a picture in the article: qwen3.5",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+     1151,
+     745
+    ]
+   }
+  ],
+  "b006260": [
+   {
+    "file": "r03.jpg",
+    "shows": "Graphics processing unit (picture)",
+    "source": "en.wikipedia.org",
+    "kind": "photo",
+    "size": [
+     1280,
+     1202
+    ]
+   }
+  ],
+  "b007988": [
+   {
+    "file": "r15.jpg",
+    "shows": "a picture in the article: Claude Code Privacy Settings 2026: Every Env Var and Opt-Out | Voibe Resources",
+    "source": "getvoibe.com",
+    "kind": "photo",
+    "size": [
+     1293,
+     677
+    ]
+   }
+  ],
+  "b008564": [
+   {
+    "file": "r26.jpg",
+    "shows": "the page Disabling Telemetry in Claude Code - Mark Ghuneim",
+    "source": "ghuneim.us",
+    "kind": "screen",
+    "size": [
+     1600,
+     1000
+    ]
+   },
+   {
+    "file": "r16.jpg",
+    "shows": "a picture in the article: Home \\ Anthropic",
+    "source": "anthropic.com",
+    "kind": "photo",
+    "size": [
+     1600,
+     900
+    ]
+   }
+  ],
+  "b009916": [
+   {
+    "file": "r06.jpg",
+    "shows": "a picture in the article: ollama launch · Ollama Blog",
+    "source": "ollama.com",
+    "kind": "photo",
+    "size": [
+     1007,
+     626
+    ]
+   }
+  ],
+  "b013724": [
+   {
+    "file": "r10.jpg",
+    "shows": "a picture in the article: Context length - Ollama",
+    "source": "docs.ollama.com",
+    "kind": "photo",
+    "size": [
+     864,
+     815
+    ]
+   },
+   {
+    "file": "r11.jpg",
+    "shows": "a picture in the article: Ollama Context Length: Check and Increase num_ctx (2026) – FreakyJolly",
+    "source": "freakyjolly.com",
+    "kind": "photo",
+    "size": [
+     1098,
+     617
+    ]
+   },
+   {
+    "file": "r12.jpg",
+    "shows": "a picture in the article: Ollama Context Length: Set num_ctx and Save VRAM | LeanOps",
+    "source": "leanopstech.com",
+    "kind": "photo",
+    "size": [
+     1248,
+     535
+    ]
+   }
+  ],
+  "b014296": [
+   {
+    "file": "r12.jpg",
+    "shows": "a picture in the article: Ollama Context Length: Set num_ctx and Save VRAM | LeanOps",
+    "source": "leanopstech.com",
+    "kind": "photo",
+    "size": [
+     1248,
+     535
+    ]
+   },
+   {
+    "file": "r24.jpg",
+    "shows": "the page Ollama Context Length: Set num_ctx and Save VRAM | LeanOps",
+    "source": "leanopstech.com",
+    "kind": "screen",
+    "size": [
+     1600,
+     1000
+    ]
+   }
+  ],
+  "b014836": [
+   {
+    "file": "r23.jpg",
+    "shows": "the page Ollama Context Length: Check and Increase num_ctx (2026) – FreakyJolly",
+    "source": "freakyjolly.com",
+    "kind": "screen",
+    "size": [
+     1600,
+     1000
+    ]
+   },
+   {
+    "file": "r11.jpg",
+    "shows": "a picture in the article: Ollama Context Length: Check and Increase num_ctx (2026) – FreakyJolly",
+    "source": "freakyjolly.com",
+    "kind": "photo",
+    "size": [
+     1098,
+     617
+    ]
+   }
+  ],
+  "b015508": [
+   {
+    "file": "r25.jpg",
+    "shows": "the page Ollama With Claude Code, 1 Command (ollama launch claude), 24GB GPU · Aliteq",
+    "source": "aliteq.com",
+    "kind": "screen",
+    "size": [
+     1600,
+     1000
+    ]
+   },
+   {
+    "file": "r13.jpg",
+    "shows": "a picture in the article: Ollama With Claude Code, 1 Command (ollama launch claude), 24GB GPU · Aliteq",
+    "source": "aliteq.com",
+    "kind": "photo",
+    "size": [
+     1277,
+     718
+    ]
+   },
+   {
+    "file": "r14.jpg",
+    "shows": "a picture in the article: Ollama With Claude Code, 1 Command (ollama launch claude), 24GB GPU · Aliteq",
+    "source": "aliteq.com",
+    "kind": "photo",
+    "size": [
+     1104,
+     621
+    ]
+   }
+  ],
+  "b016716": [
+   {
+    "file": "r03.jpg",
+    "shows": "Graphics processing unit (picture)",
+    "source": "en.wikipedia.org",
+    "kind": "photo",
+    "size": [
+     1280,
+     1202
+    ]
+   }
+  ],
+  "b018868": [
+   {
+    "file": "r26.jpg",
+    "shows": "the page Disabling Telemetry in Claude Code - Mark Ghuneim",
+    "source": "ghuneim.us",
+    "kind": "screen",
+    "size": [
+     1600,
+     1000
+    ]
+   },
+   {
+    "file": "r15.jpg",
+    "shows": "a picture in the article: Claude Code Privacy Settings 2026: Every Env Var and Opt-Out | Voibe Resources",
+    "source": "getvoibe.com",
+    "kind": "photo",
+    "size": [
+     1293,
+     677
+    ]
+   }
+  ],
+  "b019487": [
+   {
+    "file": "r01.jpg",
+    "shows": "Anthropic (picture)",
+    "source": "en.wikipedia.org",
+    "kind": "photo",
+    "size": [
+     1280,
+     1319
+    ]
+   }
+  ],
+  "b020780": [
+   {
+    "file": "r16.jpg",
+    "shows": "a picture in the article: Home \\ Anthropic",
+    "source": "anthropic.com",
+    "kind": "photo",
+    "size": [
+     1600,
+     900
+    ]
+   }
+  ]
+ }
+}

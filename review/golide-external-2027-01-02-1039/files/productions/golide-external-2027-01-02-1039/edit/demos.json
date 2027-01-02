@@ -1,0 +1,289 @@
+[
+  {
+    "purpose": "Checking the free Claude Code app runs",
+    "highlight": "Claude Code",
+    "steps": [
+      {
+        "command": "npx --yes @anthropic-ai/claude-code --version",
+        "lines": [
+          {
+            "t": 4.059,
+            "text": "2.1.358 (Claude Code)"
+          },
+          {
+            "t": 4.063,
+            "text": "npm notice"
+          },
+          {
+            "t": 4.063,
+            "text": "npm notice New major version of npm available! 10.9.9 -> 12.2.3"
+          },
+          {
+            "t": 4.063,
+            "text": "npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3"
+          },
+          {
+            "t": 4.063,
+            "text": "npm notice To update run: npm install -g npm@12.2.3"
+          },
+          {
+            "t": 4.063,
+            "text": "npm notice"
+          }
+        ],
+        "seconds": 4.08,
+        "ok": true
+      }
+    ],
+    "ok": true
+  },
+  {
+    "purpose": "Cloning Ollama's free open-source code",
+    "highlight": "LICENSE",
+    "steps": [
+      {
+        "command": "git clone --depth 1 https://github.com/ollama/ollama",
+        "lines": [
+          {
+            "t": 0.001,
+            "text": "Cloning into 'ollama'..."
+          }
+        ],
+        "seconds": 2.0,
+        "ok": true
+      },
+      {
+        "command": "ls ollama",
+        "lines": [
+          {
+            "t": 0.001,
+            "text": "AGENTS.md"
+          },
+          {
+            "t": 0.001,
+            "text": "CLAUDE.md"
+          },
+          {
+            "t": 0.001,
+            "text": "CMakeLists.txt"
+          },
+          {
+            "t": 0.001,
+            "text": "CMakePresets.json"
+          },
+          {
+            "t": 0.001,
+            "text": "CONTRIBUTING.md"
+          },
+          {
+            "t": 0.001,
+            "text": "Dockerfile"
+          },
+          {
+            "t": 0.001,
+            "text": "LICENSE"
+          },
+          {
+            "t": 0.001,
+            "text": "LLAMA_CPP_VERSION"
+          },
+          {
+            "t": 0.001,
+            "text": "MLX_C_VERSION"
+          },
+          {
+            "t": 0.001,
+            "text": "MLX_VERSION"
+          },
+          {
+            "t": 0.001,
+            "text": "README.md"
+          },
+          {
+            "t": 0.001,
+            "text": "SECURITY.md"
+          },
+          {
+            "t": 0.001,
+            "text": "agent"
+          },
+          {
+            "t": 0.001,
+            "text": "anthropic"
+          },
+          {
+            "t": 0.001,
+            "text": "api"
+          },
+          {
+            "t": 0.001,
+            "text": "apicompattest"
+          },
+          {
+            "t": 0.001,
+            "text": "app"
+          },
+          {
+            "t": 0.001,
+            "text": "auth"
+          },
+          {
+            "t": 0.001,
+            "text": "cmake"
+          },
+          {
+            "t": 0.001,
+            "text": "cmd"
+          },
+          {
+            "t": 0.001,
+            "text": "compatmigrate"
+          },
+          {
+            "t": 0.001,
+            "text": "create"
+          },
+          {
+            "t": 0.001,
+            "text": "decision"
+          },
+          {
+            "t": 0.001,
+            "text": "discover"
+          },
+          {
+            "t": 0.001,
+            "text": "docs"
+          },
+          {
+            "t": 0.001,
+            "text": "envconfig"
+          },
+          {
+            "t": 0.001,
+            "text": "format"
+          },
+          {
+            "t": 0.001,
+            "text": "fs"
+          },
+          {
+            "t": 0.001,
+            "text": "go.mod"
+          },
+          {
+            "t": 0.001,
+            "text": "go.sum"
+          },
+          {
+            "t": 0.001,
+            "text": "harmony"
+          },
+          {
+            "t": 0.001,
+            "text": "integration"
+          },
+          {
+            "t": 0.001,
+            "text": "internal"
+          },
+          {
+            "t": 0.001,
+            "text": "llama"
+          },
+          {
+            "t": 0.001,
+            "text": "llm"
+          },
+          {
+            "t": 0.001,
+            "text": "logutil"
+          },
+          {
+            "t": 0.001,
+            "text": "main.go"
+          },
+          {
+            "t": 0.001,
+            "text": "manifest"
+          },
+          {
+            "t": 0.001,
+            "text": "middleware"
+          },
+          {
+            "t": 0.001,
+            "text": "ml"
+          },
+          {
+            "t": 0.001,
+            "text": "mlx"
+          },
+          {
+            "t": 0.001,
+            "text": "mlxrunner"
+          },
+          {
+            "t": 0.001,
+            "text": "model"
+          },
+          {
+            "t": 0.001,
+            "text": "openai"
+          },
+          {
+            "t": 0.001,
+            "text": "parser"
+          },
+          {
+            "t": 0.001,
+            "text": "progress"
+          },
+          {
+            "t": 0.001,
+            "text": "readline"
+          },
+          {
+            "t": 0.001,
+            "text": "scripts"
+          },
+          {
+            "t": 0.001,
+            "text": "server"
+          },
+          {
+            "t": 0.001,
+            "text": "template"
+          },
+          {
+            "t": 0.001,
+            "text": "thinking"
+          },
+          {
+            "t": 0.001,
+            "text": "tokenizer"
+          },
+          {
+            "t": 0.001,
+            "text": "tools"
+          },
+          {
+            "t": 0.001,
+            "text": "transfer"
+          },
+          {
+            "t": 0.001,
+            "text": "types"
+          },
+          {
+            "t": 0.001,
+            "text": "version"
+          }
+        ],
+        "seconds": 0.0,
+        "ok": true
+      }
+    ],
+    "ok": true
+  }
+]
