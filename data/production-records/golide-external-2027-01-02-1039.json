@@ -1,0 +1,636 @@
+{
+  "production_id": "golide-external-2027-01-02-1039",
+  "youtube_video_id": "FSPsAlRiEQ4",
+  "retention_hours": 48,
+  "upload": {
+    "youtube_video_id": "FSPsAlRiEQ4",
+    "upload_status": "scheduled",
+    "privacy_status": "private",
+    "scheduled_at": null,
+    "uploaded_at": "2027-01-02T10:16:57.404813+00:00"
+  },
+  "production": {
+    "format": "long",
+    "title": "Claude Code Free Forever With Ollama: No $20 Plan, No Limits",
+    "status": "scheduled",
+    "scheduled_at": "2027-01-02T08:39:00Z",
+    "parameters_json": "{\"annotation_density\": 3, \"avatar_frequency\": 2, \"brand_preset\": \"golide-editorial\", \"editorial_manifest\": \"beat-motion-audio-v1\", \"image_change_bias\": 4, \"motion_intensity\": 4, \"pacing\": \"fast\", \"schedule_rule\": \"studio-external-video\", \"sound_design\": 3, \"visual_density\": 4, \"voice\": \"owner-choice\"}"
+  },
+  "narration": "You can use Claude Code free, forever.\nNo $20 plan.\nNo daily limit.\nNo card.\nIt takes 4 steps.\nBut step 3 is 1 small setting, and if you skip it,\nClaude Code forgets what you asked.\nSo stay with me, because first you need to know why this is free,\nand what the catch is.\nHere's the trick.\nClaude Code is 2 things.\nThere's the app, and there's the AI model inside it.\nThe app is the car.\nThe model is the engine.\nThe car is free to download.\nYou only pay for the engine.\nSo we change the engine.\nOllama is a free app that runs AI models on your own computer.\nNot on somebody's server.\nYours.\nSo nobody counts your messages,\nand nobody tells you to come back in 5 hours.\nYou can use it all day, and the bill is still 0.\nNow, the catch.\nYou're driving a Mercedes with a Toyota engine.\nIt's not as strong as Claude.\nIn 1 test of 12 coding jobs,\na small free model passed about 4 in 10.\nA bigger one passed about 86 in 100.\nSo the engine you pick changes everything.\nAnd which one can you pick?\nLook at your computer's memory.\nWith 16 gigabytes, you run the small one.\nIt's good for small fixes, and for learning.\nWith 32, you can run a real coding model.\nWith 48 or more, you're comfortable.\nAnd don't buy a new computer for this.\nStart with the one you have.\nBut is it safe?\nWith a local model, your code and your questions stay on your computer.\nClaude Code still sends some usage numbers to Anthropic,\nand Anthropic says your code is never in them.\nYou can turn that off too.\nI'll give you the setting at the end.\nOkay.\nLet's set it up.\nStep 1.\nInstall Claude Code and Ollama.\nBoth are free to download.\nStep 2.\nGet your engine.\nOpen your terminal.\nFor a computer with 16 gigabytes, type: ollama pull qwen3.5:9b.\nFor 32 gigabytes, type: ollama pull qwen3-coder.\nIt's a big download, so give it time.\nQuick one before step 3.\nIf you have a long video, like a podcast or a talk,\nwe built GoClip.\nIt finds the best moments and turns them into edited Shorts for you.\nYou can try it free with 30 minutes, while the free spots last.\nIt's on golidee.com.\nStep 3.\nThis is the one you can't skip.\nOpen Ollama, go to settings, and find context length.\nThat's how much the model can remember.\nOn many computers it starts at about 4,000.\nClaude Code needs about 64,000.\nMove the slider to 64, and you're good.\nStep 4.\nType: ollama launch claude.\nPick the model you downloaded.\nAnd that's it.\nYou're inside Claude Code, and you're paying nothing.\nNow check that it's really running on your computer.\nOpen a second terminal and type: ollama ps.\nIf it says 100% GPU, you're fine.\nIf it doesn't, the model is too big.\nPick a smaller one.\nAnd watch out for 1 word.\nCloud.\nIf the model's name ends in cloud, it isn't running on your computer.\nIt's on Ollama's servers, and you pay for it.\nThat's how people think they're free, and then they get a bill.\nAnd here's the setting I promised you.\nIt's called DISABLE_TELEMETRY.\nSet it to 1, and the usage numbers stop.\nSo should you cancel your $20 plan?\nIf you build big things every day, no.\nKeep Claude for the hard jobs.\nBut for small fixes, for learning, and for the days you hit your limit,\nthis is your second engine.\nAnd it never runs out.\n1 honest thing.\nAnthropic doesn't support this setup.\nSo if it breaks, you fix it.\nOr you ask me.\nTell me how much memory your computer has,\nand I'll tell you which engine to put in it.\nFollow for the next one.\nAnd if you're not sure which AI tool fits your job, go to golidee.com.\nEvery tool there has its real price and its limits.\n",
+  "research": {
+    "summary": "Research on the script's Claude Code + Ollama setup. Ollama's own launch post and integration docs confirm the one-command route (ollama launch claude) and local Qwen models. The context-length slider, DISABLE_TELEMETRY, and the cloud-tag warning are also supported by sources. Not found in search: any golidee.com or GoClip page (search returned unrelated GoClip products), the \"4 in 10 vs 86 in 100 of 12 coding jobs\" test, and the 16/32/48 GB memory tiers. Those script claims are left unsourced. Also, the only Ollama library page for qwen3-coder says the 480B variant needs at least 250 GB to run locally, which conflicts with the script's \"48 GB or more, you're comfortable\" claim. Caveat: I could only read search-result text, not open full pages, so verified=true means the fact appeared in text I read. I did not verify any news photos.",
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "https://golidee.com/ai-tools/claude-code",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "The real thing the video is about",
+        "source_title": "The real thing the video is about",
+        "source_url": "https://docs.ollama.com/integrations/claude-code",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Claude, real price and limits",
+        "source_title": "Claude, real price and limits",
+        "source_url": "https://golidee.com/ai-tools/claude",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Every AI tool with its real price",
+        "source_title": "Every AI tool with its real price",
+        "source_url": "https://golidee.com/ai-tools",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Ollama's own launch post describes ollama launch as a CLI that sets up and starts Claude Code with local or cloud models, with no environment variables or config files needed.",
+        "source_title": "ollama launch · Ollama Blog",
+        "source_url": "https://ollama.com/blog/launch",
+        "published_or_updated": "January 23, 2026"
+      },
+      {
+        "claim": "The Ollama library lists qwen3.5 9b as a multimodal model with a 256K context window and a download of roughly 6.6 to 7.6 GB.",
+        "source_title": "qwen3.5 - Ollama library",
+        "source_url": "https://ollama.com/library/qwen3.5",
+        "published_or_updated": "Listed as updated 2 months ago at research time"
+      },
+      {
+        "claim": "The Ollama page for the qwen3.5:9b tag shows the run command ollama run qwen3.5:9b and states it is a vision, tools and thinking model.",
+        "source_title": "qwen3.5:9b - Ollama library",
+        "source_url": "https://ollama.com/library/qwen3.5:9b",
+        "published_or_updated": "Listed as updated 2 months ago at research time"
+      },
+      {
+        "claim": "The Ollama qwen3-coder library page shows a roughly 19 GB default 30B variant with a 256K context window, and lists a launch example for Claude Code.",
+        "source_title": "qwen3-coder - Ollama library",
+        "source_url": "https://ollama.com/library/qwen3-coder",
+        "published_or_updated": "Listed as updated 1 year ago at research time"
+      },
+      {
+        "claim": "The same qwen3-coder library page states that running the 480B variant locally needs at least 250 GB of memory, which conflicts with a 48 GB comfort tier.",
+        "source_title": "qwen3-coder - Ollama library",
+        "source_url": "https://ollama.com/library/qwen3-coder",
+        "published_or_updated": "Listed as updated 1 year ago at research time"
+      },
+      {
+        "claim": "Ollama's context-length documentation says the context length can be changed with a slider in the Ollama app's settings, or via the OLLAMA_CONTEXT_LENGTH variable when serving.",
+        "source_title": "Context length - Ollama",
+        "source_url": "https://docs.ollama.com/context-length",
+        "published_or_updated": "Listed as 50 days old at research time"
+      },
+      {
+        "claim": "A third-party Ollama guide reports that Ollama recommends at least 64,000 tokens of context for agents and coding tools.",
+        "source_title": "Ollama Context Length: Check and Increase num_ctx (2026)",
+        "source_url": "https://freakyjolly.com/ollama-context-length/",
+        "published_or_updated": "Listed as 44 days old at research time"
+      },
+      {
+        "claim": "Ollama sets its default context from GPU memory, with 4k tokens under 24 GiB of VRAM, so coding agents usually need the context raised by hand.",
+        "source_title": "Ollama Context Length: Set num_ctx Without Running Out of VRAM",
+        "source_url": "https://leanopstech.com/blog/ollama-context-length/",
+        "published_or_updated": "Listed as 141 days old at research time"
+      },
+      {
+        "claim": "To confirm a model is running on the GPU, the ollama ps output should show 100% GPU in its processor column, and the CONTEXT column shows the window size.",
+        "source_title": "Ollama Context Length: Set num_ctx Without Running Out of VRAM",
+        "source_url": "https://leanopstech.com/blog/ollama-context-length/",
+        "published_or_updated": "Listed as 141 days old at research time"
+      },
+      {
+        "claim": "A cloud-tagged Ollama model such as the qwen3-coder 480B cloud tag runs on Ollama's servers rather than the user's machine, and the library lists it separately from local tags.",
+        "source_title": "qwen3-coder - Ollama library",
+        "source_url": "https://ollama.com/library/qwen3-coder",
+        "published_or_updated": "Listed as updated 1 year ago at research time"
+      },
+      {
+        "claim": "A setup guide explains that pointing Claude Code at Ollama's hosted cloud sends the model run to Ollama's servers, so the user's code leaves the machine.",
+        "source_title": "How to Use Ollama with Claude Code (Local Models, 2026) · Aliteq",
+        "source_url": "https://aliteq.com/how-to-use-ollama-with-claude-code-2026",
+        "published_or_updated": "Listed as 97 days old at research time"
+      },
+      {
+        "claim": "Claude Code's telemetry can be switched off with the DISABLE_TELEMETRY variable, which can be exported in the shell or placed in the env block of a settings file.",
+        "source_title": "Disabling Telemetry in Claude Code - Mark Ghuneim",
+        "source_url": "https://ghuneim.us/blog/disabling-claude-code-telemetry/",
+        "published_or_updated": "June 21, 2026"
+      },
+      {
+        "claim": "For DISABLE_TELEMETRY, any non-empty value counts as on, so setting it to 0 or false still opts out, and it must be unset to turn telemetry back on.",
+        "source_title": "Claude Code Environment Variables Worth Setting",
+        "source_url": "https://strideaiacademy.com/blog/claude-code-environment-variables",
+        "published_or_updated": "Listed as 41 days old at research time"
+      },
+      {
+        "claim": "A privacy guide says Anthropic states that Claude Code's usage metrics never include code, prompts or file paths.",
+        "source_title": "Claude Code Privacy Settings 2026: Every Env Var and Opt-Out",
+        "source_url": "https://www.getvoibe.com/resources/claude-code-privacy-settings/",
+        "published_or_updated": "Listed as 39 days old at research time"
+      },
+      {
+        "claim": "Anthropic does not support routing Claude Code to non-Claude models, so support for an Ollama setup comes from Ollama rather than Anthropic.",
+        "source_title": "Claude Code with Ollama: Fix the 200K Context Trap (2026)",
+        "source_url": "https://cohorte.co/blog/claude-code-ollama-local-models",
+        "published_or_updated": "Listed as 63 days old at research time"
+      },
+      {
+        "claim": "Ollama 0.14 added an Anthropic-compatible Messages API, so Claude Code can send requests to a local Ollama server, and a setup note says to check ollama ps for CPU spill after raising context to 64000.",
+        "source_title": "Point Claude Code at a Local Model With Ollama, in Its Own Worktree, With No API Bill — wpnews",
+        "source_url": "https://wpnews.pro/news/point-claude-code-at-a-local-model-with-ollama-in-its-own-worktree-with-no-api",
+        "published_or_updated": "Listed as 34 days old at research time"
+      },
+      {
+        "claim": "A tech news report says Claude Code can now route to local open-source models on the user's own hardware instead of Anthropic's servers, and recommends qwen3-coder:30b for machines with 24GB+ VRAM.",
+        "source_title": "You Can Now Run Claude Code for $0. Here's the Exact Setup That Actually Works.",
+        "source_url": "https://hackernoon.com/you-can-now-run-claude-code-for-$0-heres-the-exact-setup-that-actually-works",
+        "published_or_updated": "Listed as 108 days old at research time"
+      }
+    ],
+    "core_fact": {
+      "fact": "Ollama's launch post says the ollama launch command sets up and runs Claude Code with local or cloud models, with no environment variables or config files needed.",
+      "source_url": "https://ollama.com/blog/launch",
+      "published_or_updated": "January 23, 2026",
+      "verified": true
+    }
+  },
+  "metadata": {
+    "main_name": "Claude Code",
+    "person": "",
+    "title": "Claude Code Free Forever With Ollama: No $20 Plan, No Limits",
+    "description": "Link: https://golidee.com/ai-tools/claude-code\n\nOllama with Claude Code, the setup: https://docs.ollama.com/integrations/claude-code\nClaude, real price and limits: https://golidee.com/ai-tools/claude\nEvery AI tool with its real price: https://golidee.com/ai-tools\n\nThe 3D blocks from our videos, free and playing live: https://golidee.com/#free-3d\nGet the Claude Code Starter Kit (CLAUDE.md files, 5 skills and every prompt from this course): https://whop.com/easy-with-golide/claude-code-starter-kit-9d/\n\nLearn how to run Claude Code for free with Ollama on your own computer, with no $20 plan, no daily limit and no card needed.\n\nClaude Code is the app, and the AI model inside it is the part that costs money. This video shows how to swap in a free local model, which model to pick for your computer's memory, and the one setting that stops Claude Code from forgetting what you asked. It also covers how to check the model is really running on your machine and not in the cloud.\n\n#ClaudeCode #Ollama #FreeAI #AICoding #LocalAI #CodingTools\n\nMusic: Crock Pot by Diamond Ortiz",
+    "tags": [
+      "Claude Code",
+      "claude code free",
+      "free claude code",
+      "claude code ollama",
+      "ollama claude code",
+      "ollama tutorial setup",
+      "how to use claude code free",
+      "claude code without paying",
+      "claude code no subscription",
+      "claude code local model",
+      "run claude code locally",
+      "free ai coding tool",
+      "free ai coding assistant",
+      "local ai coding model",
+      "what is ollama",
+      "what is claude code",
+      "ollama install",
+      "ollama qwen coder",
+      "free alternative to claude",
+      "no daily limit ai"
+    ],
+    "category_id": 28,
+    "video_language": "en",
+    "recording_location": null,
+    "location_is_material": false,
+    "altered_content": false,
+    "chapters": [],
+    "keywords": [
+      "Claude Code",
+      "claude code free",
+      "free claude code",
+      "claude code ollama",
+      "ollama claude code",
+      "claude code local model",
+      "run claude code locally",
+      "claude code no subscription",
+      "claude code alternative",
+      "ollama install",
+      "free ai coding",
+      "local ai coding model",
+      "claude code without paying",
+      "ollama qwen coder"
+    ],
+    "hashtags": [
+      "#ClaudeCode",
+      "#Ollama",
+      "#FreeAI",
+      "#AICoding",
+      "#LocalAI",
+      "#CodingTools"
+    ],
+    "format": "long",
+    "title_tags": [
+      "#ClaudeCode"
+    ],
+    "title_description_language": "en",
+    "seo_body": "Learn how to run Claude Code for free with Ollama on your own computer, with no $20 plan, no daily limit and no card needed.\n\nClaude Code is the app, and the AI model inside it is the part that costs money. This video shows how to swap in a free local model, which model to pick for your computer's memory, and the one setting that stops Claude Code from forgetting what you asked. It also covers how to check the model is really running on your machine and not in the cloud.",
+    "link": "https://golidee.com/ai-tools/claude-code"
+  },
+  "source_ledger": {
+    "claims": [
+      {
+        "claim": "The owner's own script.",
+        "source_title": "Owner",
+        "source_url": "https://golidee.com/ai-tools/claude-code",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "The real thing the video is about",
+        "source_title": "The real thing the video is about",
+        "source_url": "https://docs.ollama.com/integrations/claude-code",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Claude, real price and limits",
+        "source_title": "Claude, real price and limits",
+        "source_url": "https://golidee.com/ai-tools/claude",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Every AI tool with its real price",
+        "source_title": "Every AI tool with its real price",
+        "source_url": "https://golidee.com/ai-tools",
+        "published_or_updated": ""
+      },
+      {
+        "claim": "Ollama's own launch post describes ollama launch as a CLI that sets up and starts Claude Code with local or cloud models, with no environment variables or config files needed.",
+        "source_title": "ollama launch · Ollama Blog",
+        "source_url": "https://ollama.com/blog/launch",
+        "published_or_updated": "January 23, 2026"
+      },
+      {
+        "claim": "The Ollama library lists qwen3.5 9b as a multimodal model with a 256K context window and a download of roughly 6.6 to 7.6 GB.",
+        "source_title": "qwen3.5 - Ollama library",
+        "source_url": "https://ollama.com/library/qwen3.5",
+        "published_or_updated": "Listed as updated 2 months ago at research time"
+      },
+      {
+        "claim": "The Ollama page for the qwen3.5:9b tag shows the run command ollama run qwen3.5:9b and states it is a vision, tools and thinking model.",
+        "source_title": "qwen3.5:9b - Ollama library",
+        "source_url": "https://ollama.com/library/qwen3.5:9b",
+        "published_or_updated": "Listed as updated 2 months ago at research time"
+      },
+      {
+        "claim": "The Ollama qwen3-coder library page shows a roughly 19 GB default 30B variant with a 256K context window, and lists a launch example for Claude Code.",
+        "source_title": "qwen3-coder - Ollama library",
+        "source_url": "https://ollama.com/library/qwen3-coder",
+        "published_or_updated": "Listed as updated 1 year ago at research time"
+      },
+      {
+        "claim": "The same qwen3-coder library page states that running the 480B variant locally needs at least 250 GB of memory, which conflicts with a 48 GB comfort tier.",
+        "source_title": "qwen3-coder - Ollama library",
+        "source_url": "https://ollama.com/library/qwen3-coder",
+        "published_or_updated": "Listed as updated 1 year ago at research time"
+      },
+      {
+        "claim": "Ollama's context-length documentation says the context length can be changed with a slider in the Ollama app's settings, or via the OLLAMA_CONTEXT_LENGTH variable when serving.",
+        "source_title": "Context length - Ollama",
+        "source_url": "https://docs.ollama.com/context-length",
+        "published_or_updated": "Listed as 50 days old at research time"
+      },
+      {
+        "claim": "A third-party Ollama guide reports that Ollama recommends at least 64,000 tokens of context for agents and coding tools.",
+        "source_title": "Ollama Context Length: Check and Increase num_ctx (2026)",
+        "source_url": "https://freakyjolly.com/ollama-context-length/",
+        "published_or_updated": "Listed as 44 days old at research time"
+      },
+      {
+        "claim": "Ollama sets its default context from GPU memory, with 4k tokens under 24 GiB of VRAM, so coding agents usually need the context raised by hand.",
+        "source_title": "Ollama Context Length: Set num_ctx Without Running Out of VRAM",
+        "source_url": "https://leanopstech.com/blog/ollama-context-length/",
+        "published_or_updated": "Listed as 141 days old at research time"
+      },
+      {
+        "claim": "To confirm a model is running on the GPU, the ollama ps output should show 100% GPU in its processor column, and the CONTEXT column shows the window size.",
+        "source_title": "Ollama Context Length: Set num_ctx Without Running Out of VRAM",
+        "source_url": "https://leanopstech.com/blog/ollama-context-length/",
+        "published_or_updated": "Listed as 141 days old at research time"
+      },
+      {
+        "claim": "A cloud-tagged Ollama model such as the qwen3-coder 480B cloud tag runs on Ollama's servers rather than the user's machine, and the library lists it separately from local tags.",
+        "source_title": "qwen3-coder - Ollama library",
+        "source_url": "https://ollama.com/library/qwen3-coder",
+        "published_or_updated": "Listed as updated 1 year ago at research time"
+      },
+      {
+        "claim": "A setup guide explains that pointing Claude Code at Ollama's hosted cloud sends the model run to Ollama's servers, so the user's code leaves the machine.",
+        "source_title": "How to Use Ollama with Claude Code (Local Models, 2026) · Aliteq",
+        "source_url": "https://aliteq.com/how-to-use-ollama-with-claude-code-2026",
+        "published_or_updated": "Listed as 97 days old at research time"
+      },
+      {
+        "claim": "Claude Code's telemetry can be switched off with the DISABLE_TELEMETRY variable, which can be exported in the shell or placed in the env block of a settings file.",
+        "source_title": "Disabling Telemetry in Claude Code - Mark Ghuneim",
+        "source_url": "https://ghuneim.us/blog/disabling-claude-code-telemetry/",
+        "published_or_updated": "June 21, 2026"
+      },
+      {
+        "claim": "For DISABLE_TELEMETRY, any non-empty value counts as on, so setting it to 0 or false still opts out, and it must be unset to turn telemetry back on.",
+        "source_title": "Claude Code Environment Variables Worth Setting",
+        "source_url": "https://strideaiacademy.com/blog/claude-code-environment-variables",
+        "published_or_updated": "Listed as 41 days old at research time"
+      },
+      {
+        "claim": "A privacy guide says Anthropic states that Claude Code's usage metrics never include code, prompts or file paths.",
+        "source_title": "Claude Code Privacy Settings 2026: Every Env Var and Opt-Out",
+        "source_url": "https://www.getvoibe.com/resources/claude-code-privacy-settings/",
+        "published_or_updated": "Listed as 39 days old at research time"
+      },
+      {
+        "claim": "Anthropic does not support routing Claude Code to non-Claude models, so support for an Ollama setup comes from Ollama rather than Anthropic.",
+        "source_title": "Claude Code with Ollama: Fix the 200K Context Trap (2026)",
+        "source_url": "https://cohorte.co/blog/claude-code-ollama-local-models",
+        "published_or_updated": "Listed as 63 days old at research time"
+      },
+      {
+        "claim": "Ollama 0.14 added an Anthropic-compatible Messages API, so Claude Code can send requests to a local Ollama server, and a setup note says to check ollama ps for CPU spill after raising context to 64000.",
+        "source_title": "Point Claude Code at a Local Model With Ollama, in Its Own Worktree, With No API Bill — wpnews",
+        "source_url": "https://wpnews.pro/news/point-claude-code-at-a-local-model-with-ollama-in-its-own-worktree-with-no-api",
+        "published_or_updated": "Listed as 34 days old at research time"
+      },
+      {
+        "claim": "A tech news report says Claude Code can now route to local open-source models on the user's own hardware instead of Anthropic's servers, and recommends qwen3-coder:30b for machines with 24GB+ VRAM.",
+        "source_title": "You Can Now Run Claude Code for $0. Here's the Exact Setup That Actually Works.",
+        "source_url": "https://hackernoon.com/you-can-now-run-claude-code-for-$0-heres-the-exact-setup-that-actually-works",
+        "published_or_updated": "Listed as 108 days old at research time"
+      }
+    ],
+    "platform_demand": {
+      "verdict": "pass",
+      "reason": "owner-started external video"
+    },
+    "music": {
+      "type": "music",
+      "title": "GOLIDE Curiosity Bed",
+      "creator": "GOLIDE",
+      "source_url": "https://github.com/risktacker/golide-content-engine/blob/main/src/golide_engine/music/registry.py",
+      "license": "GOLIDE-Owned-Procedural-1.0",
+      "attribution": ""
+    }
+  },
+  "qa_report": {
+    "passed": true,
+    "failures": [],
+    "audio": {
+      "integrated_lufs": -15.26,
+      "true_peak_dbtp": -2.06,
+      "loudness_range": 2.1
+    },
+    "editorial": {
+      "beats": 55,
+      "renderer": "vector"
+    },
+    "checked_at": "2027-01-02T10:16:44.903660+00:00",
+    "warnings": []
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video",
+    "thumbnail_style": "scene:forever-loop|molten|#ffb21a|one-object|left",
+    "look3d": "layers",
+    "kit": "violet"
+  },
+  "package_manifest": {
+    "version": 1,
+    "production_id": "golide-external-2027-01-02-1039",
+    "created_at": "2027-01-02T10:16:45.929905+00:00",
+    "release": {
+      "approved": true,
+      "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+      "scheduled_at": "2027-01-02T08:39:00Z",
+      "qa": {
+        "passed": true
+      }
+    },
+    "files": {
+      "video": {
+        "file": "video.mp4",
+        "sha256": "9e6345474551a3f5ce0c24bf24d345c816c0d3a7c4f29cd1dbc221e5c88a70db",
+        "bytes": 70364133
+      },
+      "thumbnail": {
+        "file": "thumbnail.png",
+        "sha256": "49aa88682a2faab1beeaf7ab6ea7fe545c2fd3c47a7ae1ec24103572bec5556b",
+        "bytes": 762248
+      },
+      "metadata": {
+        "file": "upload-metadata.json",
+        "sha256": "043acee87b8581d68240f3689b4aa219fd2fe18df02f8b98aaf236ac0085b9d6",
+        "bytes": 3135
+      },
+      "spoken_captions": {
+        "file": "spoken-captions-authoritative-v3.srt",
+        "sha256": "2cca25d676e3e8bc4c67d5f21ea5d5b55c268fd8df168003cbe6dc4eb1deef67",
+        "bytes": 9314
+      },
+      "visual_captions": {
+        "file": "visual-labels.srt",
+        "sha256": "0878298a7d36f27ce9dfddfc633387654d6dff275c52eebfada8b4d57351c61b",
+        "bytes": 1469
+      },
+      "source_ledger": {
+        "file": "source-ledger.json",
+        "sha256": "462262f25c02108b9aa7316aeb5dc6bdc17aa9b8f9871576cbf6a55f86013a5e",
+        "bytes": 8182
+      },
+      "generation_parameters": {
+        "file": "generation-parameters.json",
+        "sha256": "241e1704fec4511cb36b54b2fdef82225dd646f5281c706ea3657eb8337c417b",
+        "bytes": 442
+      },
+      "qa_report": {
+        "file": "qa-report.json",
+        "sha256": "c72eef0d4054cd4edf4a577df085c654eddd5fc464c0a14719dc3a7fde1eff4f",
+        "bytes": 277
+      }
+    },
+    "cost_summary": "cost-summary.json"
+  },
+  "cost_events": [
+    {
+      "stage": "research",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 128199.0,
+      "cached_input_units": 0.0,
+      "output_units": 8839.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.017239,
+      "created_at": "2027-01-02T08:43:10.716599+00:00"
+    },
+    {
+      "stage": "research-search",
+      "provider": "openai",
+      "model": "web-search",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.01,
+      "created_at": "2027-01-02T08:43:10.718566+00:00"
+    },
+    {
+      "stage": "script-voice-direction",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2374.0,
+      "cached_input_units": 0.0,
+      "output_units": 3604.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.002039,
+      "created_at": "2027-01-02T08:43:25.130300+00:00"
+    },
+    {
+      "stage": "script-board",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2508.0,
+      "cached_input_units": 0.0,
+      "output_units": 12618.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00656,
+      "created_at": "2027-01-02T08:44:05.711724+00:00"
+    },
+    {
+      "stage": "owner-voice",
+      "provider": "elevenlabs",
+      "model": "eleven_v4",
+      "input_units": 0.0,
+      "cached_input_units": 0.0,
+      "output_units": 0.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 3595,
+      "cost_usd": 0.719,
+      "created_at": "2027-01-02T08:45:21.517929+00:00"
+    },
+    {
+      "stage": "people",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1806.0,
+      "cached_input_units": 0.0,
+      "output_units": 144.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000253,
+      "created_at": "2027-01-02T08:47:53.586111+00:00"
+    },
+    {
+      "stage": "demo-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 3737.0,
+      "cached_input_units": 0.0,
+      "output_units": 1110.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000929,
+      "created_at": "2027-01-02T08:48:10.347656+00:00"
+    },
+    {
+      "stage": "edit-plan",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 72236.0,
+      "cached_input_units": 0.0,
+      "output_units": 107854.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.061151,
+      "created_at": "2027-01-02T08:57:02.890291+00:00"
+    },
+    {
+      "stage": "edit-repair-0",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 91984.0,
+      "cached_input_units": 0.0,
+      "output_units": 65637.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.042017,
+      "created_at": "2027-01-02T09:02:02.346615+00:00"
+    },
+    {
+      "stage": "edit-repair-1",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 92092.0,
+      "cached_input_units": 0.0,
+      "output_units": 68993.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.043706,
+      "created_at": "2027-01-02T09:06:56.139990+00:00"
+    },
+    {
+      "stage": "edit-repair-2",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 45820.0,
+      "cached_input_units": 0.0,
+      "output_units": 38665.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.023914,
+      "created_at": "2027-01-02T09:09:48.325461+00:00"
+    },
+    {
+      "stage": "picture-subjects",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 1995.0,
+      "cached_input_units": 0.0,
+      "output_units": 874.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.000637,
+      "created_at": "2027-01-02T09:11:10.912314+00:00"
+    },
+    {
+      "stage": "picture-scenes",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 2922.0,
+      "cached_input_units": 0.0,
+      "output_units": 4756.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.00267,
+      "created_at": "2027-01-02T09:11:46.772681+00:00"
+    },
+    {
+      "stage": "metadata",
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "input_units": 21910.0,
+      "cached_input_units": 0.0,
+      "output_units": 2044.0,
+      "images": 0,
+      "audio_minutes": 0.0,
+      "characters": 0,
+      "cost_usd": 0.003213,
+      "created_at": "2027-01-02T10:09:58.576700+00:00"
+    }
+  ],
+  "recorded_at": "2027-01-02T10:16:57.789103+00:00"
+}

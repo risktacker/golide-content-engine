@@ -87,3 +87,4 @@ repos  # seen in your recording and the research sources
 kung  # seen in your recording and the research sources
 ollama  # seen in your recording and the research sources
 openrouter  # seen in your recording and the research sources
+qwen  # seen in your recording and the research sources

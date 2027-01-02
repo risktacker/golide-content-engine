@@ -1,0 +1,90 @@
+{
+  "id": "golide-external-2027-01-02-1039",
+  "studio_managed": true,
+  "format": "long",
+  "video_style": "goli",
+  "purpose": "external-video",
+  "title": "Claude Code Free Forever With Ollama: No $20 Plan, No Limits",
+  "brief": "A video built from the owner's own script and recording.",
+  "external": {
+    "title": "Claude Code Free Forever With Ollama: No $20 Plan, No Limits",
+    "script": "You can use Claude Code free, forever. No $20 plan. No daily limit. No card.\n\nIt takes 4 steps. But step 3 is 1 small setting, and if you skip it, Claude Code forgets what you asked. So stay with me, because first you need to know why this is free, and what the catch is.\n\nHere's the trick. Claude Code is 2 things. There's the app, and there's the AI model inside it. The app is the car. The model is the engine. The car is free to download. You only pay for the engine.\n\nSo we change the engine.\n\nOllama is a free app that runs AI models on your own computer. Not on somebody's server. Yours. So nobody counts your messages, and nobody tells you to come back in 5 hours. You can use it all day, and the bill is still 0.\n\nNow, the catch. You're driving a Mercedes with a Toyota engine. It's not as strong as Claude. In 1 test of 12 coding jobs, a small free model passed about 4 in 10. A bigger one passed about 86 in 100. So the engine you pick changes everything.\n\nAnd which one can you pick? Look at your computer's memory. With 16 gigabytes, you run the small one. It's good for small fixes, and for learning. With 32, you can run a real coding model. With 48 or more, you're comfortable. And don't buy a new computer for this. Start with the one you have.\n\nBut is it safe? With a local model, your code and your questions stay on your computer. Claude Code still sends some usage numbers to Anthropic, and Anthropic says your code is never in them. You can turn that off too. I'll give you the setting at the end.\n\nOkay. Let's set it up.\n\nStep 1. Install Claude Code and Ollama. Both are free to download.\n\nStep 2. Get your engine. Open your terminal. For a computer with 16 gigabytes, type: ollama pull qwen3.5:9b. For 32 gigabytes, type: ollama pull qwen3-coder. It's a big download, so give it time.\n\nQuick one before step 3. If you have a long video, like a podcast or a talk, we built GoClip. It finds the best moments and turns them into edited Shorts for you. You can try it free with 30 minutes, while the free spots last. It's on golidee.com.\n\nStep 3. This is the one you can't skip. Open Ollama, go to settings, and find context length. That's how much the model can remember. On many computers it starts at about 4,000. Claude Code needs about 64,000. Move the slider to 64, and you're good.\n\nStep 4. Type: ollama launch claude. Pick the model you downloaded. And that's it. You're inside Claude Code, and you're paying nothing.\n\nNow check that it's really running on your computer. Open a second terminal and type: ollama ps. If it says 100% GPU, you're fine. If it doesn't, the model is too big. Pick a smaller one.\n\nAnd watch out for 1 word. Cloud. If the model's name ends in cloud, it isn't running on your computer. It's on Ollama's servers, and you pay for it. That's how people think they're free, and then they get a bill.\n\nAnd here's the setting I promised you. It's called DISABLE_TELEMETRY. Set it to 1, and the usage numbers stop.\n\nSo should you cancel your $20 plan? If you build big things every day, no. Keep Claude for the hard jobs. But for small fixes, for learning, and for the days you hit your limit, this is your second engine. And it never runs out.\n\n1 honest thing. Anthropic doesn't support this setup. So if it breaks, you fix it. Or you ask me.\n\nTell me how much memory your computer has, and I'll tell you which engine to put in it.\n\nFollow for the next one. And if you're not sure which AI tool fits your job, go to golidee.com. Every tool there has its real price and its limits.",
+    "link": "https://golidee.com/ai-tools/claude-code",
+    "reference_ref": "",
+    "reference_link": "https://docs.ollama.com/integrations/claude-code",
+    "links": [
+      {
+        "label": "Ollama with Claude Code, the setup",
+        "url": "https://docs.ollama.com/integrations/claude-code"
+      },
+      {
+        "label": "Claude, real price and limits",
+        "url": "https://golidee.com/ai-tools/claude"
+      },
+      {
+        "label": "Every AI tool with its real price",
+        "url": "https://golidee.com/ai-tools"
+      }
+    ],
+    "hashtags": [
+      "ClaudeCode",
+      "Ollama",
+      "FreeAI"
+    ]
+  },
+  "voice_choice": "ai",
+  "owner_voice_required": true,
+  "budget_class": "scheduled",
+  "generate_at": "2027-01-02T08:39:00.338Z",
+  "max_cost_usd": 6,
+  "production_authorized": true,
+  "output_destination": "render-and-upload",
+  "concept": {
+    "family": "owner-video",
+    "promise": "The owner's own script, illustrated",
+    "scores": {
+      "click_promise": 9,
+      "thumbnail_title_fit": 9,
+      "narrative_engine": 9,
+      "visual_depth": 9,
+      "evidence_strength": 8,
+      "retention_design": 9,
+      "broad_relevance": 8,
+      "novelty": 8,
+      "revenue_fit": 7
+    }
+  },
+  "platform_demand": {
+    "verdict": "pass",
+    "reason": "owner-started external video"
+  },
+  "generation_parameters": {
+    "brand_preset": "golide-editorial",
+    "voice": "owner-choice",
+    "pacing": "fast",
+    "visual_density": 4,
+    "motion_intensity": 4,
+    "annotation_density": 3,
+    "avatar_frequency": 2,
+    "sound_design": 3,
+    "image_change_bias": 4,
+    "editorial_manifest": "beat-motion-audio-v1",
+    "schedule_rule": "studio-external-video"
+  },
+  "music": {
+    "mood": "curious-tension"
+  },
+  "avatar_reference_images": [],
+  "release": {
+    "approved": true,
+    "channel_id": "UCqaXVBSBz7iQsRHOupKt-3w",
+    "scheduled_at": "2027-01-02T08:39:00Z"
+  },
+  "platforms": [
+    "youtube",
+    "instagram",
+    "facebook",
+    "linkedin"
+  ],
+  "_studio_job_id": "golide-external-2027-01-02-1039"
+}
