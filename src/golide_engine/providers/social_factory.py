@@ -15,14 +15,13 @@ from .x import XProvider
 
 
 def active_linkedin_version(now: datetime | None = None) -> str:
-    """Previous month's LinkedIn API version (YYYYMM).
+    """LinkedIn's API version of 2 months ago (YYYYMM).
 
-    LinkedIn publishes each monthly version partway into that month, so the
-    current month is often "not active" early on. Versions stay supported for
-    about a year, so last month is always safe.
+    A month's version comes out partway into it or later: on 2 January 2027 December's was still
+    "not active" and a video did not post. Versions stay supported for about a year.
     """
     now = now or datetime.now(timezone.utc)
-    year, month = (now.year, now.month - 1) if now.month > 1 else (now.year - 1, 12)
+    year, month = (now.year, now.month - 2) if now.month > 2 else (now.year - 1, now.month + 10)
     return f"{year}{month:02d}"
 
 

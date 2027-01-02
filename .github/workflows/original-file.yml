@@ -1,0 +1,36 @@
+name: Original file of a finished video
+# Owner 2027-01-02: he posts some videos on TikTok by hand (an answer to a comment). Hands the finished file back, untouched, in parts.
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: "r2:// media of the finished video", required: true }
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      REF: ${{ inputs.ref }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -e .
+      - run: |
+          mkdir -p /tmp/out
+          python - <<'PY'
+          import os, shutil, urllib.request
+          from golide_engine.storage.r2 import r2_store_from_environment
+          with urllib.request.urlopen(r2_store_from_environment().resolve(os.environ["REF"], expires_seconds=900), timeout=600) as r, open("/tmp/out/video.mp4", "wb") as f:
+              shutil.copyfileobj(r, f)
+          PY
+          cd /tmp/out && sha256sum video.mp4 > video.sha256 && split -b 45m video.mp4 video.part- && rm video.mp4
+          git init -q && git checkout -q -b original-file
+          git config user.name golide-production-bot && git config user.email actions@users.noreply.github.com
+          git add . && git commit -qm "original file"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" original-file
