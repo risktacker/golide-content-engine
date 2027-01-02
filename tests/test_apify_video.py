@@ -92,3 +92,28 @@ def test_a_used_up_month_is_said_as_it_is(monkeypatch, tmp_path):
     monkeypatch.setattr(urllib.request, "urlopen", refused)
     with pytest.raises(RuntimeError, match="used up for this month"):
         av.apify_download("https://youtu.be/x", tmp_path)
+
+
+def test_a_broken_file_goes_on_to_the_next_downloader(monkeypatch, tmp_path):
+    """2 Jan 2027: the first downloader said "done" and handed over a file that could not be opened; nobody else was asked."""
+    bad, good = [{"fileUrl": "https://bad", "title": "T", "channel": "C"}], [{"fileUrl": "https://good", "title": "T", "channel": "C"}]
+    def scene(answers):
+        started, last = world(monkeypatch, answers), []
+        monkeypatch.setattr(av, "_bring", lambda address, target, part: (last.append(address), target)[1])
+        monkeypatch.setattr(av, "picture_height", lambda a: 0 if "bad" in (a if a.startswith("https") else last[-1]) else 1080)
+        return started
+    started = scene([bad, good])
+    assert av.apify_download("https://youtu.be/x", tmp_path)[1]["title"] == "T" and len(started) == 2
+    monkeypatch.setenv("APIFY_LINK_CAP_USD", "0.1")
+    started = scene([bad, bad])
+    with pytest.raises(RuntimeError, match="Upload the video file"):
+        av.apify_download("https://youtu.be/x", tmp_path)
+    assert len(started) == 2          # a customer's link never pays for a third
+
+
+def test_nobody_reads_a_command_line_as_the_reason():
+    import subprocess
+    from golide_engine.goclip.clip import plain
+    assert plain(RuntimeError("not enough minutes left")) == "not enough minutes left"
+    for e in (subprocess.CalledProcessError(1, ["ffprobe", "/home/runner/source.mp4"]), KeyError("streams"), RuntimeError("curl: (22) /tmp/x")):
+        assert plain(e).startswith("Something went wrong on our side")

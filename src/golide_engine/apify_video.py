@@ -64,6 +64,15 @@ def _bring(address: str, target: Path, part: tuple[float, float] | None) -> Path
     raise RuntimeError(f"The part could not be read: {ran.stderr.strip()[-200:]}")
 
 
+def _good(address: str, target: Path, part: tuple[float, float] | None) -> Path:
+    """The file, opened before it counts: a downloader can say "done" and hand over a broken file (2 Jan 2027, his own link failed on it)."""
+    got = _bring(address, target, part)
+    if not picture_height(str(got)):
+        got.unlink(missing_ok=True)
+        raise RuntimeError("the file that came cannot be played")
+    return got
+
+
 def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "source", part: tuple[float, float] | None = None) -> tuple[Path, dict]:
     """A YouTube video through Apify (owner 2026-12-09): its downloader fetches YouTube from its own network, so no
     cookies; on the free plan's monthly $5 (no card) it costs about $0.01 per 1,000 video minutes. GoClip asks for
@@ -85,7 +94,10 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
         row = _other_site(req, url)
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / f"{name}.mp4"
-        return _bring(row["fileUrl"], target, part), {"title": str(row.get("title") or ""), "creator": str(row.get("author") or "")}
+        try:
+            return _good(row["fileUrl"], target, part), {"title": str(row.get("title") or ""), "creator": str(row.get("author") or "")}
+        except (RuntimeError, subprocess.SubprocessError) as error:
+            raise RuntimeError("This link could not be downloaded. Upload the video file") from error
     # YouTube blocks by address, and every run gets a new one, so one refusal says nothing about the video (owner
     # 2026-12-24: a 7-minute video failed after one try each). The cheap downloader goes twice, then the one that always
     # uses home internet addresses, then the older backup, then the cheap one once more after a pause. A failed download
@@ -94,7 +106,9 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
             ("backup", _smaller, 0), ("first, after a pause", _one_run, 60)]
     if link_cap():        # a customer's link: the expensive backup is never asked, and a big file is taken smaller
         ways = [w for w in ways if w[1] is not _smaller]
-    row, why, small = None, [], []
+    row, why, small, broken, file = None, [], [], 0, None
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / f"{name}.mp4"
     asked = int(quality.rstrip("p") or 0)
     for say, way, wait in ways:
         if wait:
@@ -106,6 +120,14 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
             if asked >= 720 and 0 < tall < 700:       # "1080p" that comes as 360p is no 1080p (30 Dec 2026, a podcast edited from 640 x 360): the next one is asked
                 small.append((tall, got)); why.append(f"only {tall}p came")
                 if link_cap() and len(small) > 1:      # a customer's link: two downloaders agree, and each one costs
+                    break
+                continue
+            try:
+                file = _good(got["fileUrl"], target, part)
+            except (RuntimeError, subprocess.SubprocessError):      # the next downloader is asked; a customer's link pays for 2 broken files at most
+                broken += 1; why.append("a broken file came")
+                print(json.dumps({"apify": "broken file", "by": say}), flush=True)
+                if link_cap() and broken > 1:
                     break
                 continue
             row = got
@@ -120,14 +142,16 @@ def apify_download(url: str, folder: Path, quality: str = "1080p", name: str = "
             print(json.dumps({"apify": "refused", "by": say, "why": str(error)[:300]}), flush=True)
     if row is None and small:                          # nobody had it bigger: the best there is, and the job says so
         tall, row = max(small, key=lambda e: e[0])
-        row = {**row, "low": tall}
+        try:
+            file = _good(row["fileUrl"], target, part)
+            row = {**row, "low": tall}
+        except (RuntimeError, subprocess.SubprocessError):
+            row = None
     if row is None:
         if any(re.search(r"private|removed|deleted|members|age.?restrict|does not exist", w, re.I) for w in why):
             raise RuntimeError("This video is private, removed or for members only, so it cannot be downloaded")
-        raise RuntimeError(f"YouTube blocked this download {len(why)} times. Press Run again later, or upload the video file")
-    folder.mkdir(parents=True, exist_ok=True)
-    target = folder / f"{name}.mp4"
-    return _bring(row["fileUrl"], target, part), {"title": str(row.get("title") or ""), "creator": str(row.get("channel") or row.get("uploader") or ""), **({"low": row["low"]} if row.get("low") else {})}
+        raise RuntimeError("YouTube did not give a working file for this link. Upload the video file" if broken else f"YouTube blocked this download {len(why)} times. Press Run again later, or upload the video file")
+    return file, {"title": str(row.get("title") or ""), "creator": str(row.get("channel") or row.get("uploader") or ""), **({"low": row["low"]} if row.get("low") else {})}
 
 
 HOME_ACTOR = "memo23~youtube-video-downloader"

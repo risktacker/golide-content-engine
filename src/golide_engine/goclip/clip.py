@@ -119,7 +119,7 @@ def fetch_source(job: dict[str, Any], folder: Path, resolve_r2: Callable[[str], 
 
 from .shared_file import fetch_shared, shared_file  # noqa: E402
 from .stream_part import BY_PART, fetch_part, stream_length  # noqa: E402
-from ..apify_video import apify_download  # noqa: E402  (shared with the engine's model-video reader)
+from ..apify_video import apify_download, picture_height  # noqa: E402  (shared with the engine's model-video reader)
 
 
 def take_part(source: Path, job: dict[str, Any], folder: Path) -> Path:
@@ -131,6 +131,14 @@ def take_part(source: Path, job: dict[str, Any], folder: Path) -> Path:
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.2f}", "-t", f"{end - start:.2f}", "-i", str(source),
                     "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy", str(part)], check=True)
     return part
+
+
+def plain(error: Exception) -> str:
+    """The reason as a person reads it (2 Jan 2027: a command line stood on the page). Our own sentences pass; a machine's never do, they stay in the log."""
+    said = str(error).strip()
+    if type(error) is RuntimeError and said and not re.search(r"[\[{<\\]|/home/|/tmp/|ffmpeg|ffprobe|curl|Traceback|Errno", said):
+        return said
+    return "Something went wrong on our side. Press Run again, or upload the video file"
 
 
 def probe(path: Path) -> dict[str, float]:
@@ -1033,7 +1041,7 @@ def run(job_id: str, work: Path) -> None:
         def _put(path: Path, key: str, kind: str) -> None:
             subprocess.run(["curl", "-sSf", "--retry", "3", "-X", "PUT", "-H", f"Content-Type: {kind}",
                             "--data-binary", f"@{path}", store._presign("PUT", key, 3600)], check=True)
-        if _get(f"{cache}/source.mp4", cached_src) and _get(f"{cache}/cache.json", cached_meta):
+        if _get(f"{cache}/source.mp4", cached_src) and _get(f"{cache}/cache.json", cached_meta) and picture_height(str(cached_src)):      # a broken file is fetched again
             source = cached_src
             saved = json.loads(cached_meta.read_text(encoding="utf-8"))
             origin = saved.get("origin", {})
@@ -1049,6 +1057,8 @@ def run(job_id: str, work: Path) -> None:
             _put(cached_meta, f"{cache}/cache.json", "application/json")
         if not origin.get("part"):                  # a link came as its part already
             source = take_part(source, job, work)
+        if not picture_height(str(source)):
+            raise RuntimeError("This video file cannot be opened. Save it as MP4 and upload it again")
         info = probe(source)
         if info["duration"] > 4 * 3600:
             raise RuntimeError("the video is longer than 4 hours")
@@ -1167,7 +1177,7 @@ def run(job_id: str, work: Path) -> None:
         say("done", f"{len(chosen)} clips")
     except Exception as error:  # the job shows the reason in GoClip
         try:
-            say("failed", str(error))
+            say("failed", plain(error))
         finally:
             raise
 
