@@ -29,6 +29,11 @@ jobs:
           with urllib.request.urlopen(r2_store_from_environment().resolve(os.environ["REF"], expires_seconds=900), timeout=600) as r, open("/tmp/out/video.mp4", "wb") as f:
               shutil.copyfileobj(r, f)
           PY
+          # a link his phone's Chrome downloads at once; the next file takes its place
+          cp /tmp/out/video.mp4 /tmp/golide-tiktok.mp4
+          export GH_TOKEN="${{ github.token }}" GH_REPO="${{ github.repository }}"
+          gh release view original-file >/dev/null 2>&1 || gh release create original-file --latest=false --title "Original file" --notes "The last finished video, for posting by hand."
+          gh release upload original-file /tmp/golide-tiktok.mp4 --clobber
           cd /tmp/out && sha256sum video.mp4 > video.sha256 && split -b 45m video.mp4 video.part- && rm video.mp4
           git init -q && git checkout -q -b original-file
           git config user.name golide-production-bot && git config user.email actions@users.noreply.github.com
