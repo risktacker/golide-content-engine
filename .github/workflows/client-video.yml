@@ -114,6 +114,7 @@ jobs:
       - name: The voice, the scenes, the video
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
         run: python -m golide_engine.edit.client_video make --name "$FILM" --spec w/spec.json --script w/script.txt --folder work
       - name: Kept, for its page and for a change

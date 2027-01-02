@@ -73,6 +73,29 @@ class ElevenLabsProviderTests(unittest.TestCase):
             self.assertEqual(len(text), result.details["characters"])
             self.assertEqual("req-1", result.request_id)
 
+    def test_openrouter_key_sends_the_read_there(self):
+        """Owner 2027-01-02: the same voice through OpenRouter; its words keep their times and no cue is left in them."""
+        text = ("[excited] Your USB port looks harmless. Five volts sounds tiny, but that number matters more "
+                "than it seems. So what changes when the wrong device answers back?")
+        words = [{"text": w, "start": i * 0.3, "end": i * 0.3 + 0.2} for i, w in enumerate(text.split())]
+        sent = []
+
+        def answer(request, timeout=0):
+            sent.append(request)
+            return _Response({"audio": base64.b64encode(b"audio").decode("ascii"), "words": words})
+
+        provider = ElevenLabsVoiceProvider("eleven_v4", "voice-id", voice_settings={"stability": 0.5})
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {"OPENROUTER_API_KEY": "or-key"}), patch(
+                "golide_engine.providers.elevenlabs.urlopen", side_effect=answer):
+            result = provider.synthesize(text, Path(temp) / "narration.mp3")
+        body = json.loads(sent[0].data)
+        self.assertEqual(1, len(sent))
+        self.assertEqual("https://openrouter.ai/api/v1/audio/speech", sent[0].full_url)
+        self.assertEqual(("elevenlabs/eleven-v4", "voice-id"), (body["model"], body["voice"]))
+        self.assertEqual(0.5, body["provider"]["options"]["elevenlabs"]["voice_settings"]["stability"])
+        self.assertEqual("Your", result.details["words"][0]["word"])
+        self.assertEqual("openrouter", result.details["route"])
+
     def test_production_direction_is_blocked_before_network(self):
         provider = ElevenLabsVoiceProvider("eleven_multilingual_v2", "voice-id")
         bad = (

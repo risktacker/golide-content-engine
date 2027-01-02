@@ -251,7 +251,47 @@ class ElevenLabsVoiceProvider:
         finally:
             self.hook_takes = takes
 
+    OPENROUTER = "https://openrouter.ai/api/v1/audio/speech"
+
+    @staticmethod
+    def route() -> str:
+        """Owner 2027-01-02: the same Eleven v4 and the same Mark, paid by use through OpenRouter, no monthly plan.
+        Its key decides: with OPENROUTER_API_KEY saved every read goes there, without it straight to ElevenLabs."""
+        return "openrouter" if os.getenv("OPENROUTER_API_KEY", "").strip() else "elevenlabs"
+
+    def _openrouter(self, text: str, output: Path, settings: dict[str, Any] | None = None) -> tuple[list[dict], Any]:
+        """One read through OpenRouter. Never sent twice by itself: a failed read is not billed, but an answer lost on
+        the way back is."""
+        body = {
+            "model": "elevenlabs/" + self.model.replace("_", "-"),
+            "input": text,
+            "voice": self.voice_id,
+            "response_format": "mp3",
+            "timestamp_granularities": ["word"],
+            "provider": {"only": ["elevenlabs"], "options": {"elevenlabs": {"voice_settings": settings or self.voice_settings}}},
+        }
+        request = Request(self.OPENROUTER, data=json.dumps(body).encode("utf-8"), method="POST", headers={
+            "Accept": "application/json", "Content-Type": "application/json",
+            "Authorization": "Bearer " + os.getenv("OPENROUTER_API_KEY", "").strip()})
+        try:
+            with urlopen(request, timeout=600) as response:
+                payload, headers = json.loads(response.read().decode("utf-8")), response.headers
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:1000]
+            raise ElevenLabsAPIError(f"OpenRouter HTTP {exc.code}: {detail}", exc.code) from exc
+        except URLError as exc:
+            raise ConnectionError(f"OpenRouter connection failed: {exc.reason}") from exc
+        if not payload.get("audio"):
+            raise RuntimeError("OpenRouter response omitted audio")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(base64.b64decode(payload["audio"], validate=True))
+        words = [{"word": str(w["text"]).strip(), "start": float(w["start"]), "end": float(w["end"])}
+                 for w in payload.get("words") or [] if str(w.get("text", "")).strip()]
+        return words, headers
+
     def _one(self, text: str, output: Path, settings: dict[str, Any] | None = None) -> tuple[list[dict], Any]:
+        if self.route() == "openrouter":
+            return self._openrouter(text, output, settings)
         payload, headers = self._request(
             "POST",
             (
@@ -368,7 +408,7 @@ class ElevenLabsVoiceProvider:
                 characters += (self.hook_takes - 1) * len(part)
             else:
                 part_words, headers = self._one(part, piece)
-            request_id = request_id or headers.get("request-id") or headers.get("x-request-id")
+            request_id = request_id or headers.get("request-id") or headers.get("x-request-id") or headers.get("X-Generation-Id")
             timed = timed and bool(part_words)
             words += [dict(w, start=float(w["start"]) + offset, end=float(w["end"]) + offset) for w in part_words]
             try:
@@ -399,6 +439,7 @@ class ElevenLabsVoiceProvider:
             request_id,
             details={
                 "provider": "elevenlabs",
+                "route": self.route(),
                 "model": self.model,
                 "voice_id": self.voice_id,
                 "characters": characters,
