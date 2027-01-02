@@ -60,7 +60,18 @@
     ],
     "swap_lines": {
       "See how Alex Finn built his app Creator Buddy with Claude Code, and the 5 steps any beginner can copy to build their own app with AI. Alex says he wrote none of the code by hand and reached $100K a year in about 15 minutes.": "Alex Finn turned his own spreadsheet into Creator Buddy. He started with Cursor and now builds with Claude Code. Here are 5 steps you can copy to make money with your own app in 2027."
-    }
+    },
+    "chapters": [
+      "0:00 Alex Finn's $300K app built with AI",
+      "0:21 What is Creator Buddy?",
+      "0:39 From Cursor to Claude Code",
+      "1:06 How to find an app idea that sells",
+      "1:20 How to start Claude Code",
+      "1:33 Claude Code plan prompt for non developers",
+      "1:51 Build an app with Claude Code in small steps",
+      "2:12 How to test your app before you sell it",
+      "2:36 Can you make money with Claude Code?"
+    ]
   },
   "voice_choice": "ai",
   "owner_voice_required": true,
