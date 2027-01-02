@@ -67,6 +67,29 @@ def chapter_marks(plan: dict[str, Any], timed_lines: Sequence[Any]) -> list[Chap
     return marks
 
 
+def spoken_marks(rows: Sequence[str], words: Sequence[dict[str, Any]]) -> list[ChapterMark]:
+    """Owner 2027-01-02 ("those timestamps are SEO themselves"): chapters for any script, a pasted one too. Each row is
+    "the first words of the part, as spoken | its title"; the time is the moment those words are said. A row whose words
+    are not in the voice is left out, never guessed."""
+    def plain(text: str) -> list[str]:
+        return [w for w in re.sub(r"[^a-z0-9$%. ]+", " ", str(text).lower().replace("'", "").replace("\u2019", "")).replace(". ", " ").split() if w.strip(".")]
+    heard = [(piece.strip("."), float(w["start"])) for w in words for piece in plain(w.get("word", ""))]
+    marks: list[ChapterMark] = []
+    at = 0
+    for row in rows:
+        opening, _, title = str(row).partition("|")
+        want = [w.strip(".") for w in plain(opening)][:8]
+        title = title.strip().strip("-:").strip()
+        if len(want) < 3 or not title:
+            continue
+        for i in range(at, len(heard) - len(want) + 1):
+            if [h[0] for h in heard[i:i + len(want)]] == want:
+                marks.append(ChapterMark(heard[i][1], "", title[:70]))
+                at = i + 1
+                break
+    return marks
+
+
 def line_chapters(plan: dict[str, Any]) -> list[int | None]:
     """Chapter index of every spoken line (None when the plan has no chapters)."""
     spoken = [line for line in plan.get("lines", []) if str(line.get("text", "")).strip()]

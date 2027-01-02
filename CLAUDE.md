@@ -82,6 +82,8 @@ Parked ideas
 - No course titles (owner 2026-12-28: "when the title reads like a course my videos suck"): never "for Beginners", "Explained", "Tutorial", "Guide", "Step by Step"
   (`searches.COURSE`, the last check on every title; his own typed title is never touched). A teaching video takes the newest searched name plus a hook, his shapes:
   "Claude 2.0: The Only 12 Concepts You Need to Know in 2027", "You only need to watch this video to understand Claude in 2027".
+- Timestamps (owner 2027-01-02: "those timestamps are SEO themselves, all versions of titles we didn't add"): every long video's description has them, a pasted script's too (they were lost there from 5 December:
+  chapters came only from scripts the engine wrote). 5 to 9 titles people search for, timed from the spoken words (`vector/chapters.py` spoken_marks). By hand: `add-chapters.yml`; a kept video: `external.chapters` in its spec.
 - Playlists (owner 2026-12-27, `youtube/playlists.py`): at upload every GoClip clip goes to "GoClip shorts", every Short to "Golide shorts", every long
   video to "Technology"; nothing to "best content". End screens and a Short's related video have no API: he sets them, or Claude in his Chrome.
 - Tutorial blocks (owner 2026-12-05, course part 1: "commands should be written down... people need to learn"):

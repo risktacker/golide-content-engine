@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from golide_engine.engine.content_rules import chapter_problems, flow_problems, script_display, script_text
-from golide_engine.vector.chapters import ChapterMark, chapter_marks, with_chapters, youtube_chapters
+from golide_engine.vector.chapters import ChapterMark, chapter_marks, spoken_marks, with_chapters, youtube_chapters
 from golide_engine.vector.illustrate import validate_scenes
 from golide_engine.youtube_metadata import validate_chapters
 
@@ -69,6 +69,15 @@ class ChapterTests(unittest.TestCase):
         plan = {"chapters": [], "lines": [{"text": "x y z", "chapter": 0}] * 10}
         self.assertTrue(chapter_problems(plan, "long"))
         self.assertEqual(chapter_problems(plan, "short"), [])
+
+
+def test_chapters_of_a_pasted_script_come_from_the_spoken_words():
+    said = "You can use Claude Code free, forever. Here's the trick. It's 2 things. Step 3. This is the one. Okay. Let's set it up."
+    words = [{"word": w, "start": i * 5.0, "end": i * 5.0 + 1} for i, w in enumerate(said.split())]
+    rows = ["You can use Claude Code free, | Claude Code free forever", "Here's the trick. It's 2 | How Claude Code works without a plan",
+            "nobody said these words | Made up", "Step 3. This is the one | Ollama context length for Claude Code"]
+    assert youtube_chapters(spoken_marks(rows, words), 200) == [
+        "0:00 Claude Code free forever", "0:35 How Claude Code works without a plan", "1:05 Ollama context length for Claude Code"]
 
 
 if __name__ == "__main__":

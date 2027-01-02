@@ -116,6 +116,10 @@ def unlink(spec: dict[str, Any], root: Path) -> None:
             meta = json.loads(path.read_text(encoding="utf-8"))
             meta["description"] = credits_last("\n".join(swap.get(x, x) for x in str(meta.get("description") or "").split("\n")
                                                          if x.rsplit(" ", 1)[-1] not in drop))
+            rows = (spec.get("external") or {}).get("chapters") or []       # timestamps written after it was made (owner 2027-01-02)
+            if rows:
+                from ..vector.chapters import with_chapters
+                meta["chapters"], meta["description"] = rows, with_chapters(meta["description"], rows)
             if meta.get("link") in drop:
                 meta["link"] = "https://golidee.com"
             path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")

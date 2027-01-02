@@ -1,0 +1,37 @@
+name: Timestamps on a video
+# Owner 2027-01-02. video_id + chapters: into the description. captions: kept videos' spoken lines to the branch kept-captions.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id: { description: "YouTube video id", default: "" }
+      chapters: { description: "0:00 Title;0:31 Title;...", default: "" }
+      captions: { description: "or: kept production ids, space separated", default: "" }
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  chapters:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GOLIDE_STUDIO_BASE_URL: "https://studio.golidee.com"
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      VID: ${{ inputs.video_id }}
+      ROWS: ${{ inputs.chapters }}
+      KEPT: ${{ inputs.captions }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q -e '.[production]'
+      - if: inputs.video_id != ''
+        run: python tools/add_chapters.py "$VID" "$ROWS"
+      - if: inputs.captions != ''
+        run: |
+          python tools/add_chapters.py --captions $KEPT
+          cd out && git init -q && git checkout -q -b kept-captions
+          git config user.name golide-production-bot && git config user.email actions@users.noreply.github.com
+          git add . && git commit -qm "captions" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" kept-captions

@@ -2716,14 +2716,23 @@ class ProductionService:
                 "tags: 20 to 30 tags that are what viewers type (names, the topic in plain words, common questions "
                 "like 'what is ...'); when the MODEL VIDEO has tags, reuse the ones that fit our video; never the "
                 "channel name, never jargon nobody searches; each under 30 characters. "
-                "Do not write any timestamps or a chapter list; real chapters are added from the recording. "
-                "Return chapters as an empty list.",
+                "Never write a timestamp: the times are added from the voice. "
+                "chapters: for FORMAT=short an empty list. For FORMAT=long 5 to 9 rows, one per part of the video, in order, the first "
+                "row at the script's very first words. Each row: the first 5 to 8 words of that part copied EXACTLY from the script, "
+                "then ' | ', then its title. People find a video by these titles too, so each title is a phrase viewers type into "
+                "search, another way to say what the video is about (the titles we did not use): it names the product, under 50 "
+                "characters, true for that part, never 'Intro', 'Step 1', 'Conclusion', never the same phrase twice. "
+                "Example: 'Step 3. This is the one you | Ollama context length for Claude Code'.",
                 f"FORMAT={spec['format']}\n{model_meta}SCRIPT\n{script}", METADATA_SCHEMA,
                 web_search=True,
             )
             from ..youtube_metadata import with_main_name
+            from ..vector.chapters import spoken_marks, with_chapters as chapters_into, youtube_chapters as chapter_rows
+            # the kit's silent chapter cards move a Stickman video's voice: its own chapters.json stays
+            spoken = [] if spec["format"] != "long" or stickman_made else chapter_rows(
+                spoken_marks(output.value.get("chapters") or [], timed_words), narration_seconds)
             metadata = apply_locked_upload_defaults(
-                with_main_name(output.value | {"format": spec["format"]}, script), policy
+                with_main_name(output.value | {"format": spec["format"], "chapters": []}, script), policy
             )
             # 2026-11-22 (owner): the writer above models the source video's title from the viewer's side; the
             # breakout's raw title is no longer pasted over it (it gave "SC26 Scientific Agent Breakdown").
@@ -2739,7 +2748,10 @@ class ProductionService:
                 metadata["hashtags"] = ["#" + t for t in own_tags] + rest
                 metadata["description"] = compose_description(metadata["seo_body"], metadata.get("keywords") or [], metadata["hashtags"])
             chapters_path = work / "chapters.json"
-            if spec["format"] == "long" and chapters_path.exists():
+            if spoken:
+                metadata["chapters"] = spoken
+                metadata["description"] = chapters_into(str(metadata["description"]), spoken)
+            elif spec["format"] == "long" and chapters_path.exists():
                 # Real chapter times from the recording replace anything guessed.
                 from ..vector.chapters import ChapterMark, with_chapters, youtube_chapters
                 marks = [ChapterMark(float(m["start"]), str(m["number"]), str(m["title"]))
