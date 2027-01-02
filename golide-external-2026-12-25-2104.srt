@@ -1,0 +1,675 @@
+1
+00:00:00,133 --> 00:00:01,200
+A grandmother.
+
+2
+00:00:01,440 --> 00:00:02,640
+A wasp.
+
+3
+00:00:02,720 --> 00:00:03,760
+2 minutes of the most
+
+4
+00:00:03,840 --> 00:00:05,920
+serious fight you've ever seen.
+
+5
+00:00:05,960 --> 00:00:08,960
+And it won $150,000.
+
+6
+00:00:09,040 --> 00:00:09,920
+No cameras.
+
+7
+00:00:10,000 --> 00:00:10,960
+No actors.
+
+8
+00:00:11,040 --> 00:00:12,160
+No film set.
+
+9
+00:00:12,240 --> 00:00:13,120
+2 men made it with
+
+10
+00:00:13,200 --> 00:00:14,560
+AI, and they had never
+
+11
+00:00:14,720 --> 00:00:15,920
+even met each other.
+
+12
+00:00:16,080 --> 00:00:17,120
+Today you'll see how they
+
+13
+00:00:17,160 --> 00:00:17,680
+did it,
+
+14
+00:00:17,760 --> 00:00:18,720
+and 5 steps to make
+
+15
+00:00:18,840 --> 00:00:20,080
+your first AI scene with
+
+16
+00:00:20,160 --> 00:00:22,320
+Higgsfield. Higgsfield is a website
+
+17
+00:00:22,400 --> 00:00:24,133
+where you make AI video.
+
+18
+00:00:24,187 --> 00:00:25,520
+In 2026 it ran a
+
+19
+00:00:25,760 --> 00:00:27,760
+contest with 1 simple idea.
+
+20
+00:00:27,920 --> 00:00:29,760
+Make your action scene.
+
+21
+00:00:30,000 --> 00:00:31,840
+Almost 8,800 films
+
+22
+00:00:31,920 --> 00:00:32,480
+came in,
+
+23
+00:00:32,560 --> 00:00:34,800
+from 139 countries.
+
+24
+00:00:34,880 --> 00:00:36,080
+First place went to Muhannad
+
+25
+00:00:36,120 --> 00:00:37,840
+Nassar from Detroit and Simon
+
+26
+00:00:37,920 --> 00:00:39,200
+Meyer from Germany.
+
+27
+00:00:39,280 --> 00:00:40,320
+1 worked while the other
+
+28
+00:00:40,360 --> 00:00:42,080
+slept. Their film is called
+
+29
+00:00:42,160 --> 00:00:43,920
+Grandma vs Wasp.
+
+30
+00:00:44,000 --> 00:00:45,440
+Now think about that.
+
+31
+00:00:45,520 --> 00:00:46,800
+Thousands of people sent in
+
+32
+00:00:46,960 --> 00:00:48,533
+explosions, and robots,
+
+33
+00:00:48,587 --> 00:00:49,787
+and car chases.
+
+34
+00:00:49,813 --> 00:00:50,680
+And the winner was an
+
+35
+00:00:50,720 --> 00:00:52,000
+old lady who wanted 1
+
+36
+00:00:52,080 --> 00:00:53,600
+insect out of her house.
+
+37
+00:00:53,680 --> 00:00:54,773
+Why did it win?
+
+38
+00:00:54,827 --> 00:00:55,680
+The judges said they put
+
+39
+00:00:55,760 --> 00:00:56,800
+the story first,
+
+40
+00:00:56,840 --> 00:00:58,680
+and the technical polish second.
+
+41
+00:00:58,720 --> 00:01:00,560
+And everybody on earth understands
+
+42
+00:01:00,640 --> 00:01:02,587
+a grandmother and a wasp.
+
+43
+00:01:02,693 --> 00:01:03,280
+So what did they do
+
+44
+00:01:03,360 --> 00:01:05,280
+differently? They didn't type 1
+
+45
+00:01:05,400 --> 00:01:06,747
+big prompt and pray.
+
+46
+00:01:06,773 --> 00:01:08,613
+Higgsfield shared how they worked.
+
+47
+00:01:08,667 --> 00:01:10,360
+They tested the mood first.
+
+48
+00:01:10,400 --> 00:01:11,760
+They designed the grandmother until
+
+49
+00:01:11,840 --> 00:01:12,853
+she looked right.
+
+50
+00:01:12,907 --> 00:01:14,373
+They planned the pictures.
+
+51
+00:01:14,427 --> 00:01:15,360
+And only then did they
+
+52
+00:01:15,440 --> 00:01:17,051
+make anything move.
+
+53
+00:01:17,120 --> 00:01:18,280
+Here are the 5 steps,
+
+54
+00:01:18,320 --> 00:01:19,040
+so you can do the
+
+55
+00:01:19,160 --> 00:01:20,840
+same. Step 1.
+
+56
+00:01:20,880 --> 00:01:22,000
+Write your fight in 1
+
+57
+00:01:22,080 --> 00:01:24,213
+sentence. Somebody wants something,
+
+58
+00:01:24,267 --> 00:01:25,280
+and something small is in
+
+59
+00:01:25,320 --> 00:01:26,187
+the way.
+
+60
+00:01:26,293 --> 00:01:27,947
+Open ChatGPT and type:
+
+61
+00:01:27,973 --> 00:01:29,360
+"Give me 10 action scenes
+
+62
+00:01:29,440 --> 00:01:30,680
+about normal life.
+
+63
+00:01:30,720 --> 00:01:31,560
+1 person,
+
+64
+00:01:31,600 --> 00:01:32,360
+1 room,
+
+65
+00:01:32,400 --> 00:01:33,600
+1 small problem that they
+
+66
+00:01:33,640 --> 00:01:35,040
+treat like a war." Pick
+
+67
+00:01:35,120 --> 00:01:35,760
+the 1 that makes you
+
+68
+00:01:35,840 --> 00:01:37,720
+smile. Step 2.
+
+69
+00:01:37,760 --> 00:01:39,147
+Make your character first,
+
+70
+00:01:39,173 --> 00:01:40,120
+as a picture.
+
+71
+00:01:40,160 --> 00:01:41,160
+Not a video.
+
+72
+00:01:41,200 --> 00:01:41,960
+In Higgsfield,
+
+73
+00:01:42,000 --> 00:01:43,040
+open the image tool and
+
+74
+00:01:43,280 --> 00:01:44,373
+describe the person.
+
+75
+00:01:44,427 --> 00:01:45,093
+The age,
+
+76
+00:01:45,147 --> 00:01:45,720
+the face,
+
+77
+00:01:45,760 --> 00:01:46,520
+the clothes,
+
+78
+00:01:46,560 --> 00:01:47,400
+the light.
+
+79
+00:01:47,440 --> 00:01:48,800
+Keep trying until you love
+
+80
+00:01:49,080 --> 00:01:50,827
+her. Then save that picture.
+
+81
+00:01:50,853 --> 00:01:51,920
+You'll use it in every
+
+82
+00:01:52,000 --> 00:01:53,720
+shot. Step 3.
+
+83
+00:01:53,760 --> 00:01:55,120
+Plan the shots before you
+
+84
+00:01:55,200 --> 00:01:57,040
+spend. Ask for 1 picture
+
+85
+00:01:57,160 --> 00:01:58,613
+with 9 small frames,
+
+86
+00:01:58,667 --> 00:02:00,280
+3 across and 3 down,
+
+87
+00:02:00,320 --> 00:02:01,893
+all from the same scene.
+
+88
+00:02:02,107 --> 00:02:03,120
+Type: "A 3 by 3
+
+89
+00:02:03,200 --> 00:02:05,000
+grid of 9 film frames.
+
+90
+00:02:05,040 --> 00:02:05,880
+Same woman,
+
+91
+00:02:05,920 --> 00:02:06,840
+same kitchen.
+
+92
+00:02:06,880 --> 00:02:07,720
+Wide shot,
+
+93
+00:02:07,760 --> 00:02:09,413
+close-up, her eyes,
+
+94
+00:02:09,467 --> 00:02:10,213
+her hand,
+
+95
+00:02:10,267 --> 00:02:11,680
+the wasp." Now you can
+
+96
+00:02:11,760 --> 00:02:12,640
+see your film before you
+
+97
+00:02:12,720 --> 00:02:13,800
+pay for it.
+
+98
+00:02:13,840 --> 00:02:14,680
+Step 4.
+
+99
+00:02:14,720 --> 00:02:15,840
+Move 1 picture at a
+
+100
+00:02:16,160 --> 00:02:17,813
+time. Pick your best frame,
+
+101
+00:02:17,867 --> 00:02:18,827
+turn it into a video,
+
+102
+00:02:18,853 --> 00:02:21,280
+and describe only 1 movement.
+
+103
+00:02:21,360 --> 00:02:23,413
+"She slowly lifts the newspaper.
+
+104
+00:02:23,467 --> 00:02:25,360
+The camera moves closer." 1
+
+105
+00:02:25,440 --> 00:02:26,907
+shot, 1 action.
+
+106
+00:02:26,933 --> 00:02:27,760
+If you ask for 3
+
+107
+00:02:28,000 --> 00:02:29,640
+things, you'll get a mess.
+
+108
+00:02:29,680 --> 00:02:30,600
+Step 5.
+
+109
+00:02:30,640 --> 00:02:31,760
+Use the right model for
+
+110
+00:02:31,840 --> 00:02:32,840
+the right shot.
+
+111
+00:02:32,880 --> 00:02:34,800
+Higgsfield has many video models
+
+112
+00:02:35,000 --> 00:02:36,080
+inside 1 website.
+
+113
+00:02:36,560 --> 00:02:37,840
+The winners used Kling for
+
+114
+00:02:37,960 --> 00:02:38,800
+most of the movement,
+
+115
+00:02:38,880 --> 00:02:40,080
+and Seedance for the fast
+
+116
+00:02:40,160 --> 00:02:41,840
+parts. So test the same
+
+117
+00:02:41,920 --> 00:02:43,200
+shot on 2 models and
+
+118
+00:02:43,280 --> 00:02:44,080
+keep the better one.
+
+119
+00:02:44,560 --> 00:02:45,760
+Then cut it together and
+
+120
+00:02:45,840 --> 00:02:46,560
+add sound.
+
+121
+00:02:47,040 --> 00:02:48,160
+Sound is half of the
+
+122
+00:02:48,240 --> 00:02:49,600
+fight. Now let me be
+
+123
+00:02:49,680 --> 00:02:51,200
+honest. The numbers in this
+
+124
+00:02:51,280 --> 00:02:52,880
+story come from Higgsfield,
+
+125
+00:02:53,000 --> 00:02:53,760
+and it was their own
+
+126
+00:02:53,840 --> 00:02:55,680
+contest. The winners were
+
+127
+00:02:55,800 --> 00:02:57,120
+not beginners either.
+
+128
+00:02:57,160 --> 00:02:58,000
+They already knew how to
+
+129
+00:02:58,080 --> 00:02:59,680
+tell a story with pictures.
+
+130
+00:02:59,840 --> 00:03:01,520
+And it's not free.
+
+131
+00:03:01,680 --> 00:03:03,360
+Every video costs credits,
+
+132
+00:03:03,480 --> 00:03:04,720
+and bad prompts cost the
+
+133
+00:03:04,840 --> 00:03:06,080
+same as good ones.
+
+134
+00:03:06,160 --> 00:03:07,200
+That's why steps 2 and
+
+135
+00:03:07,280 --> 00:03:08,880
+3 matter so much.
+
+136
+00:03:09,080 --> 00:03:10,240
+Pictures are cheap.
+
+137
+00:03:10,320 --> 00:03:12,000
+Video is expensive.
+
+138
+00:03:12,080 --> 00:03:13,040
+So make your mistakes in
+
+139
+00:03:13,280 --> 00:03:15,040
+pictures. Before you pay for
+
+140
+00:03:15,160 --> 00:03:16,000
+any plan,
+
+141
+00:03:16,080 --> 00:03:17,040
+look at how many credits
+
+142
+00:03:17,200 --> 00:03:18,240
+1 video takes,
+
+143
+00:03:18,320 --> 00:03:19,280
+and count how many tries
+
+144
+00:03:19,360 --> 00:03:20,320
+you really get.
+
+145
+00:03:20,693 --> 00:03:21,520
+But here's what I like
+
+146
+00:03:21,600 --> 00:03:22,800
+about this story.
+
+147
+00:03:22,880 --> 00:03:23,760
+The best film in that
+
+148
+00:03:23,840 --> 00:03:25,280
+contest didn't need a big
+
+149
+00:03:25,520 --> 00:03:27,200
+idea. It needed a small
+
+150
+00:03:27,400 --> 00:03:28,720
+idea that was taken very
+
+151
+00:03:28,800 --> 00:03:30,440
+seriously. You have those at
+
+152
+00:03:30,480 --> 00:03:32,240
+home. The neighbor's goat.
+
+153
+00:03:32,560 --> 00:03:33,760
+The last piece of chicken.
+
+154
+00:03:34,080 --> 00:03:35,200
+Your father and the TV
+
+155
+00:03:35,280 --> 00:03:36,960
+remote. So today,
+
+156
+00:03:37,040 --> 00:03:38,960
+don't open any video tool.
+
+157
+00:03:39,200 --> 00:03:40,760
+Write the 1 sentence.
+
+158
+00:03:41,040 --> 00:03:42,000
+Who is fighting,
+
+159
+00:03:42,040 --> 00:03:43,120
+and what is the small
+
+160
+00:03:43,200 --> 00:03:44,240
+thing they're fighting over?
+
+161
+00:03:44,800 --> 00:03:45,440
+When you laugh at your
+
+162
+00:03:45,520 --> 00:03:46,400
+own sentence,
+
+163
+00:03:46,440 --> 00:03:47,600
+you're ready for step 2.
+
+164
+00:03:48,080 --> 00:03:49,040
+Follow for the next one.
+
+165
+00:03:49,440 --> 00:03:50,160
+And if you're not sure
+
+166
+00:03:50,320 --> 00:03:51,680
+which AI tool fits your
+
+167
+00:03:51,760 --> 00:03:53,920
+job, go to golidee.com.
+
+168
+00:03:54,400 --> 00:03:55,520
+Every tool there has its
+
+169
+00:03:55,600 --> 00:03:57,440
+real price and its limits.
