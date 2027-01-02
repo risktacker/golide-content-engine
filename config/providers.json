@@ -33,6 +33,8 @@
   },
   "voice": {
     "provider": "elevenlabs",
+    "first": "openrouter",
+    "first_note": "2027-01-02 (owner: interchangeably): which door reads first, openrouter (paid by use) or elevenlabs (his plan). Out of credit, the other one reads.",
     "note": "2026-11-06 (owner): scheduled Shorts and long videos are read by Mark (Natural Conversations; owner switched from Bradford 2026-11-06) on ElevenLabs Creator (121k credits/month). An uploaded owner recording always wins; external (own) videos always use the owner's recording.",
     "voice_id": "UgBBYS2sOqTuMpoF3BR0",
     "voice_name": "Mark - Natural Conversations",

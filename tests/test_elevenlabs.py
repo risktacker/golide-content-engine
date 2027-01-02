@@ -96,6 +96,36 @@ class ElevenLabsProviderTests(unittest.TestCase):
         self.assertEqual("Your", result.details["words"][0]["word"])
         self.assertEqual("openrouter", result.details["route"])
 
+    def test_out_of_credit_the_other_door_reads(self):
+        """Owner 2027-01-02: OpenRouter and ElevenLabs stand in for each other; any other failure is never sent twice."""
+        import io
+        from urllib.error import HTTPError
+        text = ("Your USB port looks harmless. Five volts sounds tiny, but that number matters more "
+                "than it seems. So what changes when the wrong device answers back?")
+        n = len(text)
+        native = {"audio_base64": base64.b64encode(b"audio").decode("ascii"), "alignment": {
+            "characters": list(text), "character_start_times_seconds": [i * 0.01 for i in range(n)],
+            "character_end_times_seconds": [(i + 1) * 0.01 for i in range(n)]}}
+        for code, reads in ((402, 2), (502, 1)):
+            asked = []
+
+            def answer(request, timeout=0):
+                asked.append(request.full_url)
+                if "openrouter" in request.full_url:
+                    raise HTTPError(request.full_url, code, "no", {}, io.BytesIO(b"{}"))
+                return _Response(native)
+
+            provider = ElevenLabsVoiceProvider("eleven_v4", "voice-id")
+            with tempfile.TemporaryDirectory() as temp, patch.dict(
+                    os.environ, {"OPENROUTER_API_KEY": "a", "ELEVENLABS_API_KEY": "b"}), patch(
+                    "golide_engine.providers.elevenlabs.urlopen", side_effect=answer):
+                if code == 402:
+                    self.assertEqual("elevenlabs", provider.synthesize(text, Path(temp) / "n.mp3").details["route"])
+                else:
+                    with self.assertRaises(Exception):
+                        provider.synthesize(text, Path(temp) / "n.mp3")
+            self.assertEqual(reads, len(asked))
+
     def test_production_direction_is_blocked_before_network(self):
         provider = ElevenLabsVoiceProvider("eleven_multilingual_v2", "voice-id")
         bad = (

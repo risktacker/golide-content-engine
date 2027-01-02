@@ -255,9 +255,26 @@ class ElevenLabsVoiceProvider:
 
     @staticmethod
     def route() -> str:
-        """Owner 2027-01-02: the same Eleven v4 and the same Mark, paid by use through OpenRouter, no monthly plan.
-        Its key decides: with OPENROUTER_API_KEY saved every read goes there, without it straight to ElevenLabs."""
-        return "openrouter" if os.getenv("OPENROUTER_API_KEY", "").strip() else "elevenlabs"
+        """Owner 2027-01-02 ("we use them interchangeably, we are not removing ElevenLabs"): the same Mark and Eleven v4
+        from two doors. config/providers.json voice.first says which one is asked first; only doors with a key count."""
+        doors = ElevenLabsVoiceProvider.doors()
+        return doors[0] if doors else "elevenlabs"
+
+    @staticmethod
+    def doors() -> list[str]:
+        try:
+            cfg = json.loads((Path(__file__).resolve().parents[3] / "config" / "providers.json").read_text(encoding="utf-8"))
+            first = str(cfg["voice"].get("first") or "openrouter")
+        except (OSError, ValueError, KeyError):
+            first = "openrouter"
+        keys = {"openrouter": "OPENROUTER_API_KEY", "elevenlabs": "ELEVENLABS_API_KEY"}
+        order = [first] + [d for d in keys if d != first]
+        return [d for d in order if os.getenv(keys.get(d, ""), "").strip()]
+
+    @staticmethod
+    def no_credit(error: ElevenLabsAPIError) -> bool:
+        """The door refused before it read anything (no credit, a bad key, a limit): nothing was billed, the other may be asked."""
+        return error.status_code in (401, 402, 403) or "quota_exceeded" in str(error)
 
     def _openrouter(self, text: str, output: Path, settings: dict[str, Any] | None = None) -> tuple[list[dict], Any]:
         """One read through OpenRouter. Never sent twice by itself: a failed read is not billed, but an answer lost on
@@ -290,8 +307,20 @@ class ElevenLabsVoiceProvider:
         return words, headers
 
     def _one(self, text: str, output: Path, settings: dict[str, Any] | None = None) -> tuple[list[dict], Any]:
-        if self.route() == "openrouter":
-            return self._openrouter(text, output, settings)
+        doors = self.doors() or ["elevenlabs"]
+        for i, door in enumerate(doors):
+            try:
+                read = self._openrouter if door == "openrouter" else self._elevenlabs
+                got = read(text, output, settings)
+                self.used = door
+                return got
+            except ElevenLabsAPIError as error:
+                if i + 1 == len(doors) or not self.no_credit(error):
+                    raise
+                print(json.dumps({"voice": f"{door} has no credit, {doors[i + 1]} reads", "error": str(error)[:200]}))
+        raise RuntimeError("no voice door answered")
+
+    def _elevenlabs(self, text: str, output: Path, settings: dict[str, Any] | None = None) -> tuple[list[dict], Any]:
         payload, headers = self._request(
             "POST",
             (
@@ -439,7 +468,7 @@ class ElevenLabsVoiceProvider:
             request_id,
             details={
                 "provider": "elevenlabs",
-                "route": self.route(),
+                "route": getattr(self, "used", self.route()),
                 "model": self.model,
                 "voice_id": self.voice_id,
                 "characters": characters,

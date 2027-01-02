@@ -51,8 +51,9 @@ Parked ideas
   that, at paragraphs); no hook takes. The writer writes plainly (no tags, capitals, "..." or hype); a separate voice
   director (`engine/story.py` direction_instructions) adds 2-4 tags in a Short, about one per 120-150 words in a long
   video, only where the feeling changes, never stacked; it may not change a word (checked, else the plain script).
-- The voice is paid by use (owner 2027-01-02): the same Mark and Eleven v4 through OpenRouter, about $0.32 a long video, no ElevenLabs plan. The secret OPENROUTER_API_KEY decides
-  (`providers/elevenlabs.py` route); without it the read goes straight to ElevenLabs. Try a line: `voice-read.yml` with `config/voice-tests/openrouter-line.txt`.
+- Two doors to the same voice (owner 2027-01-02: "interchangeably... we are not removing ElevenLabs"): Mark on Eleven v4 through OpenRouter (paid by use, about $0.30 a long video) or
+  through his ElevenLabs plan. `config/providers.json` voice.first says who reads first; out of credit, the other reads (`providers/elevenlabs.py` doors). Try a line: `voice-read.yml` with
+  `config/voice-tests/openrouter-line.txt`.
 - One way to say golidee.com (owner 2026-12-03: the AI voice said it two ways in two videos): before an ElevenLabs read
   each written word in `config/voice-pronunciation.json` is swapped for its spoken spelling ("Go-ly-dee dot com", his
   sound: GO-lih-dee with a bit of LIE); the word timings are put back to the written word, so captions show golidee.com.
