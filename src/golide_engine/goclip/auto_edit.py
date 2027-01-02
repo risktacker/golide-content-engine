@@ -482,6 +482,12 @@ def make(job: str, n: int, folder: Path, look: str = "") -> None:
         step("report", job, str(n), "editing")
     base = f"temp/goclip/{job}/goclip-{n:02d}"
     folder.mkdir(parents=True, exist_ok=True)
+    if subprocess.run(["curl", "-sSfL", "-o", str(folder / "clip.json"), _store()._presign("GET", base + "-edit.json", 900)], capture_output=True).returncode:
+        from .clip import ready_here                                         # its first edit: the clip is made ready here, beside all the others
+        shown = ready_here(json.loads(body), n, folder / "ready", _store())
+        code, said = patient_bridge()._request("POST", "/api/engine/goclip/clips", {"job_id": job, "clips": [shown]})
+        if code >= 400:
+            raise RuntimeError(f"Studio did not take the clip ({code})")
     for key, name in ((base + "-src.mp4", "clip.mp4"), (base + "-edit.json", "clip.json")):
         subprocess.run(["curl", "-sSfL", "-o", str(folder / name), _store()._presign("GET", key, 900)], check=True)
     # the uncropped picture for the shared screen; a clip cut before 30 Dec 2026 has none

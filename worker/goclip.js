@@ -190,10 +190,18 @@ async function tellReady(env, job) {
     facts:[["Video", text(job.title).slice(0, 90)], ["Clips", String(made)], ["Kept until", until]],
     action:{label:"Open your clips", url:"https://golidee.com/goclip/app"}, box:"support", name:"GoClip by GOLIDE", role:"Help with accounts and downloads"});
 }
+// the long video its clips were made from, in pieces (clip.py put_source): gone after the last edit
+async function dropVideo(env, jobId) {
+  const found = await env.MEDIA?.list?.({prefix:`temp/goclip/${jobId}/cache/`});
+  if (found?.objects?.length) await env.MEDIA.delete(found.objects.map((o) => o.key));
+}
 // a customer hears that the clips are ready once the last edit of the video is in
 async function lastEdit(env, jobId) {
   const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(jobId).first();
-  if (!job?.owner_id || await env.DB.prepare("SELECT 1 FROM goclip_clips WHERE job_id=? AND pro IN ('soon','queued','editing') LIMIT 1").bind(jobId).first()) return;
+  if (!job?.owner_id || !["done", "failed"].includes(job.status)) return;      // more clips are still being cut
+  const ended = (await env.DB.prepare("SELECT pro FROM goclip_clips WHERE job_id=? AND pro IN ('done','failed')").bind(jobId).all()).results || [];
+  if (!ended.length || await env.DB.prepare("SELECT 1 FROM goclip_clips WHERE job_id=? AND pro IN ('soon','queued','editing') LIMIT 1").bind(jobId).first()) return;
+  if (ended.every((c) => c.pro === "done")) await dropVideo(env, jobId).catch(() => null);      // a failed one may be tried again
   await tellReady(env, job).catch((e) => console.log(JSON.stringify({goclip_mail:"error", error:String(e?.message || e)})));
 }
 // every file a clip has in storage
@@ -1206,7 +1214,7 @@ export async function handleGoclipMachine(request, env, url, task = null) {
     if (["done", "failed"].includes(text(body.status))) await env.DB.prepare("UPDATE goclip_clips SET pro='' WHERE job_id=? AND pro='soon'").bind(text(body.id)).run();      // nobody is getting them ready any more
     const job = await env.DB.prepare("SELECT * FROM goclip_jobs WHERE id=?").bind(text(body.id)).first();
     if (job?.owner_id && text(body.status) === "failed") await refund(env, job.spend);
-    if (text(body.status) === "done") { await autoPro(env, text(body.id)); await checkJob(env, text(body.id)).catch(() => null); }
+    if (text(body.status) === "done") { await autoPro(env, text(body.id)); await checkJob(env, text(body.id)).catch(() => null); await lastEdit(env, text(body.id)); }
     return json({ok:true});
   }
   // a customer's video is measured before it is clipped: its minutes are taken here, or the job stops with the reason
@@ -1374,9 +1382,11 @@ export async function handleGoclipMachine(request, env, url, task = null) {
         transcript=excluded.transcript,pro=excluded.pro,pro_note='',cut_key='',cut_thumb='',branded=''`)
         .bind(crypto.randomUUID(), jobId, Number(c.n), Number(c.start), Number(c.end), Number(c.duration), Number(c.score) || 0,
           text(c.title).slice(0, 120), text(c.hook).slice(0, 240), text(c.reason).slice(0, 240), text(c.video_key), text(c.thumb_key), nowIso(),
-          JSON.stringify(c.grades || {}), JSON.stringify(c.meta || {}), text(c.transcript).slice(0, 8000), c.first ? "soon" : c.clean ? "ready" : "").run();      // soon: shown as it was cut, its edit comes by itself
+          JSON.stringify(c.grades || {}), JSON.stringify(c.meta || {}), text(c.transcript).slice(0, 8000), c.first ? "soon" : c.made ? "editing" : c.clean ? "ready" : "").run();      // soon: shown as it was cut, its edit comes by itself
       // a customer's clip is edited the moment it is ready, not when the last one of the video is cut (31 Dec 2026)
-      if (owner && c.clean) { const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").bind(jobId, Number(c.n)).first(); try { await startPro(env, clip); } catch {} }
+      // since 2 Jan 2027 the machine that edits it also makes it ready (edit), so they all go side by side
+      if (owner && (c.clean || c.edit)) { const clip = await env.DB.prepare("SELECT * FROM goclip_clips WHERE job_id=? AND n=?").bind(jobId, Number(c.n)).first(); try { await startPro(env, clip); } catch {} }
+      if (!owner && c.best) await autoPro(env, jobId);      // his best ones are made ready first and do not wait for the rest
     }
     return json({ok:true});
   }

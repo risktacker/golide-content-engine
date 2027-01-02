@@ -365,6 +365,8 @@ This wins over every older picture rule in this file (word-swapped shots, Goli's
 - Pro, one man on each camera: `listener.py` finds the other one listening in the same video for the lower card; no such moment, no two cards.
 - The cut is shown first (owner 2026-12-31: "people don't wait for that long"): every clip goes up as it was filmed (`render_clip` plain, `-first.mp4`, pro 'soon'), then each one is repaired, lit and framed (job status polishing) and its edit starts at once.
   A card (`cutCard`) says once a video which edit comes now, in the words of the plan. A repaired picture is never blown up past 3.9 times what was filmed (`screen.tsx` aim, camera.low).
+- Side by side (owner 2027-01-02, a 33-minute video took 1 hour 36 minutes: "if users have to wait for this we are done"): clips are cut 3 at a time; a customer's clip is made ready (repair, light, who talks)
+  by the machine that edits it (`clip.ready_here`, the video handed over in pieces, deleted after the last edit), so every clip goes at once. His own: 2 at a time, best first, their edits start at once.
 - A 360p source is repaired before its edit (`sharp.py`, openvino, free, 10 to 15 minutes a clip). Files between two jobs of the public repository go locked (`tools/locked.sh`).
 - Upload first (owner 2026-12-31: "we cant suffer ourself"): YouTube blocks downloaders, so the link box names Drive and Dropbox, and a pasted YouTube link shows a card (`#ytcard`) that says upload is faster. YouTube links still work when they work.
 - Never ask a client for his original file (owner 2026-12-30): work with what we have, show him.

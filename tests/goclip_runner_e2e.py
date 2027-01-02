@@ -99,9 +99,9 @@ def main() -> None:
     assert runner.once()
     assert CALLS[-1] == ("/api/runner/done", {"ok": True}), CALLS[-3:]
     assert ("/api/engine/goclip/charge", {"id": "job1", "seconds": 40.0}) in [(p, {**b, "seconds": round(b.get("seconds", 0), 0)}) for p, b in CALLS if p.endswith("charge")]
-    assert {"temp/goclip/job1/goclip-01.mp4", "temp/goclip/job1/goclip-01-src.mp4", "temp/goclip/job1/goclip-01-edit.json"} <= set(FILES)
+    assert {"temp/goclip/job1/goclip-01-first.mp4", "temp/goclip/job1/cache/clip-01.json", "temp/goclip/job1/cache/parts.json", "temp/goclip/job1/cache/part-000"} <= set(FILES)
     shown = [b["clips"][0] for p, b in CALLS if p.endswith("goclip/clips")]
-    assert shown[0]["first"] == 1 and shown[0]["video_key"].endswith("goclip-01-first.mp4") and shown[0]["video_key"] in FILES and shown[-1]["clean"] == 1 and "first" not in shown[-1], "the plain cut is shown before the clip is made ready"
+    assert shown[0]["first"] == 1 and shown[0]["video_key"].endswith("goclip-01-first.mp4") and shown[0]["video_key"] in FILES and shown[0]["edit"] == 1 and len(shown) == 1, "the plain cut is shown and its edit asked for at once"
     print("cut: ok", flush=True)
     # the shot library: every plan's edit, then Pro's changes on the kept plan and the second version
     for tier, orders in (("free", [""]), ("starter", ["", "look:paper"]), ("pro", ["", "swap", "second"])):
@@ -118,6 +118,8 @@ def main() -> None:
             if order != "second":
                 assert told["project"] and told["shots"] and "temp/goclip/job1/goclip-01-project.tgz" in FILES, told
             print(f"library {tier} {order or 'first'}: ok, {time.time() - began:.0f} s", flush=True)
+    made = [c for p, b in CALLS if p.endswith("goclip/clips") for c in b["clips"] if c.get("made")]
+    assert len(made) == 1 and made[0]["video_key"] == "temp/goclip/job1/goclip-01.mp4" and {made[0]["video_key"], "temp/goclip/job1/goclip-01-src.mp4"} <= set(FILES), "the first edit made the clip ready, once"
     assert len(FILES["temp/goclip/job1/goclip-01-prob.mp4"]) > 200_000
     JOB.pop("tier")
     clip = tmp / "c.mp4"; clip.write_bytes(FILES["temp/goclip/job1/goclip-01-src.mp4"])

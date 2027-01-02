@@ -620,3 +620,30 @@ test("A clip is shown as it was cut, then its edit starts by itself, and a delet
   assert.equal(at(1).pro, "ready"); assert.equal(at(1).video_key, `temp/goclip/${job}/goclip-01.mp4`); assert.equal(at(2), undefined);
   await call(handleGoclipMachine, "POST", "/api/engine/goclip/status", { id: job, status: "failed", note: "x" }); assert.equal(at(3).pro, "");
 });
+
+test("A customer's edits start with each cut, the mail waits for the last one and the long video goes (owner 2 Jan 2027: one after the other took 50 minutes)", async () => {
+  const job = "sidejob", gone = [], e = { ...env, MEDIA: { ...env.MEDIA, list: async ({ prefix }) => ({ objects: [{ key: prefix + "part-000" }] }), delete: async (k) => gone.push(...[k].flat()) } };
+  const send = (path, body) => handleGoclipMachine(new Request("https://studio.golidee.com" + path, { method: "POST", body: JSON.stringify(body) }), e, new URL("https://studio.golidee.com" + path));
+  const add = (extra) => send("/api/engine/goclip/clips", { job_id: job, clips: [{ start: 0, end: 40, duration: 40, score: 80, title: "T", thumb_key: "", ...extra }] });
+  const pro = (n) => DB.raw.prepare("SELECT pro FROM goclip_clips WHERE job_id=? AND n=?").get(job, n).pro;
+  DB.raw.prepare("INSERT INTO goclip_jobs (id,title,source_url,upload_key,status,note,max_clips,min_score,created_at,updated_at,owner_id) VALUES (?,?,'','','cutting','',0,0,'2027-01-02','2027-01-02','side')").run(job, job);
+  await add({ n: 1, first: 1, edit: 1, video_key: `temp/goclip/${job}/goclip-01-first.mp4` });
+  assert.equal(pro(1), "queued"); assert.equal(DB.raw.prepare("SELECT COUNT(*) n FROM goclip_tasks WHERE job_id=? AND kind='auto'").get(job).n, 1);
+  await add({ n: 1, made: 1, again: 1, video_key: `temp/goclip/${job}/goclip-01.mp4` });
+  assert.equal(pro(1), "editing"); assert.equal(DB.raw.prepare("SELECT COUNT(*) n FROM goclip_tasks WHERE job_id=?").get(job).n, 1, "made ready asks for no second edit");
+  await send("/api/engine/goclip/pro", { job_id: job, n: 1, status: "done", bytes: 1 });
+  assert.equal(pro(1), "done"); assert.deepEqual(gone, [], "the other clips still need the video");
+  await send("/api/engine/goclip/status", { id: job, status: "done", note: "1 clips" });
+  assert.deepEqual(gone, [`temp/goclip/${job}/cache/part-000`]);
+});
+
+test("His 3 best edits start while the other clips are still made ready (owner 2 Jan 2027)", async () => {
+  const job = "bestjob", pro = () => DB.raw.prepare("SELECT n,pro FROM goclip_clips WHERE job_id=? ORDER BY n").all(job).map((r) => r.pro).join();
+  const add = (extra) => call(handleGoclipMachine, "POST", "/api/engine/goclip/clips", { job_id: job, clips: [{ start: 0, end: 40, duration: 40, title: "T", thumb_key: "", video_key: `temp/goclip/${job}/goclip-0${extra.n}.mp4`, ...extra }] });
+  DB.raw.prepare("INSERT INTO goclip_jobs (id,title,source_url,upload_key,status,note,max_clips,min_score,created_at,updated_at,owner_id) VALUES (?,?,'','','cutting','',0,0,'2027-01-02','2027-01-02','')").run(job, job);
+  for (const n of [1, 2, 3, 4]) await add({ n, first: 1, score: 80 + n });
+  for (const n of [4, 3, 2, 1]) await add({ n, clean: 1, again: 1, best: 1, score: 80 + n });
+  assert.equal(pro(), "ready,queued,queued,queued");
+  await call(handleGoclipMachine, "POST", "/api/engine/goclip/status", { id: job, status: "done", note: "4 clips" });
+  assert.equal(pro(), "ready,queued,queued,queued", "never more than 3");
+});
